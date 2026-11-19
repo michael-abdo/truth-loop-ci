@@ -1,0 +1,1154 @@
+# Infra-proof and codebase phases — claims (truth-loop v2, build step 7, third slice)
+
+> source: ../design/infra-codebase-design.md sha256:601a46ab0c405b2ab48bf245901c31497e287ef6f4c69cab270cb4a2db52b006
+> source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
+> source: ledger-claims.md sha256:b3e10a69f45750dc2131477f4dcf9d9b4edabadca5a282997ba68ef6708070ce
+> source: pipeline-config-claims.md sha256:efb5a2e5a0e12fac2fd80d31038708c332d377fc76d6152d1376d660ad9d4d05
+> source: gate-phase-claims.md sha256:e3baa9577d6170754557500047dfdc7a6c2088d8f16e50d544051b467162ef33
+> source: truth-phases-claims.md sha256:7476c5b93ea080604fcb17c2f3edd7a85063019356ebb18ba3235c82e2a790d3
+> source: ../../skills/pipeline/scripts/truth_gate.py sha256:7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b
+> source: ../../skills/execute/scripts/check_handoff.py sha256:b25d071fed81bbf29fb3f151201ebe65579f5672262d131d2548ff22e1ff74fe
+> source: ../../skills/truth-telling/scripts/write_handoff.py sha256:37ecca80bd84c5973dd12c182cedb0230bd07e31c8e81ceae42662a88ffa5035
+> source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
+> source: ../pipeline-config.example.toml sha256:946c70aef5b719a7614ef9414140e21735a7bb57c20cb6ba42781b819eef2a1b
+
+> Written against the signed design (E-INFRA-01..07 and E-CODE-01..08; signed by the owner 2026-11-18, revision 2, with all ten open-question defaults), the truth-telling doctrine, the ledger claims (C-LEDGER-05), the pipeline-config claims (§0.6, §0.7, C-CFG-01, -05, -06), the gate-phase claims (C-GATE-01, -09, -10, -11, -12, -19, -27, -31, -32), the truth-phases claims (C-TRUTH-21, -23, -34), the callee tools `truth_gate.py`, `check_handoff.py`, `write_handoff.py` and `claims_check.py`, and the example config. All eleven carry a pin: an edit to one reads `source_drift`, and these claims get read again against it. Where the change request and the design differ, the design wins.
+
+The change request asks for the third slice of build step 7: an infra-proof phase (each runner proves its proofs before anyone trusts its results) and a codebase phase (the handoff's tests, run on the gated commit, all green), wired into the pipeline workflow after the truth phases, with every old run byte for byte the same when no new arg, flag or key is given. These claims pin that slice so a test can fail when the build gets it wrong. They hold no code and no tests.
+
+**Under change (named, not pinned; the build edits them).** `gate_phase.py`, `pipeline_config.py`, `ledger.py`, `pipeline.workflow.js` and `test_ledger.py`. Tests read their base text through `git show` plus the digests in §0.1, never through the working tree. The new files `infra_gate.py` and `codebase_gate.py` live in `skills/pipeline/scripts/` and do not exist at base.
+
+**Today** = base `a142b02` (read 2026-11-18).
+- `gate_phase.py` refuses `--checker-name`: usage text, then `gate_phase.py: error: unrecognized arguments: --checker-name red-canary`, exit 2, nothing written.
+- `pipeline_config.py` reads `adapter` as `UNKNOWN_KEY`: exit 1, message `key 'adapter' is not a key of runner kind 'ci-hosted'`.
+- `pipeline.workflow.js` never reads `args.infra` or `args.codebase`.
+- `ledger.py` `pills()` reads stage `ship` (line 164).
+- `infra_gate.py` and `codebase_gate.py` do not exist.
+- Only `test_ledger.py` line 120 writes a `ship` row. No test or fixture names `adapter` or `--checker-name`.
+- The fixtures' `checker_name` keys (C-GATE-01/03/04/06/09/10/11/24) hold the expected names of runs without the flag, and stay true.
+
+**Paths and names.**
+- Paths start at the plugin root unless they start with `plugins/`. A bare script name lives in `skills/pipeline/scripts/`.
+- Invented names only: acme, widget, runner-a, red-canary, kill-shard.
+- Placeholders `@REPO@` (the scratch repo), `@OUT@` (a stub log folder outside the repo) and `@PY@` (the running `sys.executable`) get filled by exact whole-token replace at test time. No fixture holds a machine path.
+
+**Claims map.** From the plugin root:
+
+```
+python3 -I skills/truth-telling/scripts/claims_check.py --root . \
+  --claims docs/specs/infra-codebase-claims.md \
+  --tests skills/pipeline/scripts/test_gate_phase_checker_name.py \
+  --tests skills/pipeline/scripts/test_pipeline_config_adapter.py \
+  --tests skills/pipeline/scripts/test_infra_gate.py \
+  --tests skills/pipeline/scripts/test_codebase_gate.py \
+  --tests skills/pipeline/scripts/test_ledger_pill_codebase.py \
+  --tests skills/pipeline/scripts/test_infra_codebase_workflow.py \
+  --fixtures fixtures/known-bad --id-pattern 'C-(?:INFRA|CODE)-[0-9]+' \
+  --map-out docs/specs/infra-codebase-claims-map.json
+```
+
+**Doctrine.** Verdicts read PASS, FAIL or UNKNOWN, and UNKNOWN never greens (R1, R2). E0 evidence never counts; E1 never counts alone. Exact predicates (R7), B_f plus B_o per claim (R6), no retry to green (R13), an oracle independent of the code under test (R17), a mutation sweep (R18). Only the test author retires a locked id (R-TRUTH-14).
+
+**Superseded.** Each row stays in the tree, red by design once the build lands, until one retire commit by the test author (never the builder). Total: 1 test id, 0 fixture cases. The design names "one fixture" for the pill; the C-LEDGER-05 fixture file holds no `ship` text at base, so no fixture case changes.
+
+| Locked assertion | Asserts (old) | Replaced by (new) | Retired by |
+|---|---|---|---|
+| C-LEDGER-05 `ship` sentence and `test_C_LEDGER_05_pills_from_gate_and_signoff` (`test_ledger.py` 116–123; the row at line 120) | verified = the latest `ship` row passed | C-CODE-08 | the retire commit re-pins the test to `codebase` |
+| C-CFG-01 and C-CFG-05 text | `adapter` reads UNKNOWN_KEY; the hashed set holds workflow, shards, merge, infra | C-INFRA-04, C-INFRA-05 | text only, no test changes |
+| C-GATE-11 naming rule | the checker name always comes from argv | C-INFRA-01, C-INFRA-02 | text only |
+| C-TRUTH-21 text | base equality holds when truth is absent | C-INFRA-15 | text only |
+| C-TRUTH-23 text | four truth hits end the run | C-CODE-12 (only when neither new arg is present) | text only |
+
+---
+
+## 0 · Shared definitions
+
+### 0.1 Words
+
+| Short | Meaning |
+|---|---|
+| GP | `gate_phase.py` |
+| PC | `pipeline_config.py` |
+| LG | `ledger.py` |
+| PW | `pipeline.workflow.js` |
+| TG | `truth_gate.py` |
+| CH | `skills/execute/scripts/check_handoff.py` |
+| WH | `skills/truth-telling/scripts/write_handoff.py` |
+| CC | `skills/truth-telling/scripts/claims_check.py` |
+| IG | `infra_gate.py` (new) |
+| CG | `codebase_gate.py` (new) |
+| X₀ | the base text of X: `git show a142b02:plugins/truth-loop/skills/pipeline/scripts/<name>`, written into one fresh temp folder that holds GP₀, PC₀ and LG₀ together; a failed `git show` or a digest mismatch reads red |
+| NAME_RE | `[a-z0-9][a-z0-9._-]*`, full match (runner and proof names) |
+| SLUG_RE | `[A-Za-z0-9][A-Za-z0-9._-]*`, full match |
+| P4 | {PROOF_MISSING, PROOF_FAILED, PROOF_STALE, PROOF_OPEN_FINDING} |
+| under P | equals P, or starts with `P/` |
+| present | for a workflow arg k: `'k' in args` (`undefined` and `null` count as present) |
+| row | one record with `op` = `gate` in `.truth/ledger.jsonl` |
+| ledger bytes | the bytes of `.truth/ledger.jsonl` and `.truth/ledger.db` plus the sorted name list of `.truth/`; a missing file counts as its own value |
+| no-spawn marker | `@OUT@/spawned`; every stub (adapter, local test command) appends one line to it as its first act |
+| TOK(e) | the text of an error string before its first `:`, trimmed |
+| SH(s) | PW's `sh`: `s` bare when it matches `^[A-Za-z0-9_@%+=:,./-]+$`, else `'…'` with each `'` written `'"'"'` |
+| collapse(p) | PW's `collapse`: drop empty and `.` parts, pop on `..`, return `/` plus the parts joined by `/` |
+| current_hash | PC's hash of a runner's file set: `LG.input_hash(repo, files)[0]` when the set is complete, nothing is missing and the list is non-empty; else none |
+| F′ | the gate tier's findings minus the P4 codes; for a `local` runner also minus ADVISORY_RUNNER |
+| O | CG's owned set: {`.truth`, the handoff path H, the handoff's `claims_map.path` when present} ∪ every `--owned` path |
+| KEYS_IG | IG's answer keys: ok, exit, phase, mode, slug, stage, gate, tier, runner, kind, proofs, row_id, status, skipped, error |
+| K13 | GP's answer keys: ok, exit, slug, stage, mode, skipped, status, row_id, input_hash, inputs, checker, resume, report_bytes |
+| CG_EXTRA | the keys CG adds to K13: verdict_before, proof_ok, commit_ok, step, token, detail, commit, tree |
+
+Base digests (sha256 of the `git show` text at `a142b02`; a mismatch reads red, never a skip):
+
+| File | Lines | sha256 |
+|---|---|---|
+| `gate_phase.py` | 812 | `a1f2f8f885492925ac56391cbb3a5fdd27287c29ebcebae610bda6a956360f42` |
+| `pipeline_config.py` | 634 | `ed84a37e45616b5fdc9557c41e85f29cc6cbf42ac86ef211cf533e1b0c3791b6` |
+| `ledger.py` | 265 | `99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70` |
+| `pipeline.workflow.js` | 272 | `10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a` |
+| `test_ledger.py` | 161 | `e087eff8e0e5b31a9cbd080988c5afe565a17d69b01d69d257c4101c893c54f5` |
+
+### 0.2 The scratch repo REPO and the config CFG_A
+
+A fresh REPO per case:
+1. A new temp folder outside any repo; `git init -q -b main`; `user.name` acme, `user.email` acme@example.invalid, `commit.gpgsign` false.
+2. Files:
+   - `.truth/pipeline.toml` = CFG_A (committed in commit 1; it sits under `.truth`, which CG owns, so a later edit never dirties the tree for CG)
+   - `ci/runner-a.yml` = `name: runner-a` plus a newline
+   - `ci/adapter-a.py` (the stub of §0.3, mode 0755, first line `#!@PY@`)
+   - `src/widget.py` = a `widget()` that returns 1
+   - `tests/test_widget.py`: `test_C_ACME_01_widget` (widget() ≥ 1, tagged `# @claim C-ACME-01`) and `test_C_ACME_02_widget` (widget() < 10, tagged `# @claim C-ACME-02`)
+   - `tools/run-tests.py` (the local stub of §0.3)
+   - `fixtures/known-bad/C-ACME-01.json` and `C-ACME-02.json`, each `{"claim": "<id>"}` plus a newline
+   - `docs/specs/widget-claims.md` with two `####` headers, one per id
+3. Every stub mode token (`@CANARY@`, `@RUN@`, `@LOCAL@`) gets chosen when the case builds REPO, before commit 1. The adapter and the runner file stay tracked and hashed.
+4. Commit 1.
+5. CC (`--id-pattern 'C-ACME-[0-9]+'`, exit 0) writes `docs/specs/widget-claims-map.json`.
+6. WH writes a v2 handoff `docs/specs/widget-handoff.json`: slug `widget`, test command `python3 tools/run-tests.py`, both test ids, the map and `fixtures/known-bad`; `tests_worktree_head` = commit 1.
+7. Commit 2 = the map, the handoff, and `widget()` changed to return 2.
+8. Precondition: CH on the handoff exits 0 with `claims_map` = `ok` and `fixtures` = `ok`. Anything else reads red, never a skip.
+
+Feature slug `widget`; project slug `acme`. No seed rows: a tier A or B codebase case runs IG first (canary mode yes), which proves the runner and creates the ledger. A tier C case starts with no ledger.
+
+CFG_A:
+
+```toml
+schema = "truth-pipeline-config/1"
+[project]
+slug = "acme"
+tiers = { A = ["core"], B = ["collection"], C = ["interfaces"] }
+[tests]
+command = "python3 -m pytest -q tests"
+[runners.local]
+kind = "local"
+data = "synthetic"
+proof = []
+[runners.runner-a]
+kind = "ci-hosted"
+data = "synthetic"
+workflow = "ci/runner-a.yml"
+adapter = "ci/adapter-a.py"
+proof = ["red-canary", "kill-shard"]
+[gates]
+codebase = { A = "runner-a", B = "runner-a", C = "local" }
+```
+
+`[tests].command` differs from the handoff's command on purpose (a run of the config's command reads red). The proof order is not alphabetical on purpose (a sorted walk reads red).
+
+### 0.3 Stubs
+
+The stub adapter `ci/adapter-a.py` appends one JSON line per call to `@OUT@/adapter.log`: `{argv, cwd, ids, git_env}` (`ids` = the test ids it got; `git_env` = every env var whose name starts with `GIT_`).
+
+Canary modes (`@CANARY@`):
+
+| Mode | Behavior |
+|---|---|
+| yes | prints `canary <proof>: ok`, exit 0 |
+| no-red | for red-canary prints `canary red-canary: runner said no`, exit 1; other proofs as yes |
+| hang | sleeps 30 s |
+| silent | exit 0, no output |
+| edit-during | for red-canary appends one newline to `ci/runner-a.yml`, then exit 0 |
+
+Run modes (`@RUN@`; C = the gated commit's full 40-hex id):
+
+| Mode | Result file |
+|---|---|
+| all-pass | `{"schema":"truth-run-result/1","commit":C,"results":{<each id>:"pass"},"env_error":false,"merged":true,"shards":2}` |
+| one-fail / one-skip / one-missing | the second handoff id reads `fail` / `skip` / is absent |
+| other-commit / short-commit | `commit` = C with its last hex digit flipped / `C[:12]` |
+| env-error / empty | `env_error` true / `results` = `{}` |
+| no-merged / merged-false / merged-string | no `merged` key / `false` / `"true"` |
+| bad-json / bad-schema / bad-status | the text `not json` / schema `truth-run-result/2` / a status `passed` |
+| missing-key / env-error-string | no `env_error` key / `env_error` = `"false"` |
+| exit-3 | a valid all-pass object, then exit 3 |
+| extra-id | all-pass plus `tests/test_widget.py::test_extra` = `fail` |
+| two-objects | two all-pass objects back to back |
+
+The local stub `tools/run-tests.py` (`@LOCAL@`) reads env `TRUTH_RUN_RESULT` (the result file path), `TRUTH_RUN_IDS` and `TRUTH_RUN_COMMIT`, logs one line per call to `@OUT@/local.log`, and runs one of: all-pass (no `merged` key), one-fail, no-file (writes nothing, exit 0), exit-1 (writes all-pass, then exit 1), hang (sleeps 30 s).
+
+### 0.4 Runtimes
+
+- The workflow stub (W-stub) = the `Stub` class of `test_truth_gate_workflow.py` (built on the round-5 stub runtime of `test_gate_phase_r5_workflow.py`, imported, never copied). `Stub(tmp_path).run(row, text)` runs `text` (PW, PW₀ from `git show`, or a mutant) in a fresh vm context; its only ways out are an agent prompt and the `workflow()` call, both fakes answered from the row's scenario table. It returns `(record, ctx)`; the record holds `threw`, `threw_name`, `returned`, `calls` (each agent call's label, model, effort, prompt and schema), `phases`, `logs`, `file_table`, `ledger` and `workflow_calls`. The test author extends its answer table with one key per new agent label (`infra-proof:probe`, `infra-proof:drive`, `codebase:probe`, `codebase:adopt`, `codebase:drive`), each defaulting to a miss or a pass the way the existing keys do. Node absent reads red. The W-stub runs no script, so it never shows a real ledger row: a row claim pairs it with the live relay below.
+- The live relay = a W-stub run whose answer for a new label (`infra-proof:*`, `codebase:*`) comes from running that call's recorded command (the prompt's text after its last blank line) with `sh -c`, cwd REPO; the answer = the parsed stdout object plus `process_exit` (the shell's exit code), and stdout with no JSON object answers `{process_exit}` alone. The run sets `repo` to REPO and `scripts_dir` to the real scripts folder (absolute, computed at test time), and PATH starts with a folder whose `python3` links to the running interpreter. Earlier labels answer from the scenario table. A test may build it by replay: run the W-stub, run the newest recorded command live once, add its answer to the table, and run again until no new label appears; each live command runs exactly once, in call order.
+- Scripts run as `python3 -I` with a fresh cwd and HOME, `TMPDIR` set, and a 60 s limit.
+- IG and CG find PC, GP and LG (their own folder) and CH (`../../execute/scripts/check_handoff.py` from their own folder) by their own file location, never through PATH, the cwd or env. Mutation tests copy the whole skills tree.
+- The running interpreter's basename must match GP's `INTERPRETER_RE` (`python(3(\.[0-9]+)?)?(\.exe)?`), else the case reads red.
+
+### 0.5 Evidence floor
+
+- E3 (a fresh run of the real script or workflow) plus E1 (the test's own read of stdout); E4 (the ledger bytes read back) for every row claim. Whole values, never a substring, unless a claim says so; every count ≥ 1.
+- One run per case in a fresh temp folder, 60 s. A timeout reads red, never a retry. A missing tool reads red, never a skip.
+- Red-today pairs: a claim whose predicate already holds at base (C-INFRA-01, -03, -05, -15) carries one named new-behavior case that fails at base. For C-INFRA-01 and -03: the flag on `infra:runner-a` writes a row with checker red-canary. For -05: PC on CFG_A reads no UNKNOWN_KEY. For -15: with `infra` present, the record shows the infra calls.
+- Mutation proof: each lane ships SAMPLE_PATCHES that must turn its tests red, test-only samples, a null-target run (the patch hits nothing, so it must read as an error) and a null-oracle run (the oracle swapped for the code under test must read red).
+
+### 0.6 Today vs after
+
+| # | Run | Today | After |
+|---|---|---|---|
+| T1 | GP without the flag | GP₀ | byte for byte GP₀ |
+| T2 | the flag on `infra:runner-a` | refusal | a row with checker red-canary |
+| T3 | the flag on stage `spec` | refusal | a refusal naming `--checker-name` |
+| T4 | PC on CFG_A | UNKNOWN_KEY, exit 1 | the adapter in the runner's files |
+| T5 | PC on a config without the adapter | PC₀ | byte for byte PC₀ |
+| T6 | IG drive, tier A, no ledger | no such file | 2 rows, exit 0 |
+| T7 | CG, all green | no such file | one pass row |
+| T8 | pills after a codebase pass | verified false | verified true |
+| T9 | PW with neither new arg | PW₀ | PW₀ |
+| T10 | PW with infra and codebase, one failing id (tier A, canary yes, run mode one-fail) | args ignored | stopped_at `codebase` (W-stub); one codebase fail row, `ID_NOT_GREEN` (the live relay on REPO) |
+
+### 0.7 Tripwires
+
+These existing tests in `skills/pipeline/scripts` must stay green after the build (except the one superseded id above): `test_agnostic_check`, `test_claims_check_spec_parity`, `test_dashboard_match` (and `_binary`, `_formula`, `_scan`), `test_gate_phase` (and `_checker_run`, `_inspection`, `_isolation`, `_json_ledger`, `_pin_input`, `_r4_carry`, `_r4_checker_bytes`, `_r4_cli`, `_r4_json_tokens`, `_r4_stamp`, `_r4_stores`, `_r4_unreadable`, `_r4_workflow`, `_r5_fault`, `_r5_report`, `_r5_resume`, `_r5_workflow`, `_refuse_input`, `_resume_only`, `_resume_status`, `_workflow`), `test_handoff_fixtures_roundtrip`, `test_ledger`, `test_pin_pull` (and `_order`, `_scan`), `test_pipeline_config`, `test_spec_check`, `test_truth_gate_cli`, `_drive`, `_facts`, `_gates`, `_handoff`, `_loop`, `_workflow`.
+
+---
+
+## 1 · Claims
+
+Each claim block reads: **Covers** (design ids), **Predicate**, **Formal** (when it helps), **Scope**, **Min class**, **Violation**, **Check**, **B_f** (fixture data, file `fixtures/known-bad/<id>.<lane>.json`), **B_o** (a live case), **Tautology notes**, **Today**.
+
+Coverage of the required dimensions:
+- backward compatibility: C-INFRA-01, C-INFRA-05, C-INFRA-15, and C-CODE-12 when neither new arg is present;
+- bad input: C-INFRA-03, C-INFRA-06, C-INFRA-13; C-CODE-01, C-CODE-09;
+- idempotency: C-INFRA-08 (an all-pass rerun writes no row); C-CODE-07 (a resume hit writes no row);
+- merge-safety: C-CODE-05 (a clean tree descended from the tests head), C-CODE-10 (ff-only adopt);
+- audit trail: every row names its proof or step, its input hash, and (for the codebase row) the commit and tree; every refusal names a token (C-INFRA-12, C-CODE-02);
+- tenant and user isolation: each script reads and writes the one `--repo` ledger only, touches only the mapped runner (C-INFRA-07), drops `GIT_*` env vars before every child (C-INFRA-10, C-CODE-06), and finds its helpers by its own file location, never by PATH or the cwd (§0.4);
+- metric honesty: an empty proof list never reads skipped true (C-INFRA-12); an empty result set reads `EMPTY_RESULT`, never a pass (C-CODE-06); an unread proof reads `PROOF_UNREAD`, never a pass (C-CODE-03).
+
+### 1.1 The driver flag (`gate_phase.py --checker-name`)
+
+#### C-INFRA-01 · GP without `--checker-name` is byte for byte GP₀
+
+**Covers.** E-INFRA-03 (the driver flag that sets the row's checker); the backward-compatibility rule.
+
+**Predicate.** For every argv A that holds no `--checker-name` token and no token starting `--checker-name=` before its first `--`, GP and GP₀, each run on its own twin REPO built the same way, give equal stdout bytes, stderr bytes, exit code and `.truth/ledger.jsonl` bytes after masks. Masks: the row field `at`, `checker.seconds`, `input_stamp`, and the twin's repo path replaced by `@REPO@`. Nothing else gets masked. GP's usage text and its `-h` text stay exactly GP₀'s.
+
+**Formal.** ∀ A ∈ Corpus01: mask(run(GP, A, REPO₁)) = mask(run(GP₀, A, REPO₂)), where run returns (stdout, stderr, exit, jsonl).
+
+**Scope.** GP's CLI in every mode (checker, inspection, resume-only), pass and fail paths, refusals and help.
+
+**Min class.** E3 + E1; E4 for the jsonl bytes.
+
+**Violation.** Any masked byte differs in any corpus row; or the usage or help text names `--checker-name`.
+
+**Check.** Corpus01, each row on fresh twins:
+- 01a checker passes; 01b checker exits 3 (fail row); 01c resume skip (the latest stage row passed on the same inputs); 01d `--force`;
+- 01e stage `infra:runner-a` with no flag (the row's checker = `adapter-a.py`, the argv rule of C-GATE-11);
+- 01f `--resume-only`; 01g inspection mode; 01h `--timeout 1` on a hanging checker;
+- 01i `--stage BAD`; 01j `-h`;
+- 01k `--checker x` (an abbreviation must stay unrecognized, as GP₀ has it);
+- 01l `--checker-name red-canary` after `--` (it belongs to the checker's argv and reaches the checker unchanged).
+
+**B_f.** `C-INFRA-01.gate-flag.json`: rows 01a–01l, each with its argv, the masks, and `today` = `holds`. Mutants: USAGE gains the flag; the name gets read from the argv[0] path even with the flag absent but with a token starting `--checker` (01k).
+
+**B_o.** The tripwire suites `test_gate_phase*` (§0.7) stay green against the built GP.
+
+**Tautology notes.** GP₀ comes from `git show a142b02` plus the digest, never from the working tree (else the claim compares GP with itself). The mask list stays exact: a mask that blanks all of stderr or the whole answer makes the claim vacuous and reads red in the null-oracle run.
+
+**Today.** Holds (GP = GP₀). Red-today pair: T2, the flag on `infra:runner-a` writes a row whose checker reads `red-canary` (base refuses).
+
+#### C-INFRA-02 · The flag on an `infra:` checker run names the row
+
+**Covers.** E-INFRA-03.
+
+**Predicate.** For a checker-mode GP run with `--stage infra:<r>` (r full-matches NAME_RE) and `--checker-name N` (N full-matches NAME_RE): the written row's `checker` = N; the answer's `checker.name` = N; the argv the checker gets, and `checker.argv`, equal the tail after the first `--`, unchanged. Every other answer key and row field equals the GP₀ twin run without the flag, after the C-INFRA-01 masks plus `checker.name` and the row's `checker`.
+
+**Scope.** Checker mode on `infra:` stages only.
+
+**Min class.** E3 + E1; E4 for the row.
+
+**Violation.** The row or the answer names anything but N; the checker gets an argv other than the tail; any other field differs from the twin.
+
+**Check.** Rows:
+- 02a pass; 02b fail (exit 3); 02c the form `--checker-name=red-canary`; 02d the flag after `--input`; 02e `--force`;
+- 02f no `--force` while the latest `infra:runner-a` row passed on the same inputs: a skip (ok true, exit 0, skipped true) and no row;
+- 02g timeout: a fail row whose report starts `TIMEOUT after ` and whose checker = N;
+- 02h a checker that cannot start: a fail row whose report starts `CANNOT START: ` and whose checker = N.
+After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row carries the right slug, stage, checker and inputs).
+
+**B_f.** `C-INFRA-02.gate-flag.json`: rows 02a–02h; mutants: the name from argv[0] despite the flag; the flag consumed from the tail; the row written with stage `infra` without the runner.
+
+**B_o.** A live IG drive on REPO (C-INFRA-08 case T6) whose rows read checker red-canary and kill-shard.
+
+**Tautology notes.** The twin comparison must use GP₀ with no flag, not GP with the flag (else equal by construction). PC's read after 02a uses PC from the built tree, so it adds a second reader of the row.
+
+**Today.** Red: GP₀ refuses the flag (exit 2).
+
+#### C-INFRA-03 · Misuse of `--checker-name` refuses and writes nothing
+
+**Covers.** E-INFRA-03 (the flag works on `infra:` stages only; design default 10).
+
+**Predicate.** Each misuse row exits 2, prints nothing on stdout, prints GP₀'s usage text as the start of stderr, and ends stderr with a line that starts `gate_phase.py: error: `. Rows 03a–03p name `--checker-name` in that last line. Ledger bytes stay unchanged and the no-spawn marker stays absent.
+
+**Scope.** GP's argument checks.
+
+**Min class.** E3 + E1; E4 for the ledger bytes.
+
+**Violation.** Any exit other than 2; any stdout byte; a row; a spawned checker; a last line without the prefix or (03a–03p) without the flag's name.
+
+**Check.** Rows:
+- with another mode: 03a `--resume-only`; 03b inspection mode;
+- on a stage outside `infra:<r>`: 03c `spec`, 03d `infra`, 03e `infrastructure:x`;
+- bad values: 03f empty, 03g `A`, 03h `-x`, 03i `.x`, 03j `a b`, 03k `a/b`, 03l `a:b`, 03m `é`, 03n `a` plus a newline;
+- 03o the flag twice; 03p the flag with no value; 03q `--checker red-canary` (no abbreviation).
+
+**B_f.** `C-INFRA-03.gate-flag.json`: rows 03a–03q; mutants: the stage check dropped; NAME_RE matched as a prefix instead of whole; the last of a repeated flag accepted.
+
+**B_o.** A live GP run with the flag on stage `spec` in REPO: exit 2, ledger bytes unchanged.
+
+**Tautology notes.** "Exit 2" alone holds at base for an unknown flag, so the check also demands the named flag and the unchanged ledger, and pairs with the red-today case.
+
+**Today.** Holds (base refuses every unknown flag). Red-today pair: T2.
+
+### 1.2 The adapter key (`pipeline_config.py`)
+
+#### C-INFRA-04 · The optional `adapter` key joins the runner's hashed files
+
+**Covers.** E-INFRA-02 (one adapter file per runner, in the hash).
+
+**Predicate.** For every runner kind, PC reads `runners.<r>.adapter` as follows:
+- (a) no `UNKNOWN_KEY` for `adapter` on any kind, nor on a runner whose kind is missing or unknown;
+- (b) a non-string value (1, true, an array, an inline table) gives exactly one `BAD_TYPE` at path `runners.<r>.adapter`, message `adapter must be a string`, expected `string`, scoped to the runner; current_hash none;
+- (c) a blank string (empty or spaces only) gives current_hash none, plus `RUNNER_FILE_MISSING` at `runners.<r>.adapter` when a gate uses the runner;
+- (d) a path to a regular file gets listed once in the runner's sorted `files`, and current_hash = LG₀.input_hash(repo, files)[0];
+- (e) a missing path, or a path that is not a regular file, gets listed in `files` and gives `RUNNER_FILE_MISSING` (with runner and file fields) when a gate uses the runner;
+- (f) adding the key to a proven runner flips each `pass` proof to `stale`; removing it again restores `pass`;
+- (g) a `local` runner with an adapter: files = [adapter], current_hash none, proofs {}, proven none, no `PROOF_VACUOUS`; advisory on tiers B and C; tier A reads `ADVISORY_RUNNER`; missing and used gives `RUNNER_FILE_MISSING`; rules (b) and (c) apply;
+- (h) the schema id stays `truth-pipeline-config/1`.
+
+**Formal.** Mirror oracle for (b), (c), (e): for V ∈ {1, true, ["a"], {x=1}, "", "  ", "ci/none.py", "ci"}, report(PC, `adapter = V`) = rename(report(PC₀, `merge = V`)) on a ci-hosted runner, where rename maps the path `runners.runner-a.merge` to `runners.runner-a.adapter` and the message `merge must be a string` to `adapter must be a string`.
+
+**Scope.** PC's runner checks and its hash input set; every kind.
+
+**Min class.** E3 + E1.
+
+**Violation.** Any (a)–(h) clause fails; the mirror differs after the rename.
+
+**Check.** One PC run per value and kind on REPO variants; (f) runs IG first (canary yes), then PC with and without the key.
+
+**B_f.** `C-INFRA-04.config-adapter.json`: one row per value and kind; mutants: the adapter left out of `files`; a blank adapter read as absent; `UNKNOWN_KEY` kept for `local`.
+
+**B_o.** PC on CFG_A in a live REPO lists `ci/adapter-a.py` in `runners.runner-a.files`.
+
+**Tautology notes.** The mirror uses PC₀'s `merge` handling as an independent oracle; a mirror of PC with itself reads red in the null-oracle run.
+
+**Today.** Red: `adapter` reads `UNKNOWN_KEY` (exit 1).
+
+#### C-INFRA-05 · PC on a config without the key is byte for byte PC₀
+
+**Covers.** E-INFRA-02; the backward-compatibility rule for PC.
+
+**Predicate.** For every config with no `adapter` key, PC and PC₀ run one after the other on the same repo give equal stdout bytes, stderr bytes and exit code. No masks.
+
+**Scope.** PC's whole report, every finding family.
+
+**Min class.** E3 + E1.
+
+**Violation.** Any byte or exit differs.
+
+**Check.** Corpus05: the example config with planted runner files, with and without LG₀ proof rows; CFG_A minus the adapter line, with and without rows; the typo `adaptor` (still `UNKNOWN_KEY`, same bytes); one config per finding family; a usage error; a missing config; a config that does not parse.
+
+**B_f.** `C-INFRA-05.config-adapter.json`: one row per corpus entry; mutant: `adaptor` accepted as an alias.
+
+**B_o.** The tripwire `test_pipeline_config` stays green against the built PC.
+
+**Tautology notes.** PC₀ from `git show` plus the digest, never the working tree.
+
+**Today.** Holds. Red-today pair: PC on CFG_A reads no `UNKNOWN_KEY` (fails at base).
+
+### 1.3 The infra-proof script (`infra_gate.py`)
+
+#### C-INFRA-06 · IG's CLI, its helper calls and its refusal order
+
+**Covers.** E-INFRA-01, E-INFRA-03 (the slug), E-INFRA-05; open question 1.
+
+**Predicate.**
+- CLI: `infra_gate.py drive --repo R --tier T [--config P] [--gate G] [--timeout N] [--resume-only]`. `drive` stays the only subcommand. R names an existing folder. T ∈ {A, B, C}. P stays repo-relative: non-blank, no leading `/`, no `..` segment, no CR or LF; default `.truth/pipeline.toml`. G full-matches SLUG_RE; default `codebase`. N holds digits only and reads ≥ 1; IG passes it to GP as `--timeout N`, and without it passes no `--timeout` (GP's default 600 applies). Each flag at most once. Anything else refuses `usage`.
+- Helpers: PC runs as `[sys.executable, "-I", <IG folder>/pipeline_config.py, "--repo", <abs R>, "--config", <abs R/P>]`; GP runs as `[sys.executable, "-I", <IG folder>/gate_phase.py, …]` with every env var whose name starts `GIT_` removed. The project slug comes from the same config bytes through `tomllib` (`project.slug`), never from an arg. The proof list = the runner's `proof` array, in config order.
+- A refusal prints one KEYS_IG object: ok false, exit 2, phase `drive`, error `<token>: <detail>`; mode null only for `usage`; gate and tier echo the args (null for `usage`); slug, stage, runner and kind hold their value once read, else null; proofs null except for `driver_refused` and `driver_void` (C-INFRA-10), which carry the full list; skipped false. A refusal before the first GP call writes no row and makes no adapter call.
+- Token order (the first that applies names the error):
+  1. `usage`
+  2. `no_config` (no file at P)
+  3. `config_check_failed`, when any of: PC's stdout holds not exactly one JSON object; PC's exit lies outside {0, 1, 2} or differs from the report's `exit`; an exit 2 whose `reason` does not start `no ledger: ` (a reason starting `zero gates: ` maps to `no_gate_mapping` instead; `ledger replay failed (` and `N mapping(s) read unknown` refuse here); `tomllib` fails on the bytes; the config bytes differ before and after the PC call (detail `config changed during the read`)
+  4. `no_gate_mapping` (no gate G, no entry for T, a null runner, or zero gates)
+  5. `unknown_runner` (the mapped name holds no runner table)
+  6. `bad_runner_name` (the mapped name fails NAME_RE, whatever its kind)
+  7. `bad_proof_name` (a proof name fails NAME_RE)
+  8. `bad_slug` (`project.slug` missing, not a string, or not a SLUG_RE full match)
+
+**Scope.** IG's CLI and everything before its first GP call.
+
+**Min class.** E3 + E1; E4 for the ledger bytes.
+
+**Violation.** A refusal with another exit, token or key set; a later token winning over an earlier one; a row or an adapter call after a refusal; a helper found through PATH or the cwd; a `GIT_*` var reaching GP.
+
+**Check.** One case per token; pairs of faults where the earlier token must win (a bad `--tier` plus a missing config gives `usage`; zero gates plus an unknown runner gives `no_gate_mapping`; a bad runner name plus a bad slug gives `bad_runner_name`). The config-change case uses a copied skills tree whose PC appends a comment line to the config, then runs the real PC. The env case sets `GIT_DIR` to a bogus path and reads GP's env through a logging GP in a copied tree.
+
+**B_f.** `C-INFRA-06.infra-script.json`: one row per token and per pair; mutants: the token order swapped; the slug read from `--slug`; `--config` with `..` accepted.
+
+**B_o.** IG with `--config missing.toml` on a live REPO: exit 2, `no_config`, ledger bytes unchanged.
+
+**Tautology notes.** The refusal token gets compared by TOK, never by a substring search over the whole answer.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-07 · Runner selection, and a phase with nothing to prove
+
+**Covers.** E-INFRA-05; open question 3.
+
+**Predicate.** Let r = `report.gates[G][T].runner` and F′ as §0.1 defines it over `report.gates[G][T].findings`.
+- A `local` runner: F′ non-empty gives exit 1, error `<codes[0]>: <codes joined by ", ">` (sorted). Else exit 0 with kind `local`, stage `infra:<r>`, proofs [], no row, no adapter call, skipped false.
+- Any other kind: F′ non-empty gives exit 1 with the same error form (`PROOF_VACUOUS` lands here, with no row; `adapter = 1` gives `BAD_TYPE: BAD_TYPE`). Then a runner with no `adapter` key gives `ADAPTER_MISSING: <r>`, exit 1, with `--resume-only` too. Then a guard: a current_hash that is not 64 lowercase hex, or an empty `files` list, gives exit 2 `config_check_failed: no current hash for <r>`.
+- On an exit-1 stop before any run, proofs = the full list, and each entry has row_id null, status null, skipped = (verdict_before == `pass`).
+- IG reads, runs and writes for r only: no other runner's proof gets a row or an adapter call.
+
+**Scope.** IG between the PC read and the first GP call.
+
+**Min class.** E3 + E1; E4 for the ledger bytes.
+
+**Violation.** A row or an adapter call for a local runner, a runner with F′ non-empty, a runner with no adapter, or another runner; an empty proof list reading skipped true.
+
+**Check.** CFG_A variants: tier C (local); `proof = []` on runner-a (PROOF_VACUOUS); `adapter = 1`; no adapter line; a second ci-hosted runner `runner-b` with its own broken workflow path while tier A maps to runner-a (runner-a still runs).
+
+**B_f.** `C-INFRA-07.infra-script.json`; mutants: the local path calls the adapter; P4 codes left in F′ (so a stale proof stops the run); ADAPTER_MISSING checked before F′.
+
+**B_o.** IG on tier C of a live REPO: exit 0, proofs [], ledger bytes unchanged.
+
+**Tautology notes.** "No row" gets read from the ledger bytes, never from the answer's `row_id` alone.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-08 · Resume per proof, in config order, stop at the first fail
+
+**Covers.** E-INFRA-04; design defaults 1 and 9.
+
+**Predicate.** For each proof p in config order, the verdict comes from the PC report read at the start. A `pass` verdict skips p (no row, no adapter call). Any other verdict (missing, failed, stale, open, unknown) runs p through GP with `--force`. After an edit of any runner file (the adapter included), every proof runs again, in order, on the new hash. The first proof whose run does not pass stops the run: later proofs keep their old verdicts and get no adapter call. A rerun when every proof reads `pass` writes no row and calls no adapter.
+
+**Formal.** calls = [p ∈ proof order | v(p) ≠ pass] cut after the first p whose row status ≠ pass.
+
+**Scope.** IG drive, non-local runners.
+
+**Min class.** E3 + E1; E4 for the rows.
+
+**Violation.** A pass proof run again; a non-pass proof skipped; a run past the first fail; a sorted order (kill-shard before red-canary).
+
+**Check.** T6 (no ledger: 2 rows, red-canary then kill-shard); a second drive (no row, no adapter line); an adapter edit plus a drive (2 new rows in config order); canary no-red (1 row, kill-shard no call, exit 1 `PROOF_FAILED: red-canary`); one proof pass plus one missing (1 row).
+
+**B_f.** `C-INFRA-08.infra-script.json`; mutants: a stage-level resume (skip all when the latest stage row passed); sorted proof order; no stop after a fail.
+
+**B_o.** T6 in a live REPO, then the second drive.
+
+**Tautology notes.** The order check reads the adapter log and the row order in the jsonl, two readers the script does not write through its answer.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-09 · Each proof row, read back and hash-checked
+
+**Covers.** E-INFRA-03; open question 1.
+
+**Predicate.** Each run writes one row with stage `infra:<r>`, checker = the proof name, slug = `project.slug`, inputs = the runner's report `files`, and model null. IG reads the row back by `row_id` from `.truth/ledger.jsonl`: it must exist with op `gate` and the same slug, stage, checker and status as the GP answer, else `driver_void: <proof>`, exit 2. The GP answer's `input_hash` and the row's `input_hash` must both equal the current_hash of the first PC read, else `HASH_MISMATCH: <proof>`, exit 1, and the run stops.
+
+**Scope.** IG drive, each GP call.
+
+**Min class.** E4 (the jsonl) + E3.
+
+**Violation.** A row with another stage, checker, slug, inputs or a model; a missing read-back; a hash change that reads as a pass.
+
+**Check.** Canary edit-during: exit 1, `HASH_MISMATCH: red-canary`, kill-shard gets no call, exactly 1 row; a fresh PC then reads red-canary `pass` at the new hash (a labeled residual, §2) and kill-shard `missing`. A copied tree whose GP prints a `row_id` that the jsonl lacks gives `driver_void: red-canary`.
+
+**B_f.** `C-INFRA-09.infra-script.json`; mutants: the hash check against the answer only; the read-back skipped; the slug taken from the feature slug.
+
+**B_o.** T6's two rows in a live REPO hold the four fields and one hash each.
+
+**Tautology notes.** The read-back reads the jsonl bytes, never GP's answer a second time.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-10 · The canary call, through GP, with no shell
+
+**Covers.** E-INFRA-02 (the adapter contract), E-INFRA-07 (stub runner only); design default 4.
+
+**Predicate.** For proof p, IG calls GP once. Before the `--` the flags form exactly this set of (flag, value) pairs, in any order: `--repo` <abs R>, `--slug` <project slug>, `--stage` `infra:<r>`, `--force`, `--checker-name` p, one `--input` per file in the runner's report `files`, and `--timeout` N only when given. No `--model`. The tail after `--` equals exactly [<abs adapter path>, `canary`, p]. The adapter starts with that argv, cwd = R, no shell, and no `GIT_*` env var. Results:
+
+| Case | Result |
+|---|---|
+| canary hangs past N | a fail row whose report starts `TIMEOUT after `; IG exit 1, `PROOF_FAILED: <p>` |
+| adapter not executable | a fail row whose report starts `CANNOT START: `; `PROOF_FAILED: <p>` |
+| silent, exit 0 | pass (the E-INFRA-07 limit, kept on purpose) |
+| GP exits 2 | `driver_refused: <p>: <GP's error>`, exit 2 |
+| GP answer void (not one JSON object, or no `row_id` on a run) | `driver_void: <p>`, exit 2 |
+
+**Scope.** IG's GP call and the adapter's start.
+
+**Min class.** E3 + E1; E4 for the rows.
+
+**Violation.** Any other argv, a shell, a `GIT_*` var, a `--model`, or a result row that differs.
+
+**Check.** A copied tree whose GP logs its argv; the adapter log (§0.3); `--timeout 1` with canary hang; mode 0644 on the adapter; canary silent.
+
+**B_f.** `C-INFRA-10.infra-script.json`; mutants: `shell=True`; a relative adapter path; the proof name missing from the tail.
+
+**B_o.** T6's adapter log in a live REPO: two lines, `canary red-canary` then `canary kill-shard`.
+
+**Tautology notes.** Canaries run against the stub only (E-INFRA-07); a test that runs a real runner reads out of scope, and a canary that proves nothing (silent) passing stays a named limit, not a claim of teeth.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-11 · `--resume-only` writes nothing and calls nothing
+
+**Covers.** E-INFRA-04.
+
+**Predicate.** With `--resume-only`: ledger bytes stay unchanged; no adapter log line and no no-spawn marker; mode `resume-only`; each entry = {proof, verdict_before, row_id null, status null, skipped = (verdict_before == `pass`)}; exit 0, except F′ non-empty or `ADAPTER_MISSING` (exit 1) or a refusal (exit 2).
+
+**Scope.** IG with the flag.
+
+**Min class.** E4 (ledger bytes) + E3.
+
+**Violation.** Any ledger byte change, an adapter call, a non-null row_id, or skipped true on a non-pass verdict.
+
+**Check.** After T6 (all pass): skipped true for both; after an adapter edit: both stale, skipped false, exit 0; with no ledger: both unknown; tier C: proofs [].
+
+**B_f.** `C-INFRA-11.infra-script.json`; mutant: the flag ignored (a drive runs).
+
+**B_o.** The workflow probe of C-INFRA-14 on a live REPO.
+
+**Tautology notes.** "Unchanged" compares bytes taken before and after, never the answer's claims.
+
+**Today.** Red: IG does not exist.
+
+#### C-INFRA-12 · The IG answer cannot lie
+
+**Covers.** E-INFRA-01.
+
+**Predicate.** stdout holds exactly one line: a JSON object with exactly the KEYS_IG keys. The process exit equals `exit`; ok == (exit == 0); error is null iff exit is 0. Each proofs entry holds exactly {proof, verdict_before, row_id, status, skipped}. An entry without a row: skipped = (verdict_before == `pass`); an entry with a row: skipped false; a non-pass proof not reached: row_id null, status null, skipped false. Top-level row_id and status come from the last proof that ran (null when none ran). Top-level skipped reads true iff exit is 0, proofs is non-empty, and every entry reads skipped. An exception gives exit 2 `internal_error: <Type>` and no traceback on stdout.
+
+**Formal.** skipped_top ⇔ exit = 0 ∧ proofs ≠ [] ∧ ∀e ∈ proofs: e.skipped.
+
+**Scope.** Every IG answer.
+
+**Min class.** E3 + E1.
+
+**Violation.** An extra or missing key; ok and exit that disagree; skipped true on an empty list; an error on exit 0.
+
+**Check.** Every IG case in this doc asserts the key set and the three equalities; a copied tree whose PC raises gives `internal_error`.
+
+**B_f.** `C-INFRA-12.infra-script.json`; mutants: skipped true on an empty list; ok true with exit 1.
+
+**B_o.** T6's answer in a live REPO.
+
+**Tautology notes.** An empty proofs list reading skipped true would count a phase that proved nothing as fresh; the claim forbids it by name (metric honesty).
+
+**Today.** Red: IG does not exist.
+
+### 1.4 The workflow: the `infra` arg
+
+#### C-INFRA-13 · A bad `infra` arg throws before any agent, phase or log call
+
+**Covers.** E-INFRA-06.
+
+**Predicate.** When `infra` is present and bad, PW throws before its first `agent`, `phase` or `log` call, with a message that starts `pipeline: infra: ` and names the bad key. It throws when: the value is not a plain object (`undefined`, `null`, an array, a string, a number); it holds a key other than `tier` and `config_path`; `tier` is absent or not exactly `A`, `B` or `C`; `config_path` is present but not a non-blank string, or starts with `/`, or holds a `..` segment, or holds CR or LF.
+
+**Scope.** PW's arg checks.
+
+**Min class.** E3 (the W-stub run) + E1.
+
+**Violation.** No throw; a throw after any call; a message without the prefix or the key.
+
+**Check.** One W-stub case per bad shape; the record's `threw` starts `pipeline: infra: ` and names the key, `threw_name` is none of the engine error names (`NOT_A_DELIBERATE_THROW` of `test_gate_phase_workflow.py`), and `calls`, `phases`, `logs` and `workflow_calls` are all empty. Control cases (no throw): `{tier: 'A'}`, `{tier: 'C', config_path: 'ci/pipeline.toml'}`.
+
+**B_f.** `C-INFRA-13.workflow.json`; mutants: the check moved after `phase('Spec')`; `tier: 'a'` accepted.
+
+**B_o.** A W-stub run with `infra: {tier: 'D'}` on a live scenario.
+
+**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text.
+
+**Today.** Red: PW ignores `args.infra` (no throw).
+
+#### C-INFRA-14 · The infra phase in PW: probe, then drive, void answers stop
+
+**Covers.** E-INFRA-01, E-INFRA-04, E-INFRA-06.
+
+**Predicate.**
+- Shape: one `phase('Infra proof')`; agent labels `infra-proof:probe` and `infra-proof:drive`; options `phase: 'Infra proof'`, model `sonnet`, effort `low` (the W-stub record shows both calls under the current phase `Infra proof`); prompt `${RELAY}${WHOLE}` + two newlines + the command. A new schema: `required` exactly [`process_exit`]; its properties hold every RELAY_SCHEMA name plus `phase`, `gate`, `tier`, `runner`, `kind`, `proofs`; `slug`, `stage`, `mode`, `error`, `gate`, `tier`, `runner`, `kind` and `proofs` admit null; `proofs` admits an array. RELAY_SCHEMA and TRUTH_SCHEMA stay unchanged.
+- Command: `python3 -I ${S}/infra_gate.py drive[ --resume-only] --repo ${SH(A.repo)} --config ${SH(CFG)} --gate codebase --tier ${TIER}`, with CFG = `infra.config_path` when present, else `.truth/pipeline.toml`, and no `--timeout`. The probe carries `--resume-only`; the drive does not.
+- Void rule: an answer reads void unless all hold: `exit` === `process_exit`; `phase` === `'drive'`; `mode` === the call's mode (`'resume-only'` for the probe, `'checker'` for the drive; null allowed only with exit 2); exit ∈ {0, 1, 2}; for exit 0 or 1: `slug` a string, `stage` a string starting `infra:`, `proofs` an array, `tier` === TIER, `gate` === `'codebase'`; the drive's slug and stage equal the probe's. A void answer pushes `{phase: 'infra-proof', row_id: null, status: null, skipped: false, error: 'no_driver_answer', proofs: null}` and returns done(`'infra-proof'`).
+- Flow: a probe exit 1 or 2 pushes its entry and returns done(`'infra-proof'`). A probe hit (exit 0 and skipped true) or a probe with proofs [] pushes the probe's entry and runs no drive. Else the drive runs; a drive exit other than 0 pushes its entry and returns done(`'infra-proof'`).
+- Entry: `{phase: 'infra-proof', row_id, status, skipped, error, proofs}` from the deciding answer: row_id, status and proofs as the answer gives them (undefined reads null), skipped = (the answer's `skipped` === true), error = the answer's `error` when it is a string, else null. When kind reads `local`, PW logs `infra-proof: runner: local, proofs: none; no row written` once.
+- Placement: after the truth phases when truth is present, else after dashboard-match on both of its paths, and only while stopped_at is null. No new top-level key in the returned value, and `models` keeps exactly its two keys (`inspector`, `author`). With `infra` present, four truth hits continue the run instead of ending it.
+
+**Scope.** PW with `infra` present.
+
+**Min class.** E3 (the W-stub run) + E1.
+
+**Violation.** A drive after a probe stop or a hit; a void answer read as a pass; a phase placed before dashboard-match; a new top-level key.
+
+**Check.** W-stub scenarios: probe hit; probe proofs [] (local, with the log line); probe exit 1; probe exit 2; drive exit 0, 1, 2; each void clause broken once (`exit` ≠ `process_exit`, `phase` `'gate'`, `mode` `'checker'` on the probe, exit 3, `stage` `'spec'`, `tier` `'B'` for TIER A, a drive slug unlike the probe's); four truth hits with infra present (the run goes on).
+
+**B_f.** `C-INFRA-14.workflow.json`; mutants: the void rule skips the mode check; the drive runs after a hit; the entry drops `proofs`.
+
+**B_o.** T10 in the W-stub (infra plus codebase, the codebase drive answering one fail): the `infra-proof` entry comes before the `codebase` entry, and stopped_at reads `codebase`.
+
+**Tautology notes.** The stub answers come from the scenario table, never from PW's own text; each void clause gets its own case, so one shared check cannot pass them all by accident.
+
+**Today.** Red: PW never reads `args.infra`.
+
+#### C-INFRA-15 · With neither new arg, the W-stub record equals PW₀'s in every mode
+
+**Covers.** The backward-compatibility rule for PW; E-INFRA-06, E-CODE-08.
+
+**Predicate.** For every W-stub scenario with neither `infra` nor `codebase` present, PW and PW₀ give equal records: the agent calls (label, prompt, options, schema), the `phase` calls, the logs, the throw (or none) and the returned value. The workflow `meta` stays unpinned.
+
+**Formal.** ∀ s ∈ Scenarios, `'infra' ∉ s.args ∧ 'codebase' ∉ s.args`: record(PW, s) = record(PW₀, s).
+
+**Scope.** PW in every mode: the Spec box alone, truth present, the not_run path, each stop.
+
+**Min class.** E3 + E1.
+
+**Violation.** Any record field differs.
+
+**Check.** The scenario tables of `test_truth_gate_workflow.py` and the gate-phase workflow tests, run on PW and on PW₀ from `git show` plus the digest.
+
+**B_f.** `C-INFRA-15.workflow.json`; mutants: RELAY_SCHEMA gains a key; four truth hits stop returning done(null) without infra.
+
+**B_o.** The tripwires `test_truth_gate_workflow` and `test_gate_phase_workflow` stay green.
+
+**Tautology notes.** PW₀ from `git show`, never the working tree.
+
+**Today.** Holds. Red-today pair: with `infra` present, the record shows the infra calls (base ignores the arg).
+
+### 1.5 The codebase script (`codebase_gate.py`)
+
+#### C-CODE-01 · CG's CLI and its refusal order
+
+**Covers.** E-CODE-01 (exit 0 pass, 1 findings, 2 refusal; a refusal writes no row), E-CODE-05 (`head_unknown`).
+
+**Predicate.**
+- CLI: `codebase_gate.py drive --repo R --slug S --handoff H --tier T [--config P] [--code-path C]… [--owned O]… [--resume-only] [--timeout N]`. S full-matches SLUG_RE. H, P, each C and each O follow the path rules of C-INFRA-06's `--config` (default P `.truth/pipeline.toml`). `--code-path` and `--owned` may repeat; each other flag appears at most once. T ∈ {A, B, C}. N holds digits only, reads ≥ 1, default 540.
+- An internal `check` subcommand takes the same flags minus `--resume-only` and always gets `--timeout N` from the drive. It prints one JSON line on stdout and nothing on stderr, and exits 0 (pass) or 1 (findings); 2 only for its own usage error.
+- A drive refusal prints exactly `{"ok": false, "exit": 2, "phase": "drive", "error": "<token>: <detail>"}` (these four keys), exits 2, writes no row, and starts no GP, adapter or test command.
+- Token order (the first that applies names the error):
+  1. `usage` (SLUG_RE included)
+  2. `no_config`
+  3. `config_check_failed`: PC's stdout holds not exactly one JSON object; PC's exit lies outside {0, 1, 2} or differs from the report's `exit`; or PC exits 2 with a reason that starts neither `no ledger: ` nor `zero gates: ` (detail = PC's reason)
+  4. `no_gate_mapping` (no gate `codebase`, no entry for T, a null runner, or a reason starting `zero gates: `)
+  5. `no_handoff`, when any of: H names no regular file or not one JSON object; `test_ids` not a non-empty list of non-empty strings; `test_command` blank or holding a line break; `test_files` not a non-empty list of objects with a string `path`; `fixtures` present but malformed; `claims_map` present, not null, and not an object with a string `path`; an absolute path or a `..` segment anywhere in the handoff's paths
+  6. `head_unknown` (`tests_worktree_head` null, missing, or not 40 lowercase hex; no fail-open default)
+  7. `code_path_empty` (a `--code-path` that holds zero tracked regular files once O gets removed; with no `--code-path`, a tracked tree with zero regular files outside O)
+- A null or absent `claims_map` does not refuse: it fails at the re-hash (C-CODE-04). An unknown runner does not refuse: it gives a fail row (C-CODE-03).
+- After the refusals, the drive pre-reads: verdict_before = `report.gates.codebase[T].verdict`; proof_ok = (verdict_before == `pass`) or (verdict_before == `advisory` and T == `C`); commit_ok = clean and descended (C-CODE-05). GP runs with `--force` unless proof_ok and commit_ok both hold.
+- The drive answer = GP's printed answer (no `phase` key) plus the CG_EXTRA keys. step, token, detail, commit and tree come from the report of the row that an integer `row_id` names, read back from the jsonl; else null. A report that does not parse gives token `CHECK_UNREADABLE`. The process exit equals GP's exit. No JSON from GP gives the refusal `driver_void` (exit 2).
+- With `--resume-only` the drive passes `--resume-only` to GP, never forces, exits 0 or 2, and writes nothing.
+
+**Scope.** CG's CLI, its refusals and its drive wrapper.
+
+**Min class.** E3 + E1; E4 for the ledger bytes.
+
+**Violation.** A refusal with another shape, token or exit; a later token winning; a row, a GP run or a test run after a refusal; a forced run skipped while a pre-read fails.
+
+**Check.** One case per token; pairs where the earlier token must win (a bad slug plus a missing handoff gives `usage`; zero gates plus a bad handoff gives `no_gate_mapping`; a v2 handoff with head null gives `head_unknown`; `--code-path docs/none` gives `code_path_empty`).
+
+**B_f.** `C-CODE-01.codebase-script.json`; mutants: head null read as "any head"; the token order swapped; `claims_map: null` refused.
+
+**B_o.** CG with `--handoff missing.json` on a live REPO: exit 2, `no_handoff`, ledger bytes unchanged.
+
+**Tautology notes.** The four-key refusal gets compared as a whole object, never by `ok` alone.
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-02 · The steps run in a fixed order, and the report says which one failed
+
+**Covers.** E-CODE-01.
+
+**Predicate.** The check runs four steps in this order and stops at the first failure: `proof_read` (C-CODE-03), `rehash` (C-CODE-04), `commit` (C-CODE-05), `run` (C-CODE-06). Its report (the row's report and its stdout line) holds exactly these keys: `gate` (`"codebase"`), `tier`, `runner`, `kind`, `verdict_before`, `advisory` (= verdict_before == `advisory`), `step` (one of the four names, or null), `token`, `detail` (sorted strings, cut to the first 100), `detail_count` (the count before the cut), `commit`, `tree`, `handoff_check` (CH's answer, or null when the re-hash did not run), `run_exit` (an integer, or null). commit and tree get computed first and read null only when git fails. A pass row: step null, token null, detail []. Each list inside `handoff_check` gets cut to its first 100 sorted entries. Every report parses with `json.loads`, and the whole line stays under GP's 65,536-byte stdout cap.
+
+**Scope.** Every check report.
+
+**Min class.** E4 (the row's report) + E3.
+
+**Violation.** A later step's token while an earlier step fails; a key missing or extra; a report that does not parse; a line over the cap.
+
+**Check.** Each failure planted alone and in pairs (a red proof plus a dirty tree reads `proof_read`; an edited fixture plus a failing id reads `rehash`; a dirty tree plus a failing id reads `commit`); a handoff with 150 edited files parses, with `detail_count` 150 and 100 entries.
+
+**B_f.** `C-CODE-02.codebase-script.json`; mutants: the commit step before the re-hash; the cap dropped.
+
+**B_o.** T7's pass row in a live REPO.
+
+**Tautology notes.** The order gets proven by pairs, since a single fault cannot tell an order apart.
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-03 · The proof read comes first, before resume, and a stale proof makes the green red
+
+**Covers.** E-CODE-02; design defaults 6 and 8; open question 4.
+
+**Predicate.** The check reads the mapping verdict v = `report.gates.codebase[T].verdict` before anything else:
+- `pass`: go on.
+- `advisory`: tier B gives token `ADVISORY_RUNNER` with detail = the mapping's findings; tier C goes on with advisory true (a pass row may follow); tier A never reads advisory (PC reads it `fail` with `ADVISORY_RUNNER`).
+- `fail`: token = the first sorted code; detail = all the mapping's codes (`UNKNOWN_RUNNER` included).
+- `unknown`: token `PROOF_UNREAD`, detail []. This covers PC exit 1 with an unknown mapping (for example `slug = 1`), PC exit 2 `no ledger: ` on tier A or B before any proof row, and, inside the check, any other PC exit 2.
+- A failing proof read makes proof_ok false, so the drive forces: an old codebase pass never hides a red proof. An old pass followed by a proof re-run red on the same hash gives a fail row and no adapter `run` call. A runner-file edit gives `PROOF_STALE` on tier A with no run. Findings of other runners, other gates, and global findings outside the mapping leave the row green.
+
+**Scope.** The proof-read step and the drive's force rule.
+
+**Min class.** E4 (rows) + E3.
+
+**Violation.** A pass row while the mapping reads fail or unknown on tier A or B; a run after a failing read; a resume skip that hides a red proof.
+
+**Check.** IG then CG on tier A (pass); an adapter edit then CG (`PROOF_STALE`, no `run` line in the adapter log); canary no-red after an old pass (fail row); tier B on `local` (`ADVISORY_RUNNER`); tier C on `local` with no ledger (goes on, advisory true); tier A with no ledger (`PROOF_UNREAD`); an unknown runner name (`UNKNOWN_RUNNER`); a second runner's broken file (row stays green).
+
+**B_f.** `C-CODE-03.codebase-script.json`; mutants: resume read before the proof; `unknown` read as pass; advisory read as pass on tier B.
+
+**B_o.** T7 then an adapter edit in a live REPO: a second row reading `PROOF_STALE`.
+
+**Tautology notes.** "No run" gets read from the adapter log, never from the report's `step`.
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-04 · The re-hash: CH on the merged bytes, before any test runs
+
+**Covers.** E-CODE-03.
+
+**Predicate.** CG calls CH as `[sys.executable, "-I", <CG folder>/../../execute/scripts/check_handoff.py, <abs H>, "--root", <abs R>]`. Tokens, the first that applies:
+1. `HANDOFF_CHECK_FAILED` when CH's stdout holds not exactly one JSON object, its exit lies outside {0, 1}, `ok` is not a boolean equal to (exit == 0), or `edited`, `missing` or `added` is non-empty; detail = the sorted union of those lists, or one non-empty string naming the fault.
+2. `CLAIMS_MAP_NOT_OK` when `claims_map` ≠ `"ok"`; detail [].
+3. `FIXTURES_NOT_LOCKED` when `fixtures` ≠ `"ok"`; detail [].
+4. `HANDOFF_CHECK_FAILED` when CH exited 1 for any other reason; detail [].
+A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in the report holds CH's answer.
+
+**Scope.** The re-hash step.
+
+**Min class.** E4 + E3.
+
+**Violation.** A pass after any locked byte changed; a token out of order; the test run reached after a re-hash failure.
+
+**Check.** A fixture byte edit: `HANDOFF_CHECK_FAILED`, the path in detail and in `handoff_check.edited`; a locked test edit: `HANDOFF_CHECK_FAILED`; a claims-map edit: `HANDOFF_CHECK_FAILED` (CH lists the map in `edited`); a v1 handoff naming a good map: `FIXTURES_NOT_LOCKED`; a v1 handoff with no map: `CLAIMS_MAP_NOT_OK`; a new fixture file for a handoff id: `HANDOFF_CHECK_FAILED` (`added`).
+
+**B_f.** `C-CODE-04.codebase-script.json`; mutants: `fixtures: "unlocked"` accepted; `added` ignored; CH found through PATH.
+
+**B_o.** A fixture edit committed in a live REPO, then CG: a fail row at step `rehash`.
+
+**Tautology notes.** CH runs as a separate process from its own file; a stubbed CH answer reads out of scope for the B_o case.
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-05 · The commit under gate: clean, descended from the tests, never merged by the phase
+
+**Covers.** E-CODE-05; design defaults 2 and 7; open question 5.
+
+**Predicate.**
+- `tree_dirty`: from `git status --porcelain=v1 -z --untracked-files=all`, a path counts when it lies under a code path (or anywhere, when no `--code-path` is given) and not under O. Ignored files do not count; both paths of a rename count. Detail = the counted paths, sorted.
+- Then `not_descended`: `git merge-base --is-ancestor <head> HEAD` fails, or git does not know the head; detail [head].
+- commit = the full 40-hex `HEAD`; tree = the full `HEAD^{tree}`.
+- The pre-read runs before resume and forces (C-CODE-01): a dirty tree or a HEAD not descended from the head gives a fail row even when the inputs match an old pass.
+- CG never merges, pushes, commits, checks out or resets.
+
+**Scope.** The commit step and the drive's pre-read.
+
+**Min class.** E3 + E4.
+
+**Violation.** A pass row with a counted dirty path, or with a HEAD that does not descend from the head; a change to HEAD, the index or a ref by CG.
+
+**Check.** An untracked file in `src/` after a pass (a forced fail row, `tree_dirty`, the path in detail); a new file under `.truth/` (still clean); a file ignored through `.git/info/exclude` (still clean); a staged rename of `src/widget.py` (both paths in detail); a HEAD on an orphan branch whose one commit holds the same tree (`not_descended`, detail [commit 1]); `--code-path src` with an untracked file under `docs/` (still clean); refs, index and HEAD bytes equal before and after every case.
+
+**B_f.** `C-CODE-05.codebase-script.json`; mutants: untracked files ignored; `--is-ancestor` arguments swapped; the pre-read after resume.
+
+**B_o.** T7 in a live REPO: `commit` and `tree` equal `git rev-parse HEAD` and `HEAD^{tree}`.
+
+**Tautology notes.** git gets read by the test itself, never through CG's report.
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-06 · Every handoff test id reads green, by script, on the gated commit
+
+**Covers.** E-CODE-04; design default 3.
+
+**Predicate.**
+- An ids file holds the handoff's `test_ids` as LF-ended lines in handoff order, under `tempfile.gettempdir()`, removed after the run.
+- With an `adapter` key on the mapped runner: argv `[<abs adapter>, "run", "--commit", <HEAD>, "--test-command", <handoff test_command>, "--ids-file", <path>]`, no shell, cwd R, no `GIT_*` env var; the stripped stdout must hold one JSON object; the adapter gets N seconds and GP gets N + 60. An adapter exit other than 0, or a timeout, gives `RESULT_UNREADABLE`.
+- With no `adapter` key: `shlex.split(test_command)`, no shell, cwd R, env `TRUTH_RUN_RESULT` (a fresh temp path), `TRUTH_RUN_IDS` (the ids file) and `TRUTH_RUN_COMMIT` (HEAD); CG reads the result file and records `run_exit`. An exit other than 0, a timeout, or no file gives `RESULT_UNREADABLE`.
+- The handoff's `test_command` gets used, never `[tests].command`.
+- Tokens, the first that applies:
+  1. `RESULT_UNREADABLE`: not exactly one object, schema ≠ `truth-run-result/1`, a missing key among `schema`, `commit`, `results`, `env_error`, a non-boolean `env_error`, `results` not an object, or a status outside pass, fail, skip, error; detail = exactly one non-empty string
+  2. `RUN_OF_OTHER_COMMIT`: `commit` ≠ HEAD as an exact string (a short id fails); detail [the result's commit]
+  3. `ENV_ERROR`: `env_error` true
+  4. `EMPTY_RESULT`: `results` holds no entry
+  5. `ID_MISSING`: a handoff id absent from `results`; detail = the missing ids, sorted
+  6. `ID_NOT_GREEN`: a handoff id reading skip, fail or error; detail = those ids, sorted
+  7. `UNMERGED_SHARD_RESULT`: kind `ci-hosted` and `merged` not exactly true (`shards` stays unchecked)
+- Extra ids in `results` change nothing.
+
+**Scope.** The run step.
+
+**Min class.** E3 + E4.
+
+**Violation.** A pass with any id not green, a skip read as green, a result for another commit, an env error, an empty set, an unmerged ci-hosted result, or the config's command used.
+
+**Check.** Each run mode of §0.3 on tier A, and each local mode on tier C; the adapter log shows argv and no `GIT_*`; the local log shows the handoff's command ran (a run of `[tests].command` writes no result file, so it reads red); extra-id reads pass.
+
+**B_f.** `C-CODE-06.codebase-script.json`; mutants: skip read as green; a prefix match on commit; `[tests].command` used; `merged` read as truthy.
+
+**B_o.** T10's failing id in a live REPO: `ID_NOT_GREEN` with that id.
+
+**Tautology notes.** The stub writes what the case asks; the check never reads its own expected value from the stub. An empty result set reads `EMPTY_RESULT`, never a pass (metric honesty).
+
+**Today.** Red: CG does not exist.
+
+#### C-CODE-07 · The row's inputs, one row per change, and resume
+
+**Covers.** E-CODE-06; design default 7.
+
+**Predicate.**
+- Inputs, sorted and unique: H; the claims map path when present; every `test_files` path and every `fixtures.files` path; the config path; `report.runners[r].files`; the code files = `git ls-files -z` (limited to the code paths when given) minus O, regular non-symlink files only. Inputs that are not regular files get dropped.
+- GP runs as `gate_phase.py --repo R --slug S --stage codebase [--force] --timeout <N+60> --input … -- <sys.executable> -I <abs CG> check …`; the probe carries `--resume-only` and no `--force`. The row's checker reads `codebase_gate.py`; model null.
+- Unchanged bytes after a pass give no second row (a resume hit: skipped true). A code, fixture, test, map, config or adapter edit gives a new row.
+- `--resume-only` writes nothing and never forces.
+
+**Scope.** The drive's GP call and the row.
+
+**Min class.** E4 + E3.
+
+**Violation.** A second row on unchanged bytes; no row after an input edit; an owned path in the inputs; a symlink in the inputs.
+
+**Check.** T7 then the same drive (no new row, skipped true); a committed edit to `src/widget.py` (a new pass row: the input hash moved); a committed fixture edit and a committed adapter edit (each a new row); a committed symlink under `src/` (absent from the inputs); the row's input paths equal the oracle list built by the test from git and the config.
+
+**B_f.** `C-CODE-07.codebase-script.json`; mutants: owned paths left in; the runner files left out.
+
+**B_o.** T7 twice in a live REPO: one row.
+
+**Tautology notes.** The oracle list gets built from `git ls-files` by the test, never from CG's own list.
+
+**Today.** Red: CG does not exist.
+
+### 1.6 The pill (`ledger.py pills`)
+
+#### C-CODE-08 · `pills` reads stage `codebase`
+
+**Covers.** E-CODE-07; design default 5.
+
+**Predicate.** For each element e that `pills(slug, element)` lists (the element set and its slug es keep LG₀'s rule), `verified` = the gate row with the highest id among rows with slug = es and stage exactly `codebase` exists and has status exactly `pass`. `element`, `slug`, `validated` and `owner` keep LG₀'s rule, and the CLI `ledger.py --repo R [--slug S] pills [--element ID]` keeps printing one object `{"pills": [...]}`. No other stage feeds `verified`: not `ship`, not `Codebase`, not `infra:<r>`.
+
+**Formal.** For every write sequence W through LG's API or CLI: pills(LG, W) = pills(LG₀, W′), where W′ = W with each gate row's stage `codebase` written as `ship` and each `ship` written as `ship-old`.
+
+**Scope.** LG `pills()` and its CLI.
+
+**Min class.** E3 (LG in a fresh temp repo) + E1; E4 for the rows written.
+
+**Violation.** verified true with no latest `codebase` pass for es; verified false with one; any other key, or the CLI shape, differs from LG₀ under the mirror.
+
+**Check.** A fresh repo per row; `link(s, "element:E-1", "requirement:R-1")` under slug `s`; gate rows written through `Ledger.gate` (any checker, inputs []). Hand-written expected values for E-1:
+
+| Row | Gate rows, in write order | Expected |
+|---|---|---|
+| 08a | `codebase` pass | verified true |
+| 08b | `codebase` pass, then `codebase` fail | verified false |
+| 08c | `codebase` fail, then `codebase` pass | verified true |
+| 08d | `ship` pass only (a hand-written row) | verified false |
+| 08e | `codebase` pass under slug `t` only | verified false |
+| 08f | none | verified false, validated false, owner null |
+| 08g | `codebase` pass, plus `signoff(s, "E-1", "acme-owner", "D-1", "yes")` | verified true, validated true, owner `acme-owner` |
+| 08h | 08a, read through the CLI: `ledger.py --repo R --slug s pills` and `ledger.py --repo R pills --element E-1` | each prints one object `{"pills": [...]}` whose E-1 entry reads verified true |
+| 08i | stage `Codebase` pass | verified false |
+| 08j | stage `infra:runner-a` pass | verified false |
+
+Each row also runs the mirror: LG on W and LG₀ on W′ give equal lists.
+
+**B_f.** `C-CODE-08.ledger-pill.json`: rows 08a–08j, each with its writes, the expected entry, and `today` (08a, 08c, 08d, 08g and 08h read red at base; the rest hold). Mutants: the read left at `ship`; any stage read; the slug filter dropped; the stage compared without case.
+
+**B_o.** T7 then T8 in a live REPO: after CG's pass row for slug `widget`, with E-1 linked under `widget`, `ledger.py --repo REPO --slug widget pills` reads verified true.
+
+**Tautology notes.** The expected values stay hand-written per row, never computed by LG. The mirror runs LG₀ from `git show` plus the digest, an oracle the build cannot edit; a mirror of LG with itself reads red in the null-oracle run (08a differs).
+
+**Today.** Red: base reads `ship` (line 164). Supersedes the C-LEDGER-05 `ship` sentence (the superseded table). Freshness against the bytes on disk stays out (BOX-12).
+
+### 1.7 The workflow: the `codebase` arg
+
+#### C-CODE-09 · A bad `codebase` arg throws before any agent, phase or log call
+
+**Covers.** E-CODE-08 (the arg checks and the agreement rule).
+
+**Predicate.** A good path = a string that is not blank, does not start with `/`, holds no `..` segment (split on `/`), and holds no CR or LF. When `codebase` is present and bad, PW throws before its first `agent`, `phase` or `log` call, with a message that starts `pipeline: codebase: ` and, for a bad key, names that key. It throws when:
+- the value is not a plain object (`undefined`, `null`, an array, a string, a number, `true`);
+- it holds a key other than `handoff_path`, `tier`, `config_path`, `code_paths` and `build_branch`;
+- `handoff_path` is absent or not a good path;
+- `tier` is absent or not exactly `A`, `B` or `C`;
+- `config_path` is present and not a good path;
+- `code_paths` is present and not a non-empty array of good paths (`[]` throws);
+- `build_branch` is present and not a non-blank string, or holds CR or LF, or starts with `/`, or holds a `..` segment.
+
+When `infra` is present too (and passes C-INFRA-13), PW also throws, with the same prefix, when `codebase.tier` !== `infra.tier` (naming `tier`), or when collapse(`${A.repo}/${c}`) !== collapse(`${A.repo}/${i}`) (naming `config_path`), where c and i = each arg's `config_path`, or `.truth/pipeline.toml` when absent. Every check runs before the formula-probe agent. The order among several bad keys stays unpinned: a case with two bad keys accepts either name.
+
+**Formal.** bad(codebase) ⇒ threw ∧ prefix(threw) = `pipeline: codebase: ` ∧ calls = phases = logs = workflow_calls = [].
+
+**Scope.** PW's arg checks.
+
+**Min class.** E3 (the W-stub run) + E1.
+
+**Violation.** No throw for a bad shape; a throw for a good one; a throw after any call; a message without the prefix or the key.
+
+**Check.** One W-stub case per bad shape: the record's `threw` starts `pipeline: codebase: ` and holds the key name; `threw_name` is none of the engine error names; `calls`, `phases`, `logs` and `workflow_calls` are all empty. Bad shapes: `null`; `[]`; `'x'`; `1`; `true`; `{}`; `{handoff_path: 'docs/specs/widget-handoff.json'}` (no tier); tier `'a'`, `'D'`, `''`; handoff_path `''`, `'  '`, `'/abs.json'`, `'docs/../x.json'`, `'a\nb.json'`, `'a\rb.json'`, `5`; config_path `'/x.toml'`, `'..'`; code_paths `[]`, `'src'`, `['src', '']`, `['../src']`; build_branch `''`, `'a\nb'`, `'/x'`, `'a/../b'`, `7`; an extra key `owner`; with infra `{tier: 'A'}`: codebase tier `'B'` (names `tier`), codebase config_path `ci/other.toml` (names `config_path`). Controls, each with no throw and `Spec` in `phases`: `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`; the same with every optional key good (`config_path: 'ci/p.toml'`, `code_paths: ['src']`, `build_branch: 'build/widget'`); infra `{tier: 'A'}` with codebase config_path `./.truth/pipeline.toml`; infra config_path `.truth//pipeline.toml` with codebase config_path absent.
+
+**B_f.** `C-CODE-09.workflow.json`; mutants: the agreement check dropped; `code_paths: []` accepted; the check moved after `phase('Spec')`; `tier: 'a'` accepted; config paths compared as raw strings (the `./` control throws).
+
+**B_o.** A W-stub run with `codebase: {handoff_path: 'docs/../x.json', tier: 'A'}` on a live scenario: a throw naming `handoff_path`, zero calls.
+
+**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text. Each bad shape gets its own case, so one shared refusal cannot pass them all by accident, and the controls prove the checks refuse no good arg.
+
+**Today.** Red: PW ignores `args.codebase` (no throw).
+
+#### C-CODE-10 · The optional build branch: one fast-forward adopt between the probe and the drive
+
+**Covers.** E-CODE-05, E-CODE-08; design default 2; open question 2.
+
+**Predicate.** Let BB = `codebase.build_branch` when present.
+- When BB is present and the probe answer is not void (C-CODE-11) and exits 0 (a hit or a miss), PW makes exactly one call between the probe and the drive: label `codebase:adopt`; options phase `Codebase`, model `sonnet`, effort `low`, schema = the C-CODE-11 schema; prompt `${RELAY}${WHOLE}` + two newlines + the command.
+- Command: `python3 -I ${S}/truth_gate.py adopt --root ${SH(A.repo)} --branch ${SH(BB)}`, then ` --scripts-dir ${SH(T.scripts_dir)}` only when `truth` is present, then ` --scripts-dir ${SH(S)}`, then ` --protect ${SH(d)}` for each d of [A.spec, ...A.design], in that order. Never `--allow-missing`, `--facts` or `--facts-sha`.
+- No adopt call without BB, after a void probe, or after a probe exit 2.
+- The adopt answer reads void when it is not an object, its `phase` !== `'adopt'`, it has no `exit` key, `exit` !== `process_exit`, or `exit` is 0 and `adopted` !== true: entry error `no_driver_answer`. A non-void answer with exit ≠ 0: entry error `adopt_failed: ${TOK(error)}` (`unknown` when `error` is not a string). Either way the `codebase` entry = `{phase: 'codebase', row_id: null, status: null, skipped: false, error}`, the run returns done(`'codebase'`), and no drive call follows.
+- An adopt with exit 0 and adopted true leads to the drive (C-CODE-11), after a probe hit too: the hit was read before HEAD moved.
+
+**Formal.** adopt_called ⇔ BB present ∧ ¬void(probe) ∧ probe.exit = 0; drive_called after an adopt ⇔ ¬void(adopt) ∧ adopt.exit = 0 ∧ adopt.adopted = true.
+
+**Scope.** PW's codebase phase with `build_branch` present.
+
+**Min class.** E3 (the W-stub run) + E1; E4 (git refs and the jsonl read back) for the live case.
+
+**Violation.** An adopt without BB, after a probe stop, or with a flag outside the list; a drive after an adopt failure or a void adopt; no adopt after a probe hit while BB is present.
+
+**Check.** W-stub scenarios, each asserting the label list, the adopt command, the entry and stopped_at:
+- BB with a probe miss: labels probe, adopt, drive in that order; BB with a probe hit: probe, adopt, drive; no BB with a hit: probe only; BB with a probe exit 2: probe only;
+- BB `feat/a b`: the command holds `--branch 'feat/a b'`; truth absent: one `--scripts-dir` (S); truth present: two, `T.scripts_dir` first; `design: ['docs/d1.md', 'docs/d2.md']`: three `--protect` (the spec, then d1, then d2);
+- an adopt answering `{phase: 'adopt', ok: false, exit: 2, process_exit: 2, error: 'not_fast_forward: build/widget'}`: entry error `adopt_failed: not_fast_forward`, no drive; error `5`: `adopt_failed: unknown`;
+- void adopts, one each: phase `'drive'`; exit ≠ process_exit; exit 0 without `adopted`; exit 0 with `adopted: false`. Each gives `no_driver_answer` and no drive.
+
+**B_f.** `C-CODE-10.workflow.json`; mutants: `--allow-missing` added; no adopt after a hit; the drive runs after an adopt failure; `adopted: false` read as adopted.
+
+**B_o.** The live relay on REPO, tier C, codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'C', build_branch: 'build/widget'}`, where `build/widget` holds one commit on top of HEAD (an edit to `src/widget.py`): after the run, `git rev-parse HEAD` = that branch tip, and the `codebase` row's report `commit` = the tip. A second REPO whose `build/widget` forks from commit 1 with a commit of its own: entry error `adopt_failed: not_fast_forward`, HEAD unchanged, the ledger bytes equal the bytes before the run, and no `codebase:drive` call.
+
+**Tautology notes.** TG's own refusals come from the live branch shapes in the B_o, never from a stub; the W-stub cases pin only what PW does with each answer. The flag list gets compared as a whole command string, so an added flag reads red.
+
+**Today.** Red: PW never reads `args.codebase`.
+
+#### C-CODE-11 · The codebase phase in PW: probe, drive, and the void rule
+
+**Covers.** E-CODE-08 (the calls, the cross-check, the entry), E-CODE-01, E-CODE-05; open question 5.
+
+**Predicate.**
+- Shape: one `phase('Codebase')`; labels `codebase:probe`, `codebase:adopt` (C-CODE-10) and `codebase:drive`; options phase `Codebase`, model `sonnet`, effort `low`; prompt `${RELAY}${WHOLE}` + two newlines + the command. One new schema object serves the three labels: `type` object, `required` exactly [`process_exit`], properties = every RELAY_SCHEMA name plus `phase`, `adopted` (boolean) and the CG_EXTRA names, where `resume` admits object or null; `verdict_before`, `step`, `token`, `commit` and `tree` admit string or null; `proof_ok` and `commit_ok` admit boolean; `detail` admits array or null; every other RELAY_SCHEMA name keeps its RELAY_SCHEMA type. RELAY_SCHEMA and TRUTH_SCHEMA stay unchanged.
+- Command: `python3 -I ${S}/codebase_gate.py drive`, then ` --resume-only` on the probe only, then ` --repo ${SH(A.repo)} --slug ${A.slug} --handoff ${SH(H)} --config ${SH(CFG)} --tier ${TIER}`, then ` --code-path ${SH(p)}` for each p of `code_paths` in array order, then ` --owned ${SH(o)}` for o = `docs/inspections/${A.slug}-spec-inspection.md`, then (only when `truth` is present) TP.facts, TP.handoff and TP.map, in that order. H = `codebase.handoff_path`; CFG = `codebase.config_path`, else `.truth/pipeline.toml`; TIER = `codebase.tier`. No `--timeout`.
+- Void rule: an answer r reads void when any of these holds:
+  1. r is not an object, has no `exit` key, or r.exit !== r.process_exit;
+  2. r.phase === `'drive'` and r.exit !== 2;
+  3. r.phase !== `'drive'` and (r.slug !== A.slug, or r.stage !== `'codebase'`, or r.mode !== the call's mode: `'resume-only'` for the probe, `'checker'` for the drive);
+  4. a probe exit outside {0, 2}, or a drive exit outside {0, 1, 2};
+  5. a probe exit 0 that is neither GPhit nor GPmiss, where GPhit = (skipped === true ∧ ok === true ∧ resume is an object with skip === true) and GPmiss = (skipped === false ∧ ok === false ∧ resume is an object with skip === false).
+- hit = GPhit ∧ r.proof_ok === true ∧ r.commit_ok === true.
+- Flow:
+  - a void probe, drive or adopt: the entry `{phase: 'codebase', row_id: null, status: null, skipped: false, error: 'no_driver_answer'}`, then done(`'codebase'`);
+  - probe exit 2: the entry from the probe, then done(`'codebase'`);
+  - BB present: the adopt of C-CODE-10, then (on its success) the drive;
+  - BB absent and a hit: the entry from the probe, then done(null), with no drive call;
+  - else the drive: the entry from the drive; a drive exit other than 0 gives done(`'codebase'`), else done(null).
+- The entry from an answer r: `{phase: 'codebase', row_id, status, skipped, error}`, with row_id and status as r gives them (undefined reads null), skipped = (r.skipped === true), error = r.error when it is a string, else null. Only when row_id is a number does the entry also hold `commit` and `tree` (each r's value when a string, else null). `phases` holds at most one `codebase` entry, the last one written. The returned value gains no new top-level key, and `models` keeps exactly its two keys (`inspector`, `author`).
+
+**Formal.** labels(Codebase) = [probe] ++ (BB ∧ P ? [adopt] : []) ++ (D ? [drive] : []), where P = ¬void(probe) ∧ probe.exit = 0, and D = P ∧ (BB ? adopt succeeded : ¬hit).
+
+**Scope.** PW with `codebase` present, from `phase('Codebase')` to the return.
+
+**Min class.** E3 (the W-stub run) + E1; E4 (the jsonl) for the live relay case.
+
+**Violation.** A drive after a probe stop, or after a hit with no BB; a void answer read as a pass or as a row; a second `codebase` entry; `commit` or `tree` on an entry with no numeric row_id; a command with another flag or order; a new top-level key.
+
+**Check.** W-stub scenarios, each asserting the labels, the commands, the entry and stopped_at:
+- probe miss, drive pass (row_id 7): stopped_at null; the entry holds commit and tree;
+- probe miss, drive fail (exit 1, status fail): stopped_at `codebase`; drive exit 2 (a GP refusal through CG, mode `checker`): stopped_at `codebase`, entry error = the answer's error;
+- probe hit with no BB: no drive call; the entry reads skipped true and holds no `commit` or `tree` key; stopped_at null;
+- GPhit with proof_ok false: the drive runs; GPhit with commit_ok false: the drive runs;
+- probe exit 2 (a CG refusal `{ok: false, exit: 2, process_exit: 2, phase: 'drive', error: 'no_handoff: docs/specs/widget-handoff.json'}`): entry error = that error, stopped_at `codebase`, no drive;
+- each void clause broken once: exit ≠ process_exit; stage `'spec'`; mode `'checker'` on the probe; slug `'other'`; phase `'drive'` with exit 0; probe exit 1; drive exit 3; a probe exit 0 with skipped true and ok false;
+- `code_paths: ['src', 'lib x']`: two `--code-path`, the second quoted `'lib x'`; truth present: four `--owned`, in order; `config_path: 'ci/p.toml'`: `--config ci/p.toml`;
+- the schema validates every live CG answer shape (pass, fail, skip, a CG refusal, a GP refusal through CG) under the test's minimal validator.
+
+**B_f.** `C-CODE-11.workflow.json`; mutants: the hit ignores proof_ok; `--timeout` added to the command; the owned list drops the inspection report (the B_o reads `tree_dirty`); the void rule skips the mode check; commit and tree added on a skip.
+
+**B_o.** The live relay on REPO, tier A, run mode all-pass, infra `{tier: 'A'}` and codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`, with an untracked `docs/inspections/widget-spec-inspection.md` present: each recorded codebase answer validates against the schema; the `codebase` entry reads status pass; its row_id names the jsonl's last row (stage `codebase`, slug `widget`); its commit and tree equal `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` read by the test.
+
+**Tautology notes.** The stub answers come from the scenario table, never from PW's text; each void clause gets its own case; the B_o reads git and the jsonl itself, never through PW's entry.
+
+**Today.** Red: PW never reads `args.codebase`.
+
+#### C-CODE-12 · The order spec → truth → infra-proof → codebase, and the stop rule
+
+**Covers.** E-CODE-08 (the order, the stop rule, its pass/fail case), E-INFRA-06.
+
+**Predicate.**
+- The `phase()` titles of a run appear in this relative order: `Spec`, `Spec inspection`, `Dashboard match`, `Truth`, `Infra proof`, `Codebase`. Agent labels: the existing ones, then `infra-proof:probe`, `infra-proof:drive`, `codebase:probe`, `codebase:adopt`, `codebase:drive`, each only when its rule calls it.
+- A new phase starts only while stopped_at is null. A stop in any earlier phase (spec, spec-inspection, dashboard-match, a truth phase, infra-proof) means no `phase()` call and no agent call of any later new phase, and the returned stopped_at names that earlier phase.
+- With `infra` or `codebase` present, four truth hits go on to the new phases instead of returning done(null), and so does a clean truth run (no throw, four checker exits 0). A thrown child still returns done(`'handoff'`), and no new phase runs.
+- `codebase` without `infra`: no `Infra proof` phase and no `infra-proof:*` call, while the codebase phase runs (CG still reads the proof, C-CODE-03). `infra` without `codebase`: no `Codebase` phase and no `codebase:*` call.
+- On the dashboard-false path, the new phases follow the `not_run` entry (and the truth phases, when present).
+- In the returned `phases`, the `infra-proof` entry comes before the `codebase` entry. With neither new arg, C-INFRA-15 governs.
+
+**Formal.** run = Spec · Insp · Dash · [Truth] · [Infra] · [Code], where each bracketed part runs iff its arg is present (`truth`, `infra`, `codebase`) and stopped_at = null after the part before it.
+
+**Scope.** PW's top-level flow with `infra` or `codebase` present.
+
+**Min class.** E3 (the W-stub run) + E1; E4 (the jsonl) for the live relay case.
+
+**Violation.** A new phase before the truth phases or before dashboard-match; a new phase after a stop; four truth hits that end the run while a new arg is present; an `Infra proof` phase without `infra`; a codebase phase skipped because `infra` is absent.
+
+**Check.** W-stub scenarios:
+- each of the 8 combinations of `truth`, `infra` and `codebase` present, with all-pass answers: the phase and label order above;
+- with both new args present, one stop planted per case (spec, inspection, dashboard-match, a truth checker drive, a truth throw, an infra-proof probe exit 1, an infra-proof drive exit 1): no later new-phase call, and stopped_at names the planted stop;
+- four truth hits with `codebase` present: the codebase phase runs;
+- dashboard false with both new args: the `not_run` entry, then `infra-proof`, then `codebase`.
+
+**B_f.** `C-CODE-12.workflow.json`; mutants: infra-proof placed before truth; four truth hits end the run while `codebase` is present; codebase runs after an infra-proof stop; codebase skipped when `infra` is absent.
+
+**B_o.** T10 through the live relay on REPO (tier A, canary yes, run mode one-fail, infra `{tier: 'A'}`, codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`): stopped_at `codebase`; the jsonl holds the two `infra:runner-a` rows, then exactly one `codebase` row, which is its last row; that row reads status fail, with token `ID_NOT_GREEN` and the second handoff id in its report's detail; its id equals the `codebase` entry's row_id; no agent call follows `codebase:drive`.
+
+**Tautology notes.** The order reads the stub's phase and call logs. Each stop case plants one stop, so a run that never reaches the new phases cannot pass the all-pass cases. The B_o reads the jsonl rows, never PW's entries.
+
+**Today.** Red: PW runs no infra-proof or codebase phase.
+
+---
+
+## 2 · Loophole register
+
+Each row names a way a run could read green while reality is bad, and what stops it. "Labeled" means the doc names the limit and a report, log line or this section shows it; no claim closes it.
+
+### 2.1 Stopped or labeled
+
+| Loophole | Stopped by | How |
+|---|---|---|
+| A canary that always exits 0 | labeled: E-INFRA-07, design default 4 | The phase passes it; the doc says so and no test claims otherwise. Canaries run against the stub only (C-INFRA-10). |
+| A stage-wide resume hiding a proof that never ran | C-INFRA-08 | Resume reads one verdict per proof, in config order. |
+| Proof rows under the wrong slug | C-INFRA-06, C-INFRA-09; open question 1 | The slug comes from the config bytes; each row gets read back by `row_id` with slug, stage, checker and status matched. |
+| A proof row written on other bytes | C-INFRA-09 | `HASH_MISMATCH`, exit 1, and the run stops. |
+| An old codebase pass after a proof turns red | C-CODE-03 | The proof read comes before resume; a stale proof forces a run, and the run fails. |
+| A file left untracked or edited after a pass | C-CODE-05 | The commit pre-read forces a fresh run, and `tree_dirty` fails it. |
+| An adapter edited after its proof passed | C-INFRA-04, C-CODE-03 | The adapter joins the runner's hashed files, so the hash moves, the proof reads stale, and CG fails with `PROOF_STALE` before any test runs. |
+| A skip read as green; a result for another commit; an env error; an empty result; an unmerged shard result | C-CODE-06 | `ID_NOT_GREEN`, `RUN_OF_OTHER_COMMIT`, `ENV_ERROR`, `EMPTY_RESULT`, `UNMERGED_SHARD_RESULT`. |
+| The config's `[tests].command` run in place of the handoff's | C-CODE-06 | Only the handoff's command runs; a run of the other writes no result file and reads red. |
+| A phase with no proofs read as proven; skipped true on an empty proof list | C-INFRA-07, C-INFRA-12 | `proof = []` reads `PROOF_VACUOUS`, exit 1; an empty list never reads skipped true; a local runner writes no row and says so in a log line (C-INFRA-14). |
+| An agent answer that does not match its call | C-INFRA-14, C-CODE-10, C-CODE-11 | The void rule stops the run with `no_driver_answer`. |
+| An agent's own report of a pass | the cross-check, plus the live relay (§0.4) | Every row claim's live case reads the rows back from the jsonl and git, never from an answer. |
+| A W-stub test that never sees a real row | the live relay (§0.4) | The B_o of C-CODE-10, C-CODE-11 and C-CODE-12 runs the recorded commands on REPO. |
+| A hand-written `ship` row turning the pill | C-CODE-08 | The pill reads stage `codebase` only. |
+| `--checker-name` forging a row at another stage | C-INFRA-03 | Outside `infra:` stages the flag refuses and writes nothing. |
+| A probe hit read before the build branch moves HEAD | C-CODE-10 | With `build_branch`, the adopt and the drive run after a hit too. |
+| A ci-hosted result made by a local command | labeled | `UNMERGED_SHARD_RESULT` trusts the adapter's JSON; the sharded merge check stays out (§3). |
+
+### 2.2 Residuals (labeled, not closed)
+
+- A handoff rewritten by hand with new hashes: CG re-hashes the bytes against whatever the handoff says (C-CODE-04), so the rewrite passes.
+- Tier C advisory greens: a tier C `local` run writes a `pass` row that turns verified true, with `advisory` in the report (design default 6).
+- Config findings on runners the codebase gate does not use leave its row green (design default 8); `pipeline_config.py` run alone stays the whole-config check.
+- An open item on an older proof row: the latest row per proof decides (PC's read), so a later pass leaves the old item open without blocking.
+- Proof rows written by a hand-run GP: a person who runs `gate_phase.py` at stage `infra:<r>` writes a row IG and CG then read as proof; the ledger names no author.
+- An adapter that edits its own files during a canary: GP writes the row on the new bytes, so IG fails that run with `HASH_MISMATCH`, but the next run reads the row as proven and skips that proof.
+- A test command that edits its own inputs: the row's inputs hold the bytes after the run; the next pre-read sees the dirty tree and forces a run.
+- HEAD moved with the tracked bytes unchanged: whole-tree hashing (design default 7) gives a resume hit, so the old row stands and names the older commit.
+- `codebase.handoff_path` unlike the truth phase's handoff: no claim asks them to match; CG re-hashes whatever handoff it gets.
+- A non-local runner with no adapter: no row and a fail (open question 3), never a pass.
+- The pill keeps LG₀'s boolean shape: with no `codebase` row, verified reads false, never true. It cannot say UNKNOWN, so false means "not proven", never "proven wrong".
+
+### 2.3 Isolation
+
+- Proof rows live under the project slug, codebase rows under the feature slug; the pill reads only the element's own slug (C-CODE-08).
+- One runner never reads another's rows: each proof row sits at stage `infra:<r>` for its own runner (C-INFRA-09).
+- The owned paths (O) stay out of the codebase hash, so earlier phases' files never move it (C-CODE-07).
+- Every child process runs with each `GIT_*` env var removed (C-INFRA-10, C-CODE-06).
+- IG and CG find their helpers by their own file location, never by PATH, the cwd or env (§0.4, C-INFRA-06, C-CODE-04).
+
+---
+
+## 3 · Out of scope
+
+- The design's non-goals: staging, the owner-test stage, demo, trail, design-signoff, a build phase, real runner bring-up, the sharded merge check (merging shard results into one; `shards` stays unchecked), merge or push to trunk, approvals rows and the admin read-back.
+- Any change to CH, WH, CC or TG output: CG and the codebase adopt call them as they stand.
+- Pill freshness against the bytes on disk (BOX-12): the pill reads the latest row only.
+- Canaries with teeth (design default 4): no run breaks the runner on purpose to prove a canary can say no.
+- A reference adapter for any runner (design default 3).
+- Real-data runners, and any runner beyond the stub in a canary test.
+
+---
+
+## 4 · Open questions
+
+Only where the signed design leaves a real gap. Each default holds in the claims above until the owner picks otherwise; another pick changes the named claims and their fixtures.
+
+1. **The proof rows' slug (E-INFRA-03; C-INFRA-06, C-INFRA-09).** The design says to take the slug from the config report, but PC's report holds no slug (its keys: ok, exit, schema, repo, config, ledger, runners, gates, tier_moves, counts, findings, reason). Default: IG reads `project.slug` with `tomllib` from the same config bytes PC read, never from an arg; a missing or bad slug refuses `bad_slug`; bytes that change across the PC call refuse `config_check_failed` (detail `config changed during the read`). Alternative: PC adds `slug` to its report, which changes PC's output.
+2. **A probe hit with a build branch (E-CODE-05, E-CODE-08; C-CODE-10).** The design adopts the branch before the codebase step but says nothing of a hit read before HEAD moves. Default: probe, then always adopt, then always the drive. Alternative: a hit skips the adopt and the drive.
+3. **A non-local runner with no adapter, at the infra phase (E-INFRA-02, E-INFRA-05; C-INFRA-07).** Design default 3 covers a `local` runner with no adapter only. Default: `ADAPTER_MISSING: <runner>`, exit 1, no row, and no later phase runs. Alternative: a refusal, exit 2.
+4. **No ledger at the codebase phase (E-CODE-01, E-CODE-02; C-CODE-03).** PC exits 2 with a reason starting `no ledger: ` when `.truth/ledger.jsonl` does not exist; the E-CODE-02 table reads that as unread, while E-CODE-01 calls a config-checker exit 2 a refusal. Default: the table governs `no ledger: ` only, giving a `PROOF_UNREAD` fail row (exit 1) on tier A and B, while tier C goes on as advisory; every other PC exit 2 refuses (`config_check_failed`, or `no_gate_mapping` for a reason starting `zero gates: `). Alternative: every PC exit 2 refuses.
+5. **A dirty tree and resume (E-CODE-05, E-CODE-06; C-CODE-05, C-CODE-11).** The design checks the commit inside the steps, while resume runs first in every phase. Default: the commit pre-read runs before resume and forces a run when it fails, and a hit needs `commit_ok`. Alternative: resume first, so a hit on a dirty tree stands.
+
+**Choices that stand as defaults (listed, not asked).** Each sits in the claim named; the design leaves it open, and a test pins it.
+- An `adapter` key on a `local` runner: listed in the runner's `files`, current_hash none, advisory on tiers B and C (C-INFRA-04).
+- GP's USAGE and help text stay unchanged (C-INFRA-01); `--gate` defaults to `codebase` (C-INFRA-06); the detail list caps at 100 (C-CODE-02).
+- The owned set O; the token orders; `ok` equals (exit = 0) (C-CODE-01, C-CODE-02, C-CODE-07).
+- A `local` infra runner: exit 0, no row, skipped false, plus one log line (C-INFRA-07, C-INFRA-14).
+- Missing inputs dropped, symlinks left out of the hash, the workflow `meta` unpinned (C-CODE-07, C-INFRA-15).
+- Unknown arg keys throw; presence tested with `in`; throw wording free beyond the prefix and the key (C-INFRA-13, C-CODE-09).
+- The refusal key sets and the ids file format (C-INFRA-06, C-CODE-01, C-CODE-06).
+- `PROOF_FAILED`, `HASH_MISMATCH`, `driver_refused` and `driver_void` (C-INFRA-08, C-INFRA-09, C-INFRA-10).
+- `RESULT_UNREADABLE` on a nonzero exit or a timeout; the adapter gets N seconds and GP N + 60 (C-CODE-06).
+- The env names `TRUTH_RUN_RESULT`, `TRUTH_RUN_IDS` and `TRUTH_RUN_COMMIT` (C-CODE-06).
+- step and token come from the row's report; a report that does not parse reads `CHECK_UNREADABLE` (C-CODE-01).
+- `proofs` in the infra entry; an infra probe hit skips the drive (C-INFRA-14).
+- `not_descended` checked after `tree_dirty`; `PROOF_UNREAD` inside the check step (C-CODE-03, C-CODE-05).
+- The handoff's test command, never the config's (C-CODE-06).
+- The no-current-hash guard and `bad_runner_name` on the mapped runner (C-INFRA-06, C-INFRA-07).
+- IG goes on past a PC exit 2 only for `no ledger: ` (C-INFRA-06).
+- The mode-null rule for refusals (C-INFRA-06, C-INFRA-14).
+- Each phase passes its own `config_path`, compared after collapse (C-CODE-09, C-CODE-11, C-INFRA-14).
+- The proof list in config order; F′ from the gate's own findings (C-INFRA-07, C-INFRA-08).
+- Labels `infra-proof:probe`, `infra-proof:drive`, `codebase:probe`, `codebase:adopt`, `codebase:drive`, the phase titles `Infra proof` and `Codebase`, and one new schema object per phase (the codebase one holds `adopted`) (C-INFRA-14, C-CODE-11).
+- `code_paths: []` throws (C-CODE-09).
+- The codebase adopt passes `--scripts-dir`, so a build that changes a protected scripts file other than a `test_*.py` refuses `scripts_changed`, and the caller merges it first (C-CODE-10).
+- The codebase adopt reads void on exit 0 unless `adopted` is true, a stricter rule than the truth phase's (C-CODE-10).
+- An entry's `error` = the answer's `error` when a string, else null; the fail token lives in the row's report (C-INFRA-14, C-CODE-11).
+- `commit` and `tree` in the codebase entry only with a numeric `row_id`; PW's `--owned` list in a fixed order (C-CODE-11).
+
+---
+
+## 5 · Tests, fixtures and the claims map
+
+- Tests: the six files the header's claims map command lists, all in `skills/pipeline/scripts`; each test names the id it proves in an `@claim` tag (two tags when it proves two claims).
+- Known-bad fixtures: one file per claim, `fixtures/known-bad/<id>.<lane>.json`: one JSON object holding at least `claim` (the id), `lane`, `doc` (this doc's path from the plugin root), `why`, `cases` (keyed by the row ids the claim names, such as 08a to 08j, each with its setup, the expected answer and the answers that must read red) and `mutants` (the names the claim's B_f lists). Invented names only (acme, widget).
+- The claims map comes from CC with the header's command and `--id-pattern 'C-(?:INFRA|CODE)-[0-9]+'`; nobody edits it by hand. Before the tests land it reads 27 claims, 27 orphan claims and 27 missing known-bad files.
+- Mutation sweep per lane (§0.5): the SAMPLE_PATCHES cover every mutant a B_f names, plus test-only samples, a null-target run and a null-oracle run.
+- Every claim marked red reads red at base a142b02 on at least one row; the claims that already hold carry their red-today pairs (§0.5).
+- Canary tests use the stub runner only; a test that brings up a real runner falls out of scope.
+- The tripwires of §0.7 stay green, except the one superseded id.
+
+---
+
+## 6 · Lanes
+
+| Lane | Claims | Test file |
+|---|---|---|
+| gate-flag | INFRA 01 to 03 | `test_gate_phase_checker_name.py` |
+| config-adapter | INFRA 04 to 05 | `test_pipeline_config_adapter.py` |
+| infra-script | INFRA 06 to 12 | `test_infra_gate.py` |
+| codebase-script | CODE 01 to 07 | `test_codebase_gate.py` |
+| ledger-pill | CODE 08 | `test_ledger_pill_codebase.py` |
+| workflow | INFRA 13 to 15, CODE 09 to 12 | `test_infra_codebase_workflow.py` |
