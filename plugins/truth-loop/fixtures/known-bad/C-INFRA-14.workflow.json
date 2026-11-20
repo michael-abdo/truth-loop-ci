@@ -1,0 +1,1127 @@
+{
+ "claim": "C-INFRA-14",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-INFRA-14: infra-proof runs a --resume-only probe, then the drive only on a miss with open proofs; the void rule turns a malformed answer into one void entry; each kept answer gives one entry (proofs included); a failed probe or drive stops the run at infra-proof. Red today: no infra call runs.",
+ "cases": {
+  "14a_probe_hit_ends": {
+   "why": "the probe answers a hit: no drive, the probe's entry, the run goes on",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": "hit"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14b_local_runner_logs": {
+   "why": "the local runner: proofs [], one log line, no drive, no row",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": "local"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 1
+    }
+   }
+  },
+  "14b_no_proofs_hosted_no_log": {
+   "why": "a hosted runner with proofs []: no drive and no local log line",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "proofs": []
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14c_probe_fail_stops": {
+   "why": "the probe exits 1: its entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14c_probe_refused_stops": {
+   "why": "the probe refuses (exit 2): its entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": "refuse:no_config: .truth/pipeline.toml"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14c_probe_refused_mode_null": {
+   "why": "a refusal may carry mode null (exit 2): its entry, not void",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "refuse:x: y",
+      "merge": {
+       "mode": null
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14d_drive_pass": {
+   "why": "a miss, then the drive passes: the drive's entry, the run goes on",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14d_drive_fail_stops": {
+   "why": "the drive exits 1: its entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:drive": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14d_drive_refused_late_stops": {
+   "why": "the drive refuses after the probe (exit 2): its entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:drive": "refuse-late:runner_failed: x"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_process_exit_differs": {
+   "why": "a probe answer with process_exit = 1 is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "process_exit": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_phase_not_drive": {
+   "why": "a probe answer with phase = 'gate' is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "phase": "gate"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_mode_differs": {
+   "why": "a probe answer with mode = 'checker' is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "mode": "checker"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_exit_3": {
+   "why": "a probe answer with exit = 3 is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "exit": 3
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_stage_not_infra": {
+   "why": "a probe answer with stage = 'spec' is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "stage": "spec"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_tier_differs": {
+   "why": "a probe answer with tier = 'B' is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "tier": "B"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_gate_not_codebase": {
+   "why": "a probe answer with gate = 'other' is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "gate": "other"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_proofs_null": {
+   "why": "a probe answer with proofs = None is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "proofs": null
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_probe_slug_not_a_string": {
+   "why": "a probe answer with slug = 5 is void: one void entry, stopped_at infra-proof",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "miss",
+      "merge": {
+       "slug": 5
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_drive_slug_differs_from_probe": {
+   "why": "a drive answer whose slug differs from the probe's is void",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:drive": {
+      "outcome": "pass",
+      "merge": {
+       "slug": "other"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14e_void_drive_stage_differs_from_probe": {
+   "why": "a drive answer whose stage differs from the probe's is void",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:drive": {
+      "outcome": "pass",
+      "merge": {
+       "stage": "infra:runner-b"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "void": "infra"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14f_after_four_truth_hits": {
+   "why": "four truth hits no longer end the run when infra is present",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "with_truth": true,
+    "tg": {
+     "drive:claim:resume-only": "hit",
+     "drive:test:resume-only": "hit",
+     "drive:review:resume-only": "hit",
+     "drive:handoff:resume-only": "hit"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14f_after_truth_passes": {
+   "why": "infra-proof runs after the four truth phases pass",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "with_truth": true
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14f_after_dashboard_false": {
+   "why": "infra-proof runs after a dashboard: false run",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "dashboard": false
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      }
+     ],
+     "stopped_at": null,
+     "local_log": 0
+    }
+   }
+  },
+  "14g_codebase_after_infra": {
+   "why": "with codebase too, the codebase calls follow infra-proof (T10)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      },
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": "codebase",
+     "local_log": 0
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "the void rule skips the mode check",
+   "bf": true,
+   "why": "an answer in the wrong mode reads as a real answer",
+   "plant": [
+    {
+     "replace": "  if (r.mode !== mode && !(r.mode === null && r.exit === 2)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_mode_differs"
+   ]
+  },
+  {
+   "name": "the drive runs after a hit",
+   "bf": true,
+   "why": "a probe hit no longer ends the phase",
+   "plant": [
+    {
+     "replace": "pr.skipped === true || (Array.isArray(pr.proofs)",
+     "with": "false || (Array.isArray(pr.proofs)"
+    }
+   ],
+   "cases": [
+    "14a_probe_hit_ends"
+   ]
+  },
+  {
+   "name": "the entry drops proofs",
+   "bf": true,
+   "why": "the infra-proof entry leaves out the proofs list",
+   "plant": [
+    {
+     "replace": ", proofs: nlv(r.proofs)",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14a_probe_hit_ends",
+    "14b_local_runner_logs",
+    "14b_no_proofs_hosted_no_log",
+    "14c_probe_fail_stops",
+    "14c_probe_refused_stops",
+    "14c_probe_refused_mode_null",
+    "14d_drive_pass",
+    "14d_drive_fail_stops",
+    "14d_drive_refused_late_stops",
+    "14f_after_four_truth_hits",
+    "14f_after_truth_passes",
+    "14f_after_dashboard_false",
+    "14g_codebase_after_infra"
+   ]
+  },
+  {
+   "name": "the exit and process_exit check dropped",
+   "bf": false,
+   "why": "an answer whose exit differs from process_exit is kept",
+   "plant": [
+    {
+     "replace": "Array.isArray(r) || !('exit' in r) || r.exit !== r.process_exit) return true",
+     "with": "Array.isArray(r)) return true"
+    }
+   ],
+   "cases": [
+    "14e_void_probe_process_exit_differs"
+   ]
+  },
+  {
+   "name": "the phase check dropped",
+   "bf": false,
+   "why": "an answer from another phase is kept",
+   "plant": [
+    {
+     "replace": "  if (r.phase !== 'drive') return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_phase_not_drive"
+   ]
+  },
+  {
+   "name": "a strict mode rule",
+   "bf": false,
+   "why": "a refusal with mode null reads void",
+   "plant": [
+    {
+     "replace": "if (r.mode !== mode && !(r.mode === null && r.exit === 2)) return true",
+     "with": "if (r.mode !== mode) return true"
+    }
+   ],
+   "cases": [
+    "14c_probe_refused_mode_null"
+   ]
+  },
+  {
+   "name": "the exit set check dropped",
+   "bf": false,
+   "why": "exit 3 is kept",
+   "plant": [
+    {
+     "replace": "  if (![0, 1, 2].includes(r.exit)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_exit_3"
+   ]
+  },
+  {
+   "name": "the slug check dropped",
+   "bf": false,
+   "why": "a non-string slug is kept",
+   "plant": [
+    {
+     "replace": "    if (typeof r.slug !== 'string') return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_slug_not_a_string"
+   ]
+  },
+  {
+   "name": "the stage check dropped",
+   "bf": false,
+   "why": "a stage outside infra: is kept",
+   "plant": [
+    {
+     "replace": "    if (typeof r.stage !== 'string' || !r.stage.startsWith('infra:')) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_stage_not_infra"
+   ]
+  },
+  {
+   "name": "the proofs check dropped",
+   "bf": false,
+   "why": "a missing proofs list is kept",
+   "plant": [
+    {
+     "replace": "    if (!Array.isArray(r.proofs)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_proofs_null"
+   ]
+  },
+  {
+   "name": "the tier check dropped",
+   "bf": false,
+   "why": "an answer for another tier is kept",
+   "plant": [
+    {
+     "replace": "    if (r.tier !== IA.tier) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_tier_differs"
+   ]
+  },
+  {
+   "name": "the gate check dropped",
+   "bf": false,
+   "why": "an answer for another gate is kept",
+   "plant": [
+    {
+     "replace": "    if (r.gate !== 'codebase') return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_probe_gate_not_codebase"
+   ]
+  },
+  {
+   "name": "the probe-drive match dropped",
+   "bf": false,
+   "why": "a drive answer for another slug or stage is kept",
+   "plant": [
+    {
+     "replace": "  if (pr !== null && (r.slug !== pr.slug || r.stage !== pr.stage)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14e_void_drive_slug_differs_from_probe",
+    "14e_void_drive_stage_differs_from_probe"
+   ]
+  },
+  {
+   "name": "the local log line dropped",
+   "bf": false,
+   "why": "the local runner writes no log line",
+   "plant": [
+    {
+     "replace": "if (r.kind === 'local') log(",
+     "with": "if (false) log("
+    }
+   ],
+   "cases": [
+    "14b_local_runner_logs"
+   ]
+  },
+  {
+   "name": "the drive runs after a failed probe",
+   "bf": false,
+   "why": "a probe exit 1 or 2 no longer stops the run",
+   "plant": [
+    {
+     "replace": "  if (pr.exit !== 0) { keepI(pr); return done('infra-proof') }\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "14c_probe_fail_stops",
+    "14c_probe_refused_stops",
+    "14c_probe_refused_mode_null"
+   ]
+  },
+  {
+   "name": "a failed drive reads clean",
+   "bf": false,
+   "why": "a drive exit 1 or 2 no longer stops the run",
+   "plant": [
+    {
+     "replace": "  return done(dr.exit === 0 ? null : 'infra-proof')",
+     "with": "  return done(null)"
+    }
+   ],
+   "cases": [
+    "14d_drive_fail_stops",
+    "14d_drive_refused_late_stops"
+   ]
+  },
+  {
+   "name": "the drive runs on empty proofs",
+   "bf": false,
+   "why": "proofs [] no longer ends the phase",
+   "plant": [
+    {
+     "replace": "(Array.isArray(pr.proofs) && pr.proofs.length === 0)",
+     "with": "false"
+    }
+   ],
+   "cases": [
+    "14b_local_runner_logs",
+    "14b_no_proofs_hosted_no_log"
+   ]
+  },
+  {
+   "name": "the new phases never run",
+   "bf": false,
+   "why": "infra-proof never runs",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => t"
+    }
+   ],
+   "cases": [
+    "14a_probe_hit_ends",
+    "14b_local_runner_logs",
+    "14b_no_proofs_hosted_no_log",
+    "14c_probe_fail_stops",
+    "14c_probe_refused_stops",
+    "14c_probe_refused_mode_null",
+    "14d_drive_pass",
+    "14d_drive_fail_stops",
+    "14d_drive_refused_late_stops",
+    "14e_void_probe_process_exit_differs",
+    "14e_void_probe_phase_not_drive",
+    "14e_void_probe_mode_differs",
+    "14e_void_probe_exit_3",
+    "14e_void_probe_stage_not_infra",
+    "14e_void_probe_tier_differs",
+    "14e_void_probe_gate_not_codebase",
+    "14e_void_probe_proofs_null",
+    "14e_void_probe_slug_not_a_string",
+    "14e_void_drive_slug_differs_from_probe",
+    "14e_void_drive_stage_differs_from_probe",
+    "14f_after_four_truth_hits",
+    "14f_after_truth_passes",
+    "14f_after_dashboard_false",
+    "14g_codebase_after_infra"
+   ]
+  }
+ ]
+}
