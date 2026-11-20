@@ -449,7 +449,7 @@
     }
    }
   },
-  "11d_void_probe_neither hit nor miss": {
+  "11d_void_probe_neither_hit_nor_miss": {
    "why": "a probe answer with skipped = True is void: one void entry, stopped_at codebase",
    "today": "red",
    "setup": {
@@ -655,7 +655,7 @@
     "11d_void_probe_slug_differs",
     "11d_void_probe_phase_drive_exit_0",
     "11d_void_probe_exit_1_on_a_probe",
-    "11d_void_probe_neither hit nor miss",
+    "11d_void_probe_neither_hit_nor_miss",
     "11e_void_drive_exit_3",
     "11f_code_paths_quoted",
     "11f_owned_truth_paths",
@@ -686,7 +686,7 @@
     "11d_void_probe_slug_differs",
     "11d_void_probe_phase_drive_exit_0",
     "11d_void_probe_exit_1_on_a_probe",
-    "11d_void_probe_neither hit nor miss",
+    "11d_void_probe_neither_hit_nor_miss",
     "11e_void_drive_exit_3",
     "11f_code_paths_quoted",
     "11f_owned_truth_paths",
@@ -803,7 +803,7 @@
     }
    ],
    "cases": [
-    "11d_void_probe_neither hit nor miss"
+    "11d_void_probe_neither_hit_nor_miss"
    ]
   },
   {
