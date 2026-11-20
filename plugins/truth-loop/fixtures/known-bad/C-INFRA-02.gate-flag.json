@@ -1,0 +1,597 @@
+{
+ "claim": "C-INFRA-02",
+ "lane": "gate-flag",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "the flag on an infra: checker run names the row and the answer, keeps the checker argv, and leaves every other key and field as the GP0 twin without the flag",
+ "placeholders": {
+  "@REPO@": "the twin REPO folder of the run (claims 0.2), filled by exact whole-token replace",
+  "@ADAPTER@": "the file ci/adapter-a.py inside that twin",
+  "@IDS@": "the ids file of the twin's template (the two widget test ids, one per line)",
+  "@C@": "the twin's commit 2 (git rev-parse HEAD)",
+  "@REPORT@": "a report file outside the twin whose first line reads verdict: pass",
+  "@H@": "the 0.1 input digest of the run's --input files, computed by the test right before the run",
+  "@S@": "the input stamp of those files, computed by the test right before the run",
+  "@OUT@": "the out folder of the twin's template (stub text only, never an argv)",
+  "@PY@": "the running interpreter (stub text only, never an argv)"
+ },
+ "cases": {
+  "02a": {
+   "why": "the flag on a passing infra:runner-a run: row and answer name red-canary",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass",
+     "stage": "infra:runner-a"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02b": {
+   "why": "the flag on a checker that exits 3: a fail row named red-canary",
+   "setup": {
+    "template": "exit-3",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "run",
+    "--commit",
+    "@C@",
+    "--test-command",
+    "python3 tools/run-tests.py",
+    "--ids-file",
+    "@IDS@"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "checker": {
+     "exit": 3
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02c": {
+   "why": "the --checker-name=red-canary form",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name=red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name=red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02d": {
+   "why": "the flag after --input",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "red-canary",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02e": {
+   "why": "--force over a passed infra:runner-a row: a new row named red-canary",
+   "setup": {
+    "template": "yes",
+    "seed": [
+     "--repo",
+     "@REPO@",
+     "--slug",
+     "acme",
+     "--stage",
+     "infra:runner-a",
+     "--input",
+     "ci/adapter-a.py",
+     "--input",
+     "ci/runner-a.yml",
+     "--",
+     "@ADAPTER@",
+     "canary",
+     "red-canary"
+    ],
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--force",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02f": {
+   "why": "no --force while the latest infra:runner-a row passed on the same inputs: a skip and no row",
+   "setup": {
+    "template": "yes",
+    "seed": [
+     "--repo",
+     "@REPO@",
+     "--slug",
+     "acme",
+     "--stage",
+     "infra:runner-a",
+     "--input",
+     "ci/adapter-a.py",
+     "--input",
+     "ci/runner-a.yml",
+     "--",
+     "@ADAPTER@",
+     "canary",
+     "red-canary"
+    ],
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 0,
+    "answer": {
+     "ok": true,
+     "skipped": true
+    },
+    "checker": null,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "row-added",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02g": {
+   "why": "a timeout fail row whose report starts TIMEOUT after and whose checker is red-canary",
+   "setup": {
+    "template": "hang",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--timeout",
+    "1",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "report_starts": "TIMEOUT after ",
+    "checker": {
+     "exit": null
+    },
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key",
+    "report-prefix"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02h": {
+   "why": "a checker that cannot start: a fail row whose report starts CANNOT START and whose checker is red-canary",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": {
+     "ci/adapter-a.py": "0644"
+    }
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "report_starts": "CANNOT START: ",
+    "checker": {
+     "exit": null
+    },
+    "spawned": false
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key",
+    "report-prefix"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "the name from argv[0] despite the flag",
+   "id": "M02-argv0",
+   "why": "the row and the answer keep adapter-a.py",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02g",
+    "02h"
+   ],
+   "problem_contains": ", not 'red-canary'",
+   "edits": [
+    {
+     "find": "        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n",
+     "replace": "        name = checker_name(tail)\n"
+    }
+   ]
+  },
+  {
+   "name": "the flag consumed from the tail",
+   "id": "M02-tail-consumed",
+   "why": "the flag and its value get cut from the checker's argv",
+   "rows": [
+    "02a",
+    "02c",
+    "02d",
+    "02e",
+    "02g",
+    "02h"
+   ],
+   "problem_contains": "not the tail",
+   "edits": [
+    {
+     "find": "        code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)\n",
+     "replace": "        if a.checker_name_flag is not None:\n            tail = [t for t in tail if t not in (\"--checker-name\", a.checker_name_flag)]\n        code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)\n"
+    }
+   ]
+  },
+  {
+   "name": "the row written with stage `infra` without the runner",
+   "id": "M02-stage",
+   "why": "the row's stage drops the runner",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02g",
+    "02h"
+   ],
+   "problem_contains": "stage",
+   "edits": [
+    {
+     "find": "    row = Ledger(repo).gate(a.slug, a.stage, name, status, rels, report, model)\n",
+     "replace": "    row = Ledger(repo).gate(a.slug, (\"infra\" if a.checker_name_flag is not None else a.stage), name, status, rels, report, model)\n"
+    }
+   ]
+  }
+ ],
+ "extra_mutants": [
+  {
+   "name": "the resume skip lost under the flag",
+   "id": "M02-skip-lost",
+   "why": "02f writes a row",
+   "rows": [
+    "02f"
+   ],
+   "problem_contains": "new row",
+   "edits": [
+    {
+     "find": "        if reply.get(\"skip\") and not a.force:\n",
+     "replace": "        if reply.get(\"skip\") and not a.force and a.checker_name_flag is None:\n"
+    }
+   ]
+  },
+  {
+   "name": "the answer keeps the argv name",
+   "id": "M02-answer-name",
+   "why": "the row says red-canary, the answer says adapter-a.py",
+   "rows": [
+    "02a"
+   ],
+   "problem_contains": "the answer's checker.name",
+   "edits": [
+    {
+     "find": "{\"name\": name, \"argv\": tail,",
+     "replace": "{\"name\": checker_name(tail), \"argv\": tail,"
+    }
+   ]
+  }
+ ],
+ "perturbations": {
+  "row-checker-argv0": "the new row's checker set to adapter-a.py",
+  "answer-name-argv0": "the answer's checker.name set to adapter-a.py",
+  "argv-tail-cut": "the answer's checker.argv loses its last element",
+  "row-stage-infra": "the new row's stage set to infra",
+  "exit+1": "the exit code plus one",
+  "answer-key": "the answer gains a key",
+  "report-prefix": "the new row's report gets a leading x",
+  "row-added": "one more gate row in .truth/ledger.jsonl"
+ },
+ "name": "red-canary",
+ "pc_read": {
+  "after": "02a",
+  "runner": "runner-a",
+  "proof": "red-canary",
+  "verdict": "pass",
+  "today": "red",
+  "today_why": "GP0 refuses the flag; PC0 also reads adapter as UNKNOWN_KEY (claims 0.6 T4)"
+ },
+ "b_o": {
+  "row": "claims 0.6 T6",
+  "argv": [
+   "drive",
+   "--repo",
+   "@REPO@",
+   "--tier",
+   "A"
+  ],
+  "checkers": [
+   "kill-shard",
+   "red-canary"
+  ],
+  "today": "red",
+  "today_why": "infra_gate.py does not exist yet"
+ }
+}
