@@ -100,17 +100,27 @@ def base_bytes(name):
 
 
 def base_constant(text, name):
-    """A module-level string constant of GP0's text (USAGE, HELP), evaluated from the AST: string literals and +
-    over constants defined before it. Never imports or runs the code."""
+    """A module-level string constant of GP0's text (USAGE, HELP), evaluated from the AST: string and number
+    literals, plain f-strings and + over constants defined before it. Never imports or runs the code."""
     env = {}
 
     def value(node):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        if isinstance(node, ast.Constant) and type(node.value) in (str, int, float):
             return node.value
         if isinstance(node, ast.Name) and node.id in env:
             return env[node.id]
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
             return value(node.left) + value(node.right)
+        if isinstance(node, ast.JoinedStr):
+            parts = []
+            for part in node.values:
+                if isinstance(part, ast.FormattedValue) and part.conversion == -1 and part.format_spec is None:
+                    parts.append(format(value(part.value)))
+                elif isinstance(part, ast.Constant) and isinstance(part.value, str):
+                    parts.append(part.value)
+                else:
+                    raise ValueError(ast.dump(part)[:120])
+            return "".join(parts)
         raise ValueError(ast.dump(node)[:120])
 
     for st in ast.parse(text).body:
