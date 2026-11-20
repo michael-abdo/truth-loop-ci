@@ -43,11 +43,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from test_gate_phase import FIX, TIMEOUT, WORKFLOW, fixture, read_text  # noqa: E402
+from test_gate_phase import TIMEOUT, WORKFLOW, fixture, read_text  # noqa: E402
 from test_gate_phase_workflow import NOT_A_DELIBERATE_THROW, short, workflow_body  # noqa: E402
 from test_gate_phase_r5_workflow import SCENARIO_FIELDS_R5, run_harness_r5  # noqa: E402
-from test_truth_gate_workflow import (BASE_ARGS, BASE_TRUTH, HARNESS_TRUTH_JS, Stub, expand, patched,  # noqa: E402
-                                      plant, runs_of, scenario)
+from test_truth_gate_workflow import (HARNESS_TRUTH_JS, Stub, expand, patched, plant, runs_of,  # noqa: E402
+                                      scenario)
+import test_gate_phase_r4_workflow as GP4  # noqa: E402
+import test_gate_phase_r5_workflow as GP5  # noqa: E402
+import test_gate_phase_workflow as GPW  # noqa: E402
+import test_truth_gate_workflow as TGW  # noqa: E402
+from test_gate_phase_r4_workflow import FIX_26 as R4_FIX_26, source_scenario  # noqa: E402
+from test_gate_phase_r5_workflow import FIX_26 as R5_FIX_26, resolve_26  # noqa: E402
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 DOC = "docs/specs/infra-codebase-claims.md"
@@ -760,7 +766,7 @@ def code_schema_problems(s, rt):
 # ---- the fixtures: fixtures/known-bad/<claim>.workflow.json (claims 0.5) ---------------------------------------------
 FX_KEYS = {"claim", "lane", "doc", "why", "cases", "mutants"}
 FX_EXTRA = {"C-INFRA-13": {"live_tables", "live_arg"}, "C-CODE-09": {"live_tables", "live_arg"},
-            "C-INFRA-15": {"tables", "covered", "excluded", "table_mutants"},
+            "C-INFRA-15": {"tables", "table_mutants"},
             "C-CODE-11": {"schema_cases", "schema_mutants"}}
 CASE_KEYS = {"why", "today", "setup", "base_stop", "expect"}
 MUTANT_KEYS = {"name", "bf", "why", "plant", "cases"}
@@ -992,3 +998,706 @@ def wrong_expects(exp, claim):
         if "local_log" in f:
             out.append({"flow": {**f, "local_log": f["local_log"] + 1}})
     return out
+
+
+# ---- one case: the base run, PW0, the sample, PW and each mutant that lists the case (claims 0.5) -------------------
+@functools.lru_cache(maxsize=None)
+def texts():
+    """(PW0, the sample, PW); PW reads None when its bytes equal PW0's, and PW0's record then stands in for it."""
+    p0, s, pw = pw0_text(), sample_text(), pw_text()
+    return p0, s, (None if pw == p0 else pw)
+
+
+def planted(text, m):
+    """(the mutant laid on `text`, None), or (None, why) when an anchor is stale or ambiguous (a SELF-CHECK line)."""
+    try:
+        return plant(text, m), None
+    except AssertionError as e:
+        return None, str(e)
+
+
+def run_one(ic, sc, text, native=False):
+    try:
+        return ic.run_sc(sc, text, native)
+    except AssertionError as e:
+        return {"stub_failed": str(e)}
+
+
+def run_gate_one(ic, base, scen, text, native=False):
+    try:
+        return ic.run_gate(base, scen, text, native)
+    except AssertionError as e:
+        return {"stub_failed": str(e)}
+
+
+def engine_threw(rec):
+    """A ParseError, an unsettled run or another engine error: never a kill (R6)."""
+    return rec.get("threw_name") in NOT_A_DELIBERATE_THROW
+
+
+def no_kill(name, rec, problems):
+    """The SELF-CHECK line for a mutant run that is no deliberate kill, else None."""
+    if "stub_failed" in rec:
+        return f"SELF-CHECK {name}: the W-stub failed, never a kill (R6): {short(rec['stub_failed'], 200)}"
+    if engine_threw(rec):
+        return f"SELF-CHECK {name}: threw {rec.get('threw_name')} ({short(rec.get('threw'), 120)}), never a kill (R6)"
+    if not problems:
+        return f"SELF-CHECK {name} survives"
+    return None
+
+
+def check_case(ic, claim, cid):
+    """One fixture case: the problems on PW (PW0's record when the bytes are equal), after the SELF-CHECK lines: the
+    base run (no new arg, PW0) throws nothing and stops where the case says, PW0 reads the case's `today` colour, the
+    sample reads green, each null oracle reads red on the sample, and each mutant that lists the case kills it with a
+    deliberate record."""
+    assert cid is not None, f"fixture {claim}.workflow.json missing or holds no cases: red (claims 0.5)"
+    fx = load_fx(claim)
+    case = fx["cases"][cid]
+    setup = case.get("setup", {})
+    sc_new, args = case_sc(cid, setup, True)
+    sc_base = case_sc(cid, setup, False)[0]
+    p0, s, pw = texts()
+    jobs = [("base", sc_base, p0), ("pw0", sc_new, p0), ("sample", sc_new, s)]
+    if pw is not None:
+        jobs.append(("pw", sc_new, pw))
+    selfc = []
+    for m in fx["mutants"]:
+        if cid in m.get("cases", []):
+            t, err = planted(s, m)
+            if err:
+                selfc.append(f"SELF-CHECK mutant {m['name']}: {err}")
+            else:
+                jobs.append((f"mutant {m['name']}", sc_new, t))
+    recs = dict(zip([j[0] for j in jobs], ic.map(lambda j: run_one(ic, j[1], j[2]), jobs)))
+    for k in ("base", "pw0", "sample"):
+        if "stub_failed" in recs[k]:
+            raise AssertionError(f"SELF-CHECK: the {k} run failed: {recs[k]['stub_failed']}")
+    if pw is not None and "stub_failed" in recs["pw"]:
+        raise AssertionError(f"the run on the workflow failed: {recs['pw']['stub_failed']}")
+    base = recs["base"]
+    if base.get("threw") is not None or base.get("threw_name") is not None:
+        selfc.append(f"SELF-CHECK: the base run threw {short(base.get('threw'), 160)} ({base.get('threw_name')})")
+    bs = ret_of(base).get("stopped_at", "absent")
+    if bs != case.get("base_stop"):
+        selfc.append(f"SELF-CHECK: the base run stopped_at {bs!r}, the case says {case.get('base_stop')!r}")
+    p_pw0 = case_problems(claim, case, recs["pw0"], base, args)
+    if bool(p_pw0) != (case.get("today") == "red"):
+        selfc.append(f"SELF-CHECK: PW0 reads {'red' if p_pw0 else 'green'}, the case says today {case.get('today')!r}"
+                     + (f" ({p_pw0[0]})" if p_pw0 else ""))
+    p_s = case_problems(claim, case, recs["sample"], base, args)
+    selfc += [f"SELF-CHECK sample: {p}" for p in p_s]
+    if not p_s:
+        for w in wrong_expects(case["expect"], claim):
+            if not case_problems(claim, {**case, "expect": w}, recs["sample"], base, args):
+                selfc.append(f"SELF-CHECK null oracle: the wrong expectation {short(w, 200)} reads green on the sample")
+    for name, rec in recs.items():
+        if name.startswith("mutant "):
+            line = no_kill(name, rec, [] if "stub_failed" in rec else case_problems(claim, case, rec, base, args))
+            if line:
+                selfc.append(f"{line} (case {cid})")
+    return selfc + case_problems(claim, case, recs.get("pw") or recs["pw0"], base, args)
+
+
+# ---- the B_o of C-INFRA-13 and C-CODE-09: the bad arg laid on every live run of the named truth tables ---------------
+def table_rows(fname):
+    """[(name, W-stub scenario)] for every run (variant and pair) of a truth table, and its SELF-CHECK lines."""
+    out, selfc = [], []
+    try:
+        data = fixture(fname)
+    except (OSError, ValueError) as e:
+        return [], [f"SELF-CHECK {fname}: unreadable ({e})"]
+    rows = data.get("rows")
+    if not isinstance(rows, list) or not rows:
+        return [], [f"SELF-CHECK {fname}: no rows"]
+    for row in rows:
+        try:
+            for label, sub in runs_of(row):
+                sc = scenario(sub, REPO_W)[0]
+                if any(k in sc["args"] for k in NEW_ARGS):
+                    selfc.append(f"SELF-CHECK {fname} {row['name']}/{label}: the row already holds a new arg")
+                    continue
+                out.append((f"{fname} {row['name']}/{label}", sc))
+        except (AssertionError, KeyError, TypeError) as e:
+            selfc.append(f"SELF-CHECK {fname} row {row.get('name') if isinstance(row, dict) else row!r}: {e}")
+    return out, selfc
+
+
+def live_problems(ic, claim):
+    fx = load_fx(claim)
+    la = fx["live_arg"]
+    exp = la["expect"]["throws"]
+    p0, s, pw = texts()
+    scs, selfc = [], []
+    for t in fx["live_tables"]:
+        got, sc_ = table_rows(t)
+        scs += got
+        selfc += sc_
+    bases = ic.map(lambda x: run_one(ic, {**x[1], "nl": {}}, p0), scs)
+    live = []
+    for (name, sc), b in zip(scs, bases):
+        if "stub_failed" in b:
+            selfc.append(f"SELF-CHECK base {name}: {short(b['stub_failed'], 200)}")
+        elif b.get("threw") is None and b.get("threw_name") is None and b.get("calls"):
+            sc2 = copy.deepcopy(sc)
+            sc2["nl"] = {}
+            sc2["args"] = {**sc2["args"], **expand(copy.deepcopy(la["args_patch"]), REPO_W)}
+            live.append((name, sc2))
+    if not live:
+        return selfc + ["SELF-CHECK: no live run in the tables (claims 0.5: every count is at least 1)"]
+    runs = [("pw0", p0), ("sample", s)] + ([("pw", pw)] if pw is not None else [])
+    for mn in la["mutants"]:
+        m = next((x for x in fx["mutants"] if x.get("name") == mn), None)
+        if m is None:
+            selfc.append(f"SELF-CHECK: live_arg names the mutant {mn!r}, which the fixture lacks")
+            continue
+        t, err = planted(s, m)
+        if err:
+            selfc.append(f"SELF-CHECK mutant {mn}: {err}")
+        else:
+            runs.append((f"mutant {mn}", t))
+    jobs = [(rn, ln, sc2, tt) for rn, tt in runs for ln, sc2 in live]
+    by = {}
+    for (rn, ln, _, _), r in zip(jobs, ic.map(lambda j: run_one(ic, j[2], j[3]), jobs)):
+        by.setdefault(rn, []).append((ln, r))
+    for rn in ("pw0", "sample", "pw"):
+        for ln, r in by.get(rn, []):
+            if "stub_failed" in r:
+                raise AssertionError(f"{'' if rn == 'pw' else 'SELF-CHECK: '}the {rn} run of {ln} failed: {r['stub_failed']}")
+    want_red = la.get("today") == "red"
+    off = [ln for ln, r in by["pw0"] if bool(throw_problems(r, exp)) != want_red]
+    if off:
+        selfc.append(f"SELF-CHECK: {len(off)} of {len(live)} live runs on PW0 do not read today {la.get('today')!r}: "
+                     f"{off[:3]}")
+    for ln, r in by["sample"]:
+        selfc += [f"SELF-CHECK sample, {ln}: {p}" for p in throw_problems(r, exp)]
+    for rn, rs in by.items():
+        if rn.startswith("mutant "):
+            bad = [no_kill(rn, r, ["x"]) for _, r in rs]
+            bad = [b for b in bad if b]
+            if bad:
+                selfc.append(f"{bad[0]} ({len(bad)} of {len(rs)} live runs)")
+            elif not any(throw_problems(r, exp) for _, r in rs):
+                selfc.append(f"SELF-CHECK {rn} survives every live run")
+    first = by["sample"][0][1]
+    for w in wrong_expects({"throws": exp}, claim):
+        if not case_problems(claim, {"expect": w}, first, {}, {}):
+            selfc.append(f"SELF-CHECK null oracle: the wrong expectation {short(w, 200)} reads green on the sample")
+    red = [(ln, p) for ln, p in ((ln, throw_problems(r, exp)) for ln, r in by.get("pw", by["pw0"])) if p]
+    lines = [f"{ln}: {p[0]}" for ln, p in red[:5]]
+    if len(red) > 5:
+        lines.append(f"... and {len(red) - 5} more of {len(live)} live runs red")
+    return selfc + lines
+
+
+# ---- C-INFRA-15: every scenario table the truth and gate-phase workflow tests read, run with neither new arg --------
+def table_universe():
+    """The scenario tables: the string values of the FIX_* constants (and their R3_ / R4_ aliases) of the truth and
+    gate-phase workflow test modules."""
+    out = set()
+    for mod in (TGW, GPW, GP4, GP5):
+        for k, v in vars(mod).items():
+            if re.fullmatch(r"(R\d_)?FIX_\d+", k) and isinstance(v, str):
+                out.add(v)
+    return out
+
+
+def table_list():
+    fx = _load_fx("C-INFRA-15")
+    t = fx.get("tables") if isinstance(fx, dict) else None
+    return [x for x in t if isinstance(x, dict) and isinstance(x.get("file"), str)] if isinstance(t, list) else []
+
+
+def table_params():
+    ts = table_list()
+    if not ts:
+        return [pytest.param(None, id="fixture-missing")]
+    return [pytest.param(t["file"], id=t["file"]) for t in ts]
+
+
+def gate_entry(fname, sfx, data, e):
+    """(base args, scenario) of one gate-table entry; a C-GATE-26 entry that names a source runs that source's
+    scenario under C-GATE-26's base args, the way its own tests resolve it."""
+    if "source" not in e:
+        return data["harness_base_args" + sfx], e
+    if fname == R5_FIX_26:
+        return resolve_26(e)
+    if fname == R4_FIX_26:
+        d2, scen = source_scenario(e)
+        return d2["harness_base_args_r4"], scen
+    raise AssertionError(f"entry {e.get('name')} names the source {e.get('source')!r}, which no resolver here reads")
+
+
+def table_jobs(t):
+    """[(name, kind, base args, scenario)] for one table of the fixture, and its SELF-CHECK lines."""
+    fname, kind, sfx = t["file"], t.get("kind"), t.get("suffix", "")
+    if kind == "truth":
+        rows, selfc = table_rows(fname)
+        return [(n, "truth", None, sc) for n, sc in rows], selfc
+    jobs, selfc = [], []
+    try:
+        data = fixture(fname)
+    except (OSError, ValueError) as e:
+        return [], [f"SELF-CHECK {fname}: unreadable ({e})"]
+    for e in data.get("harness_scenarios" + sfx, []):
+        try:
+            base, scen = gate_entry(fname, sfx, data, e)
+        except (AssertionError, KeyError) as x:
+            selfc.append(f"SELF-CHECK {fname} {e.get('name')}: {x}")
+            continue
+        named = set(base) | {k for f in ("args_patch", "args_js") if isinstance(scen.get(f), dict) for k in scen[f]}
+        if named & set(NEW_ARGS):
+            selfc.append(f"SELF-CHECK {fname} {e.get('name')}: the scenario already holds a new arg")
+            continue
+        jobs.append((f"{fname} {scen.get('name', e.get('name'))}", "gate", base, scen))
+    if not jobs:
+        selfc.append(f"SELF-CHECK {fname}: no scenario to run")
+    return jobs, selfc
+
+
+def table_run(ic, job, text, native=False):
+    _, kind, base, scen = job
+    if kind == "truth":
+        return run_one(ic, scen if native else {**scen, "nl": {}}, text, native)
+    return run_gate_one(ic, base, scen, text, native)
+
+
+def table_problems(ic, fname):
+    """One table: the records of PW and PW0 must be equal on every run (C-INFRA-15). SELF-CHECK lines: the IC harness
+    gives PW0 the record its native harness gives (the truth or the round-5 gate harness), the sample keeps PW0's
+    record, the table holds live runs (or says why none), and the records tell the runs apart (the null oracle)."""
+    assert fname is not None, "fixture C-INFRA-15.workflow.json missing or lists no tables: red (claims 0.5)"
+    t = next(x for x in table_list() if x["file"] == fname)
+    jobs, selfc = table_jobs(t)
+    p0, s, pw = texts()
+    runs = [("native", p0, True), ("pw0", p0, False), ("sample", s, False)]
+    if pw is not None:
+        runs.append(("pw", pw, False))
+    flat = [(rn, i, tt, nat) for rn, tt, nat in runs for i in range(len(jobs))]
+    res = {}
+    for (rn, i, _, _), r in zip(flat, ic.map(lambda x: table_run(ic, jobs[x[1]], x[2], x[3]), flat)):
+        res.setdefault(i, {})[rn] = r
+    keys = {"truth": TRUTH_KEYS, "gate": GATE_KEYS}
+    live, seen, lines = 0, set(), []
+    for i, j in enumerate(jobs):
+        r = res[i]
+        failed = [rn for rn in r if "stub_failed" in r[rn]]
+        for rn in failed:
+            msg = f"{j[0]}: the {rn} run failed: {short(r[rn]['stub_failed'], 300)}"
+            (lines if rn == "pw" else selfc).append(msg if rn == "pw" else f"SELF-CHECK {msg}")
+        if failed:
+            continue
+        d = first_diff(record(r["pw0"], keys[j[1]]), record(r["native"], keys[j[1]]))
+        if d:
+            selfc.append(f"SELF-CHECK {j[0]}: the IC harness changes PW0's record against the {j[1]} harness: {d}")
+        d = first_diff(record(r["sample"]), record(r["pw0"]))
+        if d:
+            selfc.append(f"SELF-CHECK {j[0]}: the sample's record differs from PW0's: {d}")
+        if r["pw0"].get("threw") is None and r["pw0"].get("calls"):
+            live += 1
+        seen.add(json.dumps(record(r["pw0"]), sort_keys=True))
+        if "pw" in r:
+            d = first_diff(record(r["pw"]), record(r["pw0"]))
+            if d:
+                lines.append(f"{j[0]}: {d}")
+    why = t.get("all_throw_why")
+    if jobs and live == 0 and not why:
+        selfc.append(f"SELF-CHECK {fname}: no live run (each run throws or calls nothing) and no all_throw_why")
+    if live and why:
+        selfc.append(f"SELF-CHECK {fname}: all_throw_why is stale: {live} runs are live")
+    if len(jobs) >= 2 and len(seen) < 2 and not why:
+        selfc.append(f"SELF-CHECK {fname}: null oracle: every run gives one record, so equal records say nothing")
+    out = lines[:10] + ([f"... and {len(lines) - 10} more of {len(jobs)} runs differ"] if len(lines) > 10 else [])
+    return selfc + out
+
+
+def table_can_say_no(ic):
+    """C-INFRA-15's B_f: each table mutant, laid on the sample in PW's place, makes some table run's record differ
+    from PW0's (the first difference is the kill; a stub failure or an engine throw never counts)."""
+    fx = load_fx("C-INFRA-15")
+    jobs, selfc = [], []
+    for t in sorted(table_list(), key=lambda x: x["file"] != "C-TRUTH-23.workflow"):
+        got, sc_ = table_jobs(t)
+        jobs += got
+        selfc += sc_
+    p0, s, _ = texts()
+    step = WORKERS * 4
+    for m in fx["table_mutants"]:
+        t, err = planted(s, m)
+        if err:
+            selfc.append(f"SELF-CHECK table mutant {m['name']}: {err}")
+            continue
+        kill = None
+        for i in range(0, len(jobs), step):
+            batch = jobs[i:i + step]
+            for j, (a, b) in zip(batch, ic.map(lambda x: (table_run(ic, x, p0), table_run(ic, x, t)), batch)):
+                if "stub_failed" in a or "stub_failed" in b or engine_threw(b):
+                    continue
+                if first_diff(record(b), record(a)):
+                    kill = j[0]
+                    break
+            if kill:
+                break
+        if kill is None:
+            selfc.append(f"SELF-CHECK table mutant {m['name']} survives every table run")
+    return selfc
+
+
+# ---- C-CODE-11: the schema admits every codebase answer shape the stub gives ----------------------------------------
+SCHEMA_KINDS = ("pass", "fail", "hit", "refuse", "gp-refuse")
+
+
+def schema_rejects(schema, a):
+    """None when the schema admits the answer, else the first reason it does not."""
+    if validates(schema, a):
+        return None
+    if not isinstance(schema, dict):
+        return f"the schema is not an object: {short(schema, 80)}"
+    for k in schema.get("required", []):
+        if not isinstance(a, dict) or k not in a:
+            return f"the required key {k} is absent"
+    props = props_of(schema)
+    for k, v in (a.items() if isinstance(a, dict) else []):
+        if k in props and not validates(props[k], v):
+            return f"{k} = {short(v, 60)} fails {short(props[k], 80)}"
+    return "the answer fails the schema's own type"
+
+
+def schema_lines(recs, answers):
+    calls = [c for r in recs for c in r.get("calls", []) if str(c.get("label")).startswith("codebase:")]
+    if not calls:
+        return ["the workflow makes no codebase call to carry a schema"]
+    out = []
+    for c in calls:
+        for lab, oc, a in answers:
+            why = schema_rejects(c.get("schema"), a)
+            line = f"{c.get('label')}: its schema rejects the {lab} answer ({oc}): {why}"
+            if why and line not in out:
+                out.append(line)
+    return out
+
+
+def schema_problems(ic):
+    fx = load_fx("C-CODE-11")
+    p0, s, pw = texts()
+    scs = [case_sc(f"schema-{i}", setup, True)[0] for i, setup in enumerate(fx["schema_cases"])]
+    runs, selfc = [("sample", s), ("target", pw if pw is not None else p0)], []
+    for m in fx["schema_mutants"]:
+        t, err = planted(s, m)
+        if err:
+            selfc.append(f"SELF-CHECK schema mutant {m['name']}: {err}")
+        else:
+            runs.append((f"mutant {m['name']}", t))
+    jobs = [(rn, sc, tt) for rn, tt in runs for sc in scs]
+    by = {}
+    for (rn, _, _), r in zip(jobs, ic.map(lambda j: run_one(ic, j[1], j[2]), jobs)):
+        by.setdefault(rn, []).append(r)
+    for rn in ("sample", "target"):
+        for r in by[rn]:
+            if "stub_failed" in r:
+                raise AssertionError(f"{'SELF-CHECK: ' if rn == 'sample' else ''}the {rn} run failed: {r['stub_failed']}")
+    answers = []
+    for r in by["sample"]:
+        if r.get("threw") is not None:
+            selfc.append(f"SELF-CHECK: a sample run threw {short(r.get('threw'), 160)}")
+        for c in r.get("calls", []):
+            if str(c.get("label")).startswith("codebase:"):
+                answers.append((c.get("label"), c.get("nl_outcome"), c.get("nl_answer")))
+    kinds = {str(oc).split(":")[0] for _, oc, _ in answers}
+    if not answers or not set(SCHEMA_KINDS) <= kinds:
+        selfc.append(f"SELF-CHECK: the sample answers cover {sorted(kinds)}, want each of {list(SCHEMA_KINDS)}")
+    selfc += [f"SELF-CHECK sample: {p}" for p in schema_lines(by["sample"], answers)]
+    for rn, rs in by.items():
+        if rn.startswith("mutant "):
+            bad = [b for b in (no_kill(rn, r, ["x"]) for r in rs) if b]
+            if bad:
+                selfc.append(bad[0])
+            elif not schema_lines(rs, answers):
+                selfc.append(f"SELF-CHECK {rn} survives")
+    out = schema_lines(by["target"], answers)
+    return selfc + out[:10] + ([f"... and {len(out) - 10} more"] if len(out) > 10 else [])
+
+
+# ---- the fixture shape, the B_f names, the null target ----------------------------------------------------------------
+def bf_names(claim):
+    """The mutant names the claim's B_f line lists: backticks dropped, a trailing '(the ...)' note dropped."""
+    text = read_text(os.path.join(PLUGIN, DOC))
+    m = re.search(rf"^#### {re.escape(claim)} ·.*?(?=^#### |\Z)", text, re.M | re.S)
+    assert m is not None, f"SELF-CHECK: {claim} not found in {DOC}"
+    line = next((ln for ln in m.group(0).splitlines() if ln.startswith("**B_f.**")), "")
+    assert "mutants: " in line, f"SELF-CHECK: {claim} has no B_f line that lists mutants"
+    names = line.split("mutants: ", 1)[1].strip().rstrip(".")
+    return [re.sub(r"\s+\(the [^)]*\)", "", n.replace("`", "")).strip() for n in names.split("; ")]
+
+
+def mutant_shape(m, keys, s, out):
+    if not isinstance(m, dict) or set(m) != keys:
+        out.append(f"SELF-CHECK: mutant {m.get('name') if isinstance(m, dict) else m!r} keys "
+                   f"{sorted(m) if isinstance(m, dict) else '?'}, want {sorted(keys)}")
+        return False
+    if not isinstance(m["bf"], bool):
+        out.append(f"SELF-CHECK: mutant {m['name']}: bf {m['bf']!r} is no boolean")
+    t, err = planted(s, m)
+    if err:
+        out.append(f"SELF-CHECK mutant {m['name']}: {err}")
+    elif t == s:
+        out.append(f"SELF-CHECK mutant {m['name']} changes nothing")
+    return True
+
+
+def table_shape(out):
+    tables = load_fx("C-INFRA-15").get("tables")
+    if not isinstance(tables, list):
+        return out.append("SELF-CHECK: tables is no list")
+    files = [t.get("file") for t in tables if isinstance(t, dict)]
+    uni = table_universe()
+    if len(files) != len(tables) or len(files) != len(set(files)) or set(files) != uni:
+        out.append(f"SELF-CHECK: the tables {sorted(map(str, files))} are not the universe {sorted(uni)} "
+                   "(the FIX_* constants of the truth and gate-phase workflow tests)")
+    for t in tables:
+        if not isinstance(t, dict) or not {"file", "kind", "suffix"} <= set(t) <= {"file", "kind", "suffix", "all_throw_why"}:
+            out.append(f"SELF-CHECK: table entry {short(t, 120)}: keys")
+            continue
+        try:
+            data = fixture(t["file"])
+        except (OSError, ValueError) as e:
+            out.append(f"SELF-CHECK: table {t['file']} unreadable ({e})")
+            continue
+        sk = sorted(k for k in data if k.startswith("harness_scenarios"))
+        if t["kind"] == "truth":
+            if not isinstance(data.get("rows"), list) or t["suffix"] != "" or sk:
+                out.append(f"SELF-CHECK: truth table {t['file']}: rows {type(data.get('rows')).__name__}, "
+                           f"suffix {t['suffix']!r}, scenario keys {sk}")
+        elif t["kind"] == "gate":
+            if sk != ["harness_scenarios" + t["suffix"]] or "rows" in data:
+                out.append(f"SELF-CHECK: gate table {t['file']}: scenario keys {sk}, the entry reads suffix "
+                           f"{t['suffix']!r} (each scenario key of the file must run)")
+        else:
+            out.append(f"SELF-CHECK: table {t['file']}: kind {t['kind']!r}")
+
+
+def lane_problems(claim):
+    out = []
+    got = bf_names(claim)
+    if got != B_F[claim]:
+        out.append(f"SELF-CHECK: the claim's B_f names {got}, this module's {B_F[claim]}")
+    fx = _load_fx(claim)
+    if not isinstance(fx, dict):
+        return out + [f"fixture {claim}.workflow.json missing or unreadable: red (claims 0.5)"]
+    want = FX_KEYS | FX_EXTRA.get(claim, set())
+    if set(fx) != want:
+        out.append(f"SELF-CHECK: fixture keys {sorted(fx)}, want {sorted(want)}")
+    for k, v in (("claim", claim), ("lane", "workflow"), ("doc", DOC)):
+        if fx.get(k) != v:
+            out.append(f"SELF-CHECK: fixture {k} {fx.get(k)!r}, want {v!r}")
+    cases = fx.get("cases") if isinstance(fx.get("cases"), dict) else {}
+    if not cases:
+        out.append("SELF-CHECK: the fixture holds no cases")
+    for cid, case in cases.items():
+        if not isinstance(case, dict) or not {"why", "today", "setup", "expect"} <= set(case) <= CASE_KEYS:
+            out.append(f"SELF-CHECK: case {cid}: keys {sorted(case) if isinstance(case, dict) else '?'}")
+            continue
+        if case["today"] not in ("red", "green"):
+            out.append(f"SELF-CHECK: case {cid}: today {case['today']!r}")
+        if not isinstance(case["setup"], dict) or not set(case["setup"]) <= SETUP_FIELDS:
+            out.append(f"SELF-CHECK: case {cid}: setup fields {sorted(case['setup']) if isinstance(case['setup'], dict) else '?'}")
+        exp = case["expect"]
+        if not isinstance(exp, dict) or len(exp) != 1 or not set(exp) <= {"throws", "no_throw", "flow"}:
+            out.append(f"SELF-CHECK: case {cid}: expect {short(exp, 120)} holds not exactly one form")
+        elif "flow" in exp and not (isinstance(exp["flow"], dict)
+                                    and {"labels", "titles", "stopped_at"} <= set(exp["flow"]) <= FLOW_KEYS):
+            out.append(f"SELF-CHECK: case {cid}: flow keys {sorted(exp['flow']) if isinstance(exp['flow'], dict) else '?'}")
+    s = sample_text()
+    muts = fx.get("mutants") if isinstance(fx.get("mutants"), list) else []
+    names = [m.get("name") for m in muts if isinstance(m, dict)]
+    if len(names) != len(set(names)):
+        out.append(f"SELF-CHECK: mutant names repeat: {names}")
+    killed = set()
+    for m in muts:
+        if mutant_shape(m, MUTANT_KEYS, s, out):
+            if not isinstance(m["cases"], list) or not m["cases"] or not set(m["cases"]) <= set(cases):
+                out.append(f"SELF-CHECK: mutant {m['name']}: cases {m['cases']!r} (each must name a case)")
+            else:
+                killed |= set(m["cases"])
+    left = sorted(set(cases) - killed)
+    if left:
+        out.append(f"SELF-CHECK: no mutant lists the cases {left} (R6: every case needs a known-bad)")
+    extra = []
+    for key in ("table_mutants", "schema_mutants"):
+        for m in (fx.get(key) if isinstance(fx.get(key), list) else []):
+            if mutant_shape(m, {"name", "bf", "why", "plant"}, s, out):
+                extra.append(m)
+        if key in fx and not fx.get(key):
+            out.append(f"SELF-CHECK: {key} is empty")
+    bf = sorted(m["name"] for m in muts + extra if isinstance(m, dict) and m.get("bf") is True)
+    if bf != sorted(B_F[claim]):
+        out.append(f"SELF-CHECK: the bf mutants {bf}, the claim's B_f {sorted(B_F[claim])}")
+    if "live_arg" in fx:
+        la = fx["live_arg"]
+        if not isinstance(la, dict) or set(la) != {"args_patch", "expect", "today", "mutants"}:
+            out.append(f"SELF-CHECK: live_arg keys {sorted(la) if isinstance(la, dict) else '?'}")
+        elif set(la["expect"]) != {"throws"} or set(la["expect"]["throws"]) != {"prefix", "keys"} \
+                or not set(la["mutants"]) <= set(names):
+            out.append(f"SELF-CHECK: live_arg expect {short(la['expect'], 120)} or mutants {la['mutants']}")
+        lt = fx.get("live_tables")
+        if not isinstance(lt, list) or not lt or not all(isinstance(x, str) for x in lt):
+            out.append(f"SELF-CHECK: live_tables {lt!r}")
+    if claim == "C-INFRA-15":
+        table_shape(out)
+    if claim == "C-CODE-11":
+        sc = fx.get("schema_cases")
+        if not isinstance(sc, list) or not sc or not all(isinstance(x, dict) and set(x) <= SETUP_FIELDS for x in sc):
+            out.append(f"SELF-CHECK: schema_cases {short(sc, 120)}")
+    try:
+        plant(s, {"name": "null target", "plant": [{"replace": "\u0000no such anchor\u0000", "with": "x"}]})
+        out.append("SELF-CHECK null target: a patch that hits nothing did not read as an error")
+    except AssertionError:
+        pass
+    return out
+
+
+def fail_text(head, problems):
+    return head + "\n" + "\n".join(problems)
+
+
+# ---- the tests --------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("cid", case_params("C-INFRA-13"))
+def test_C_INFRA_13_bad_infra_arg_throws_before_any_agent(ic, cid):
+    """@claim C-INFRA-13 — a bad `infra` arg (not a plain object, an unknown key, a tier other than A, B or C, a bad
+    config_path) throws before any agent, phase or log call, with a message that starts `pipeline: infra: ` and names
+    the bad key; the controls run with Spec among the phase calls."""
+    problems = check_case(ic, "C-INFRA-13", cid)
+    assert not problems, fail_text(f"C-INFRA-13 case {cid}:", problems)
+
+
+def test_C_INFRA_13_bad_tier_on_live_scenarios_throws_first(ic):
+    """@claim C-INFRA-13 — B_o: `infra: {tier: 'D'}` laid on every live run of two truth tables throws first,
+    naming tier, with zero calls."""
+    problems = live_problems(ic, "C-INFRA-13")
+    assert not problems, fail_text("C-INFRA-13 live runs:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-INFRA-14"))
+def test_C_INFRA_14_infra_proof_probe_then_drive_and_void_rule(ic, cid):
+    """@claim C-INFRA-14 — one Infra proof phase: the probe, then the drive, each with its command, options and
+    schema; a void answer (each clause broken once) stops with the no_driver_answer entry; a hit or proofs [] runs no
+    drive; the entry, the local log line, the placement after truth and dashboard-match, four truth hits that go on,
+    and T10 in the W-stub."""
+    problems = check_case(ic, "C-INFRA-14", cid)
+    assert not problems, fail_text(f"C-INFRA-14 case {cid}:", problems)
+
+
+@pytest.mark.parametrize("fname", table_params())
+def test_C_INFRA_15_no_new_arg_record_equals_today(ic, fname):
+    """@claim C-INFRA-15 — with neither new arg, every scenario of the truth and gate-phase workflow tables gives PW
+    the record PW0 (git show plus the digest) gives: calls, phase calls, logs, the throw and the returned value."""
+    problems = table_problems(ic, fname)
+    assert not problems, fail_text(f"C-INFRA-15 table {fname}:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-INFRA-15"))
+def test_C_INFRA_15_pair_infra_arg_shows_infra_calls(ic, cid):
+    """@claim C-INFRA-15 — the red-today pair: with `infra` present, the record shows the infra calls."""
+    problems = check_case(ic, "C-INFRA-15", cid)
+    assert not problems, fail_text(f"C-INFRA-15 case {cid}:", problems)
+
+
+def test_C_INFRA_15_can_say_no(ic):
+    """@claim C-INFRA-15 — B_f: RELAY_SCHEMA gaining a key, and four truth hits that stop returning done(null) without
+    infra, each change some table run's record."""
+    problems = table_can_say_no(ic)
+    assert not problems, fail_text("C-INFRA-15 table mutants:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-CODE-09"))
+def test_C_CODE_09_bad_codebase_arg_throws_before_any_agent(ic, cid):
+    """@claim C-CODE-09 — a bad `codebase` arg (each bad shape, the agreement rule with infra) throws before any
+    agent, phase or log call, with a message that starts `pipeline: codebase: ` and names the bad key; the controls
+    run with Spec among the phase calls."""
+    problems = check_case(ic, "C-CODE-09", cid)
+    assert not problems, fail_text(f"C-CODE-09 case {cid}:", problems)
+
+
+def test_C_CODE_09_bad_handoff_on_live_scenarios_throws_first(ic):
+    """@claim C-CODE-09 — B_o: `codebase: {handoff_path: 'docs/../x.json', tier: 'A'}` laid on every live run of two
+    truth tables throws first, naming handoff_path, with zero calls."""
+    problems = live_problems(ic, "C-CODE-09")
+    assert not problems, fail_text("C-CODE-09 live runs:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-CODE-10"))
+def test_C_CODE_10_build_branch_adopt(ic, cid):
+    """@claim C-CODE-10 — with build_branch, one codebase:adopt call between a non-void exit-0 probe and the drive,
+    with its command (flags in order, quoting, one or two --scripts-dir, one --protect per input); an adopt failure
+    or a void adopt stops with its entry and no drive."""
+    problems = check_case(ic, "C-CODE-10", cid)
+    assert not problems, fail_text(f"C-CODE-10 case {cid}:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-CODE-11"))
+def test_C_CODE_11_codebase_probe_then_drive_and_void_rule(ic, cid):
+    """@claim C-CODE-11 — one Codebase phase: the probe, then the drive, with their commands, options and one schema;
+    the hit rule (proof_ok and commit_ok), a CG or GP refusal, each void clause broken once, and the entry (commit and
+    tree only with a numeric row_id)."""
+    problems = check_case(ic, "C-CODE-11", cid)
+    assert not problems, fail_text(f"C-CODE-11 case {cid}:", problems)
+
+
+def test_C_CODE_11_schema_admits_the_live_driver_shapes(ic):
+    """@claim C-CODE-11 — the codebase schema admits each answer shape (pass, fail, skip, a CG refusal, a GP refusal
+    through CG, the adopt) under the test's minimal validator; the shapes come from the stub's table, never PW."""
+    problems = schema_problems(ic)
+    assert not problems, fail_text("C-CODE-11 schema:", problems)
+
+
+@pytest.mark.parametrize("cid", case_params("C-CODE-12"))
+def test_C_CODE_12_phase_order(ic, cid):
+    """@claim C-CODE-12 — the order Spec, Spec inspection, Dashboard match, Truth, Infra proof, Codebase over the
+    eight combinations of truth, infra and codebase; a stop in any earlier phase runs no later new phase; four truth
+    hits with codebase go on; the dashboard-false path."""
+    problems = check_case(ic, "C-CODE-12", cid)
+    assert not problems, fail_text(f"C-CODE-12 case {cid}:", problems)
+
+
+def test_C_INFRA_13_fixture_and_bf_names_hold():
+    """@claim C-INFRA-13 — the fixture's shape, its B_f mutants as the claim names them, every case killed by a listed
+    mutant, every anchor landing once, and the null target (a patch that hits nothing reads as an error)."""
+    problems = lane_problems("C-INFRA-13")
+    assert not problems, fail_text("C-INFRA-13 fixture:", problems)
+
+
+def test_C_INFRA_14_fixture_and_bf_names_hold():
+    """@claim C-INFRA-14 — the fixture's shape, its B_f mutants, every case killed, the null target."""
+    problems = lane_problems("C-INFRA-14")
+    assert not problems, fail_text("C-INFRA-14 fixture:", problems)
+
+
+def test_C_INFRA_15_fixture_and_bf_names_hold():
+    """@claim C-INFRA-15 — the fixture's shape, its B_f mutants, the tables equal to the universe of scenario tables,
+    each file's one scenario key, the null target."""
+    problems = lane_problems("C-INFRA-15")
+    assert not problems, fail_text("C-INFRA-15 fixture:", problems)
+
+
+def test_C_CODE_09_fixture_and_bf_names_hold():
+    """@claim C-CODE-09 — the fixture's shape, its B_f mutants, every case killed, the null target."""
+    problems = lane_problems("C-CODE-09")
+    assert not problems, fail_text("C-CODE-09 fixture:", problems)
+
+
+def test_C_CODE_10_fixture_and_bf_names_hold():
+    """@claim C-CODE-10 — the fixture's shape, its B_f mutants, every case killed, the null target."""
+    problems = lane_problems("C-CODE-10")
+    assert not problems, fail_text("C-CODE-10 fixture:", problems)
+
+
+def test_C_CODE_11_fixture_and_bf_names_hold():
+    """@claim C-CODE-11 — the fixture's shape, its B_f mutants, the schema cases and mutants, the null target."""
+    problems = lane_problems("C-CODE-11")
+    assert not problems, fail_text("C-CODE-11 fixture:", problems)
+
+
+def test_C_CODE_12_fixture_and_bf_names_hold():
+    """@claim C-CODE-12 — the fixture's shape, its B_f mutants, every case killed, the null target."""
+    problems = lane_problems("C-CODE-12")
+    assert not problems, fail_text("C-CODE-12 fixture:", problems)
