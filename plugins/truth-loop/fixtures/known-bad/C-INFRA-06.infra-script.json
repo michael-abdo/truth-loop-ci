@@ -1,0 +1,2830 @@
+{
+ "claim": "C-INFRA-06",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "The drive CLI refuses bad argv, a missing or unreadable config, a gate with no mapping, an unknown runner and bad names in one fixed token order, before any row or adapter call.",
+ "cases": {
+  "06a-args": {
+   "what": "argv a parser must refuse: no subcommand, another subcommand, help flags, a flag the CLI lacks, a prefix of a flag, a stray positional",
+   "steps": [
+    {
+     "run": {
+      "args": [],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "run",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "-h"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--help"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--model",
+       "x"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--rep",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "acme"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06b-tier": {
+   "what": "a tier outside A/B/C (case counts, empty counts)",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "a"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "D"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       ""
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06c-config": {
+   "what": "--config blank, absolute, holding a CR or LF, or holding a `..` segment",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       ""
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "  "
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "/acme.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       ".."
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "../x"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "a\nb.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "a\rb.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "x/../y"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06d-gate": {
+   "what": "--gate that does not fully match SLUG_RE",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       ""
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "-x"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "a b"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "\u00e9"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "a/b"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "a\n"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06e-timeout": {
+   "what": "--timeout that is not a run of ASCII digits worth at least 1",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "0"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "00"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "1.5"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "x"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       ""
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "1e3"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "+5"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "-1"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       " 5"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "5 "
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06f-repeat": {
+   "what": "each flag given twice, even with the same value",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       ".truth/pipeline.toml",
+       "--config",
+       ".truth/pipeline.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "codebase",
+       "--gate",
+       "codebase"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "5",
+       "--timeout",
+       "5"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "06g-missing": {
+   "what": "--repo or --tier missing or valueless, or --repo not a folder",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@MISSING@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@FILE@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "usage-before-no-config": {
+   "what": "a bad tier and a missing config: usage comes first",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "D",
+       "--config",
+       "missing.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "slug-flag": {
+   "what": "--slug is no flag of drive: the slug comes from the config only",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--slug",
+       "widget"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "dotdot": {
+   "what": "--config with a `..` segment that would still land on the real file",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       ".truth/../.truth/pipeline.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    }
+   ]
+  },
+  "no-config-bo": {
+   "what": "no file at --config while the ledger holds another slug's row",
+   "setup": {
+    "seed_other": true
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "missing.toml"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": null,
+        "stage": null,
+        "runner": null,
+        "kind": null
+       },
+       "token": "no_config"
+      }
+     }
+    }
+   ]
+  },
+  "no-config-default": {
+   "what": "no file at the default .truth/pipeline.toml",
+   "setup": {
+    "config_at": null
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": null,
+        "stage": null,
+        "runner": null,
+        "kind": null
+       },
+       "token": "no_config"
+      }
+     }
+    }
+   ]
+  },
+  "no-config-dots": {
+   "what": "--config `...` (a name, not a `..` segment) names no file",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       "..."
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": null,
+        "stage": null,
+        "runner": null,
+        "kind": null
+       },
+       "token": "no_config"
+      }
+     }
+    }
+   ]
+  },
+  "no-config-dir": {
+   "what": "--config names a folder",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--config",
+       ".truth"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": null,
+        "stage": null,
+        "runner": null,
+        "kind": null
+       },
+       "tokens_any": [
+        "no_config",
+        "config_check_failed"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "ccf-replay": {
+   "what": "PC exit 2 `ledger replay failed (...)` (a garbage jsonl line)",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ]
+    ],
+    "jsonl_garbage": true
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-toml": {
+   "what": "tomllib fails on the config bytes",
+   "setup": {
+    "config_append": "[[[\n"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-unreadable-runner": {
+   "what": "PC exit 2 `N mapping(s) read unknown` (a runner file it cannot read)",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ],
+     [
+      "kill-shard",
+      "pass"
+     ]
+    ],
+    "chmod000": [
+     "ci/runner-a.yml"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-two-objects": {
+   "what": "PC's stdout holds two JSON objects",
+   "tree": "pc:two-objects",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-exit3": {
+   "what": "PC's exit (and its report's) is 3",
+   "tree": "pc:exit3",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-exit-mismatch": {
+   "what": "PC's process exit differs from its report's exit",
+   "tree": "pc:exit-mismatch",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "config_check_failed"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-changed": {
+   "what": "the config bytes change during the PC call",
+   "tree": "pc:append-comment",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "error": "config_check_failed: config changed during the read"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-changed-zero-gates": {
+   "what": "bytes changed and zero gates: the bytes check comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      ""
+     ]
+    ]
+   },
+   "tree": "pc:append-comment",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "error": "config_check_failed: config changed during the read"
+      }
+     }
+    }
+   ]
+  },
+  "ccf-pc-raise": {
+   "what": "PC itself crashes",
+   "tree": "pc:raise",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "tokens_any": [
+        "internal_error",
+        "config_check_failed"
+       ],
+       "pc_optional": true
+      }
+     }
+    }
+   ]
+  },
+  "ngm-gate": {
+   "what": "--gate names a gate the config lacks",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--gate",
+       "release"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "ngm-tier": {
+   "what": "the gate maps no runner for the tier",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"runner-a\", B = \"runner-a\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "C"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "ngm-type": {
+   "what": "the gate maps the tier to a number, not a runner name",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = 5, B = \"runner-a\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "no-gates": {
+   "what": "no [gates] table: PC says `zero gates: `",
+   "setup": {
+    "config_replace": [
+     [
+      "[gates]\ncodebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "empty-gates": {
+   "what": "an empty [gates] table: PC says `zero gates: `",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "release-ghost": {
+   "what": "only another gate, mapped to an unknown runner: the gate check comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "release = { A = \"ghost\", B = \"ghost\", C = \"ghost\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null
+         ]
+        }
+       },
+       "token": "no_gate_mapping"
+      }
+     }
+    }
+   ]
+  },
+  "ur-ghost": {
+   "what": "the gate maps the tier to a runner with no table",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"ghost\", B = \"runner-a\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "ghost"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:ghost"
+         ]
+        }
+       },
+       "token": "unknown_runner"
+      }
+     }
+    }
+   ]
+  },
+  "ur-Ghost": {
+   "what": "an unknown runner whose name also breaks NAME_RE: unknown_runner comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"Ghost\", B = \"runner-a\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "Ghost"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:Ghost"
+         ]
+        }
+       },
+       "token": "unknown_runner"
+      }
+     }
+    }
+   ]
+  },
+  "brn-Runner-A": {
+   "what": "a mapped runner whose name breaks NAME_RE",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.runner-a]\n",
+      "[runners.Runner-A]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"Runner-A\", B = \"Runner-A\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "Runner-A"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:Runner-A"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
+  "brn-local1": {
+   "what": "a local runner whose name breaks NAME_RE",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.local]\n",
+      "[runners.Local_1]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"Local_1\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "C"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "Local_1"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "local"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:Local_1"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
+  "brn-Runner-A-Kill_Shard": {
+   "what": "a bad runner name and a bad proof name: the runner name comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.runner-a]\n",
+      "[runners.Runner-A]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"Runner-A\", B = \"Runner-A\", C = \"local\" }\n"
+     ],
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"Kill_Shard\"]\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "Runner-A"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:Runner-A"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
+  "brn-Runner-A-slug": {
+   "what": "a bad runner name and a bad slug: the runner name comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.runner-a]\n",
+      "[runners.Runner-A]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"Runner-A\", B = \"Runner-A\", C = \"local\" }\n"
+     ],
+     [
+      "slug = \"acme\"\n",
+      "slug = \"-acme\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "-acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "Runner-A"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:Runner-A"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
+  "bpn-Kill_Shard": {
+   "what": "a proof name that breaks NAME_RE",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"Kill_Shard\"]\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_proof_name"
+      }
+     }
+    }
+   ]
+  },
+  "bpn-newline": {
+   "what": "a proof name ending in a newline (a `$` match would pass it)",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"kill-shard\\n\"]\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_proof_name"
+      }
+     }
+    }
+   ]
+  },
+  "bpn-Kill_Shard-slug": {
+   "what": "a bad proof name and a bad slug: the proof name comes first",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"Kill_Shard\"]\n"
+     ],
+     [
+      "slug = \"acme\"\n",
+      "slug = \"-acme\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "-acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_proof_name"
+      }
+     }
+    }
+   ]
+  },
+  "bs-missing": {
+   "what": "project.slug missing: no SLUG_RE full match",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  },
+  "bs-int": {
+   "what": "project.slug 5: no SLUG_RE full match",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      "slug = 5\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          5
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  },
+  "bs-dash": {
+   "what": "project.slug '-acme': no SLUG_RE full match",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      "slug = \"-acme\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "-acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  },
+  "bs-space": {
+   "what": "project.slug 'ac me': no SLUG_RE full match",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      "slug = \"ac me\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "ac me"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  },
+  "bs-newline": {
+   "what": "project.slug 'acme\\n': no SLUG_RE full match",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      "slug = \"acme\\n\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme\n"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  },
+  "env-gp-git": {
+   "what": "GIT_* vars in IG's env never reach GP or the adapter",
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      },
+      "env_git": true
+     }
+    }
+   ]
+  },
+  "env-pc-gp": {
+   "what": "PC and GP run from IG's own folder under IG's interpreter with -I",
+   "tree": "pc:log,gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "env-relrepo": {
+   "what": "a relative --repo reaches PC and GP as the absolute folder",
+   "tree": "pc:log,gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@RELREPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "the token order swapped": [
+   {
+    "name": "tier-after-config",
+    "rows": [
+     "usage-before-no-config"
+    ]
+   },
+   {
+    "name": "config-file-after-report",
+    "rows": [
+     "no-config-bo"
+    ]
+   },
+   {
+    "name": "runner-before-gate",
+    "rows": [
+     "empty-gates",
+     "release-ghost"
+    ]
+   },
+   {
+    "name": "name-before-runner",
+    "rows": [
+     "ur-Ghost"
+    ]
+   },
+   {
+    "name": "proofs-before-name",
+    "rows": [
+     "brn-Runner-A-Kill_Shard"
+    ]
+   },
+   {
+    "name": "slug-before-name",
+    "rows": [
+     "brn-Runner-A-slug"
+    ]
+   },
+   {
+    "name": "slug-before-proofs",
+    "rows": [
+     "bpn-Kill_Shard-slug"
+    ]
+   },
+   {
+    "name": "bytes-after-gate",
+    "rows": [
+     "ccf-changed-zero-gates"
+    ]
+   },
+   {
+    "name": "zero-gates-dropped",
+    "rows": [
+     "no-gates",
+     "empty-gates"
+    ]
+   }
+  ],
+  "the slug read from `--slug`": [
+   {
+    "name": "slug-flag",
+    "rows": [
+     "slug-flag"
+    ]
+   }
+  ],
+  "`--config` with `..` accepted": [
+   {
+    "name": "dotdot-config",
+    "rows": [
+     "dotdot"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,698 @@
+{
+ "claim": "C-INFRA-08",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "Resume works per proof: a passing proof is skipped, any other runs with --force in config order, the first non-pass stops the run, and a runner-file edit reruns every proof.",
+ "cases": {
+  "t6": {
+   "what": "the first drive runs both proofs in config order",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "second-drive-bo": {
+   "what": "a second drive skips both passing proofs: no row, no call",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "edit-adapter": {
+   "what": "an adapter edit reruns every proof",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "edit": "adapter"
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "stale",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "stale",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "edit-runner": {
+   "what": "a workflow edit reruns every proof",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "edit": "runner"
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "stale",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "stale",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "no-red": {
+   "what": "the first proof fails: the run stops, the second never runs",
+   "setup": {
+    "adapter_mode": "no-red"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_FAILED: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "one-pass-one-missing": {
+   "what": "a passing proof skipped, a missing one run",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "missing",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "seeded-kill-pass-no-red": {
+   "what": "the first proof missing and failing, the second proven: stop after the fail",
+   "setup": {
+    "seed": [
+     [
+      "kill-shard",
+      "pass"
+     ]
+    ],
+    "adapter_mode": "no-red"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_FAILED: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "missing",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "seeded-red-fail-kill-pass": {
+   "what": "a failed proof reruns with --force; the proven one is skipped",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "fail"
+     ],
+     [
+      "kill-shard",
+      "pass"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "failed",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "open-item": {
+   "what": "a passing proof with an open finding reads open and reruns",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ],
+     [
+      "kill-shard",
+      "pass"
+     ]
+    ],
+    "items": [
+     "red-canary"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "open",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "a stage-level resume (skip all when the latest stage row passed)": [
+   {
+    "name": "stage-resume",
+    "rows": [
+     "seeded-red-fail-kill-pass",
+     "edit-adapter"
+    ]
+   }
+  ],
+  "sorted proof order": [
+   {
+    "name": "sorted-order",
+    "rows": [
+     "t6"
+    ]
+   }
+  ],
+  "no stop after a fail": [
+   {
+    "name": "no-fail-stop",
+    "rows": [
+     "no-red"
+    ]
+   }
+  ]
+ }
+}

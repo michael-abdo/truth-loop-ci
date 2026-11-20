@@ -1,0 +1,351 @@
+{
+ "claim": "C-INFRA-12",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "The answer is one JSON line with exactly KEYS_IG whose exit, ok, error, skipped and top-level row fields agree with the process and the entries, and a crash becomes internal_error.",
+ "cases": {
+  "t6-answer-bo": {
+   "what": "one stdout line, exactly KEYS_IG, exit agrees with the process",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "tier-c": {
+   "what": "an empty proof list never reads skipped",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "C"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:local",
+        "runner": "local",
+        "kind": "local"
+       },
+       "proofs": [],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "no-red": {
+   "what": "exit 1 never reads ok",
+   "setup": {
+    "adapter_mode": "no-red"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_FAILED: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "adapter-missing": {
+   "what": "an exit-1 stop with no run reads ok false, skipped false",
+   "setup": {
+    "config_replace": [
+     [
+      "adapter = \"ci/adapter-a.py\"\n",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "ADAPTER_MISSING: runner-a",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "findings-5": {
+   "what": "a report IG cannot read as a list: internal_error or config_check_failed, never a traceback",
+   "tree": "pc:findings-5",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "tokens_any": [
+        "internal_error",
+        "config_check_failed"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "pc-raise": {
+   "what": "PC raises when run or imported: a refusal, never a traceback",
+   "tree": "pc:raise",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "tokens_any": [
+        "internal_error",
+        "config_check_failed"
+       ],
+       "pc_optional": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "skipped true on an empty list": [
+   {
+    "name": "skipped-on-empty",
+    "rows": [
+     "tier-c"
+    ]
+   }
+  ],
+  "ok true with exit 1": [
+   {
+    "name": "ok-on-exit-1",
+    "rows": [
+     "no-red",
+     "adapter-missing"
+    ]
+   }
+  ]
+ },
+ "samples": {
+  "extra-key": {
+   "rows": [
+    "t6-answer-bo"
+   ]
+  },
+  "printed-twice": {
+   "rows": [
+    "t6-answer-bo"
+   ]
+  },
+  "exit-0-on-1": {
+   "rows": [
+    "no-red"
+   ]
+  },
+  "traceback-text": {
+   "rows": [
+    "no-red"
+   ]
+  },
+  "error-on-exit-0": {
+   "rows": [
+    "t6-answer-bo"
+   ]
+  },
+  "no-catch": {
+   "rows": [
+    "findings-5"
+   ]
+  }
+ }
+}
