@@ -1,0 +1,584 @@
+{
+ "claim": "C-INFRA-10",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "Each proof is one GP call with a fixed flag set and the tail [abs adapter, canary, p], run in REPO with no shell and no GIT_* vars; GP's timeout, cannot-start, refusal and void outcomes map as claimed.",
+ "cases": {
+  "gp-log-t6": {
+   "what": "one GP call per proof: the flag set, the tail [abs adapter, canary, p], no shell",
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "gp-log-git": {
+   "what": "GIT_* vars stripped before GP and the adapter",
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      },
+      "env_git": true
+     }
+    }
+   ]
+  },
+  "hang": {
+   "what": "the adapter hangs: GP's TIMEOUT row, PROOF_FAILED",
+   "setup": {
+    "adapter_mode": "hang"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "1"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_FAILED: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail",
+         "report_prefix": "TIMEOUT after "
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "cannot-start": {
+   "what": "the adapter lacks the exec bit: GP's CANNOT START row, PROOF_FAILED",
+   "setup": {
+    "adapter_perm": 420
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_FAILED: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail",
+         "report_prefix": "CANNOT START: "
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "silent": {
+   "what": "an adapter that prints nothing and exits 0 passes",
+   "setup": {
+    "adapter_mode": "silent"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "gp-refused": {
+   "what": "GP exits 2 (an unreadable ledger db): driver_refused with GP's own error, no row",
+   "setup": {
+    "db_garbage": true
+   },
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "driver_refused_from_gp": "red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "gp_proofs": [
+        "red-canary"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "gp-no-json": {
+   "what": "GP's stdout holds no JSON: driver_void",
+   "tree": "gp:no-json",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "gp-drop-row-id": {
+   "what": "GP's answer lacks row_id: driver_void",
+   "tree": "gp:drop-row-id",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "t6-adapter-bo": {
+   "what": "the adapter gets argv [abs adapter, canary, p], cwd REPO, no GIT_*",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "timeout-7": {
+   "what": "--timeout N reaches GP as --timeout N",
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "7"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "`shell=True`": [
+   {
+    "name": "shell-true",
+    "rows": [
+     "gp-log-t6"
+    ]
+   }
+  ],
+  "a relative adapter path": [
+   {
+    "name": "relative-adapter",
+    "rows": [
+     "gp-log-t6",
+     "t6-adapter-bo"
+    ]
+   }
+  ],
+  "the proof name missing from the tail": [
+   {
+    "name": "tail-no-proof",
+    "rows": [
+     "t6-adapter-bo"
+    ]
+   }
+  ]
+ }
+}
