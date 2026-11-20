@@ -1,0 +1,1074 @@
+{
+  "claim": "C-INFRA-05",
+  "lane": "config-adapter",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "base": "a142b02",
+  "why": "for every config with no adapter key, PC and PC0 (git show a142b02 plus its digest) run one after the other on the same repo copy give equal stdout bytes, stderr bytes and exit code; Corpus05 = one row per entry.",
+  "cases": {
+    "05-example-rows": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "example"
+        },
+        "h0_files": true,
+        "h0_rows": true
+      },
+      "pc0": {
+        "exit": 0,
+        "counts_h0": true
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-example-norows": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "example"
+        },
+        "h0_files": true
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "no ledger"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-cfga-minus-rows": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus"
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ]
+      },
+      "pc0": {
+        "exit": 0
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-cfga-minus-norows": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus"
+        }
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "no ledger"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adaptor": {
+      "family": "UNKNOWN_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "workflow = \"ci/runner-a.yml\"\n",
+              "workflow = \"ci/runner-a.yml\"\nadaptor = \"ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KEY",
+        "path": "runners.runner-a.adaptor"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-UNKNOWN_KEY": {
+      "family": "UNKNOWN_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "slug = \"acme\"\n",
+              "slug = \"acme\"\nowner = \"acme\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KEY"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-MISSING_KEY": {
+      "family": "MISSING_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"ci-hosted\"\ndata = \"synthetic\"\n",
+              "kind = \"ci-hosted\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "MISSING_KEY"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-BAD_TYPE": {
+      "family": "BAD_TYPE",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "command = \"python3 -m pytest -q tests\"\n",
+              "command = 1\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "BAD_TYPE"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-BAD_VALUE": {
+      "family": "BAD_VALUE",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\nproof = []\n",
+              "kind = \"local\"\ndata = \"synthetic\"\nproof = [\"x\"]\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "BAD_VALUE"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-LAYER_IN_TWO_TIERS": {
+      "family": "LAYER_IN_TWO_TIERS",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "B = [\"collection\"]",
+              "B = [\"core\"]"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "LAYER_IN_TWO_TIERS"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-UNKNOWN_KIND": {
+      "family": "UNKNOWN_KIND",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"ci-hosted\"\n",
+              "kind = \"hosted\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KIND"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-UNKNOWN_DATA": {
+      "family": "UNKNOWN_DATA",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"ci-hosted\"\ndata = \"synthetic\"\n",
+              "kind = \"ci-hosted\"\ndata = \"fake\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_DATA"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-REAL_DATA_ON_HOSTED": {
+      "family": "REAL_DATA_ON_HOSTED",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"ci-hosted\"\ndata = \"synthetic\"\n",
+              "kind = \"ci-hosted\"\ndata = \"real\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "REAL_DATA_ON_HOSTED"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-REAL_DATA_ON_LOCAL": {
+      "family": "REAL_DATA_ON_LOCAL",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\n",
+              "kind = \"local\"\ndata = \"real\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "REAL_DATA_ON_LOCAL"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-SCHEMA_ID": {
+      "family": "SCHEMA_ID",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "schema = \"truth-pipeline-config/1\"\n",
+              "schema = \"truth-pipeline-config/2\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "SCHEMA_ID"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-UNKNOWN_RUNNER": {
+      "family": "UNKNOWN_RUNNER",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "C = \"local\" }",
+              "C = \"nobody\" }"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_RUNNER"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-TIER_MOVED_DOWN": {
+      "family": "TIER_MOVED_DOWN",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+              "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\nprevious_tiers = { A = [\"collection\"], B = [\"core\"], C = [\"interfaces\"] }\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "TIER_MOVED_DOWN"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-RUNNER_FILE_MISSING": {
+      "family": "RUNNER_FILE_MISSING",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "workflow = \"ci/runner-a.yml\"\n",
+              "workflow = \"ci/none.yml\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "RUNNER_FILE_MISSING"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-PROOF_VACUOUS": {
+      "family": "PROOF_VACUOUS",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "proof = [\"red-canary\", \"kill-shard\"]\n",
+              "proof = []\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "PROOF_VACUOUS"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-PROOF_MISSING": {
+      "family": "PROOF_MISSING",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": []
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ]
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "PROOF_MISSING"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-PROOF_FAILED": {
+      "family": "PROOF_FAILED",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": []
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "fail",
+            [
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ]
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "PROOF_FAILED"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-PROOF_STALE": {
+      "family": "PROOF_STALE",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": []
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ],
+        "append_after_rows": {
+          "ci/runner-a.yml": "x\n"
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "PROOF_STALE"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-PROOF_OPEN_FINDING": {
+      "family": "PROOF_OPEN_FINDING",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": []
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ],
+        "items": [
+          [
+            0,
+            "an open acme finding"
+          ]
+        ]
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "PROOF_OPEN_FINDING"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-fam-ADVISORY_RUNNER": {
+      "family": "ADVISORY_RUNNER",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "codebase = { A = \"runner-a\"",
+              "codebase = { A = \"local\""
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "ADVISORY_RUNNER"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-zero-gates": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+              ""
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "zero gates"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-replay-failed": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus"
+        },
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/runner-a.yml"
+            ]
+          ]
+        ],
+        "ledger_append": "not json\n"
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "ledger replay failed"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-usage": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus"
+        },
+        "argv": []
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "usage:"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-missing-config": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus"
+        },
+        "argv": [
+          "--repo",
+          "@REPO@",
+          "--config",
+          "@MISSING@"
+        ]
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "config missing"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-unparsable": {
+      "family": null,
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "raw",
+          "text": "schema = \n"
+        }
+      },
+      "pc0": {
+        "exit": 2,
+        "reason_prefix": "config does not parse"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "red_today_pair": {
+    "05p-red-today": {
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "cfg_a"
+        }
+      },
+      "expect": [
+        {
+          "op": "no_code",
+          "code": "UNKNOWN_KEY"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "adaptor accepted as an alias",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "ADAPTER_KEYS = (\"adapter\",)\n",
+          "replace": "ADAPTER_KEYS = (\"adapter\", \"adaptor\")\n"
+        }
+      ],
+      "rows": [
+        "05-adaptor"
+      ],
+      "why": "the typo joins the hashed files and loses its UNKNOWN_KEY"
+    }
+  ]
+}
