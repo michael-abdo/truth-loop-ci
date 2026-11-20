@@ -10,9 +10,10 @@ How a case runs (claims 0.4). The W-stub of test_truth_gate_workflow.py runs a w
 agent, phase and log. This module extends its answer table with one key per new label (the `nl` table:
 infra-proof:probe, infra-proof:drive, codebase:probe, codebase:adopt, codebase:drive). An `nl` entry is an outcome
 word, or {"outcome", "merge"} laid on that outcome's answer ($DROP deletes a key), or {"literal": answer}; a label
-the table leaves out answers `miss` for a probe and `pass` otherwise. The live relay (the B_o cases of C-INFRA-13
-and C-CODE-09) answers each new label by running the call's command with sh -c in a fresh repo folder, with the
-real scripts folder as scripts_dir and a `python3` on PATH that links to the running interpreter.
+the table leaves out answers `miss` for a probe and `pass` otherwise. The B_o cases of C-INFRA-13 and C-CODE-09 lay
+the bad arg on every live run of a truth table (a run whose base record holds calls and no throw). The live relay
+of claims 0.4 (the B_o of C-CODE-10, C-CODE-11 and C-CODE-12) needs the built gates, git and the ledger, so this
+module leaves it out.
 
 Each case reads three texts: the workflow under test (red today where the claims mark it red), the test-only
 sample (SAMPLE_PATCHES laid on the base text a142b02; it must read green) and the sample with each mutant that
@@ -33,7 +34,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -74,10 +74,8 @@ TITLE_ORDER = ("Spec", "Spec inspection", "Dashboard match", "Truth", INFRA_TITL
 CYCLE = (None, "spec", "spec-inspection", "dashboard-match", "claim", "test", "review", "handoff", "infra-proof",
          "codebase")
 NEW_ARGS = ("infra", "codebase")
-PROBE_VALUES = [None, True, False, 0, 1, -1, 1.5, "x", "", [], [1], {}, {"a": 1}]
 REPO_W = "/srv/acme-repo"
 WORKERS = max(1, min(8, os.cpu_count() or 1))
-INTERPRETER_RE = re.compile(r"python(3(\.[0-9]+)?)?(\.exe)?")
 # the B_f mutant names each claim lists (backticks dropped); every one must name a mutant in its fixture
 B_F = {
     "C-INFRA-13": ["the check moved after phase('Spec')", "tier: 'a' accepted"],
