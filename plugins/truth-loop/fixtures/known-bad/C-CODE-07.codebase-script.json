@@ -1,0 +1,534 @@
+{
+  "claim": "C-CODE-07",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The row's inputs are exactly the doc's set; unchanged bytes give no second row; any input edit gives a new one.",
+  "bo": "07a-skip",
+  "mutants": {
+    "owned paths left in": [
+      "07h-owned-out"
+    ],
+    "the runner files left out": [
+      "07g-runner-files"
+    ]
+  },
+  "cases": {
+    "07a-skip": {
+      "what": "B_o: T7 twice: one row, the second drive skips",
+      "tier": "A",
+      "expect": {
+        "skip": {}
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.skipped": false
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "rc": 1
+        }
+      ]
+    },
+    "07b-code-edit-new-row": {
+      "what": "a code edit: a new row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "src/widget.py",
+            "def widget():\n    return 3\n"
+          ]
+        },
+        {
+          "commit": "edit the widget"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07c-fixture-edit-new-row": {
+      "what": "a fixture edit: a new row (rehash fails)",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        },
+        {
+          "commit": "edit a fixture"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07d-adapter-edit-new-row": {
+      "what": "a runner file edit: a new row (proof stale)",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_STALE",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_STALE"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07e-symlink-dropped": {
+      "what": "a tracked symlink: dropped from the code files",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "symlink": [
+            "widget.py",
+            "src/link.py"
+          ]
+        },
+        {
+          "commit": "add a link"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07f-inputs-pin": {
+      "what": "the inputs, pinned: H, map, test files, fixtures, config, code files",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "inputs": [
+            ".truth/pipeline.toml",
+            "ci/adapter-a.py",
+            "ci/runner-a.yml",
+            "docs/specs/widget-claims-map.json",
+            "docs/specs/widget-claims.md",
+            "docs/specs/widget-handoff.json",
+            "fixtures/known-bad/C-ACME-01.json",
+            "fixtures/known-bad/C-ACME-02.json",
+            "src/widget.py",
+            "tests/test_widget.py",
+            "tools/run-tests.py"
+          ]
+        }
+      },
+      "setup": [],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07g-runner-files": {
+      "what": "the runner files join the inputs outside the code path",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "inputs": [
+            ".truth/pipeline.toml",
+            "ci/adapter-a.py",
+            "ci/runner-a.yml",
+            "docs/specs/widget-claims-map.json",
+            "docs/specs/widget-handoff.json",
+            "fixtures/known-bad/C-ACME-01.json",
+            "fixtures/known-bad/C-ACME-02.json",
+            "src/widget.py",
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "args": [
+        "--code-path",
+        "src"
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07h-owned-out": {
+      "what": "an --owned file leaves the inputs",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "inputs": [
+            ".truth/pipeline.toml",
+            "ci/adapter-a.py",
+            "ci/runner-a.yml",
+            "docs/specs/widget-claims-map.json",
+            "docs/specs/widget-handoff.json",
+            "fixtures/known-bad/C-ACME-01.json",
+            "fixtures/known-bad/C-ACME-02.json",
+            "src/widget.py",
+            "tests/test_widget.py",
+            "tools/run-tests.py"
+          ]
+        }
+      },
+      "setup": [],
+      "args": [
+        "--owned",
+        "docs/specs/widget-claims.md"
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07i-map-edit-new-row": {
+      "what": "a map edit: a new row (rehash fails)",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "docs/specs/widget-claims-map.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "append": [
+            "docs/specs/widget-claims-map.json",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit the map"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07j-config-edit-new-row": {
+      "what": "a config edit: a new row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "append": [
+            ".truth/pipeline.toml",
+            "# note\n"
+          ]
+        },
+        {
+          "commit": "edit the config"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07k-test-edit-new-row": {
+      "what": "a test file edit: a new row (rehash fails)",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "append": [
+            "tests/test_widget.py",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit the tests"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "07l-resume-miss": {
+      "what": "the resume probe after a code edit: a miss, nothing written",
+      "tier": "A",
+      "expect": {
+        "resume_only": {
+          "hit": false
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "src/widget.py",
+            "def widget():\n    return 3\n"
+          ]
+        },
+        {
+          "commit": "edit the widget"
+        }
+      ],
+      "args": [
+        "--resume-only"
+      ],
+      "red": [
+        {
+          "answer.skipped": true
+        },
+        {
+          "answer.mode": "checker"
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "claim": "C-CODE-02",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The four steps run in order and stop at the first failure; the report names the step, keeps every key and caps the detail.",
+  "bo": "02a-pass",
+  "mutants": {
+    "the commit step before the re-hash": [
+      "02g-rehash-before-commit"
+    ],
+    "the cap dropped": [
+      "02e-cap"
+    ]
+  },
+  "cases": {
+    "02a-pass": {
+      "what": "B_o: T7's pass row: four steps, step null, token null, detail []",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02b-proof-before-commit": {
+      "what": "a stale proof and a dirty tree: proof_read fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_STALE",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_STALE"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02c-rehash-before-run": {
+      "what": "an edited fixture and a failing id: rehash fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        },
+        {
+          "commit": "edit a fixture"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02d-commit-before-run": {
+      "what": "a dirty tree and a failing id: commit fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "tree_dirty",
+          "detail": [
+            "src/new.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "Xtree_dirty"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02e-cap": {
+      "what": "150 edited files: detail holds the first 100 sorted, detail_count 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@",
+          "detail_count": 150
+        }
+      },
+      "setup": [
+        {
+          "pad": 150
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02f-run": {
+      "what": "a failing id alone: the run step fails",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02g-rehash-before-commit": {
+      "what": "an uncommitted fixture edit: rehash fails before commit",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}

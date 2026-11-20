@@ -1,0 +1,2545 @@
+{
+  "claim": "C-CODE-01",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "CG's drive CLI: exact refusals in token order, nothing run or written on a refusal, and GP's answer plus CG's eight keys.",
+  "bo": "01-bo-missing-handoff",
+  "mutants": {
+    "head null read as \"any head\"": [
+      "01-head-null"
+    ],
+    "the token order swapped": [
+      "01-zero-gates-before-handoff"
+    ],
+    "`claims_map: null` refused": [
+      "01-map-null-reads-rehash"
+    ]
+  },
+  "cases": {
+    "01-usage-unknown-flag": {
+      "what": "an unknown flag gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--colour",
+        "x"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-no-tier": {
+      "what": "no --tier gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        "docs/specs/widget-handoff.json"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-tier-d": {
+      "what": "a tier outside A, B, C gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        "docs/specs/widget-handoff.json",
+        "--tier",
+        "D"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-bad-slug": {
+      "what": "a slug outside SLUG_RE gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        ".bad",
+        "--handoff",
+        "docs/specs/widget-handoff.json",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-timeout-zero": {
+      "what": "--timeout 0 gives usage (N reads at least 1)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--timeout",
+        "0"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-timeout-letters": {
+      "what": "--timeout abc gives usage (digits only)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--timeout",
+        "abc"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-slug-twice": {
+      "what": "--slug twice gives usage (one-time flags)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--slug",
+        "widget",
+        "--handoff",
+        "docs/specs/widget-handoff.json",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-resume-twice": {
+      "what": "--resume-only twice gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--resume-only",
+        "--resume-only"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-handoff-absolute": {
+      "what": "an absolute --handoff gives usage (path rules)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        "@REPO@/docs/specs/widget-handoff.json",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-handoff-dotdot": {
+      "what": "a .. segment in --handoff gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        "docs/../docs/specs/widget-handoff.json",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-handoff-newline": {
+      "what": "a line break in --handoff gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        "a\nb",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-handoff-blank": {
+      "what": "a blank --handoff gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        "widget",
+        "--handoff",
+        " ",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-code-path-dotdot": {
+      "what": "a .. segment in --code-path gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--code-path",
+        "../src"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-owned-absolute": {
+      "what": "an absolute --owned gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--owned",
+        "@REPO@/src"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-config-absolute": {
+      "what": "an absolute --config gives usage",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--config",
+        "@REPO@/.truth/pipeline.toml"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-usage-before-no-handoff": {
+      "what": "a bad slug plus a missing handoff gives usage (the earlier token wins)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "usage"
+        }
+      },
+      "setup": [],
+      "raw": [
+        "drive",
+        "--repo",
+        "@REPO@",
+        "--slug",
+        ".bad",
+        "--handoff",
+        "missing.json",
+        "--tier",
+        "C"
+      ],
+      "red": [
+        {
+          "answer.error": "no_config: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-config": {
+      "what": "--config naming no file gives no_config",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_config"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--config",
+        "docs/none.toml"
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-config-unparsable": {
+      "what": "a config that does not parse: config_check_failed with PC's reason",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "config_check_failed",
+          "error": "config_check_failed: @PC_REASON@"
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            "[gates]",
+            "[gates"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-config-ledger-garbage": {
+      "what": "a garbage ledger line: PC exit 2 with another reason, config_check_failed",
+      "tier": "A",
+      "expect": {
+        "refusal": {
+          "token": "config_check_failed"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "append": [
+            ".truth/ledger.jsonl",
+            "garbage\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-pc-two-objects": {
+      "what": "PC prints two objects: config_check_failed",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "config_check_failed"
+        }
+      },
+      "setup": [],
+      "fault": "pc-two-objects",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-pc-exit-3": {
+      "what": "PC exits 3: config_check_failed",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "config_check_failed"
+        }
+      },
+      "setup": [],
+      "fault": "pc-exit-3",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-pc-exit-mismatch": {
+      "what": "PC's exit differs from its report's exit: config_check_failed",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "config_check_failed"
+        }
+      },
+      "setup": [],
+      "fault": "pc-exit-mismatch",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-gate-codebase": {
+      "what": "no gate codebase: no_gate_mapping",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_gate_mapping"
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            "codebase = {",
+            "spec = {"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-tier-entry": {
+      "what": "no entry for the tier: no_gate_mapping",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_gate_mapping"
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            ", C = \"local\" }",
+            " }"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-null-runner": {
+      "what": "a null runner for the tier: no_gate_mapping",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_gate_mapping"
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            "C = \"local\" }",
+            "C = 5 }"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-zero-gates-before-handoff": {
+      "what": "zero gates plus a bad handoff gives no_gate_mapping (the earlier token)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_gate_mapping"
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+            ""
+          ]
+        },
+        {
+          "handoff": {
+            "set": {
+              "test_ids": []
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-missing": {
+      "what": "H names no file: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [],
+      "h": "missing.json",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-dir": {
+      "what": "H names a folder: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [],
+      "h": "docs/specs",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-list": {
+      "what": "H holds a JSON list: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            "docs/specs/widget-handoff.json",
+            "[]\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-not-json": {
+      "what": "H holds no JSON: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            "docs/specs/widget-handoff.json",
+            "not json\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-ids-empty": {
+      "what": "test_ids empty: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_ids": []
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-id-blank": {
+      "what": "a blank test id: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_ids": [
+                ""
+              ]
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-command-blank": {
+      "what": "test_command blank: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_command": ""
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-command-newline": {
+      "what": "test_command with a line break: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_command": "a\nb"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-files-empty": {
+      "what": "test_files empty: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_files": []
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-files-path-number": {
+      "what": "a test_files path that is no string: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_files": [
+                {
+                  "path": 1
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-fixtures-string": {
+      "what": "fixtures present but malformed: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "fixtures": "x"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-map-string": {
+      "what": "claims_map present, not null, not an object: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "claims_map": "x"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-map-path-number": {
+      "what": "claims_map with no string path: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "claims_map": {
+                "path": 1
+              }
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-file-absolute": {
+      "what": "an absolute path in the handoff: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "at": [
+              [
+                "test_files",
+                0,
+                "path"
+              ],
+              "@REPO@/tests/test_widget.py"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-no-handoff-fixture-dotdot": {
+      "what": "a .. segment in a handoff path: no_handoff",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "at": [
+              [
+                "fixtures",
+                "files",
+                0,
+                "path"
+              ],
+              "fixtures/../fixtures/known-bad/C-ACME-01.json"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-map-null-reads-rehash": {
+      "what": "claims_map null does not refuse: it fails at the re-hash",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "CLAIMS_MAP_NOT_OK",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "claims_map": null
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XCLAIMS_MAP_NOT_OK"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "01-map-absent-reads-rehash": {
+      "what": "claims_map absent does not refuse: it fails at the re-hash",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "CLAIMS_MAP_NOT_OK",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "del": [
+              "claims_map"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XCLAIMS_MAP_NOT_OK"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "01-head-null": {
+      "what": "tests_worktree_head null: head_unknown, no fail-open default",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": null
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-absent": {
+      "what": "tests_worktree_head missing: head_unknown",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "del": [
+              "tests_worktree_head"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-upper": {
+      "what": "tests_worktree_head in upper case: head_unknown",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-short": {
+      "what": "tests_worktree_head of 39 hex: head_unknown",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-long": {
+      "what": "tests_worktree_head of 41 hex: head_unknown",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-number": {
+      "what": "tests_worktree_head a number: head_unknown",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": 5
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-head-before-code-path": {
+      "what": "head null plus an empty code path gives head_unknown (the earlier token)",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "head_unknown"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": null
+            }
+          }
+        }
+      ],
+      "args": [
+        "--code-path",
+        "docs/none"
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-code-path-none": {
+      "what": "--code-path docs/none holds no tracked file: code_path_empty",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "code_path_empty"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--code-path",
+        "docs/none"
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-code-path-owned": {
+      "what": "--code-path .truth holds only owned files: code_path_empty",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "code_path_empty"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--code-path",
+        ".truth"
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-code-path-owned-file": {
+      "what": "--code-path docs/specs empties once O gets removed: code_path_empty",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "code_path_empty"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--owned",
+        "docs/specs/widget-claims.md",
+        "--code-path",
+        "docs/specs"
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-owned-everything": {
+      "what": "--owned . leaves no regular file outside O: code_path_empty",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "code_path_empty"
+        }
+      },
+      "setup": [],
+      "args": [
+        "--owned",
+        "."
+      ],
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-gp-void": {
+      "what": "GP prints nothing: driver_void, exit 2",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "driver_void",
+          "gp": 1
+        }
+      },
+      "setup": [],
+      "fault": "gp-void",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-gp-notjson": {
+      "what": "GP prints no JSON: driver_void, exit 2",
+      "tier": "C",
+      "expect": {
+        "refusal": {
+          "token": "driver_void",
+          "gp": 1
+        }
+      },
+      "setup": [],
+      "fault": "gp-notjson",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-check-unreadable": {
+      "what": "a row whose report does not parse: CHECK_UNREADABLE",
+      "tier": "C",
+      "expect": {
+        "unreadable": {}
+      },
+      "setup": [],
+      "fault": "gp-badcheck",
+      "red": [
+        {
+          "answer.token": null
+        },
+        {
+          "rc": 0
+        }
+      ]
+    },
+    "01-resume-hit": {
+      "what": "--resume-only on unchanged inputs: a hit, nothing written",
+      "tier": "A",
+      "expect": {
+        "resume_only": {
+          "hit": true
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        }
+      ],
+      "args": [
+        "--resume-only"
+      ],
+      "red": [
+        {
+          "answer.skipped": false
+        },
+        {
+          "answer.mode": "checker"
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-resume-miss": {
+      "what": "--resume-only after a code edit: a miss, nothing written",
+      "tier": "A",
+      "expect": {
+        "resume_only": {
+          "hit": false
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "src/widget.py",
+            "def widget():\n    return 3\n"
+          ]
+        },
+        {
+          "commit": "edit the widget"
+        }
+      ],
+      "args": [
+        "--resume-only"
+      ],
+      "red": [
+        {
+          "answer.skipped": true
+        },
+        {
+          "answer.mode": "checker"
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-resume-untracked": {
+      "what": "--resume-only never forces: a dirty tree still reads the hit",
+      "tier": "A",
+      "expect": {
+        "resume_only": {
+          "hit": true
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "args": [
+        "--resume-only"
+      ],
+      "red": [
+        {
+          "answer.skipped": false
+        },
+        {
+          "answer.mode": "checker"
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    },
+    "01-bo-missing-handoff": {
+      "what": "B_o: --handoff missing.json on a live REPO: exit 2, no_handoff",
+      "tier": "A",
+      "expect": {
+        "refusal": {
+          "token": "no_handoff"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "h": "missing.json",
+      "red": [
+        {
+          "answer.error": "usage: wrong"
+        },
+        {
+          "answer.phase": "check"
+        },
+        {
+          "rc": 1
+        },
+        {
+          "answer.ok": true
+        },
+        {
+          "new.spawned": {
+            "who": "adapter",
+            "argv": [
+              "run"
+            ]
+          }
+        },
+        {
+          "ledger": "changed"
+        }
+      ]
+    }
+  }
+}

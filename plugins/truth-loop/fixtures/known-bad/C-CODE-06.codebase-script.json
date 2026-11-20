@@ -1,0 +1,860 @@
+{
+  "claim": "C-CODE-06",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "Every handoff test id reads green, by the handoff's command, on the gated commit; the result is read strictly.",
+  "bo": "06-one-fail",
+  "mutants": {
+    "skip read as green": [
+      "06-one-skip"
+    ],
+    "a prefix match on commit": [
+      "06-short-commit"
+    ],
+    "`[tests].command` used": [
+      "06-all-pass",
+      "06-local-all-pass"
+    ],
+    "`merged` read as truthy": [
+      "06-merged-string"
+    ]
+  },
+  "cases": {
+    "06-all-pass": {
+      "what": "adapter mode all-pass: every id passes: a pass row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "all-pass"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-extra-id": {
+      "what": "adapter mode extra-id: an extra failing id outside the handoff changes nothing",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "extra-id"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-fail": {
+      "what": "adapter mode one-fail: B_o: T10's failing id: ID_NOT_GREEN with it",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-skip": {
+      "what": "adapter mode one-skip: a skipped id: ID_NOT_GREEN, never green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-skip"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-missing": {
+      "what": "adapter mode one-missing: a missing id: ID_MISSING",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_MISSING",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-missing"
+      },
+      "red": [
+        {
+          "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-other-commit": {
+      "what": "adapter mode other-commit: a result for another commit",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@OTHER@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "other-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-short-commit": {
+      "what": "adapter mode short-commit: a short commit id fails",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@SHORT@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "short-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-env-error": {
+      "what": "adapter mode env-error: env_error true: ENV_ERROR",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ENV_ERROR"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "env-error"
+      },
+      "red": [
+        {
+          "answer.token": "XENV_ERROR"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-empty": {
+      "what": "adapter mode empty: no results: EMPTY_RESULT, never a pass",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "EMPTY_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "empty"
+      },
+      "red": [
+        {
+          "answer.token": "XEMPTY_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-no-merged": {
+      "what": "adapter mode no-merged: ci-hosted with no merged key",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "no-merged"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-merged-false": {
+      "what": "adapter mode merged-false: ci-hosted with merged false",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "merged-false"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-merged-string": {
+      "what": "adapter mode merged-string: ci-hosted with merged the string true",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "merged-string"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-json": {
+      "what": "adapter mode bad-json: the adapter prints no JSON",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-json"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-schema": {
+      "what": "adapter mode bad-schema: another schema",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-schema"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-status": {
+      "what": "adapter mode bad-status: a status outside pass, fail, skip, error",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-status"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-missing-key": {
+      "what": "adapter mode missing-key: env_error missing",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "missing-key"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-env-error-string": {
+      "what": "adapter mode env-error-string: env_error not a boolean",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "env-error-string"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-exit-3": {
+      "what": "adapter mode exit-3: the adapter exits 3",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "exit-3"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-two-objects": {
+      "what": "adapter mode two-objects: the adapter prints two objects",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "two-objects"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-all-pass": {
+      "what": "local mode all-pass: every id passes, run_exit 0",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "all-pass"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-one-fail": {
+      "what": "local mode one-fail: a failing id",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ],
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-no-file": {
+      "what": "local mode no-file: no result file",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE",
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "no-file"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-exit-1": {
+      "what": "local mode exit-1: an exit other than 0",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE",
+          "run_exit": 1
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "exit-1"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-hang": {
+      "what": "local mode hang: a hang past --timeout 5",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "hang"
+      },
+      "args": [
+        "--timeout",
+        "5"
+      ],
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-timeout-7": {
+      "what": "--timeout 7: the check gets 7 and GP gets 67",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "all-pass"
+      },
+      "args": [
+        "--timeout",
+        "7"
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}
