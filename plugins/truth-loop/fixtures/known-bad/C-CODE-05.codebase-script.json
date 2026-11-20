@@ -1,0 +1,332 @@
+{
+  "claim": "C-CODE-05",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The commit under gate: a clean tree outside the owned set, descended from the tests' head, never changed by CG.",
+  "bo": "05h-pass",
+  "mutants": {
+    "untracked files ignored": [
+      "05a-untracked-dirty"
+    ],
+    "`--is-ancestor` arguments swapped": [
+      "05b-owned-dirty-ok"
+    ],
+    "the pre-read after resume": [
+      "05a-untracked-dirty"
+    ]
+  },
+  "cases": {
+    "05a-untracked-dirty": {
+      "what": "an untracked file after a pass: tree_dirty, forced, a fail row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "tree_dirty",
+          "detail": [
+            "src/new.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "Xtree_dirty"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05b-owned-dirty-ok": {
+      "what": "a new file under the owned .truth: the tree reads clean",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            ".truth/note.txt",
+            "x\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05c-ignored-ok": {
+      "what": "an ignored file: the tree reads clean",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "append": [
+            ".git/info/exclude",
+            "junk.txt\n"
+          ]
+        },
+        {
+          "write": [
+            "junk.txt",
+            "x\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05d-rename-both": {
+      "what": "a staged rename: both paths count as dirty",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "tree_dirty",
+          "detail": [
+            "src/gadget.py",
+            "src/widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "git": [
+            "mv",
+            "src/widget.py",
+            "src/gadget.py"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "Xtree_dirty"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05e-not-descended": {
+      "what": "HEAD not descended from the tests' head: not_descended",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "not_descended",
+          "detail": [
+            "@C1@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "git": [
+            "checkout",
+            "-q",
+            "--orphan",
+            "lone"
+          ]
+        },
+        {
+          "git": [
+            "commit",
+            "-q",
+            "-m",
+            "lone"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "Xnot_descended"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05f-outside-code-path": {
+      "what": "a new file outside the code path: the tree reads clean",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            "docs/new.md",
+            "x\n"
+          ]
+        }
+      ],
+      "args": [
+        "--code-path",
+        "src"
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05g-unknown-head": {
+      "what": "a well-formed head that names no commit: not_descended",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "not_descended",
+          "detail": [
+            "0123456789abcdef0123456789abcdef01234567"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "tests_worktree_head": "0123456789abcdef0123456789abcdef01234567"
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "Xnot_descended"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "05h-pass": {
+      "what": "B_o: T7: commit and tree equal HEAD and HEAD^{tree}",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}

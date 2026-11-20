@@ -1,0 +1,508 @@
+{
+  "claim": "C-CODE-03",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The proof read comes first: a failed or stale proof forces the run and fails the row before any test runs.",
+  "bo": "03b-stale-no-run",
+  "mutants": {
+    "resume read before the proof": [
+      "03c-proof-red-after-pass"
+    ],
+    "`unknown` read as pass": [
+      "03j-unknown"
+    ],
+    "advisory read as pass on tier B": [
+      "03d-advisory-tier-b"
+    ]
+  },
+  "cases": {
+    "03a-pass": {
+      "what": "IG then CG on tier A: a pass row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03b-stale-no-run": {
+      "what": "B_o: T7 then an adapter edit: a second row reading PROOF_STALE, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_STALE",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_STALE"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03c-proof-red-after-pass": {
+      "what": "an old pass, then the proof re-run red: a fail row, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_FAILED",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cg": {
+            "tier": "A"
+          }
+        },
+        {
+          "lg_row": {
+            "checker": "red-canary",
+            "status": "fail"
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03d-advisory-tier-b": {
+      "what": "tier B on local: ADVISORY_RUNNER with the mapping's findings, no run",
+      "tier": "B",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "ADVISORY_RUNNER",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "B = \"runner-a\"",
+            "B = \"local\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XADVISORY_RUNNER"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03e-advisory-tier-c": {
+      "what": "tier C on local with no ledger: goes on, advisory true, a pass row",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03f-no-ledger-tier-a": {
+      "what": "tier A with no ledger: PROOF_UNREAD, detail [], no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0
+        }
+      },
+      "setup": [],
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03g-unknown-runner": {
+      "what": "an unknown runner name: UNKNOWN_RUNNER, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "UNKNOWN_RUNNER",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "A = \"runner-a\"",
+            "A = \"runner-z\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XUNKNOWN_RUNNER"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03h-other-runner-edit": {
+      "what": "a second runner's broken files: the tier A row stays green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "[gates]",
+            "[runners.runner-b]\nkind = \"ci-hosted\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\nadapter = \"ci/adapter-b.py\"\nproof = [\"red-canary\", \"kill-shard\"]\n[gates]"
+          ]
+        },
+        {
+          "cfg": [
+            "B = \"runner-a\"",
+            "B = \"runner-b\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03i-other-gate": {
+      "what": "findings of another gate: the codebase row stays green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "codebase = {",
+            "spec = { A = \"runner-z\", B = \"local\", C = \"local\" }\ncodebase = {"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03j-unknown": {
+      "what": "PC exit 1 with an unknown mapping (slug = 1): PROOF_UNREAD, detail [], no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "slug = \"acme\"",
+            "slug = 1"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03k-local-color": {
+      "what": "a finding of another runner: the row stays green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "kind = \"local\"\n",
+            "kind = \"local\"\ncolor = \"blue\"\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03l-advisory-tier-a": {
+      "what": "tier A on local: PC reads it fail with ADVISORY_RUNNER, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "ADVISORY_RUNNER",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "A = \"runner-a\"",
+            "A = \"local\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XADVISORY_RUNNER"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03m-global-color": {
+      "what": "a global finding outside the mapping: the row stays green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "schema = \"truth-pipeline-config/1\"",
+            "schema = \"truth-pipeline-config/1\"\ncolor = \"blue\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}
