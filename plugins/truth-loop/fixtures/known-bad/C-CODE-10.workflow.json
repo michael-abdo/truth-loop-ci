@@ -1,0 +1,653 @@
+{
+ "claim": "C-CODE-10",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-CODE-10: with build_branch set, codebase adopts the branch between the probe and the drive (hit or miss), with the adopt command the claim names; an adopt failure or void answer stops the phase with one entry. Red today: no codebase call runs.",
+ "cases": {
+  "10a_miss_adopt_then_drive": {
+   "why": "build_branch set: probe, adopt, drive on a miss",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10a_hit_still_adopts": {
+   "why": "build_branch set: a probe hit still adopts, then drives",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:probe": "hit"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10b_no_branch_hit_ends": {
+   "why": "no build_branch: a probe hit ends the phase with no adopt",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": "hit"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:probe"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10c_probe_refused_no_adopt": {
+   "why": "a refused probe stops before any adopt",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:probe": "refuse:no_handoff: docs/specs/widget-handoff.json"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:probe"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10c_void_probe_no_adopt": {
+   "why": "a void probe stops before any adopt",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "process_exit": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10d_branch_with_space_quoted": {
+   "why": "a build_branch with a space is shell-quoted in the adopt command",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "feat/a b"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10d_truth_scripts_dir_first": {
+   "why": "with truth, the adopt command names the truth scripts folder first",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "with_truth": true
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10d_two_designs_protected": {
+   "why": "the spec and each design file are protected in the adopt command",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     },
+     "design": [
+      "docs/d1.md",
+      "docs/d2.md"
+     ]
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10e_adopt_refused": {
+   "why": "adopt exits 2: one adopt_failed entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "literal": {
+       "phase": "adopt",
+       "ok": false,
+       "exit": 2,
+       "process_exit": 2,
+       "error": "not_fast_forward: build/widget"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10e_adopt_error_not_a_string": {
+   "why": "adopt exits 2 with a non-string error: the token reads unknown",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "merge": {
+       "ok": false,
+       "exit": 2,
+       "error": 5
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_phase_not_adopt": {
+   "why": "an adopt answer with phase = 'drive' is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "merge": {
+       "phase": "drive"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_process_exit_differs": {
+   "why": "an adopt answer with process_exit = 1 is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "merge": {
+       "process_exit": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_adopted_absent": {
+   "why": "an adopt answer with adopted = '$DROP' is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "merge": {
+       "adopted": "$DROP"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_adopted_false": {
+   "why": "an adopt answer with adopted = False is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "merge": {
+       "adopted": false
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "--allow-missing added",
+   "bf": true,
+   "why": "the adopt command gains --allow-missing",
+   "plant": [
+    {
+     "replace": " --branch ${shq(BBQ)}`",
+     "with": " --branch ${shq(BBQ)} --allow-missing`"
+    }
+   ],
+   "cases": [
+    "10a_miss_adopt_then_drive",
+    "10a_hit_still_adopts",
+    "10d_branch_with_space_quoted",
+    "10d_truth_scripts_dir_first",
+    "10d_two_designs_protected",
+    "10e_adopt_refused",
+    "10e_adopt_error_not_a_string",
+    "10f_void_adopt_phase_not_adopt",
+    "10f_void_adopt_process_exit_differs",
+    "10f_void_adopt_adopted_absent",
+    "10f_void_adopt_adopted_false"
+   ]
+  },
+  {
+   "name": "no adopt after a hit",
+   "bf": true,
+   "why": "a probe hit skips the adopt although build_branch is set",
+   "plant": [
+    {
+     "replace": "  if (BBQ !== null) {",
+     "with": "  if (BBQ !== null && !hitC(pr)) {"
+    }
+   ],
+   "cases": [
+    "10a_hit_still_adopts"
+   ]
+  },
+  {
+   "name": "the drive runs after an adopt failure",
+   "bf": true,
+   "why": "an adopt exit 2 no longer stops the phase",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "10e_adopt_refused",
+    "10e_adopt_error_not_a_string"
+   ]
+  },
+  {
+   "name": "adopted: false read as adopted",
+   "bf": true,
+   "why": "only an absent adopted key reads void",
+   "plant": [
+    {
+     "replace": "(r.exit === 0 && r.adopted !== true)",
+     "with": "(r.exit === 0 && !('adopted' in r))"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_adopted_false"
+   ]
+  },
+  {
+   "name": "a hit without build_branch drives",
+   "bf": false,
+   "why": "a probe hit no longer ends the phase",
+   "plant": [
+    {
+     "replace": "  } else if (hitC(pr)) { keepC(pr); return done(null) }\n",
+     "with": "  }\n"
+    }
+   ],
+   "cases": [
+    "10b_no_branch_hit_ends"
+   ]
+  },
+  {
+   "name": "a refused probe adopts",
+   "bf": false,
+   "why": "a probe exit 2 no longer stops the phase",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "the codebase exit check dropped",
+   "bf": false,
+   "why": "a codebase answer whose exit differs from process_exit is kept",
+   "plant": [
+    {
+     "replace": "if (!isObjIC(r) || !('exit' in r) || r.exit !== r.process_exit) return true",
+     "with": "if (!isObjIC(r)) return true"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "the adopt phase check dropped",
+   "bf": false,
+   "why": "an adopt answer from another phase is kept",
+   "plant": [
+    {
+     "replace": "r.phase !== 'adopt' || ",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "the adopt exit check dropped",
+   "bf": false,
+   "why": "an adopt answer whose exit differs from process_exit is kept",
+   "plant": [
+    {
+     "replace": "|| r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "|| (r.exit === 0 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_process_exit_differs"
+   ]
+  },
+  {
+   "name": "the adopted check dropped",
+   "bf": false,
+   "why": "an adopt exit 0 without adopted: true is kept",
+   "plant": [
+    {
+     "replace": "(r.exit === 0 && r.adopted !== true)",
+     "with": "false"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_adopted_absent",
+    "10f_void_adopt_adopted_false"
+   ]
+  }
+ ]
+}

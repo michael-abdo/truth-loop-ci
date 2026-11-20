@@ -1,0 +1,1076 @@
+{
+ "claim": "C-CODE-09",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-CODE-09: a bad codebase arg throws before any agent, phase or log call, with a message that starts 'pipeline: codebase: ' and names the bad key, and with infra present the two args agree on tier and config file (names collapsed); good args throw nothing (controls). Red today: the workflow reads no codebase arg.",
+ "cases": {
+  "09a_undefined": {
+   "why": "codebase given as undefined: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_undefined": [
+     "codebase"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09a_null": {
+   "why": "codebase a null: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": null
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09a_list": {
+   "why": "codebase a list: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": []
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09a_string": {
+   "why": "codebase a string: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": "x"
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09a_number": {
+   "why": "codebase a number: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": 1
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09a_boolean": {
+   "why": "codebase a boolean: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": true
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": []
+    }
+   }
+  },
+  "09b_empty_object": {
+   "why": "no handoff_path and no tier: either name may show",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {}
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path",
+      "tier"
+     ]
+    }
+   }
+  },
+  "09b_no_tier": {
+   "why": "tier absent",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09c_tier_lower_a": {
+   "why": "tier 'a': only A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "a"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09c_tier_d": {
+   "why": "tier 'D': only A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "D"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09c_tier_blank": {
+   "why": "tier '': only A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_blank": {
+   "why": "handoff_path blank: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_spaces": {
+   "why": "handoff_path only spaces: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "  ",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_absolute": {
+   "why": "handoff_path absolute: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "/abs.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_dotdot": {
+   "why": "handoff_path climbs with ..: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/../x.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_newline": {
+   "why": "handoff_path holds a newline: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "a\nb.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_carriage_return": {
+   "why": "handoff_path holds a carriage return: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "a\rb.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09d_handoff_path_number": {
+   "why": "handoff_path a number: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": 5,
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_absolute": {
+   "why": "config_path absolute: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "/x.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_dotdot": {
+   "why": "config_path is ..: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": ".."
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_empty": {
+   "why": "code_paths an empty list",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": []
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_string": {
+   "why": "code_paths a string, not a list",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": "src"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_blank_entry": {
+   "why": "code_paths a list with a blank entry",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src",
+       ""
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_dotdot_entry": {
+   "why": "code_paths a list with an entry that climbs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "../src"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_blank": {
+   "why": "build_branch blank: not a branch name",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_newline": {
+   "why": "build_branch holds a newline: not a branch name",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "a\nb"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_absolute": {
+   "why": "build_branch starts with /: not a branch name",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "/x"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_dotdot": {
+   "why": "build_branch climbs with ..: not a branch name",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "a/../b"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_number": {
+   "why": "build_branch a number: not a branch name",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": 7
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key": {
+   "why": "an unknown key beside good ones",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "owner": "acme"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "owner"
+     ]
+    }
+   }
+  },
+  "09i_tier_differs_from_infra": {
+   "why": "codebase tier B against infra tier A",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "B"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09i_config_path_differs_from_infra": {
+   "why": "codebase config_path names another file than infra's default",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/other.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09j_control_minimal": {
+   "why": "control: handoff_path and tier only",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09j_control_every_key": {
+   "why": "control: every optional key with a good value",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/p.toml",
+      "code_paths": [
+       "src"
+      ],
+      "build_branch": "build/widget"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09j_control_infra_same_file_dot": {
+   "why": "control: './.truth/pipeline.toml' names infra's default file once collapsed",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "./.truth/pipeline.toml"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09j_control_infra_same_file_slashes": {
+   "why": "control: infra '.truth//pipeline.toml' and codebase's default name one file once collapsed",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": ".truth//pipeline.toml"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "the agreement check dropped",
+   "bf": true,
+   "why": "codebase may name another tier or config file than infra",
+   "plant": [
+    {
+     "replace": "  if (HAS_INFRA) {\n    if (CB.tier",
+     "with": "  if (false) {\n    if (CB.tier"
+    }
+   ],
+   "cases": [
+    "09i_tier_differs_from_infra",
+    "09i_config_path_differs_from_infra"
+   ]
+  },
+  {
+   "name": "code_paths: [] accepted",
+   "bf": true,
+   "why": "an empty code_paths list passes",
+   "plant": [
+    {
+     "replace": "CB.code_paths.length && ",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09f_code_paths_empty"
+   ]
+  },
+  {
+   "name": "the check moved after phase('Spec')",
+   "bf": true,
+   "why": "the codebase check runs after the first phase call, so a bad arg throws after the Spec phase began",
+   "plant": [
+    {
+     "replace": "if (HAS_CODE) codeChecks()\n",
+     "with": ""
+    },
+    {
+     "replace": "phase('Spec')\n",
+     "with": "phase('Spec')\nif (HAS_CODE) codeChecks()\n"
+    }
+   ],
+   "cases": [
+    "09a_list",
+    "09b_empty_object",
+    "09b_no_tier",
+    "09c_tier_lower_a",
+    "09c_tier_d",
+    "09c_tier_blank",
+    "09d_handoff_path_blank",
+    "09d_handoff_path_spaces",
+    "09d_handoff_path_absolute",
+    "09d_handoff_path_dotdot",
+    "09d_handoff_path_newline",
+    "09d_handoff_path_carriage_return",
+    "09d_handoff_path_number",
+    "09e_config_path_absolute",
+    "09e_config_path_dotdot",
+    "09f_code_paths_empty",
+    "09f_code_paths_string",
+    "09f_code_paths_blank_entry",
+    "09f_code_paths_dotdot_entry",
+    "09g_build_branch_blank",
+    "09g_build_branch_newline",
+    "09g_build_branch_absolute",
+    "09g_build_branch_dotdot",
+    "09g_build_branch_number",
+    "09h_unknown_key",
+    "09i_tier_differs_from_infra",
+    "09i_config_path_differs_from_infra"
+   ]
+  },
+  {
+   "name": "tier: 'a' accepted",
+   "bf": true,
+   "why": "the tier compare folds case, so tier 'a' passes",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(CB.tier)",
+     "with": "TIERS_IC.includes(String(CB.tier).toUpperCase())"
+    }
+   ],
+   "cases": [
+    "09c_tier_lower_a"
+   ]
+  },
+  {
+   "name": "config paths compared as raw strings",
+   "bf": true,
+   "why": "two spellings of one file read as two files",
+   "plant": [
+    {
+     "replace": "if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) ",
+     "with": "if (cc !== ci) "
+    }
+   ],
+   "cases": [
+    "09j_control_infra_same_file_dot",
+    "09j_control_infra_same_file_slashes"
+   ]
+  },
+  {
+   "name": "the plain-object throw loses its prefix",
+   "bf": false,
+   "why": "a non-object codebase throws a message that does not start with the claim's prefix",
+   "plant": [
+    {
+     "replace": "if (!isPlainIC(CB)) badCode('must be a plain object')",
+     "with": "if (!isPlainIC(CB)) throw new Error('codebase must be a plain object')"
+    }
+   ],
+   "cases": [
+    "09a_undefined",
+    "09a_null",
+    "09a_list",
+    "09a_string",
+    "09a_number",
+    "09a_boolean"
+   ]
+  },
+  {
+   "name": "the codebase throws carry another prefix",
+   "bf": false,
+   "why": "every codebase throw starts 'pipeline: code: '",
+   "plant": [
+    {
+     "replace": "const badCode = (why) => { throw new Error(`pipeline: codebase: ${why}`) }",
+     "with": "const badCode = (why) => { throw new Error(`pipeline: code: ${why}`) }"
+    }
+   ],
+   "cases": [
+    "09a_undefined",
+    "09a_null",
+    "09a_list",
+    "09a_string",
+    "09a_number",
+    "09a_boolean",
+    "09b_empty_object",
+    "09b_no_tier",
+    "09c_tier_lower_a",
+    "09c_tier_d",
+    "09c_tier_blank",
+    "09d_handoff_path_blank",
+    "09d_handoff_path_spaces",
+    "09d_handoff_path_absolute",
+    "09d_handoff_path_dotdot",
+    "09d_handoff_path_newline",
+    "09d_handoff_path_carriage_return",
+    "09d_handoff_path_number",
+    "09e_config_path_absolute",
+    "09e_config_path_dotdot",
+    "09f_code_paths_empty",
+    "09f_code_paths_string",
+    "09f_code_paths_blank_entry",
+    "09f_code_paths_dotdot_entry",
+    "09g_build_branch_blank",
+    "09g_build_branch_newline",
+    "09g_build_branch_absolute",
+    "09g_build_branch_dotdot",
+    "09g_build_branch_number",
+    "09h_unknown_key",
+    "09i_tier_differs_from_infra",
+    "09i_config_path_differs_from_infra"
+   ]
+  },
+  {
+   "name": "unknown keys accepted",
+   "bf": false,
+   "why": "the unknown-key check never fires",
+   "plant": [
+    {
+     "replace": "if (!['handoff_path', 'tier', 'config_path', 'code_paths', 'build_branch'].includes(k)) badCode(",
+     "with": "if (false) badCode("
+    }
+   ],
+   "cases": [
+    "09h_unknown_key"
+   ]
+  },
+  {
+   "name": "the tier check dropped",
+   "bf": false,
+   "why": "any tier passes",
+   "plant": [
+    {
+     "replace": "  if (!TIERS_IC.includes(CB.tier)) badCode('tier must be A, B or C')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09b_no_tier",
+    "09c_tier_lower_a",
+    "09c_tier_d",
+    "09c_tier_blank"
+   ]
+  },
+  {
+   "name": "the config_path check dropped",
+   "bf": false,
+   "why": "any config_path passes",
+   "plant": [
+    {
+     "replace": "  if ('config_path' in CB && !goodPathIC(CB.config_path)) badCode('config_path must be a repo-relative path')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09e_config_path_absolute",
+    "09e_config_path_dotdot"
+   ]
+  },
+  {
+   "name": "the handoff_path check dropped",
+   "bf": false,
+   "why": "any handoff_path passes",
+   "plant": [
+    {
+     "replace": "  if (!goodPathIC(CB.handoff_path)) badCode('handoff_path must be a repo-relative path')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09d_handoff_path_blank",
+    "09d_handoff_path_spaces",
+    "09d_handoff_path_absolute",
+    "09d_handoff_path_dotdot",
+    "09d_handoff_path_newline",
+    "09d_handoff_path_carriage_return",
+    "09d_handoff_path_number"
+   ]
+  },
+  {
+   "name": "the code_paths check dropped",
+   "bf": false,
+   "why": "any code_paths list passes",
+   "plant": [
+    {
+     "replace": "  if ('code_paths' in CB && ",
+     "with": "  if (false && "
+    }
+   ],
+   "cases": [
+    "09f_code_paths_empty",
+    "09f_code_paths_blank_entry",
+    "09f_code_paths_dotdot_entry"
+   ]
+  },
+  {
+   "name": "the build_branch check dropped",
+   "bf": false,
+   "why": "any build_branch passes",
+   "plant": [
+    {
+     "replace": "  if ('build_branch' in CB && ",
+     "with": "  if (false && "
+    }
+   ],
+   "cases": [
+    "09g_build_branch_blank",
+    "09g_build_branch_newline",
+    "09g_build_branch_absolute",
+    "09g_build_branch_dotdot",
+    "09g_build_branch_number"
+   ]
+  },
+  {
+   "name": "every codebase arg refused",
+   "bf": false,
+   "why": "a good codebase arg throws: the controls must read red",
+   "plant": [
+    {
+     "replace": "  if (!goodPathIC(CB.handoff_path)) badCode(",
+     "with": "  if (true) badCode("
+    }
+   ],
+   "cases": [
+    "09b_no_tier",
+    "09c_tier_lower_a",
+    "09c_tier_d",
+    "09c_tier_blank",
+    "09e_config_path_absolute",
+    "09e_config_path_dotdot",
+    "09f_code_paths_empty",
+    "09f_code_paths_string",
+    "09f_code_paths_blank_entry",
+    "09f_code_paths_dotdot_entry",
+    "09g_build_branch_blank",
+    "09g_build_branch_newline",
+    "09g_build_branch_absolute",
+    "09g_build_branch_dotdot",
+    "09g_build_branch_number",
+    "09i_tier_differs_from_infra",
+    "09i_config_path_differs_from_infra",
+    "09j_control_minimal",
+    "09j_control_every_key",
+    "09j_control_infra_same_file_dot",
+    "09j_control_infra_same_file_slashes"
+   ]
+  },
+  {
+   "name": "tier A refused",
+   "bf": false,
+   "why": "a good tier A throws: the controls must read red",
+   "plant": [
+    {
+     "replace": "const TIERS_IC = ['A', 'B', 'C']",
+     "with": "const TIERS_IC = ['B', 'C']"
+    }
+   ],
+   "cases": [
+    "09e_config_path_absolute",
+    "09e_config_path_dotdot",
+    "09f_code_paths_empty",
+    "09f_code_paths_string",
+    "09f_code_paths_blank_entry",
+    "09f_code_paths_dotdot_entry",
+    "09g_build_branch_blank",
+    "09g_build_branch_newline",
+    "09g_build_branch_absolute",
+    "09g_build_branch_dotdot",
+    "09g_build_branch_number",
+    "09i_tier_differs_from_infra",
+    "09i_config_path_differs_from_infra",
+    "09j_control_minimal",
+    "09j_control_every_key",
+    "09j_control_infra_same_file_dot",
+    "09j_control_infra_same_file_slashes"
+   ]
+  }
+ ],
+ "live_tables": [
+  "C-TRUTH-21.workflow",
+  "C-TRUTH-23.workflow"
+ ],
+ "live_arg": {
+  "args_patch": {
+   "codebase": {
+    "handoff_path": "docs/../x.json",
+    "tier": "A"
+   }
+  },
+  "expect": {
+   "throws": {
+    "prefix": "pipeline: codebase: ",
+    "keys": [
+     "handoff_path"
+    ]
+   }
+  },
+  "today": "red",
+  "mutants": [
+   "the check moved after phase('Spec')"
+  ]
+ }
+}

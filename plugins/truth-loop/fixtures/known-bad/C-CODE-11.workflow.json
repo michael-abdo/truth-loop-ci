@@ -1,0 +1,943 @@
+{
+ "claim": "C-CODE-11",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-CODE-11: codebase runs a --resume-only probe and the drive (the claim's command, phase Codebase, sonnet, low effort, one schema), ends on a hit with proof_ok and commit_ok, turns a malformed answer into one void entry, and keeps one entry per answer (commit and tree only with a row). Red today: no codebase call runs.",
+ "cases": {
+  "11a_miss_then_drive_pass": {
+   "why": "a miss, then the drive passes: the drive's entry with commit and tree",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11a_drive_fail_stops": {
+   "why": "the drive exits 1: its entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11a_drive_refused_stops": {
+   "why": "the phase driver refuses the drive (exit 2): its entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": "gp-refuse:inputs_missing: x"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11b_probe_hit_ends": {
+   "why": "a probe hit with proof_ok and commit_ok ends the phase: the probe's entry",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": "hit"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:probe"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11b_hit_proof_not_ok_drives": {
+   "why": "a hit with proof_ok false is no hit: the drive runs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "hit",
+      "merge": {
+       "proof_ok": false
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11b_hit_commit_not_ok_drives": {
+   "why": "a hit with commit_ok false is no hit: the drive runs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "hit",
+      "merge": {
+       "commit_ok": false
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11c_probe_refused_stops": {
+   "why": "the codebase driver refuses (exit 2): the probe's entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": "refuse:no_handoff: docs/specs/widget-handoff.json"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:probe"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_process_exit_differs": {
+   "why": "a probe answer with process_exit = 1 is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "process_exit": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_stage_not_codebase": {
+   "why": "a probe answer with stage = 'spec' is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "stage": "spec"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_mode_differs": {
+   "why": "a probe answer with mode = 'checker' is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "mode": "checker"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_slug_differs": {
+   "why": "a probe answer with slug = 'other' is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "slug": "other"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_phase_drive_exit_0": {
+   "why": "a probe answer with phase = 'drive' is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "phase": "drive"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_exit_1_on_a_probe": {
+   "why": "a probe answer with exit = 1 is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "exit": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11d_void_probe_neither_hit_nor_miss": {
+   "why": "a probe answer with skipped = True is void: one void entry, stopped_at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "skipped": true
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11e_void_drive_exit_3": {
+   "why": "a drive answer with exit 3 is void",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": {
+      "outcome": "pass",
+      "merge": {
+       "exit": 3
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "11f_code_paths_quoted": {
+   "why": "each code path becomes one --code-path, shell-quoted",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src",
+       "lib x"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11f_owned_truth_paths": {
+   "why": "with truth, the owned list adds the truth facts, handoff and map paths",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "with_truth": true
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "11f_config_path_given": {
+   "why": "a given config_path reaches --config",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/p.toml"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "the hit ignores proof_ok",
+   "bf": true,
+   "why": "a hit with proof_ok false ends the phase",
+   "plant": [
+    {
+     "replace": "gpHit(r) && r.proof_ok === true && r.commit_ok === true",
+     "with": "gpHit(r) && r.commit_ok === true"
+    }
+   ],
+   "cases": [
+    "11b_hit_proof_not_ok_drives"
+   ]
+  },
+  {
+   "name": "--timeout added to the command",
+   "bf": true,
+   "why": "the codebase command gains --timeout 600",
+   "plant": [
+    {
+     "replace": " --tier ${CB.tier}` + (CB.code_paths",
+     "with": " --tier ${CB.tier} --timeout 600` + (CB.code_paths"
+    }
+   ],
+   "cases": [
+    "11a_miss_then_drive_pass",
+    "11a_drive_fail_stops",
+    "11a_drive_refused_stops",
+    "11b_probe_hit_ends",
+    "11b_hit_proof_not_ok_drives",
+    "11b_hit_commit_not_ok_drives",
+    "11c_probe_refused_stops",
+    "11d_void_probe_process_exit_differs",
+    "11d_void_probe_stage_not_codebase",
+    "11d_void_probe_mode_differs",
+    "11d_void_probe_slug_differs",
+    "11d_void_probe_phase_drive_exit_0",
+    "11d_void_probe_exit_1_on_a_probe",
+    "11d_void_probe_neither_hit_nor_miss",
+    "11e_void_drive_exit_3",
+    "11f_code_paths_quoted",
+    "11f_owned_truth_paths",
+    "11f_config_path_given"
+   ]
+  },
+  {
+   "name": "the owned list drops the inspection report",
+   "bf": true,
+   "why": "--owned no longer names the inspection report",
+   "plant": [
+    {
+     "replace": "const OWNED_IC = () => [`docs/inspections/${A.slug}-spec-inspection.md`, ...(",
+     "with": "const OWNED_IC = () => [...("
+    }
+   ],
+   "cases": [
+    "11a_miss_then_drive_pass",
+    "11a_drive_fail_stops",
+    "11a_drive_refused_stops",
+    "11b_probe_hit_ends",
+    "11b_hit_proof_not_ok_drives",
+    "11b_hit_commit_not_ok_drives",
+    "11c_probe_refused_stops",
+    "11d_void_probe_process_exit_differs",
+    "11d_void_probe_stage_not_codebase",
+    "11d_void_probe_mode_differs",
+    "11d_void_probe_slug_differs",
+    "11d_void_probe_phase_drive_exit_0",
+    "11d_void_probe_exit_1_on_a_probe",
+    "11d_void_probe_neither_hit_nor_miss",
+    "11e_void_drive_exit_3",
+    "11f_code_paths_quoted",
+    "11f_owned_truth_paths",
+    "11f_config_path_given"
+   ]
+  },
+  {
+   "name": "the void rule skips the mode check",
+   "bf": true,
+   "why": "an answer in the wrong mode reads as a real answer",
+   "plant": [
+    {
+     "replace": "r.stage !== 'codebase' || r.mode !== mode))",
+     "with": "r.stage !== 'codebase'))"
+    }
+   ],
+   "cases": [
+    "11d_void_probe_mode_differs"
+   ]
+  },
+  {
+   "name": "commit and tree added on a skip",
+   "bf": true,
+   "why": "a skipped entry gains commit and tree keys",
+   "plant": [
+    {
+     "replace": "if (typeof r.row_id === 'number') {",
+     "with": "if (typeof r.row_id === 'number' || r.skipped === true) {"
+    }
+   ],
+   "cases": [
+    "11b_probe_hit_ends"
+   ]
+  },
+  {
+   "name": "the codebase exit check dropped",
+   "bf": false,
+   "why": "an answer whose exit differs from process_exit is kept",
+   "plant": [
+    {
+     "replace": "if (!isObjIC(r) || !('exit' in r) || r.exit !== r.process_exit) return true",
+     "with": "if (!isObjIC(r)) return true"
+    }
+   ],
+   "cases": [
+    "11d_void_probe_process_exit_differs"
+   ]
+  },
+  {
+   "name": "a drive-phase answer kept",
+   "bf": false,
+   "why": "a phase drive answer with exit 0 is kept",
+   "plant": [
+    {
+     "replace": "  if (r.phase === 'drive' && r.exit !== 2) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "11d_void_probe_phase_drive_exit_0"
+   ]
+  },
+  {
+   "name": "the slug check dropped",
+   "bf": false,
+   "why": "an answer for another slug is kept",
+   "plant": [
+    {
+     "replace": "if (r.phase !== 'drive' && (r.slug !== A.slug || ",
+     "with": "if (r.phase !== 'drive' && ("
+    }
+   ],
+   "cases": [
+    "11d_void_probe_slug_differs"
+   ]
+  },
+  {
+   "name": "the stage check dropped",
+   "bf": false,
+   "why": "an answer for another stage is kept",
+   "plant": [
+    {
+     "replace": "r.stage !== 'codebase' || ",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "11d_void_probe_stage_not_codebase"
+   ]
+  },
+  {
+   "name": "the exit set check dropped",
+   "bf": false,
+   "why": "exit 1 on a probe and exit 3 are kept",
+   "plant": [
+    {
+     "replace": "  if (mode === 'resume-only' ? ![0, 2].includes(r.exit) : ![0, 1, 2].includes(r.exit)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "11d_void_probe_exit_1_on_a_probe",
+    "11e_void_drive_exit_3"
+   ]
+  },
+  {
+   "name": "the hit-or-miss check dropped",
+   "bf": false,
+   "why": "a probe exit 0 that is neither hit nor miss is kept",
+   "plant": [
+    {
+     "replace": "  if (mode === 'resume-only' && r.exit === 0 && !gpHit(r) && !gpMiss(r)) return true\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "11d_void_probe_neither_hit_nor_miss"
+   ]
+  },
+  {
+   "name": "a refused probe drives",
+   "bf": false,
+   "why": "a probe exit 2 no longer stops the phase",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "11c_probe_refused_stops"
+   ]
+  },
+  {
+   "name": "a failed drive reads clean",
+   "bf": false,
+   "why": "a drive exit 1 or 2 no longer stops the run",
+   "plant": [
+    {
+     "replace": "  return done(dr.exit === 0 ? null : 'codebase')",
+     "with": "  return done(null)"
+    }
+   ],
+   "cases": [
+    "11a_drive_fail_stops",
+    "11a_drive_refused_stops"
+   ]
+  },
+  {
+   "name": "a hit drives",
+   "bf": false,
+   "why": "a probe hit no longer ends the phase",
+   "plant": [
+    {
+     "replace": "  } else if (hitC(pr)) { keepC(pr); return done(null) }\n",
+     "with": "  }\n"
+    }
+   ],
+   "cases": [
+    "11b_probe_hit_ends"
+   ]
+  }
+ ],
+ "schema_cases": [
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A"
+    }
+   },
+   "nl": {
+    "codebase:drive": "pass"
+   }
+  },
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A"
+    }
+   },
+   "nl": {
+    "codebase:drive": "fail"
+   }
+  },
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A"
+    }
+   },
+   "nl": {
+    "codebase:probe": "hit"
+   }
+  },
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A"
+    }
+   },
+   "nl": {
+    "codebase:probe": "refuse:no_handoff: docs/specs/widget-handoff.json"
+   }
+  },
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A"
+    }
+   },
+   "nl": {
+    "codebase:drive": "gp-refuse:inputs_missing: x"
+   }
+  },
+  {
+   "args_patch": {
+    "codebase": {
+     "handoff_path": "docs/specs/widget-handoff.json",
+     "tier": "A",
+     "build_branch": "build/widget"
+    }
+   }
+  }
+ ],
+ "schema_mutants": [
+  {
+   "name": "resume no longer admits null",
+   "bf": false,
+   "why": "a phase-driver refusal carries resume null",
+   "plant": [
+    {
+     "replace": "resume: { type: ['object', 'null'] }",
+     "with": "resume: { type: 'object' }"
+    }
+   ]
+  },
+  {
+   "name": "detail no longer admits null",
+   "bf": false,
+   "why": "a miss and a hit carry detail null",
+   "plant": [
+    {
+     "replace": "detail: { type: ['array', 'null'] }",
+     "with": "detail: { type: 'array' }"
+    }
+   ]
+  }
+ ]
+}
