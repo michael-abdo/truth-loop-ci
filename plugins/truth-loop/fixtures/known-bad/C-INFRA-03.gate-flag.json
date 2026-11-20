@@ -1,0 +1,1107 @@
+{
+ "claim": "C-INFRA-03",
+ "lane": "gate-flag",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "every misuse of --checker-name exits 2 with GP0's usage, a last line that starts gate_phase.py: error: and names the flag (03a-03p), no stdout, no ledger change, no spawn",
+ "placeholders": {
+  "@REPO@": "the twin REPO folder of the run (claims 0.2), filled by exact whole-token replace",
+  "@ADAPTER@": "the file ci/adapter-a.py inside that twin",
+  "@IDS@": "the ids file of the twin's template (the two widget test ids, one per line)",
+  "@C@": "the twin's commit 2 (git rev-parse HEAD)",
+  "@REPORT@": "a report file outside the twin whose first line reads verdict: pass",
+  "@H@": "the 0.1 input digest of the run's --input files, computed by the test right before the run",
+  "@S@": "the input stamp of those files, computed by the test right before the run",
+  "@OUT@": "the out folder of the twin's template (stub text only, never an argv)",
+  "@PY@": "the running interpreter (stub text only, never an argv)"
+ },
+ "cases": {
+  "03a": {
+   "why": "the flag on a --resume-only run",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--resume-only",
+    "--checker-name",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03b": {
+   "why": "the flag on an inspection run (stage infra:runner-a-inspection)",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a-inspection",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--inspection",
+    "--model",
+    "acme-reader",
+    "--independent-of",
+    "acme-author",
+    "--status",
+    "pass",
+    "--report-file",
+    "@REPORT@",
+    "--expect-input-hash",
+    "@H@",
+    "--expect-input-stamp",
+    "@S@",
+    "--checker-name",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03c": {
+   "why": "the flag on stage spec",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "red-canary",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03d": {
+   "why": "the flag on stage infra (no runner)",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "red-canary",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03e": {
+   "why": "the flag on stage infrastructure:x",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infrastructure:x",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "red-canary",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03f": {
+   "why": "an empty name",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    ""
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03g": {
+   "why": "an upper-case name",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "A",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "A"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03h": {
+   "why": "a name starting with a dash",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "-x",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "-x"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds",
+   "forms": {
+    "eq": {
+     "argv": [
+      "--repo",
+      "@REPO@",
+      "--slug",
+      "acme",
+      "--stage",
+      "infra:runner-a",
+      "--input",
+      "ci/adapter-a.py",
+      "--input",
+      "ci/runner-a.yml",
+      "--checker-name=-x",
+      "--",
+      "@ADAPTER@",
+      "canary",
+      "red-canary"
+     ],
+     "misuse": [
+      "--checker-name=-x"
+     ]
+    }
+   }
+  },
+  "03i": {
+   "why": "a name starting with a dot",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    ".x",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    ".x"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03j": {
+   "why": "a name with a space",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "a b",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "a b"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03k": {
+   "why": "a name with a slash",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "a/b",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "a/b"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03l": {
+   "why": "a name with a colon",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "a:b",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "a:b"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03m": {
+   "why": "a name outside ASCII",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "\u00e9",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "\u00e9"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03n": {
+   "why": "a name ending in a newline",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "a\n",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "a\n"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "red",
+   "today_why": "GP0's refusal echoes the raw value, so stderr ends with an empty line, not a line that starts gate_phase.py: error: (the doc's Today says Holds; the predicate reads red)"
+  },
+  "03o": {
+   "why": "the flag twice",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "red-canary",
+    "--checker-name",
+    "kill-shard",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name",
+    "red-canary",
+    "--checker-name",
+    "kill-shard"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03p": {
+   "why": "the flag with no value",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker-name",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker-name"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-flag",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  },
+  "03q": {
+   "why": "--checker red-canary: an abbreviation stays unrecognized",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker",
+    "red-canary",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "misuse": [
+    "--checker",
+    "red-canary"
+   ],
+   "control_exit": 0,
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "row-added",
+    "spawned",
+    "last-line-no-prefix",
+    "usage-missing"
+   ],
+   "today": "holds"
+  }
+ },
+ "mutants": [
+  {
+   "name": "the stage check dropped",
+   "id": "M03-stage-dropped",
+   "why": "the flag passes on any stage",
+   "rows": [
+    "03c",
+    "03d",
+    "03e"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n            refuse(f\"--checker-name needs a stage infra:<runner>: {a.stage!r}\")\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
+   "name": "NAME_RE matched as a prefix instead of whole",
+   "id": "M03-prefix",
+   "why": "a name with a good first part passes",
+   "rows": [
+    "03j",
+    "03k",
+    "03l",
+    "03n"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.match(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "the last of a repeated flag accepted",
+   "id": "M03-last-wins",
+   "why": "the second flag wins",
+   "rows": [
+    "03o"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "    p.add_argument(\"--checker-name\", dest=\"checker_name_flag\", action=Once)\n",
+     "replace": "    p.add_argument(\"--checker-name\", dest=\"checker_name_flag\")\n"
+    }
+   ]
+  }
+ ],
+ "extra_mutants": [
+  {
+   "name": "the mode check dropped",
+   "id": "M03-mode-dropped",
+   "why": "resume-only and inspection take the flag",
+   "rows": [
+    "03a",
+    "03b"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if a.mode != \"checker\":\n            refuse(\"--checker-name belongs to a checker run on an infra: stage\")\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
+   "name": "the stage checked as a prefix",
+   "id": "M03-stage-prefix",
+   "why": "infra and infrastructure:x pass",
+   "rows": [
+    "03d",
+    "03e"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n",
+     "replace": "        if not a.stage.startswith(\"infra\"):\n"
+    }
+   ]
+  },
+  {
+   "name": "NAME_RE matched with a dollar",
+   "id": "M03-dollar",
+   "why": "$ matches before a final newline",
+   "rows": [
+    "03n"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.match(r\"[a-z0-9][a-z0-9._-]*$\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "the name check dropped",
+   "id": "M03-name-dropped",
+   "why": "any value names the row",
+   "rows": [
+    "03f",
+    "03g",
+    "03h=eq",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n            refuse(f\"bad --checker-name: {a.checker_name_flag!r}\")\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
+   "name": "an empty value taken as no flag",
+   "id": "M03-empty-as-absent",
+   "why": "the empty name skips the checks",
+   "rows": [
+    "03f"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "    if a.checker_name_flag is not None:\n        if a.mode != \"checker\":",
+     "replace": "    if a.checker_name_flag:\n        if a.mode != \"checker\":"
+    }
+   ]
+  },
+  {
+   "name": "the value made optional",
+   "id": "M03-nargs-optional",
+   "why": "a bare flag reads as no flag; -x falls out as an unknown argument",
+   "rows": [
+    "03p",
+    "03h"
+   ],
+   "problem_contains": "--checker-name",
+   "edits": [
+    {
+     "find": "    p.add_argument(\"--checker-name\", dest=\"checker_name_flag\", action=Once)\n",
+     "replace": "    p.add_argument(\"--checker-name\", dest=\"checker_name_flag\", action=Once, nargs=\"?\")\n"
+    }
+   ]
+  },
+  {
+   "name": "argparse abbreviations on",
+   "id": "M03-abbrev",
+   "why": "--checker red-canary becomes the flag",
+   "rows": [
+    "03q"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "allow_abbrev=False",
+     "replace": "allow_abbrev=True"
+    }
+   ]
+  },
+  {
+   "name": "the usage text changed",
+   "id": "M03-usage-changed",
+   "why": "a refusal no longer starts with GP0's usage",
+   "rows": [
+    "03a",
+    "03q"
+   ],
+   "problem_contains": "usage text",
+   "edits": [
+    {
+     "find": " -- CHECKER [ARGS ...]\\n\"",
+     "replace": " [--checker-name N] -- CHECKER [ARGS ...]\\n\""
+    }
+   ]
+  }
+ ],
+ "perturbations": {
+  "exit+1": "the exit code plus one",
+  "stdout-byte": "one byte added to stdout",
+  "row-added": "one more gate row in .truth/ledger.jsonl",
+  "spawned": "the no-spawn marker written",
+  "last-line-no-flag": "the last stderr line no longer names --checker-name",
+  "last-line-no-prefix": "the last stderr line loses its gate_phase.py: error: start",
+  "usage-missing": "stderr loses its first byte"
+ },
+ "pair": {
+  "row": "T2",
+  "argv": [
+   "--repo",
+   "@REPO@",
+   "--slug",
+   "acme",
+   "--checker-name",
+   "red-canary",
+   "--stage",
+   "infra:runner-a",
+   "--input",
+   "ci/adapter-a.py",
+   "--input",
+   "ci/runner-a.yml",
+   "--",
+   "@ADAPTER@",
+   "canary",
+   "red-canary"
+  ],
+  "why": "claims 0.6 T2: the flag on infra:runner-a writes a row with checker red-canary",
+  "today": "red",
+  "today_why": "GP0 refuses --checker-name (exit 2)"
+ },
+ "b_o": {
+  "seed": [
+   "--repo",
+   "@REPO@",
+   "--slug",
+   "acme",
+   "--stage",
+   "spec",
+   "--input",
+   "ci/adapter-a.py",
+   "--input",
+   "ci/runner-a.yml",
+   "--",
+   "@ADAPTER@",
+   "canary",
+   "red-canary"
+  ],
+  "argv": [
+   "--repo",
+   "@REPO@",
+   "--slug",
+   "acme",
+   "--checker-name",
+   "red-canary",
+   "--force",
+   "--stage",
+   "spec",
+   "--input",
+   "ci/adapter-a.py",
+   "--input",
+   "ci/runner-a.yml",
+   "--",
+   "@ADAPTER@",
+   "canary",
+   "red-canary"
+  ],
+  "today": "holds"
+ }
+}
