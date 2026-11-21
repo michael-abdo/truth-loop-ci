@@ -783,27 +783,28 @@ A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in t
 **Predicate.**
 - An ids file holds the handoff's `test_ids` as LF-ended lines in handoff order, under `tempfile.gettempdir()`, removed after the run.
 - With an `adapter` key on the mapped runner: argv `[<abs adapter>, "run", "--commit", <HEAD>, "--test-command", <handoff test_command>, "--ids-file", <path>]`, no shell, cwd R, no `GIT_*` env var; the stripped stdout must hold one JSON object; the adapter gets N seconds and GP gets N + 60. An adapter exit other than 0, or a timeout, gives `RESULT_UNREADABLE`.
-- With no `adapter` key: `shlex.split(test_command)`, no shell, cwd R, env `TRUTH_RUN_RESULT` (a fresh temp path), `TRUTH_RUN_IDS` (the ids file) and `TRUTH_RUN_COMMIT` (HEAD); CG reads the result file and records `run_exit`. An exit other than 0, a timeout, or no file gives `RESULT_UNREADABLE`.
+- With no `adapter` key: `shlex.split(test_command)` (a shell word such as `$HOME` stays a literal argument), no shell, cwd R, env `TRUTH_RUN_RESULT` (a fresh temp path), `TRUTH_RUN_IDS` (the ids file) and `TRUTH_RUN_COMMIT` (HEAD); the command gets N seconds; CG reads the result file and records `run_exit`. An exit other than 0, a timeout, or no file gives `RESULT_UNREADABLE`.
 - The handoff's `test_command` gets used, never `[tests].command`.
 - Tokens, the first that applies:
-  1. `RESULT_UNREADABLE`: not exactly one object, schema ≠ `truth-run-result/1`, a missing key among `schema`, `commit`, `results`, `env_error`, a non-boolean `env_error`, `results` not an object, or a status outside pass, fail, skip, error; detail = exactly one non-empty string
-  2. `RUN_OF_OTHER_COMMIT`: `commit` ≠ HEAD as an exact string (a short id fails); detail [the result's commit]
+  1. `RESULT_UNREADABLE`: not exactly one object, schema ≠ `truth-run-result/1`, a missing key among `schema`, `commit`, `results`, `env_error`, a non-boolean `env_error`, `results` not an object (a list reads here), or a status outside pass, fail, skip, error on any `results` entry, an id the handoff does not list included; detail = exactly one non-empty string
+  2. `RUN_OF_OTHER_COMMIT`: `commit` ≠ HEAD as an exact string (a short id fails, and so does the same id in upper case); detail [the result's commit]
   3. `ENV_ERROR`: `env_error` true
   4. `EMPTY_RESULT`: `results` holds no entry
   5. `ID_MISSING`: a handoff id absent from `results`; detail = the missing ids, sorted
-  6. `ID_NOT_GREEN`: a handoff id reading skip, fail or error; detail = those ids, sorted
+  6. `ID_NOT_GREEN`: a handoff id reading skip, fail or error; detail = those ids, sorted (the handoff's own order never shows in a detail)
   7. `UNMERGED_SHARD_RESULT`: kind `ci-hosted` and `merged` not exactly true (`shards` stays unchecked)
-- Extra ids in `results` change nothing.
+- Extra ids in `results` with a valid status change nothing.
+- Each adjacent pair in the token list has its own case where both tokens apply, and the first of the pair wins.
 
 **Scope.** The run step.
 
 **Min class.** E3 + E4.
 
-**Violation.** A pass with any id not green, a skip read as green, a result for another commit, an env error, an empty set, an unmerged ci-hosted result, or the config's command used.
+**Violation.** A pass with any id not green, a skip or an error read as green, a result for another commit (under any spelling), an env error, an empty set, an unmerged ci-hosted result, or the config's command used; a token out of order; a detail not sorted; a run that gets more than N seconds; the local command run through a shell; an ids file not in handoff order.
 
-**Check.** Each run mode of §0.3 on tier A, and each local mode on tier C; the adapter log shows argv and no `GIT_*`; the local log shows the handoff's command ran (a run of `[tests].command` writes no result file, so it reads red); extra-id reads pass.
+**Check.** Each run mode of §0.3 on tier A, and each local mode on tier C; the adapter log shows argv and no `GIT_*`; the local log shows the handoff's command ran (a run of `[tests].command` writes no result file, so it reads red); extra-id reads pass. The test's stub adds these modes: `upper-commit` (C in upper case), `two-fail` and `two-missing` (both handoff ids; the cases reverse the handoff's id order so a detail left unsorted differs from a sorted one), `fail-missing`, `error-status`, `merged-one` (`merged` the number 1), `results-list`, `extra-bad-status`, and `hang` (past a short `--timeout`); a run mode name joined with `+` applies each part in order, so one result can break two rules at once. A local command with a shell word (`$HOME`) and a local `hang` under `--timeout 2` read the no-shell and N-second rules.
 
-**B_f.** `C-CODE-06.codebase-script.json`; mutants: skip read as green; a prefix match on commit; `[tests].command` used; `merged` read as truthy.
+**B_f.** `C-CODE-06.codebase-script.json`; mutants: skip read as green; a prefix match on commit; `[tests].command` used; `merged` read as truthy; a case-folded match on commit; the detail left in handoff order; error read as green; `merged` compared with equals; a results list read as empty; status read for the handoff ids only; the adapter given N plus 60 seconds; the ids file written sorted; the local command run through a shell; the local command given N plus 60 seconds; the commit checked before the status; env_error checked before the commit; the empty set checked before env_error; a failing id checked before a missing id; the merge flag checked before the ids.
 
 **B_o.** T10's failing id in a live REPO: `ID_NOT_GREEN` with that id.
 

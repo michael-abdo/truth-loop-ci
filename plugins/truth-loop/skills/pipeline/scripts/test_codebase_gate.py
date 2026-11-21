@@ -1283,6 +1283,97 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": '    cmd = c["h"]["test_command"]', "with": '    cmd = c["cfg"]["tests"]["command"]'}]},
     {"name": "`merged` read as truthy", "claim": "C-CODE-06", "plant": [
         {"replace": 'obj.get("merged") is not True', "with": 'not obj.get("merged")'}]},
+    {"name": 'a case-folded match on commit', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    if obj["commit"] != c["commit"]:',
+         "with": '    if str(obj["commit"]).lower() != c["commit"]:'}]},
+    {"name": 'the detail left in handoff order', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    missing = sorted(i for i in ids if i not in res)',
+         "with": '    missing = [i for i in ids if i not in res]'},
+        {"replace": '    red = sorted(i for i in ids if res[i] != "pass")',
+         "with": '    red = [i for i in ids if res[i] != "pass"]'},
+        {"replace": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], sorted(str(d) for d in bad[1])',
+         "with": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], [str(d) for d in bad[1]]'}]},
+    {"name": 'error read as green', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'res[i] != "pass"',
+         "with": 'res[i] not in ("pass", "error")'}]},
+    {"name": '`merged` compared with equals', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'obj.get("merged") is not True',
+         "with": 'obj.get("merged") != True'}]},
+    {"name": 'a results list read as empty', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if not isinstance(res, dict):\n'
+                    '        return "RESULT_UNREADABLE", ["results is not an object"]\n'),
+         "with": ('    if isinstance(res, list):\n'
+                 '        res = {}\n'
+                 '    if not isinstance(res, dict):\n'
+                 '        return "RESULT_UNREADABLE", ["results is not an object"]\n')}]},
+    {"name": 'status read for the handoff ids only', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    odd = sorted(k for k, s in res.items() if s not in STATUSES)',
+         "with": '    odd = sorted(k for k, s in res.items() if s not in STATUSES and k in c["h"]["test_ids"])'}]},
+    {"name": 'the adapter given N plus 60 seconds', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('timeout=n)\n'
+                    '            except subprocess.TimeoutExpired:\n'
+                    '                return "RESULT_UNREADABLE", [f"the adapter ran past'),
+         "with": ('timeout=n + 60)\n'
+                 '            except subprocess.TimeoutExpired:\n'
+                 '                return "RESULT_UNREADABLE", [f"the adapter ran past')}]},
+    {"name": 'the ids file written sorted', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'f.write("".join(i + "\\n" for i in c["h"]["test_ids"]))',
+         "with": 'f.write("".join(i + "\\n" for i in sorted(c["h"]["test_ids"])))'}]},
+    {"name": 'the local command run through a shell', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n)',
+         "with": 'p = subprocess.run(cmd, shell=True, cwd=repo, env=env, capture_output=True, text=True, timeout=n)'}]},
+    {"name": 'the local command given N plus 60 seconds', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n)',
+         "with": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n + 60)'}]},
+    {"name": 'the commit checked before the status', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    odd = sorted(k for k, s in res.items() if s not in STATUSES)\n'
+                    '    if odd:\n'
+                    '        return "RESULT_UNREADABLE", [f"a status outside pass, fail, skip, error for {odd[0]}"]\n'
+                    '    if obj["commit"] != c["commit"]:\n'
+                    '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'),
+         "with": ('    if obj["commit"] != c["commit"]:\n'
+                 '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'
+                 '    odd = sorted(k for k, s in res.items() if s not in STATUSES)\n'
+                 '    if odd:\n'
+                 '        return "RESULT_UNREADABLE", [f"a status outside pass, fail, skip, error for {odd[0]}"]\n')}]},
+    {"name": 'env_error checked before the commit', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if obj["commit"] != c["commit"]:\n'
+                    '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'
+                    '    if obj["env_error"]:\n'
+                    '        return "ENV_ERROR", []\n'),
+         "with": ('    if obj["env_error"]:\n'
+                 '        return "ENV_ERROR", []\n'
+                 '    if obj["commit"] != c["commit"]:\n'
+                 '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n')}]},
+    {"name": 'the empty set checked before env_error', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if obj["env_error"]:\n'
+                    '        return "ENV_ERROR", []\n'
+                    '    if not res:\n'
+                    '        return "EMPTY_RESULT", []\n'),
+         "with": ('    if not res:\n'
+                 '        return "EMPTY_RESULT", []\n'
+                 '    if obj["env_error"]:\n'
+                 '        return "ENV_ERROR", []\n')}]},
+    {"name": 'a failing id checked before a missing id', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    missing = sorted(i for i in ids if i not in res)\n'
+                    '    if missing:\n'
+                    '        return "ID_MISSING", missing\n'
+                    '    red = sorted(i for i in ids if res[i] != "pass")\n'
+                    '    if red:\n'
+                    '        return "ID_NOT_GREEN", red\n'),
+         "with": ('    red = sorted(i for i in ids if i in res and res[i] != "pass")\n'
+                 '    if red:\n'
+                 '        return "ID_NOT_GREEN", red\n'
+                 '    missing = sorted(i for i in ids if i not in res)\n'
+                 '    if missing:\n'
+                 '        return "ID_MISSING", missing\n')}]},
+    {"name": 'the merge flag checked before the ids', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    ids = c["h"]["test_ids"]\n'
+                    '    missing = sorted(i for i in ids if i not in res)\n'),
+         "with": ('    if c["kind"] == "ci-hosted" and obj.get("merged") is not True:\n'
+                 '        return "UNMERGED_SHARD_RESULT", []\n'
+                 '    ids = c["h"]["test_ids"]\n'
+                 '    missing = sorted(i for i in ids if i not in res)\n')}]},
     {"name": "owned paths left in", "claim": "C-CODE-07", "plant": [
         {"replace": 'code_files(repo, c["tracked"], a["code_path"], c["owned"])',
          "with": 'code_files(repo, c["tracked"], a["code_path"], ())'}]},
