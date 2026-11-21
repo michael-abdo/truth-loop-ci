@@ -1908,6 +1908,114 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
          "with": 'code_files(repo, c["tracked"], a["code_path"], ())'}]},
     {"name": "the runner files left out", "claim": "C-CODE-07", "plant": [
         {"replace": "    inputs |= set(runner_files)\n", "with": ""}]},
+    {"name": 'the fixture files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if isinstance(h.get("fixtures"), dict):\n'
+                    '        inputs |= {e["path"] for e in h["fixtures"]["files"]}\n'),
+         "with": ''}]},
+    {"name": 'the test files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} | {e["path"] for e in h["test_files"]}',
+         "with": 'inputs = {c["h_rel"], c["cfg"]}'}]},
+    {"name": 'the claims map left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if map_ok(h.get("claims_map")):\n'
+                    '        inputs.add(h["claims_map"]["path"])\n'),
+         "with": ''}]},
+    {"name": 'the config left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} |',
+         "with": 'inputs = {c["h_rel"]} |'}]},
+    {"name": 'the handoff left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} |',
+         "with": 'inputs = {c["cfg"]} |'}]},
+    {"name": 'the code files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    inputs |= set(code_files(repo, c["tracked"], a["code_path"], c["owned"]))\n'),
+         "with": ''}]},
+    {"name": 'the code paths ignored in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs |= set(code_files(repo, c["tracked"], a["code_path"], c["owned"]))',
+         "with": 'inputs |= set(code_files(repo, c["tracked"], [], c["owned"]))'}]},
+    {"name": 'the regular-file filter dropped from the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(under(p, o) for o in owned))'},
+        {"replace": 'if isinstance(p, str)} if regular(repo, p))',
+         "with": 'if isinstance(p, str)} if True)'}]},
+    {"name": 'a tracked symlink read as a regular file', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        return stat.S_ISREG(os.lstat(os.path.join(repo, rel)).st_mode)\n'),
+         "with": ('        return stat.S_ISREG(os.stat(os.path.join(repo, rel)).st_mode)\n')}]},
+    {"name": 'the inputs not sorted', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = [p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p)]'}]},
+    {"name": 'the inputs listed twice', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = sorted(p for p in [norm(p) for p in list(inputs) + list(inputs)] if regular(repo, p))'}]},
+    {"name": 'an owned path matched as a string prefix in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p.startswith(o) for o in owned) and regular(repo, p))'}]},
+    {"name": 'the config folder matched as a string prefix in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(under(p, o) for o in owned) and not p.startswith(".truth") and regular(repo, p))'}]},
+    {"name": 'an owned file read as a folder in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p.startswith(o + "/") for o in owned) and regular(repo, p))'}]},
+    {"name": 'an owned folder read as a plain file in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p == o for o in owned) and regular(repo, p))'}]},
+    {"name": '`.truth` left out of the owned set of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {norm(a["handoff"])}\n')}]},
+    {"name": 'the stage named wrong', "claim": 'C-CODE-07', "plant": [
+        {"replace": '"--stage", "codebase"]',
+         "with": '"--stage", "codebase2"]'}]},
+    {"name": 'every run forced', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'force = not (proof_ok and commit_ok)',
+         "with": 'force = True'}]},
+    {"name": 'no run forced', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'force = not (proof_ok and commit_ok)',
+         "with": 'force = False'}]},
+    {"name": 'the resume probe carries a timeout', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if a["resume_only"]:\n'
+                    '        cmd.append("--resume-only")\n'),
+         "with": ('    if a["resume_only"]:\n'
+                 '        cmd += ["--resume-only", "--timeout", str(n + 60)]\n')}]},
+    {"name": 'the resume probe forced like a run', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if a["resume_only"]:\n'
+                    '        cmd.append("--resume-only")\n'),
+         "with": ('    if a["resume_only"]:\n'
+                 '        cmd += ["--resume-only"] + (["--force"] if force else [])\n')}]},
+    {"name": 'the check command without the config', "claim": 'C-CODE-07', "plant": [
+        {"replace": '"--handoff", c["h_rel"], "--tier", a["tier"], "--config", c["cfg"]]',
+         "with": '"--handoff", c["h_rel"], "--tier", a["tier"]]'}]},
+    {"name": 'the check command without the code paths', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        for cp in a["code_path"]:\n'
+                    '            cmd += ["--code-path", cp]\n'),
+         "with": ''}]},
+    {"name": 'the check command without the owned paths', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        for o in a["owned"]:\n'
+                    '            cmd += ["--owned", o]\n'),
+         "with": ''}]},
+    {"name": 'the check run without -I', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += ["--", sys.executable, "-I", os.path.abspath(__file__), "check"',
+         "with": 'cmd += ["--", sys.executable, os.path.abspath(__file__), "check"'}]},
+    {"name": 'the runner files taken from another tier', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'runner = c["mapping"]["runner"]',
+         "with": 'runner = "local"'}]},
+    {"name": 'the runner files made absolute', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('inputs |= set(runner_files)\n'),
+         "with": ('inputs |= {os.path.join(repo, p) for p in runner_files}\n')}]},
+    {"name": 'the GP timeout without its 60 s margin', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += (["--force"] if force else []) + ["--timeout", str(n + 60)]',
+         "with": 'cmd += (["--force"] if force else []) + ["--timeout", str(n)]'}]},
+    {"name": 'the check timeout with a 60 s margin', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += ["--timeout", str(n)]',
+         "with": 'cmd += ["--timeout", str(n + 60)]'}]},
+    {"name": 'an untracked file read as a code file', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'rc, out = git(repo, "ls-files", "-z")',
+         "with": 'rc, out = git(repo, "ls-files", "-z", "--cached", "--others")'}]},
+    {"name": 'git ls-files read without -z', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'rc, out = git(repo, "ls-files", "-z")',
+         "with": 'rc, out = git(repo, "ls-files")'},
+        {"replace": '.split("\\0") if x})',
+         "with": '.split("\\n") if x})'}]},
+    {"name": 'the input names not normalized', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = sorted(p for p in {p for p in inputs if isinstance(p, str)} if regular(repo, p))'}]},
 )}
 
 
