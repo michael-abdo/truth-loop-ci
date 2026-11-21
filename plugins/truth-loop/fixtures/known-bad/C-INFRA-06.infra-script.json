@@ -2185,6 +2185,124 @@
     }
    ]
   },
+  "brn-upper-tail": {
+   "what": "a mapped runner whose name breaks NAME_RE after its first character (a start-only match would pass it)",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.runner-a]\n",
+      "[runners.runnerA]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"runnerA\", B = \"runnerA\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runnerA"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runnerA"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
+  "brn-newline": {
+   "what": "a mapped runner whose name ends in a newline (a `$` match would pass it)",
+   "setup": {
+    "config_replace": [
+     [
+      "[runners.runner-a]\n",
+      "[runners.\"runner-a\\n\"]\n"
+     ],
+     [
+      "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+      "codebase = { A = \"runner-a\\n\", B = \"runner-a\\n\", C = \"local\" }\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a\n"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a\n"
+         ]
+        }
+       },
+       "token": "bad_runner_name"
+      }
+     }
+    }
+   ]
+  },
   "bpn-Kill_Shard": {
    "what": "a proof name that breaks NAME_RE",
    "setup": {
@@ -2628,9 +2746,9 @@
     }
    ]
   },
-  "env-gp-git": {
-   "what": "GIT_* vars in IG's env never reach GP or the adapter",
-   "tree": "gp:log",
+  "env-git": {
+   "what": "GIT_* vars in IG's env never reach PC, GP or the adapter",
+   "tree": "pc:log,gp:log",
    "steps": [
     {
      "run": {
@@ -2894,6 +3012,31 @@
     "name": "timeout-dollar",
     "rows": [
      "06e-timeout"
+    ]
+   }
+  ],
+  "the runner name matched at its start only (`runnerA` passes)": [
+   {
+    "name": "runner-match",
+    "rows": [
+     "brn-upper-tail",
+     "brn-newline"
+    ]
+   }
+  ],
+  "the runner name matched with a `$` anchor (a trailing newline passes)": [
+   {
+    "name": "runner-dollar",
+    "rows": [
+     "brn-newline"
+    ]
+   }
+  ],
+  "PC run with the `GIT_*` vars kept": [
+   {
+    "name": "pc-env-kept",
+    "rows": [
+     "env-git"
     ]
    }
   ]

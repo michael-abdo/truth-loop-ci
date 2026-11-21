@@ -388,6 +388,58 @@
     }
    ]
   },
+  "gp-two-objects": {
+   "what": "GP's stdout holds two JSON objects: driver_void",
+   "tree": "gp:two-objects",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
   "gp-drop-row-id": {
    "what": "GP's answer lacks row_id: driver_void",
    "tree": "gp:drop-row-id",
@@ -577,6 +629,14 @@
     "name": "tail-no-proof",
     "rows": [
      "t6-adapter-bo"
+    ]
+   }
+  ],
+  "a GP answer with trailing text read as valid": [
+   {
+    "name": "gp-trailing-text",
+    "rows": [
+     "gp-two-objects"
     ]
    }
   ]

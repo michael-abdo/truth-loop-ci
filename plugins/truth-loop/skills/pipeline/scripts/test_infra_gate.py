@@ -576,6 +576,11 @@ MUTANTS = {
     # C-INFRA-06 · `--timeout` read with isdigit (a Unicode digit passes) or with a `$` anchor (a trailing newline passes)
     "timeout-isdigit": (('re.fullmatch(r"[0-9]+", t)', "t.isdigit()"),),
     "timeout-dollar": (('re.fullmatch(r"[0-9]+", t)', 're.match(r"[0-9]+$", t)'),),
+    # C-INFRA-06 · a runner name matched at its start only, or with a `$` anchor; PC run with the GIT_* vars kept
+    "runner-match": (("(isinstance(r, str) and NAME_RE.fullmatch(r))", "(isinstance(r, str) and NAME_RE.match(r))"),),
+    "runner-dollar": (("(isinstance(r, str) and NAME_RE.fullmatch(r))",
+                       '(isinstance(r, str) and re.match(NAME_RE.pattern + "$", r))'),),
+    "pc-env-kept": (('capture_output=True, env=clean_env())\n    ctx["after"]', 'capture_output=True)\n    ctx["after"]'),),
     # C-INFRA-07
     "local-calls-adapter": (('        return answer(ans, 0, None, [])  # local-ok\n',
                              '        subprocess.run([os.path.join(ctx["repo"], "ci", "adapter-a.py"), "canary", "local"],'
@@ -587,6 +592,12 @@ MUTANTS = {
     "no-dedupe": (('list(dict.fromkeys(tbl.get("proof"))) if isinstance', 'list(tbl.get("proof")) if isinstance'),),
     # C-INFRA-07 · the hash guard checked before ADAPTER_MISSING
     "guard-before-adapter": ((_AMISS + _GUARD, _GUARD + _AMISS),),
+    # C-INFRA-07 · the hash guard matched at its start only, or with a `$` anchor
+    "guard-prefix": (("HEX64.fullmatch(ch)", "HEX64.match(ch)"),),
+    "guard-dollar": (("HEX64.fullmatch(ch)", 're.match(HEX64.pattern + "$", ch)'),),
+    # C-INFRA-07 · ADVISORY_RUNNER dropped for a hosted runner as well (PC emits it for a local runner only)
+    "advisory-always-dropped": (('({"ADVISORY_RUNNER"} if kind == "local" else set())  # f-prime',
+                                 '{"ADVISORY_RUNNER"}  # f-prime'),),
     # C-INFRA-08
     "stage-resume": (('        if e["verdict_before"] == "pass":  # resume-per-proof\n',
                       '        if max(((s.get("gate_id") or 0, s.get("status")) for s in rinfo.get("proofs", {}).values()),'
@@ -599,6 +610,16 @@ MUTANTS = {
                           '        if ga.get("input_hash") != ch:  # hash-check\n'),),
     "hash-row-only": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n',
                        '        if rec.get("input_hash") != ch:  # hash-check\n'),),
+    "fail-before-hash": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n'
+                          '            raise Stop(1, "HASH_MISMATCH: " + p, ent)\n'
+                          '        if ga.get("status") != "pass":  # fail-stop\n'
+                          '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n',
+                          '        if ga.get("status") != "pass":  # fail-stop\n'
+                          '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n'
+                          '        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n'
+                          '            raise Stop(1, "HASH_MISMATCH: " + p, ent)\n'),),
+    # C-INFRA-09 · the read-back takes any record with the row id (an item record can hold the same id)
+    "read-op-unchecked": (('rec.get("op") == "gate" and rec.get("id") == row_id', 'rec.get("id") == row_id'),),
     "no-read-back": (('        rec = read_row(ctx["repo"], ga["row_id"])  # read-back\n',
                       '        rec = {"slug": ga.get("slug"), "stage": ga.get("stage"), "checker": (ga.get("checker") or {})'
                       '.get("name"), "status": ga.get("status"), "input_hash": ga.get("input_hash")}  # read-back\n'),),
@@ -610,6 +631,9 @@ MUTANTS = {
     "relative-adapter": (('    adapter = os.path.join(ctx["repo"], tbl["adapter"])  # adapter-path\n',
                           '    adapter = tbl["adapter"]  # adapter-path\n'),),
     "tail-no-proof": (('        argv += ["--", adapter, "canary", p]  # tail\n', '        argv += ["--", adapter, "canary"]  # tail\n'),),
+    # C-INFRA-10 · a GP answer with trailing text read as valid
+    "gp-trailing-text": (("    return obj if isinstance(obj, dict) and not text[end:].strip() else None\n",
+                          "    return obj if isinstance(obj, dict) else None\n"),),
     # C-INFRA-11
     "flag-ignored": (('    if a["resume_only"]:  # resume-only\n', '    if False:  # resume-only\n'),),
     "ro-stage-flag": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
@@ -668,6 +692,11 @@ if MODE == "edit-during" and proof == "red-canary":
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "runner-a.yml"), "a", encoding="utf-8") as f:
         f.write("\n")
     sys.exit(0)
+if MODE == "edit-during-no-red" and proof == "red-canary":
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "runner-a.yml"), "a", encoding="utf-8") as f:
+        f.write("\n")
+    print("canary red-canary: runner said no")
+    sys.exit(1)
 print("canary " + proof + ": ok")
 sys.exit(0)
 '''
@@ -733,8 +762,14 @@ else:
                 obj["exit"], code = 3, 3
             elif MODE == "hash-upper":
                 obj["runners"]["runner-a"]["current_hash"] = "A" * 64
+            elif MODE == "hash-65":
+                obj["runners"]["runner-a"]["current_hash"] = "a" * 65
+            elif MODE == "hash-nl":
+                obj["runners"]["runner-a"]["current_hash"] = "a" * 64 + "\n"
             elif MODE == "files-empty":
                 obj["runners"]["runner-a"]["files"] = []
+            elif MODE == "advisory-hosted":
+                obj["gates"]["codebase"]["A"]["findings"] = ["ADVISORY_RUNNER"]
             elif MODE == "findings-5":
                 obj["gates"]["codebase"]["A"]["findings"] = 5
             elif MODE == "drop-row-id":
@@ -1381,6 +1416,9 @@ def check_pc_log(ob):
             p.append(f"PC call {i} ran without -I")
         if os.path.realpath(c.get("executable") or "") != os.path.realpath(PY):
             p.append(f"PC call {i} ran under {c.get('executable')!r}, not IG's own interpreter")
+        bad = sorted(n for n in c.get("env") or [] if n.startswith("GIT_"))
+        if bad:
+            p.append(f"PC call {i} env holds {bad} (a GIT_* var)")
     return p
 
 

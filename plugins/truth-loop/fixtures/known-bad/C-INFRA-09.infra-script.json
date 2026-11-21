@@ -67,6 +67,136 @@
     }
    ]
   },
+  "edit-during-fail": {
+   "what": "the adapter edits a runner file and then fails: HASH_MISMATCH wins over PROOF_FAILED, the entry still shows status fail; a fresh PC read then sees the failed row at the new hash",
+   "setup": {
+    "adapter_mode": "edit-during-no-red"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "HASH_MISMATCH: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail",
+         "hash": "after"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fresh_pc": {
+      "verdicts": {
+       "red-canary": "failed",
+       "kill-shard": "missing"
+      }
+     }
+    }
+   ]
+  },
+  "id-clash": {
+   "what": "a failed proof with two open items: the new row's id equals an item record's id that sits earlier in the jsonl; the read-back takes the gate row",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "fail"
+     ]
+    ],
+    "items": [
+     "red-canary",
+     "red-canary"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "failed",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "missing",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
   "void-bogus-row-id": {
    "what": "GP's row_id names no row: driver_void",
    "tree": "gp:bogus-row-id",
@@ -524,6 +654,22 @@
     "name": "feature-slug",
     "rows": [
      "t6-rows-bo"
+    ]
+   }
+  ],
+  "the fail stop checked before the hash check": [
+   {
+    "name": "fail-before-hash",
+    "rows": [
+     "edit-during-fail"
+    ]
+   }
+  ],
+  "the read-back taking any record with the row's id (an item record wins over the gate row)": [
+   {
+    "name": "read-op-unchecked",
+    "rows": [
+     "id-clash"
     ]
    }
   ]
