@@ -104,10 +104,10 @@
        "proofs": [
         {
          "proof": "x",
-         "vb": "any",
+         "vb": "unknown",
          "row": null,
          "status": null,
-         "skipped": "any"
+         "skipped": false
         }
        ],
        "calls": [],
@@ -822,6 +822,113 @@
      }
     }
    ]
+  },
+  "dup-proof": {
+   "what": "a repeated proof name: PC raises BAD_VALUE, so the drive stops with no call and no row, and the entries list each name once",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"kill-shard\", \"red-canary\"]\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "BAD_VALUE: BAD_VALUE",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "no-adapter-guard": {
+   "what": "no adapter key and no current hash: ADAPTER_MISSING comes before the hash guard",
+   "setup": {
+    "config_replace": [
+     [
+      "adapter = \"ci/adapter-a.py\"\n",
+      ""
+     ]
+    ],
+    "chmod000": [
+     "ci/runner-a.yml"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "ADAPTER_MISSING: runner-a",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
   }
  },
  "mutants": {
@@ -847,6 +954,22 @@
     "name": "adapter-before-fprime",
     "rows": [
      "no-adapter-vacuous"
+    ]
+   }
+  ],
+  "a repeated proof name listed twice": [
+   {
+    "name": "no-dedupe",
+    "rows": [
+     "dup-proof"
+    ]
+   }
+  ],
+  "the hash guard checked before ADAPTER_MISSING": [
+   {
+    "name": "guard-before-adapter",
+    "rows": [
+     "no-adapter-guard"
     ]
    }
   ]

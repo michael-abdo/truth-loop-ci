@@ -609,6 +609,60 @@
        "proofs": null
       }
      }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "\u0663"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "\u00b2"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--timeout",
+       "5\n"
+      ],
+      "expect": {
+       "exit": 2,
+       "token": "usage",
+       "proofs": null
+      }
+     }
     }
    ]
   },
@@ -984,7 +1038,7 @@
    ]
   },
   "no-config-dir": {
-   "what": "--config names a folder",
+   "what": "--config names a folder: no file at P, so no_config (never a crash in PC read as config_check_failed)",
    "steps": [
     {
      "run": {
@@ -1006,10 +1060,7 @@
         "runner": null,
         "kind": null
        },
-       "tokens_any": [
-        "no_config",
-        "config_check_failed"
-       ]
+       "token": "no_config"
       }
      }
     }
@@ -2819,6 +2870,30 @@
     "name": "dotdot-config",
     "rows": [
      "dotdot"
+    ]
+   }
+  ],
+  "a folder read as a config file": [
+   {
+    "name": "config-exists",
+    "rows": [
+     "no-config-dir"
+    ]
+   }
+  ],
+  "`--timeout` read with `isdigit` (a Unicode digit passes)": [
+   {
+    "name": "timeout-isdigit",
+    "rows": [
+     "06e-timeout"
+    ]
+   }
+  ],
+  "`--timeout` read with a `$` anchor (a trailing newline passes)": [
+   {
+    "name": "timeout-dollar",
+    "rows": [
+     "06e-timeout"
     ]
    }
   ]

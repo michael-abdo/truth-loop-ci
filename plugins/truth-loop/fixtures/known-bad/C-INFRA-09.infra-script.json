@@ -501,6 +501,14 @@
     ]
    }
   ],
+  "the hash check against the row only": [
+   {
+    "name": "hash-row-only",
+    "rows": [
+     "hash-zero"
+    ]
+   }
+  ],
   "the read-back skipped": [
    {
     "name": "no-read-back",

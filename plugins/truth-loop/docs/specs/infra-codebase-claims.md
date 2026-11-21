@@ -381,12 +381,12 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 **Covers.** E-INFRA-01, E-INFRA-03 (the slug), E-INFRA-05; open question 1.
 
 **Predicate.**
-- CLI: `infra_gate.py drive --repo R --tier T [--config P] [--gate G] [--timeout N] [--resume-only]`. `drive` stays the only subcommand. R names an existing folder. T ∈ {A, B, C}. P stays repo-relative: non-blank, no leading `/`, no `..` segment, no CR or LF; default `.truth/pipeline.toml`. G full-matches SLUG_RE; default `codebase`. N holds digits only and reads ≥ 1; IG passes it to GP as `--timeout N`, and without it passes no `--timeout` (GP's default 600 applies). Each flag at most once. Anything else refuses `usage`.
-- Helpers: PC runs as `[sys.executable, "-I", <IG folder>/pipeline_config.py, "--repo", <abs R>, "--config", <abs R/P>]`; GP runs as `[sys.executable, "-I", <IG folder>/gate_phase.py, …]` with every env var whose name starts `GIT_` removed. The project slug comes from the same config bytes through `tomllib` (`project.slug`), never from an arg. The proof list = the runner's `proof` array, in config order.
+- CLI: `infra_gate.py drive --repo R --tier T [--config P] [--gate G] [--timeout N] [--resume-only]`. `drive` stays the only subcommand. R names an existing folder. T ∈ {A, B, C}. P stays repo-relative: non-blank, no leading `/`, no `..` segment, no CR or LF; default `.truth/pipeline.toml`. G full-matches SLUG_RE; default `codebase`. N holds only the ASCII digits 0-9 and reads ≥ 1 (an Arabic-Indic digit, a superscript digit, a sign, a dot, a space and a trailing newline each refuse); IG passes it to GP as `--timeout N`, and without it passes no `--timeout` (GP's default 600 applies). Each flag at most once. Anything else refuses `usage`.
+- Helpers: PC runs as `[sys.executable, "-I", <IG folder>/pipeline_config.py, "--repo", <abs R>, "--config", <abs R/P>]`; GP runs as `[sys.executable, "-I", <IG folder>/gate_phase.py, …]` with every env var whose name starts `GIT_` removed. The project slug comes from the same config bytes through `tomllib` (`project.slug`), never from an arg. The proof list = the runner's `proof` array, in config order; a name repeated later counts once, at its first place (C-INFRA-07).
 - A refusal prints one KEYS_IG object: ok false, exit 2, phase `drive`, error `<token>: <detail>`; mode null only for `usage`; gate and tier echo the args (null for `usage`); slug, stage, runner and kind hold their value once read, else null; proofs null except for `driver_refused` and `driver_void` (C-INFRA-10), which carry the full list; skipped false. A refusal before the first GP call writes no row and makes no adapter call.
 - Token order (the first that applies names the error):
   1. `usage`
-  2. `no_config` (no file at P)
+  2. `no_config` (P names no file: a missing path, or a folder)
   3. `config_check_failed`, when any of: PC's stdout holds not exactly one JSON object; PC's exit lies outside {0, 1, 2} or differs from the report's `exit`; an exit 2 whose `reason` does not start `no ledger: ` (a reason starting `zero gates: ` maps to `no_gate_mapping` instead; `ledger replay failed (` and `N mapping(s) read unknown` refuse here); `tomllib` fails on the bytes; the config bytes differ before and after the PC call (detail `config changed during the read`)
   4. `no_gate_mapping` (no gate G, no entry for T, a null runner, or zero gates)
   5. `unknown_runner` (the mapped name holds no runner table)
@@ -400,9 +400,9 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Violation.** A refusal with another exit, token or key set; a later token winning over an earlier one; a row or an adapter call after a refusal; a helper found through PATH or the cwd; a `GIT_*` var reaching GP.
 
-**Check.** One case per token; pairs of faults where the earlier token must win (a bad `--tier` plus a missing config gives `usage`; zero gates plus an unknown runner gives `no_gate_mapping`; a bad runner name plus a bad slug gives `bad_runner_name`). The config-change case uses a copied skills tree whose PC appends a comment line to the config, then runs the real PC. The env case sets `GIT_DIR` to a bogus path and reads GP's env through a logging GP in a copied tree.
+**Check.** One case per token; pairs of faults where the earlier token must win (a bad `--tier` plus a missing config gives `usage`; zero gates plus an unknown runner gives `no_gate_mapping`; a bad runner name plus a bad slug gives `bad_runner_name`). A `--config` naming a folder gives `no_config`; a `--timeout` of an Arabic-Indic digit, of a superscript two or of `5` plus a newline gives `usage`. The config-change case uses a copied skills tree whose PC appends a comment line to the config, then runs the real PC. The env case sets `GIT_DIR` to a bogus path and reads GP's env through a logging GP in a copied tree.
 
-**B_f.** `C-INFRA-06.infra-script.json`: one row per token and per pair; mutants: the token order swapped; the slug read from `--slug`; `--config` with `..` accepted.
+**B_f.** `C-INFRA-06.infra-script.json`: one row per token and per pair; mutants: the token order swapped; the slug read from `--slug`; `--config` with `..` accepted; a folder read as a config file; `--timeout` read with `isdigit` (a Unicode digit passes); `--timeout` read with a `$` anchor (a trailing newline passes).
 
 **B_o.** IG with `--config missing.toml` on a live REPO: exit 2, `no_config`, ledger bytes unchanged.
 
@@ -417,18 +417,18 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 **Predicate.** Let r = `report.gates[G][T].runner` and F′ as §0.1 defines it over `report.gates[G][T].findings`.
 - A `local` runner: F′ non-empty gives exit 1, error `<codes[0]>: <codes joined by ", ">` (sorted). Else exit 0 with kind `local`, stage `infra:<r>`, proofs [], no row, no adapter call, skipped false.
 - Any other kind: F′ non-empty gives exit 1 with the same error form (`PROOF_VACUOUS` lands here, with no row; `adapter = 1` gives `BAD_TYPE: BAD_TYPE`). Then a runner with no `adapter` key gives `ADAPTER_MISSING: <r>`, exit 1, with `--resume-only` too. Then a guard: a current_hash that is not 64 lowercase hex, or an empty `files` list, gives exit 2 `config_check_failed: no current hash for <r>`.
-- On an exit-1 stop before any run, proofs = the full list, and each entry has row_id null, status null, skipped = (verdict_before == `pass`).
+- On an exit-1 stop before any run, proofs = the full list (each name once, at its first place: PC raises `BAD_VALUE` on a repeated name, so a repeat always stops here), and each entry has row_id null, status null, skipped = (verdict_before == `pass`). A name that PC's report holds no state for reads `unknown`, as does every name on a local runner.
 - IG reads, runs and writes for r only: no other runner's proof gets a row or an adapter call.
 
 **Scope.** IG between the PC read and the first GP call.
 
 **Min class.** E3 + E1; E4 for the ledger bytes.
 
-**Violation.** A row or an adapter call for a local runner, a runner with F′ non-empty, a runner with no adapter, or another runner; an empty proof list reading skipped true.
+**Violation.** A row or an adapter call for a local runner, a runner with F′ non-empty, a runner with no adapter, or another runner; an empty proof list reading skipped true; a repeated name listed twice on a stop.
 
-**Check.** CFG_A variants: tier C (local); `proof = []` on runner-a (PROOF_VACUOUS); `adapter = 1`; no adapter line; a second ci-hosted runner `runner-b` with its own broken workflow path while tier A maps to runner-a (runner-a still runs).
+**Check.** CFG_A variants: tier C (local); `proof = []` on runner-a (PROOF_VACUOUS); `adapter = 1`; no adapter line; a second ci-hosted runner `runner-b` with its own broken workflow path while tier A maps to runner-a (runner-a still runs); `proof = [red-canary, kill-shard, red-canary]` (exit 1 `BAD_VALUE: BAD_VALUE`, two entries, no call, no row); a local runner with `proof = [x]` (entry `x` reads `unknown`, skipped false); no adapter line plus an unreadable runner file (`ADAPTER_MISSING` first).
 
-**B_f.** `C-INFRA-07.infra-script.json`; mutants: the local path calls the adapter; P4 codes left in F′ (so a stale proof stops the run); ADAPTER_MISSING checked before F′.
+**B_f.** `C-INFRA-07.infra-script.json`; mutants: the local path calls the adapter; P4 codes left in F′ (so a stale proof stops the run); ADAPTER_MISSING checked before F′; a repeated proof name listed twice; the hash guard checked before ADAPTER_MISSING.
 
 **B_o.** IG on tier C of a live REPO: exit 0, proofs [], ledger bytes unchanged.
 
@@ -474,7 +474,7 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Check.** Canary edit-during: exit 1, `HASH_MISMATCH: red-canary`, kill-shard gets no call, exactly 1 row; a fresh PC then reads red-canary `pass` at the new hash (a labeled residual, §2) and kill-shard `missing`. A copied tree whose GP prints a `row_id` that the jsonl lacks gives `driver_void: red-canary`.
 
-**B_f.** `C-INFRA-09.infra-script.json`; mutants: the hash check against the answer only; the read-back skipped; the slug taken from the feature slug.
+**B_f.** `C-INFRA-09.infra-script.json`; mutants: the hash check against the answer only; the hash check against the row only; the read-back skipped; the slug taken from the feature slug.
 
 **B_o.** T6's two rows in a live REPO hold the four fields and one hash each.
 

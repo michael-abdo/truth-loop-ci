@@ -427,7 +427,7 @@ def run_proofs(ctx):
     fprime = sorted({c for c in found if c not in drop})
     runners = rep.get("runners") if isinstance(rep.get("runners"), dict) else {}
     rinfo = runners.get(r) if isinstance(runners.get(r), dict) else {}
-    names = list(tbl.get("proof")) if isinstance(tbl.get("proof"), list) else []
+    names = list(dict.fromkeys(tbl.get("proof"))) if isinstance(tbl.get("proof"), list) else []  # dedupe
     ent = [{"proof": p, "verdict_before": verdict(rinfo, p), "row_id": None, "status": None,
             "skipped": verdict(rinfo, p) == "pass"} for p in names]
     if kind == "local":
@@ -542,6 +542,9 @@ _FAIL_STOP = '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n'
 _END = '    return answer(ans, 0, None, ent)  # end-of-loop\n'
 _FSTOP = ('    if fprime:  # f-prime-stop\n        raise Stop(1, fprime[0] + ": " + ", ".join(fprime), ent)\n')
 _AMISS = ('    if "adapter" not in tbl:  # adapter-missing\n        raise Stop(1, "ADAPTER_MISSING: " + r, ent)\n')
+_GUARD = ('    ch, files = rinfo.get("current_hash"), rinfo.get("files")\n'
+          '    if not (isinstance(ch, str) and HEX64.fullmatch(ch)) or not (isinstance(files, list) and files):\n'
+          '        raise Stop(2, "config_check_failed: no current hash for " + r)\n')
 MUTANTS = {
     # C-INFRA-06 · the token order swapped
     "tier-after-config": ((_TIER_CHECK, ""), (_NO_CONFIG, _NO_CONFIG + '    if ctx["a"]["tier"] not in TIERS:\n'
@@ -568,6 +571,11 @@ MUTANTS = {
                    '    slug = ctx["a"]["slug"] or slug\n')),
     # C-INFRA-06 · `--config` with `..` accepted
     "dotdot-config": ((' or ".." in c.split("/"):  # config-check', ':  # config-check'),),
+    # C-INFRA-06 · a folder read as a config file
+    "config-exists": (('    if not os.path.isfile(ctx["cfg_path"]):\n', '    if not os.path.exists(ctx["cfg_path"]):\n'),),
+    # C-INFRA-06 · `--timeout` read with isdigit (a Unicode digit passes) or with a `$` anchor (a trailing newline passes)
+    "timeout-isdigit": (('re.fullmatch(r"[0-9]+", t)', "t.isdigit()"),),
+    "timeout-dollar": (('re.fullmatch(r"[0-9]+", t)', 're.match(r"[0-9]+$", t)'),),
     # C-INFRA-07
     "local-calls-adapter": (('        return answer(ans, 0, None, [])  # local-ok\n',
                              '        subprocess.run([os.path.join(ctx["repo"], "ci", "adapter-a.py"), "canary", "local"],'
@@ -575,16 +583,22 @@ MUTANTS = {
                              '        return answer(ans, 0, None, [])  # local-ok\n'),),
     "p4-kept": (("    drop = P4 | (", "    drop = set() | ("),),
     "adapter-before-fprime": ((_FSTOP + _AMISS, _AMISS + _FSTOP),),
+    # C-INFRA-07 · a repeated proof name listed twice (PC stops on it; the entries list each name once)
+    "no-dedupe": (('list(dict.fromkeys(tbl.get("proof"))) if isinstance', 'list(tbl.get("proof")) if isinstance'),),
+    # C-INFRA-07 · the hash guard checked before ADAPTER_MISSING
+    "guard-before-adapter": ((_AMISS + _GUARD, _GUARD + _AMISS),),
     # C-INFRA-08
     "stage-resume": (('        if e["verdict_before"] == "pass":  # resume-per-proof\n',
                       '        if max(((s.get("gate_id") or 0, s.get("status")) for s in rinfo.get("proofs", {}).values()),'
                       ' default=(0, None))[1] == "pass":  # resume-per-proof\n'),),
-    "sorted-order": (('list(tbl.get("proof"))', 'sorted(tbl.get("proof"))'),),
+    "sorted-order": (('list(dict.fromkeys(tbl.get("proof")))', 'sorted(dict.fromkeys(tbl.get("proof")))'),),
     "no-fail-stop": ((_FAIL_STOP, "            failed = failed or p\n            continue\n"),
                      (_END, '    if failed:\n        raise Stop(1, "PROOF_FAILED: " + failed, ent)\n' + _END)),
     # C-INFRA-09
     "hash-answer-only": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n',
                           '        if ga.get("input_hash") != ch:  # hash-check\n'),),
+    "hash-row-only": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n',
+                       '        if rec.get("input_hash") != ch:  # hash-check\n'),),
     "no-read-back": (('        rec = read_row(ctx["repo"], ga["row_id"])  # read-back\n',
                       '        rec = {"slug": ga.get("slug"), "stage": ga.get("stage"), "checker": (ga.get("checker") or {})'
                       '.get("name"), "status": ga.get("status"), "input_hash": ga.get("input_hash")}  # read-back\n'),),
