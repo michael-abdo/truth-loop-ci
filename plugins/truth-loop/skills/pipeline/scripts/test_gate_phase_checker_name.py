@@ -1604,8 +1604,7 @@ def test_null_subject_reads_as_today(base0, templates, tmp_path):
 def test_null_oracle_reads_red(base0, sample_oracle, templates, subjects, tmp_path):
     """@claim C-INFRA-01 @claim C-INFRA-02 @claim C-INFRA-03 null-oracle: the SAMPLE swapped in where GP0 belongs. A
     self-comparison of two SAMPLE runs reads clean, so the oracle guard is what turns it red: the guard names the
-    digest and the text, and each row tried (01a and 01k, 02a, 03a and 03n: one per claim and the two rows that
-    read the usage text and the escaped refusal) reads red with ORACLE problems only."""
+    digest and the text, and each row tried (01a, 01k, 02a, 03a and 03n) reads red with ORACLE problems only."""
     case = FX1["cases"]["01a"]
     o0, o1 = twin_runs(case, sample_oracle, (sample_oracle["gp"], case["argv"]), (sample_oracle["gp"], case["argv"]),
                        templates, str(tmp_path / "self"))
