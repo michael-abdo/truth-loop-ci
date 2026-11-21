@@ -55,7 +55,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -112,7 +114,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -160,7 +164,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -208,7 +214,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -256,7 +264,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -304,7 +314,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -352,7 +364,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true,
@@ -427,7 +441,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "forms": {
@@ -500,7 +516,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true,
@@ -575,7 +593,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -623,7 +643,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -671,7 +693,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -719,7 +743,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true,
@@ -794,7 +820,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "red",
    "today_why": "GP0's refusal echoes the raw value, so stderr ends with an empty line, not a line that starts gate_phase.py: error: (the doc's Today says Holds; the predicate reads red)",
@@ -848,7 +876,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -894,7 +924,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": true
@@ -941,7 +973,9 @@
     "row-added",
     "spawned",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "names_flag": false
@@ -1256,7 +1290,9 @@
   "spawned": "the no-spawn marker written",
   "last-line-no-flag": "the last stderr line no longer names --checker-name",
   "last-line-no-prefix": "the last stderr line loses its gate_phase.py: error: start",
-  "usage-missing": "stderr loses its first byte"
+  "usage-missing": "stderr loses its first byte",
+  "db-created": "one byte added to .truth/ledger.db",
+  "names-added": "a new file name under .truth/"
  },
  "pair": {
   "row": "T2",
