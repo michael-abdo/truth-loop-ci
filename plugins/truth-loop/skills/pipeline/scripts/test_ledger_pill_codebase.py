@@ -82,8 +82,9 @@ INTERPRETER_RE = re.compile(r"python(3(\.[0-9]+)?)?(\.exe)?")
 ANY_CLAIM_ID = re.compile(r"\bC-[A-Za-z0-9]+-[A-Za-z0-9]+\b")
 
 MIRROR = {"codebase": "ship", "ship": "ship-old"}
-ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j", "08k", "08l", "08m", "08n", "08o", "08p"]
-TODAY_RED = {"08a", "08c", "08d", "08g", "08h", "08k", "08l", "08n"}
+ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j", "08k", "08l", "08m", "08n", "08o", "08p",
+             "08q", "08r", "08s", "08t", "08u"]
+TODAY_RED = {"08a", "08c", "08d", "08g", "08h", "08k", "08l", "08n", "08s", "08u"}
 KEYS = ["element", "slug", "verified", "validated", "owner"]
 # Hand-written from the claim's check table: (verified, validated, owner) for E-1 under slug s.
 EXPECTED = {
@@ -103,6 +104,11 @@ EXPECTED = {
     "08n": (True, False, "acme-other"),
     "08o": (False, False, None),
     "08p": (False, False, None),
+    "08q": (False, False, None),
+    "08r": (False, False, None),
+    "08s": (True, True, "acme-owner"),
+    "08t": (False, False, None),
+    "08u": (True, False, None),
 }
 CP = ("gate", "s", "codebase", "pass")
 CF = ("gate", "s", "codebase", "fail")
@@ -130,10 +136,25 @@ WRITES = {
     # a codebase pass whose ledger line a hand edit stamps with a far-future `at` (replayed by `rebuild`),
     # then a codebase fail: the highest id answers, whatever the stamps say
     "08p": [("gate-at", "s", "codebase", "pass", "2999-12-31T23:59:59"), CF],
+    # a codebase pass, then a codebase line edited by hand to status `passed` (a word that only starts with
+    # pass) and replayed by `rebuild`: the status compares exactly, so the highest id no longer passes
+    "08q": [CP, ("gate-edited", "s", "codebase", "passed")],
+    # the same with status `pass ` (a trailing space): no trimming either
+    "08r": [CP, ("gate-edited", "s", "codebase", "pass ")],
+    # a codebase pass under s plus a signoff written under another slug t: validated and owner follow the
+    # latest signoff of the element whatever its slug (LG0's rule)
+    "08s": [CP, ("signoff", "t", "E-1", "acme-owner", "D-1", "yes")],
+    # E-1 linked under s (the row's first link), then again under t; the codebase pass sits under t only:
+    # the element keeps its first link's slug s, so the pass under t feeds nothing
+    "08t": [("link", "t", "element:E-1", "claim:C-2"), ("gate", "t", "codebase", "pass")],
+    # a codebase pass under s, read for E-9, an element with no link: es falls back to the slug argument s
+    "08u": [CP],
 }
+ELEMENT = {"08u": "E-9"}
 CLI_READS = {"08h": [["--repo", "@REPO@", "--slug", "s", "pills"], ["--repo", "@REPO@", "pills", "--element", "E-1"]]}
 READS = [{"slug": "s", "element": None}, {"slug": None, "element": None},
          {"slug": None, "element": "E-1"}, {"slug": "s", "element": "E-1"}]
+READS_FOR = {"08u": [{"slug": "s", "element": "E-9"}]}  # a row that reads other than READS (the default)
 LINK = {"slug": "s", "from": "element:E-1", "to": "requirement:R-1"}
 CHECKER = "acme-check"
 B_F_MUTANTS = ["read-left-at-ship", "any-stage-read", "slug-filter-dropped", "stage-compared-without-case"]
@@ -288,6 +309,8 @@ for w in job["writes"]:
         hand_edit_last_gate(w[2], "at", w[4])
     elif w[0] == "signoff":
         L.signoff(w[1], w[2], w[3], w[4], w[5])
+    elif w[0] == "link":
+        L.link(w[1], w[2], w[3])
     else:
         raise SystemExit("unknown write: " + repr(w))
 sys.stdout.write(json.dumps({"reads": [L.pills(r["slug"], r["element"]) for r in job["reads"]]}))
@@ -304,9 +327,13 @@ FX_PATH = os.path.join(PLUGIN, "fixtures", "known-bad", CLAIM + "." + LANE + ".j
 
 # ---- helpers ---------------------------------------------------------------------------------
 
+def reads_for(name):
+    return READS_FOR.get(name, READS)
+
+
 def entry(name):
     v, va, o = EXPECTED[name]
-    return {"element": "E-1", "slug": "s", "verified": v, "validated": va, "owner": o}
+    return {"element": ELEMENT.get(name, "E-1"), "slug": "s", "verified": v, "validated": va, "owner": o}
 
 
 def wrong_answers(name):
@@ -316,8 +343,10 @@ def wrong_answers(name):
     out = [dict(e, verified=not e["verified"])]
     if name == "08f":
         out += [dict(e, validated=True), dict(e, owner="acme-owner")]
-    if name == "08g":
+    if name in ("08g", "08s"):
         out += [dict(e, validated=False), dict(e, owner=None)]
+    if name == "08u":
+        out += [dict(e, slug=None)]
     if name == "08n":
         out += [dict(e, validated=True), dict(e, owner="acme-owner")]
     return out
@@ -488,7 +517,7 @@ def mutant_file(x0, mutant):
 
 # ---- one observation: a fresh repo, the real API, the jsonl read back, the CLI ----------------
 
-def observe(lg_path, writes, cli, where):
+def observe(lg_path, writes, cli, where, reads=READS):
     top = tempfile.mkdtemp(prefix="pill-", dir=where)
     repo, cwd = os.path.join(top, "repo"), os.path.join(top, "cwd")
     for sub in ("repo", "cwd", "home", "tmp"):
@@ -496,7 +525,7 @@ def observe(lg_path, writes, cli, where):
     env = clean_env(top)
     driver, job = os.path.join(top, "driver.py"), os.path.join(top, "job.json")
     write(driver, DRIVER)
-    write(job, json.dumps({"link": LINK, "checker": CHECKER, "writes": [list(w) for w in writes], "reads": READS}))
+    write(job, json.dumps({"link": LINK, "checker": CHECKER, "writes": [list(w) for w in writes], "reads": reads}))
     res = {"problems": [], "reads": None, "raw": b"", "jsonl": None, "cli": []}
     p = run([PY, "-I", driver, lg_path, repo, job], cwd, env)
     obj = one_object(p.stdout)
@@ -532,6 +561,11 @@ def e4_problems(name, lines, writes):
             if w[0] == "gate-at":
                 want["at"] = w[4]
             wants.append(("gate line", want))
+        elif w[0] == "link":
+            fk, fid = w[2].split(":", 1)
+            tk, tid = w[3].split(":", 1)
+            wants.append(("link line", {"op": "link", "slug": w[1], "from_kind": fk, "from_id": fid,
+                                        "to_kind": tk, "to_id": tid}))
         else:
             wants.append(("signoff line", {"op": "signoff", "slug": w[1], "element_id": w[2], "owner": w[3],
                                            "decision_id": w[4], "verdict": w[5]}))
@@ -552,13 +586,14 @@ def e4_problems(name, lines, writes):
 def judge(obs, name, expect, oracle, writes, cli):
     """Every way the observation breaks the row: hand-written entry (keys, key order), E4, the mirror
     (parsed values and printed bytes), CLI shape."""
+    RDS = reads_for(name)
     if obs["problems"]:
         return [f"{name}: {p}" for p in obs["problems"]]
     probs = []
     reads = obs["reads"]
-    if len(reads) != len(READS):
-        return [f"{name}: {len(reads)} reads came back, want {len(READS)}"]
-    for r, got in zip(READS, reads):
+    if len(reads) != len(RDS):
+        return [f"{name}: {len(reads)} reads came back, want {len(RDS)}"]
+    for r, got in zip(RDS, reads):
         at = where_read(name, r)
         if not (isinstance(got, list) and len(got) == 1 and isinstance(got[0], dict)):
             probs.append(f"{at}: shape {got!r}, want a list of one entry for E-1")
@@ -576,9 +611,9 @@ def judge(obs, name, expect, oracle, writes, cli):
         if oracle["problems"]:
             probs += [f"{name} mirror: LG0 on W' did not answer: {p}" for p in oracle["problems"]]
         else:
-            if len(oracle["reads"]) != len(READS):
-                probs.append(f"{name} mirror: LG0 on W' answered {len(oracle['reads'])} reads, want {len(READS)}")
-            for r, got, want in zip(READS, reads, oracle["reads"]):
+            if len(oracle["reads"]) != len(RDS):
+                probs.append(f"{name} mirror: LG0 on W' answered {len(oracle['reads'])} reads, want {len(RDS)}")
+            for r, got, want in zip(RDS, reads, oracle["reads"]):
                 if not same(got, want):
                     probs.append(f"{where_read(name, r)} mirror: got {got!r}, LG0 on W' gives {want!r}")
             if obs["raw"] != oracle["raw"]:
@@ -614,7 +649,8 @@ def oracle_obs(x0):
                 cache[name] = {"problems": ["LG0 unavailable: " + "; ".join(x0["problems"])],
                                "reads": None, "raw": b"", "jsonl": None, "cli": []}
             else:
-                cache[name] = observe(x0["ledger"], mirrored(WRITES[name]), CLI_READS.get(name, []), x0["base"])
+                cache[name] = observe(x0["ledger"], mirrored(WRITES[name]), CLI_READS.get(name, []), x0["base"],
+                                     reads_for(name))
         return cache[name]
     return get
 
@@ -623,7 +659,7 @@ def oracle_obs(x0):
 
 @pytest.mark.parametrize("name", ROW_NAMES)
 def test_C_CODE_08_row(name, x0, oracle_obs):
-    """@claim C-CODE-08: row 08a to 08p of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'
+    """@claim C-CODE-08: row 08a to 08u of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'
     (parsed values, then printed bytes). This test reads the ledger under test only; its checker is
     proven separately by test_C_CODE_08_row_checks_can_say_no, which stays green whatever the target does.
 
@@ -634,11 +670,14 @@ def test_C_CODE_08_row(name, x0, oracle_obs):
     nothing (the stage compares exactly); 08k: fails at other stages demote nothing; 08l: passes at
     other stages rescue nothing; 08m: codebase-old, precodebase and codebase:A feed nothing (exact, not
     prefix or suffix); 08n: the latest of two signoffs answers validated and owner; 08o: a hand-edited
-    status PASS is not `pass`; 08p: the highest id answers, not the latest `at` stamp."""
+    status PASS is not `pass`; 08p: the highest id answers, not the latest `at` stamp; 08q/08r: a hand-edited
+    status `passed` or `pass ` is not `pass` (no prefix match, no trim); 08s: a signoff under another slug
+    still answers validated and owner; 08t: an element linked twice keeps its first link's slug; 08u: an
+    unlinked element keeps the slug argument."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     expect, writes, cli = entry(name), WRITES[name], CLI_READS.get(name, [])
-    problems = ["[target] " + p for p in judge(observe(TARGET, writes, cli, x0["base"]), name, expect,
+    problems = ["[target] " + p for p in judge(observe(TARGET, writes, cli, x0["base"], reads_for(name)), name, expect,
                                                 oracle_obs(name), writes, cli)]
     assert not problems, "\n".join(problems)
 
@@ -650,17 +689,17 @@ def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
     and matches the oracle; [must-read-red] each wrong answer the fixture lists reads red against the
     sample's answer, through every key it changes; [mutant m] each mutant that names the row, planted on
     the sample, reads red the way the fixture says. Green today for every row, red or not for the target.
-    Rows 08a to 08p as in test_C_CODE_08_row."""
+    Rows 08a to 08u as in test_C_CODE_08_row."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     case = case_named(name)
     expect, writes, cli = entry(name), WRITES[name], CLI_READS.get(name, [])
     problems = []
-    if case.get("writes") != [list(w) for w in writes] or case.get("expect") != expect:
+    if case.get("writes") != [list(w) for w in writes] or case.get("expect") != expect or case.get("reads") != READS_FOR.get(name):
         problems.append(f"[fixture] row {name} differs from the hand-written writes or entry")
     oracle = oracle_obs(name)
 
-    sobs = observe(sample_file(x0), writes, cli, x0["base"])
+    sobs = observe(sample_file(x0), writes, cli, x0["base"], reads_for(name))
     problems += ["[sample] the test-only sample must hold: " + p for p in judge(sobs, name, expect, oracle, writes, cli)]
 
     if case.get("must_read_red") != wrong_answers(name):
@@ -676,7 +715,7 @@ def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
     if not named:
         problems.append(f"[mutants] no mutant in the known-bad fixture names row {name}")
     for m in named:
-        mp = judge(observe(mutant_file(x0, m), writes, cli, x0["base"]), name, expect, oracle, writes, cli)
+        mp = judge(observe(mutant_file(x0, m), writes, cli, x0["base"], reads_for(name)), name, expect, oracle, writes, cli)
         if not any(m["problem_contains"] in p for p in mp):
             problems.append(f"[mutant {m['name']}] did not read red on {name} the way the B_f says "
                             f"(want a problem containing {m['problem_contains']!r}); got {mp}")
@@ -685,14 +724,14 @@ def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
 
 def test_C_CODE_08_base_reads_red_where_today_says(x0, oracle_obs):
     """@claim C-CODE-08: calibration. LG0 itself on W reads red on exactly the rows the claim marks red
-    today (08a, 08c, 08d, 08g, 08h, 08k, 08l, 08n), each through `key verified`, and holds the other
-    eight (08b, 08e, 08f, 08i, 08j, 08m, 08o, 08p)."""
+    today (08a, 08c, 08d, 08g, 08h, 08k, 08l, 08n, 08s, 08u), each through `key verified`, and holds the
+    other eleven (08b, 08e, 08f, 08i, 08j, 08m, 08o, 08p, 08q, 08r, 08t)."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     red = {}
     for name in ROW_NAMES:
         cli = CLI_READS.get(name, [])
-        p = judge(observe(x0["ledger"], WRITES[name], cli, x0["base"]), name, entry(name), oracle_obs(name),
+        p = judge(observe(x0["ledger"], WRITES[name], cli, x0["base"], reads_for(name)), name, entry(name), oracle_obs(name),
                   WRITES[name], cli)
         if p:
             red[name] = p
@@ -782,8 +821,8 @@ def test_C_CODE_08_base_text_digest(x0):
 
 
 def test_C_CODE_08_fixture_shape():
-    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08p with the
-    hand-written writes, entries, must-read-red entries and today marks; the B_f's four mutants;
+    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08u with the
+    hand-written writes, reads, entries, must-read-red entries and today marks; the B_f's four mutants;
     invented names only; no other claim id."""
     assert FX_PROBLEM is None, FX_PROBLEM
     raw = read_text(FX_PATH)
@@ -798,7 +837,7 @@ def test_C_CODE_08_fixture_shape():
     need(fx.get("doc") == "docs/specs/infra-codebase-claims.md", "doc path differs")
     need(isinstance(fx.get("why"), str) and fx["why"].strip(), "why is blank")
     cases = fx.get("cases")
-    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08p, in order")
+    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08u, in order")
     for n, c in (cases.items() if isinstance(cases, dict) else []):
         if n not in EXPECTED or not isinstance(c, dict):
             problems.append(f"case {n!r}: not a row the claim names")
@@ -809,6 +848,7 @@ def test_C_CODE_08_fixture_shape():
         need(c.get("today") == ("red" if n in TODAY_RED else "holds"), f"{n}: today mark differs")
         need(isinstance(c.get("setup"), str) and c["setup"].strip(), f"{n}: setup is blank")
         need(c.get("cli") == CLI_READS.get(n), f"{n}: cli reads differ")
+        need(c.get("reads") == READS_FOR.get(n), f"{n}: reads differ from the hand-written ones")
     bf, extra = fx.get("mutants"), fx.get("test_only_mutants")
     need(isinstance(bf, dict) and list(bf) == B_F_MUTANTS, "mutants are not exactly the B_f's four, in its order")
     need(isinstance(extra, dict) and extra and not set(extra) & set(bf or {}), "test_only_mutants missing or overlapping")

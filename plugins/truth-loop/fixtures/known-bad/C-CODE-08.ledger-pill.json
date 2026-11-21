@@ -645,6 +645,199 @@
         }
       ],
       "today": "holds"
+    },
+    "08q": {
+      "setup": "codebase pass, then a codebase line edited by hand to status passed and replayed by rebuild",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate-edited",
+          "s",
+          "codebase",
+          "passed"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08r": {
+      "setup": "codebase pass, then a codebase line edited by hand to status 'pass ' (a trailing space) and replayed by rebuild",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate-edited",
+          "s",
+          "codebase",
+          "pass "
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08s": {
+      "setup": "codebase pass, plus a signoff (acme-owner, D-1, yes) on E-1 written under another slug t",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "signoff",
+          "t",
+          "E-1",
+          "acme-owner",
+          "D-1",
+          "yes"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": true,
+        "owner": "acme-owner"
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": true,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": true,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08t": {
+      "setup": "E-1 linked under s, then linked again under t; a codebase pass under t only",
+      "writes": [
+        [
+          "link",
+          "t",
+          "element:E-1",
+          "claim:C-2"
+        ],
+        [
+          "gate",
+          "t",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08u": {
+      "setup": "codebase pass under s, read for E-9, an element with no link",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "reads": [
+        {
+          "slug": "s",
+          "element": "E-9"
+        }
+      ],
+      "expect": {
+        "element": "E-9",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-9",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        },
+        {
+          "element": "E-9",
+          "slug": null,
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
     }
   },
   "mutants": {
@@ -947,6 +1140,85 @@
         "08p"
       ],
       "problem_contains": "key verified"
+    },
+    "status-startswith-pass": {
+      "why": "any status that starts with pass reads as a pass: a hand-edited passed or 'pass ' line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"].startswith(\"pass\")"
+        }
+      ],
+      "rows": [
+        "08q",
+        "08r"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-stripped": {
+      "why": "the status compares after trimming spaces: a hand-edited 'pass ' line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"].strip() == \"pass\""
+        }
+      ],
+      "rows": [
+        "08r"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-pass-word-set": {
+      "why": "a set of pass words (pass, passed, ok) reads as a pass instead of the exact word: a hand-edited passed line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"] in (\"pass\", \"passed\", \"ok\")"
+        }
+      ],
+      "rows": [
+        "08q"
+      ],
+      "problem_contains": "key verified"
+    },
+    "signoff-slug-filter": {
+      "why": "the signoff read gains a slug filter: a signoff written under another slug no longer answers validated and owner (LG0's rule reads the latest signoff of the element whatever its slug)",
+      "plant": [
+        {
+          "replace": "\"SELECT verdict, owner FROM signoff WHERE element_id=? ORDER BY id DESC LIMIT 1\", (e,)",
+          "with": "\"SELECT verdict, owner FROM signoff WHERE element_id=? AND slug=? ORDER BY id DESC LIMIT 1\", (e, es)"
+        }
+      ],
+      "rows": [
+        "08s"
+      ],
+      "problem_contains": "key validated"
+    },
+    "link-read-last": {
+      "why": "the link read takes the element's last link, not its first (LG0's rule): a pass under the second link's slug turns verified true",
+      "plant": [
+        {
+          "replace": "\"SELECT slug FROM link WHERE from_kind='element' AND from_id=? LIMIT 1\"",
+          "with": "\"SELECT slug FROM link WHERE from_kind='element' AND from_id=? ORDER BY id DESC LIMIT 1\""
+        }
+      ],
+      "rows": [
+        "08t"
+      ],
+      "problem_contains": "key slug"
+    },
+    "unlinked-slug-none": {
+      "why": "an unlinked element gets no slug instead of the slug argument (LG0's rule)",
+      "plant": [
+        {
+          "replace": "es = s[0] if s else slug",
+          "with": "es = s[0] if s else None"
+        }
+      ],
+      "rows": [
+        "08u"
+      ],
+      "problem_contains": "key slug"
     }
   },
   "live": {
