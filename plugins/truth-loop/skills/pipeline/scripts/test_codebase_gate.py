@@ -509,6 +509,25 @@ else:
             code = 3
         elif FAULT == "exit-mismatch":
             code = {0: 1, 1: 0, 2: 1}.get(code, code)
+        elif FAULT == "array":
+            out, code = "[]\n", 1
+        elif FAULT in ("unlisted", "unlisted3", "okfalse", "okone", "listed"):
+            # a CH that lies about a sound answer: the real answer with one field changed (never what real CH prints)
+            try:
+                rep = json.loads(out)
+            except ValueError:
+                rep = {}
+            if FAULT == "okone":
+                rep["ok"] = 1  # a number, not a boolean
+            elif FAULT == "listed":
+                rep["edited"] = ["tests/ghost.py"]  # a change listed beside ok true and exit 0
+            else:
+                rep["ok"] = False  # unlisted: exit 1, unlisted3: exit 3, okfalse: the exit stays
+            out = json.dumps(rep) + "\n"
+            if FAULT == "unlisted":
+                code = 1
+            elif FAULT == "unlisted3":
+                code = 3
         elif FAULT == "late-exit2" and where:
             # armed by the harness (out/pc.armed exists only for the measured drive) and only for a call made from
             # inside the check, whose parent process runs `codebase_gate.py check`: the drive may read the config
@@ -539,7 +558,11 @@ BADCHECK = '#!@PY@\n"""Test-harness check that prints no report (the CHECK_UNREA
     'raise SystemExit(1)\n'
 FAULTS = {"pc-two-objects": ("pc", "two-objects"), "pc-exit-3": ("pc", "exit-3"),
           "pc-exit-mismatch": ("pc", "exit-mismatch"), "gp-void": ("gp", "void"), "gp-notjson": ("gp", "notjson"),
-          "gp-badcheck": ("gp", "badcheck"), "pc-late-exit2": ("pc", "late-exit2")}
+          "gp-badcheck": ("gp", "badcheck"), "pc-late-exit2": ("pc", "late-exit2"),
+          "ch-two-objects": ("ch", "two-objects"), "ch-notjson": ("ch", "notjson"), "ch-array": ("ch", "array"),
+          "ch-exit-3": ("ch", "unlisted3"), "ch-exit-mismatch": ("ch", "exit-mismatch"),
+          "ch-unlisted-fail": ("ch", "unlisted"), "ch-ok-false-exit-0": ("ch", "okfalse"),
+          "ch-ok-one": ("ch", "okone"), "ch-listed-exit-0": ("ch", "listed")}
 LEAN = shutil.ignore_patterns("__pycache__", "*.pyc", "test_*.py")
 PC0_PATCH = {"name": "PC0 (section 0.1: X0 plus the adapter key)", "plant": [
     {"replace": '"ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge"),',
@@ -607,7 +630,7 @@ def make_tree(lab, base, fault=None, cg_text=None):
         put(os.path.join(t, CG_REL), SAMPLE_CG if cg_text is None else cg_text, 0o755)
     who, mode = FAULTS.get(fault, (None, ""))
     spy_install(t, GP_REL, "--repo", "gp.log", mode if who == "gp" else "")
-    spy_install(t, CH_REL, "--root", "ch.log")
+    spy_install(t, CH_REL, "--root", "ch.log", mode if who == "ch" else "")
     if who == "pc":
         spy_install(t, PC_REL, "--repo", "pc.log", mode)
     if fault == "gp-badcheck":
@@ -1453,6 +1476,163 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
     {"name": "CH found through PATH", "claim": "C-CODE-04", "plant": [
         {"replace": 'CH = os.path.normpath(os.path.join(HERE, "..", "..", "execute", "scripts", "check_handoff.py"))',
          "with": 'CH = __import__("shutil").which("check_handoff.py") or "check_handoff.py"'}]},
+    {"name": '`edited` ignored', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("edited", "missing", "added")',
+         "with": '("missing", "added")'}]},
+    {"name": '`missing` ignored', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("edited", "missing", "added")',
+         "with": '("edited", "added")'}]},
+    {"name": 'the union read from the first non-empty list only', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('            union |= {str(x) for x in ans[k]}\n'),
+         "with": ('            union |= {str(x) for x in ans[k]}\n'
+                 '            if union:\n'
+                 '                break\n')}]},
+    {"name": "the detail left in CH's order", "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'),
+         "with": ('    union = []\n')},
+        {"replace": ('            union |= {str(x) for x in ans[k]}\n'),
+         "with": ('            union += [str(x) for x in ans[k]]\n')},
+        {"replace": ('        return "HANDOFF_CHECK_FAILED", sorted(union)\n'),
+         "with": ('        return "HANDOFF_CHECK_FAILED", union\n')},
+        {"replace": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], sorted(str(d) for d in bad[1])',
+         "with": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], [str(d) for d in bad[1]]'}]},
+    {"name": 'the claims map token checked before the lists', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'
+                    '    for k in ("edited", "missing", "added"):\n'
+                    '        if isinstance(ans.get(k), list):\n'
+                    '            union |= {str(x) for x in ans[k]}\n'
+                    '    if union:\n'
+                    '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                    '    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'),
+         "with": ('    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n'
+                 '    union = set()\n'
+                 '    for k in ("edited", "missing", "added"):\n'
+                 '        if isinstance(ans.get(k), list):\n'
+                 '            union |= {str(x) for x in ans[k]}\n'
+                 '    if union:\n'
+                 '        return "HANDOFF_CHECK_FAILED", sorted(union)\n')}]},
+    {"name": 'the fixtures token checked before the lists', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'
+                    '    for k in ("edited", "missing", "added"):\n'
+                    '        if isinstance(ans.get(k), list):\n'
+                    '            union |= {str(x) for x in ans[k]}\n'
+                    '    if union:\n'
+                    '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                    '    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'),
+         "with": ('    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    union = set()\n'
+                 '    for k in ("edited", "missing", "added"):\n'
+                 '        if isinstance(ans.get(k), list):\n'
+                 '            union |= {str(x) for x in ans[k]}\n'
+                 '    if union:\n'
+                 '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n')}]},
+    {"name": 'the fixtures token checked before the claims map token', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'),
+         "with": ('    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n')}]},
+    {"name": 'the exit-1 token checked before the two locks', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'
+                    '    if p.returncode == 1:\n'
+                    '        return "HANDOFF_CHECK_FAILED", []\n'
+                    '    return None\n'),
+         "with": ('    if p.returncode == 1:\n'
+                 '        return "HANDOFF_CHECK_FAILED", []\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n'
+                 '    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    return None\n')}]},
+    {"name": 'claims_map not ok passes', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'),
+         "with": ''}]},
+    {"name": 'CH run without `-I`', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'p = subprocess.run([sys.executable, "-I", CH, h_abs, "--root", c["repo"]]',
+         "with": 'p = subprocess.run([sys.executable, CH, h_abs, "--root", c["repo"]]'}]},
+    {"name": 'CH given a relative handoff path', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'p = subprocess.run([sys.executable, "-I", CH, h_abs, "--root", c["repo"]]',
+         "with": 'p = subprocess.run([sys.executable, "-I", CH, norm(c["a"]["handoff"]), "--root", c["repo"]]'}]},
+    {"name": 'handoff_check left null', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    c["handoff_check"] = ans\n'),
+         "with": ''}]},
+    {"name": "handoff_check lists left in CH's order", "claim": 'C-CODE-04', "plant": [
+        {"replace": 'sorted(v, key=str)[:CAP] if isinstance(v, list)',
+         "with": 'v[:CAP] if isinstance(v, list)'}]},
+    {"name": 'handoff_check `added` not cut', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'sorted(v, key=str)[:CAP] if isinstance(v, list) else v',
+         "with": 'sorted(v, key=str)[:CAP] if isinstance(v, list) and k != "added" else v'}]},
+    {"name": 'CH exit 2 read as a plain answer', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'if p.returncode not in (0, 1):',
+         "with": 'if p.returncode not in (0, 1, 2):'}]},
+    {"name": 'a CH exit outside 0 and 1 accepted', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if p.returncode not in (0, 1):\n'
+                    '        return "HANDOFF_CHECK_FAILED", [f"check_handoff.py exit {p.returncode}"]\n'),
+         "with": ''}]},
+    {"name": "CH's stdout read by its first JSON object", "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    ans = one_object(p.stdout)\n'
+                    '    c["handoff_check"] = ans\n'),
+         "with": ('    try:\n'
+                 '        ans = json.JSONDecoder().raw_decode(p.stdout.strip())[0]\n'
+                 '    except ValueError:\n'
+                 '        ans = None\n'
+                 '    ans = ans if isinstance(ans, dict) else None\n'
+                 '    c["handoff_check"] = ans\n')}]},
+    {"name": 'handoff_check holding any JSON value CH printed', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    ans = one_object(p.stdout)\n'
+                    '    c["handoff_check"] = ans\n'),
+         "with": ('    ans = one_object(p.stdout)\n'
+                 '    try:\n'
+                 '        c["handoff_check"] = json.loads(p.stdout)\n'
+                 '    except ValueError:\n'
+                 '        c["handoff_check"] = None\n')}]},
+    {"name": 'an unreadable CH answer given an empty detail', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('        return "HANDOFF_CHECK_FAILED", ["check_handoff.py printed not exactly one JSON object"]\n'),
+         "with": ('        return "HANDOFF_CHECK_FAILED", []\n')}]},
+    {"name": 'ok and the exit code not compared', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'if not isinstance(ans.get("ok"), bool) or ans["ok"] is not (p.returncode == 0):',
+         "with": 'if not isinstance(ans.get("ok"), bool):'}]},
+    {"name": 'ok compared by equality, a number 1 read as true', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if not isinstance(ans.get("ok"), bool) or ans["ok"] is not (p.returncode == 0):\n'),
+         "with": ('    if ans.get("ok") != (p.returncode == 0):\n')}]},
+    {"name": 'an exit 1 with nothing listed read as a pass', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if p.returncode == 1:\n'
+                    '        return "HANDOFF_CHECK_FAILED", []\n'
+                    '    return None\n'
+                    '\n'
+                    '\n'
+                    'def commit_step'),
+         "with": ('    return None\n'
+                 '\n'
+                 '\n'
+                 'def commit_step')}]},
+    {"name": 'the lists read only after an exit 1', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if union:\n'),
+         "with": ('    if union and p.returncode == 1:\n')}]},
+    {"name": 'the re-hash left out on tiers A and B', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("rehash", rehash)',
+         "with": '("rehash", rehash if a["tier"] == "C" else (lambda _c: None))'}]},
+    {"name": 'the test run reached after a re-hash failure', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('sorted(str(d) for d in bad[1])\n'
+                    '            break\n'),
+         "with": ('sorted(str(d) for d in bad[1])\n'
+                 '            if name != "rehash":\n'
+                 '                break\n')}]},
     {"name": "untracked files ignored", "claim": "C-CODE-05", "plant": [
         {"replace": '"--untracked-files=all"', "with": '"--untracked-files=no"'}]},
     {"name": "`--is-ancestor` arguments swapped", "claim": "C-CODE-05", "plant": [
@@ -1909,7 +2089,7 @@ def observe(lab, variant, cid, key, case, mutant=None):
     cdir, c1 = new_case(lab, case.get("golden"))
     repo = os.path.join(cdir, "repo")
     ob = {"problems": [], "tree": tree, "cg": cg, "c1": c1, "repo": repo, "cdir": cdir, "oracle": None,
-          "rc": None, "stdout": "", "stderr": ""}
+          "rc": None, "stdout": "", "stderr": "", "fault": case.get("fault")}
     table = {"REPO": repo, "OUT": os.path.join(cdir, "out"), "PY": sys.executable, "GIT": GIT, "C1": c1,
              "ID1": ID1, "ID2": ID2}
     try:
@@ -2206,6 +2386,9 @@ def judge_row(ob, obj, o, e, spies):
             probs.append("handoff_check is not null after a failed proof read")
     else:
         ch = o["ch"]
+        if str(ob.get("fault") or "").startswith("ch-"):  # a faulted CH: the answer is what the spy handed to CG
+            recs = ob["new"]["ch.log"]
+            ch = one_obj(recs[-1].get("stdout")) if recs else None
         want_hc = {k: (sorted(v, key=str)[:CAP] if isinstance(v, list) else v) for k, v in ch.items()} \
             if isinstance(ch, dict) else None
         if hc != want_hc:
