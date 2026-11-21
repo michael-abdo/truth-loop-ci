@@ -634,6 +634,15 @@ MUTANTS = {
     # C-INFRA-10 · a GP answer with trailing text read as valid
     "gp-trailing-text": (("    return obj if isinstance(obj, dict) and not text[end:].strip() else None\n",
                           "    return obj if isinstance(obj, dict) else None\n"),),
+    # C-INFRA-10 · a GP usage refusal (exit 2, nothing on stdout) read as a refusal that quotes GP's stderr
+    "refused-no-answer": (('        if g.returncode == 2 and isinstance(ga, dict) and isinstance(ga.get("error"), str):\n'
+                           '            raise Stop(2, "driver_refused: " + p + ": " + ga["error"], ent)\n',
+                           '        if g.returncode == 2:\n'
+                           '            raise Stop(2, "driver_refused: " + p + ": " + str((ga or {}).get("error") or '
+                           'g.stderr.decode("utf-8", "replace").strip().splitlines()[-1]), ent)\n'),),
+    # C-INFRA-10 · an empty GP answer crashes the reader (an IndexError on the first character)
+    "gp-empty-crash": (('    text = g.stdout.decode("utf-8", "replace").strip()\n    try:\n',
+                        '    text = g.stdout.decode("utf-8", "replace").strip()\n    text[0]\n    try:\n'),),
     # C-INFRA-11
     "flag-ignored": (('    if a["resume_only"]:  # resume-only\n', '    if False:  # resume-only\n'),),
     "ro-stage-flag": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
@@ -925,6 +934,11 @@ def build_repo(site, setup):
         files[at] = cfg
     for rel, text in files.items():
         base.write_file(site.path(rel), text)
+    for rel in setup.get("symlink_out", []):  # claim 10: a runner file that links to a file outside REPO
+        target = os.path.join(site.case, "outside-" + os.path.basename(rel))
+        base.write_file(target, files[rel])
+        os.remove(site.path(rel))
+        os.symlink(target, site.path(rel))
     perm = setup.get("adapter_perm", 0o755)
     base.write_file(site.path("ci/adapter-a.py"),
                     fill(STUB, PY=PY, OUT=site.out, MODE=setup.get("adapter_mode", "yes")), perm)
@@ -1620,7 +1634,8 @@ def observation_lies(expect, ob):
 SAMPLE_PATCHES = MUTANTS  # claims 0.5: the patches the sample proves can say no ARE the B_f mutants
 CASE_KEYS = frozenset(("what", "setup", "tree", "steps"))
 SETUP_KEYS = frozenset(("config_replace", "config_append", "files", "config_at", "adapter_perm", "adapter_mode",
-                        "seed", "items", "seed_other", "jsonl_garbage", "db_garbage", "chmod000"))
+                        "seed", "items", "seed_other", "jsonl_garbage", "db_garbage", "chmod000",
+                        "symlink_out"))
 RUN_KEYS = frozenset(("args", "env_git", "expect"))
 EXPECT_KEYS = frozenset(("exit", "fields", "proofs", "calls", "rows", "gp_proofs", "pc_optional") + ERROR_FORMS)
 STEP_KINDS = frozenset(("run", "edit", "edit_config", "fresh_pc"))

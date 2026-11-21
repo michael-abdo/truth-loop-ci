@@ -493,8 +493,8 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 | canary hangs past N | a fail row whose report starts `TIMEOUT after `; IG exit 1, `PROOF_FAILED: <p>` |
 | adapter not executable | a fail row whose report starts `CANNOT START: `; `PROOF_FAILED: <p>` |
 | silent, exit 0 | pass (the E-INFRA-07 limit, kept on purpose) |
-| GP exits 2 | `driver_refused: <p>: <GP's error>`, exit 2 |
-| GP answer void (not one JSON object, or no `row_id` on a run) | `driver_void: <p>`, exit 2 |
+| GP exits 2 and prints one JSON object whose `error` holds a string | `driver_refused: <p>: <that error>`, exit 2 |
+| GP answer void: not one JSON object, or no `row_id` on a run. GP's exit 2 with nothing on stdout belongs here: a usage refusal prints its reason on stderr only, and a runner file that links outside R causes one | `driver_void: <p>`, exit 2 |
 
 **Scope.** IG's GP call and the adapter's start.
 
@@ -502,9 +502,9 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Violation.** Any other argv, a shell, a `GIT_*` var, a `--model`, or a result row that differs.
 
-**Check.** A copied tree whose GP logs its argv; a copied tree whose GP prints its answer twice (`driver_void: red-canary`); the adapter log (§0.3); `--timeout 1` with canary hang; mode 0644 on the adapter; canary silent.
+**Check.** A copied tree whose GP logs its argv; a copied tree whose GP prints its answer twice (`driver_void: red-canary`); the adapter log (§0.3); `--timeout 1` with canary hang; mode 0644 on the adapter; canary silent; a runner file that links outside R, with the first proof already passed (GP's usage refusal: exit 2, nothing on stdout, no row, no adapter call; `driver_void: kill-shard`, the first proof skipped).
 
-**B_f.** `C-INFRA-10.infra-script.json`; mutants: `shell=True`; a relative adapter path; the proof name missing from the tail; a GP answer with trailing text read as valid.
+**B_f.** `C-INFRA-10.infra-script.json`; mutants: `shell=True`; a relative adapter path; the proof name missing from the tail; a GP answer with trailing text read as valid; a GP usage refusal (exit 2, nothing on stdout) read as a refusal that quotes stderr; an empty GP answer that crashes the reader.
 
 **B_o.** T6's adapter log in a live REPO: two lines, `canary red-canary` then `canary kill-shard`.
 

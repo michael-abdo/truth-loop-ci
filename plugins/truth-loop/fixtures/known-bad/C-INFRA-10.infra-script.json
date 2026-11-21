@@ -336,6 +336,65 @@
     }
    ]
   },
+  "gp-usage-refused": {
+   "what": "GP refuses its own usage (exit 2, nothing on stdout) on the second proof, a runner file linking outside REPO: driver_void for that proof, no row, no adapter call",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ]
+    ],
+    "symlink_out": [
+     "ci/runner-a.yml"
+    ]
+   },
+   "tree": "gp:log",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: kill-shard",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "missing",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "gp_proofs": [
+        "kill-shard"
+       ],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
   "gp-no-json": {
    "what": "GP's stdout holds no JSON: driver_void",
    "tree": "gp:no-json",
@@ -637,6 +696,22 @@
     "name": "gp-trailing-text",
     "rows": [
      "gp-two-objects"
+    ]
+   }
+  ],
+  "a GP usage refusal (exit 2, nothing on stdout) read as a refusal that quotes stderr": [
+   {
+    "name": "refused-no-answer",
+    "rows": [
+     "gp-usage-refused"
+    ]
+   }
+  ],
+  "an empty GP answer that crashes the reader": [
+   {
+    "name": "gp-empty-crash",
+    "rows": [
+     "gp-usage-refused"
     ]
    }
   ]
