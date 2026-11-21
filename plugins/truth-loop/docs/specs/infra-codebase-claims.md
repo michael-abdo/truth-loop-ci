@@ -685,21 +685,21 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Covers.** E-CODE-01.
 
-**Predicate.** The check runs four steps in this order and stops at the first failure: `proof_read` (C-CODE-03), `rehash` (C-CODE-04), `commit` (C-CODE-05), `run` (C-CODE-06). Its report (the row's report and its stdout line) holds exactly these keys: `gate` (`"codebase"`), `tier`, `runner`, `kind`, `verdict_before`, `advisory` (= verdict_before == `advisory`), `step` (one of the four names, or null), `token`, `detail` (sorted strings, cut to the first 100), `detail_count` (the count before the cut), `commit`, `tree`, `handoff_check` (CH's answer, or null when the re-hash did not run), `run_exit` (an integer, or null). commit and tree get computed first and read null only when git fails. A pass row: step null, token null, detail []. Each list inside `handoff_check` gets cut to its first 100 sorted entries. Every report parses with `json.loads`, and the whole line stays under GP's 65,536-byte stdout cap.
+**Predicate.** The check runs four steps in this order and stops at the first failure: `proof_read` (C-CODE-03), `rehash` (C-CODE-04), `commit` (C-CODE-05), `run` (C-CODE-06). It exits 0 on a pass and 1 on a failed step, never 2 (GP turns its own exit into 0 or 1, so a 2 shows only as `checker.exit` in GP's answer). Its report (the row's report and its stdout line) holds exactly these keys: `gate` (`"codebase"`), `tier`, `runner`, `kind`, `verdict_before`, `advisory` (= verdict_before == `advisory`), `step` (one of the four names, or null), `token`, `detail` (sorted strings, cut as below), `detail_count` (the count before any cut, whatever the cut), `commit`, `tree`, `handoff_check` (CH's answer, or null when the re-hash did not run), `run_exit` (an integer, or null). commit and tree get computed first and read null only when git fails. A pass row: step null, token null, detail []. The cut holds for every step, not only the re-hash: `detail` and each list inside `handoff_check` keep their first k sorted entries, with one k for all of them. k = 100, unless 100 entries would push the line over GP's 65,536-byte stdout cap (paths of about 400 bytes do); then k is the largest count under 100 that keeps the line, with its newline, under 65,536 bytes. Every report parses with `json.loads`.
 
 **Scope.** Every check report.
 
 **Min class.** E4 (the row's report) + E3.
 
-**Violation.** A later step's token while an earlier step fails; a key missing or extra; a report that does not parse; a line over the cap.
+**Violation.** A later step's token while an earlier step fails; a key missing or extra; a report that does not parse; a line at or over the cap; a cut that differs between `detail` and a `handoff_check` list, that holds for one step only, or that sits below what the cap forces; a `detail_count` that counts the cut list; a check exit of 2.
 
-**Check.** Each failure planted alone and in pairs (a red proof plus a dirty tree reads `proof_read`; an edited fixture plus a failing id reads `rehash`; a dirty tree plus a failing id reads `commit`); a handoff with 150 edited files parses, with `detail_count` 150 and 100 entries.
+**Check.** Each failure planted alone and in pairs (a red proof plus a dirty tree reads `proof_read`; an edited fixture plus a failing id reads `rehash`; a dirty tree plus a failing id reads `commit`); a handoff with 150 edited files parses, with `detail_count` 150 and 100 entries in `detail` and in each `handoff_check` list; 150 edited files with paths of about 414 bytes (two lists of 100 would pass 65,536 bytes) get one shared cut, the largest that fits, with `detail_count` still 150; 120 dirty files (`commit`) and 150 ids the runner never reports (`run`) get the cut of 100 as well; the check's exit reads 0 on a pass and 1 on every failed step.
 
-**B_f.** `C-CODE-02.codebase-script.json`; mutants: the commit step before the re-hash; the cap dropped.
+**B_f.** `C-CODE-02.codebase-script.json`; mutants: the commit step before the re-hash; the cap dropped; the check exits 2 on a failed step; the byte cap dropped; only the detail cut to fit the byte cap; the line cut to a margin under the byte cap; detail_count taken after the byte-cap trim; the detail cut only for the re-hash step; the detail left uncut for the commit step; the detail left uncut for the run step.
 
 **B_o.** T7's pass row in a live REPO.
 
-**Tautology notes.** The order gets proven by pairs, since a single fault cannot tell an order apart.
+**Tautology notes.** The order gets proven by pairs, since a single fault cannot tell an order apart. The long-name case computes the largest cut that fits from the report's own entries and refuses a smaller one; a guard refuses the case itself when two lists of 100 would fit anyway, so the trim never goes untested. The exit reads from `checker.exit` in GP's answer, the one place a 2 would show.
 
 **Today.** Red: CG does not exist.
 

@@ -676,6 +676,7 @@ HEX40 = re.compile(r"[0-9a-f]{40}")
 DIGITS = re.compile(r"[0-9]+")
 TIERS = ("A", "B", "C")
 CAP = 100
+BYTE_CAP = 65536
 DEFAULT_N = 540
 DEFAULT_CFG = ".truth/pipeline.toml"
 SINGLE = ("--repo", "--slug", "--handoff", "--tier", "--config", "--timeout")
@@ -1247,7 +1248,15 @@ def check(argv):
     rep.update(gate="codebase", tier=a["tier"], runner=c["runner"], kind=c["kind"], verdict_before=c["verdict"],
                advisory=c["verdict"] == "advisory", commit=c["commit"], tree=c["tree"], handoff_check=hc,
                run_exit=c["run_exit"])
-    print(json.dumps({k: rep[k] for k in REPORT_KEYS}))
+    line = json.dumps({k: rep[k] for k in REPORT_KEYS})
+    cut = CAP
+    while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:  # one shared cut, lowered until the line fits
+        cut -= 1
+        rep["detail"] = rep["detail"][:cut]
+        if isinstance(hc, dict):
+            rep["handoff_check"] = {k: (v[:cut] if isinstance(v, list) else v) for k, v in hc.items()}
+        line = json.dumps({k: rep[k] for k in REPORT_KEYS})
+    print(line)
     sys.exit(0 if rep["step"] is None else 1)
 
 
@@ -1407,6 +1416,31 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
          "with": '("commit", commit_step), ("rehash", rehash)'}]},
     {"name": "the cap dropped", "claim": "C-CODE-02", "plant": [
         {"replace": '    rep["detail"] = rep["detail"][:CAP]', "with": '    rep["detail"] = rep["detail"]'}]},
+    {"name": 'the check exits 2 on a failed step', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'sys.exit(0 if rep["step"] is None else 1)',
+         "with": 'sys.exit(0 if rep["step"] is None else 2)'}]},
+    {"name": 'the byte cap dropped', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('BYTE_CAP = 65536\n'),
+         "with": ('BYTE_CAP = 10 ** 9\n')}]},
+    {"name": 'only the detail cut to fit the byte cap', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('            rep["handoff_check"] = {k: (v[:cut] if isinstance(v, list) else v) for k, v in hc.items()}\n'),
+         "with": ('            pass\n')}]},
+    {"name": 'the line cut to a margin under the byte cap', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:',
+         "with": 'while len(line.encode("utf-8")) + 1 >= BYTE_CAP - 4096 and cut > 0:'}]},
+    {"name": 'detail_count taken after the byte-cap trim', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('        rep["detail"] = rep["detail"][:cut]\n'),
+         "with": ('        rep["detail"] = rep["detail"][:cut]\n'
+                 '        rep["detail_count"] = len(rep["detail"])\n')}]},
+    {"name": 'the detail cut only for the re-hash step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] == "rehash" else rep["detail"]\n')}]},
+    {"name": 'the detail left uncut for the commit step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] != "commit" else rep["detail"]\n')}]},
+    {"name": 'the detail left uncut for the run step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] != "run" else rep["detail"]\n')}]},
     {"name": "resume read before the proof", "claim": "C-CODE-03", "plant": [
         {"replace": "    force = not (proof_ok and commit_ok)", "with": "    force = not commit_ok"}]},
     {"name": "`unknown` read as pass", "claim": "C-CODE-03", "plant": [
@@ -2023,7 +2057,7 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
 EMPTY_CG = "import sys\nsys.exit(0)\n"  # the null target: prints nothing, exits 0
 KINDS = ("refusal", "row", "skip", "resume_only", "unreadable")
 STEP_NAMES = ("ig", "lg_row", "cg", "append", "write", "rm", "mkdir", "symlink", "commit", "git", "handoff", "cfg",
-              "pad", "padfx")
+              "pad", "padfx", "dirty")
 CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red", "stale"}
 # stale: tracked paths that get a new mtime AFTER the settle, so the index holds old stat data for them and a git
 # read that refreshes the index on its own (no --no-optional-locks) rewrites it, which the git snapshot shows.
@@ -2069,6 +2103,12 @@ def one_obj(text):
     except ValueError:
         return None
     return obj if isinstance(obj, dict) and end == len(s) else None
+
+
+def brief(x, n=200):
+    """repr(x) cut to n characters: a failure message stays readable when a list holds very long names."""
+    s = repr(x)
+    return s if len(s) <= n else f"{s[:n]}...({len(s)} characters)"
 
 
 def subst(obj, table):
@@ -2243,18 +2283,22 @@ def do_step(step, x):
             raise SetupError(f"cfg: {old!r} occurs {text.count(old)} times in the config")
         with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace(old, new))
-    elif name == "pad":
+    elif name == "pad":  # N, or [N, W]: W-character folder names (two levels) make every padded path long
+        n, w = arg if isinstance(arg, list) else (arg, 0)
         hp = os.path.join(repo, H_REL)
         with open(hp, encoding="utf-8") as f:
             h = json.load(f)
-        for i in range(int(arg)):
-            rel = f"pad/p{i:03}.txt"
+        for i in range(int(n)):
+            rel = f"pad/{'d' * w}/{'e' * w}/p{i:03}.txt" if w else f"pad/p{i:03}.txt"
             put(os.path.join(repo, rel), f"pad {i}\n")
             h["test_files"].append({"path": rel, "sha256": "0" * 64})
         with open(hp, "w", encoding="utf-8") as f:
             f.write(json.dumps(h, indent=2) + "\n")
         git(repo, "add", "-A", "--", ".", ":(exclude).truth", env=env)
         git(repo, "commit", "-q", "-m", "pad", env=env)
+    elif name == "dirty":  # N new untracked files under dirt/: each one counts as a dirty path
+        for i in range(int(arg)):
+            put(os.path.join(repo, f"dirt/d{i:03}.txt"), f"dirt {i}\n")
     elif name == "padfx":  # N fixture files the handoff does not lock: CH lists each one under `added`
         for i in range(int(arg)):
             put(os.path.join(repo, f"fixtures/known-bad/C-ACME-01.x{i:03}.json"), '{"claim": "C-ACME-01"}\n')
@@ -2580,6 +2624,12 @@ def judge_row(ob, obj, o, e, spies):
         probs.append(f"the answer lacks {missing}")
     if obj.get("skipped") is not False:
         probs.append(f"skipped {obj.get('skipped')!r} on a row case")
+    chk = obj.get("checker")  # GP's own record of the check's raw exit: the row status alone cannot tell 1 from 2
+    got_chk = chk.get("exit") if isinstance(chk, dict) else None
+    want_chk = 0 if step is None else 1
+    if type(got_chk) is not int or got_chk != want_chk:
+        probs.append(f"the check exited {got_chk!r} (GP's checker.exit), not {want_chk}: it exits 0 on a pass and 1 on "
+                     "a failed step, never 2")
     probs += pre_read(obj, o)
     if spies:
         probs += gp_checks(ob, obj, o, "run")
@@ -2647,9 +2697,15 @@ def judge_row(ob, obj, o, e, spies):
     marks = {"@FINDINGS@": o["findings"], "@DIRTY@": o["dirty"], "@CH_UNION@": o["ch_union"]}
     if isinstance(wd, str):
         wd = marks.get(wd, wd)
+    cut = CAP
+    if e.get("trim"):  # C-CODE-02: a line that would pass the byte cap gets one shared cut below 100 (checked below)
+        cut = len(d) if isinstance(d, list) else CAP
+        if not 1 <= cut < CAP:
+            probs.append(f"trim: detail holds {cut} entries, not a shared cut between 1 and {CAP - 1}")
+            cut = min(max(cut, 1), CAP - 1)
     if isinstance(wd, list):
-        if d != sorted(wd)[:CAP] or dc != e.get("detail_count", len(wd)) or isinstance(dc, bool):
-            probs.append(f"report detail {d!r} (count {dc!r}), not {sorted(wd)[:CAP]!r} "
+        if d != sorted(wd)[:cut] or dc != e.get("detail_count", len(wd)) or isinstance(dc, bool):
+            probs.append(f"report detail {brief(d)} (count {dc!r}), not {brief(sorted(wd)[:cut])} "
                          f"(count {e.get('detail_count', len(wd))})")
     elif not (isinstance(d, list) and all(isinstance(s, str) for s in d) and d == sorted(d) and len(d) <= CAP
               and isinstance(dc, int) and not isinstance(dc, bool) and dc >= len(d)):
@@ -2668,10 +2724,21 @@ def judge_row(ob, obj, o, e, spies):
         if str(ob.get("fault") or "").startswith("ch-"):  # a faulted CH: the answer is what the spy handed to CG
             recs = ob["new"]["ch.log"]
             ch = one_obj(recs[-1].get("stdout")) if recs else None
-        want_hc = {k: (sorted(v, key=str)[:CAP] if isinstance(v, list) else v) for k, v in ch.items()} \
+        want_hc = {k: (sorted(v, key=str)[:cut] if isinstance(v, list) else v) for k, v in ch.items()} \
             if isinstance(ch, dict) else None
         if hc != want_hc:
-            probs.append(f"handoff_check {hc!r} is not CH's answer on the same bytes {want_hc!r}")
+            probs.append(f"handoff_check {brief(hc)} is not CH's answer on the same bytes {brief(want_hc)}")
+        if e.get("trim") and isinstance(ch, dict) and isinstance(wd, list):
+            lists = [sorted(wd)] + [sorted(v, key=str) for v in ch.values() if isinstance(v, list)]
+            more = sum(len(json.dumps(x[cut])) + 2 for x in lists if len(x) > cut)  # the next entry of each list
+            if len(text.encode("utf-8")) + more < LINE_CAP:
+                probs.append(f"trim: the cut {cut} is not the largest that fits: one more entry in each list would "
+                             f"still leave the line under {LINE_CAP} bytes")
+            full = dict(rep, detail=sorted(wd)[:CAP], handoff_check={
+                k: (sorted(v, key=str)[:CAP] if isinstance(v, list) else v) for k, v in ch.items()})
+            if len(json.dumps(full, separators=(",", ":")).encode("utf-8")) + 1 < LINE_CAP:
+                probs.append("harness: the trim case forces no trim, since even the compact report with 100-entry "
+                             "lists fits under the cap")
     rx = rep.get("run_exit")
     if not (rx is None or (isinstance(rx, int) and not isinstance(rx, bool))):
         probs.append(f"run_exit {rx!r} is not an int or null")
@@ -2829,6 +2896,10 @@ def wrong_oracles(expect):
         out = [{"row": dict(e, token="ID_NOT_GREEN" if tok is None else "X" + tok)}]
         if isinstance(e.get("detail"), list):
             out.append({"row": dict(e, detail=e["detail"] + ["@WRONG@"])})
+        if isinstance(e.get("detail_count"), int):
+            out.append({"row": dict(e, detail_count=e["detail_count"] + 1)})
+        if e.get("trim"):
+            out.append({"row": {k: v for k, v in e.items() if k != "trim"}})
         return out
     if kind == "skip":
         return [{"resume_only": {"hit": True}}]
