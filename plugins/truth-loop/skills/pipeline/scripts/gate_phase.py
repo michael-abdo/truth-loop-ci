@@ -61,6 +61,8 @@ from ledger import Ledger  # noqa: E402
 
 STAGE_RE = re.compile(r"[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?")
 SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+NAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
+INFRA_STAGE_RE = re.compile(r"infra:[a-z0-9][a-z0-9._-]*")
 SECONDS_RE = re.compile(r"([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?")
 HEX_RE = re.compile(r"[0-9a-f]{64}")
 INTERPRETER_RE = re.compile(r"python(3(\.[0-9]+)?)?(\.exe)?")
@@ -169,6 +171,7 @@ def build_parser():
     p.add_argument("--inspection", nargs=0, const=True, default=False, action=Once)
     p.add_argument("--resume-only", nargs=0, const=True, default=False, action=Once, dest="resume_only")
     p.add_argument("--model", action=Once)
+    p.add_argument("--checker-name", dest="checker_name", action=Once)
     p.add_argument("--independent-of", dest="independent_of", action=Once)
     p.add_argument("--status", choices=("pass", "fail"), action=Once)
     p.add_argument("--report-file", dest="report_file", action=Once)
@@ -228,10 +231,13 @@ def parse(argv):
         for flag, name in (("--model", a.model), ("--independent-of", a.independent_of)):
             if not name or one_line(name):
                 refuse(f"{flag} must name one model: not empty, no line break")
+        if a.checker_name is not None:
+            refuse("--checker-name belongs to a checker run")
         a.mode = "inspection"
     elif a.resume_only:
         for flag, given in (("--timeout", a.timeout is not None), ("--force", a.force),
-                            ("--pin-input", bool(a.pin_inputs)), (INSPECTION_NAMES, bool(inspection_given))):
+                            ("--pin-input", bool(a.pin_inputs)), (INSPECTION_NAMES, bool(inspection_given)),
+                            ("--checker-name", a.checker_name is not None)):
             if given:
                 refuse(f"--resume-only takes only --repo, --slug, --stage and --input; not {flag}")
         a.mode = "resume-only"
@@ -247,6 +253,11 @@ def parse(argv):
                 refuse("--model must name one model: not empty, no line break")
         if a.stage.endswith(INSPECTION_SUFFIX):
             refuse(f"a checker run never writes a stage that ends in {INSPECTION_SUFFIX}: {a.stage}")
+        if a.checker_name is not None:
+            if not INFRA_STAGE_RE.fullmatch(a.stage):
+                refuse(f"--checker-name belongs to a stage of the form infra:<runner>: {a.stage}")
+            if not NAME_RE.fullmatch(a.checker_name):
+                refuse(f"bad --checker-name: {a.checker_name!r}")
         if a.timeout is None:
             a.timeout = positive_number(str(DEFAULT_TIMEOUT))
         a.mode = "checker"
@@ -781,7 +792,7 @@ def run(a, tail, repo, real_repo, st):
         status, model, name = a.status, a.model, "inspection"
     else:
         code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)
-        name = checker_name(tail)
+        name = a.checker_name if a.checker_name is not None else checker_name(tail)
         status, model = ("pass" if code == 0 else "fail"), a.model
         st["checker"] = {"name": name, "argv": tail, "exit": code, "stdout_bytes": out_n, "stderr_bytes": err_n,
                          "seconds": round(secs, 3)}
