@@ -612,6 +612,11 @@ MUTANTS = {
     "tail-no-proof": (('        argv += ["--", adapter, "canary", p]  # tail\n', '        argv += ["--", adapter, "canary"]  # tail\n'),),
     # C-INFRA-11
     "flag-ignored": (('    if a["resume_only"]:  # resume-only\n', '    if False:  # resume-only\n'),),
+    "ro-stage-flag": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
+                       '    if a["resume_only"]:  # resume-only\n'
+                       '        return answer(ans, 0, None, [dict(e, skipped=ent[0]["skipped"]) for e in ent])\n'),),
+    "ro-failed-skips": (('"skipped": verdict(rinfo, p) == "pass"} for p in names]',
+                         '"skipped": verdict(rinfo, p) in ("pass", "failed")} for p in names]'),),
     # C-INFRA-12
     "skipped-on-empty": (('    out["skipped"] = code == 0 and bool(proofs) and all(e["skipped"] for e in proofs)  # skipped-rule\n',
                           '    out["skipped"] = code == 0 and all(e["skipped"] for e in (proofs or []))  # skipped-rule\n'),),

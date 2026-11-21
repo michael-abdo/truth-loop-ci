@@ -522,11 +522,11 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Min class.** E4 (ledger bytes) + E3.
 
-**Violation.** Any ledger byte change, an adapter call, a non-null row_id, or skipped true on a non-pass verdict.
+**Violation.** Any ledger byte change, an adapter call, a non-null row_id, skipped true on a non-pass verdict (a `failed` proof included), or one skipped flag shared by the whole stage.
 
-**Check.** After T6 (all pass): skipped true for both; after an adapter edit: both stale, skipped false, exit 0; with no ledger: both unknown; tier C: proofs [].
+**Check.** After T6 (all pass): skipped true for both; after an adapter edit: both stale, skipped false, exit 0; with no ledger: both unknown; tier C: proofs []. With one proof passed and one failed: skipped true for the passing proof only (each entry reads its own verdict), exit 0, no call, no row.
 
-**B_f.** `C-INFRA-11.infra-script.json`; mutant: the flag ignored (a drive runs).
+**B_f.** `C-INFRA-11.infra-script.json`; mutants: the flag ignored (a drive runs); one skipped flag for the whole stage (the first proof's); a failed proof counted as skipped.
 
 **B_o.** The workflow probe of C-INFRA-14 on a live REPO.
 
