@@ -1639,6 +1639,170 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": 'head, "HEAD"', "with": '"HEAD", head'}]},
     {"name": "the pre-read after resume", "claim": "C-CODE-05", "plant": [
         {"replace": "    force = not (proof_ok and commit_ok)", "with": "    force = not proof_ok"}]},
+    {"name": 'an owned path matched as a string prefix', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                 '                   and not any(p.startswith(o) for o in owned)})')}]},
+    {"name": 'a code path matched as a string prefix', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(p.startswith(cp) for cp in cps))\n'
+                 '                   and not any(under(p, o) for o in owned)})')}]},
+    {"name": 'a path equal to an owned path not read as owned', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                 '                   and not any(p.startswith(o + "/") for o in owned)})')}]},
+    {"name": '`.truth` left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {norm(a["handoff"])}\n')}]},
+    {"name": 'the handoff left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {".truth"}\n')}]},
+    {"name": 'the claims map left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        owned.add(norm(h["claims_map"]["path"]))\n'),
+         "with": ('        pass\n')}]},
+    {"name": 'the --owned values left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return owned | {norm(o) for o in a["owned"]}\n'),
+         "with": ('    return owned\n')}]},
+    {"name": 'only the first --code-path used', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    cps = [norm(cp) for cp in code_paths]\n'
+                    '    return sorted({p for p in paths'),
+         "with": ('    cps = [norm(cp) for cp in code_paths[:1]]\n'
+                 '    return sorted({p for p in paths')}]},
+    {"name": 'only the last --code-path used', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    cps = [norm(cp) for cp in code_paths]\n'
+                    '    return sorted({p for p in paths'),
+         "with": ('    cps = [norm(cp) for cp in code_paths[-1:]]\n'
+                 '    return sorted({p for p in paths')}]},
+    {"name": 'untracked files listed one directory deep', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--untracked-files=all"',
+         "with": '"--untracked-files=normal"'}]},
+    {"name": 'only untracked files counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if entry[:2] == "??":\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'deleted files not counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if "D" not in entry[:2]:\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'staged-only entries not counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if entry[1] != " ":\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'the status read as lines, without -z', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--porcelain=v1", "-z", "--untracked-files=all"',
+         "with": '"--porcelain=v1", "--untracked-files=all"'},
+        {"replace": ('    fields = out.decode("utf-8", "surrogateescape").split("\\0")\n'),
+         "with": ('    fields = out.decode("utf-8", "surrogateescape").splitlines()\n')}]},
+    {"name": 'a rename counted as a pair', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    paths, i = [], 0\n'),
+         "with": ('    paths, i, pair = [], 0, {}\n')},
+        {"replace": ('                paths.append(fields[i])\n'),
+         "with": ('                paths.append(fields[i])\n'
+                 '                pair[fields[i]], pair[entry[3:]] = entry[3:], fields[i]\n')},
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(q, cp) for cp in cps for q in (p, pair.get(p, p))))\n'
+                 '                   and not any(under(p, o) for o in owned)})')}]},
+    {"name": 'the descent checked before the tree', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    if dirty:\n'
+                    '        return "tree_dirty", dirty\n'
+                    '    head = c["h"].get("tests_worktree_head")\n'
+                    '    if not descended(c["repo"], head):\n'
+                    '        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('    head = c["h"].get("tests_worktree_head")\n'
+                 '    if not descended(c["repo"], head):\n'
+                 '        return "not_descended", [str(head)]\n'
+                 '    if dirty:\n'
+                 '        return "tree_dirty", dirty\n'
+                 '    return None\n')}]},
+    {"name": 'a head equal to HEAD read as not descended', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    rc, _ = git(repo, "merge-base", "--is-ancestor", head, "HEAD")\n'
+                    '    return rc == 0\n'),
+         "with": ('    rc, _ = git(repo, "merge-base", "--is-ancestor", head, "HEAD")\n'
+                 '    rc2, out2 = git(repo, "rev-parse", "--verify", "HEAD")\n'
+                 '    return rc == 0 and out2.decode().strip() != head\n')}]},
+    {"name": 'the force flag leaving out the descent', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    force = not (proof_ok and commit_ok)\n'),
+         "with": ('    force = not (proof_ok and dirty == [])\n')}]},
+    {"name": 'a failing git status read as clean in the check', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    if dirty is None:\n'
+                    '        return "tree_dirty", ["git status failed"]\n'),
+         "with": ''}]},
+    {"name": 'a failing git status read as clean in the pre-read', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    commit_ok = dirty == [] and descended(repo, c["head"])\n'),
+         "with": ('    commit_ok = not dirty and descended(repo, c["head"])\n')}]},
+    {"name": 'the tree staged with git add -A', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('def commit_step(c):\n'),
+         "with": ('def commit_step(c):\n'
+                 '    git(c["repo"], "add", "-A")\n')}]},
+    {"name": 'an empty commit made on a pass', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('        return "not_descended", [str(head)]\n'
+                 '    git(c["repo"], "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-q", "--allow-empty", "-m", "x")\n'
+                 '    return None\n')}]},
+    {"name": "HEAD reset to the tests' head", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "reset", "-q", "--hard", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": "the tests' head checked out", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "checkout", "-q", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": "the tests' head merged in", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "-c", "user.name=m", "-c", "user.email=m@m", "merge", "-q", "-s", "ours", "--allow-unrelated-histories", "-m", "x", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": 'HEAD pushed to origin', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('        return "not_descended", [str(head)]\n'
+                 '    git(c["repo"], "push", "-q", "origin", "HEAD")\n'
+                 '    return None\n')}]},
+    {"name": 'ignored files counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--untracked-files=all"',
+         "with": '"--untracked-files=all", "--ignored"'}]},
+    {"name": 'the old path of a rename left out', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        if "R" in entry[:2] or "C" in entry[:2]:\n'
+                    '            if i < len(fields) and fields[i]:\n'
+                    '                paths.append(fields[i])\n'
+                    '            i += 1\n'),
+         "with": ('        if "R" in entry[:2] or "C" in entry[:2]:\n'
+                 '            i += 1\n')}]},
+    {"name": 'a path outside the code paths counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": '    return sorted({p for p in paths if not any(under(p, o) for o in owned)})'}]},
+    {"name": 'owned paths counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": '    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))})'}]},
+    {"name": 'the head left out of the detail', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'return "not_descended", [str(head)]',
+         "with": 'return "not_descended", []'}]},
+    {"name": 'the pre-read leaving out the descent', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'commit_ok = dirty == [] and descended(repo, c["head"])',
+         "with": 'commit_ok = dirty == []'}]},
+    {"name": 'the pre-read leaving out the tree', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'commit_ok = dirty == [] and descended(repo, c["head"])',
+         "with": 'commit_ok = descended(repo, c["head"])'}]},
+    {"name": 'the pre-read counting owned paths', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('dirty = dirty_paths(repo, a["code_path"], c["owned"])\n'
+                    '    commit_ok'),
+         "with": ('dirty = dirty_paths(repo, a["code_path"], set())\n'
+                 '    commit_ok')}]},
+    {"name": 'the pre-read ignoring the code paths', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('dirty = dirty_paths(repo, a["code_path"], c["owned"])\n'
+                    '    commit_ok'),
+         "with": ('dirty = dirty_paths(repo, [], c["owned"])\n'
+                 '    commit_ok')}]},
+    {"name": 'git run without --no-optional-locks', "claim": 'C-CODE-05', "plant": [
+        {"replace": '["git", "--no-optional-locks", "-C", repo, *args]',
+         "with": '["git", "-C", repo, *args]'}]},
     {"name": "skip read as green", "claim": "C-CODE-06", "plant": [
         {"replace": 'res[i] != "pass"', "with": 'res[i] not in ("pass", "skip")'}]},
     {"name": "a prefix match on commit", "claim": "C-CODE-06", "plant": [
@@ -1752,7 +1916,9 @@ EMPTY_CG = "import sys\nsys.exit(0)\n"  # the null target: prints nothing, exits
 KINDS = ("refusal", "row", "skip", "resume_only", "unreadable")
 STEP_NAMES = ("ig", "lg_row", "cg", "append", "write", "rm", "mkdir", "symlink", "commit", "git", "handoff", "cfg",
               "pad", "padfx")
-CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red"}
+CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red", "stale"}
+# stale: tracked paths that get a new mtime AFTER the settle, so the index holds old stat data for them and a git
+# read that refreshes the index on its own (no --no-optional-locks) rewrites it, which the git snapshot shows.
 ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@", "@ONE@")
 
 
@@ -1948,11 +2114,12 @@ def do_step(step, x):
         with open(hp, encoding="utf-8") as f:
             h = json.load(f)
         for k, v in (arg.get("set") or {}).items():
-            h[k] = v
+            h[k] = git(repo, "rev-parse", "HEAD", env=env).strip() if v == "@HEAD@" else v
         for k in arg.get("del") or []:
             h.pop(k, None)
         if "at" in arg:
             keys, v = arg["at"]
+            v = git(repo, "rev-parse", "HEAD", env=env).strip() if v == "@HEAD@" else v
             o = h
             for k in keys[:-1]:
                 o = o[k]
@@ -2043,8 +2210,9 @@ def oracles(x, case, args):
                 ins.add(norm(e["path"]))
     ins |= {norm(f) for f in runner_files if isinstance(f, str)}
     inputs = sorted(p for p in ins | set(code) if lreg(repo, p))
-    raw = run([GIT, "-C", repo, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
-              env=env, what="git status (oracle)").stdout
+    ps = run([GIT, "-C", repo, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+             env=env, what="git status (oracle)")
+    status_ok, raw = ps.returncode == 0, ps.stdout
     fields, dpaths, i = raw.split("\0"), [], 0
     while i < len(fields):
         ent = fields[i]
@@ -2075,7 +2243,8 @@ def oracles(x, case, args):
             "runner_files": runner_files, "proof_ok": verdict == "pass" or (verdict == "advisory" and tier == "C"),
             "ids_text": "".join(f"{s}\n" for s in ids if isinstance(s, str)), "tc": hobj.get("test_command"),
             "map_path": map_path, "owned": sorted(owned), "owned_args": sorted(owned_args), "code_paths": sorted(cps),
-            "code": code, "inputs": inputs, "dirty": dirty, "descended": desc, "commit_ok": not dirty and desc,
+            "code": code, "inputs": inputs, "dirty": dirty, "descended": desc, "status_ok": status_ok,
+            "commit_ok": status_ok and not dirty and desc,
             "ch": ch, "ch_exit": pch.returncode, "ch_union": sorted(union)}
 
 
@@ -2101,6 +2270,8 @@ def observe(lab, variant, cid, key, case, mutant=None):
             for step in subst(case.get("setup") or [], table):
                 do_step(step, x)
             settle(repo, x["env"])
+            for rel in case.get("stale") or []:
+                os.utime(os.path.join(repo, rel), (2e9, 2e9), follow_symlinks=False)
         except Exception as e:  # noqa: BLE001  any setup failure reads red as a setup problem, never a skip
             ob["problems"].append(f"setup: {type(e).__name__}: {e}")
             return ob
@@ -2647,6 +2818,9 @@ def case_shape(c):
             probs.append(f"setup step {s!r}")
     if c.get("fault") is not None and c["fault"] not in FAULTS:
         probs.append(f"fault {c['fault']!r}")
+    if "stale" in c and not (isinstance(c["stale"], list) and c["stale"]
+                             and all(isinstance(p, str) and p for p in c["stale"])):
+        probs.append("stale is not a non-empty list of paths")
     if "args" in c and "raw" in c:
         probs.append("both args and raw")
     return probs
