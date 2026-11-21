@@ -216,7 +216,8 @@ green" step lives in `execute/SKILL.md` prose and one lens prompt. The checker r
    and `shards` (a count).
 Rules, each its own token; the id strings stay opaque (the adapter maps its runner's names onto the
 handoff's strings; the plugin parses no runner's output):
-- `RESULT_UNREADABLE`: no object, wrong `schema`, a missing key, a status outside the four words;
+- `RESULT_UNREADABLE`: no object, wrong `schema`, a missing key, a status outside the four words on
+  any `results` entry, an id the handoff does not list included;
 - `RUN_OF_OTHER_COMMIT`: `commit` differs from the commit under gate (E-CODE-05);
 - `ENV_ERROR`: `env_error` true. The row reads `fail`; the phase never retries inside one run, and the
   next run re-runs from scratch (D-PIPE-INFRA rule 3: an environment error means red and one clean
@@ -225,7 +226,7 @@ handoff's strings; the plugin parses no runner's output):
 - `ID_MISSING`: a handoff id absent from `results` (absent = not green);
 - `ID_NOT_GREEN`: a handoff id whose status reads anything but `pass` (`skip` too);
 - `UNMERGED_SHARD_RESULT`: a runner of kind `ci-hosted` whose object lacks `merged: true`.
-Ids in `results` that the handoff does not list change nothing. The equality check against a serial
+Ids in `results` that the handoff does not list, each with one of the four words, change nothing. The equality check against a serial
 anchor, the dropped-test count and the shard-missing detection (INFRA-03, build step 4) stay with
 the merge script and out of this slice; this slice only refuses a result that does not say a merge
 check ran.
@@ -390,3 +391,6 @@ Each default states what the build does until the owner decides.
   the three weighty defaults asked on their own and kept: the pill read renames `ship` to `codebase`
   (open question 5, E-CODE-07), a tier C run may turn verified true labeled advisory (open question 6),
   and the optional fast-forward-only `build_branch` arg (open question 2). No element text changed.
+- Revision 3, 2026-11-21: the owner picked the strict reading through one selector (a claims recheck
+  found E-CODE-04 read two ways): a status outside the four words on any `results` entry, an unlisted
+  id included, reads `RESULT_UNREADABLE`; an unlisted id with one of the four words changes nothing.
