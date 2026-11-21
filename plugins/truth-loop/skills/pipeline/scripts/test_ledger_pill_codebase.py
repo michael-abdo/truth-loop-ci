@@ -34,6 +34,9 @@ null-oracle run (test_C_CODE_08_mirror_with_itself_reads_red: LG mirrored with i
 
 B_o (test_C_CODE_08_live_repo_codebase_pass_turns_pill): T7 then T8 in a live scratch REPO built by
 the section 0.2 recipe; red today because infra_gate.py and codebase_gate.py do not exist yet.
+Its machinery test (test_C_CODE_08_live_repo_check_reads_green_and_red_with_stub_gates) runs the same
+live case with stub gates that write their rows through the base ledger: green for the sample, red for
+the base ledger, a pill left at `ship` and a fail-open pill. So the B_o can say yes and no before the build.
 
 Override for the mutation sweep of a built ledger (claims 0.4): LEDGER_PILL_TARGET=<path to a copy>.
 Run: python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py
