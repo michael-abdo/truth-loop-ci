@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "infra-codebase",
   "claims_path": "plugins/truth-loop/docs/specs/infra-codebase-claims.md",
-  "claims_commit_sha": "7d1e602",
+  "claims_commit_sha": "a779d54",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py",
   "test_files": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py",
-      "sha256": "bd95abc383c230f08c88b2cf5d8cfa2d6dddcef96006e81d7727c0c5e42ac7fe"
+      "sha256": "8da653dbed691085ed2858b253a535c528363c6584f60a307829e1cd55500078"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py",
@@ -724,9 +724,11 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[adapter-missing]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[findings-5]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[pc-raise]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[void-after-row]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_sample_reads_cases",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[skipped-on-empty]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[ok-on-exit-1]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[top-pair-last-row]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-extra-key]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-printed-twice]",
     "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-exit-0-on-1]",
@@ -2450,6 +2452,7 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[pc-raise]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[t6-answer-bo]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[tier-c]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_answer_cannot_lie[void-after-row]",
       "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py::test_C_CODE_08_live_repo_codebase_pass_turns_pill",
       "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py::test_C_CODE_08_row[08a]",
       "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py::test_C_CODE_08_row[08c]",
@@ -3029,6 +3032,7 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_sample_reads_cases",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[skipped-on-empty]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[ok-on-exit-1]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[top-pair-last-row]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-extra-key]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-printed-twice]",
       "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py::test_C_INFRA_12_mutants_read_red[sample-exit-0-on-1]",
@@ -3567,11 +3571,11 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "7d1e6029ba8c7080c7343f129297140572a255a0",
+  "tests_worktree_head": "a779d54f82ca4c7c0954369754ecefdbaae92660",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/infra-codebase-claims-map.json",
-    "sha256": "7c17b35ed527092417296e42eef0313f31101e3a153088413331d58ce839e0d6",
-    "map_hash": "7279a0750aac63cfdbace483a48a49e1512f21fcba01073a620e94d20c3494d7",
+    "sha256": "469379dbcb48645c462c6915a6aa7cb5d990e1e43355259ce6e2853e96be39c7",
+    "map_hash": "f159b13042821d24445137d534603aa5e889e57009903ee4f44b7482f217c3ba",
     "counts": {
       "claims": 27,
       "claims_with_tests": 27,
@@ -3708,7 +3712,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-INFRA-12.infra-script.json",
-        "sha256": "e3b0e048fd227e0404269c4a865671a5e7ddac13e8181267e8dba4d0431c7b2e"
+        "sha256": "e30ee1a7f800c96a52af10d04080f69edb1cb83b58069646d0e014bdffbeca28"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-INFRA-13.workflow.json",
