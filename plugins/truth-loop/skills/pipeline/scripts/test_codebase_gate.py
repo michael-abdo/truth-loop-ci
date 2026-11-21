@@ -30,6 +30,7 @@ import json
 import os
 import posixpath
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -86,7 +87,8 @@ CFG_REL = ".truth/pipeline.toml"
 FIX1, FIX2 = "fixtures/known-bad/C-ACME-01.json", "fixtures/known-bad/C-ACME-02.json"
 RUN_MODES = ("all-pass", "one-fail", "one-skip", "one-missing", "other-commit", "short-commit", "env-error", "empty",
              "no-merged", "merged-false", "merged-string", "bad-json", "bad-schema", "bad-status", "missing-key",
-             "env-error-string", "exit-3", "extra-id", "two-objects")
+             "env-error-string", "exit-3", "extra-id", "two-objects", "upper-commit", "two-fail", "two-missing",
+             "merged-one", "results-list", "extra-bad-status", "error-status", "fail-missing", "hang")
 LOCAL_MODES = ("all-pass", "one-fail", "no-file", "exit-1", "hang")
 CANARY_MODES = ("yes", "no-red", "hang", "silent", "edit-during")
 GIT = shutil.which("git")
@@ -166,48 +168,73 @@ if args[:1] == ["canary"]:
         sys.exit(0)
     print(f"canary {proof}: ok")
     sys.exit(0)
+MODES = RUN.split("+")  # one mode, or several joined by "+" (the token-order pairs)
+if "hang" in MODES:
+    time.sleep(20)
 c = head()
 obj = all_pass(c)
 obj.update({"merged": True, "shards": 2})
 res = obj["results"]
-if RUN == "one-fail":
-    res[IDS[1]] = "fail"
-elif RUN == "one-skip":
-    res[IDS[1]] = "skip"
-elif RUN == "one-missing":
-    del res[IDS[1]]
-elif RUN == "other-commit":
-    obj["commit"] = c[:-1] + format(int(c[-1], 16) ^ 1, "x")
-elif RUN == "short-commit":
-    obj["commit"] = c[:12]
-elif RUN == "env-error":
-    obj["env_error"] = True
-elif RUN == "empty":
-    obj["results"] = {}
-elif RUN == "no-merged":
-    del obj["merged"]
-elif RUN == "merged-false":
-    obj["merged"] = False
-elif RUN == "merged-string":
-    obj["merged"] = "true"
-elif RUN == "bad-schema":
-    obj["schema"] = "truth-run-result/2"
-elif RUN == "bad-status":
-    res[IDS[1]] = "passed"
-elif RUN == "missing-key":
-    del obj["env_error"]
-elif RUN == "env-error-string":
-    obj["env_error"] = "false"
-elif RUN == "extra-id":
-    res["@EXTRA@"] = "fail"
-if RUN == "bad-json":
+for MODE in MODES:
+    if MODE == "one-fail":
+        res[IDS[1]] = "fail"
+    elif MODE == "one-skip":
+        res[IDS[1]] = "skip"
+    elif MODE == "one-missing":
+        del res[IDS[1]]
+    elif MODE == "other-commit":
+        obj["commit"] = c[:-1] + format(int(c[-1], 16) ^ 1, "x")
+    elif MODE == "short-commit":
+        obj["commit"] = c[:12]
+    elif MODE == "env-error":
+        obj["env_error"] = True
+    elif MODE == "empty":
+        obj["results"] = {}
+        res = obj["results"]
+    elif MODE == "no-merged":
+        del obj["merged"]
+    elif MODE == "merged-false":
+        obj["merged"] = False
+    elif MODE == "merged-string":
+        obj["merged"] = "true"
+    elif MODE == "bad-schema":
+        obj["schema"] = "truth-run-result/2"
+    elif MODE == "bad-status":
+        res[IDS[1]] = "passed"
+    elif MODE == "missing-key":
+        del obj["env_error"]
+    elif MODE == "env-error-string":
+        obj["env_error"] = "false"
+    elif MODE == "extra-id":
+        res["@EXTRA@"] = "fail"
+    elif MODE == "upper-commit":
+        obj["commit"] = c.upper()
+    elif MODE == "two-fail":
+        res[IDS[0]] = "fail"
+        res[IDS[1]] = "fail"
+    elif MODE == "two-missing":
+        del res[IDS[0]]
+        del res[IDS[1]]
+        res["@EXTRA@"] = "pass"
+    elif MODE == "fail-missing":
+        res[IDS[0]] = "fail"
+        del res[IDS[1]]
+    elif MODE == "merged-one":
+        obj["merged"] = 1
+    elif MODE == "results-list":
+        obj["results"] = []
+    elif MODE == "extra-bad-status":
+        res["@EXTRA@"] = "passed"
+    elif MODE == "error-status":
+        res[IDS[1]] = "error"
+if "bad-json" in MODES:
     print("not json")
-elif RUN == "two-objects":
+elif "two-objects" in MODES:
     print(json.dumps(obj))
     print(json.dumps(obj))
 else:
     print(json.dumps(obj))
-sys.exit(3 if RUN == "exit-3" else 0)
+sys.exit(3 if "exit-3" in MODES else 0)
 '''
 
 LOCAL = '"""acme local test runner stub (test harness, section 0.3): the local runs."""\n' + STUB_COMMON + r'''
@@ -303,7 +330,8 @@ def rev(repo, spec, env):
 def build_repo(dest, home, canary="yes", run_mode="all-pass", local="all-pass"):
     """Section 0.2, steps 1-8, into dest/repo; the stub logs land in dest/out. Returns commit 1."""
     assert GIT, "git is not on PATH: red, never a skip (section 0.5)"
-    assert canary in CANARY_MODES and run_mode in RUN_MODES and local in LOCAL_MODES, (canary, run_mode, local)
+    assert canary in CANARY_MODES and local in LOCAL_MODES and all(m in RUN_MODES for m in run_mode.split("+")), \
+        (canary, run_mode, local)
     env = harness_env(home)
     repo, out = os.path.join(dest, "repo"), os.path.join(dest, "out")
     os.makedirs(repo)
@@ -481,6 +509,23 @@ else:
             code = 3
         elif FAULT == "exit-mismatch":
             code = {0: 1, 1: 0, 2: 1}.get(code, code)
+        elif FAULT == "late-exit2" and where:
+            # armed by the harness (out/pc.base, written just before the drive); the 2nd call of the drive reads exit 2
+            odir = os.path.join(os.path.dirname(os.path.realpath(where)), "out")
+            try:
+                with open(os.path.join(odir, "pc.base"), encoding="utf-8") as f:
+                    base = int(f.read().strip() or 0)
+                with open(os.path.join(odir, LOG), encoding="utf-8") as f:
+                    seen = len(f.read().splitlines())
+            except (OSError, ValueError):
+                base, seen = None, 0
+            if base is not None and seen - base >= 1:
+                try:
+                    rep = json.loads(out)
+                except ValueError:
+                    rep = {}
+                rep.update(ok=False, exit=2, reason="ledger replay failed (injected); 1 mapping(s) read unknown")
+                out, code = json.dumps(rep) + "\n", 2
     rec.update(stdout=out, exit=code)
     if where:
         with open(os.path.join(os.path.dirname(os.path.realpath(where)), "out", LOG), "a", encoding="utf-8") as f:
@@ -493,7 +538,7 @@ BADCHECK = '#!@PY@\n"""Test-harness check that prints no report (the CHECK_UNREA
     'raise SystemExit(1)\n'
 FAULTS = {"pc-two-objects": ("pc", "two-objects"), "pc-exit-3": ("pc", "exit-3"),
           "pc-exit-mismatch": ("pc", "exit-mismatch"), "gp-void": ("gp", "void"), "gp-notjson": ("gp", "notjson"),
-          "gp-badcheck": ("gp", "badcheck")}
+          "gp-badcheck": ("gp", "badcheck"), "pc-late-exit2": ("pc", "late-exit2")}
 LEAN = shutil.ignore_patterns("__pycache__", "*.pyc", "test_*.py")
 PC0_PATCH = {"name": "PC0 (section 0.1: X0 plus the adapter key)", "plant": [
     {"replace": '"ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge"),',
@@ -737,9 +782,10 @@ def map_ok(cm):
 
 
 def fixtures_ok(fx):
-    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("id_pattern"), str)
-            and isinstance(fx.get("claim_ids"), list) and isinstance(fx.get("files"), list) and fx["files"] != []
-            and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))
+    """Malformed = not an object holding a string dir and a non-empty files list of objects with a string path.
+    A bad id_pattern or claim_ids does not refuse: CH exits 2 on it and the re-hash gives HANDOFF_CHECK_FAILED."""
+    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("files"), list)
+            and fx["files"] != [] and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))
 
 
 def handoff_paths(h):
@@ -1249,7 +1295,7 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
 EMPTY_CG = "import sys\nsys.exit(0)\n"  # the null target: prints nothing, exits 0
 KINDS = ("refusal", "row", "skip", "resume_only", "unreadable")
 STEP_NAMES = ("ig", "lg_row", "cg", "append", "write", "rm", "mkdir", "symlink", "commit", "git", "handoff", "cfg",
-              "pad")
+              "pad", "padfx")
 CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red"}
 ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@")
 
@@ -1478,6 +1524,11 @@ def do_step(step, x):
             f.write(json.dumps(h, indent=2) + "\n")
         git(repo, "add", "-A", "--", ".", ":(exclude).truth", env=env)
         git(repo, "commit", "-q", "-m", "pad", env=env)
+    elif name == "padfx":  # N fixture files the handoff does not lock: CH lists each one under `added`
+        for i in range(int(arg)):
+            put(os.path.join(repo, f"fixtures/known-bad/C-ACME-01.x{i:03}.json"), '{"claim": "C-ACME-01"}\n')
+        git(repo, "add", "-A", "--", ".", ":(exclude).truth", env=env)
+        git(repo, "commit", "-q", "-m", "padfx", env=env)
     else:
         raise SetupError(f"unknown setup step {name!r}")
 
@@ -1562,7 +1613,8 @@ def oracles(x, case, args):
         v = (ch or {}).get(k)
         if isinstance(v, list):
             union |= {str(s) for s in v}
-    return {"head": head, "tree": tree_id, "tier": tier, "h": h, "cfg": cfg, "n": n, "pc_exit": pp.returncode,
+    return {"head": head, "tree": tree_id, "tier": tier, "h": h, "cfg": cfg, "cfg_given": "--config" in vals,
+            "n": n, "pc_exit": pp.returncode,
             "pc_reason": pc.get("reason"), "runner": runner, "verdict": verdict, "findings": findings, "kind": kind,
             "runner_files": runner_files, "proof_ok": verdict == "pass" or (verdict == "advisory" and tier == "C"),
             "ids_text": "".join(f"{s}\n" for s in ids if isinstance(s, str)), "tc": hobj.get("test_command"),
@@ -1603,6 +1655,7 @@ def observe(lab, variant, cid, key, case, mutant=None):
             ob["oracle_error"] = f"{type(e).__name__}: {e}"
         tail = subst(case["raw"], table) if "raw" in case else \
             ["drive", "--repo", repo, "--slug", "widget", "--handoff", x["h"], "--tier", case["tier"]] + args
+        put(os.path.join(cdir, "out", "pc.base"), str(len(read_lines(os.path.join(cdir, "out", "pc.log")))))
         ob["before"] = snap(cdir)
         try:
             p = subprocess.run([sys.executable, "-I", cg] + tail, cwd=os.path.join(cdir, "cwd"), env=case_env(cdir),
@@ -1644,7 +1697,7 @@ def resolve(ob, expect):
     if o:
         hd = o["head"]
         table.update(HEAD=hd, TREE=o["tree"], SHORT=hd[:12], OTHER=hd[:-1] + format(int(hd[-1], 16) ^ 1, "x"),
-                     PC_REASON=str(o["pc_reason"]))
+                     UPPER=hd.upper(), PC_REASON=str(o["pc_reason"]))
     return subst(expect, table)
 
 
@@ -1659,7 +1712,7 @@ def judge(ob, expect, spies=True):
     if o is None and kind != "refusal":
         return [f"harness: the oracle failed ({ob.get('oracle_error')})"]
     e = resolve(ob, expect[kind])
-    left = re.findall(r"@(?:HEAD|TREE|SHORT|OTHER|PC_REASON|C1)@", json.dumps(e))
+    left = re.findall(r"@(?:HEAD|TREE|SHORT|OTHER|UPPER|PC_REASON|C1)@", json.dumps(e))
     if left:
         return [f"harness: unresolved placeholders {sorted(set(left))}"]
     out = ob.get("stdout") or ""
@@ -1756,6 +1809,8 @@ def gp_checks(ob, obj, o, mode):
         probs.append(f"check --handoff {tv.get('--handoff')!r} is not H")
     if "--config" in tv and not same_path(tv["--config"], o["cfg"], ob["repo"]):
         probs.append(f"check --config {tv['--config']!r} is not the config")
+    if o["cfg_given"] and "--config" not in tv:
+        probs.append("the drive got --config and the check did not: the check would read another config")
     if tv.get("--timeout") != str(o["n"]):
         probs.append(f"check --timeout {tv.get('--timeout')!r}, not {o['n']}")
     if sorted(norm(c) for c in tr["--code-path"]) != o["code_paths"] or \
@@ -1904,8 +1959,9 @@ def judge_row(ob, obj, o, e, spies):
             probs.append(f"the ids file {t['path']!r} was left behind")
     for rec in ob["new"]["local.log"]:
         env = rec.get("env") or {}
-        if rec.get("argv") != ["tools/run-tests.py"]:
-            probs.append(f"the local command ran as {rec.get('argv')!r}, not shlex.split of the handoff's command")
+        if rec.get("argv") != shlex.split(o["tc"] or "")[1:]:
+            probs.append(f"the local command ran as {rec.get('argv')!r}, not shlex.split of the handoff's command "
+                         f"{shlex.split(o['tc'] or '')[1:]!r}")
         if os.path.realpath(rec.get("cwd") or "") != ob["repo_real"]:
             probs.append(f"the local command ran in {rec.get('cwd')!r}, not R")
         if env.get("TRUTH_RUN_COMMIT") != o["head"]:
