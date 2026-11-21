@@ -610,6 +610,41 @@
         }
       ],
       "today": "holds"
+    },
+    "08p": {
+      "setup": "codebase pass whose ledger line a hand edit stamps with a far-future at, replayed by rebuild, then a codebase fail",
+      "writes": [
+        [
+          "gate-at",
+          "s",
+          "codebase",
+          "pass",
+          "2999-12-31T23:59:59"
+        ],
+        [
+          "gate",
+          "s",
+          "codebase",
+          "fail"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
     }
   },
   "mutants": {
@@ -897,6 +932,19 @@
       ],
       "rows": [
         "08o"
+      ],
+      "problem_contains": "key verified"
+    },
+    "latest-at-read": {
+      "why": "orders the gate rows by their at stamp instead of their id: an older row with a later stamp answers",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1\", (es,)",
+          "with": "stage='codebase' ORDER BY at DESC LIMIT 1\", (es,)"
+        }
+      ],
+      "rows": [
+        "08p"
       ],
       "problem_contains": "key verified"
     }

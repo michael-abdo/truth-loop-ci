@@ -82,7 +82,7 @@ INTERPRETER_RE = re.compile(r"python(3(\.[0-9]+)?)?(\.exe)?")
 ANY_CLAIM_ID = re.compile(r"\bC-[A-Za-z0-9]+-[A-Za-z0-9]+\b")
 
 MIRROR = {"codebase": "ship", "ship": "ship-old"}
-ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j", "08k", "08l", "08m", "08n", "08o"]
+ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j", "08k", "08l", "08m", "08n", "08o", "08p"]
 TODAY_RED = {"08a", "08c", "08d", "08g", "08h", "08k", "08l", "08n"}
 KEYS = ["element", "slug", "verified", "validated", "owner"]
 # Hand-written from the claim's check table: (verified, validated, owner) for E-1 under slug s.
@@ -102,6 +102,7 @@ EXPECTED = {
     "08m": (False, False, None),
     "08n": (True, False, "acme-other"),
     "08o": (False, False, None),
+    "08p": (False, False, None),
 }
 CP = ("gate", "s", "codebase", "pass")
 CF = ("gate", "s", "codebase", "fail")
@@ -126,6 +127,9 @@ WRITES = {
     "08n": [CP, ("signoff", "s", "E-1", "acme-owner", "D-1", "yes"), ("signoff", "s", "E-1", "acme-other", "D-2", "no")],
     # a codebase pass, then a ledger line edited by hand to status PASS and replayed by `rebuild`
     "08o": [CP, ("gate-edited", "s", "codebase", "PASS")],
+    # a codebase pass whose ledger line a hand edit stamps with a far-future `at` (replayed by `rebuild`),
+    # then a codebase fail: the highest id answers, whatever the stamps say
+    "08p": [("gate-at", "s", "codebase", "pass", "2999-12-31T23:59:59"), CF],
 }
 CLI_READS = {"08h": [["--repo", "@REPO@", "--slug", "s", "pills"], ["--repo", "@REPO@", "pills", "--element", "E-1"]]}
 READS = [{"slug": "s", "element": None}, {"slug": None, "element": None},
@@ -253,6 +257,21 @@ spec.loader.exec_module(m)
 with open(job_path, encoding="utf-8") as f:
     job = json.load(f)
 L = m.Ledger(repo)
+
+
+def hand_edit_last_gate(stage, field, value):
+    with open(L.jsonl, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    rec = json.loads(lines[-1])
+    if rec.get("op") != "gate" or rec.get("stage") != stage:
+        raise SystemExit("the last ledger line is not the gate row just written: " + repr(rec))
+    rec[field] = value
+    lines[-1] = json.dumps(rec, sort_keys=True)
+    with open(L.jsonl, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    L.rebuild()
+
+
 L.link(job["link"]["slug"], job["link"]["from"], job["link"]["to"])
 for w in job["writes"]:
     if w[0] == "gate":
@@ -261,16 +280,12 @@ for w in job["writes"]:
         # the API writes a fail row (it refuses other statuses); a hand edit then sets the status on the
         # jsonl line, and `rebuild` replays it (the ledger's own, documented way to take a line in)
         L.gate(w[1], w[2], job["checker"], "fail", [])
-        with open(L.jsonl, encoding="utf-8") as f:
-            lines = f.read().splitlines()
-        rec = json.loads(lines[-1])
-        if rec.get("op") != "gate" or rec.get("stage") != w[2]:
-            raise SystemExit("the last ledger line is not the gate row just written: " + repr(rec))
-        rec["status"] = w[3]
-        lines[-1] = json.dumps(rec, sort_keys=True)
-        with open(L.jsonl, "w", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-        L.rebuild()
+        hand_edit_last_gate(w[2], "status", w[3])
+    elif w[0] == "gate-at":
+        # the API stamps `at` with the clock; a hand edit then moves the stamp on the jsonl line and `rebuild`
+        # replays it, so a row carries a far-future stamp and no test waits for a clock tick
+        L.gate(w[1], w[2], job["checker"], w[3], [])
+        hand_edit_last_gate(w[2], "at", w[4])
     elif w[0] == "signoff":
         L.signoff(w[1], w[2], w[3], w[4], w[5])
     else:
@@ -395,7 +410,7 @@ def mirrored(writes):
     out = []
     for w in writes:
         w = list(w)
-        if w[0] in ("gate", "gate-edited") and w[2] in MIRROR:
+        if w[0] in ("gate", "gate-edited", "gate-at") and w[2] in MIRROR:
             w[2] = MIRROR[w[2]]
         out.append(w)
     return out
@@ -512,9 +527,11 @@ def e4_problems(name, lines, writes):
     wants = [("link line", {"op": "link", "slug": "s", "from_kind": "element", "from_id": "E-1",
                             "to_kind": "requirement", "to_id": "R-1"})]
     for w in writes:
-        if w[0] in ("gate", "gate-edited"):
-            wants.append(("gate line", {"op": "gate", "slug": w[1], "stage": w[2], "checker": CHECKER,
-                                        "status": w[3], "inputs": "[]"}))
+        if w[0] in ("gate", "gate-edited", "gate-at"):
+            want = {"op": "gate", "slug": w[1], "stage": w[2], "checker": CHECKER, "status": w[3], "inputs": "[]"}
+            if w[0] == "gate-at":
+                want["at"] = w[4]
+            wants.append(("gate line", want))
         else:
             wants.append(("signoff line", {"op": "signoff", "slug": w[1], "element_id": w[2], "owner": w[3],
                                            "decision_id": w[4], "verdict": w[5]}))
@@ -606,7 +623,7 @@ def oracle_obs(x0):
 
 @pytest.mark.parametrize("name", ROW_NAMES)
 def test_C_CODE_08_row(name, x0, oracle_obs):
-    """@claim C-CODE-08: row 08a to 08o of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'
+    """@claim C-CODE-08: row 08a to 08p of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'
     (parsed values, then printed bytes). This test reads the ledger under test only; its checker is
     proven separately by test_C_CODE_08_row_checks_can_say_no, which stays green whatever the target does.
 
@@ -617,7 +634,7 @@ def test_C_CODE_08_row(name, x0, oracle_obs):
     nothing (the stage compares exactly); 08k: fails at other stages demote nothing; 08l: passes at
     other stages rescue nothing; 08m: codebase-old, precodebase and codebase:A feed nothing (exact, not
     prefix or suffix); 08n: the latest of two signoffs answers validated and owner; 08o: a hand-edited
-    status PASS is not `pass`."""
+    status PASS is not `pass`; 08p: the highest id answers, not the latest `at` stamp."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     expect, writes, cli = entry(name), WRITES[name], CLI_READS.get(name, [])
@@ -633,7 +650,7 @@ def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
     and matches the oracle; [must-read-red] each wrong answer the fixture lists reads red against the
     sample's answer, through every key it changes; [mutant m] each mutant that names the row, planted on
     the sample, reads red the way the fixture says. Green today for every row, red or not for the target.
-    Rows 08a to 08o as in test_C_CODE_08_row."""
+    Rows 08a to 08p as in test_C_CODE_08_row."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     case = case_named(name)
@@ -669,7 +686,7 @@ def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
 def test_C_CODE_08_base_reads_red_where_today_says(x0, oracle_obs):
     """@claim C-CODE-08: calibration. LG0 itself on W reads red on exactly the rows the claim marks red
     today (08a, 08c, 08d, 08g, 08h, 08k, 08l, 08n), each through `key verified`, and holds the other
-    seven (08b, 08e, 08f, 08i, 08j, 08m, 08o)."""
+    eight (08b, 08e, 08f, 08i, 08j, 08m, 08o, 08p)."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     red = {}
@@ -765,7 +782,7 @@ def test_C_CODE_08_base_text_digest(x0):
 
 
 def test_C_CODE_08_fixture_shape():
-    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08o with the
+    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08p with the
     hand-written writes, entries, must-read-red entries and today marks; the B_f's four mutants;
     invented names only; no other claim id."""
     assert FX_PROBLEM is None, FX_PROBLEM
@@ -781,7 +798,7 @@ def test_C_CODE_08_fixture_shape():
     need(fx.get("doc") == "docs/specs/infra-codebase-claims.md", "doc path differs")
     need(isinstance(fx.get("why"), str) and fx["why"].strip(), "why is blank")
     cases = fx.get("cases")
-    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08o, in order")
+    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08p, in order")
     for n, c in (cases.items() if isinstance(cases, dict) else []):
         if n not in EXPECTED or not isinstance(c, dict):
             problems.append(f"case {n!r}: not a row the claim names")
