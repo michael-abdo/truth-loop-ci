@@ -55,9 +55,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03b": {
    "why": "the flag on an inspection run (stage infra:runner-a-inspection)",
@@ -111,9 +114,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03c": {
    "why": "the flag on stage spec",
@@ -158,9 +164,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03d": {
    "why": "the flag on stage infra (no runner)",
@@ -205,9 +214,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03e": {
    "why": "the flag on stage infrastructure:x",
@@ -252,9 +264,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03f": {
    "why": "an empty name",
@@ -299,9 +314,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03g": {
    "why": "an upper-case name",
@@ -346,9 +364,39 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true,
+   "forms": {
+    "mid": {
+     "why": "an upper-case letter after the first character",
+     "argv": [
+      "--repo",
+      "@REPO@",
+      "--slug",
+      "acme",
+      "--stage",
+      "infra:runner-a",
+      "--input",
+      "ci/adapter-a.py",
+      "--input",
+      "ci/runner-a.yml",
+      "--checker-name",
+      "aB",
+      "--",
+      "@ADAPTER@",
+      "canary",
+      "red-canary"
+     ],
+     "misuse": [
+      "--checker-name",
+      "aB"
+     ]
+    }
+   }
   },
   "03h": {
    "why": "a name starting with a dash",
@@ -393,7 +441,9 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "holds",
    "forms": {
@@ -417,9 +467,11 @@
      ],
      "misuse": [
       "--checker-name=-x"
-     ]
+     ],
+     "why": "the = form with a value that starts with a dash"
     }
-   }
+   },
+   "names_flag": true
   },
   "03i": {
    "why": "a name starting with a dot",
@@ -464,9 +516,39 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true,
+   "forms": {
+    "us": {
+     "why": "a name starting with an underscore",
+     "argv": [
+      "--repo",
+      "@REPO@",
+      "--slug",
+      "acme",
+      "--stage",
+      "infra:runner-a",
+      "--input",
+      "ci/adapter-a.py",
+      "--input",
+      "ci/runner-a.yml",
+      "--checker-name",
+      "_x",
+      "--",
+      "@ADAPTER@",
+      "canary",
+      "red-canary"
+     ],
+     "misuse": [
+      "--checker-name",
+      "_x"
+     ]
+    }
+   }
   },
   "03j": {
    "why": "a name with a space",
@@ -511,9 +593,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03k": {
    "why": "a name with a slash",
@@ -558,9 +643,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03l": {
    "why": "a name with a colon",
@@ -605,9 +693,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03m": {
    "why": "a name outside ASCII",
@@ -652,9 +743,39 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true,
+   "forms": {
+    "mid": {
+     "why": "a letter outside ASCII after the first character",
+     "argv": [
+      "--repo",
+      "@REPO@",
+      "--slug",
+      "acme",
+      "--stage",
+      "infra:runner-a",
+      "--input",
+      "ci/adapter-a.py",
+      "--input",
+      "ci/runner-a.yml",
+      "--checker-name",
+      "a\u00e9",
+      "--",
+      "@ADAPTER@",
+      "canary",
+      "red-canary"
+     ],
+     "misuse": [
+      "--checker-name",
+      "a\u00e9"
+     ]
+    }
+   }
   },
   "03n": {
    "why": "a name ending in a newline",
@@ -699,10 +820,14 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
    "today": "red",
-   "today_why": "GP0's refusal echoes the raw value, so stderr ends with an empty line, not a line that starts gate_phase.py: error: (the doc's Today says Holds; the predicate reads red)"
+   "today_why": "GP0's refusal echoes the raw value, so stderr ends with an empty line, not a line that starts gate_phase.py: error: (the doc's Today says Holds; the predicate reads red)",
+   "names_flag": true,
+   "clean": "one-line-refusal"
   },
   "03o": {
    "why": "the flag twice",
@@ -751,9 +876,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03p": {
    "why": "the flag with no value",
@@ -796,9 +924,12 @@
     "spawned",
     "last-line-no-flag",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": true
   },
   "03q": {
    "why": "--checker red-canary: an abbreviation stays unrecognized",
@@ -842,9 +973,12 @@
     "row-added",
     "spawned",
     "last-line-no-prefix",
-    "usage-missing"
+    "usage-missing",
+    "db-created",
+    "names-added"
    ],
-   "today": "holds"
+   "today": "holds",
+   "names_flag": false
   }
  },
  "mutants": [
@@ -954,13 +1088,16 @@
    "rows": [
     "03f",
     "03g",
-    "03h=eq",
+    "03h-eq",
     "03i",
     "03j",
     "03k",
     "03l",
     "03m",
-    "03n"
+    "03n",
+    "03g-mid",
+    "03m-mid",
+    "03i-us"
    ],
    "problem_contains": "want 2",
    "edits": [
@@ -1031,6 +1168,119 @@
      "replace": " [--checker-name N] -- CHECKER [ARGS ...]\\n\""
     }
    ]
+  },
+  {
+   "name": "an upper-case letter allowed after the first character",
+   "id": "M03-rest-upper",
+   "why": "aB passes the name check",
+   "rows": [
+    "03g-mid"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9][a-zA-Z0-9._-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "the name checked with the word class after the first character",
+   "id": "M03-rest-word",
+   "why": "aB and a\u00e9 pass the name check",
+   "rows": [
+    "03g-mid",
+    "03m-mid"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9][\\w.-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "an underscore allowed as the first character",
+   "id": "M03-lead-underscore",
+   "why": "_x passes the name check",
+   "rows": [
+    "03i-us"
+   ],
+   "problem_contains": "want 2",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9_][a-z0-9._-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "the refusal comes after the checker ran",
+   "id": "M03-late-refusal",
+   "why": "the stage and name checks sit after run_checker: the exit and the text stay right, but the checker spawned and the ledger store was opened first",
+   "rows": [
+    "03c",
+    "03d",
+    "03e",
+    "03f",
+    "03g",
+    "03h-eq",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n",
+    "03g-mid",
+    "03m-mid",
+    "03i-us"
+   ],
+   "problem_contains": "spawned",
+   "edits": [
+    {
+     "find": "    if a.checker_name_flag is not None:\n        if a.mode != \"checker\":\n",
+     "replace": "    if False and a.checker_name_flag is not None:\n        if a.mode != \"checker\":\n"
+    },
+    {
+     "find": "        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n",
+     "replace": "        if a.checker_name_flag is not None:\n            if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n                refuse(f\"--checker-name needs a stage infra:<runner>: {a.stage!r}\")\n            if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n                refuse(f\"bad --checker-name: {a.checker_name_flag!r}\")\n        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n"
+    }
+   ]
+  },
+  {
+   "name": "the refusal comes after the ledger store was opened",
+   "id": "M03-db-before-refusal",
+   "why": "the checks sit after the ledger store was opened (Ledger(repo) creates .truth/ledger.db): the exit and the text stay right and no checker spawns, but the ledger bytes changed",
+   "rows": [
+    "03a",
+    "03c",
+    "03d",
+    "03e",
+    "03f",
+    "03g",
+    "03h-eq",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n",
+    "03g-mid",
+    "03m-mid",
+    "03i-us"
+   ],
+   "problem_contains": "ledger bytes changed",
+   "edits": [
+    {
+     "find": "    if a.checker_name_flag is not None:\n        if a.mode != \"checker\":\n",
+     "replace": "    if False and a.checker_name_flag is not None:\n        if a.mode != \"checker\":\n"
+    },
+    {
+     "find": "    if a.mode == \"inspection\" and (digest != a.expect_hash or stamp != a.expect_stamp):\n",
+     "replace": "    if a.checker_name_flag is not None:\n        Ledger(repo)\n        if a.mode != \"checker\":\n            refuse(\"--checker-name belongs to a checker run on an infra: stage\")\n        if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n            refuse(f\"--checker-name needs a stage infra:<runner>: {a.stage!r}\")\n        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n            refuse(f\"bad --checker-name: {a.checker_name_flag!r}\")\n    if a.mode == \"inspection\" and (digest != a.expect_hash or stamp != a.expect_stamp):\n"
+    }
+   ]
   }
  ],
  "perturbations": {
@@ -1040,7 +1290,9 @@
   "spawned": "the no-spawn marker written",
   "last-line-no-flag": "the last stderr line no longer names --checker-name",
   "last-line-no-prefix": "the last stderr line loses its gate_phase.py: error: start",
-  "usage-missing": "stderr loses its first byte"
+  "usage-missing": "stderr loses its first byte",
+  "db-created": "one byte added to .truth/ledger.db",
+  "names-added": "a new file name under .truth/"
  },
  "pair": {
   "row": "T2",

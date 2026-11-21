@@ -461,6 +461,108 @@
    ],
    "today": "red",
    "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02i": {
+   "why": "a name that uses every character class after the first: digit, dot, underscore, dash",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "0a.1_-z",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "0a.1_-z"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass",
+     "stage": "infra:runner-a"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
+  },
+  "02j": {
+   "why": "a runner name with a digit, a dot and an underscore: the row's stage keeps all of it",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--checker-name",
+    "red-canary",
+    "--stage",
+    "infra:0r.2_x",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "flag": [
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass",
+     "stage": "infra:0r.2_x"
+    },
+    "checker_is_r2": true,
+    "spawned": true
+   },
+   "must_read_red": [
+    "row-checker-argv0",
+    "answer-name-argv0",
+    "argv-tail-cut",
+    "row-stage-infra",
+    "exit+1",
+    "answer-key"
+   ],
+   "today": "red",
+   "today_why": "GP0 refuses --checker-name (exit 2, unrecognized arguments)"
   }
  },
  "mutants": [
@@ -506,7 +608,7 @@
    ]
   },
   {
-   "name": "the row written with stage `infra` without the runner",
+   "name": "the row written with stage infra without the runner",
    "id": "M02-stage",
    "why": "the row's stage drops the runner",
    "rows": [
@@ -555,6 +657,81 @@
     {
      "find": "{\"name\": name, \"argv\": tail,",
      "replace": "{\"name\": checker_name(tail), \"argv\": tail,"
+    }
+   ]
+  },
+  {
+   "name": "the name must start with a letter",
+   "id": "M02-name-lead-alpha",
+   "why": "a name that starts with a digit gets refused",
+   "rows": [
+    "02i"
+   ],
+   "problem_contains": "bad --checker-name",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z][a-z0-9._-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "no digit allowed after the first character of the name",
+   "id": "M02-name-no-digit-rest",
+   "why": "a digit inside the name gets refused",
+   "rows": [
+    "02i"
+   ],
+   "problem_contains": "bad --checker-name",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9][a-z._-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "no dot allowed in the name",
+   "id": "M02-name-no-dot",
+   "why": "a dot inside the name gets refused",
+   "rows": [
+    "02i"
+   ],
+   "problem_contains": "bad --checker-name",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9_-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "no underscore allowed in the name",
+   "id": "M02-name-no-underscore",
+   "why": "an underscore inside the name gets refused",
+   "rows": [
+    "02i"
+   ],
+   "problem_contains": "bad --checker-name",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n",
+     "replace": "        if not re.fullmatch(r\"[a-z0-9][a-z0-9.-]*\", a.checker_name_flag):\n"
+    }
+   ]
+  },
+  {
+   "name": "the runner part of the stage narrowed to letters and dashes",
+   "id": "M02-runner-narrow",
+   "why": "a stage whose runner has a digit, a dot or an underscore gets refused",
+   "rows": [
+    "02j"
+   ],
+   "problem_contains": "needs a stage infra",
+   "edits": [
+    {
+     "find": "        if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n",
+     "replace": "        if not re.fullmatch(r\"infra:[a-z][a-z-]*\", a.stage):\n"
     }
    ]
   }
