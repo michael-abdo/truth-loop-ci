@@ -3,7 +3,7 @@
   "lane": "config-adapter",
   "doc": "docs/specs/infra-codebase-claims.md",
   "base": "a142b02",
-  "why": "PC reads runners.<r>.adapter on every kind: no UNKNOWN_KEY, BAD_TYPE for a non-string, a blank or missing file breaks the hash and gives RUNNER_FILE_MISSING when used, a regular file joins the sorted hashed files, the proof hash follows it, local stays advisory, the schema id stays; rows 04m-* hold the mirror oracle (PC0's merge handling).",
+  "why": "PC reads runners.<r>.adapter on every kind: no UNKNOWN_KEY; BAD_TYPE for a non-string, falsy ones included, and the value joins no files list; a blank string joins no files list and reports RUNNER_FILE_MISSING once when a gate uses the runner; a missing or non-file path is listed and reports it once when used, and stays silent when no gate uses the runner; a regular file joins the sorted hashed files as spelled; the proof hash follows it, also after an edit of the adapter's bytes; local stays advisory; the schema id stays; rows 04m-* hold the mirror oracle (PC0's merge handling) on the ci-hosted kind, and the rows of the other kinds carry their own pins.",
   "cases": {
     "04-ci-int": {
       "clause": "b",
@@ -66,6 +66,17 @@
           "op": "report",
           "path": "runners.runner-a.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -90,11 +101,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-a.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-a.adapter"
         },
@@ -133,6 +139,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            "1"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "1"
+          }
         }
       ]
     },
@@ -197,6 +221,17 @@
           "op": "report",
           "path": "runners.runner-a.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -221,11 +256,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-a.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-a.adapter"
         },
@@ -264,6 +294,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            "True"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "True"
+          }
         }
       ]
     },
@@ -328,6 +376,17 @@
           "op": "report",
           "path": "runners.runner-a.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -352,11 +411,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-a.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-a.adapter"
         },
@@ -395,6 +449,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            "['a']"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "['a']"
+          }
         }
       ]
     },
@@ -459,6 +531,17 @@
           "op": "report",
           "path": "runners.runner-a.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -483,11 +566,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-a.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-a.adapter"
         },
@@ -526,6 +604,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            "{'x': 1}"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "{'x': 1}"
+          }
         }
       ]
     },
@@ -556,10 +652,17 @@
           "kind": "ci-hosted"
         },
         {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.runner-a.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -591,6 +694,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            ""
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": ""
+          }
         }
       ]
     },
@@ -621,10 +742,17 @@
           "kind": "ci-hosted"
         },
         {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.runner-a.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -656,6 +784,24 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/runner-a.yml",
+            "  "
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "  "
+          }
         }
       ]
     },
@@ -1000,6 +1146,18 @@
           "op": "report",
           "path": "runners.runner-b.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -1024,11 +1182,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-b.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-b.adapter"
         },
@@ -1088,6 +1241,25 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "1"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "1"
+          }
         }
       ]
     },
@@ -1176,6 +1348,18 @@
           "op": "report",
           "path": "runners.runner-b.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -1200,11 +1384,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-b.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-b.adapter"
         },
@@ -1264,6 +1443,25 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "True"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "True"
+          }
         }
       ]
     },
@@ -1352,6 +1550,18 @@
           "op": "report",
           "path": "runners.runner-b.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -1376,11 +1586,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-b.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-b.adapter"
         },
@@ -1440,6 +1645,25 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "['a']"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "['a']"
+          }
         }
       ]
     },
@@ -1528,6 +1752,18 @@
           "op": "report",
           "path": "runners.runner-b.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -1552,11 +1788,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.runner-b.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.runner-b.adapter"
         },
@@ -1616,6 +1847,833 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "{'x': 1}"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "{'x': 1}"
+          }
+        }
+      ]
+    },
+    "04-self-zero": {
+      "clause": "b",
+      "kind": "self-hosted-ephemeral",
+      "runner": "runner-b",
+      "value": "0",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-b]\nkind = \"self-hosted-ephemeral\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\ninfra = \"infra/runner-b\"\nresult_schema = \"rb-result/1\"\napprovals = []\nproof = [\"red-canary\"]\nadapter = 0\n[gates]\n"
+            ],
+            [
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\nrelease = { A = \"runner-b\", B = \"runner-b\", C = \"local\" }\n"
+            ]
+          ]
+        },
+        "files": {
+          "ci/runner-b.yml": "name: runner-b\n",
+          "infra/runner-b/main.tf": "# runner-b\n",
+          "ci/adapter-b.py": "# adapter-b\n"
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-b",
+          "kind": "self-hosted-ephemeral"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-b.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "release.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.kind",
+          "value": "local"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.release.A.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.B.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "0"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "0"
+          }
+        }
+      ]
+    },
+    "04-self-false": {
+      "clause": "b",
+      "kind": "self-hosted-ephemeral",
+      "runner": "runner-b",
+      "value": "false",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-b]\nkind = \"self-hosted-ephemeral\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\ninfra = \"infra/runner-b\"\nresult_schema = \"rb-result/1\"\napprovals = []\nproof = [\"red-canary\"]\nadapter = false\n[gates]\n"
+            ],
+            [
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\nrelease = { A = \"runner-b\", B = \"runner-b\", C = \"local\" }\n"
+            ]
+          ]
+        },
+        "files": {
+          "ci/runner-b.yml": "name: runner-b\n",
+          "infra/runner-b/main.tf": "# runner-b\n",
+          "ci/adapter-b.py": "# adapter-b\n"
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-b",
+          "kind": "self-hosted-ephemeral"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-b.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "release.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.kind",
+          "value": "local"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.release.A.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.B.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "False"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "False"
+          }
+        }
+      ]
+    },
+    "04-self-emptyarray": {
+      "clause": "b",
+      "kind": "self-hosted-ephemeral",
+      "runner": "runner-b",
+      "value": "[]",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-b]\nkind = \"self-hosted-ephemeral\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\ninfra = \"infra/runner-b\"\nresult_schema = \"rb-result/1\"\napprovals = []\nproof = [\"red-canary\"]\nadapter = []\n[gates]\n"
+            ],
+            [
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\nrelease = { A = \"runner-b\", B = \"runner-b\", C = \"local\" }\n"
+            ]
+          ]
+        },
+        "files": {
+          "ci/runner-b.yml": "name: runner-b\n",
+          "infra/runner-b/main.tf": "# runner-b\n",
+          "ci/adapter-b.py": "# adapter-b\n"
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-b",
+          "kind": "self-hosted-ephemeral"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-b.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "release.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.kind",
+          "value": "local"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.release.A.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.B.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "[]"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "[]"
+          }
+        }
+      ]
+    },
+    "04-self-emptytable": {
+      "clause": "b",
+      "kind": "self-hosted-ephemeral",
+      "runner": "runner-b",
+      "value": "{}",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-b]\nkind = \"self-hosted-ephemeral\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\ninfra = \"infra/runner-b\"\nresult_schema = \"rb-result/1\"\napprovals = []\nproof = [\"red-canary\"]\nadapter = {}\n[gates]\n"
+            ],
+            [
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\n",
+              "codebase = { A = \"runner-a\", B = \"runner-a\", C = \"local\" }\nrelease = { A = \"runner-b\", B = \"runner-b\", C = \"local\" }\n"
+            ]
+          ]
+        },
+        "files": {
+          "ci/runner-b.yml": "name: runner-b\n",
+          "infra/runner-b/main.tf": "# runner-b\n",
+          "ci/adapter-b.py": "# adapter-b\n"
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-b",
+          "kind": "self-hosted-ephemeral"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-b.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_has",
+          "gate": "release.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "release.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.kind",
+          "value": "local"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.runner-b.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.release.A.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.B.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.release.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "{}"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "{}"
+          }
         }
       ]
     },
@@ -1655,10 +2713,18 @@
           "kind": "self-hosted-ephemeral"
         },
         {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.runner-b.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -1690,6 +2756,25 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            ""
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": ""
+          }
         }
       ]
     },
@@ -1729,10 +2814,18 @@
           "kind": "self-hosted-ephemeral"
         },
         {
+          "op": "report",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.runner-b.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -1764,6 +2857,25 @@
           "t": "set",
           "path": "runners.runner-b.current_hash",
           "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-b.files",
+          "value": [
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "  "
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-b.adapter",
+            "message": "tampered",
+            "runner": "runner-b",
+            "file": "  "
+          }
         }
       ]
     },
@@ -2121,11 +3233,6 @@
         },
         {
           "op": "report",
-          "path": "runners.local.current_hash",
-          "value": null
-        },
-        {
-          "op": "report",
           "path": "runners.local.proofs",
           "value": {}
         },
@@ -2137,6 +3244,15 @@
         {
           "op": "no_code",
           "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -2161,11 +3277,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.local.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.local.adapter"
         },
@@ -2209,11 +3320,6 @@
         },
         {
           "t": "set",
-          "path": "runners.local.current_hash",
-          "value": "tampered"
-        },
-        {
-          "t": "set",
           "path": "runners.local.proofs",
           "value": {
             "tampered": true
@@ -2230,6 +3336,23 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "1"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "1"
           }
         }
       ]
@@ -2298,11 +3421,6 @@
         },
         {
           "op": "report",
-          "path": "runners.local.current_hash",
-          "value": null
-        },
-        {
-          "op": "report",
           "path": "runners.local.proofs",
           "value": {}
         },
@@ -2314,6 +3432,15 @@
         {
           "op": "no_code",
           "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -2338,11 +3465,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.local.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.local.adapter"
         },
@@ -2386,11 +3508,6 @@
         },
         {
           "t": "set",
-          "path": "runners.local.current_hash",
-          "value": "tampered"
-        },
-        {
-          "t": "set",
           "path": "runners.local.proofs",
           "value": {
             "tampered": true
@@ -2407,6 +3524,23 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "True"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "True"
           }
         }
       ]
@@ -2475,11 +3609,6 @@
         },
         {
           "op": "report",
-          "path": "runners.local.current_hash",
-          "value": null
-        },
-        {
-          "op": "report",
           "path": "runners.local.proofs",
           "value": {}
         },
@@ -2491,6 +3620,15 @@
         {
           "op": "no_code",
           "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -2515,11 +3653,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.local.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.local.adapter"
         },
@@ -2563,11 +3696,6 @@
         },
         {
           "t": "set",
-          "path": "runners.local.current_hash",
-          "value": "tampered"
-        },
-        {
-          "t": "set",
           "path": "runners.local.proofs",
           "value": {
             "tampered": true
@@ -2584,6 +3712,23 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "['a']"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "['a']"
           }
         }
       ]
@@ -2652,11 +3797,6 @@
         },
         {
           "op": "report",
-          "path": "runners.local.current_hash",
-          "value": null
-        },
-        {
-          "op": "report",
           "path": "runners.local.proofs",
           "value": {}
         },
@@ -2668,6 +3808,15 @@
         {
           "op": "no_code",
           "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -2692,11 +3841,6 @@
         },
         {
           "t": "dup_finding",
-          "code": "BAD_TYPE",
-          "path": "runners.local.adapter"
-        },
-        {
-          "t": "drop_findings",
           "code": "BAD_TYPE",
           "path": "runners.local.adapter"
         },
@@ -2740,6 +3884,189 @@
         },
         {
           "t": "set",
+          "path": "runners.local.proofs",
+          "value": {
+            "tampered": true
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proven",
+          "value": "tampered"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "PROOF_VACUOUS",
+            "path": "runners.local",
+            "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "{'x': 1}"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "{'x': 1}"
+          }
+        }
+      ]
+    },
+    "04-local-zero": {
+      "clause": "bg",
+      "kind": "local",
+      "runner": "local",
+      "value": "0",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\n",
+              "kind = \"local\"\ndata = \"synthetic\"\nadapter = 0\n"
+            ]
+          ]
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "local",
+          "kind": "local"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.local.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proofs",
+          "value": {}
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proven",
+          "value": null
+        },
+        {
+          "op": "no_code",
+          "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.kind",
+          "value": "ci-hosted"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
           "path": "runners.local.current_hash",
           "value": "tampered"
         },
@@ -2761,6 +4088,587 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "0"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "0"
+          }
+        }
+      ]
+    },
+    "04-local-false": {
+      "clause": "bg",
+      "kind": "local",
+      "runner": "local",
+      "value": "false",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\n",
+              "kind = \"local\"\ndata = \"synthetic\"\nadapter = false\n"
+            ]
+          ]
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "local",
+          "kind": "local"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.local.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proofs",
+          "value": {}
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proven",
+          "value": null
+        },
+        {
+          "op": "no_code",
+          "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.kind",
+          "value": "ci-hosted"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.local.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proofs",
+          "value": {
+            "tampered": true
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proven",
+          "value": "tampered"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "PROOF_VACUOUS",
+            "path": "runners.local",
+            "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "False"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "False"
+          }
+        }
+      ]
+    },
+    "04-local-emptyarray": {
+      "clause": "bg",
+      "kind": "local",
+      "runner": "local",
+      "value": "[]",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\n",
+              "kind = \"local\"\ndata = \"synthetic\"\nadapter = []\n"
+            ]
+          ]
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "local",
+          "kind": "local"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.local.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proofs",
+          "value": {}
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proven",
+          "value": null
+        },
+        {
+          "op": "no_code",
+          "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.kind",
+          "value": "ci-hosted"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.local.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proofs",
+          "value": {
+            "tampered": true
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proven",
+          "value": "tampered"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "PROOF_VACUOUS",
+            "path": "runners.local",
+            "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "[]"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "[]"
+          }
+        }
+      ]
+    },
+    "04-local-emptytable": {
+      "clause": "bg",
+      "kind": "local",
+      "runner": "local",
+      "value": "{}",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "kind = \"local\"\ndata = \"synthetic\"\n",
+              "kind = \"local\"\ndata = \"synthetic\"\nadapter = {}\n"
+            ]
+          ]
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "local",
+          "kind": "local"
+        },
+        {
+          "op": "count",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "n": 1
+        },
+        {
+          "op": "finding",
+          "match": {
+            "code": "BAD_TYPE",
+            "path": "runners.local.adapter",
+            "message": "adapter must be a string",
+            "expected": "string"
+          },
+          "n": 1
+        },
+        {
+          "op": "gate_has",
+          "gate": "codebase.C",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.A",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "gate_lacks",
+          "gate": "codebase.B",
+          "code": "BAD_TYPE"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.current_hash",
+          "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proofs",
+          "value": {}
+        },
+        {
+          "op": "report",
+          "path": "runners.local.proven",
+          "value": null
+        },
+        {
+          "op": "no_code",
+          "code": "PROOF_VACUOUS"
+        },
+        {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.kind",
+          "value": "ci-hosted"
+        },
+        {
+          "t": "drop_findings",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "dup_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "message",
+          "value": "tampered"
+        },
+        {
+          "t": "edit_finding",
+          "code": "BAD_TYPE",
+          "path": "runners.local.adapter",
+          "field": "expected",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.C.findings",
+          "value": []
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.A.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "gates.codebase.B.findings",
+          "value": [
+            "BAD_TYPE"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.local.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proofs",
+          "value": {
+            "tampered": true
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.proven",
+          "value": "tampered"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "PROOF_VACUOUS",
+            "path": "runners.local",
+            "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "{}"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "{}"
           }
         }
       ]
@@ -2792,10 +4700,15 @@
           "kind": "local"
         },
         {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.local.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -2860,6 +4773,23 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            ""
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": ""
           }
         }
       ]
@@ -2891,10 +4821,15 @@
           "kind": "local"
         },
         {
+          "op": "report",
+          "path": "runners.local.files",
+          "value": []
+        },
+        {
           "op": "count",
           "code": "RUNNER_FILE_MISSING",
           "path": "runners.local.adapter",
-          "min": 1
+          "n": 1
         },
         {
           "op": "report",
@@ -2959,6 +4894,23 @@
             "code": "PROOF_VACUOUS",
             "path": "runners.local",
             "message": "tampered"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.local.files",
+          "value": [
+            "  "
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.local.adapter",
+            "message": "tampered",
+            "runner": "local",
+            "file": "  "
           }
         }
       ]
@@ -3470,6 +5422,17 @@
           "op": "report",
           "path": "runners.runner-c.current_hash",
           "value": null
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
         }
       ],
       "must_read_red": [
@@ -3486,6 +5449,305 @@
           "t": "set",
           "path": "runners.runner-c.kind",
           "value": "local"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.current_hash",
+          "value": "tampered"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.files",
+          "value": [
+            "",
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-c.adapter",
+            "message": "tampered",
+            "runner": "runner-c",
+            "file": ""
+          }
+        }
+      ]
+    },
+    "04c-unused-none-ci": {
+      "clause": "ae",
+      "kind": "ci-hosted",
+      "runner": "runner-c",
+      "value": "\"ci/none.py\"",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-c]\nkind = \"ci-hosted\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-a.yml\"\nproof = [\"red-canary\"]\nadapter = \"ci/none.py\"\n[gates]\n"
+            ]
+          ]
+        }
+      },
+      "setup_check": [
+        {
+          "op": "report",
+          "path": "runners.runner-c.used_by",
+          "value": []
+        }
+      ],
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-c",
+          "kind": "ci-hosted"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py",
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.current_hash",
+          "value": null
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.kind",
+          "value": "local"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py",
+            "ci/runner-a.yml",
+            "tampered"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-c.adapter",
+            "message": "tampered",
+            "runner": "runner-c",
+            "file": "ci/none.py"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.current_hash",
+          "value": "tampered"
+        }
+      ]
+    },
+    "04c-unused-none-self": {
+      "clause": "ae",
+      "kind": "self-hosted-ephemeral",
+      "runner": "runner-c",
+      "value": "\"ci/none.py\"",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-c]\nkind = \"self-hosted-ephemeral\"\ndata = \"synthetic\"\nworkflow = \"ci/runner-b.yml\"\ninfra = \"infra/runner-b\"\nresult_schema = \"rb-result/1\"\napprovals = []\nproof = [\"red-canary\"]\nadapter = \"ci/none.py\"\n[gates]\n"
+            ]
+          ]
+        },
+        "files": {
+          "ci/runner-b.yml": "name: runner-b\n",
+          "infra/runner-b/main.tf": "# runner-b\n",
+          "ci/adapter-b.py": "# adapter-b\n"
+        }
+      },
+      "setup_check": [
+        {
+          "op": "report",
+          "path": "runners.runner-c.used_by",
+          "value": []
+        }
+      ],
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-c",
+          "kind": "self-hosted-ephemeral"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py",
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.current_hash",
+          "value": null
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.kind",
+          "value": "local"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py",
+            "ci/runner-b.yml",
+            "infra/runner-b/main.tf",
+            "tampered"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-c.adapter",
+            "message": "tampered",
+            "runner": "runner-c",
+            "file": "ci/none.py"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.current_hash",
+          "value": "tampered"
+        }
+      ]
+    },
+    "04c-unused-none-local": {
+      "clause": "aeg",
+      "kind": "local",
+      "runner": "runner-c",
+      "value": "\"ci/none.py\"",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[runners.runner-c]\nkind = \"local\"\ndata = \"synthetic\"\nproof = []\nadapter = \"ci/none.py\"\n[gates]\n"
+            ]
+          ]
+        }
+      },
+      "setup_check": [
+        {
+          "op": "report",
+          "path": "runners.runner-c.used_by",
+          "value": []
+        }
+      ],
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-c",
+          "kind": "local"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py"
+          ]
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-c.current_hash",
+          "value": null
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.kind",
+          "value": "ci-hosted"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-c.files",
+          "value": [
+            "ci/none.py",
+            "tampered"
+          ]
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-c.adapter",
+            "message": "tampered",
+            "runner": "runner-c",
+            "file": "ci/none.py"
+          }
         },
         {
           "t": "set",
@@ -3564,6 +5826,95 @@
           "t": "set",
           "path": "runners.runner-a.current_hash",
           "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "04d-dot-slash": {
+      "clause": "d",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "\"./ci/adapter-a.py\"",
+      "today": "red",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "workflow = \"ci/runner-a.yml\"\n",
+              "workflow = \"ci/runner-a.yml\"\nadapter = \"./ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "expect": [
+        {
+          "op": "no_unknown_key_for_adapter"
+        },
+        {
+          "op": "runner_kind",
+          "runner": "runner-a",
+          "kind": "ci-hosted"
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.files",
+          "value": [
+            "./ci/adapter-a.py",
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "op": "report",
+          "path": "runners.runner-a.current_hash",
+          "value": {
+            "$hash_of": [
+              "./ci/adapter-a.py",
+              "ci/runner-a.yml"
+            ]
+          }
+        },
+        {
+          "op": "no_code",
+          "code": "RUNNER_FILE_MISSING"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.kind",
+          "value": "local"
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.files",
+          "value": [
+            "ci/adapter-a.py",
+            "ci/runner-a.yml"
+          ]
+        },
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "RUNNER_FILE_MISSING",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered",
+            "runner": "runner-a",
+            "file": "./ci/adapter-a.py"
+          }
         }
       ]
     },
@@ -3789,6 +6140,231 @@
           "value": "tampered"
         },
         {
+          "t": "exit",
+          "step": 1,
+          "value": 2
+        },
+        {
+          "t": "set",
+          "step": 2,
+          "path": "runners.runner-a.proofs.kill-shard.verdict",
+          "value": "stale"
+        },
+        {
+          "t": "set",
+          "step": 2,
+          "path": "runners.runner-a.proven",
+          "value": false
+        },
+        {
+          "t": "exit",
+          "step": 2,
+          "value": 1
+        }
+      ]
+    },
+    "04f-edit": {
+      "clause": "f",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "\"ci/adapter-a.py\"",
+      "today": "red",
+      "setup": {
+        "rows": [
+          [
+            "acme",
+            "infra:runner-a",
+            "red-canary",
+            "pass",
+            [
+              "ci/adapter-a.py",
+              "ci/runner-a.yml"
+            ]
+          ],
+          [
+            "acme",
+            "infra:runner-a",
+            "kill-shard",
+            "pass",
+            [
+              "ci/adapter-a.py",
+              "ci/runner-a.yml"
+            ]
+          ]
+        ],
+        "steps": [
+          {
+            "config": {
+              "base": "cfg_a"
+            }
+          },
+          {
+            "config": {
+              "base": "cfg_a"
+            },
+            "files": {
+              "ci/adapter-a.py": "# adapter-a, edited after the proofs passed\n"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "op": "proofs",
+          "step": 0,
+          "runner": "runner-a",
+          "verdicts": {
+            "red-canary": "pass",
+            "kill-shard": "pass"
+          }
+        },
+        {
+          "op": "report",
+          "step": 0,
+          "path": "runners.runner-a.proven",
+          "value": true
+        },
+        {
+          "op": "no_code",
+          "step": 0,
+          "code": "PROOF_STALE"
+        },
+        {
+          "op": "exit",
+          "step": 0,
+          "value": 0
+        },
+        {
+          "op": "no_unknown_key_for_adapter",
+          "step": 1
+        },
+        {
+          "op": "proofs",
+          "step": 1,
+          "runner": "runner-a",
+          "verdicts": {
+            "red-canary": "stale",
+            "kill-shard": "stale"
+          }
+        },
+        {
+          "op": "finding",
+          "step": 1,
+          "n": 1,
+          "match": {
+            "code": "PROOF_STALE",
+            "path": "runners.runner-a",
+            "runner": "runner-a",
+            "proof": "red-canary",
+            "proof_hash": {
+              "$hash_of": [
+                "ci/adapter-a.py",
+                "ci/runner-a.yml"
+              ]
+            },
+            "current_hash": {
+              "$hash_of": [
+                "ci/adapter-a.py",
+                "ci/runner-a.yml"
+              ],
+              "at": 1
+            }
+          }
+        },
+        {
+          "op": "finding",
+          "step": 1,
+          "n": 1,
+          "match": {
+            "code": "PROOF_STALE",
+            "path": "runners.runner-a",
+            "runner": "runner-a",
+            "proof": "kill-shard",
+            "proof_hash": {
+              "$hash_of": [
+                "ci/adapter-a.py",
+                "ci/runner-a.yml"
+              ]
+            },
+            "current_hash": {
+              "$hash_of": [
+                "ci/adapter-a.py",
+                "ci/runner-a.yml"
+              ],
+              "at": 1
+            }
+          }
+        },
+        {
+          "op": "report",
+          "step": 1,
+          "path": "runners.runner-a.current_hash",
+          "value": {
+            "$hash_of": [
+              "ci/adapter-a.py",
+              "ci/runner-a.yml"
+            ],
+            "at": 1
+          }
+        },
+        {
+          "op": "exit",
+          "step": 1,
+          "value": 1
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "step": 0,
+          "path": "runners.runner-a.proofs.kill-shard.verdict",
+          "value": "stale"
+        },
+        {
+          "t": "set",
+          "step": 0,
+          "path": "runners.runner-a.proven",
+          "value": false
+        },
+        {
+          "t": "add_finding",
+          "step": 0,
+          "finding": {
+            "code": "PROOF_STALE",
+            "path": "runners.runner-a",
+            "message": "tampered",
+            "runner": "runner-a",
+            "proof": "red-canary"
+          }
+        },
+        {
+          "t": "exit",
+          "step": 0,
+          "value": 1
+        },
+        {
+          "t": "add_finding",
+          "step": 1,
+          "finding": {
+            "code": "UNKNOWN_KEY",
+            "path": "runners.runner-a.adapter",
+            "message": "key 'adapter' is not a key of here",
+            "key": "adapter"
+          }
+        },
+        {
+          "t": "set",
+          "step": 1,
+          "path": "runners.runner-a.proofs.kill-shard.verdict",
+          "value": "pass"
+        },
+        {
+          "t": "set",
+          "step": 1,
+          "path": "runners.runner-a.proofs.red-canary.verdict",
+          "value": "pass"
+        },
+        {
           "t": "drop_findings",
           "step": 1,
           "code": "PROOF_STALE",
@@ -3827,26 +6403,15 @@
           "value": "tampered"
         },
         {
+          "t": "set",
+          "step": 1,
+          "path": "runners.runner-a.current_hash",
+          "value": "tampered"
+        },
+        {
           "t": "exit",
           "step": 1,
           "value": 2
-        },
-        {
-          "t": "set",
-          "step": 2,
-          "path": "runners.runner-a.proofs.kill-shard.verdict",
-          "value": "stale"
-        },
-        {
-          "t": "set",
-          "step": 2,
-          "path": "runners.runner-a.proven",
-          "value": false
-        },
-        {
-          "t": "exit",
-          "step": 2,
-          "value": 1
         }
       ]
     },
@@ -4580,6 +7145,166 @@
           }
         }
       ]
+    },
+    "04m-zero": {
+      "clause": "mirror b",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "0",
+      "today": "red",
+      "setup": {
+        "mirror": {
+          "value": "0"
+        }
+      },
+      "expect": [
+        {
+          "op": "mirror"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered"
+          }
+        }
+      ]
+    },
+    "04m-false": {
+      "clause": "mirror b",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "false",
+      "today": "red",
+      "setup": {
+        "mirror": {
+          "value": "false"
+        }
+      },
+      "expect": [
+        {
+          "op": "mirror"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered"
+          }
+        }
+      ]
+    },
+    "04m-empty-array": {
+      "clause": "mirror b",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "[]",
+      "today": "red",
+      "setup": {
+        "mirror": {
+          "value": "[]"
+        }
+      },
+      "expect": [
+        {
+          "op": "mirror"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered"
+          }
+        }
+      ]
+    },
+    "04m-empty-table": {
+      "clause": "mirror b",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "{}",
+      "today": "red",
+      "setup": {
+        "mirror": {
+          "value": "{}"
+        }
+      },
+      "expect": [
+        {
+          "op": "mirror"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered"
+          }
+        }
+      ]
+    },
+    "04m-padded": {
+      "clause": "mirror e",
+      "kind": "ci-hosted",
+      "runner": "runner-a",
+      "value": "\" ci/adapter-a.py \"",
+      "today": "red",
+      "setup": {
+        "mirror": {
+          "value": "\" ci/adapter-a.py \""
+        }
+      },
+      "expect": [
+        {
+          "op": "mirror"
+        }
+      ],
+      "must_read_red": [
+        {
+          "t": "set",
+          "path": "runners.runner-a.current_hash",
+          "value": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "t": "add_finding",
+          "finding": {
+            "code": "BAD_TYPE",
+            "path": "runners.runner-a.adapter",
+            "message": "tampered"
+          }
+        }
+      ]
     }
   },
   "mutants": [
@@ -4629,7 +7354,21 @@
         "04m-empty",
         "04m-spaces",
         "04m-none",
-        "04m-dir"
+        "04m-dir",
+        "04c-unused-none-ci",
+        "04c-unused-none-self",
+        "04c-unused-none-local",
+        "04d-dot-slash",
+        "04f-edit",
+        "04m-zero",
+        "04m-false",
+        "04m-empty-array",
+        "04m-empty-table",
+        "04m-padded",
+        "04-self-zero",
+        "04-self-false",
+        "04-self-emptyarray",
+        "04-self-emptytable"
       ],
       "why": "the key is read but its file never joins the hashed set: (b)/(c) runners stay complete, (d)/(e) files lack it"
     },
@@ -4676,9 +7415,89 @@
         "04-local-none",
         "04-local-dir",
         "04-local-file",
-        "04g-advisory"
+        "04g-advisory",
+        "04c-unused-none-local",
+        "04-local-zero",
+        "04-local-false",
+        "04-local-emptyarray",
+        "04-local-emptytable"
       ],
       "why": "the key joins every kind but local, which still answers UNKNOWN_KEY"
+    },
+    {
+      "name": "a missing adapter reported though no gate uses the runner",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "    if used and kind_ok:\n        for key, fname in missing:\n",
+          "replace": "    if kind_ok:\n        for key, fname in missing:\n            if not used and key not in ADAPTER_KEYS:\n                continue\n"
+        },
+        {
+          "find": "            if used_by:  # sample: local adapter missing\n",
+          "replace": "            if True:  # sample: local adapter missing\n"
+        }
+      ],
+      "rows": [
+        "04c-unused-blank",
+        "04c-unused-none-ci",
+        "04c-unused-none-self",
+        "04c-unused-none-local"
+      ],
+      "why": "a missing adapter breaks the proof of a runner no gate reads, where PC0 stays quiet about an unused runner"
+    },
+    {
+      "name": "a blank adapter listed in files",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "            missing.append((k, v))\n            continue\n",
+          "replace": "            missing.append((k, v))\n            if k in ADAPTER_KEYS:\n                files.append(v)\n            continue\n"
+        }
+      ],
+      "rows": [
+        "04-ci-empty",
+        "04-ci-spaces",
+        "04-self-empty",
+        "04-self-spaces",
+        "04-local-empty",
+        "04-local-spaces",
+        "04c-unused-blank",
+        "04m-empty",
+        "04m-spaces"
+      ],
+      "why": "the blank string joins the hashed list as a file named by nothing"
+    },
+    {
+      "name": "a falsy non-string adapter read as absent",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "        if k in tbl and k in allowed:\n            v = tbl[k]\n",
+          "replace": "        if k in tbl and k in allowed and not (k in ADAPTER_KEYS and not isinstance(tbl[k], str) and not tbl[k]):\n            v = tbl[k]\n"
+        },
+        {
+          "find": "    for k in keys:\n        if k not in tbl:\n            continue\n",
+          "replace": "    for k in keys:\n        if k not in tbl or (k in ADAPTER_KEYS and not isinstance(tbl[k], str) and not tbl[k]):\n            continue\n"
+        }
+      ],
+      "rows": [
+        "04m-zero",
+        "04m-false",
+        "04m-empty-array",
+        "04m-empty-table",
+        "04-self-zero",
+        "04-self-false",
+        "04-self-emptyarray",
+        "04-self-emptytable",
+        "04-local-zero",
+        "04-local-false",
+        "04-local-emptyarray",
+        "04-local-emptytable"
+      ],
+      "why": "0, false, [] and {} pass a truthiness test, so no BAD_TYPE comes and the hash reads complete, on every kind the rows run"
     }
   ]
 }

@@ -267,6 +267,11 @@ BAD_TYPE_LINE = ('                col.add("BAD_TYPE", dotted(path, k), f"{k} mus
                  'got=type_name(v))\n')
 STDOUT_LINE = '    sys.stdout.write(json.dumps(finite(rep), default=str, allow_nan=False) + "\\n")\n'
 LOCAL_FILES = '            info["files"] = files  # sample: local files\n'
+PLAIN_PATH = ('        else:\n            files.append(v)\n            if not os.path.isfile(full):\n'
+              '                missing.append((k, v))\n')
+TYPE_GUARD = '        if k in tbl and k in allowed:\n            v = tbl[k]\n'
+FALSY_GUARD = ('        if k in tbl and k in allowed and not (k in ADAPTER_KEYS and kind == "%s" and '
+               'not isinstance(tbl[k], str) and not tbl[k]):\n            v = tbl[k]\n')
 SAMPLE_BUILD = [
     ('KIND_KEYS = {\n    "local": COMMON_KEYS,\n    "ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge"),\n'
      '    "self-hosted-ephemeral": COMMON_KEYS + ("workflow", "infra", "result_schema", "approvals"),\n}\n',
@@ -325,6 +330,25 @@ SAMPLE_PATCHES = {
     "local runner always proven": ('        return info\n    files, missing, complete = runner_files(repo, tbl, kind)\n',
                                    '        info["proven"] = True\n        return info\n'
                                    '    files, missing, complete = runner_files(repo, tbl, kind)\n'),
+    "adapter path trimmed": (PLAIN_PATH, '        else:\n            if k in ADAPTER_KEYS:\n                v = v.strip()\n'
+                                         '                full = os.path.join(repo, v)\n'
+                                         '            files.append(v)\n            if not os.path.isfile(full):\n'
+                                         '                missing.append((k, v))\n'),
+    "adapter path normalized": (PLAIN_PATH, '        else:\n            if k in ADAPTER_KEYS:\n                v = os.path.normpath(v)\n'
+                                            '                full = os.path.join(repo, v)\n'
+                                            '            files.append(v)\n            if not os.path.isfile(full):\n'
+                                            '                missing.append((k, v))\n'),
+    "falsy adapter read as absent on local": (TYPE_GUARD, FALSY_GUARD % "local"),
+    "falsy adapter read as absent on self-hosted": (TYPE_GUARD, FALSY_GUARD % "self-hosted-ephemeral"),
+    "adapter accepted under tests": ('check_keys(col, ts, "tests", ("command", "anchor"), ("command",), label="tests")',
+                                     'check_keys(col, ts, "tests", ("command", "anchor", "adapter"), ("command",), '
+                                     'label="tests")'),
+    "adapter skipped among the gates": ("    for g, tbl in gates.items():\n        if not isinstance(tbl, dict):\n",
+                                        '    for g, tbl in gates.items():\n        if g == "adapter":\n'
+                                        '            continue\n        if not isinstance(tbl, dict):\n'),
+    "adapter skipped among the runners": ("        for name, tbl in rs.items():\n            if not isinstance(tbl, dict):\n",
+                                          '        for name, tbl in rs.items():\n            if name == "adapter":\n'
+                                          '                continue\n            if not isinstance(tbl, dict):\n'),
 }
 PATCH_ROWS = {  # the rows each patch must turn red: up to four per claim, picked from a full run of every row
     "ci kind refuses adapter": [
@@ -368,6 +392,17 @@ PATCH_ROWS = {  # the rows each patch must turn red: up to four per claim, picke
         "04-local-int", "04g-advisory", "04m-int", "04-local-bool", "05-example-rows", "05-example-norows",
         "05-adaptor", "05-fam-UNKNOWN_KEY",
     ],
+    "adapter path trimmed": ["04m-padded"],
+    "adapter path normalized": ["04d-dot-slash"],
+    "falsy adapter read as absent on local": [
+        "04-local-zero", "04-local-false", "04-local-emptyarray", "04-local-emptytable",
+    ],
+    "falsy adapter read as absent on self-hosted": [
+        "04-self-zero", "04-self-false", "04-self-emptyarray", "04-self-emptytable",
+    ],
+    "adapter accepted under tests": ["05-adapter-tests"],
+    "adapter skipped among the gates": ["05-adapter-gates"],
+    "adapter skipped among the runners": ["05-adapter-runners"],
 }
 
 
@@ -474,11 +509,29 @@ def adapter_free(text):
     return not (isinstance(runners, dict) and any(isinstance(t, dict) and "adapter" in t for t in runners.values()))
 
 
+def adapter_places(text):
+    """Where an `adapter` key sits outside every runner table: "top", "project", "tests", "gates" or "runners" (a key of
+    the runners table itself, so no runner)."""
+    try:
+        doc = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return []
+    places = ["top"] if "adapter" in doc else []
+    return places + [k for k in ("project", "tests", "gates", "runners")
+                     if isinstance(doc.get(k), dict) and "adapter" in doc[k]]
+
+
+def is_hash_ref(obj):
+    """{"$hash_of": files}: the files' digest once the seed has written them; with "at": i, once step i's files sit there."""
+    return isinstance(obj, dict) and set(obj) in ({"$hash_of"}, {"$hash_of", "at"})
+
+
 def hash_lists(obj, out):
+    """Every (files, at) pair a row asks for; at is None for the seeded bytes."""
+    if is_hash_ref(obj):
+        out.append((obj["$hash_of"], obj.get("at")))
+        return out
     if isinstance(obj, dict):
-        if list(obj) == ["$hash_of"]:
-            out.append(obj["$hash_of"])
-            return out
         for v in obj.values():
             hash_lists(v, out)
     elif isinstance(obj, list):
@@ -489,11 +542,11 @@ def hash_lists(obj, out):
 
 def resolve(obj, hashes):
     """{"$hash_of": files} -> the digest LG0.input_hash gave on the run's own copy; an unresolvable one raises."""
+    if is_hash_ref(obj):
+        got = hashes.get(canon([obj["$hash_of"], obj.get("at")]))
+        assert isinstance(got, str) and len(got) == 64, f"$hash_of {obj['$hash_of']} at {obj.get('at')} did not resolve: {got}"
+        return got
     if isinstance(obj, dict):
-        if list(obj) == ["$hash_of"]:
-            got = hashes.get(canon(obj["$hash_of"]))
-            assert isinstance(got, str) and len(got) == 64, f"$hash_of {obj['$hash_of']} did not resolve: {got}"
-            return got
         return {k: resolve(v, hashes) for k, v in obj.items()}
     if isinstance(obj, list):
         return [resolve(v, hashes) for v in obj]
@@ -789,13 +842,16 @@ class Lab:
             with open(os.path.join(repo, ".truth", "ledger.jsonl"), "a", encoding="utf-8") as f:
                 f.write(setup["ledger_append"])
 
-    def hashes_for(self, repo, row):
+    def hashes_for(self, repo, row, at=None):
+        """The digests of the lists a row asks for at one moment: at None the seeded bytes, at i the bytes after step i's files."""
         out = {}
-        for files in hash_lists([row.get("expect"), row.get("setup_check"), row.get("must_read_red")], []):
+        for files, when in hash_lists([row.get("expect"), row.get("setup_check"), row.get("must_read_red")], []):
+            if when != at:
+                continue
             try:
-                out[canon(files)] = self.lg0.input_hash(repo, files)[0]
+                out[canon([files, when])] = self.lg0.input_hash(repo, files)[0]
             except Exception as e:  # an unhashable list reads red where a case resolves it
-                out[canon(files)] = f"unhashable: {type(e).__name__}: {e}"
+                out[canon([files, when])] = f"unhashable: {type(e).__name__}: {e}"
         return out
 
     def drive_ig(self, repo, ig, config):
@@ -831,7 +887,10 @@ class Lab:
                 self.drive_ig(repo, setup["ig"], self.config_text(steps[0]["config"]))
             hashes = self.hashes_for(repo, row)
             views = []
-            for st in steps:
+            for i, st in enumerate(steps):
+                for rel, text in (st.get("files") or {}).items():  # a step may rewrite files, as an edit after a proof
+                    tpc.write(repo, rel, text)
+                hashes.update(self.hashes_for(repo, row, i))
                 self.write_config(repo, self.config_text(st["config"]))
                 res = self.run_pc(script, repo, setup.get("argv"))
                 rep, probs = parse_report(res)
@@ -1273,7 +1332,9 @@ def test_C_INFRA_04_row_today_label_matches_base(lab, rid):
 @pytest.mark.parametrize("name", MUT04, ids=ids_of(MUT04))
 def test_C_INFRA_04_doc_mutant_turns_rows_red(lab, name):
     """@claim C-INFRA-04 — each B_f mutant (the adapter left out of files; a blank adapter read as absent; UNKNOWN_KEY
-    kept for local), applied to SAMPLE, turns every row it names red, and none of them by an error."""
+    kept for local; a missing adapter reported though no gate uses the runner; a blank adapter listed in files; a falsy
+    non-string adapter read as absent), applied to SAMPLE, turns every row it names red, and none of them by an
+    error. Each mutant's list holds the rows it kills and no more (checked once against a full run of every row)."""
     lab.require()
     m = mutant_named(FX04, name)
     subject = "mutant-" + slug(name)
@@ -1285,15 +1346,28 @@ def test_C_INFRA_04_doc_mutant_turns_rows_red(lab, name):
 
 
 def test_C_INFRA_04_fixture_contract():
-    """@claim C-INFRA-04 — the known-bad file names this claim, lane, doc and base; it runs every value on every kind,
-    covers clauses a to h, the B_o row and the doc's mirror set; each row has tampers, and every count is whole and at
-    least one; each mutant's rows are rows of the file."""
+    """@claim C-INFRA-04 — the known-bad file names this claim, lane, doc and base; it runs every value on every kind
+    (the four falsy non-strings 0, false, [] and {} on self-hosted and local runners too), the unused-runner rows, the
+    path spelling row, the edit-after-proof row, clauses a to h, the B_o row and the doc's mirror set; each row has
+    tampers, and every count is whole and at least one; each mutant's rows are rows of the file."""
     assert FX04_ERR is None, FX04_ERR
     assert (FX04.get("claim"), FX04.get("lane"), FX04.get("doc"), FX04.get("base")) == (ID04, LANE, DOC_REL, BASE)
     cases = FX04["cases"]
     values = ("int", "bool", "array", "table", "empty", "spaces", "none", "dir", "file")
     missing = [f"04-{k}-{v}" for k in ("ci", "self", "local") for v in values if f"04-{k}-{v}" not in cases]
     assert not missing, f"value and kind rows missing: {missing}"
+    falsy = {"zero": "0", "false": "false", "emptyarray": "[]", "emptytable": "{}"}
+    for k in ("self", "local"):
+        for name, text in falsy.items():
+            rid = f"04-{k}-{name}"
+            assert rid in cases, f"falsy non-string row missing: {rid}"
+            row = cases[rid]
+            edits = row["setup"]["config"]["edits"]
+            assert row["value"] == text and any(f"adapter = {text}\n" in e[1] for e in edits), \
+                f"{rid}: the config does not hold `adapter = {text}`"
+    named = ["04c-unused-blank", "04c-unused-none-ci", "04c-unused-none-self", "04c-unused-none-local", "04d-dot-slash",
+             "04d-same-as-workflow", "04f-ledger", "04f-edit", "04f-ig", "04g-advisory", "04h-schema", "04h-schema-two"]
+    assert not [r for r in named if r not in cases], f"rows missing: {[r for r in named if r not in cases]}"
     clauses = set()
     for rid, row in cases.items():
         assert rid.startswith("04"), rid
@@ -1387,7 +1461,9 @@ def test_C_INFRA_05_doc_mutant_turns_corpus_red(lab, name):
 def test_C_INFRA_05_fixture_contract(lab):
     """@claim C-INFRA-05 — the corpus is the doc's: the example with and without rows, CFG_A minus the adapter with and
     without rows, the `adaptor` typo, one config per finding family of PC0, usage, a missing config and an unparsable
-    one; no config holds an adapter key; every row holds today and has tampers; the pair is red today."""
+    one; no runner table holds an adapter key; the key sits at the top level, under project, under tests, under gates
+    and in the runners table itself in five rows of its own (and in no other); every row holds today and has tampers;
+    the pair is red today."""
     lab.require()
     assert FX05_ERR is None, FX05_ERR
     assert (FX05.get("claim"), FX05.get("lane"), FX05.get("doc"), FX05.get("base")) == (ID05, LANE, DOC_REL, BASE)
@@ -1402,9 +1478,15 @@ def test_C_INFRA_05_fixture_contract(lab):
     codes = set(re.findall(r'col\.add\("([A-Z_]+)"', lab.pc0_text)) | set(re.findall(r'"(PROOF_[A-Z_]+)"', lab.pc0_text))
     families = {r["pc0"].get("family") for rid, r in cases.items() if rid.startswith("05-fam-")}
     assert len(codes) >= 1 and families == codes, f"PC0 codes {sorted(codes)}, family rows {sorted(families)}"
+    outside = {"05-adapter-top": "top", "05-adapter-project": "project", "05-adapter-tests": "tests",
+               "05-adapter-gates": "gates", "05-adapter-runners": "runners"}
+    assert not [r for r in outside if r not in cases], f"rows missing: {[r for r in outside if r not in cases]}"
     for rid, row in cases.items():
         assert row.get("today") == "green", f"{rid}: today {row.get('today')!r}"
-        assert adapter_free(lab.config_text(row["setup"]["config"])), f"{rid}: the config holds an adapter key"
+        text = lab.config_text(row["setup"]["config"])
+        assert adapter_free(text), f"{rid}: a runner table holds an adapter key"
+        assert adapter_places(text) == ([outside[rid]] if rid in outside else []), \
+            f"{rid}: the adapter key sits at {adapter_places(text)}"
         kinds = [t.get("t") for t in row.get("must_read_red") or []]
         assert kinds and set(kinds) <= {"stdout_append", "stderr_append", "exit_add"}, f"{rid}: tampers {kinds}"
     pair = FX05.get("red_today_pair", {}).get(PAIR)
