@@ -479,7 +479,7 @@ def snap(cdir):
 # ---- spies at the system boundary: GP and CH run for real, one log line per call ------------------------------------
 SPY = r'''#!@PY@
 """Test-harness spy (test_codebase_gate.py): logs one call, then runs the real script beside it."""
-import importlib.util, json, os, subprocess, sys
+import importlib.util, json, os, re, subprocess, sys
 REAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "@REAL@")
 if __name__ != "__main__":
     _spec = importlib.util.spec_from_file_location("_spy_real", REAL)
@@ -510,16 +510,17 @@ else:
         elif FAULT == "exit-mismatch":
             code = {0: 1, 1: 0, 2: 1}.get(code, code)
         elif FAULT == "late-exit2" and where:
-            # armed by the harness (out/pc.base, written just before the drive); the 2nd call of the drive reads exit 2
+            # armed by the harness (out/pc.armed exists only for the measured drive) and only for a call made from
+            # inside the check, whose parent process runs `codebase_gate.py check`: the drive may read the config
+            # as often as it likes
             odir = os.path.join(os.path.dirname(os.path.realpath(where)), "out")
             try:
-                with open(os.path.join(odir, "pc.base"), encoding="utf-8") as f:
-                    base = int(f.read().strip() or 0)
-                with open(os.path.join(odir, LOG), encoding="utf-8") as f:
-                    seen = len(f.read().splitlines())
-            except (OSError, ValueError):
-                base, seen = None, 0
-            if base is not None and seen - base >= 1:
+                armed = os.path.exists(os.path.join(odir, "pc.armed"))
+                parent = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(os.getppid())],
+                                        capture_output=True, text=True).stdout
+            except OSError:
+                armed, parent = False, ""
+            if armed and re.search(r"codebase_gate\.py\s+check(\s|$)", parent):
                 try:
                     rep = json.loads(out)
                 except ValueError:
@@ -1389,6 +1390,61 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": '    if v == "pass":', "with": '    if v in ("pass", "unknown"):'}]},
     {"name": "advisory read as pass on tier B", "claim": "C-CODE-03", "plant": [
         {"replace": '    if v == "advisory" and tier == "C":', "with": '    if v == "advisory":'}]},
+    {"name": 'the token taken from the last sorted code', "claim": 'C-CODE-03', "plant": [
+        {"replace": 'return codes[0], codes',
+         "with": 'return codes[-1], codes'}]},
+    {"name": 'the detail cut to the first code', "claim": 'C-CODE-03', "plant": [
+        {"replace": 'return codes[0], codes',
+         "with": 'return codes[0], codes[:1]'}]},
+    {"name": 'the token taken from a fixed list of codes', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    if v == "fail" and codes:\n'
+                    '        return codes[0], codes\n'),
+         "with": ('    known = [x for x in codes if x in ("PROOF_STALE", "PROOF_FAILED", "UNKNOWN_RUNNER")]\n'
+                 '    if v == "fail" and known:\n'
+                 '        return known[0], codes\n')}]},
+    {"name": 'tier C read as proven whatever the verdict', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                    '    if v == "pass":\n'
+                    '        return None\n'),
+         "with": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                 '    if v == "pass" or tier == "C":\n'
+                 '        return None\n')}]},
+    {"name": '`fail` read as proven on tier B', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                    '    if v == "pass":\n'
+                    '        return None\n'),
+         "with": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                 '    if v == "pass" or (v == "fail" and tier == "B"):\n'
+                 '        return None\n')}]},
+    {"name": 'an exit 2 inside the check read by its body on tier B', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'),
+         "with": ('    if rc == 2 and tier == "A":\n')}]},
+    {"name": 'an exit 2 inside the check read by its body on tier C', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'),
+         "with": ('    if rc == 2 and tier != "C":\n')}]},
+    {"name": 'any exit 2 inside the check read by its body', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    reason = rep.get("reason")\n'
+                    '    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'
+                    '        return "PROOF_UNREAD", []\n'),
+         "with": ''}]},
     {"name": '`fixtures: "unlocked"` accepted', "claim": "C-CODE-04", "plant": [
         {"replace": '    if ans.get("fixtures") != "ok":',
          "with": '    if ans.get("fixtures") not in ("ok", "unlocked"):'}]},
@@ -1875,7 +1931,7 @@ def observe(lab, variant, cid, key, case, mutant=None):
             ob["oracle_error"] = f"{type(e).__name__}: {e}"
         tail = subst(case["raw"], table) if "raw" in case else \
             ["drive", "--repo", repo, "--slug", "widget", "--handoff", x["h"], "--tier", case["tier"]] + args
-        put(os.path.join(cdir, "out", "pc.base"), str(len(read_lines(os.path.join(cdir, "out", "pc.log")))))
+        put(os.path.join(cdir, "out", "pc.armed"), "1")
         ob["before"] = snap(cdir)
         try:
             p = subprocess.run([sys.executable, "-I", cg] + tail, cwd=os.path.join(cdir, "cwd"), env=case_env(cdir),
@@ -2122,6 +2178,8 @@ def judge_row(ob, obj, o, e, spies):
     want = {"gate": "codebase", "tier": o["tier"], "runner": o["runner"], "kind": o["kind"],
             "verdict_before": o["verdict"], "advisory": o["verdict"] == "advisory", "step": step,
             "token": e.get("token")}
+    if e.get("unread"):  # C-CODE-03: no mapping reaches the report when the check did not accept PC's answer
+        want.update(runner=None, kind=None, verdict_before=None, advisory=False)
     for k, v in want.items():
         if rep.get(k) != v or type(rep.get(k)) is not type(v):
             probs.append(f"report {k} {rep.get(k)!r}, not {v!r}")

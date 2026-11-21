@@ -707,26 +707,27 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Covers.** E-CODE-02; design defaults 6 and 8; open question 4.
 
-**Predicate.** The check reads the mapping verdict v = `report.gates.codebase[T].verdict` before anything else:
+**Predicate.** The check reads PC's answer and takes the mapping verdict v = `report.gates.codebase[T].verdict` before anything else. v alone decides, on every tier:
 - `pass`: go on.
 - `advisory`: tier B gives token `ADVISORY_RUNNER` with detail = the mapping's findings; tier C goes on with advisory true (a pass row may follow); tier A never reads advisory (PC reads it `fail` with `ADVISORY_RUNNER`).
-- `fail`: token = the first sorted code; detail = all the mapping's codes (`UNKNOWN_RUNNER` included).
-- `unknown`: token `PROOF_UNREAD`, detail []. This covers PC exit 1 with an unknown mapping (for example `slug = 1`), PC exit 2 `no ledger: ` on tier A or B before any proof row, and, inside the check, any other PC exit 2.
+- `fail`: token = the first sorted code; detail = all the mapping's codes, sorted, from `PROOF_MISSING` (a proof with no row), `PROOF_FAILED`, `PROOF_STALE`, `PROOF_OPEN_FINDING` and `UNKNOWN_RUNNER`. One mapping can hold two codes (a proof row red at the current hash plus a stale proof; a proof with no row plus a stale one): the token names the first, the detail lists both. Tier B and tier C read `fail` like tier A: tier C on an undefined runner gives `UNKNOWN_RUNNER` and runs nothing.
+- `unknown`: token `PROOF_UNREAD`, detail [], on every tier, tier C included (tier C on the CI runner with no ledger yet). This covers PC exit 1 with an unknown mapping (for example `slug = 1`) and PC exit 2 `no ledger: ` on tier A or B before any proof row.
+- An answer the check cannot use reads like `unknown` too (token `PROOF_UNREAD`, detail [], no run): PC exit 2 for any reason other than `no ledger: ` (for example `ledger replay failed (...)` on a read inside the check, after the drive's own read went fine), or no mapping object for the tier. The report then holds no mapping: `runner`, `kind` and `verdict_before` null, `advisory` false. A `no ledger: ` exit 2 on tier C comes from the other tiers' mappings and leaves tier C's own verdict standing.
 - A failing proof read makes proof_ok false, so the drive forces: an old codebase pass never hides a red proof. An old pass followed by a proof re-run red on the same hash gives a fail row and no adapter `run` call. A runner-file edit gives `PROOF_STALE` on tier A with no run. Findings of other runners, other gates, and global findings outside the mapping leave the row green.
 
 **Scope.** The proof-read step and the drive's force rule.
 
 **Min class.** E4 (rows) + E3.
 
-**Violation.** A pass row while the mapping reads fail or unknown on tier A or B; a run after a failing read; a resume skip that hides a red proof.
+**Violation.** A pass row while the mapping reads fail or unknown on any tier, or advisory on tier A or B; a run after a failing read; a resume skip that hides a red proof; the token or detail naming fewer or other codes than the mapping holds; a report that names a runner, kind or verdict PC's answer never gave.
 
-**Check.** IG then CG on tier A (pass); an adapter edit then CG (`PROOF_STALE`, no `run` line in the adapter log); canary no-red after an old pass (fail row); tier B on `local` (`ADVISORY_RUNNER`); tier C on `local` with no ledger (goes on, advisory true); tier A with no ledger (`PROOF_UNREAD`); an unknown runner name (`UNKNOWN_RUNNER`); a second runner's broken file (row stays green).
+**Check.** IG then CG on tier A (pass); an adapter edit then CG (`PROOF_STALE`, no `run` line in the adapter log); canary no-red after an old pass (fail row); tier B on `local` (`ADVISORY_RUNNER`); tier C on `local` with no ledger (goes on, advisory true); tier A with no ledger (`PROOF_UNREAD`); an unknown runner name on tier A, B and C (`UNKNOWN_RUNNER`); a second runner's broken file (row stays green). Two codes in one mapping: a red proof row at the current hash after an adapter edit (token `PROOF_FAILED`, detail `PROOF_FAILED` and `PROOF_STALE`), a proof with no row alone (`PROOF_MISSING`) and with an adapter edit (token `PROOF_MISSING`, both codes in the detail). Tier C on the CI runner with no ledger (`PROOF_UNREAD`, no run). PC answering exit 2 `ledger replay failed` to the read inside the check, on tier A, B and C, while the drive's own read went fine (`PROOF_UNREAD`, no run, no mapping in the report).
 
-**B_f.** `C-CODE-03.codebase-script.json`; mutants: resume read before the proof; `unknown` read as pass; advisory read as pass on tier B.
+**B_f.** `C-CODE-03.codebase-script.json`; mutants: resume read before the proof; `unknown` read as pass; advisory read as pass on tier B; the token taken from the last sorted code; the detail cut to the first code; the token taken from a fixed list of codes; tier C read as proven whatever the verdict; `fail` read as proven on tier B; an exit 2 inside the check read by its body on tier B; an exit 2 inside the check read by its body on tier C; any exit 2 inside the check read by its body.
 
 **B_o.** T7 then an adapter edit in a live REPO: a second row reading `PROOF_STALE`.
 
-**Tautology notes.** "No run" gets read from the adapter log, never from the report's `step`.
+**Tautology notes.** "No run" gets read from the adapter log, never from the report's `step`. The token order gets proven by mappings with two codes, since with one code the first and the last sorted code look alike. The exit-2 fault fires only for the PC call made inside the check (its parent process runs `codebase_gate.py check`), so the drive's own reads stay true and the fixture does not depend on how often the drive reads the config. The unusable-answer cases pin the report's `runner`, `kind`, `verdict_before` and `advisory` against the real PC mapping (null when PC's answer did not reach the check).
 
 **Today.** Red: CG does not exist.
 
