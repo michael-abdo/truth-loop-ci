@@ -30,6 +30,7 @@ import json
 import os
 import posixpath
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -86,7 +87,8 @@ CFG_REL = ".truth/pipeline.toml"
 FIX1, FIX2 = "fixtures/known-bad/C-ACME-01.json", "fixtures/known-bad/C-ACME-02.json"
 RUN_MODES = ("all-pass", "one-fail", "one-skip", "one-missing", "other-commit", "short-commit", "env-error", "empty",
              "no-merged", "merged-false", "merged-string", "bad-json", "bad-schema", "bad-status", "missing-key",
-             "env-error-string", "exit-3", "extra-id", "two-objects")
+             "env-error-string", "exit-3", "extra-id", "two-objects", "upper-commit", "two-fail", "two-missing",
+             "merged-one", "results-list", "extra-bad-status", "error-status", "fail-missing", "hang")
 LOCAL_MODES = ("all-pass", "one-fail", "no-file", "exit-1", "hang")
 CANARY_MODES = ("yes", "no-red", "hang", "silent", "edit-during")
 GIT = shutil.which("git")
@@ -166,48 +168,73 @@ if args[:1] == ["canary"]:
         sys.exit(0)
     print(f"canary {proof}: ok")
     sys.exit(0)
+MODES = RUN.split("+")  # one mode, or several joined by "+" (the token-order pairs)
+if "hang" in MODES:
+    time.sleep(20)
 c = head()
 obj = all_pass(c)
 obj.update({"merged": True, "shards": 2})
 res = obj["results"]
-if RUN == "one-fail":
-    res[IDS[1]] = "fail"
-elif RUN == "one-skip":
-    res[IDS[1]] = "skip"
-elif RUN == "one-missing":
-    del res[IDS[1]]
-elif RUN == "other-commit":
-    obj["commit"] = c[:-1] + format(int(c[-1], 16) ^ 1, "x")
-elif RUN == "short-commit":
-    obj["commit"] = c[:12]
-elif RUN == "env-error":
-    obj["env_error"] = True
-elif RUN == "empty":
-    obj["results"] = {}
-elif RUN == "no-merged":
-    del obj["merged"]
-elif RUN == "merged-false":
-    obj["merged"] = False
-elif RUN == "merged-string":
-    obj["merged"] = "true"
-elif RUN == "bad-schema":
-    obj["schema"] = "truth-run-result/2"
-elif RUN == "bad-status":
-    res[IDS[1]] = "passed"
-elif RUN == "missing-key":
-    del obj["env_error"]
-elif RUN == "env-error-string":
-    obj["env_error"] = "false"
-elif RUN == "extra-id":
-    res["@EXTRA@"] = "fail"
-if RUN == "bad-json":
+for MODE in MODES:
+    if MODE == "one-fail":
+        res[IDS[1]] = "fail"
+    elif MODE == "one-skip":
+        res[IDS[1]] = "skip"
+    elif MODE == "one-missing":
+        del res[IDS[1]]
+    elif MODE == "other-commit":
+        obj["commit"] = c[:-1] + format(int(c[-1], 16) ^ 1, "x")
+    elif MODE == "short-commit":
+        obj["commit"] = c[:12]
+    elif MODE == "env-error":
+        obj["env_error"] = True
+    elif MODE == "empty":
+        obj["results"] = {}
+        res = obj["results"]
+    elif MODE == "no-merged":
+        del obj["merged"]
+    elif MODE == "merged-false":
+        obj["merged"] = False
+    elif MODE == "merged-string":
+        obj["merged"] = "true"
+    elif MODE == "bad-schema":
+        obj["schema"] = "truth-run-result/2"
+    elif MODE == "bad-status":
+        res[IDS[1]] = "passed"
+    elif MODE == "missing-key":
+        del obj["env_error"]
+    elif MODE == "env-error-string":
+        obj["env_error"] = "false"
+    elif MODE == "extra-id":
+        res["@EXTRA@"] = "fail"
+    elif MODE == "upper-commit":
+        obj["commit"] = c.upper()
+    elif MODE == "two-fail":
+        res[IDS[0]] = "fail"
+        res[IDS[1]] = "fail"
+    elif MODE == "two-missing":
+        del res[IDS[0]]
+        del res[IDS[1]]
+        res["@EXTRA@"] = "pass"
+    elif MODE == "fail-missing":
+        res[IDS[0]] = "fail"
+        del res[IDS[1]]
+    elif MODE == "merged-one":
+        obj["merged"] = 1
+    elif MODE == "results-list":
+        obj["results"] = []
+    elif MODE == "extra-bad-status":
+        res["@EXTRA@"] = "passed"
+    elif MODE == "error-status":
+        res[IDS[1]] = "error"
+if "bad-json" in MODES:
     print("not json")
-elif RUN == "two-objects":
+elif "two-objects" in MODES:
     print(json.dumps(obj))
     print(json.dumps(obj))
 else:
     print(json.dumps(obj))
-sys.exit(3 if RUN == "exit-3" else 0)
+sys.exit(3 if "exit-3" in MODES else 0)
 '''
 
 LOCAL = '"""acme local test runner stub (test harness, section 0.3): the local runs."""\n' + STUB_COMMON + r'''
@@ -303,7 +330,8 @@ def rev(repo, spec, env):
 def build_repo(dest, home, canary="yes", run_mode="all-pass", local="all-pass"):
     """Section 0.2, steps 1-8, into dest/repo; the stub logs land in dest/out. Returns commit 1."""
     assert GIT, "git is not on PATH: red, never a skip (section 0.5)"
-    assert canary in CANARY_MODES and run_mode in RUN_MODES and local in LOCAL_MODES, (canary, run_mode, local)
+    assert canary in CANARY_MODES and local in LOCAL_MODES and all(m in RUN_MODES for m in run_mode.split("+")), \
+        (canary, run_mode, local)
     env = harness_env(home)
     repo, out = os.path.join(dest, "repo"), os.path.join(dest, "out")
     os.makedirs(repo)
@@ -451,7 +479,7 @@ def snap(cdir):
 # ---- spies at the system boundary: GP and CH run for real, one log line per call ------------------------------------
 SPY = r'''#!@PY@
 """Test-harness spy (test_codebase_gate.py): logs one call, then runs the real script beside it."""
-import importlib.util, json, os, subprocess, sys
+import importlib.util, json, os, re, subprocess, sys
 REAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "@REAL@")
 if __name__ != "__main__":
     _spec = importlib.util.spec_from_file_location("_spy_real", REAL)
@@ -481,6 +509,43 @@ else:
             code = 3
         elif FAULT == "exit-mismatch":
             code = {0: 1, 1: 0, 2: 1}.get(code, code)
+        elif FAULT == "array":
+            out, code = "[]\n", 1
+        elif FAULT in ("unlisted", "unlisted3", "okfalse", "okone", "listed"):
+            # a CH that lies about a sound answer: the real answer with one field changed (never what real CH prints)
+            try:
+                rep = json.loads(out)
+            except ValueError:
+                rep = {}
+            if FAULT == "okone":
+                rep["ok"] = 1  # a number, not a boolean
+            elif FAULT == "listed":
+                rep["edited"] = ["tests/ghost.py"]  # a change listed beside ok true and exit 0
+            else:
+                rep["ok"] = False  # unlisted: exit 1, unlisted3: exit 3, okfalse: the exit stays
+            out = json.dumps(rep) + "\n"
+            if FAULT == "unlisted":
+                code = 1
+            elif FAULT == "unlisted3":
+                code = 3
+        elif FAULT == "late-exit2" and where:
+            # armed by the harness (out/pc.armed exists only for the measured drive) and only for a call made from
+            # inside the check, whose parent process runs `codebase_gate.py check`: the drive may read the config
+            # as often as it likes
+            odir = os.path.join(os.path.dirname(os.path.realpath(where)), "out")
+            try:
+                armed = os.path.exists(os.path.join(odir, "pc.armed"))
+                parent = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(os.getppid())],
+                                        capture_output=True, text=True).stdout
+            except OSError:
+                armed, parent = False, ""
+            if armed and re.search(r"codebase_gate\.py\s+check(\s|$)", parent):
+                try:
+                    rep = json.loads(out)
+                except ValueError:
+                    rep = {}
+                rep.update(ok=False, exit=2, reason="ledger replay failed (injected); 1 mapping(s) read unknown")
+                out, code = json.dumps(rep) + "\n", 2
     rec.update(stdout=out, exit=code)
     if where:
         with open(os.path.join(os.path.dirname(os.path.realpath(where)), "out", LOG), "a", encoding="utf-8") as f:
@@ -493,7 +558,11 @@ BADCHECK = '#!@PY@\n"""Test-harness check that prints no report (the CHECK_UNREA
     'raise SystemExit(1)\n'
 FAULTS = {"pc-two-objects": ("pc", "two-objects"), "pc-exit-3": ("pc", "exit-3"),
           "pc-exit-mismatch": ("pc", "exit-mismatch"), "gp-void": ("gp", "void"), "gp-notjson": ("gp", "notjson"),
-          "gp-badcheck": ("gp", "badcheck")}
+          "gp-badcheck": ("gp", "badcheck"), "pc-late-exit2": ("pc", "late-exit2"),
+          "ch-two-objects": ("ch", "two-objects"), "ch-notjson": ("ch", "notjson"), "ch-array": ("ch", "array"),
+          "ch-exit-3": ("ch", "unlisted3"), "ch-exit-mismatch": ("ch", "exit-mismatch"),
+          "ch-unlisted-fail": ("ch", "unlisted"), "ch-ok-false-exit-0": ("ch", "okfalse"),
+          "ch-ok-one": ("ch", "okone"), "ch-listed-exit-0": ("ch", "listed")}
 LEAN = shutil.ignore_patterns("__pycache__", "*.pyc", "test_*.py")
 PC0_PATCH = {"name": "PC0 (section 0.1: X0 plus the adapter key)", "plant": [
     {"replace": '"ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge"),',
@@ -561,7 +630,7 @@ def make_tree(lab, base, fault=None, cg_text=None):
         put(os.path.join(t, CG_REL), SAMPLE_CG if cg_text is None else cg_text, 0o755)
     who, mode = FAULTS.get(fault, (None, ""))
     spy_install(t, GP_REL, "--repo", "gp.log", mode if who == "gp" else "")
-    spy_install(t, CH_REL, "--root", "ch.log")
+    spy_install(t, CH_REL, "--root", "ch.log", mode if who == "ch" else "")
     if who == "pc":
         spy_install(t, PC_REL, "--repo", "pc.log", mode)
     if fault == "gp-badcheck":
@@ -607,6 +676,7 @@ HEX40 = re.compile(r"[0-9a-f]{40}")
 DIGITS = re.compile(r"[0-9]+")
 TIERS = ("A", "B", "C")
 CAP = 100
+BYTE_CAP = 65536
 DEFAULT_N = 540
 DEFAULT_CFG = ".truth/pipeline.toml"
 SINGLE = ("--repo", "--slug", "--handoff", "--tier", "--config", "--timeout")
@@ -729,6 +799,8 @@ def parse(argv, sub):
         for v in vals:
             if not rel_ok(v):
                 return None, f"{f} {v!r}: blank, absolute, a .. segment or a line break"
+    if not os.path.isdir(a["repo"]):
+        return None, f"--repo {a['repo']!r} is not an existing folder"
     return a, None
 
 
@@ -737,9 +809,10 @@ def map_ok(cm):
 
 
 def fixtures_ok(fx):
-    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("id_pattern"), str)
-            and isinstance(fx.get("claim_ids"), list) and isinstance(fx.get("files"), list) and fx["files"] != []
-            and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))
+    """Malformed = not an object holding a string dir and a non-empty files list of objects with a string path.
+    A bad id_pattern or claim_ids does not refuse: CH exits 2 on it and the re-hash gives HANDOFF_CHECK_FAILED."""
+    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("files"), list)
+            and fx["files"] != [] and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))
 
 
 def handoff_paths(h):
@@ -1175,7 +1248,15 @@ def check(argv):
     rep.update(gate="codebase", tier=a["tier"], runner=c["runner"], kind=c["kind"], verdict_before=c["verdict"],
                advisory=c["verdict"] == "advisory", commit=c["commit"], tree=c["tree"], handoff_check=hc,
                run_exit=c["run_exit"])
-    print(json.dumps({k: rep[k] for k in REPORT_KEYS}))
+    line = json.dumps({k: rep[k] for k in REPORT_KEYS})
+    cut = CAP
+    while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:  # one shared cut, lowered until the line fits
+        cut -= 1
+        rep["detail"] = rep["detail"][:cut]
+        if isinstance(hc, dict):
+            rep["handoff_check"] = {k: (v[:cut] if isinstance(v, list) else v) for k, v in hc.items()}
+        line = json.dumps({k: rep[k] for k in REPORT_KEYS})
+    print(line)
     sys.exit(0 if rep["step"] is None else 1)
 
 
@@ -1203,17 +1284,233 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": "mapping_step, handoff_step", "with": "handoff_step, mapping_step"}]},
     {"name": "`claims_map: null` refused", "claim": "C-CODE-01", "plant": [
         {"replace": 'h["claims_map"] is not None and ', "with": ""}]},
+    {"name": 'the slug matched as a prefix', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'SLUG_RE.fullmatch(a["slug"])',
+         "with": 'SLUG_RE.match(a["slug"])'}]},
+    {"name": 'the slug anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'SLUG_RE.fullmatch(a["slug"])',
+         "with": 're.match(r"[A-Za-z0-9][A-Za-z0-9._-]*$", a["slug"])'}]},
+    {"name": 'the tier folded to upper case', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if a["tier"] not in TIERS:',
+         "with": 'if a["tier"].upper() not in TIERS:'}]},
+    {"name": 'the timeout read as a loose integer', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.fullmatch(r"\\s*[+-]?[0-9_]+\\s*", a["timeout"]) or int(a["timeout"]) < 1:'}]},
+    {"name": 'the timeout checked with isdigit', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not a["timeout"].isdigit() or int(a["timeout"]) < 1:'}]},
+    {"name": 'the timeout anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.match(r"[0-9]+$", a["timeout"]) or int(a["timeout"]) < 1:'}]},
+    {"name": 'a leading zero in the timeout refused', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.fullmatch(r"[1-9][0-9]*", a["timeout"]):'}]},
+    {"name": 'the repo folder left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if not os.path.isdir(a["repo"]):\n'
+                    '        return None, f"--repo {a[\'repo\']!r} is not an existing folder"\n'),
+         "with": ''}]},
+    {"name": 'a carriage return allowed in a flag path', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and "\\r" not in p and "\\n" not in p)',
+         "with": ' and "\\n" not in p)'}]},
+    {"name": 'the blank and line-break checks kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (isinstance(v, str) and not v.startswith("/") and ".." not in v.split("/"))):\n')}]},
+    {"name": 'the .. check kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (v.strip() != "" and not v.startswith("/") and "\\r" not in v and "\\n" not in v)):\n')}]},
+    {"name": 'the absolute check kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (v.strip() != "" and ".." not in v.split("/") and "\\r" not in v and "\\n" not in v)):\n')}]},
+    {"name": 'a .. inside a name refused in a flag path', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'and ".." not in p.split("/")',
+         "with": 'and ".." not in p'}]},
+    {"name": 'a .. inside a name refused in a handoff path', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if p.startswith("/") or ".." in p.split("/"):',
+         "with": 'if p.startswith("/") or ".." in p:'}]},
+    {"name": 'a folder accepted as the config', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'os.path.isfile(os.path.join(c["repo"], c["cfg"]))',
+         "with": 'os.path.exists(os.path.join(c["repo"], c["cfg"]))'}]},
+    {"name": 'only the first JSON object of the handoff read', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            h = one_object(f.read())\n'),
+         "with": ('            _t = f.read().strip()\n'
+                 '            try:\n'
+                 '                h, _e = json.JSONDecoder().raw_decode(_t)\n'
+                 '            except ValueError:\n'
+                 '                h = None\n'
+                 '            if not isinstance(h, dict):\n'
+                 '                h = None\n')}]},
+    {"name": 'a number allowed among the test ids', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'all(isinstance(i, str) and i for i in ids)',
+         "with": 'all(i for i in ids)'}]},
+    {"name": 'a carriage return allowed in test_command', "claim": 'C-CODE-01', "plant": [
+        {"replace": '"\\n" not in tc and "\\r" not in tc',
+         "with": '"\\n" not in tc'}]},
+    {"name": 'fixtures read by truthiness', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "fixtures" in h and not fixtures_ok(h["fixtures"]):',
+         "with": 'if h.get("fixtures") and not fixtures_ok(h["fixtures"]):'}]},
+    {"name": 'absent fixtures refused as no_handoff', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "fixtures" in h and not fixtures_ok(h["fixtures"]):',
+         "with": 'if not fixtures_ok(h.get("fixtures")):'}]},
+    {"name": 'an empty fixtures file list accepted', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and fx["files"] != []',
+         "with": ''}]},
+    {"name": 'fixtures checked as an object only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("files"), list)\n'
+                    '            and fx["files"] != [] and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))\n'),
+         "with": ('    return isinstance(fx, dict)\n')}]},
+    {"name": 'claims_map read by truthiness', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "claims_map" in h and h["claims_map"] is not None and not map_ok(h["claims_map"]):',
+         "with": 'if h.get("claims_map") and not map_ok(h["claims_map"]):'}]},
+    {"name": 'the claims_map path left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if map_ok(h.get("claims_map")):\n'
+                    '        paths.append(h.get("claims_map")["path"])\n'),
+         "with": ''}]},
+    {"name": 'the fixtures dir left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'paths += [fx["dir"]] + [e["path"] for e in fx["files"]]',
+         "with": 'paths += [e["path"] for e in fx["files"]]'}]},
+    {"name": 'claims_path left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if isinstance(h.get("claims_path"), str):\n'
+                    '        paths.append(h["claims_path"])\n'),
+         "with": ''}]},
+    {"name": 'id_pattern and claim_ids checked before the re-hash', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and fx["files"] != []',
+         "with": ' and fx["files"] != [] and isinstance(fx.get("id_pattern"), str) and isinstance(fx.get("claim_ids"), list) and fx["claim_ids"] != []'}]},
+    {"name": 'an id_pattern that does not compile refused as no_handoff', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('def fixtures_ok(fx):\n'),
+         "with": ('def _compiles(p):\n'
+                 '    try:\n'
+                 '        re.compile(p)\n'
+                 '        return True\n'
+                 '    except (re.error, TypeError):\n'
+                 '        return False\n'
+                 '\n'
+                 '\n'
+                 'def fixtures_ok(fx):\n')},
+        {"replace": ' and fx["files"] != []',
+         "with": ' and fx["files"] != [] and _compiles(fx.get("id_pattern"))'}]},
+    {"name": 'any letter accepted in the head', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'HEX40 = re.compile(r"[0-9a-f]{40}")',
+         "with": 'HEX40 = re.compile(r"[0-9a-z]{40}")'}]},
+    {"name": 'the head anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'HEX40 = re.compile(r"[0-9a-f]{40}")',
+         "with": ('class _H:\n'
+                 '    def fullmatch(self, s):\n'
+                 '        return re.match(r"[0-9a-f]{40}$", s)\n'
+                 '\n'
+                 '\n'
+                 'HEX40 = _H()')}]},
+    {"name": 'a code path read as one pool', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'
+                    '        if not code_files(c["repo"], tracked, [cp], c["owned"]):\n'
+                    '            return "code_path_empty", f"--code-path {cp} holds no tracked regular file outside the owned set"\n'),
+         "with": ('    if c["a"]["code_path"] and not code_files(c["repo"], tracked, c["a"]["code_path"], c["owned"]):\n'
+                 '        return "code_path_empty", "none"\n')}]},
+    {"name": 'only the first --code-path checked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'),
+         "with": ('    for cp in c["a"]["code_path"][:1]:\n')}]},
+    {"name": 'only the last --code-path checked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'),
+         "with": ('    for cp in c["a"]["code_path"][-1:]:\n')}]},
     {"name": "the commit step before the re-hash", "claim": "C-CODE-02", "plant": [
         {"replace": '("rehash", rehash), ("commit", commit_step)',
          "with": '("commit", commit_step), ("rehash", rehash)'}]},
     {"name": "the cap dropped", "claim": "C-CODE-02", "plant": [
         {"replace": '    rep["detail"] = rep["detail"][:CAP]', "with": '    rep["detail"] = rep["detail"]'}]},
+    {"name": 'the check exits 2 on a failed step', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'sys.exit(0 if rep["step"] is None else 1)',
+         "with": 'sys.exit(0 if rep["step"] is None else 2)'}]},
+    {"name": 'the byte cap dropped', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('BYTE_CAP = 65536\n'),
+         "with": ('BYTE_CAP = 10 ** 9\n')}]},
+    {"name": 'only the detail cut to fit the byte cap', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('            rep["handoff_check"] = {k: (v[:cut] if isinstance(v, list) else v) for k, v in hc.items()}\n'),
+         "with": ('            pass\n')}]},
+    {"name": 'the line cut to a margin under the byte cap', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:',
+         "with": 'while len(line.encode("utf-8")) + 1 >= BYTE_CAP - 4096 and cut > 0:'}]},
+    {"name": 'detail_count taken after the byte-cap trim', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('        rep["detail"] = rep["detail"][:cut]\n'),
+         "with": ('        rep["detail"] = rep["detail"][:cut]\n'
+                 '        rep["detail_count"] = len(rep["detail"])\n')}]},
+    {"name": 'the detail cut only for the re-hash step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] == "rehash" else rep["detail"]\n')}]},
+    {"name": 'the detail left uncut for the commit step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] != "commit" else rep["detail"]\n')}]},
+    {"name": 'the detail left uncut for the run step', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
+         "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] != "run" else rep["detail"]\n')}]},
+    {"name": 'commit and tree left null on a failed proof read', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'advisory=c["verdict"] == "advisory", commit=c["commit"], tree=c["tree"], handoff_check=hc,',
+         "with": ('advisory=c["verdict"] == "advisory", commit=None if rep["step"] == "proof_read" else c["commit"],\n'
+                 '               tree=None if rep["step"] == "proof_read" else c["tree"], handoff_check=hc,')}]},
+    {"name": 'the cut fixed at the count that fits one width', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:  # one shared cut, lowered until the line fits\n'
+                    '        cut -= 1\n'),
+         "with": ('    if len(line.encode("utf-8")) + 1 >= BYTE_CAP:\n'
+                 '        cut = 77\n')}]},
     {"name": "resume read before the proof", "claim": "C-CODE-03", "plant": [
         {"replace": "    force = not (proof_ok and commit_ok)", "with": "    force = not commit_ok"}]},
     {"name": "`unknown` read as pass", "claim": "C-CODE-03", "plant": [
         {"replace": '    if v == "pass":', "with": '    if v in ("pass", "unknown"):'}]},
     {"name": "advisory read as pass on tier B", "claim": "C-CODE-03", "plant": [
         {"replace": '    if v == "advisory" and tier == "C":', "with": '    if v == "advisory":'}]},
+    {"name": 'the token taken from the last sorted code', "claim": 'C-CODE-03', "plant": [
+        {"replace": 'return codes[0], codes',
+         "with": 'return codes[-1], codes'}]},
+    {"name": 'the detail cut to the first code', "claim": 'C-CODE-03', "plant": [
+        {"replace": 'return codes[0], codes',
+         "with": 'return codes[0], codes[:1]'}]},
+    {"name": 'the token taken from a fixed list of codes', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    if v == "fail" and codes:\n'
+                    '        return codes[0], codes\n'),
+         "with": ('    known = [x for x in codes if x in ("PROOF_STALE", "PROOF_FAILED", "UNKNOWN_RUNNER")]\n'
+                 '    if v == "fail" and known:\n'
+                 '        return known[0], codes\n')}]},
+    {"name": 'tier C read as proven whatever the verdict', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                    '    if v == "pass":\n'
+                    '        return None\n'),
+         "with": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                 '    if v == "pass" or tier == "C":\n'
+                 '        return None\n')}]},
+    {"name": '`fail` read as proven on tier B', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                    '    if v == "pass":\n'
+                    '        return None\n'),
+         "with": ('    codes = sorted(str(x) for x in m.get("findings") or [])\n'
+                 '    if v == "pass" or (v == "fail" and tier == "B"):\n'
+                 '        return None\n')}]},
+    {"name": 'an exit 2 inside the check read by its body on tier B', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'),
+         "with": ('    if rc == 2 and tier == "A":\n')}]},
+    {"name": 'an exit 2 inside the check read by its body on tier C', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'),
+         "with": ('    if rc == 2 and tier != "C":\n')}]},
+    {"name": 'any exit 2 inside the check read by its body', "claim": 'C-CODE-03', "plant": [
+        {"replace": ('def pc_report(repo, cfg_abs):\n'),
+         "with": ('def pc_report(repo, cfg_abs, strict=True):\n')},
+        {"replace": ('    if p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n'),
+         "with": ('    if strict and p.returncode == 2 and not (isinstance(reason, str) and reason.startswith(("no ledger: ", "zero gates: "))):\n')},
+        {"replace": ('    rc, rep, why = pc_report(c["repo"], cfg_abs)\n'),
+         "with": ('    rc, rep, why = pc_report(c["repo"], cfg_abs, strict=False)\n')},
+        {"replace": ('    reason = rep.get("reason")\n'
+                    '    if rc == 2 and (tier != "C" or not (isinstance(reason, str) and reason.startswith("no ledger: "))):\n'
+                    '        return "PROOF_UNREAD", []\n'),
+         "with": ''}]},
     {"name": '`fixtures: "unlocked"` accepted', "claim": "C-CODE-04", "plant": [
         {"replace": '    if ans.get("fixtures") != "ok":',
          "with": '    if ans.get("fixtures") not in ("ok", "unlocked"):'}]},
@@ -1222,12 +1519,333 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
     {"name": "CH found through PATH", "claim": "C-CODE-04", "plant": [
         {"replace": 'CH = os.path.normpath(os.path.join(HERE, "..", "..", "execute", "scripts", "check_handoff.py"))',
          "with": 'CH = __import__("shutil").which("check_handoff.py") or "check_handoff.py"'}]},
+    {"name": '`edited` ignored', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("edited", "missing", "added")',
+         "with": '("missing", "added")'}]},
+    {"name": '`missing` ignored', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("edited", "missing", "added")',
+         "with": '("edited", "added")'}]},
+    {"name": 'the union read from the first non-empty list only', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('            union |= {str(x) for x in ans[k]}\n'),
+         "with": ('            union |= {str(x) for x in ans[k]}\n'
+                 '            if union:\n'
+                 '                break\n')}]},
+    {"name": "the detail left in CH's order", "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'),
+         "with": ('    union = []\n')},
+        {"replace": ('            union |= {str(x) for x in ans[k]}\n'),
+         "with": ('            union += [str(x) for x in ans[k]]\n')},
+        {"replace": ('        return "HANDOFF_CHECK_FAILED", sorted(union)\n'),
+         "with": ('        return "HANDOFF_CHECK_FAILED", union\n')},
+        {"replace": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], sorted(str(d) for d in bad[1])',
+         "with": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], [str(d) for d in bad[1]]'}]},
+    {"name": 'the claims map token checked before the lists', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'
+                    '    for k in ("edited", "missing", "added"):\n'
+                    '        if isinstance(ans.get(k), list):\n'
+                    '            union |= {str(x) for x in ans[k]}\n'
+                    '    if union:\n'
+                    '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                    '    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'),
+         "with": ('    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n'
+                 '    union = set()\n'
+                 '    for k in ("edited", "missing", "added"):\n'
+                 '        if isinstance(ans.get(k), list):\n'
+                 '            union |= {str(x) for x in ans[k]}\n'
+                 '    if union:\n'
+                 '        return "HANDOFF_CHECK_FAILED", sorted(union)\n')}]},
+    {"name": 'the fixtures token checked before the lists', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    union = set()\n'
+                    '    for k in ("edited", "missing", "added"):\n'
+                    '        if isinstance(ans.get(k), list):\n'
+                    '            union |= {str(x) for x in ans[k]}\n'
+                    '    if union:\n'
+                    '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                    '    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'),
+         "with": ('    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    union = set()\n'
+                 '    for k in ("edited", "missing", "added"):\n'
+                 '        if isinstance(ans.get(k), list):\n'
+                 '            union |= {str(x) for x in ans[k]}\n'
+                 '    if union:\n'
+                 '        return "HANDOFF_CHECK_FAILED", sorted(union)\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n')}]},
+    {"name": 'the fixtures token checked before the claims map token', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'),
+         "with": ('    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n')}]},
+    {"name": 'the exit-1 token checked before the two locks', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'
+                    '    if ans.get("fixtures") != "ok":\n'
+                    '        return "FIXTURES_NOT_LOCKED", []\n'
+                    '    if p.returncode == 1:\n'
+                    '        return "HANDOFF_CHECK_FAILED", []\n'
+                    '    return None\n'),
+         "with": ('    if p.returncode == 1:\n'
+                 '        return "HANDOFF_CHECK_FAILED", []\n'
+                 '    if ans.get("claims_map") != "ok":\n'
+                 '        return "CLAIMS_MAP_NOT_OK", []\n'
+                 '    if ans.get("fixtures") != "ok":\n'
+                 '        return "FIXTURES_NOT_LOCKED", []\n'
+                 '    return None\n')}]},
+    {"name": 'claims_map not ok passes', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if ans.get("claims_map") != "ok":\n'
+                    '        return "CLAIMS_MAP_NOT_OK", []\n'),
+         "with": ''}]},
+    {"name": 'CH run without `-I`', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'p = subprocess.run([sys.executable, "-I", CH, h_abs, "--root", c["repo"]]',
+         "with": 'p = subprocess.run([sys.executable, CH, h_abs, "--root", c["repo"]]'}]},
+    {"name": 'CH given a relative handoff path', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'p = subprocess.run([sys.executable, "-I", CH, h_abs, "--root", c["repo"]]',
+         "with": 'p = subprocess.run([sys.executable, "-I", CH, norm(c["a"]["handoff"]), "--root", c["repo"]]'}]},
+    {"name": 'handoff_check left null', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    c["handoff_check"] = ans\n'),
+         "with": ''}]},
+    {"name": "handoff_check lists left in CH's order", "claim": 'C-CODE-04', "plant": [
+        {"replace": 'sorted(v, key=str)[:CAP] if isinstance(v, list)',
+         "with": 'v[:CAP] if isinstance(v, list)'}]},
+    {"name": 'handoff_check `added` not cut', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'sorted(v, key=str)[:CAP] if isinstance(v, list) else v',
+         "with": 'sorted(v, key=str)[:CAP] if isinstance(v, list) and k != "added" else v'}]},
+    {"name": 'CH exit 2 read as a plain answer', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'if p.returncode not in (0, 1):',
+         "with": 'if p.returncode not in (0, 1, 2):'}]},
+    {"name": 'a CH exit outside 0 and 1 accepted', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if p.returncode not in (0, 1):\n'
+                    '        return "HANDOFF_CHECK_FAILED", [f"check_handoff.py exit {p.returncode}"]\n'),
+         "with": ''}]},
+    {"name": "CH's stdout read by its first JSON object", "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    ans = one_object(p.stdout)\n'
+                    '    c["handoff_check"] = ans\n'),
+         "with": ('    try:\n'
+                 '        ans = json.JSONDecoder().raw_decode(p.stdout.strip())[0]\n'
+                 '    except ValueError:\n'
+                 '        ans = None\n'
+                 '    ans = ans if isinstance(ans, dict) else None\n'
+                 '    c["handoff_check"] = ans\n')}]},
+    {"name": 'handoff_check holding any JSON value CH printed', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    ans = one_object(p.stdout)\n'
+                    '    c["handoff_check"] = ans\n'),
+         "with": ('    ans = one_object(p.stdout)\n'
+                 '    try:\n'
+                 '        c["handoff_check"] = json.loads(p.stdout)\n'
+                 '    except ValueError:\n'
+                 '        c["handoff_check"] = None\n')}]},
+    {"name": 'an unreadable CH answer given an empty detail', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('        return "HANDOFF_CHECK_FAILED", ["check_handoff.py printed not exactly one JSON object"]\n'),
+         "with": ('        return "HANDOFF_CHECK_FAILED", []\n')}]},
+    {"name": 'ok and the exit code not compared', "claim": 'C-CODE-04', "plant": [
+        {"replace": 'if not isinstance(ans.get("ok"), bool) or ans["ok"] is not (p.returncode == 0):',
+         "with": 'if not isinstance(ans.get("ok"), bool):'}]},
+    {"name": 'ok compared by equality, a number 1 read as true', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if not isinstance(ans.get("ok"), bool) or ans["ok"] is not (p.returncode == 0):\n'),
+         "with": ('    if ans.get("ok") != (p.returncode == 0):\n')}]},
+    {"name": 'an exit 1 with nothing listed read as a pass', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if p.returncode == 1:\n'
+                    '        return "HANDOFF_CHECK_FAILED", []\n'
+                    '    return None\n'
+                    '\n'
+                    '\n'
+                    'def commit_step'),
+         "with": ('    return None\n'
+                 '\n'
+                 '\n'
+                 'def commit_step')}]},
+    {"name": 'the lists read only after an exit 1', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('    if union:\n'),
+         "with": ('    if union and p.returncode == 1:\n')}]},
+    {"name": 'the re-hash left out on tiers A and B', "claim": 'C-CODE-04', "plant": [
+        {"replace": '("rehash", rehash)',
+         "with": '("rehash", rehash if a["tier"] == "C" else (lambda _c: None))'}]},
+    {"name": 'the test run reached after a re-hash failure', "claim": 'C-CODE-04', "plant": [
+        {"replace": ('sorted(str(d) for d in bad[1])\n'
+                    '            break\n'),
+         "with": ('sorted(str(d) for d in bad[1])\n'
+                 '            if name != "rehash":\n'
+                 '                break\n')}]},
     {"name": "untracked files ignored", "claim": "C-CODE-05", "plant": [
         {"replace": '"--untracked-files=all"', "with": '"--untracked-files=no"'}]},
     {"name": "`--is-ancestor` arguments swapped", "claim": "C-CODE-05", "plant": [
         {"replace": 'head, "HEAD"', "with": '"HEAD", head'}]},
     {"name": "the pre-read after resume", "claim": "C-CODE-05", "plant": [
         {"replace": "    force = not (proof_ok and commit_ok)", "with": "    force = not proof_ok"}]},
+    {"name": 'an owned path matched as a string prefix', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                 '                   and not any(p.startswith(o) for o in owned)})')}]},
+    {"name": 'a code path matched as a string prefix', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(p.startswith(cp) for cp in cps))\n'
+                 '                   and not any(under(p, o) for o in owned)})')}]},
+    {"name": 'a path equal to an owned path not read as owned', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                 '                   and not any(p.startswith(o + "/") for o in owned)})')}]},
+    {"name": '`.truth` left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {norm(a["handoff"])}\n')}]},
+    {"name": 'the handoff left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {".truth"}\n')}]},
+    {"name": 'the claims map left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        owned.add(norm(h["claims_map"]["path"]))\n'),
+         "with": ('        pass\n')}]},
+    {"name": 'the --owned values left out of the owned set', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return owned | {norm(o) for o in a["owned"]}\n'),
+         "with": ('    return owned\n')}]},
+    {"name": 'only the first --code-path used', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    cps = [norm(cp) for cp in code_paths]\n'
+                    '    return sorted({p for p in paths'),
+         "with": ('    cps = [norm(cp) for cp in code_paths[:1]]\n'
+                 '    return sorted({p for p in paths')}]},
+    {"name": 'only the last --code-path used', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    cps = [norm(cp) for cp in code_paths]\n'
+                    '    return sorted({p for p in paths'),
+         "with": ('    cps = [norm(cp) for cp in code_paths[-1:]]\n'
+                 '    return sorted({p for p in paths')}]},
+    {"name": 'untracked files listed one directory deep', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--untracked-files=all"',
+         "with": '"--untracked-files=normal"'}]},
+    {"name": 'only untracked files counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if entry[:2] == "??":\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'deleted files not counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if "D" not in entry[:2]:\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'staged-only entries not counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        paths.append(entry[3:])\n'),
+         "with": ('        if entry[1] != " ":\n'
+                 '            paths.append(entry[3:])\n')}]},
+    {"name": 'the status read as lines, without -z', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--porcelain=v1", "-z", "--untracked-files=all"',
+         "with": '"--porcelain=v1", "--untracked-files=all"'},
+        {"replace": ('    fields = out.decode("utf-8", "surrogateescape").split("\\0")\n'),
+         "with": ('    fields = out.decode("utf-8", "surrogateescape").splitlines()\n')}]},
+    {"name": 'a rename counted as a pair', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    paths, i = [], 0\n'),
+         "with": ('    paths, i, pair = [], 0, {}\n')},
+        {"replace": ('                paths.append(fields[i])\n'),
+         "with": ('                paths.append(fields[i])\n'
+                 '                pair[fields[i]], pair[entry[3:]] = entry[3:], fields[i]\n')},
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": ('    return sorted({p for p in paths if (not cps or any(under(q, cp) for cp in cps for q in (p, pair.get(p, p))))\n'
+                 '                   and not any(under(p, o) for o in owned)})')}]},
+    {"name": 'the descent checked before the tree', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    if dirty:\n'
+                    '        return "tree_dirty", dirty\n'
+                    '    head = c["h"].get("tests_worktree_head")\n'
+                    '    if not descended(c["repo"], head):\n'
+                    '        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('    head = c["h"].get("tests_worktree_head")\n'
+                 '    if not descended(c["repo"], head):\n'
+                 '        return "not_descended", [str(head)]\n'
+                 '    if dirty:\n'
+                 '        return "tree_dirty", dirty\n'
+                 '    return None\n')}]},
+    {"name": 'a head equal to HEAD read as not descended', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    rc, _ = git(repo, "merge-base", "--is-ancestor", head, "HEAD")\n'
+                    '    return rc == 0\n'),
+         "with": ('    rc, _ = git(repo, "merge-base", "--is-ancestor", head, "HEAD")\n'
+                 '    rc2, out2 = git(repo, "rev-parse", "--verify", "HEAD")\n'
+                 '    return rc == 0 and out2.decode().strip() != head\n')}]},
+    {"name": 'the force flag leaving out the descent', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    force = not (proof_ok and commit_ok)\n'),
+         "with": ('    force = not (proof_ok and dirty == [])\n')}]},
+    {"name": 'a failing git status read as clean in the check', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    if dirty is None:\n'
+                    '        return "tree_dirty", ["git status failed"]\n'),
+         "with": ''}]},
+    {"name": 'a failing git status read as clean in the pre-read', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    commit_ok = dirty == [] and descended(repo, c["head"])\n'),
+         "with": ('    commit_ok = not dirty and descended(repo, c["head"])\n')}]},
+    {"name": 'the tree staged with git add -A', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('def commit_step(c):\n'),
+         "with": ('def commit_step(c):\n'
+                 '    git(c["repo"], "add", "-A")\n')}]},
+    {"name": 'an empty commit made on a pass', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('        return "not_descended", [str(head)]\n'
+                 '    git(c["repo"], "-c", "user.name=m", "-c", "user.email=m@m", "commit", "-q", "--allow-empty", "-m", "x")\n'
+                 '    return None\n')}]},
+    {"name": "HEAD reset to the tests' head", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "reset", "-q", "--hard", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": "the tests' head checked out", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "checkout", "-q", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": "the tests' head merged in", "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'),
+         "with": ('        git(c["repo"], "-c", "user.name=m", "-c", "user.email=m@m", "merge", "-q", "-s", "ours", "--allow-unrelated-histories", "-m", "x", str(head))\n'
+                 '        return "not_descended", [str(head)]\n')}]},
+    {"name": 'HEAD pushed to origin', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        return "not_descended", [str(head)]\n'
+                    '    return None\n'),
+         "with": ('        return "not_descended", [str(head)]\n'
+                 '    git(c["repo"], "push", "-q", "origin", "HEAD")\n'
+                 '    return None\n')}]},
+    {"name": 'ignored files counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": '"--untracked-files=all"',
+         "with": '"--untracked-files=all", "--ignored"'}]},
+    {"name": 'the old path of a rename left out', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('        if "R" in entry[:2] or "C" in entry[:2]:\n'
+                    '            if i < len(fields) and fields[i]:\n'
+                    '                paths.append(fields[i])\n'
+                    '            i += 1\n'),
+         "with": ('        if "R" in entry[:2] or "C" in entry[:2]:\n'
+                 '            i += 1\n')}]},
+    {"name": 'a path outside the code paths counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": '    return sorted({p for p in paths if not any(under(p, o) for o in owned)})'}]},
+    {"name": 'owned paths counted', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))\n'
+                    '                   and not any(under(p, o) for o in owned)})'),
+         "with": '    return sorted({p for p in paths if (not cps or any(under(p, cp) for cp in cps))})'}]},
+    {"name": 'the head left out of the detail', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'return "not_descended", [str(head)]',
+         "with": 'return "not_descended", []'}]},
+    {"name": 'the pre-read leaving out the descent', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'commit_ok = dirty == [] and descended(repo, c["head"])',
+         "with": 'commit_ok = dirty == []'}]},
+    {"name": 'the pre-read leaving out the tree', "claim": 'C-CODE-05', "plant": [
+        {"replace": 'commit_ok = dirty == [] and descended(repo, c["head"])',
+         "with": 'commit_ok = descended(repo, c["head"])'}]},
+    {"name": 'the pre-read counting owned paths', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('dirty = dirty_paths(repo, a["code_path"], c["owned"])\n'
+                    '    commit_ok'),
+         "with": ('dirty = dirty_paths(repo, a["code_path"], set())\n'
+                 '    commit_ok')}]},
+    {"name": 'the pre-read ignoring the code paths', "claim": 'C-CODE-05', "plant": [
+        {"replace": ('dirty = dirty_paths(repo, a["code_path"], c["owned"])\n'
+                    '    commit_ok'),
+         "with": ('dirty = dirty_paths(repo, [], c["owned"])\n'
+                 '    commit_ok')}]},
+    {"name": 'git run without --no-optional-locks', "claim": 'C-CODE-05', "plant": [
+        {"replace": '["git", "--no-optional-locks", "-C", repo, *args]',
+         "with": '["git", "-C", repo, *args]'}]},
     {"name": "skip read as green", "claim": "C-CODE-06", "plant": [
         {"replace": 'res[i] != "pass"', "with": 'res[i] not in ("pass", "skip")'}]},
     {"name": "a prefix match on commit", "claim": "C-CODE-06", "plant": [
@@ -1237,11 +1855,210 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": '    cmd = c["h"]["test_command"]', "with": '    cmd = c["cfg"]["tests"]["command"]'}]},
     {"name": "`merged` read as truthy", "claim": "C-CODE-06", "plant": [
         {"replace": 'obj.get("merged") is not True', "with": 'not obj.get("merged")'}]},
+    {"name": 'a case-folded match on commit', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    if obj["commit"] != c["commit"]:',
+         "with": '    if str(obj["commit"]).lower() != c["commit"]:'}]},
+    {"name": 'the detail left in handoff order', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    missing = sorted(i for i in ids if i not in res)',
+         "with": '    missing = [i for i in ids if i not in res]'},
+        {"replace": '    red = sorted(i for i in ids if res[i] != "pass")',
+         "with": '    red = [i for i in ids if res[i] != "pass"]'},
+        {"replace": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], sorted(str(d) for d in bad[1])',
+         "with": 'rep["step"], rep["token"], rep["detail"] = name, bad[0], [str(d) for d in bad[1]]'}]},
+    {"name": 'error read as green', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'res[i] != "pass"',
+         "with": 'res[i] not in ("pass", "error")'}]},
+    {"name": '`merged` compared with equals', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'obj.get("merged") is not True',
+         "with": 'obj.get("merged") != True'}]},
+    {"name": 'a results list read as empty', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if not isinstance(res, dict):\n'
+                    '        return "RESULT_UNREADABLE", ["results is not an object"]\n'),
+         "with": ('    if isinstance(res, list):\n'
+                 '        res = {}\n'
+                 '    if not isinstance(res, dict):\n'
+                 '        return "RESULT_UNREADABLE", ["results is not an object"]\n')}]},
+    {"name": 'status read for the handoff ids only', "claim": 'C-CODE-06', "plant": [
+        {"replace": '    odd = sorted(k for k, s in res.items() if s not in STATUSES)',
+         "with": '    odd = sorted(k for k, s in res.items() if s not in STATUSES and k in c["h"]["test_ids"])'}]},
+    {"name": 'the adapter given N plus 60 seconds', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('timeout=n)\n'
+                    '            except subprocess.TimeoutExpired:\n'
+                    '                return "RESULT_UNREADABLE", [f"the adapter ran past'),
+         "with": ('timeout=n + 60)\n'
+                 '            except subprocess.TimeoutExpired:\n'
+                 '                return "RESULT_UNREADABLE", [f"the adapter ran past')}]},
+    {"name": 'the ids file written sorted', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'f.write("".join(i + "\\n" for i in c["h"]["test_ids"]))',
+         "with": 'f.write("".join(i + "\\n" for i in sorted(c["h"]["test_ids"])))'}]},
+    {"name": 'the local command run through a shell', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n)',
+         "with": 'p = subprocess.run(cmd, shell=True, cwd=repo, env=env, capture_output=True, text=True, timeout=n)'}]},
+    {"name": 'the local command given N plus 60 seconds', "claim": 'C-CODE-06', "plant": [
+        {"replace": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n)',
+         "with": 'p = subprocess.run(shlex.split(cmd), cwd=repo, env=env, capture_output=True, text=True, timeout=n + 60)'}]},
+    {"name": 'the commit checked before the status', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    odd = sorted(k for k, s in res.items() if s not in STATUSES)\n'
+                    '    if odd:\n'
+                    '        return "RESULT_UNREADABLE", [f"a status outside pass, fail, skip, error for {odd[0]}"]\n'
+                    '    if obj["commit"] != c["commit"]:\n'
+                    '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'),
+         "with": ('    if obj["commit"] != c["commit"]:\n'
+                 '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'
+                 '    odd = sorted(k for k, s in res.items() if s not in STATUSES)\n'
+                 '    if odd:\n'
+                 '        return "RESULT_UNREADABLE", [f"a status outside pass, fail, skip, error for {odd[0]}"]\n')}]},
+    {"name": 'env_error checked before the commit', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if obj["commit"] != c["commit"]:\n'
+                    '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n'
+                    '    if obj["env_error"]:\n'
+                    '        return "ENV_ERROR", []\n'),
+         "with": ('    if obj["env_error"]:\n'
+                 '        return "ENV_ERROR", []\n'
+                 '    if obj["commit"] != c["commit"]:\n'
+                 '        return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]\n')}]},
+    {"name": 'the empty set checked before env_error', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    if obj["env_error"]:\n'
+                    '        return "ENV_ERROR", []\n'
+                    '    if not res:\n'
+                    '        return "EMPTY_RESULT", []\n'),
+         "with": ('    if not res:\n'
+                 '        return "EMPTY_RESULT", []\n'
+                 '    if obj["env_error"]:\n'
+                 '        return "ENV_ERROR", []\n')}]},
+    {"name": 'a failing id checked before a missing id', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    missing = sorted(i for i in ids if i not in res)\n'
+                    '    if missing:\n'
+                    '        return "ID_MISSING", missing\n'
+                    '    red = sorted(i for i in ids if res[i] != "pass")\n'
+                    '    if red:\n'
+                    '        return "ID_NOT_GREEN", red\n'),
+         "with": ('    red = sorted(i for i in ids if i in res and res[i] != "pass")\n'
+                 '    if red:\n'
+                 '        return "ID_NOT_GREEN", red\n'
+                 '    missing = sorted(i for i in ids if i not in res)\n'
+                 '    if missing:\n'
+                 '        return "ID_MISSING", missing\n')}]},
+    {"name": 'the merge flag checked before the ids', "claim": 'C-CODE-06', "plant": [
+        {"replace": ('    ids = c["h"]["test_ids"]\n'
+                    '    missing = sorted(i for i in ids if i not in res)\n'),
+         "with": ('    if c["kind"] == "ci-hosted" and obj.get("merged") is not True:\n'
+                 '        return "UNMERGED_SHARD_RESULT", []\n'
+                 '    ids = c["h"]["test_ids"]\n'
+                 '    missing = sorted(i for i in ids if i not in res)\n')}]},
     {"name": "owned paths left in", "claim": "C-CODE-07", "plant": [
         {"replace": 'code_files(repo, c["tracked"], a["code_path"], c["owned"])',
          "with": 'code_files(repo, c["tracked"], a["code_path"], ())'}]},
     {"name": "the runner files left out", "claim": "C-CODE-07", "plant": [
         {"replace": "    inputs |= set(runner_files)\n", "with": ""}]},
+    {"name": 'the fixture files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if isinstance(h.get("fixtures"), dict):\n'
+                    '        inputs |= {e["path"] for e in h["fixtures"]["files"]}\n'),
+         "with": ''}]},
+    {"name": 'the test files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} | {e["path"] for e in h["test_files"]}',
+         "with": 'inputs = {c["h_rel"], c["cfg"]}'}]},
+    {"name": 'the claims map left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if map_ok(h.get("claims_map")):\n'
+                    '        inputs.add(h["claims_map"]["path"])\n'),
+         "with": ''}]},
+    {"name": 'the config left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} |',
+         "with": 'inputs = {c["h_rel"]} |'}]},
+    {"name": 'the handoff left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = {c["h_rel"], c["cfg"]} |',
+         "with": 'inputs = {c["cfg"]} |'}]},
+    {"name": 'the code files left out of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    inputs |= set(code_files(repo, c["tracked"], a["code_path"], c["owned"]))\n'),
+         "with": ''}]},
+    {"name": 'the code paths ignored in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs |= set(code_files(repo, c["tracked"], a["code_path"], c["owned"]))',
+         "with": 'inputs |= set(code_files(repo, c["tracked"], [], c["owned"]))'}]},
+    {"name": 'the regular-file filter dropped from the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(under(p, o) for o in owned))'},
+        {"replace": 'if isinstance(p, str)} if regular(repo, p))',
+         "with": 'if isinstance(p, str)} if True)'}]},
+    {"name": 'a tracked symlink read as a regular file', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        return stat.S_ISREG(os.lstat(os.path.join(repo, rel)).st_mode)\n'),
+         "with": ('        return stat.S_ISREG(os.stat(os.path.join(repo, rel)).st_mode)\n')}]},
+    {"name": 'the inputs not sorted', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = [p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p)]'}]},
+    {"name": 'the inputs listed twice', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = sorted(p for p in [norm(p) for p in list(inputs) + list(inputs)] if regular(repo, p))'}]},
+    {"name": 'an owned path matched as a string prefix in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p.startswith(o) for o in owned) and regular(repo, p))'}]},
+    {"name": 'the config folder matched as a string prefix in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(under(p, o) for o in owned) and not p.startswith(".truth") and regular(repo, p))'}]},
+    {"name": 'an owned file read as a folder in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p.startswith(o + "/") for o in owned) and regular(repo, p))'}]},
+    {"name": 'an owned folder read as a plain file in the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'and not any(under(p, o) for o in owned) and regular(repo, p))',
+         "with": 'and not any(p == o for o in owned) and regular(repo, p))'}]},
+    {"name": '`.truth` left out of the owned set of the inputs', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    owned = {".truth", norm(a["handoff"])}\n'),
+         "with": ('    owned = {norm(a["handoff"])}\n')}]},
+    {"name": 'the stage named wrong', "claim": 'C-CODE-07', "plant": [
+        {"replace": '"--stage", "codebase"]',
+         "with": '"--stage", "codebase2"]'}]},
+    {"name": 'every run forced', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'force = not (proof_ok and commit_ok)',
+         "with": 'force = True'}]},
+    {"name": 'no run forced', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'force = not (proof_ok and commit_ok)',
+         "with": 'force = False'}]},
+    {"name": 'the resume probe carries a timeout', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if a["resume_only"]:\n'
+                    '        cmd.append("--resume-only")\n'),
+         "with": ('    if a["resume_only"]:\n'
+                 '        cmd += ["--resume-only", "--timeout", str(n + 60)]\n')}]},
+    {"name": 'the resume probe forced like a run', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('    if a["resume_only"]:\n'
+                    '        cmd.append("--resume-only")\n'),
+         "with": ('    if a["resume_only"]:\n'
+                 '        cmd += ["--resume-only"] + (["--force"] if force else [])\n')}]},
+    {"name": 'the check command without the config', "claim": 'C-CODE-07', "plant": [
+        {"replace": '"--handoff", c["h_rel"], "--tier", a["tier"], "--config", c["cfg"]]',
+         "with": '"--handoff", c["h_rel"], "--tier", a["tier"]]'}]},
+    {"name": 'the check command without the code paths', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        for cp in a["code_path"]:\n'
+                    '            cmd += ["--code-path", cp]\n'),
+         "with": ''}]},
+    {"name": 'the check command without the owned paths', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('        for o in a["owned"]:\n'
+                    '            cmd += ["--owned", o]\n'),
+         "with": ''}]},
+    {"name": 'the check run without -I', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += ["--", sys.executable, "-I", os.path.abspath(__file__), "check"',
+         "with": 'cmd += ["--", sys.executable, os.path.abspath(__file__), "check"'}]},
+    {"name": 'the runner files taken from another tier', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'runner = c["mapping"]["runner"]',
+         "with": 'runner = "local"'}]},
+    {"name": 'the runner files made absolute', "claim": 'C-CODE-07', "plant": [
+        {"replace": ('inputs |= set(runner_files)\n'),
+         "with": ('inputs |= {os.path.join(repo, p) for p in runner_files}\n')}]},
+    {"name": 'the GP timeout without its 60 s margin', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += (["--force"] if force else []) + ["--timeout", str(n + 60)]',
+         "with": 'cmd += (["--force"] if force else []) + ["--timeout", str(n)]'}]},
+    {"name": 'the check timeout with a 60 s margin', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'cmd += ["--timeout", str(n)]',
+         "with": 'cmd += ["--timeout", str(n + 60)]'}]},
+    {"name": 'an untracked file read as a code file', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'rc, out = git(repo, "ls-files", "-z")',
+         "with": 'rc, out = git(repo, "ls-files", "-z", "--cached", "--others")'}]},
+    {"name": 'git ls-files read without -z', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'rc, out = git(repo, "ls-files", "-z")',
+         "with": 'rc, out = git(repo, "ls-files")'},
+        {"replace": '.split("\\0") if x})',
+         "with": '.split("\\n") if x})'}]},
+    {"name": 'the input names not normalized', "claim": 'C-CODE-07', "plant": [
+        {"replace": 'inputs = sorted(p for p in {norm(p) for p in inputs if isinstance(p, str)} if regular(repo, p))',
+         "with": 'inputs = sorted(p for p in {p for p in inputs if isinstance(p, str)} if regular(repo, p))'}]},
 )}
 
 
@@ -1249,9 +2066,11 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
 EMPTY_CG = "import sys\nsys.exit(0)\n"  # the null target: prints nothing, exits 0
 KINDS = ("refusal", "row", "skip", "resume_only", "unreadable")
 STEP_NAMES = ("ig", "lg_row", "cg", "append", "write", "rm", "mkdir", "symlink", "commit", "git", "handoff", "cfg",
-              "pad")
-CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red"}
-ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@")
+              "pad", "padfx", "dirty")
+CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red", "stale"}
+# stale: tracked paths that get a new mtime AFTER the settle, so the index holds old stat data for them and a git
+# read that refreshes the index on its own (no --no-optional-locks) rewrites it, which the git snapshot shows.
+ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@", "@ONE@")
 
 
 class SetupError(Exception):
@@ -1293,6 +2112,12 @@ def one_obj(text):
     except ValueError:
         return None
     return obj if isinstance(obj, dict) and end == len(s) else None
+
+
+def brief(x, n=200):
+    """repr(x) cut to n characters: a failure message stays readable when a list holds very long names."""
+    s = repr(x)
+    return s if len(s) <= n else f"{s[:n]}...({len(s)} characters)"
 
 
 def subst(obj, table):
@@ -1446,11 +2271,12 @@ def do_step(step, x):
         with open(hp, encoding="utf-8") as f:
             h = json.load(f)
         for k, v in (arg.get("set") or {}).items():
-            h[k] = v
+            h[k] = git(repo, "rev-parse", "HEAD", env=env).strip() if v == "@HEAD@" else v
         for k in arg.get("del") or []:
             h.pop(k, None)
         if "at" in arg:
             keys, v = arg["at"]
+            v = git(repo, "rev-parse", "HEAD", env=env).strip() if v == "@HEAD@" else v
             o = h
             for k in keys[:-1]:
                 o = o[k]
@@ -1466,18 +2292,27 @@ def do_step(step, x):
             raise SetupError(f"cfg: {old!r} occurs {text.count(old)} times in the config")
         with open(path, "w", encoding="utf-8") as f:
             f.write(text.replace(old, new))
-    elif name == "pad":
+    elif name == "pad":  # N, or [N, W]: W-character folder names (two levels) make every padded path long
+        n, w = arg if isinstance(arg, list) else (arg, 0)
         hp = os.path.join(repo, H_REL)
         with open(hp, encoding="utf-8") as f:
             h = json.load(f)
-        for i in range(int(arg)):
-            rel = f"pad/p{i:03}.txt"
+        for i in range(int(n)):
+            rel = f"pad/{'d' * w}/{'e' * w}/p{i:03}.txt" if w else f"pad/p{i:03}.txt"
             put(os.path.join(repo, rel), f"pad {i}\n")
             h["test_files"].append({"path": rel, "sha256": "0" * 64})
         with open(hp, "w", encoding="utf-8") as f:
             f.write(json.dumps(h, indent=2) + "\n")
         git(repo, "add", "-A", "--", ".", ":(exclude).truth", env=env)
         git(repo, "commit", "-q", "-m", "pad", env=env)
+    elif name == "dirty":  # N new untracked files under dirt/: each one counts as a dirty path
+        for i in range(int(arg)):
+            put(os.path.join(repo, f"dirt/d{i:03}.txt"), f"dirt {i}\n")
+    elif name == "padfx":  # N fixture files the handoff does not lock: CH lists each one under `added`
+        for i in range(int(arg)):
+            put(os.path.join(repo, f"fixtures/known-bad/C-ACME-01.x{i:03}.json"), '{"claim": "C-ACME-01"}\n')
+        git(repo, "add", "-A", "--", ".", ":(exclude).truth", env=env)
+        git(repo, "commit", "-q", "-m", "padfx", env=env)
     else:
         raise SetupError(f"unknown setup step {name!r}")
 
@@ -1536,8 +2371,9 @@ def oracles(x, case, args):
                 ins.add(norm(e["path"]))
     ins |= {norm(f) for f in runner_files if isinstance(f, str)}
     inputs = sorted(p for p in ins | set(code) if lreg(repo, p))
-    raw = run([GIT, "-C", repo, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
-              env=env, what="git status (oracle)").stdout
+    ps = run([GIT, "-C", repo, "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+             env=env, what="git status (oracle)")
+    status_ok, raw = ps.returncode == 0, ps.stdout
     fields, dpaths, i = raw.split("\0"), [], 0
     while i < len(fields):
         ent = fields[i]
@@ -1562,12 +2398,14 @@ def oracles(x, case, args):
         v = (ch or {}).get(k)
         if isinstance(v, list):
             union |= {str(s) for s in v}
-    return {"head": head, "tree": tree_id, "tier": tier, "h": h, "cfg": cfg, "n": n, "pc_exit": pp.returncode,
+    return {"head": head, "tree": tree_id, "tier": tier, "h": h, "cfg": cfg, "cfg_given": "--config" in vals,
+            "n": n, "pc_exit": pp.returncode,
             "pc_reason": pc.get("reason"), "runner": runner, "verdict": verdict, "findings": findings, "kind": kind,
             "runner_files": runner_files, "proof_ok": verdict == "pass" or (verdict == "advisory" and tier == "C"),
             "ids_text": "".join(f"{s}\n" for s in ids if isinstance(s, str)), "tc": hobj.get("test_command"),
             "map_path": map_path, "owned": sorted(owned), "owned_args": sorted(owned_args), "code_paths": sorted(cps),
-            "code": code, "inputs": inputs, "dirty": dirty, "descended": desc, "commit_ok": not dirty and desc,
+            "code": code, "inputs": inputs, "dirty": dirty, "descended": desc, "status_ok": status_ok,
+            "commit_ok": status_ok and not dirty and desc,
             "ch": ch, "ch_exit": pch.returncode, "ch_union": sorted(union)}
 
 
@@ -1581,7 +2419,7 @@ def observe(lab, variant, cid, key, case, mutant=None):
     cdir, c1 = new_case(lab, case.get("golden"))
     repo = os.path.join(cdir, "repo")
     ob = {"problems": [], "tree": tree, "cg": cg, "c1": c1, "repo": repo, "cdir": cdir, "oracle": None,
-          "rc": None, "stdout": "", "stderr": ""}
+          "rc": None, "stdout": "", "stderr": "", "fault": case.get("fault")}
     table = {"REPO": repo, "OUT": os.path.join(cdir, "out"), "PY": sys.executable, "GIT": GIT, "C1": c1,
              "ID1": ID1, "ID2": ID2}
     try:
@@ -1593,6 +2431,8 @@ def observe(lab, variant, cid, key, case, mutant=None):
             for step in subst(case.get("setup") or [], table):
                 do_step(step, x)
             settle(repo, x["env"])
+            for rel in case.get("stale") or []:
+                os.utime(os.path.join(repo, rel), (2e9, 2e9), follow_symlinks=False)
         except Exception as e:  # noqa: BLE001  any setup failure reads red as a setup problem, never a skip
             ob["problems"].append(f"setup: {type(e).__name__}: {e}")
             return ob
@@ -1603,6 +2443,7 @@ def observe(lab, variant, cid, key, case, mutant=None):
             ob["oracle_error"] = f"{type(e).__name__}: {e}"
         tail = subst(case["raw"], table) if "raw" in case else \
             ["drive", "--repo", repo, "--slug", "widget", "--handoff", x["h"], "--tier", case["tier"]] + args
+        put(os.path.join(cdir, "out", "pc.armed"), "1")
         ob["before"] = snap(cdir)
         try:
             p = subprocess.run([sys.executable, "-I", cg] + tail, cwd=os.path.join(cdir, "cwd"), env=case_env(cdir),
@@ -1644,7 +2485,7 @@ def resolve(ob, expect):
     if o:
         hd = o["head"]
         table.update(HEAD=hd, TREE=o["tree"], SHORT=hd[:12], OTHER=hd[:-1] + format(int(hd[-1], 16) ^ 1, "x"),
-                     PC_REASON=str(o["pc_reason"]))
+                     UPPER=hd.upper(), PC_REASON=str(o["pc_reason"]))
     return subst(expect, table)
 
 
@@ -1659,7 +2500,7 @@ def judge(ob, expect, spies=True):
     if o is None and kind != "refusal":
         return [f"harness: the oracle failed ({ob.get('oracle_error')})"]
     e = resolve(ob, expect[kind])
-    left = re.findall(r"@(?:HEAD|TREE|SHORT|OTHER|PC_REASON|C1)@", json.dumps(e))
+    left = re.findall(r"@(?:HEAD|TREE|SHORT|OTHER|UPPER|PC_REASON|C1)@", json.dumps(e))
     if left:
         return [f"harness: unresolved placeholders {sorted(set(left))}"]
     out = ob.get("stdout") or ""
@@ -1756,6 +2597,8 @@ def gp_checks(ob, obj, o, mode):
         probs.append(f"check --handoff {tv.get('--handoff')!r} is not H")
     if "--config" in tv and not same_path(tv["--config"], o["cfg"], ob["repo"]):
         probs.append(f"check --config {tv['--config']!r} is not the config")
+    if o["cfg_given"] and "--config" not in tv:
+        probs.append("the drive got --config and the check did not: the check would read another config")
     if tv.get("--timeout") != str(o["n"]):
         probs.append(f"check --timeout {tv.get('--timeout')!r}, not {o['n']}")
     if sorted(norm(c) for c in tr["--code-path"]) != o["code_paths"] or \
@@ -1790,6 +2633,12 @@ def judge_row(ob, obj, o, e, spies):
         probs.append(f"the answer lacks {missing}")
     if obj.get("skipped") is not False:
         probs.append(f"skipped {obj.get('skipped')!r} on a row case")
+    chk = obj.get("checker")  # GP's own record of the check's raw exit: the row status alone cannot tell 1 from 2
+    got_chk = chk.get("exit") if isinstance(chk, dict) else None
+    want_chk = 0 if step is None else 1
+    if type(got_chk) is not int or got_chk != want_chk:
+        probs.append(f"the check exited {got_chk!r} (GP's checker.exit), not {want_chk}: it exits 0 on a pass and 1 on "
+                     "a failed step, never 2")
     probs += pre_read(obj, o)
     if spies:
         probs += gp_checks(ob, obj, o, "run")
@@ -1847,6 +2696,8 @@ def judge_row(ob, obj, o, e, spies):
     want = {"gate": "codebase", "tier": o["tier"], "runner": o["runner"], "kind": o["kind"],
             "verdict_before": o["verdict"], "advisory": o["verdict"] == "advisory", "step": step,
             "token": e.get("token")}
+    if e.get("unread"):  # C-CODE-03: no mapping reaches the report when the check did not accept PC's answer
+        want.update(runner=None, kind=None, verdict_before=None, advisory=False)
     for k, v in want.items():
         if rep.get(k) != v or type(rep.get(k)) is not type(v):
             probs.append(f"report {k} {rep.get(k)!r}, not {v!r}")
@@ -1855,16 +2706,22 @@ def judge_row(ob, obj, o, e, spies):
     marks = {"@FINDINGS@": o["findings"], "@DIRTY@": o["dirty"], "@CH_UNION@": o["ch_union"]}
     if isinstance(wd, str):
         wd = marks.get(wd, wd)
+    cut = CAP
+    if e.get("trim"):  # C-CODE-02: a line that would pass the byte cap gets one shared cut below 100 (checked below)
+        cut = len(d) if isinstance(d, list) else CAP
+        if not 1 <= cut < CAP:
+            probs.append(f"trim: detail holds {cut} entries, not a shared cut between 1 and {CAP - 1}")
+            cut = min(max(cut, 1), CAP - 1)
     if isinstance(wd, list):
-        if d != sorted(wd)[:CAP] or dc != e.get("detail_count", len(wd)) or isinstance(dc, bool):
-            probs.append(f"report detail {d!r} (count {dc!r}), not {sorted(wd)[:CAP]!r} "
+        if d != sorted(wd)[:cut] or dc != e.get("detail_count", len(wd)) or isinstance(dc, bool):
+            probs.append(f"report detail {brief(d)} (count {dc!r}), not {brief(sorted(wd)[:cut])} "
                          f"(count {e.get('detail_count', len(wd))})")
     elif not (isinstance(d, list) and all(isinstance(s, str) for s in d) and d == sorted(d) and len(d) <= CAP
               and isinstance(dc, int) and not isinstance(dc, bool) and dc >= len(d)):
         probs.append(f"report detail {d!r} (count {dc!r}) is not a sorted string list of at most {CAP}")
-    if e.get("token") == "RESULT_UNREADABLE" and not (isinstance(d, list) and len(d) == 1 and isinstance(d[0], str)
-                                                      and d[0].strip()):
-        probs.append(f"RESULT_UNREADABLE detail {d!r} is not exactly one non-empty string")
+    if (e.get("token") == "RESULT_UNREADABLE" or e.get("detail") == "@ONE@") and not (
+            isinstance(d, list) and len(d) == 1 and isinstance(d[0], str) and d[0].strip()):
+        probs.append(f"{e.get('token')} detail {d!r} is not exactly one non-empty string")
     if rep.get("commit") != o["head"] or rep.get("tree") != o["tree"]:
         probs.append(f"report commit/tree {rep.get('commit')!r}/{rep.get('tree')!r}, not HEAD and HEAD^{{tree}}")
     hc = rep.get("handoff_check")
@@ -1873,10 +2730,24 @@ def judge_row(ob, obj, o, e, spies):
             probs.append("handoff_check is not null after a failed proof read")
     else:
         ch = o["ch"]
-        want_hc = {k: (sorted(v, key=str)[:CAP] if isinstance(v, list) else v) for k, v in ch.items()} \
+        if str(ob.get("fault") or "").startswith("ch-"):  # a faulted CH: the answer is what the spy handed to CG
+            recs = ob["new"]["ch.log"]
+            ch = one_obj(recs[-1].get("stdout")) if recs else None
+        want_hc = {k: (sorted(v, key=str)[:cut] if isinstance(v, list) else v) for k, v in ch.items()} \
             if isinstance(ch, dict) else None
         if hc != want_hc:
-            probs.append(f"handoff_check {hc!r} is not CH's answer on the same bytes {want_hc!r}")
+            probs.append(f"handoff_check {brief(hc)} is not CH's answer on the same bytes {brief(want_hc)}")
+        if e.get("trim") and isinstance(ch, dict) and isinstance(wd, list):
+            lists = [sorted(wd)] + [sorted(v, key=str) for v in ch.values() if isinstance(v, list)]
+            more = sum(len(json.dumps(x[cut])) + 2 for x in lists if len(x) > cut)  # the next entry of each list
+            if len(text.encode("utf-8")) + more < LINE_CAP:
+                probs.append(f"trim: the cut {cut} is not the largest that fits: one more entry in each list would "
+                             f"still leave the line under {LINE_CAP} bytes")
+            full = dict(rep, detail=sorted(wd)[:CAP], handoff_check={
+                k: (sorted(v, key=str)[:CAP] if isinstance(v, list) else v) for k, v in ch.items()})
+            if len(json.dumps(full, separators=(",", ":")).encode("utf-8")) + 1 < LINE_CAP:
+                probs.append("harness: the trim case forces no trim, since even the compact report with 100-entry "
+                             "lists fits under the cap")
     rx = rep.get("run_exit")
     if not (rx is None or (isinstance(rx, int) and not isinstance(rx, bool))):
         probs.append(f"run_exit {rx!r} is not an int or null")
@@ -1904,8 +2775,9 @@ def judge_row(ob, obj, o, e, spies):
             probs.append(f"the ids file {t['path']!r} was left behind")
     for rec in ob["new"]["local.log"]:
         env = rec.get("env") or {}
-        if rec.get("argv") != ["tools/run-tests.py"]:
-            probs.append(f"the local command ran as {rec.get('argv')!r}, not shlex.split of the handoff's command")
+        if rec.get("argv") != shlex.split(o["tc"] or "")[1:]:
+            probs.append(f"the local command ran as {rec.get('argv')!r}, not shlex.split of the handoff's command "
+                         f"{shlex.split(o['tc'] or '')[1:]!r}")
         if os.path.realpath(rec.get("cwd") or "") != ob["repo_real"]:
             probs.append(f"the local command ran in {rec.get('cwd')!r}, not R")
         if env.get("TRUTH_RUN_COMMIT") != o["head"]:
@@ -2033,6 +2905,10 @@ def wrong_oracles(expect):
         out = [{"row": dict(e, token="ID_NOT_GREEN" if tok is None else "X" + tok)}]
         if isinstance(e.get("detail"), list):
             out.append({"row": dict(e, detail=e["detail"] + ["@WRONG@"])})
+        if isinstance(e.get("detail_count"), int):
+            out.append({"row": dict(e, detail_count=e["detail_count"] + 1)})
+        if e.get("trim"):
+            out.append({"row": {k: v for k, v in e.items() if k != "trim"}})
         return out
     if kind == "skip":
         return [{"resume_only": {"hit": True}}]
@@ -2130,6 +3006,9 @@ def case_shape(c):
             probs.append(f"setup step {s!r}")
     if c.get("fault") is not None and c["fault"] not in FAULTS:
         probs.append(f"fault {c['fault']!r}")
+    if "stale" in c and not (isinstance(c["stale"], list) and c["stale"]
+                             and all(isinstance(p, str) and p for p in c["stale"])):
+        probs.append("stale is not a non-empty list of paths")
     if "args" in c and "raw" in c:
         probs.append("both args and raw")
     return probs

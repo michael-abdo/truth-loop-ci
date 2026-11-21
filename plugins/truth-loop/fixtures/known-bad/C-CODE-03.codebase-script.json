@@ -13,6 +13,36 @@
     ],
     "advisory read as pass on tier B": [
       "03d-advisory-tier-b"
+    ],
+    "the token taken from the last sorted code": [
+      "03n-failed-and-stale",
+      "03p-missing-and-stale"
+    ],
+    "the detail cut to the first code": [
+      "03n-failed-and-stale",
+      "03p-missing-and-stale"
+    ],
+    "the token taken from a fixed list of codes": [
+      "03o-missing",
+      "03p-missing-and-stale"
+    ],
+    "tier C read as proven whatever the verdict": [
+      "03t-fail-tier-c",
+      "03u-unknown-tier-c"
+    ],
+    "`fail` read as proven on tier B": [
+      "03v-fail-tier-b"
+    ],
+    "an exit 2 inside the check read by its body on tier B": [
+      "03s-late-exit2-tier-b",
+      "03r-late-exit2-tier-c"
+    ],
+    "an exit 2 inside the check read by its body on tier C": [
+      "03r-late-exit2-tier-c"
+    ],
+    "any exit 2 inside the check read by its body": [
+      "03q-late-exit2-tier-a",
+      "03r-late-exit2-tier-c"
     ]
   },
   "cases": {
@@ -498,6 +528,395 @@
         },
         {
           "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03n-failed-and-stale": {
+      "what": "a red proof row at the current hash and a stale proof: PROOF_FAILED comes first, the detail holds both codes",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_FAILED",
+          "detail": [
+            "PROOF_FAILED",
+            "PROOF_STALE"
+          ],
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        },
+        {
+          "lg_row": {
+            "checker": "red-canary",
+            "status": "fail"
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.detail": [
+            "PROOF_FAILED"
+          ]
+        }
+      ]
+    },
+    "03o-missing": {
+      "what": "one proof has no row at all: PROOF_MISSING and no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_MISSING",
+          "detail": [
+            "PROOF_MISSING"
+          ],
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "lg_row": {
+            "checker": "red-canary",
+            "status": "pass"
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03p-missing-and-stale": {
+      "what": "one proof with no row and one stale after an adapter edit: PROOF_MISSING comes first, the detail holds both codes",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_MISSING",
+          "detail": [
+            "PROOF_MISSING",
+            "PROOF_STALE"
+          ],
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "lg_row": {
+            "checker": "red-canary",
+            "status": "pass"
+          }
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.detail": [
+            "PROOF_MISSING"
+          ]
+        }
+      ]
+    },
+    "03q-late-exit2-tier-a": {
+      "what": "tier A, a proven runner; PC reads exit 2 for another reason inside the check (the drive's own read was fine): PROOF_UNREAD, no run, and the report holds no runner, kind or verdict",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0,
+          "unread": true
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "fault": "pc-late-exit2",
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.runner": "runner-a"
+        },
+        {
+          "report.verdict_before": "pass"
+        },
+        {
+          "report.advisory": true
+        }
+      ]
+    },
+    "03r-late-exit2-tier-c": {
+      "what": "tier C on the local runner; PC reads exit 2 for another reason inside the check (the drive's own read was exit 2 no ledger): PROOF_UNREAD, no run, and the report holds no runner, kind or verdict",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0,
+          "unread": true
+        }
+      },
+      "setup": [],
+      "fault": "pc-late-exit2",
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.runner": "runner-a"
+        },
+        {
+          "report.verdict_before": "pass"
+        },
+        {
+          "report.advisory": true
+        }
+      ]
+    },
+    "03s-late-exit2-tier-b": {
+      "what": "tier B, a proven runner; PC reads exit 2 for another reason inside the check: PROOF_UNREAD, no run, and the report holds no runner, kind or verdict",
+      "tier": "B",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0,
+          "unread": true
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "fault": "pc-late-exit2",
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.runner": "runner-a"
+        },
+        {
+          "report.verdict_before": "pass"
+        },
+        {
+          "report.advisory": true
+        }
+      ]
+    },
+    "03t-fail-tier-c": {
+      "what": "tier C maps to an undefined runner: UNKNOWN_RUNNER and no run (tier C goes on only at advisory)",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "UNKNOWN_RUNNER",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "C = \"local\"",
+            "C = \"runner-z\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XUNKNOWN_RUNNER"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03u-unknown-tier-c": {
+      "what": "tier C maps to the CI runner with no ledger yet: the verdict reads unknown, PROOF_UNREAD and no run",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_UNREAD",
+          "detail": [],
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "cfg": [
+            "C = \"local\"",
+            "C = \"runner-a\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_UNREAD"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "03v-fail-tier-b": {
+      "what": "tier B maps to an undefined runner: UNKNOWN_RUNNER and no run",
+      "tier": "B",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "UNKNOWN_RUNNER",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "cfg": [
+            "B = \"runner-a\"",
+            "B = \"runner-z\""
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XUNKNOWN_RUNNER"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
         },
         {
           "rows": "+1"

@@ -644,18 +644,26 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 **Covers.** E-CODE-01 (exit 0 pass, 1 findings, 2 refusal; a refusal writes no row), E-CODE-05 (`head_unknown`).
 
 **Predicate.**
-- CLI: `codebase_gate.py drive --repo R --slug S --handoff H --tier T [--config P] [--code-path C]… [--owned O]… [--resume-only] [--timeout N]`. S full-matches SLUG_RE. H, P, each C and each O follow the path rules of C-INFRA-06's `--config` (default P `.truth/pipeline.toml`). `--code-path` and `--owned` may repeat; each other flag appears at most once. T ∈ {A, B, C}. N holds digits only, reads ≥ 1, default 540.
+- CLI: `codebase_gate.py drive --repo R --slug S --handoff H --tier T [--config P] [--code-path C]… [--owned O]… [--resume-only] [--timeout N]`. A flag value that breaks its rule below fails as `usage`, and the detail names the flag:
+  - S full-matches SLUG_RE (not a prefix match; a space inside or a trailing line break fails).
+  - T is exactly `A`, `B` or `C` (case counts: `c` fails).
+  - N holds ASCII digits 0-9 only and reads ≥ 1 (default 540). A sign, an underscore, a space, a trailing line break, a non-ASCII digit or an empty value fails; leading zeros pass (`0030` reads as 30).
+  - R names an existing folder.
+  - H, P, each C and each O (every flag on its own, every repeat) are non-blank, have no leading `/`, no `..` segment and no CR or LF. A `..` inside a name (`a..b`) stays valid. Default P is `.truth/pipeline.toml`.
+  - `--code-path` and `--owned` may repeat; each other flag appears at most once; an unknown flag, a flag with no value and a missing required flag (R, S, H, T) fail.
 - An internal `check` subcommand takes the same flags minus `--resume-only` and always gets `--timeout N` from the drive. It prints one JSON line on stdout and nothing on stderr, and exits 0 (pass) or 1 (findings); 2 only for its own usage error.
 - A drive refusal prints exactly `{"ok": false, "exit": 2, "phase": "drive", "error": "<token>: <detail>"}` (these four keys), exits 2, writes no row, and starts no GP, adapter or test command.
 - Token order (the first that applies names the error):
   1. `usage` (SLUG_RE included)
-  2. `no_config`
+  2. `no_config` (P names no regular file under R: it holds nothing, or it names a folder)
   3. `config_check_failed`: PC's stdout holds not exactly one JSON object; PC's exit lies outside {0, 1, 2} or differs from the report's `exit`; or PC exits 2 with a reason that starts neither `no ledger: ` nor `zero gates: ` (detail = PC's reason)
   4. `no_gate_mapping` (no gate `codebase`, no entry for T, a null runner, or a reason starting `zero gates: `)
-  5. `no_handoff`, when any of: H names no regular file or not one JSON object; `test_ids` not a non-empty list of non-empty strings; `test_command` blank or holding a line break; `test_files` not a non-empty list of objects with a string `path`; `fixtures` present but malformed; `claims_map` present, not null, and not an object with a string `path`; an absolute path or a `..` segment anywhere in the handoff's paths
-  6. `head_unknown` (`tests_worktree_head` null, missing, or not 40 lowercase hex; no fail-open default)
-  7. `code_path_empty` (a `--code-path` that holds zero tracked regular files once O gets removed; with no `--code-path`, a tracked tree with zero regular files outside O)
-- A null or absent `claims_map` does not refuse: it fails at the re-hash (C-CODE-04). An unknown runner does not refuse: it gives a fail row (C-CODE-03).
+  5. `no_handoff`, when any of: H names no regular file or not exactly one JSON object (a second object after the first refuses); `test_ids` not a non-empty list of non-empty strings; `test_command` not a string, blank, or holding LF or CR; `test_files` not a non-empty list of objects with a string `path`; `fixtures` present but malformed; `claims_map` present, not null, and not an object with a string `path`; an absolute path or a `..` segment in any path field of the handoff
+     - Present means the key exists, so `fixtures: null` counts as present. Malformed = not an object that holds a string `dir` and a non-empty `files` list of objects that each hold a string `path` (so `null`, `{}`, an empty `files`, a number `dir` and an entry with no `path` all refuse). `claims_map: {}` and `claims_map: false` refuse too: only null or an absent key skips the check.
+     - The path fields are `test_files[].path`, `fixtures.dir`, `fixtures.files[].path`, `claims_map.path` and `claims_path` (when a string).
+  6. `head_unknown` (`tests_worktree_head` null, missing, or not exactly 40 lowercase hex: upper case, a letter outside a-f, a short or long value, a number and a trailing line break all fail; no fail-open default)
+  7. `code_path_empty` (any one `--code-path`, whether first, last or between others, that holds zero tracked regular files once O gets removed; with no `--code-path`, a tracked tree with zero regular files outside O)
+- A null or absent `claims_map` does not refuse: it fails at the re-hash (C-CODE-04). Neither does an absent `fixtures`, a bad `id_pattern` (not a string, or one that does not compile) or bad `claim_ids` (for example an empty list): CH exits 2 on these, and the re-hash gives `HANDOFF_CHECK_FAILED` with one non-empty detail string (C-CODE-04). An unknown runner does not refuse: it gives a fail row (C-CODE-03).
 - After the refusals, the drive pre-reads: verdict_before = `report.gates.codebase[T].verdict`; proof_ok = (verdict_before == `pass`) or (verdict_before == `advisory` and T == `C`); commit_ok = clean and descended (C-CODE-05). GP runs with `--force` unless proof_ok and commit_ok both hold.
 - The drive answer = GP's printed answer (no `phase` key) plus the CG_EXTRA keys. step, token, detail, commit and tree come from the report of the row that an integer `row_id` names, read back from the jsonl; else null. A report that does not parse gives token `CHECK_UNREADABLE`. The process exit equals GP's exit. No JSON from GP gives the refusal `driver_void` (exit 2).
 - With `--resume-only` the drive passes `--resume-only` to GP, never forces, exits 0 or 2, and writes nothing.
@@ -664,15 +672,15 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Min class.** E3 + E1; E4 for the ledger bytes.
 
-**Violation.** A refusal with another shape, token or exit; a later token winning; a row, a GP run or a test run after a refusal; a forced run skipped while a pre-read fails.
+**Violation.** A refusal with another shape, token or exit; a later token winning; a row, a GP run or a test run after a refusal; a forced run skipped while a pre-read fails; a value that breaks a rule above and still runs (a loose slug, tier, timeout, path, head or handoff field); a good value refused (`--timeout 0030`, `--owned a..b`, a `..` inside a name).
 
-**Check.** One case per token; pairs where the earlier token must win (a bad slug plus a missing handoff gives `usage`; zero gates plus a bad handoff gives `no_gate_mapping`; a v2 handoff with head null gives `head_unknown`; `--code-path docs/none` gives `code_path_empty`).
+**Check.** One case per token; pairs where the earlier token must win (a bad slug plus a missing handoff gives `usage`; zero gates plus a bad handoff gives `no_gate_mapping`; a v2 handoff with head null gives `head_unknown`; `--code-path docs/none` gives `code_path_empty`). One case per value rule: a slug with a space and one with a trailing line break; `--tier c`; `--timeout` `+5`, `5_0`, `5` plus a line break and a non-ASCII digit; a `--repo` that names no folder; every path flag with a blank, a leading `/`, a `..` segment, a CR and an LF; `--config` naming a folder; a second JSON object after the handoff; every malformed `fixtures` form and `claims_map` as `{}` and `false`; each path field absolute or with a `..` segment; a head of 40 `g` and a head of 40 hex plus a line break; two `--code-path` flags with the empty one first and with it last. Each refusal pairs with a pass case on the nearest good value (`--timeout 0030`, `--owned a..b`, a `claims_path` with `..` inside a name), and an absent `fixtures`, a number `id_pattern`, an `id_pattern` that does not compile and an empty `claim_ids` give the `HANDOFF_CHECK_FAILED` row at the re-hash.
 
-**B_f.** `C-CODE-01.codebase-script.json`; mutants: head null read as "any head"; the token order swapped; `claims_map: null` refused.
+**B_f.** `C-CODE-01.codebase-script.json`; mutants: head null read as "any head"; the token order swapped; `claims_map: null` refused; the slug matched as a prefix; the slug anchored with a dollar sign; the tier folded to upper case; the timeout read as a loose integer; the timeout checked with isdigit; the timeout anchored with a dollar sign; a leading zero in the timeout refused; the repo folder left unchecked; a carriage return allowed in a flag path; the blank and line-break checks kept for --handoff only; the .. check kept for --handoff only; the absolute check kept for --handoff only; a .. inside a name refused in a flag path; a .. inside a name refused in a handoff path; a folder accepted as the config; only the first JSON object of the handoff read; a number allowed among the test ids; a carriage return allowed in test_command; fixtures read by truthiness; absent fixtures refused as no_handoff; an empty fixtures file list accepted; fixtures checked as an object only; claims_map read by truthiness; the claims_map path left unchecked; the fixtures dir left unchecked; claims_path left unchecked; id_pattern and claim_ids checked before the re-hash; an id_pattern that does not compile refused as no_handoff; any letter accepted in the head; the head anchored with a dollar sign; a code path read as one pool; only the first --code-path checked; only the last --code-path checked.
 
 **B_o.** CG with `--handoff missing.json` on a live REPO: exit 2, `no_handoff`, ledger bytes unchanged.
 
-**Tautology notes.** The four-key refusal gets compared as a whole object, never by `ok` alone.
+**Tautology notes.** The four-key refusal gets compared as a whole object, never by `ok` alone. A check that refuses every odd value fails the pass cases next to the refusal cases.
 
 **Today.** Red: CG does not exist.
 
@@ -680,21 +688,21 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Covers.** E-CODE-01.
 
-**Predicate.** The check runs four steps in this order and stops at the first failure: `proof_read` (C-CODE-03), `rehash` (C-CODE-04), `commit` (C-CODE-05), `run` (C-CODE-06). Its report (the row's report and its stdout line) holds exactly these keys: `gate` (`"codebase"`), `tier`, `runner`, `kind`, `verdict_before`, `advisory` (= verdict_before == `advisory`), `step` (one of the four names, or null), `token`, `detail` (sorted strings, cut to the first 100), `detail_count` (the count before the cut), `commit`, `tree`, `handoff_check` (CH's answer, or null when the re-hash did not run), `run_exit` (an integer, or null). commit and tree get computed first and read null only when git fails. A pass row: step null, token null, detail []. Each list inside `handoff_check` gets cut to its first 100 sorted entries. Every report parses with `json.loads`, and the whole line stays under GP's 65,536-byte stdout cap.
+**Predicate.** The check runs four steps in this order and stops at the first failure: `proof_read` (C-CODE-03), `rehash` (C-CODE-04), `commit` (C-CODE-05), `run` (C-CODE-06). It exits 0 on a pass and 1 on a failed step, never 2 (GP turns its own exit into 0 or 1, so a 2 shows only as `checker.exit` in GP's answer). Its report (the row's report and its stdout line) holds exactly these keys: `gate` (`"codebase"`), `tier`, `runner`, `kind`, `verdict_before`, `advisory` (= verdict_before == `advisory`), `step` (one of the four names, or null), `token`, `detail` (sorted strings, cut as below), `detail_count` (the count before any cut, whatever the cut), `commit`, `tree`, `handoff_check` (CH's answer, or null when the re-hash did not run), `run_exit` (an integer, or null). commit and tree (HEAD and `HEAD^{tree}`, as full ids) get read first, so every report carries them, a failed proof read included. A pass row: step null, token null, detail []. The cut holds for every step, not only the re-hash: `detail` and each list inside `handoff_check` keep their first k sorted entries, with one k for all of them. k = 100, unless 100 entries would push the line over GP's 65,536-byte stdout cap (paths of about 400 bytes do); then k is the largest count under 100 that keeps the line, with its newline, under 65,536 bytes. Every report parses with `json.loads`.
 
 **Scope.** Every check report.
 
 **Min class.** E4 (the row's report) + E3.
 
-**Violation.** A later step's token while an earlier step fails; a key missing or extra; a report that does not parse; a line over the cap.
+**Violation.** A later step's token while an earlier step fails; a key missing or extra; a report that does not parse; a line at or over the cap; a cut that differs between `detail` and a `handoff_check` list, that holds for one step only, or that sits below what the cap forces; a `detail_count` that counts the cut list; a check exit of 2.
 
-**Check.** Each failure planted alone and in pairs (a red proof plus a dirty tree reads `proof_read`; an edited fixture plus a failing id reads `rehash`; a dirty tree plus a failing id reads `commit`); a handoff with 150 edited files parses, with `detail_count` 150 and 100 entries.
+**Check.** Each failure planted alone and in pairs (a red proof plus a dirty tree reads `proof_read`; an edited fixture plus a failing id reads `rehash`; a dirty tree plus a failing id reads `commit`); a handoff with 150 edited files parses, with `detail_count` 150 and 100 entries in `detail` and in each `handoff_check` list; 150 edited files with paths of about 414 bytes, and again with paths of about 514 bytes (two lists of 100 would pass 65,536 bytes either way) get one shared cut, the largest that fits, with `detail_count` still 150 (the two widths give two different cuts, so a cut fixed at one count fails the other); 120 dirty files (`commit`) and 150 ids the runner never reports (`run`) get the cut of 100 as well; the check's exit reads 0 on a pass and 1 on every failed step.
 
-**B_f.** `C-CODE-02.codebase-script.json`; mutants: the commit step before the re-hash; the cap dropped.
+**B_f.** `C-CODE-02.codebase-script.json`; mutants: the commit step before the re-hash; the cap dropped; the check exits 2 on a failed step; the byte cap dropped; only the detail cut to fit the byte cap; the line cut to a margin under the byte cap; detail_count taken after the byte-cap trim; the detail cut only for the re-hash step; the detail left uncut for the commit step; the detail left uncut for the run step; commit and tree left null on a failed proof read; the cut fixed at the count that fits one width.
 
 **B_o.** T7's pass row in a live REPO.
 
-**Tautology notes.** The order gets proven by pairs, since a single fault cannot tell an order apart.
+**Tautology notes.** The order gets proven by pairs, since a single fault cannot tell an order apart. The long-name cases compute the largest cut that fits from the report's own entries and refuse a smaller one, at two widths so that no single fixed count fits both; a guard refuses the case itself when two lists of 100 would fit anyway, so the trim never goes untested. The exit reads from `checker.exit` in GP's answer, the one place a 2 would show. `commit` and `tree` get compared with the test's own `git rev-parse`, never with anything CG prints. A git failure inside the check (a null commit or tree) has no case, since it needs a repo that breaks after the drive's own HEAD read; the claim leaves that edge unspecified.
 
 **Today.** Red: CG does not exist.
 
@@ -702,26 +710,27 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Covers.** E-CODE-02; design defaults 6 and 8; open question 4.
 
-**Predicate.** The check reads the mapping verdict v = `report.gates.codebase[T].verdict` before anything else:
+**Predicate.** The check reads PC's answer and takes the mapping verdict v = `report.gates.codebase[T].verdict` before anything else. v alone decides, on every tier:
 - `pass`: go on.
 - `advisory`: tier B gives token `ADVISORY_RUNNER` with detail = the mapping's findings; tier C goes on with advisory true (a pass row may follow); tier A never reads advisory (PC reads it `fail` with `ADVISORY_RUNNER`).
-- `fail`: token = the first sorted code; detail = all the mapping's codes (`UNKNOWN_RUNNER` included).
-- `unknown`: token `PROOF_UNREAD`, detail []. This covers PC exit 1 with an unknown mapping (for example `slug = 1`), PC exit 2 `no ledger: ` on tier A or B before any proof row, and, inside the check, any other PC exit 2.
+- `fail`: token = the first sorted code; detail = all the mapping's codes, sorted, from `PROOF_MISSING` (a proof with no row), `PROOF_FAILED`, `PROOF_STALE`, `PROOF_OPEN_FINDING` and `UNKNOWN_RUNNER`. One mapping can hold two codes (a proof row red at the current hash plus a stale proof; a proof with no row plus a stale one): the token names the first, the detail lists both. Tier B and tier C read `fail` like tier A: tier C on an undefined runner gives `UNKNOWN_RUNNER` and runs nothing.
+- `unknown`: token `PROOF_UNREAD`, detail [], on every tier, tier C included (tier C on the CI runner with no ledger yet). This covers PC exit 1 with an unknown mapping (for example `slug = 1`) and PC exit 2 `no ledger: ` on tier A or B before any proof row.
+- An answer the check cannot use reads like `unknown` too (token `PROOF_UNREAD`, detail [], no run): PC exit 2 for any reason other than `no ledger: ` (for example `ledger replay failed (...)` on a read inside the check, after the drive's own read went fine), or no mapping object for the tier. The report then holds no mapping: `runner`, `kind` and `verdict_before` null, `advisory` false. A `no ledger: ` exit 2 on tier C comes from the other tiers' mappings and leaves tier C's own verdict standing.
 - A failing proof read makes proof_ok false, so the drive forces: an old codebase pass never hides a red proof. An old pass followed by a proof re-run red on the same hash gives a fail row and no adapter `run` call. A runner-file edit gives `PROOF_STALE` on tier A with no run. Findings of other runners, other gates, and global findings outside the mapping leave the row green.
 
 **Scope.** The proof-read step and the drive's force rule.
 
 **Min class.** E4 (rows) + E3.
 
-**Violation.** A pass row while the mapping reads fail or unknown on tier A or B; a run after a failing read; a resume skip that hides a red proof.
+**Violation.** A pass row while the mapping reads fail or unknown on any tier, or advisory on tier A or B; a run after a failing read; a resume skip that hides a red proof; the token or detail naming fewer or other codes than the mapping holds; a report that names a runner, kind or verdict PC's answer never gave.
 
-**Check.** IG then CG on tier A (pass); an adapter edit then CG (`PROOF_STALE`, no `run` line in the adapter log); canary no-red after an old pass (fail row); tier B on `local` (`ADVISORY_RUNNER`); tier C on `local` with no ledger (goes on, advisory true); tier A with no ledger (`PROOF_UNREAD`); an unknown runner name (`UNKNOWN_RUNNER`); a second runner's broken file (row stays green).
+**Check.** IG then CG on tier A (pass); an adapter edit then CG (`PROOF_STALE`, no `run` line in the adapter log); canary no-red after an old pass (fail row); tier B on `local` (`ADVISORY_RUNNER`); tier C on `local` with no ledger (goes on, advisory true); tier A with no ledger (`PROOF_UNREAD`); an unknown runner name on tier A, B and C (`UNKNOWN_RUNNER`); a second runner's broken file (row stays green). Two codes in one mapping: a red proof row at the current hash after an adapter edit (token `PROOF_FAILED`, detail `PROOF_FAILED` and `PROOF_STALE`), a proof with no row alone (`PROOF_MISSING`) and with an adapter edit (token `PROOF_MISSING`, both codes in the detail). Tier C on the CI runner with no ledger (`PROOF_UNREAD`, no run). PC answering exit 2 `ledger replay failed` to the read inside the check, on tier A, B and C, while the drive's own read went fine (`PROOF_UNREAD`, no run, no mapping in the report).
 
-**B_f.** `C-CODE-03.codebase-script.json`; mutants: resume read before the proof; `unknown` read as pass; advisory read as pass on tier B.
+**B_f.** `C-CODE-03.codebase-script.json`; mutants: resume read before the proof; `unknown` read as pass; advisory read as pass on tier B; the token taken from the last sorted code; the detail cut to the first code; the token taken from a fixed list of codes; tier C read as proven whatever the verdict; `fail` read as proven on tier B; an exit 2 inside the check read by its body on tier B; an exit 2 inside the check read by its body on tier C; any exit 2 inside the check read by its body.
 
 **B_o.** T7 then an adapter edit in a live REPO: a second row reading `PROOF_STALE`.
 
-**Tautology notes.** "No run" gets read from the adapter log, never from the report's `step`.
+**Tautology notes.** "No run" gets read from the adapter log, never from the report's `step`. The token order gets proven by mappings with two codes, since with one code the first and the last sorted code look alike. The exit-2 fault fires only for the PC call made inside the check (its parent process runs `codebase_gate.py check`), so the drive's own reads stay true and the fixture does not depend on how often the drive reads the config. The unusable-answer cases pin the report's `runner`, `kind`, `verdict_before` and `advisory` against the real PC mapping (null when PC's answer did not reach the check).
 
 **Today.** Red: CG does not exist.
 
@@ -729,26 +738,26 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Covers.** E-CODE-03.
 
-**Predicate.** CG calls CH as `[sys.executable, "-I", <CG folder>/../../execute/scripts/check_handoff.py, <abs H>, "--root", <abs R>]`. Tokens, the first that applies:
-1. `HANDOFF_CHECK_FAILED` when CH's stdout holds not exactly one JSON object, its exit lies outside {0, 1}, `ok` is not a boolean equal to (exit == 0), or `edited`, `missing` or `added` is non-empty; detail = the sorted union of those lists, or one non-empty string naming the fault.
+**Predicate.** CG calls CH once, as `[sys.executable, "-I", <CG folder>/../../execute/scripts/check_handoff.py, <abs H>, "--root", <abs R>]`. CH's answer is its whole stdout read as one JSON object (white space around it allowed); two objects, a JSON list, a bare value or any other text do not count as one object. Tokens, the first that applies:
+1. `HANDOFF_CHECK_FAILED` when CH's stdout holds not exactly one JSON object, its exit lies outside {0, 1} (an exit 2 `bad handoff` included), `ok` is not a boolean equal to (exit == 0) (the number 1 does not count as `true`), or `edited`, `missing` or `added` is non-empty, whatever the exit and `ok` say; detail = the sorted union of those three lists (a deleted locked file lands in `missing`, a new fixture file in `added`), or exactly one non-empty string naming the fault. When a fault and a non-empty list both apply, either detail meets the claim.
 2. `CLAIMS_MAP_NOT_OK` when `claims_map` ≠ `"ok"`; detail [].
 3. `FIXTURES_NOT_LOCKED` when `fixtures` ≠ `"ok"`; detail [].
-4. `HANDOFF_CHECK_FAILED` when CH exited 1 for any other reason; detail [].
-A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in the report holds CH's answer.
+4. `HANDOFF_CHECK_FAILED` when CH exited 1 for any other reason; detail []. A real CH exits 1 only with a list non-empty, so this token needs a faulted CH, and it comes after tokens 2 and 3.
+A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. The tokens apply on every tier (the proof read comes first, C-CODE-03). A re-hash failure stops the check: the commit step and the test run never start. The detail follows the sort, cut and count rules of C-CODE-02. `handoff_check` in the report holds CH's answer: the one printed object with every list inside it sorted and cut to its first 100 entries (the cut of C-CODE-02); it reads null when stdout holds no such object, and also when the re-hash did not run.
 
 **Scope.** The re-hash step.
 
 **Min class.** E4 + E3.
 
-**Violation.** A pass after any locked byte changed; a token out of order; the test run reached after a re-hash failure.
+**Violation.** A pass after any locked byte changed, a locked file deleted or a fixture file added; a token out of order (token 2 or 3 before the lists, token 4 before the locks); a CH answer that does not hold (two objects, a list, no JSON, an exit outside {0, 1}, `ok` against the exit) read as a pass or as a plain answer; the re-hash skipped on any tier; the test run reached after a re-hash failure; a report whose `handoff_check` differs from the answer CG read (a null, an unsorted list, a list past 100).
 
-**Check.** A fixture byte edit: `HANDOFF_CHECK_FAILED`, the path in detail and in `handoff_check.edited`; a locked test edit: `HANDOFF_CHECK_FAILED`; a claims-map edit: `HANDOFF_CHECK_FAILED` (CH lists the map in `edited`); a v1 handoff naming a good map: `FIXTURES_NOT_LOCKED`; a v1 handoff with no map: `CLAIMS_MAP_NOT_OK`; a new fixture file for a handoff id: `HANDOFF_CHECK_FAILED` (`added`).
+**Check.** Real CH on tier C: a fixture byte edit (the B_o case): `HANDOFF_CHECK_FAILED`, the path in detail and in `handoff_check.edited`; a locked test edit; a claims-map edit (CH lists the map in `edited`); a locked test deleted, a locked fixture deleted, the claims map deleted and the whole fixtures folder deleted (all `missing`); a test, the map and a fixture all edited (the detail holds the three paths sorted, `handoff_check.edited` sorted); an edited test, a deleted fixture and a new fixture file together (the detail holds all three); 105 new fixture files (the first 100 sorted paths in the detail with `detail_count` 105, and the first 100 in `handoff_check.added`); a new fixture file for a handoff id (`added`); a handoff with `version` 3 (CH exits 2: `HANDOFF_CHECK_FAILED`, one string, CH's error object in `handoff_check`); a v1 handoff naming a good map: `FIXTURES_NOT_LOCKED`; a v1 handoff with no map: `CLAIMS_MAP_NOT_OK`; a v2 handoff with `claims_map` null: `CLAIMS_MAP_NOT_OK`. A fixture edit on tier A and a test edit on tier B (`HANDOFF_CHECK_FAILED`, no run). A faulted CH on a clean repo (a spy changes the real answer, and CG reads the spy's): two objects, no JSON and a JSON list (each `HANDOFF_CHECK_FAILED` with one string and `handoff_check` null); exit 3 with `ok` false and nothing listed, `ok` true with exit 1, `ok` false with exit 0 and `ok` the number 1 with exit 0 (each `HANDOFF_CHECK_FAILED` with one string); `ok` true and exit 0 with a changed file listed (`HANDOFF_CHECK_FAILED` with that path); exit 1 with `ok` false and nothing listed (`HANDOFF_CHECK_FAILED`, detail []), and the same fault on a handoff with `claims_map` null (`CLAIMS_MAP_NOT_OK`) or no locked fixtures (`FIXTURES_NOT_LOCKED`).
 
-**B_f.** `C-CODE-04.codebase-script.json`; mutants: `fixtures: "unlocked"` accepted; `added` ignored; CH found through PATH.
+**B_f.** `C-CODE-04.codebase-script.json`; mutants: `fixtures: "unlocked"` accepted; `added` ignored; CH found through PATH; `edited` ignored; `missing` ignored; the union read from the first non-empty list only; the detail left in CH's order; the claims map token checked before the lists; the fixtures token checked before the lists; the fixtures token checked before the claims map token; the exit-1 token checked before the two locks; claims_map not ok passes; CH run without `-I`; CH given a relative handoff path; handoff_check left null; handoff_check lists left in CH's order; handoff_check `added` not cut; CH exit 2 read as a plain answer; a CH exit outside 0 and 1 accepted; CH's stdout read by its first JSON object; handoff_check holding any JSON value CH printed; an unreadable CH answer given an empty detail; ok and the exit code not compared; ok compared by equality, a number 1 read as true; an exit 1 with nothing listed read as a pass; the lists read only after an exit 1; the re-hash left out on tiers A and B; the test run reached after a re-hash failure.
 
 **B_o.** A fixture edit committed in a live REPO, then CG: a fail row at step `rehash`.
 
-**Tautology notes.** CH runs as a separate process from its own file; a stubbed CH answer reads out of scope for the B_o case.
+**Tautology notes.** CH runs as a separate process from its own file. The B_o case and every real-CH case run the real CH on the repo bytes, and the expected detail comes from the oracle's own run of the real CH on the same bytes, or from fixed paths, never from CG; a stubbed CH answer reads out of scope for those. The faulted-CH cases wrap the real CH in a spy that changes one field of its answer, or prints something else. They pin `handoff_check` against what the spy handed to CG (the spy's log of CH's stdout), never against the real-CH oracle, and each runs on a clean repo, or on a handoff that fixes the lock values, so the fault is the only reason to fail. Token 4 needs that fault, since a real CH never exits 1 with empty lists. The tier A and tier B cases read "no run" from the adapter log, never from the report's `step`.
 
 **Today.** Red: CG does not exist.
 
@@ -757,25 +766,29 @@ A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in t
 **Covers.** E-CODE-05; design defaults 2 and 7; open question 5.
 
 **Predicate.**
-- `tree_dirty`: from `git status --porcelain=v1 -z --untracked-files=all`, a path counts when it lies under a code path (or anywhere, when no `--code-path` is given) and not under O. Ignored files do not count; both paths of a rename count. Detail = the counted paths, sorted.
-- Then `not_descended`: `git merge-base --is-ancestor <head> HEAD` fails, or git does not know the head; detail [head].
+- `tree_dirty`: from `git status --porcelain=v1 -z --untracked-files=all`, read with `--no-optional-locks` and split on NUL. Every entry counts: a tracked edit, a deletion, a staged or unstaged add, a rename or copy, an untracked file. A new file in a new nested directory counts as the file, never as its directory. Each path stays raw, as git wrote it (a space or a double quote stays in the name; never git's quoted form).
+- A path counts when it lies under a code path (any one of several `--code-path` values; anywhere when none is given) and not under O. "Under" is the §0 rule, whole segments only: equals P, or starts with `P/`. So `src-old/x.py` lies outside `src`, and `.truth-notes/x.txt` lies outside `.truth`.
+- O holds the file or the directory: `.truth`, the handoff path, the handoff's `claims_map.path`, and every `--owned` path. A path equal to an owned path reads owned, so a handoff or a map that git shows as modified, deleted or untracked does not count.
+- Ignored files do not count. Both paths of a rename count, each judged by itself: with `--code-path src`, a rename of `src/extra.py` to `docs/extra.py` counts one path, the old one. Detail = the counted paths, sorted.
+- A `git status` that fails never reads clean: the step fails `tree_dirty` with a detail of one non-empty message (its wording free), and the pre-read gives `commit_ok` false.
+- Then `not_descended`, only when the tree reads clean (a dirty tree with an unknown head fails `tree_dirty`, with the paths): `git merge-base --is-ancestor <head> HEAD` fails, or git does not know the head; detail [head]. A head equal to HEAD descends (git counts a commit as its own ancestor), so a handoff that names the current HEAD passes.
 - commit = the full 40-hex `HEAD`; tree = the full `HEAD^{tree}`.
-- The pre-read runs before resume and forces (C-CODE-01): a dirty tree or a HEAD not descended from the head gives a fail row even when the inputs match an old pass.
-- CG never merges, pushes, commits, checks out or resets.
+- The pre-read runs before resume, applies the same rules and sets `commit_ok`; `--force` goes on exactly when the proof or the commit does not read ok (C-CODE-01). So a dirty tree or a HEAD not descended from the head gives a fail row even when the inputs match an old pass: after a pass at the tests' head, a new orphan commit with the same tree fails `not_descended`, and the old pass never resumes.
+- CG never merges, pushes, commits, stages, checks out or resets.
 
 **Scope.** The commit step and the drive's pre-read.
 
 **Min class.** E3 + E4.
 
-**Violation.** A pass row with a counted dirty path, or with a HEAD that does not descend from the head; a change to HEAD, the index or a ref by CG.
+**Violation.** A pass row with a counted dirty path, or with a HEAD that does not descend from the head; a failing `git status` read as clean; an old pass that resumes on a dirty tree or a HEAD not descended (the force flag missing); a path counted outside the code paths, or one under O or ignored; a counted path left out (a tracked change, a deletion, a staged entry, one path of a rename, a file in a new nested directory); a detail in git's quoted form, in git's order, or with a directory in place of its files; a change to HEAD, the index or a ref by CG.
 
-**Check.** An untracked file in `src/` after a pass (a forced fail row, `tree_dirty`, the path in detail); a new file under `.truth/` (still clean); a file ignored through `.git/info/exclude` (still clean); a staged rename of `src/widget.py` (both paths in detail); a HEAD on an orphan branch whose one commit holds the same tree (`not_descended`, detail [commit 1]); `--code-path src` with an untracked file under `docs/` (still clean); refs, index and HEAD bytes equal before and after every case.
+**Check.** Each item runs as its own case in a scratch REPO. Counted (a fail row, step `commit`, token `tree_dirty`): an untracked file in `src/` after a pass (the path in detail); a new file in a new nested directory under `src/` (the file named); a file named with a space and double quotes (the raw path); a changed tracked file and a new file, both under `src` (both named, sorted); a deleted tracked file; a new file staged with `git add`; a staged rename of `src/widget.py` (both paths in detail); a committed `src/extra.py` renamed to `docs/extra.py` with `--code-path src` (the old path only); a new file under `.truth-notes/`; two `--code-path` values with a new file under each and a third under neither (the first two, sorted); a dirty tree with a well-formed head that names no commit (`tree_dirty`, the path); `git status` failing (a bad `status.renames` value, set as the last step: one message, and `commit_ok` false in the pre-read). Not counted (a pass row): a new file under `.truth/`; a file ignored through `.git/info/exclude`; `--code-path src` with an untracked file under `docs/`, and one under `src-old/`; the handoff, then the claims map, each taken out of the index with `git rm --cached` (git shows a staged deletion and an untracked file at the same path, the bytes stay); a new file at an `--owned` file path and one under an `--owned` directory; a bare remote named `origin` (no push); a clean tree whose tracked file got a new mtime after the index refresh (git holds old stat data for it, and a git read that refreshes the index on its own would rewrite it). Heads: a HEAD on an orphan branch whose one commit holds the same tree (`not_descended`, detail [commit 1]), with no earlier pass, and after a pass at the tests' head (a forced fail row, never a resume); a head that names no commit (`not_descended`, detail [that head]); a handoff that names the current HEAD (a pass row). Refs, index and HEAD bytes equal before and after every case.
 
-**B_f.** `C-CODE-05.codebase-script.json`; mutants: untracked files ignored; `--is-ancestor` arguments swapped; the pre-read after resume.
+**B_f.** `C-CODE-05.codebase-script.json`; mutants: untracked files ignored; `--is-ancestor` arguments swapped; the pre-read after resume; an owned path matched as a string prefix; a code path matched as a string prefix; a path equal to an owned path not read as owned; `.truth` left out of the owned set; the handoff left out of the owned set; the claims map left out of the owned set; the --owned values left out of the owned set; only the first --code-path used; only the last --code-path used; untracked files listed one directory deep; only untracked files counted; deleted files not counted; staged-only entries not counted; the status read as lines, without -z; a rename counted as a pair; the descent checked before the tree; a head equal to HEAD read as not descended; the force flag leaving out the descent; a failing git status read as clean in the check; a failing git status read as clean in the pre-read; the tree staged with git add -A; an empty commit made on a pass; HEAD reset to the tests' head; the tests' head checked out; the tests' head merged in; HEAD pushed to origin; ignored files counted; the old path of a rename left out; a path outside the code paths counted; owned paths counted; the head left out of the detail; the pre-read leaving out the descent; the pre-read leaving out the tree; the pre-read counting owned paths; the pre-read ignoring the code paths; git run without --no-optional-locks.
 
 **B_o.** T7 in a live REPO: `commit` and `tree` equal `git rev-parse HEAD` and `HEAD^{tree}`.
 
-**Tautology notes.** git gets read by the test itself, never through CG's report.
+**Tautology notes.** git gets read by the test itself, never through CG's report. Every expected detail comes from paths the case writes itself. The pre-read's `commit_ok` and the force flag come from the oracle's own `git status` and `merge-base` runs on the same repo bytes, never from CG. The failing-status case breaks `git status` alone (the bad config value goes in last, so every earlier setup git call works), and the oracle reads the same failure on the same repo. The handoff and map cases leave the bytes alone (`git rm --cached`), so CH's hash and the claims map's `edited` flag stay quiet and the commit step is the only reason to fail. The stale-index case sets the mtime after the harness's own index refresh, so a git read without `--no-optional-locks` shows as an index byte change. The rename case commits a second tracked file first, so `src` never goes empty (that would refuse `code_path_empty`).
 
 **Today.** Red: CG does not exist.
 
@@ -786,27 +799,28 @@ A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in t
 **Predicate.**
 - An ids file holds the handoff's `test_ids` as LF-ended lines in handoff order, under `tempfile.gettempdir()`, removed after the run.
 - With an `adapter` key on the mapped runner: argv `[<abs adapter>, "run", "--commit", <HEAD>, "--test-command", <handoff test_command>, "--ids-file", <path>]`, no shell, cwd R, no `GIT_*` env var; the stripped stdout must hold one JSON object; the adapter gets N seconds and GP gets N + 60. An adapter exit other than 0, or a timeout, gives `RESULT_UNREADABLE`.
-- With no `adapter` key: `shlex.split(test_command)`, no shell, cwd R, env `TRUTH_RUN_RESULT` (a fresh temp path), `TRUTH_RUN_IDS` (the ids file) and `TRUTH_RUN_COMMIT` (HEAD); CG reads the result file and records `run_exit`. An exit other than 0, a timeout, or no file gives `RESULT_UNREADABLE`.
+- With no `adapter` key: `shlex.split(test_command)` (a shell word such as `$HOME` stays a literal argument), no shell, cwd R, env `TRUTH_RUN_RESULT` (a fresh temp path), `TRUTH_RUN_IDS` (the ids file) and `TRUTH_RUN_COMMIT` (HEAD); the command gets N seconds; CG reads the result file and records `run_exit`. An exit other than 0, a timeout, or no file gives `RESULT_UNREADABLE`.
 - The handoff's `test_command` gets used, never `[tests].command`.
 - Tokens, the first that applies:
-  1. `RESULT_UNREADABLE`: not exactly one object, schema ≠ `truth-run-result/1`, a missing key among `schema`, `commit`, `results`, `env_error`, a non-boolean `env_error`, `results` not an object, or a status outside pass, fail, skip, error; detail = exactly one non-empty string
-  2. `RUN_OF_OTHER_COMMIT`: `commit` ≠ HEAD as an exact string (a short id fails); detail [the result's commit]
+  1. `RESULT_UNREADABLE`: not exactly one object, schema ≠ `truth-run-result/1`, a missing key among `schema`, `commit`, `results`, `env_error`, a non-boolean `env_error`, `results` not an object (a list reads here), or a status outside pass, fail, skip, error on any `results` entry, an id the handoff does not list included; detail = exactly one non-empty string
+  2. `RUN_OF_OTHER_COMMIT`: `commit` ≠ HEAD as an exact string (a short id fails, and so does the same id in upper case); detail [the result's commit]
   3. `ENV_ERROR`: `env_error` true
   4. `EMPTY_RESULT`: `results` holds no entry
   5. `ID_MISSING`: a handoff id absent from `results`; detail = the missing ids, sorted
-  6. `ID_NOT_GREEN`: a handoff id reading skip, fail or error; detail = those ids, sorted
+  6. `ID_NOT_GREEN`: a handoff id reading skip, fail or error; detail = those ids, sorted (the handoff's own order never shows in a detail)
   7. `UNMERGED_SHARD_RESULT`: kind `ci-hosted` and `merged` not exactly true (`shards` stays unchecked)
-- Extra ids in `results` change nothing.
+- Extra ids in `results` with a valid status change nothing.
+- Each adjacent pair in the token list has its own case where both tokens apply, and the first of the pair wins.
 
 **Scope.** The run step.
 
 **Min class.** E3 + E4.
 
-**Violation.** A pass with any id not green, a skip read as green, a result for another commit, an env error, an empty set, an unmerged ci-hosted result, or the config's command used.
+**Violation.** A pass with any id not green, a skip or an error read as green, a result for another commit (under any spelling), an env error, an empty set, an unmerged ci-hosted result, or the config's command used; a token out of order; a detail not sorted; a run that gets more than N seconds; the local command run through a shell; an ids file not in handoff order.
 
-**Check.** Each run mode of §0.3 on tier A, and each local mode on tier C; the adapter log shows argv and no `GIT_*`; the local log shows the handoff's command ran (a run of `[tests].command` writes no result file, so it reads red); extra-id reads pass.
+**Check.** Each run mode of §0.3 on tier A, and each local mode on tier C; the adapter log shows argv and no `GIT_*`; the local log shows the handoff's command ran (a run of `[tests].command` writes no result file, so it reads red); extra-id reads pass. The test's stub adds these modes: `upper-commit` (C in upper case), `two-fail` and `two-missing` (both handoff ids; the cases reverse the handoff's id order so a detail left unsorted differs from a sorted one), `fail-missing`, `error-status`, `merged-one` (`merged` the number 1), `results-list`, `extra-bad-status`, and `hang` (past a short `--timeout`); a run mode name joined with `+` applies each part in order, so one result can break two rules at once. A local command with a shell word (`$HOME`) and a local `hang` under `--timeout 2` read the no-shell and N-second rules.
 
-**B_f.** `C-CODE-06.codebase-script.json`; mutants: skip read as green; a prefix match on commit; `[tests].command` used; `merged` read as truthy.
+**B_f.** `C-CODE-06.codebase-script.json`; mutants: skip read as green; a prefix match on commit; `[tests].command` used; `merged` read as truthy; a case-folded match on commit; the detail left in handoff order; error read as green; `merged` compared with equals; a results list read as empty; status read for the handoff ids only; the adapter given N plus 60 seconds; the ids file written sorted; the local command run through a shell; the local command given N plus 60 seconds; the commit checked before the status; env_error checked before the commit; the empty set checked before env_error; a failing id checked before a missing id; the merge flag checked before the ids.
 
 **B_o.** T10's failing id in a live REPO: `ID_NOT_GREEN` with that id.
 
@@ -819,24 +833,24 @@ A pass needs exit 0, `claims_map` `ok` and `fixtures` `ok`. `handoff_check` in t
 **Covers.** E-CODE-06; design default 7.
 
 **Predicate.**
-- Inputs, sorted and unique: H; the claims map path when present; every `test_files` path and every `fixtures.files` path; the config path; `report.runners[r].files`; the code files = `git ls-files -z` (limited to the code paths when given) minus O, regular non-symlink files only. Inputs that are not regular files get dropped.
-- GP runs as `gate_phase.py --repo R --slug S --stage codebase [--force] --timeout <N+60> --input … -- <sys.executable> -I <abs CG> check …`; the probe carries `--resume-only` and no `--force`. The row's checker reads `codebase_gate.py`; model null.
-- Unchanged bytes after a pass give no second row (a resume hit: skipped true). A code, fixture, test, map, config or adapter edit gives a new row.
-- `--resume-only` writes nothing and never forces.
+- Inputs, sorted and unique, each file named once under its normal name (`./tests/x` and `tests/x` give one entry): H; the claims map path when present; every `test_files` path and every `fixtures.files` path; the config path (the `--config` value, also when it names a file outside `.truth`); `report.runners[r].files`; the code files = `git ls-files -z` (tracked files only, never an untracked one; limited to the code paths when given) minus O. O always holds `.truth`, H, the claims map path (when present) and every `--owned` value, and it matches whole path segments: an owned file drops that file, an owned folder drops its whole subtree, and a sibling that shares only the first letters of a name (`x.md.orig`, `.truth-notes.md`, `ci.txt`) stays. Tracked names stay raw, a non-ASCII or quoted name included (read with `-z`, never in git's quoted form). A path that is no regular file drops out of the inputs: a symlink, a tracked file deleted from the working tree, a missing path, a folder.
+- GP runs as `gate_phase.py --repo R --slug S --stage codebase [--force] --timeout <N+60> --input … -- <sys.executable> -I <abs CG> check …` (`--force` as C-CODE-01 sets it). The check gets the drive's own `--repo`, `--slug`, `--handoff`, `--tier`, `--config` (when given), every `--code-path`, every `--owned` and `--timeout N`. The probe carries `--resume-only`, no `--force`, no `--timeout` and no `--` tail. The row's checker reads `codebase_gate.py`; model null.
+- Unchanged bytes after a pass give no second row (a resume hit: skipped true). A code, fixture, test, map, config or adapter edit gives a new row. An edit to an owned file changes nothing: the second drive skips. The row T7 wrote under `.truth` never enters the inputs, even when the ledger file is tracked.
+- `--resume-only` writes nothing and never forces, an untracked file in the tree included (the hit stays a hit).
 
 **Scope.** The drive's GP call and the row.
 
 **Min class.** E4 + E3.
 
-**Violation.** A second row on unchanged bytes; no row after an input edit; an owned path in the inputs; a symlink in the inputs.
+**Violation.** A second row on unchanged bytes; no row after an input edit; a new row after an edit to an owned file; an owned path in the inputs, or a sibling dropped because its name starts like an owned one; a symlink, a deleted or missing path, or an untracked file in the inputs; inputs unsorted, listed twice, absolute or named in two ways; a quoted tracked name; a check that gets other flags than the drive; a probe that forces or carries a timeout.
 
-**Check.** T7 then the same drive (no new row, skipped true); a committed edit to `src/widget.py` (a new pass row: the input hash moved); a committed fixture edit and a committed adapter edit (each a new row); a committed symlink under `src/` (absent from the inputs); the row's input paths equal the oracle list built by the test from git and the config.
+**Check.** T7 then the same drive (no new row, skipped true); a committed edit to `src/widget.py`, to a fixture, to the adapter, to the claims map, to a locked test and to the config (each a new pass row: the input hash moved); a committed symlink under `src/` and a tracked file deleted from the working tree (both absent from the inputs); `--config ci/pipeline.toml` after a move (the config stays an input and the check gets the same flag); an `--owned` file plus an `--owned` folder next to siblings that stay (`x.md.orig`, `.truth-notes.md`, `ci.txt`); an edit to an owned file after a pass and a tracked ledger (the second drive skips both times); tracked files named `src/café notes.py` and `src/odd name "q".py` (raw names); a handoff that names `./tests/test_widget.py` (one entry); an untracked file under `--resume-only` (still a hit); the row's input paths equal the oracle list built by the test from git and the config, and the cases pin that list as a literal.
 
-**B_f.** `C-CODE-07.codebase-script.json`; mutants: owned paths left in; the runner files left out.
+**B_f.** `C-CODE-07.codebase-script.json`; mutants: owned paths left in; the runner files left out; the fixture files left out of the inputs; the test files left out of the inputs; the claims map left out of the inputs; the config left out of the inputs; the handoff left out of the inputs; the code files left out of the inputs; the code paths ignored in the inputs; the regular-file filter dropped from the inputs; a tracked symlink read as a regular file; the inputs not sorted; the inputs listed twice; an owned path matched as a string prefix in the inputs; the config folder matched as a string prefix in the inputs; an owned file read as a folder in the inputs; an owned folder read as a plain file in the inputs; `.truth` left out of the owned set of the inputs; the stage named wrong; every run forced; no run forced; the resume probe carries a timeout; the resume probe forced like a run; the check command without the config; the check command without the code paths; the check command without the owned paths; the check run without -I; the runner files taken from another tier; the runner files made absolute; the GP timeout without its 60 s margin; the check timeout with a 60 s margin; an untracked file read as a code file; git ls-files read without -z; the input names not normalized.
 
 **B_o.** T7 twice in a live REPO: one row.
 
-**Tautology notes.** The oracle list gets built from `git ls-files` by the test, never from CG's own list.
+**Tautology notes.** The oracle list gets built from `git ls-files` by the test, never from CG's own list; the pinned literal lists keep the oracle from drifting with the sample.
 
 **Today.** Red: CG does not exist.
 
@@ -1118,6 +1132,7 @@ Only where the signed design leaves a real gap. Each default holds in the claims
 - step and token come from the row's report; a report that does not parse reads `CHECK_UNREADABLE` (C-CODE-01).
 - `proofs` in the infra entry; an infra probe hit skips the drive (C-INFRA-14).
 - `not_descended` checked after `tree_dirty`; `PROOF_UNREAD` inside the check step (C-CODE-03, C-CODE-05).
+- A failing `git status` fails the commit step `tree_dirty` with one message and reads `commit_ok` false, never clean; each path of a rename is judged alone against the code paths and O; the counted paths sort; a head equal to HEAD descends (C-CODE-05).
 - The handoff's test command, never the config's (C-CODE-06).
 - The no-current-hash guard and `bad_runner_name` on the mapped runner (C-INFRA-06, C-INFRA-07).
 - IG goes on past a PC exit 2 only for `no ledger: ` (C-INFRA-06).
