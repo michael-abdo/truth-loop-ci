@@ -639,6 +639,11 @@ MUTANTS = {
     "ro-stage-flag": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
                        '    if a["resume_only"]:  # resume-only\n'
                        '        return answer(ans, 0, None, [dict(e, skipped=ent[0]["skipped"]) for e in ent])\n'),),
+    "ro-stray-write": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
+                        '    if a["resume_only"]:  # resume-only\n'
+                        '        with open(os.path.join(ctx["repo"], "resume-state.txt"), "w") as f:\n'
+                        '            f.write("probe")\n'
+                        '        return answer(ans, 0, None, ent)\n'),),
     "ro-failed-skips": (('"skipped": verdict(rinfo, p) == "pass"} for p in names]',
                          '"skipped": verdict(rinfo, p) in ("pass", "failed")} for p in names]'),),
     # C-INFRA-12
@@ -971,6 +976,26 @@ def ledger_snapshot(repo):
     return base.jsonl_bytes(repo), db, names
 
 
+def tree_snapshot(repo):
+    """Claim 11: every folder and file under REPO but `.git`, with a sha256 per file ("unreadable" when it cannot be
+    read), so a stray write anywhere in the tree shows, not only one in the ledger."""
+    out = []
+    for root, dirs, files in os.walk(repo):
+        if root == repo and ".git" in dirs:
+            dirs.remove(".git")
+        for name in dirs:
+            out.append((os.path.relpath(os.path.join(root, name), repo), "dir", ""))
+        for name in files:
+            full = os.path.join(root, name)
+            try:
+                with open(full, "rb") as f:
+                    digest = hashlib.sha256(f.read()).hexdigest()
+            except OSError:
+                digest = "unreadable"
+            out.append((os.path.relpath(full, repo), "file", digest))
+    return sorted(out)
+
+
 def log_lines(site):
     out = {}
     for name in LOGS:
@@ -1020,14 +1045,15 @@ def oracle(repo):
 
 def observe_run(site, ig, step):
     led0, lines0, logs0 = ledger_snapshot(site.repo), base.jsonl_lines(site.repo), log_lines(site)
-    or0 = oracle(site.repo)
+    or0, tree0 = oracle(site.repo), tree_snapshot(site.repo)
     rc, out, err = run_ig(site, ig, step["args"], step.get("env_git", False))
     led1, lines1, logs1 = ledger_snapshot(site.repo), base.jsonl_lines(site.repo), log_lines(site)
-    or1 = oracle(site.repo)
+    or1, tree1 = oracle(site.repo), tree_snapshot(site.repo)
     new = {k: logs1[k][len(logs0[k]):] if logs1[k][:len(logs0[k])] == logs0[k] else ["<log rewritten>"]
            for k in LOGS}
     return {"rc": rc, "stdout": out, "stderr": err.decode("utf-8", "replace"), "args": list(step["args"]),
-            "led_before": led0, "led_after": led1, "prefix_ok": lines1[:len(lines0)] == lines0,
+            "led_before": led0, "led_after": led1, "tree_before": tree0, "tree_after": tree1,
+            "prefix_ok": lines1[:len(lines0)] == lines0,
             "new_rows": parse_lines(lines1[len(lines0):]), "adapter": parse_lines(new["adapter.log"]),
             "shell": new["shell.log"], "spawned": len(new["spawned"]), "pc": parse_lines(new["pc.log"]),
             "gp": parse_lines(new["gp.log"]), "markers": sorted(os.listdir(site.markers)),
@@ -1375,6 +1401,9 @@ def check_rows(want_rows, ob):
     if not want_rows:
         if ob["led_before"] != ob["led_after"]:
             p.append(f"the ledger bytes changed ({len(new)} new jsonl lines), want them unchanged")
+        if "--resume-only" in ob["args"] and ob["tree_before"] != ob["tree_after"]:  # claim 11: writes nothing
+            moved = sorted(set(ob["tree_before"]) ^ set(ob["tree_after"]))
+            p.append(f"--resume-only changed the repo tree (paths {sorted({m[0] for m in moved})[:6]}), want it unchanged")
         return p
     if len(new) != len(want_rows):
         p.append(f"{len(new)} new rows, want {len(want_rows)}: {[(r.get('checker'), r.get('status')) for r in new]}")
@@ -1582,6 +1611,8 @@ def observation_lies(expect, ob):
     if not expect.get("rows"):
         j, d, n = ob["led_after"]
         out.append(("ledger-changed", dict(ob, led_after=((j or b"") + b"x", d, n))))
+        if "--resume-only" in ob["args"]:
+            out.append(("tree-changed", dict(ob, tree_after=ob["tree_after"] + [("stray.txt", "file", "0" * 64)])))
     return out
 
 

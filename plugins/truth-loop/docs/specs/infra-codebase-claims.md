@@ -516,21 +516,21 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Covers.** E-INFRA-04.
 
-**Predicate.** With `--resume-only`: ledger bytes stay unchanged; no adapter log line and no no-spawn marker; mode `resume-only`; each entry = {proof, verdict_before, row_id null, status null, skipped = (verdict_before == `pass`)}; exit 0, except F′ non-empty or `ADAPTER_MISSING` (exit 1) or a refusal (exit 2).
+**Predicate.** With `--resume-only`: nothing under R changes (every folder and file under R but `.git` reads the same before and after, the ledger bytes included); no adapter log line and no no-spawn marker; mode `resume-only`; each entry = {proof, verdict_before, row_id null, status null, skipped = (verdict_before == `pass`)}; exit 0, except F′ non-empty or `ADAPTER_MISSING` (exit 1) or a refusal (exit 2).
 
 **Scope.** IG with the flag.
 
-**Min class.** E4 (ledger bytes) + E3.
+**Min class.** E4 (ledger bytes and the repo tree) + E3.
 
-**Violation.** Any ledger byte change, an adapter call, a non-null row_id, skipped true on a non-pass verdict (a `failed` proof included), or one skipped flag shared by the whole stage.
+**Violation.** Any ledger byte change, a file or folder created, changed or removed under R, an adapter call, a non-null row_id, skipped true on a non-pass verdict (a `failed` proof included), or one skipped flag shared by the whole stage.
 
-**Check.** After T6 (all pass): skipped true for both; after an adapter edit: both stale, skipped false, exit 0; with no ledger: both unknown; tier C: proofs []. With one proof passed and one failed: skipped true for the passing proof only (each entry reads its own verdict), exit 0, no call, no row.
+**Check.** After T6 (all pass): skipped true for both; after an adapter edit: both stale, skipped false, exit 0; with no ledger: both unknown; tier C: proofs []. With one proof passed and one failed: skipped true for the passing proof only (each entry reads its own verdict), exit 0, no call, no row. On every `--resume-only` run, refusals included, a digest of R's tree (path, kind, sha256 of each file, `.git` left out) matches before and after.
 
-**B_f.** `C-INFRA-11.infra-script.json`; mutants: the flag ignored (a drive runs); one skipped flag for the whole stage (the first proof's); a failed proof counted as skipped.
+**B_f.** `C-INFRA-11.infra-script.json`; mutants: the flag ignored (a drive runs); one skipped flag for the whole stage (the first proof's); a failed proof counted as skipped; a state file written into the repo.
 
 **B_o.** The workflow probe of C-INFRA-14 on a live REPO.
 
-**Tautology notes.** "Unchanged" compares bytes taken before and after, never the answer's claims.
+**Tautology notes.** "Unchanged" compares bytes taken before and after, never the answer's claims. Limits, kept: a write outside R goes unseen, and so does a rewrite with the same bytes (the digest holds content, not the time).
 
 **Today.** Red: IG does not exist.
 

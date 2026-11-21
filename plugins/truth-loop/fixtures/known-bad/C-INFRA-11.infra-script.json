@@ -497,6 +497,15 @@
      "ro-mixed"
     ]
    }
+  ],
+  "a state file written into the repo": [
+   {
+    "name": "ro-stray-write",
+    "rows": [
+     "ro-after-t6",
+     "ro-mixed"
+    ]
+   }
   ]
  }
 }
