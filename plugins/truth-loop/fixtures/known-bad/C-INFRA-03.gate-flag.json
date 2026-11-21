@@ -1251,7 +1251,7 @@
   {
    "name": "the refusal comes after the ledger store was opened",
    "id": "M03-db-before-refusal",
-   "why": "the checks sit right after the resume question: no checker spawns, but .truth/ledger.db exists",
+   "why": "the checks sit after the ledger store was opened (Ledger(repo) creates .truth/ledger.db): the exit and the text stay right and no checker spawns, but the ledger bytes changed",
    "rows": [
     "03a",
     "03c",
@@ -1277,8 +1277,8 @@
      "replace": "    if False and a.checker_name_flag is not None:\n        if a.mode != \"checker\":\n"
     },
     {
-     "find": "        st[\"resume\"] = reply\n",
-     "replace": "        st[\"resume\"] = reply\n        if a.checker_name_flag is not None:\n            if a.mode != \"checker\":\n                refuse(\"--checker-name belongs to a checker run on an infra: stage\")\n            if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n                refuse(f\"--checker-name needs a stage infra:<runner>: {a.stage!r}\")\n            if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n                refuse(f\"bad --checker-name: {a.checker_name_flag!r}\")\n"
+     "find": "    if a.mode == \"inspection\" and (digest != a.expect_hash or stamp != a.expect_stamp):\n",
+     "replace": "    if a.checker_name_flag is not None:\n        Ledger(repo)\n        if a.mode != \"checker\":\n            refuse(\"--checker-name belongs to a checker run on an infra: stage\")\n        if not re.fullmatch(r\"infra:[a-z0-9][a-z0-9._-]*\", a.stage):\n            refuse(f\"--checker-name needs a stage infra:<runner>: {a.stage!r}\")\n        if not re.fullmatch(r\"[a-z0-9][a-z0-9._-]*\", a.checker_name_flag):\n            refuse(f\"bad --checker-name: {a.checker_name_flag!r}\")\n    if a.mode == \"inspection\" and (digest != a.expect_hash or stamp != a.expect_stamp):\n"
     }
    ]
   }
