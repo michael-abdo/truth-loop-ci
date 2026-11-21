@@ -103,7 +103,7 @@ def parse(argv):
         usage("--gate must be a name of letters, digits, dots, dashes and underscores")
     args["gate"] = gate
     timeout = args["timeout"]
-    if timeout is not None and not (TIMEOUT_RE.fullmatch(timeout) and int(timeout) >= 1):
+    if timeout is not None and not (TIMEOUT_RE.fullmatch(timeout) and timeout.strip("0") != ""):
         usage("--timeout must be a whole number of seconds, 1 or more")
     return args
 
