@@ -245,7 +245,7 @@
    ]
   },
   "pc-raise": {
-   "what": "PC raises when run or imported: a refusal, never a traceback",
+   "what": "PC raises when run: config_check_failed, one line, never a traceback",
    "tree": "pc:raise",
    "steps": [
     {
@@ -286,11 +286,7 @@
          ]
         }
        },
-       "tokens_any": [
-        "internal_error",
-        "config_check_failed"
-       ],
-       "pc_optional": true
+       "token": "config_check_failed"
       }
      }
     }
@@ -345,6 +341,11 @@
   "no-catch": {
    "rows": [
     "findings-5"
+   ]
+  },
+  "pc-crash-internal": {
+   "rows": [
+    "pc-raise"
    ]
   }
  }

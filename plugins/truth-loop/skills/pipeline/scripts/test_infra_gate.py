@@ -615,6 +615,9 @@ SAMPLES = {
                          'sys.stdout.write(json.dumps(dict(out, error=out["error"] or "none")) + '),),
     "no-catch": (('    except Exception as e:  # internal-error\n'
                   '        out = answer(ans, 2, "internal_error: " + type(e).__name__, None)\n', ""),),
+    # a PC that prints no JSON object reads as IG's own crash (internal_error) instead of config_check_failed
+    "pc-crash-internal": (('        raise Stop(2, "config_check_failed: the config check printed no JSON object")\n',
+                           "        raise\n"),),
 }
 
 

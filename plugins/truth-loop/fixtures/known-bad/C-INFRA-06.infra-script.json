@@ -1429,7 +1429,7 @@
    ]
   },
   "ccf-pc-raise": {
-   "what": "PC itself crashes",
+   "what": "PC itself crashes: its stdout holds no JSON object, so config_check_failed (never internal_error)",
    "tree": "pc:raise",
    "steps": [
     {
@@ -1470,11 +1470,7 @@
          ]
         }
        },
-       "tokens_any": [
-        "internal_error",
-        "config_check_failed"
-       ],
-       "pc_optional": true
+       "token": "config_check_failed"
       }
      }
     }

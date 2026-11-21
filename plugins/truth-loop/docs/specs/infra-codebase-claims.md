@@ -538,7 +538,7 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Covers.** E-INFRA-01.
 
-**Predicate.** stdout holds exactly one line: a JSON object with exactly the KEYS_IG keys. The process exit equals `exit`; ok == (exit == 0); error is null iff exit is 0. Each proofs entry holds exactly {proof, verdict_before, row_id, status, skipped}. An entry without a row: skipped = (verdict_before == `pass`); an entry with a row: skipped false; a non-pass proof not reached: row_id null, status null, skipped false. Top-level row_id and status come from the last proof that ran (null when none ran). Top-level skipped reads true iff exit is 0, proofs is non-empty, and every entry reads skipped. An exception gives exit 2 `internal_error: <Type>` and no traceback on stdout.
+**Predicate.** stdout holds exactly one line: a JSON object with exactly the KEYS_IG keys. The process exit equals `exit`; ok == (exit == 0); error is null iff exit is 0. Each proofs entry holds exactly {proof, verdict_before, row_id, status, skipped}. An entry without a row: skipped = (verdict_before == `pass`); an entry with a row: skipped false; a non-pass proof not reached: row_id null, status null, skipped false. Top-level row_id and status come from the last proof that ran (null when none ran). Top-level skipped reads true iff exit is 0, proofs is non-empty, and every entry reads skipped. An exception gives exit 2 `internal_error: <Type>` and no traceback on stdout. On `driver_void` and `driver_refused` (C-INFRA-10) the stopping entry holds GP's row_id and status, or null, with skipped false; the top-level row_id and status stay unpinned there (a limit: the design says only "the last proof that ran").
 
 **Formal.** skipped_top ⇔ exit = 0 ∧ proofs ≠ [] ∧ ∀e ∈ proofs: e.skipped.
 
@@ -546,9 +546,9 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Min class.** E3 + E1.
 
-**Violation.** An extra or missing key; ok and exit that disagree; skipped true on an empty list; an error on exit 0.
+**Violation.** An extra or missing key; ok and exit that disagree; skipped true on an empty list; an error on exit 0; a second stdout line or a traceback.
 
-**Check.** Every IG case in this doc asserts the key set and the three equalities; a copied tree whose PC raises gives `internal_error`.
+**Check.** Every IG case in this doc asserts the key set and the three equalities. A copied tree whose PC raises gives `config_check_failed` (C-INFRA-06, token 3: PC's stdout holds no JSON object), exit 2, one KEYS_IG line, never a traceback and never `internal_error`. IG's own catch-all holds only what IG itself raises, and no black-box case forces that; so `findings-5` accepts either token, and the `no-catch` sample proves that case can read red.
 
 **B_f.** `C-INFRA-12.infra-script.json`; mutants: skipped true on an empty list; ok true with exit 1.
 
