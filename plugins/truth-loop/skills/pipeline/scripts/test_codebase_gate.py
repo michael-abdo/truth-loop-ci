@@ -774,6 +774,8 @@ def parse(argv, sub):
         for v in vals:
             if not rel_ok(v):
                 return None, f"{f} {v!r}: blank, absolute, a .. segment or a line break"
+    if not os.path.isdir(a["repo"]):
+        return None, f"--repo {a['repo']!r} is not an existing folder"
     return a, None
 
 
@@ -1249,6 +1251,133 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
         {"replace": "mapping_step, handoff_step", "with": "handoff_step, mapping_step"}]},
     {"name": "`claims_map: null` refused", "claim": "C-CODE-01", "plant": [
         {"replace": 'h["claims_map"] is not None and ', "with": ""}]},
+    {"name": 'the slug matched as a prefix', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'SLUG_RE.fullmatch(a["slug"])',
+         "with": 'SLUG_RE.match(a["slug"])'}]},
+    {"name": 'the slug anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'SLUG_RE.fullmatch(a["slug"])',
+         "with": 're.match(r"[A-Za-z0-9][A-Za-z0-9._-]*$", a["slug"])'}]},
+    {"name": 'the tier folded to upper case', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if a["tier"] not in TIERS:',
+         "with": 'if a["tier"].upper() not in TIERS:'}]},
+    {"name": 'the timeout read as a loose integer', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.fullmatch(r"\\s*[+-]?[0-9_]+\\s*", a["timeout"]) or int(a["timeout"]) < 1:'}]},
+    {"name": 'the timeout checked with isdigit', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not a["timeout"].isdigit() or int(a["timeout"]) < 1:'}]},
+    {"name": 'the timeout anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.match(r"[0-9]+$", a["timeout"]) or int(a["timeout"]) < 1:'}]},
+    {"name": 'a leading zero in the timeout refused', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if not DIGITS.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:',
+         "with": 'if not re.fullmatch(r"[1-9][0-9]*", a["timeout"]):'}]},
+    {"name": 'the repo folder left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if not os.path.isdir(a["repo"]):\n'
+                    '        return None, f"--repo {a[\'repo\']!r} is not an existing folder"\n'),
+         "with": ''}]},
+    {"name": 'a carriage return allowed in a flag path', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and "\\r" not in p and "\\n" not in p)',
+         "with": ' and "\\n" not in p)'}]},
+    {"name": 'the blank and line-break checks kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (isinstance(v, str) and not v.startswith("/") and ".." not in v.split("/"))):\n')}]},
+    {"name": 'the .. check kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (v.strip() != "" and not v.startswith("/") and "\\r" not in v and "\\n" not in v)):\n')}]},
+    {"name": 'the absolute check kept for --handoff only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            if not rel_ok(v):\n'),
+         "with": ('            if not (rel_ok(v) if f == "--handoff" else (v.strip() != "" and ".." not in v.split("/") and "\\r" not in v and "\\n" not in v)):\n')}]},
+    {"name": 'a .. inside a name refused in a flag path', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'and ".." not in p.split("/")',
+         "with": 'and ".." not in p'}]},
+    {"name": 'a .. inside a name refused in a handoff path', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if p.startswith("/") or ".." in p.split("/"):',
+         "with": 'if p.startswith("/") or ".." in p:'}]},
+    {"name": 'a folder accepted as the config', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'os.path.isfile(os.path.join(c["repo"], c["cfg"]))',
+         "with": 'os.path.exists(os.path.join(c["repo"], c["cfg"]))'}]},
+    {"name": 'only the first JSON object of the handoff read', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('            h = one_object(f.read())\n'),
+         "with": ('            _t = f.read().strip()\n'
+                 '            try:\n'
+                 '                h, _e = json.JSONDecoder().raw_decode(_t)\n'
+                 '            except ValueError:\n'
+                 '                h = None\n'
+                 '            if not isinstance(h, dict):\n'
+                 '                h = None\n')}]},
+    {"name": 'a number allowed among the test ids', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'all(isinstance(i, str) and i for i in ids)',
+         "with": 'all(i for i in ids)'}]},
+    {"name": 'a carriage return allowed in test_command', "claim": 'C-CODE-01', "plant": [
+        {"replace": '"\\n" not in tc and "\\r" not in tc',
+         "with": '"\\n" not in tc'}]},
+    {"name": 'fixtures read by truthiness', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "fixtures" in h and not fixtures_ok(h["fixtures"]):',
+         "with": 'if h.get("fixtures") and not fixtures_ok(h["fixtures"]):'}]},
+    {"name": 'absent fixtures refused as no_handoff', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "fixtures" in h and not fixtures_ok(h["fixtures"]):',
+         "with": 'if not fixtures_ok(h.get("fixtures")):'}]},
+    {"name": 'an empty fixtures file list accepted', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and fx["files"] != []',
+         "with": ''}]},
+    {"name": 'fixtures checked as an object only', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    return (isinstance(fx, dict) and isinstance(fx.get("dir"), str) and isinstance(fx.get("files"), list)\n'
+                    '            and fx["files"] != [] and all(isinstance(e, dict) and isinstance(e.get("path"), str) for e in fx["files"]))\n'),
+         "with": ('    return isinstance(fx, dict)\n')}]},
+    {"name": 'claims_map read by truthiness', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'if "claims_map" in h and h["claims_map"] is not None and not map_ok(h["claims_map"]):',
+         "with": 'if h.get("claims_map") and not map_ok(h["claims_map"]):'}]},
+    {"name": 'the claims_map path left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if map_ok(h.get("claims_map")):\n'
+                    '        paths.append(h.get("claims_map")["path"])\n'),
+         "with": ''}]},
+    {"name": 'the fixtures dir left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'paths += [fx["dir"]] + [e["path"] for e in fx["files"]]',
+         "with": 'paths += [e["path"] for e in fx["files"]]'}]},
+    {"name": 'claims_path left unchecked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    if isinstance(h.get("claims_path"), str):\n'
+                    '        paths.append(h["claims_path"])\n'),
+         "with": ''}]},
+    {"name": 'id_pattern and claim_ids checked before the re-hash', "claim": 'C-CODE-01', "plant": [
+        {"replace": ' and fx["files"] != []',
+         "with": ' and fx["files"] != [] and isinstance(fx.get("id_pattern"), str) and isinstance(fx.get("claim_ids"), list) and fx["claim_ids"] != []'}]},
+    {"name": 'an id_pattern that does not compile refused as no_handoff', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('def fixtures_ok(fx):\n'),
+         "with": ('def _compiles(p):\n'
+                 '    try:\n'
+                 '        re.compile(p)\n'
+                 '        return True\n'
+                 '    except (re.error, TypeError):\n'
+                 '        return False\n'
+                 '\n'
+                 '\n'
+                 'def fixtures_ok(fx):\n')},
+        {"replace": ' and fx["files"] != []',
+         "with": ' and fx["files"] != [] and _compiles(fx.get("id_pattern"))'}]},
+    {"name": 'any letter accepted in the head', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'HEX40 = re.compile(r"[0-9a-f]{40}")',
+         "with": 'HEX40 = re.compile(r"[0-9a-z]{40}")'}]},
+    {"name": 'the head anchored with a dollar sign', "claim": 'C-CODE-01', "plant": [
+        {"replace": 'HEX40 = re.compile(r"[0-9a-f]{40}")',
+         "with": ('class _H:\n'
+                 '    def fullmatch(self, s):\n'
+                 '        return re.match(r"[0-9a-f]{40}$", s)\n'
+                 '\n'
+                 '\n'
+                 'HEX40 = _H()')}]},
+    {"name": 'a code path read as one pool', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'
+                    '        if not code_files(c["repo"], tracked, [cp], c["owned"]):\n'
+                    '            return "code_path_empty", f"--code-path {cp} holds no tracked regular file outside the owned set"\n'),
+         "with": ('    if c["a"]["code_path"] and not code_files(c["repo"], tracked, c["a"]["code_path"], c["owned"]):\n'
+                 '        return "code_path_empty", "none"\n')}]},
+    {"name": 'only the first --code-path checked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'),
+         "with": ('    for cp in c["a"]["code_path"][:1]:\n')}]},
+    {"name": 'only the last --code-path checked', "claim": 'C-CODE-01', "plant": [
+        {"replace": ('    for cp in c["a"]["code_path"]:\n'),
+         "with": ('    for cp in c["a"]["code_path"][-1:]:\n')}]},
     {"name": "the commit step before the re-hash", "claim": "C-CODE-02", "plant": [
         {"replace": '("rehash", rehash), ("commit", commit_step)',
          "with": '("commit", commit_step), ("rehash", rehash)'}]},
@@ -1388,7 +1517,7 @@ KINDS = ("refusal", "row", "skip", "resume_only", "unreadable")
 STEP_NAMES = ("ig", "lg_row", "cg", "append", "write", "rm", "mkdir", "symlink", "commit", "git", "handoff", "cfg",
               "pad", "padfx")
 CASE_KEYS = {"what", "tier", "golden", "fault", "h", "setup", "args", "raw", "expect", "red"}
-ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@")
+ROW_DETAIL_MARKERS = ("@FINDINGS@", "@DIRTY@", "@CH_UNION@", "@ONE@")
 
 
 class SetupError(Exception):
@@ -2008,9 +2137,9 @@ def judge_row(ob, obj, o, e, spies):
     elif not (isinstance(d, list) and all(isinstance(s, str) for s in d) and d == sorted(d) and len(d) <= CAP
               and isinstance(dc, int) and not isinstance(dc, bool) and dc >= len(d)):
         probs.append(f"report detail {d!r} (count {dc!r}) is not a sorted string list of at most {CAP}")
-    if e.get("token") == "RESULT_UNREADABLE" and not (isinstance(d, list) and len(d) == 1 and isinstance(d[0], str)
-                                                      and d[0].strip()):
-        probs.append(f"RESULT_UNREADABLE detail {d!r} is not exactly one non-empty string")
+    if (e.get("token") == "RESULT_UNREADABLE" or e.get("detail") == "@ONE@") and not (
+            isinstance(d, list) and len(d) == 1 and isinstance(d[0], str) and d[0].strip()):
+        probs.append(f"{e.get('token')} detail {d!r} is not exactly one non-empty string")
     if rep.get("commit") != o["head"] or rep.get("tree") != o["tree"]:
         probs.append(f"report commit/tree {rep.get('commit')!r}/{rep.get('tree')!r}, not HEAD and HEAD^{{tree}}")
     hc = rep.get("handoff_check")

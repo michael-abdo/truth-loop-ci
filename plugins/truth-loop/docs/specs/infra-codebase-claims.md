@@ -641,18 +641,26 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 **Covers.** E-CODE-01 (exit 0 pass, 1 findings, 2 refusal; a refusal writes no row), E-CODE-05 (`head_unknown`).
 
 **Predicate.**
-- CLI: `codebase_gate.py drive --repo R --slug S --handoff H --tier T [--config P] [--code-path C]… [--owned O]… [--resume-only] [--timeout N]`. S full-matches SLUG_RE. H, P, each C and each O follow the path rules of C-INFRA-06's `--config` (default P `.truth/pipeline.toml`). `--code-path` and `--owned` may repeat; each other flag appears at most once. T ∈ {A, B, C}. N holds digits only, reads ≥ 1, default 540.
+- CLI: `codebase_gate.py drive --repo R --slug S --handoff H --tier T [--config P] [--code-path C]… [--owned O]… [--resume-only] [--timeout N]`. A flag value that breaks its rule below fails as `usage`, and the detail names the flag:
+  - S full-matches SLUG_RE (not a prefix match; a space inside or a trailing line break fails).
+  - T is exactly `A`, `B` or `C` (case counts: `c` fails).
+  - N holds ASCII digits 0-9 only and reads ≥ 1 (default 540). A sign, an underscore, a space, a trailing line break, a non-ASCII digit or an empty value fails; leading zeros pass (`0030` reads as 30).
+  - R names an existing folder.
+  - H, P, each C and each O (every flag on its own, every repeat) are non-blank, have no leading `/`, no `..` segment and no CR or LF. A `..` inside a name (`a..b`) stays valid. Default P is `.truth/pipeline.toml`.
+  - `--code-path` and `--owned` may repeat; each other flag appears at most once; an unknown flag, a flag with no value and a missing required flag (R, S, H, T) fail.
 - An internal `check` subcommand takes the same flags minus `--resume-only` and always gets `--timeout N` from the drive. It prints one JSON line on stdout and nothing on stderr, and exits 0 (pass) or 1 (findings); 2 only for its own usage error.
 - A drive refusal prints exactly `{"ok": false, "exit": 2, "phase": "drive", "error": "<token>: <detail>"}` (these four keys), exits 2, writes no row, and starts no GP, adapter or test command.
 - Token order (the first that applies names the error):
   1. `usage` (SLUG_RE included)
-  2. `no_config`
+  2. `no_config` (P names no regular file under R: it holds nothing, or it names a folder)
   3. `config_check_failed`: PC's stdout holds not exactly one JSON object; PC's exit lies outside {0, 1, 2} or differs from the report's `exit`; or PC exits 2 with a reason that starts neither `no ledger: ` nor `zero gates: ` (detail = PC's reason)
   4. `no_gate_mapping` (no gate `codebase`, no entry for T, a null runner, or a reason starting `zero gates: `)
-  5. `no_handoff`, when any of: H names no regular file or not one JSON object; `test_ids` not a non-empty list of non-empty strings; `test_command` blank or holding a line break; `test_files` not a non-empty list of objects with a string `path`; `fixtures` present but malformed; `claims_map` present, not null, and not an object with a string `path`; an absolute path or a `..` segment anywhere in the handoff's paths
-  6. `head_unknown` (`tests_worktree_head` null, missing, or not 40 lowercase hex; no fail-open default)
-  7. `code_path_empty` (a `--code-path` that holds zero tracked regular files once O gets removed; with no `--code-path`, a tracked tree with zero regular files outside O)
-- A null or absent `claims_map` does not refuse: it fails at the re-hash (C-CODE-04). An unknown runner does not refuse: it gives a fail row (C-CODE-03).
+  5. `no_handoff`, when any of: H names no regular file or not exactly one JSON object (a second object after the first refuses); `test_ids` not a non-empty list of non-empty strings; `test_command` not a string, blank, or holding LF or CR; `test_files` not a non-empty list of objects with a string `path`; `fixtures` present but malformed; `claims_map` present, not null, and not an object with a string `path`; an absolute path or a `..` segment in any path field of the handoff
+     - Present means the key exists, so `fixtures: null` counts as present. Malformed = not an object that holds a string `dir` and a non-empty `files` list of objects that each hold a string `path` (so `null`, `{}`, an empty `files`, a number `dir` and an entry with no `path` all refuse). `claims_map: {}` and `claims_map: false` refuse too: only null or an absent key skips the check.
+     - The path fields are `test_files[].path`, `fixtures.dir`, `fixtures.files[].path`, `claims_map.path` and `claims_path` (when a string).
+  6. `head_unknown` (`tests_worktree_head` null, missing, or not exactly 40 lowercase hex: upper case, a letter outside a-f, a short or long value, a number and a trailing line break all fail; no fail-open default)
+  7. `code_path_empty` (any one `--code-path`, whether first, last or between others, that holds zero tracked regular files once O gets removed; with no `--code-path`, a tracked tree with zero regular files outside O)
+- A null or absent `claims_map` does not refuse: it fails at the re-hash (C-CODE-04). Neither does an absent `fixtures`, a bad `id_pattern` (not a string, or one that does not compile) or bad `claim_ids` (for example an empty list): CH exits 2 on these, and the re-hash gives `HANDOFF_CHECK_FAILED` with one non-empty detail string (C-CODE-04). An unknown runner does not refuse: it gives a fail row (C-CODE-03).
 - After the refusals, the drive pre-reads: verdict_before = `report.gates.codebase[T].verdict`; proof_ok = (verdict_before == `pass`) or (verdict_before == `advisory` and T == `C`); commit_ok = clean and descended (C-CODE-05). GP runs with `--force` unless proof_ok and commit_ok both hold.
 - The drive answer = GP's printed answer (no `phase` key) plus the CG_EXTRA keys. step, token, detail, commit and tree come from the report of the row that an integer `row_id` names, read back from the jsonl; else null. A report that does not parse gives token `CHECK_UNREADABLE`. The process exit equals GP's exit. No JSON from GP gives the refusal `driver_void` (exit 2).
 - With `--resume-only` the drive passes `--resume-only` to GP, never forces, exits 0 or 2, and writes nothing.
@@ -661,15 +669,15 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 
 **Min class.** E3 + E1; E4 for the ledger bytes.
 
-**Violation.** A refusal with another shape, token or exit; a later token winning; a row, a GP run or a test run after a refusal; a forced run skipped while a pre-read fails.
+**Violation.** A refusal with another shape, token or exit; a later token winning; a row, a GP run or a test run after a refusal; a forced run skipped while a pre-read fails; a value that breaks a rule above and still runs (a loose slug, tier, timeout, path, head or handoff field); a good value refused (`--timeout 0030`, `--owned a..b`, a `..` inside a name).
 
-**Check.** One case per token; pairs where the earlier token must win (a bad slug plus a missing handoff gives `usage`; zero gates plus a bad handoff gives `no_gate_mapping`; a v2 handoff with head null gives `head_unknown`; `--code-path docs/none` gives `code_path_empty`).
+**Check.** One case per token; pairs where the earlier token must win (a bad slug plus a missing handoff gives `usage`; zero gates plus a bad handoff gives `no_gate_mapping`; a v2 handoff with head null gives `head_unknown`; `--code-path docs/none` gives `code_path_empty`). One case per value rule: a slug with a space and one with a trailing line break; `--tier c`; `--timeout` `+5`, `5_0`, `5` plus a line break and a non-ASCII digit; a `--repo` that names no folder; every path flag with a blank, a leading `/`, a `..` segment, a CR and an LF; `--config` naming a folder; a second JSON object after the handoff; every malformed `fixtures` form and `claims_map` as `{}` and `false`; each path field absolute or with a `..` segment; a head of 40 `g` and a head of 40 hex plus a line break; two `--code-path` flags with the empty one first and with it last. Each refusal pairs with a pass case on the nearest good value (`--timeout 0030`, `--owned a..b`, a `claims_path` with `..` inside a name), and an absent `fixtures`, a number `id_pattern`, an `id_pattern` that does not compile and an empty `claim_ids` give the `HANDOFF_CHECK_FAILED` row at the re-hash.
 
-**B_f.** `C-CODE-01.codebase-script.json`; mutants: head null read as "any head"; the token order swapped; `claims_map: null` refused.
+**B_f.** `C-CODE-01.codebase-script.json`; mutants: head null read as "any head"; the token order swapped; `claims_map: null` refused; the slug matched as a prefix; the slug anchored with a dollar sign; the tier folded to upper case; the timeout read as a loose integer; the timeout checked with isdigit; the timeout anchored with a dollar sign; a leading zero in the timeout refused; the repo folder left unchecked; a carriage return allowed in a flag path; the blank and line-break checks kept for --handoff only; the .. check kept for --handoff only; the absolute check kept for --handoff only; a .. inside a name refused in a flag path; a .. inside a name refused in a handoff path; a folder accepted as the config; only the first JSON object of the handoff read; a number allowed among the test ids; a carriage return allowed in test_command; fixtures read by truthiness; absent fixtures refused as no_handoff; an empty fixtures file list accepted; fixtures checked as an object only; claims_map read by truthiness; the claims_map path left unchecked; the fixtures dir left unchecked; claims_path left unchecked; id_pattern and claim_ids checked before the re-hash; an id_pattern that does not compile refused as no_handoff; any letter accepted in the head; the head anchored with a dollar sign; a code path read as one pool; only the first --code-path checked; only the last --code-path checked.
 
 **B_o.** CG with `--handoff missing.json` on a live REPO: exit 2, `no_handoff`, ledger bytes unchanged.
 
-**Tautology notes.** The four-key refusal gets compared as a whole object, never by `ok` alone.
+**Tautology notes.** The four-key refusal gets compared as a whole object, never by `ok` alone. A check that refuses every odd value fails the pass cases next to the refusal cases.
 
 **Today.** Red: CG does not exist.
 
