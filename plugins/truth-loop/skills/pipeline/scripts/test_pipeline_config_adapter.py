@@ -338,6 +338,9 @@ SAMPLE_PATCHES = {
                                             '                full = os.path.join(repo, v)\n'
                                             '            files.append(v)\n            if not os.path.isfile(full):\n'
                                             '                missing.append((k, v))\n'),
+    "blank adapter read as spaces only": ('        if not v.strip():\n            complete = False\n',
+                                          '        if not (v.strip(" ") if k in ADAPTER_KEYS else v.strip()):\n'
+                                          '            complete = False\n'),
     "falsy adapter read as absent on local": (TYPE_GUARD, FALSY_GUARD % "local"),
     "falsy adapter read as absent on self-hosted": (TYPE_GUARD, FALSY_GUARD % "self-hosted-ephemeral"),
     "adapter accepted under tests": ('check_keys(col, ts, "tests", ("command", "anchor"), ("command",), label="tests")',
@@ -394,6 +397,7 @@ PATCH_ROWS = {  # the rows each patch must turn red: up to four per claim, picke
     ],
     "adapter path trimmed": ["04m-padded"],
     "adapter path normalized": ["04d-dot-slash"],
+    "blank adapter read as spaces only": ["04-ci-tab", "04-self-tab", "04-local-tab", "04m-tab"],
     "falsy adapter read as absent on local": [
         "04-local-zero", "04-local-false", "04-local-emptyarray", "04-local-emptytable",
     ],
@@ -1347,13 +1351,14 @@ def test_C_INFRA_04_doc_mutant_turns_rows_red(lab, name):
 
 def test_C_INFRA_04_fixture_contract():
     """@claim C-INFRA-04 — the known-bad file names this claim, lane, doc and base; it runs every value on every kind
-    (the four falsy non-strings 0, false, [] and {} on self-hosted and local runners too), the unused-runner rows, the
-    path spelling row, the edit-after-proof row, clauses a to h, the B_o row and the doc's mirror set; each row has
-    tampers, and every count is whole and at least one; each mutant's rows are rows of the file."""
+    (the four falsy non-strings 0, false, [] and {} on self-hosted and local runners too, and a tab-only blank on all
+    three: PC0 reads blank with str.strip()), the unused-runner rows, the path spelling row, the edit-after-proof row,
+    clauses a to h, the B_o row and the doc's mirror set; each row has tampers, and every count is whole and at least
+    one; each mutant's rows are rows of the file."""
     assert FX04_ERR is None, FX04_ERR
     assert (FX04.get("claim"), FX04.get("lane"), FX04.get("doc"), FX04.get("base")) == (ID04, LANE, DOC_REL, BASE)
     cases = FX04["cases"]
-    values = ("int", "bool", "array", "table", "empty", "spaces", "none", "dir", "file")
+    values = ("int", "bool", "array", "table", "empty", "spaces", "tab", "none", "dir", "file")
     missing = [f"04-{k}-{v}" for k in ("ci", "self", "local") for v in values if f"04-{k}-{v}" not in cases]
     assert not missing, f"value and kind rows missing: {missing}"
     falsy = {"zero": "0", "false": "false", "emptyarray": "[]", "emptytable": "{}"}
@@ -1365,6 +1370,12 @@ def test_C_INFRA_04_fixture_contract():
             edits = row["setup"]["config"]["edits"]
             assert row["value"] == text and any(f"adapter = {text}\n" in e[1] for e in edits), \
                 f"{rid}: the config does not hold `adapter = {text}`"
+    for k in ("ci", "self", "local"):
+        rid = f"04-{k}-tab"
+        edits = cases[rid]["setup"]["config"]["edits"]
+        assert cases[rid]["value"] == '"\\t"' and any('adapter = "\\t"\n' in e[1] for e in edits), \
+            f"{rid}: the config does not hold a tab-only adapter (the TOML escape \\t)"
+    assert cases["04m-tab"]["setup"]["mirror"]["value"] == '"\\t"', "04m-tab: the mirror value is not a tab-only string"
     named = ["04c-unused-blank", "04c-unused-none-ci", "04c-unused-none-self", "04c-unused-none-local", "04d-dot-slash",
              "04d-same-as-workflow", "04f-ledger", "04f-edit", "04f-ig", "04g-advisory", "04h-schema", "04h-schema-two"]
     assert not [r for r in named if r not in cases], f"rows missing: {[r for r in named if r not in cases]}"

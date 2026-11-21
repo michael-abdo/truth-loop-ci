@@ -327,14 +327,14 @@ After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row 
 **Predicate.** For every runner kind, PC reads `runners.<r>.adapter` as follows:
 - (a) no `UNKNOWN_KEY` for `adapter` on any kind, nor on a runner whose kind is missing or unknown;
 - (b) a non-string value (1, true, an array, an inline table, or a falsy one: 0, false, [], {}) gives exactly one `BAD_TYPE` at path `runners.<r>.adapter`, message `adapter must be a string`, expected `string`, scoped to the runner; the value joins no `files` list; current_hash none;
-- (c) a blank string (empty or spaces only) joins no `files` list on any kind, gives current_hash none, and gives exactly one `RUNNER_FILE_MISSING` at `runners.<r>.adapter` if and only if a gate uses the runner (an unused runner reports none, as PC₀ does for `workflow`);
+- (c) a blank string (empty, or only whitespace such as spaces or a tab, as PC₀ reads `workflow`) joins no `files` list on any kind, gives current_hash none, and gives exactly one `RUNNER_FILE_MISSING` at `runners.<r>.adapter` if and only if a gate uses the runner (an unused runner reports none, as PC₀ does for `workflow`);
 - (d) a path to a regular file gets listed once in the runner's sorted `files`, as spelled (like `workflow`: no trimming, no normalizing), and current_hash = LG₀.input_hash(repo, files)[0];
 - (e) a missing path, or a path that is not a regular file, gets listed in `files`, gives current_hash none, and gives exactly one `RUNNER_FILE_MISSING` (with runner and file fields) at `runners.<r>.adapter` if and only if a gate uses the runner;
 - (f) adding the key to a proven runner flips each `pass` proof to `stale`; removing it again restores `pass`; editing the adapter's bytes after a proof passed flips each `pass` proof to `stale`, with `proof_hash` and `current_hash` both shown;
 - (g) a `local` runner with an adapter: files = [adapter] (empty for a blank or non-string value), current_hash none, proofs {}, proven none, no `PROOF_VACUOUS`; advisory on tiers B and C; tier A reads `ADVISORY_RUNNER`; a missing adapter gives exactly one `RUNNER_FILE_MISSING` if and only if a gate uses the runner; rules (b) and (c) apply;
 - (h) the schema id stays `truth-pipeline-config/1`.
 
-**Formal.** Mirror oracle for (b), (c), (e): for V ∈ {1, true, ["a"], {x=1}, "", "  ", "ci/none.py", "ci", 0, false, [], {}, " ci/adapter-a.py "}, report(PC, `adapter = V`) = rename(report(PC₀, `merge = V`)) on a ci-hosted runner, where rename maps the path `runners.runner-a.merge` to `runners.runner-a.adapter` and the message `merge must be a string` to `adapter must be a string`.
+**Formal.** Mirror oracle for (b), (c), (e): for V ∈ {1, true, ["a"], {x=1}, "", "  ", "\t", "ci/none.py", "ci", 0, false, [], {}, " ci/adapter-a.py "}, report(PC, `adapter = V`) = rename(report(PC₀, `merge = V`)) on a ci-hosted runner, where rename maps the path `runners.runner-a.merge` to `runners.runner-a.adapter` and the message `merge must be a string` to `adapter must be a string`.
 
 **Scope.** PC's runner checks and its hash input set; every kind.
 
