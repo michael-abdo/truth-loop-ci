@@ -60,7 +60,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -110,7 +111,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -164,7 +166,8 @@
     "stderr-byte",
     "jsonl-byte",
     "stderr-flag",
-    "answer-key"
+    "answer-key",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -219,7 +222,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -264,7 +268,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -315,7 +320,8 @@
     "stderr-byte",
     "jsonl-byte",
     "stderr-flag",
-    "answer-key"
+    "answer-key",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -367,7 +373,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -414,7 +421,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -451,7 +459,8 @@
     "stdout-byte",
     "stderr-byte",
     "jsonl-byte",
-    "stderr-flag"
+    "stderr-flag",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -477,7 +486,8 @@
     "stdout-byte",
     "stderr-byte",
     "jsonl-byte",
-    "stderr-flag"
+    "stderr-flag",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -518,7 +528,8 @@
     "stdout-byte",
     "stderr-byte",
     "jsonl-byte",
-    "stderr-flag"
+    "stderr-flag",
+    "names-added"
    ],
    "today": "holds"
   },
@@ -572,7 +583,8 @@
     "jsonl-byte",
     "stderr-flag",
     "answer-key",
-    "row-checker"
+    "row-checker",
+    "names-added"
    ],
    "today": "holds"
   }
@@ -596,7 +608,7 @@
    ]
   },
   {
-   "name": "the name gets read from the argv[0] path even with the flag absent but with a token starting `--checker` (01k)",
+   "name": "a token starting --checker dropped with its value",
    "id": "M01-prefix",
    "why": "a token starting --checker gets taken (with its value) and the run goes on with the argv[0] name",
    "rows": [
@@ -721,6 +733,44 @@
      "replace": "TIMEOUT: after"
     }
    ]
+  },
+  {
+   "name": "an infra: stage names the row after its runner when the flag is absent",
+   "id": "M01-infra-stage-name",
+   "why": "01e: with no flag the row of stage infra:runner-a gets runner-a, not the argv name",
+   "rows": [
+    "01e"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n",
+     "replace": "        name = a.checker_name_flag if a.checker_name_flag is not None else (a.stage.split(\":\", 1)[1] if a.stage.startswith(\"infra:\") else checker_name(tail))\n"
+    }
+   ]
+  },
+  {
+   "name": "a stray file in the .truth folder",
+   "id": "M01-stray-file",
+   "why": "a run that gets past the argument checks leaves a new file next to the ledger",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01l"
+   ],
+   "problem_contains": ".truth/ names",
+   "edits": [
+    {
+     "find": "    st = {}\n    try:\n        return run(a, tail, repo, real_repo, st)\n",
+     "replace": "    st = {}\n    os.makedirs(os.path.join(repo, \".truth\"), exist_ok=True)\n    open(os.path.join(repo, \".truth\", \"seen\"), \"w\").close()\n    try:\n        return run(a, tail, repo, real_repo, st)\n"
+    }
+   ]
   }
  ],
  "perturbations": {
@@ -730,7 +780,8 @@
   "jsonl-byte": "one byte added to .truth/ledger.jsonl",
   "stderr-flag": "stderr names --checker-name",
   "answer-key": "the answer gains a key",
-  "row-checker": "the new row's checker set to red-canary"
+  "row-checker": "the new row's checker set to red-canary",
+  "names-added": "a new file name under .truth/"
  },
  "masks": [
   "the row field at (jsonl)",
