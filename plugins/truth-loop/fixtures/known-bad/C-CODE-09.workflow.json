@@ -715,6 +715,987 @@
      "spec_in_phases": true
     }
    }
+  },
+  "09d_handoff_path_dotdot_only": {
+   "why": "handoff_path '..' (a lone `..` segment)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "..",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "09j_control_handoff_dots_in_name": {
+   "why": "handoff_path 'docs/a..b.json': `..` inside a name is no `..` segment, so no throw",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/a..b.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09e_config_path_blank": {
+   "why": "config_path '' (blank)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_spaces": {
+   "why": "config_path of spaces only",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "  "
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_newline": {
+   "why": "config_path with a line feed",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "a\nb.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_carriage_return": {
+   "why": "config_path with a carriage return",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "a\rb.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_number": {
+   "why": "config_path 5 (not a string)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": 5
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_null": {
+   "why": "config_path null (the key is present, so the value must be a non-blank string)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": null
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_dotdot_middle": {
+   "why": "config_path 'ci/../x.toml' (`..` in the middle)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/../x.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_dotdot_leading": {
+   "why": "config_path '../x.toml' (`..` first)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "../x.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09e_config_path_undefined": {
+   "why": "config_path undefined: the key is present (`in`), so the value must be a good path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/p.toml"
+     }
+    },
+    "args_undefined": [
+     "codebase.config_path"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09j_control_config_dots_in_name": {
+   "why": "config_path 'ci/a..b.toml': `..` inside a name is no `..` segment, so no throw",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/a..b.toml"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09f_code_paths_null": {
+   "why": "code_paths null (the key is present, so the value must be a non-empty list)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": null
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_empty_string": {
+   "why": "code_paths '' (an empty string, not a list)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_number_entry": {
+   "why": "an entry 5 (not a string)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src",
+       5
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_absolute_entry": {
+   "why": "an absolute entry",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "/src"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_newline_entry": {
+   "why": "an entry with a line feed",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "a\nb"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_carriage_return_entry": {
+   "why": "an entry with a carriage return",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "a\rb"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_spaces_entry": {
+   "why": "an entry of spaces only",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "  "
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_dotdot_middle_entry": {
+   "why": "an entry 'src/../x' (`..` in the middle)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src/../x"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_bad_first_entry": {
+   "why": "a blank FIRST entry before a good one (every entry gets checked, not the last only)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "",
+       "src"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09f_code_paths_undefined": {
+   "why": "code_paths undefined: the key is present (`in`), so the value must be a non-empty list",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src"
+      ]
+     }
+    },
+    "args_undefined": [
+     "codebase.code_paths"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "09j_control_code_paths_two_entries": {
+   "why": "two good entries: no throw (the list check runs on every entry, whatever the length)",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src",
+       "lib"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09j_control_code_paths_dots_in_name": {
+   "why": "an entry 'src/a..b': `..` inside a name is no `..` segment, so no throw",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "code_paths": [
+       "src/a..b"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "09g_build_branch_carriage_return": {
+   "why": "build_branch with a carriage return",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "a\rb"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_null": {
+   "why": "build_branch null: the key is present (`in`), so the value must be a non-blank string",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": null
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_undefined": {
+   "why": "build_branch undefined: the key is present (`in`), so the value must be a non-blank string",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "args_undefined": [
+     "codebase.build_branch"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_spaces": {
+   "why": "build_branch of spaces only",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "  "
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09g_build_branch_dotdot_only": {
+   "why": "build_branch '..' (a lone `..` segment)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": ".."
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "09c_tier_array": {
+   "why": "tier ['A'] (an array, not the string A)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": [
+       "A"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09c_tier_padded": {
+   "why": "tier ' A' (a space before the letter)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": " A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09c_tier_prefix": {
+   "why": "tier 'AB' (starts with a good letter)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "AB"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_slug": {
+   "why": "a codebase object that holds `slug` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "slug": "widget"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "slug"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_repo": {
+   "why": "a codebase object that holds `repo` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "repo": "/srv/acme-repo"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "repo"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_infra": {
+   "why": "a codebase object that holds `infra` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "infra": {
+       "tier": "A"
+      }
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "infra"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_dashboard": {
+   "why": "a codebase object that holds `dashboard` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "dashboard": false
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "dashboard"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_truth": {
+   "why": "a codebase object that holds `truth` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "truth": {
+       "target": "x"
+      }
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "truth"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_spec": {
+   "why": "a codebase object that holds `spec` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "spec": "docs/specs/acme-spec.md"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "spec"
+     ]
+    }
+   }
+  },
+  "09h_unknown_key_design": {
+   "why": "a codebase object that holds `design` (a top-level arg name): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "design": [
+       "docs/design/acme-design.md"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "design"
+     ]
+    }
+   }
+  },
+  "09i_infra_config_explicit_codebase_default": {
+   "why": "infra names ci/p.toml; the codebase config_path stays absent (default .truth/pipeline.toml): the two differ",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "ci/p.toml"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09i_config_path_same_name_other_dir": {
+   "why": "the same file name in another directory (ci/pipeline.toml against other/pipeline.toml): the two differ",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "ci/pipeline.toml"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "other/pipeline.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09i_config_path_case_differs": {
+   "why": "ci/Pipeline.toml against ci/pipeline.toml: the compare is exact after the collapse, no case folding",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "ci/Pipeline.toml"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "config_path": "ci/pipeline.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "09i_tier_differs_from_infra_b_c": {
+   "why": "infra tier B, codebase tier C: the tiers differ whatever the letters",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "B"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "C"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09k_dashboard_false_bad_tier": {
+   "why": "a bad codebase tier with dashboard false: the check runs on this path too",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "dashboard": false,
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "D"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "09k_truth_present_bad_tier": {
+   "why": "a bad codebase tier with truth present: the check runs on this path too",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "D"
+     }
+    },
+    "with_truth": true
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: codebase: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
   }
  },
  "mutants": [
@@ -730,7 +1711,11 @@
    ],
    "cases": [
     "09i_tier_differs_from_infra",
-    "09i_config_path_differs_from_infra"
+    "09i_config_path_differs_from_infra",
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs",
+    "09i_tier_differs_from_infra_b_c"
    ]
   },
   {
@@ -788,7 +1773,48 @@
     "09g_build_branch_number",
     "09h_unknown_key",
     "09i_tier_differs_from_infra",
-    "09i_config_path_differs_from_infra"
+    "09i_config_path_differs_from_infra",
+    "09d_handoff_path_dotdot_only",
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09e_config_path_newline",
+    "09e_config_path_carriage_return",
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_undefined",
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_number_entry",
+    "09f_code_paths_absolute_entry",
+    "09f_code_paths_newline_entry",
+    "09f_code_paths_carriage_return_entry",
+    "09f_code_paths_spaces_entry",
+    "09f_code_paths_dotdot_middle_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_undefined",
+    "09g_build_branch_carriage_return",
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_spaces",
+    "09g_build_branch_dotdot_only",
+    "09c_tier_array",
+    "09c_tier_padded",
+    "09c_tier_prefix",
+    "09h_unknown_key_slug",
+    "09h_unknown_key_repo",
+    "09h_unknown_key_infra",
+    "09h_unknown_key_dashboard",
+    "09h_unknown_key_truth",
+    "09h_unknown_key_spec",
+    "09h_unknown_key_design",
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs",
+    "09i_tier_differs_from_infra_b_c",
+    "09k_dashboard_false_bad_tier",
+    "09k_truth_present_bad_tier"
    ]
   },
   {
@@ -802,7 +1828,8 @@
     }
    ],
    "cases": [
-    "09c_tier_lower_a"
+    "09c_tier_lower_a",
+    "09c_tier_array"
    ]
   },
   {
@@ -881,7 +1908,48 @@
     "09g_build_branch_number",
     "09h_unknown_key",
     "09i_tier_differs_from_infra",
-    "09i_config_path_differs_from_infra"
+    "09i_config_path_differs_from_infra",
+    "09d_handoff_path_dotdot_only",
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09e_config_path_newline",
+    "09e_config_path_carriage_return",
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_undefined",
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_number_entry",
+    "09f_code_paths_absolute_entry",
+    "09f_code_paths_newline_entry",
+    "09f_code_paths_carriage_return_entry",
+    "09f_code_paths_spaces_entry",
+    "09f_code_paths_dotdot_middle_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_undefined",
+    "09g_build_branch_carriage_return",
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_spaces",
+    "09g_build_branch_dotdot_only",
+    "09c_tier_array",
+    "09c_tier_padded",
+    "09c_tier_prefix",
+    "09h_unknown_key_slug",
+    "09h_unknown_key_repo",
+    "09h_unknown_key_infra",
+    "09h_unknown_key_dashboard",
+    "09h_unknown_key_truth",
+    "09h_unknown_key_spec",
+    "09h_unknown_key_design",
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs",
+    "09i_tier_differs_from_infra_b_c",
+    "09k_dashboard_false_bad_tier",
+    "09k_truth_present_bad_tier"
    ]
   },
   {
@@ -895,7 +1963,14 @@
     }
    ],
    "cases": [
-    "09h_unknown_key"
+    "09h_unknown_key",
+    "09h_unknown_key_slug",
+    "09h_unknown_key_repo",
+    "09h_unknown_key_infra",
+    "09h_unknown_key_dashboard",
+    "09h_unknown_key_truth",
+    "09h_unknown_key_spec",
+    "09h_unknown_key_design"
    ]
   },
   {
@@ -912,7 +1987,12 @@
     "09b_no_tier",
     "09c_tier_lower_a",
     "09c_tier_d",
-    "09c_tier_blank"
+    "09c_tier_blank",
+    "09c_tier_array",
+    "09c_tier_padded",
+    "09c_tier_prefix",
+    "09k_dashboard_false_bad_tier",
+    "09k_truth_present_bad_tier"
    ]
   },
   {
@@ -927,7 +2007,16 @@
    ],
    "cases": [
     "09e_config_path_absolute",
-    "09e_config_path_dotdot"
+    "09e_config_path_dotdot",
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09e_config_path_newline",
+    "09e_config_path_carriage_return",
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_undefined"
    ]
   },
   {
@@ -947,7 +2036,8 @@
     "09d_handoff_path_dotdot",
     "09d_handoff_path_newline",
     "09d_handoff_path_carriage_return",
-    "09d_handoff_path_number"
+    "09d_handoff_path_number",
+    "09d_handoff_path_dotdot_only"
    ]
   },
   {
@@ -963,7 +2053,17 @@
    "cases": [
     "09f_code_paths_empty",
     "09f_code_paths_blank_entry",
-    "09f_code_paths_dotdot_entry"
+    "09f_code_paths_dotdot_entry",
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_number_entry",
+    "09f_code_paths_absolute_entry",
+    "09f_code_paths_newline_entry",
+    "09f_code_paths_carriage_return_entry",
+    "09f_code_paths_spaces_entry",
+    "09f_code_paths_dotdot_middle_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_undefined"
    ]
   },
   {
@@ -981,7 +2081,12 @@
     "09g_build_branch_newline",
     "09g_build_branch_absolute",
     "09g_build_branch_dotdot",
-    "09g_build_branch_number"
+    "09g_build_branch_number",
+    "09g_build_branch_carriage_return",
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_spaces",
+    "09g_build_branch_dotdot_only"
    ]
   },
   {
@@ -1015,7 +2120,44 @@
     "09j_control_minimal",
     "09j_control_every_key",
     "09j_control_infra_same_file_dot",
-    "09j_control_infra_same_file_slashes"
+    "09j_control_infra_same_file_slashes",
+    "09j_control_handoff_dots_in_name",
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09e_config_path_newline",
+    "09e_config_path_carriage_return",
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_undefined",
+    "09j_control_config_dots_in_name",
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_number_entry",
+    "09f_code_paths_absolute_entry",
+    "09f_code_paths_newline_entry",
+    "09f_code_paths_carriage_return_entry",
+    "09f_code_paths_spaces_entry",
+    "09f_code_paths_dotdot_middle_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_undefined",
+    "09j_control_code_paths_two_entries",
+    "09j_control_code_paths_dots_in_name",
+    "09g_build_branch_carriage_return",
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_spaces",
+    "09g_build_branch_dotdot_only",
+    "09c_tier_array",
+    "09c_tier_padded",
+    "09c_tier_prefix",
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs",
+    "09i_tier_differs_from_infra_b_c",
+    "09k_dashboard_false_bad_tier",
+    "09k_truth_present_bad_tier"
    ]
   },
   {
@@ -1045,7 +2187,798 @@
     "09j_control_minimal",
     "09j_control_every_key",
     "09j_control_infra_same_file_dot",
+    "09j_control_infra_same_file_slashes",
+    "09j_control_handoff_dots_in_name",
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09e_config_path_newline",
+    "09e_config_path_carriage_return",
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_undefined",
+    "09j_control_config_dots_in_name",
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_number_entry",
+    "09f_code_paths_absolute_entry",
+    "09f_code_paths_newline_entry",
+    "09f_code_paths_carriage_return_entry",
+    "09f_code_paths_spaces_entry",
+    "09f_code_paths_dotdot_middle_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_undefined",
+    "09j_control_code_paths_two_entries",
+    "09j_control_code_paths_dots_in_name",
+    "09g_build_branch_carriage_return",
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_spaces",
+    "09g_build_branch_dotdot_only",
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs"
+   ]
+  },
+  {
+   "name": "a non-string path accepted",
+   "bf": false,
+   "why": "the path helper reads any value as text, so 5, null or undefined pass as a path",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => String(p).trim() !== '' && !String(p).startsWith('/') && !String(p).split('/').includes('..') && !/[\\r\\n]/.test(String(p))"
+    }
+   ],
+   "cases": [
+    "09e_config_path_number",
+    "09e_config_path_null",
+    "09e_config_path_undefined"
+   ]
+  },
+  {
+   "name": "a blank path accepted",
+   "bf": false,
+   "why": "the path helper lets '' and spaces through",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_blank",
+    "09e_config_path_spaces",
+    "09f_code_paths_spaces_entry"
+   ]
+  },
+  {
+   "name": "a path of spaces accepted",
+   "bf": false,
+   "why": "the path helper refuses '' but trims nothing, so spaces pass",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_spaces",
+    "09f_code_paths_spaces_entry",
+    "09d_handoff_path_spaces"
+   ]
+  },
+  {
+   "name": "an absolute path accepted",
+   "bf": false,
+   "why": "the path helper no longer refuses a leading /",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09f_code_paths_absolute_entry",
+    "09d_handoff_path_absolute",
+    "09e_config_path_absolute"
+   ]
+  },
+  {
+   "name": "a .. segment accepted",
+   "bf": false,
+   "why": "the path helper no longer looks for a .. segment",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09d_handoff_path_dotdot_only",
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading"
+   ]
+  },
+  {
+   "name": "a .. segment found only at the start",
+   "bf": false,
+   "why": "the path helper refuses a path that starts with .. and no other",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !(p === '..' || p.startsWith('../')) && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_dotdot_middle",
+    "09f_code_paths_dotdot_middle_entry",
+    "09d_handoff_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. segment found only between two slashes",
+   "bf": false,
+   "why": "the path helper refuses /../ and no other form",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.includes('/../') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09d_handoff_path_dotdot_only",
+    "09e_config_path_dotdot_leading",
+    "09e_config_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. segment found only as the first segment",
+   "bf": false,
+   "why": "the path helper looks at the first segment only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && p.split('/')[0] !== '..' && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_dotdot_middle",
+    "09f_code_paths_dotdot_middle_entry",
+    "09d_handoff_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. segment found only as the last segment",
+   "bf": false,
+   "why": "the path helper looks at the last segment only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && p.split('/').pop() !== '..' && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_dotdot_middle",
+    "09e_config_path_dotdot_leading",
+    "09f_code_paths_dotdot_middle_entry"
+   ]
+  },
+  {
+   "name": "a .. inside a name refused",
+   "bf": false,
+   "why": "the path helper refuses .. anywhere in the text, so a/b..c fails (a control)",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "09j_control_handoff_dots_in_name",
+    "09j_control_config_dots_in_name",
+    "09j_control_code_paths_dots_in_name"
+   ]
+  },
+  {
+   "name": "a line feed accepted",
+   "bf": false,
+   "why": "the path helper looks for a carriage return only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/\\r/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_newline",
+    "09f_code_paths_newline_entry",
+    "09d_handoff_path_newline"
+   ]
+  },
+  {
+   "name": "a carriage return accepted",
+   "bf": false,
+   "why": "the path helper looks for a line feed only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/\\n/.test(p)"
+    }
+   ],
+   "cases": [
+    "09e_config_path_carriage_return",
+    "09f_code_paths_carriage_return_entry",
+    "09d_handoff_path_carriage_return"
+   ]
+  },
+  {
+   "name": "a non-string branch accepted",
+   "bf": false,
+   "why": "build_branch is read as text, so 7, null or undefined pass as a branch",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(String(CB.build_branch).trim() !== '' && !/[\\r\\n]/.test(String(CB.build_branch)) && !String(CB.build_branch).startsWith('/') && !String(CB.build_branch).split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_null",
+    "09g_build_branch_undefined",
+    "09g_build_branch_number"
+   ]
+  },
+  {
+   "name": "a blank branch accepted",
+   "bf": false,
+   "why": "build_branch '' and spaces pass",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_spaces",
+    "09g_build_branch_blank"
+   ]
+  },
+  {
+   "name": "a branch of spaces accepted",
+   "bf": false,
+   "why": "build_branch refuses '' but trims nothing, so spaces pass",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_spaces"
+   ]
+  },
+  {
+   "name": "an absolute branch accepted",
+   "bf": false,
+   "why": "build_branch no longer refuses a leading /",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_absolute"
+   ]
+  },
+  {
+   "name": "a .. segment in a branch accepted",
+   "bf": false,
+   "why": "build_branch no longer looks for a .. segment",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_dotdot_only",
+    "09g_build_branch_dotdot"
+   ]
+  },
+  {
+   "name": "a branch .. found only at the start",
+   "bf": false,
+   "why": "build_branch refuses a .. at the start only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !(CB.build_branch === '..' || CB.build_branch.startsWith('../')))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_dotdot"
+   ]
+  },
+  {
+   "name": "a branch .. found only between two slashes",
+   "bf": false,
+   "why": "build_branch refuses /../ only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.includes('/../'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_dotdot_only"
+   ]
+  },
+  {
+   "name": "a branch .. found only as the first segment",
+   "bf": false,
+   "why": "build_branch looks at the first segment only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && CB.build_branch.split('/')[0] !== '..')"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_dotdot"
+   ]
+  },
+  {
+   "name": "a branch .. found only as the last segment",
+   "bf": false,
+   "why": "build_branch looks at the last segment only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && CB.build_branch.split('/').pop() !== '..')"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_dotdot"
+   ]
+  },
+  {
+   "name": "a branch with a line feed accepted",
+   "bf": false,
+   "why": "build_branch looks for a carriage return only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/\\r/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_newline"
+   ]
+  },
+  {
+   "name": "a branch with a carriage return accepted",
+   "bf": false,
+   "why": "build_branch looks for a line feed only",
+   "plant": [
+    {
+     "replace": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\\r\\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))",
+     "with": "(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/\\n/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))"
+    }
+   ],
+   "cases": [
+    "09g_build_branch_carriage_return"
+   ]
+  },
+  {
+   "name": "unknown keys of the other args accepted",
+   "bf": false,
+   "why": "the codebase key list also takes slug, repo, infra, dashboard, truth, spec and design",
+   "plant": [
+    {
+     "replace": "['handoff_path', 'tier', 'config_path', 'code_paths', 'build_branch'].includes(k)",
+     "with": "['handoff_path', 'tier', 'config_path', 'code_paths', 'build_branch', 'slug', 'repo', 'infra', 'dashboard', 'truth', 'spec', 'design'].includes(k)"
+    }
+   ],
+   "cases": [
+    "09h_unknown_key_slug",
+    "09h_unknown_key_repo",
+    "09h_unknown_key_infra"
+   ]
+  },
+  {
+   "name": "tier read as a string",
+   "bf": false,
+   "why": "tier ['A'] passes: the array reads as the text A",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(CB.tier)",
+     "with": "TIERS_IC.includes(String(CB.tier))"
+    }
+   ],
+   "cases": [
+    "09c_tier_array"
+   ]
+  },
+  {
+   "name": "tier trimmed",
+   "bf": false,
+   "why": "tier ' A' passes: the spaces drop before the compare",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(CB.tier)",
+     "with": "TIERS_IC.includes(String(CB.tier).trim())"
+    }
+   ],
+   "cases": [
+    "09c_tier_array",
+    "09c_tier_padded"
+   ]
+  },
+  {
+   "name": "tier matched by its first letter",
+   "bf": false,
+   "why": "tier 'AB' passes: only the first letter counts",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(CB.tier)",
+     "with": "/^[ABC]/.test(CB.tier)"
+    }
+   ],
+   "cases": [
+    "09c_tier_array",
+    "09c_tier_prefix"
+   ]
+  },
+  {
+   "name": "config_path read as absent when undefined",
+   "bf": false,
+   "why": "config_path: undefined counts as no key",
+   "plant": [
+    {
+     "replace": "if ('config_path' in CB && !goodPathIC(CB.config_path))",
+     "with": "if (CB.config_path !== undefined && !goodPathIC(CB.config_path))"
+    }
+   ],
+   "cases": [
+    "09e_config_path_undefined"
+   ]
+  },
+  {
+   "name": "config_path read as absent when null",
+   "bf": false,
+   "why": "config_path: null counts as no key",
+   "plant": [
+    {
+     "replace": "if ('config_path' in CB && !goodPathIC(CB.config_path))",
+     "with": "if (CB.config_path != null && !goodPathIC(CB.config_path))"
+    }
+   ],
+   "cases": [
+    "09e_config_path_null",
+    "09e_config_path_undefined"
+   ]
+  },
+  {
+   "name": "code_paths read as absent when undefined",
+   "bf": false,
+   "why": "code_paths: undefined counts as no key",
+   "plant": [
+    {
+     "replace": "if ('code_paths' in CB && !(",
+     "with": "if (CB.code_paths !== undefined && !("
+    }
+   ],
+   "cases": [
+    "09f_code_paths_undefined"
+   ]
+  },
+  {
+   "name": "code_paths read as absent when null",
+   "bf": false,
+   "why": "code_paths: null counts as no key",
+   "plant": [
+    {
+     "replace": "if ('code_paths' in CB && !(",
+     "with": "if (CB.code_paths != null && !("
+    }
+   ],
+   "cases": [
+    "09f_code_paths_null",
+    "09f_code_paths_undefined"
+   ]
+  },
+  {
+   "name": "code_paths read as absent when empty text",
+   "bf": false,
+   "why": "code_paths: '' counts as no key",
+   "plant": [
+    {
+     "replace": "if ('code_paths' in CB && !(",
+     "with": "if (CB.code_paths && !("
+    }
+   ],
+   "cases": [
+    "09f_code_paths_null",
+    "09f_code_paths_empty_string",
+    "09f_code_paths_undefined"
+   ]
+  },
+  {
+   "name": "build_branch read as absent when undefined",
+   "bf": false,
+   "why": "build_branch: undefined counts as no key",
+   "plant": [
+    {
+     "replace": "if ('build_branch' in CB && !(",
+     "with": "if (CB.build_branch !== undefined && !("
+    }
+   ],
+   "cases": [
+    "09g_build_branch_undefined"
+   ]
+  },
+  {
+   "name": "build_branch read as absent when null",
+   "bf": false,
+   "why": "build_branch: null counts as no key",
+   "plant": [
+    {
+     "replace": "if ('build_branch' in CB && !(",
+     "with": "if (CB.build_branch != null && !("
+    }
+   ],
+   "cases": [
+    "09g_build_branch_null",
+    "09g_build_branch_undefined"
+   ]
+  },
+  {
+   "name": "only the first code path checked",
+   "bf": false,
+   "why": "code_paths ['src', ''] passes",
+   "plant": [
+    {
+     "replace": "CB.code_paths.every(goodPathIC)",
+     "with": "goodPathIC(CB.code_paths[0])"
+    }
+   ],
+   "cases": [
+    "09f_code_paths_number_entry",
+    "09f_code_paths_blank_entry"
+   ]
+  },
+  {
+   "name": "only the last code path checked",
+   "bf": false,
+   "why": "code_paths ['', 'src'] passes",
+   "plant": [
+    {
+     "replace": "CB.code_paths.every(goodPathIC)",
+     "with": "goodPathIC(CB.code_paths[CB.code_paths.length - 1])"
+    }
+   ],
+   "cases": [
+    "09f_code_paths_bad_first_entry"
+   ]
+  },
+  {
+   "name": "one good code path enough",
+   "bf": false,
+   "why": "code_paths passes when any entry is good",
+   "plant": [
+    {
+     "replace": "CB.code_paths.every(goodPathIC)",
+     "with": "CB.code_paths.some(goodPathIC)"
+    }
+   ],
+   "cases": [
+    "09f_code_paths_number_entry",
+    "09f_code_paths_bad_first_entry",
+    "09f_code_paths_blank_entry"
+   ]
+  },
+  {
+   "name": "exactly one code path accepted",
+   "bf": false,
+   "why": "a list of two good paths throws (a control)",
+   "plant": [
+    {
+     "replace": "Array.isArray(CB.code_paths) && CB.code_paths.length &&",
+     "with": "Array.isArray(CB.code_paths) && CB.code_paths.length === 1 &&"
+    }
+   ],
+   "cases": [
+    "09j_control_code_paths_two_entries"
+   ]
+  },
+  {
+   "name": "the tier agreement dropped",
+   "bf": false,
+   "why": "a codebase tier that differs from the infra tier passes",
+   "plant": [
+    {
+     "replace": "    if (CB.tier !== IA.tier) badCode(`tier ${CB.tier} differs from the infra tier ${IA.tier}`)\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09i_tier_differs_from_infra_b_c",
+    "09i_tier_differs_from_infra"
+   ]
+  },
+  {
+   "name": "the config agreement dropped",
+   "bf": false,
+   "why": "a codebase config_path that names another file than the infra one passes",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs"
+   ]
+  },
+  {
+   "name": "the agreement runs only when the infra tier is A",
+   "bf": false,
+   "why": "tiers B and C skip both agreement checks",
+   "plant": [
+    {
+     "replace": "  if (HAS_INFRA) {\n    if (CB.tier",
+     "with": "  if (HAS_INFRA && IA.tier === 'A') {\n    if (CB.tier"
+    }
+   ],
+   "cases": [
+    "09i_tier_differs_from_infra_b_c"
+   ]
+  },
+  {
+   "name": "the codebase default follows the infra config_path",
+   "bf": false,
+   "why": "an absent codebase config_path reads as the infra one",
+   "plant": [
+    {
+     "replace": "const cc = 'config_path' in CB ? CB.config_path : '.truth/pipeline.toml'",
+     "with": "const cc = 'config_path' in CB ? CB.config_path : ci"
+    }
+   ],
+   "cases": [
+    "09i_infra_config_explicit_codebase_default"
+   ]
+  },
+  {
+   "name": "config paths compared only when both are given",
+   "bf": false,
+   "why": "an absent config_path on either side skips the compare",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if ('config_path' in IA && 'config_path' in CB && collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_differs_from_infra"
+   ]
+  },
+  {
+   "name": "config paths compared by file name",
+   "bf": false,
+   "why": "ci/pipeline.toml and other/pipeline.toml read as the same file",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if (cc.split('/').pop() !== ci.split('/').pop()) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
+    "09i_config_path_same_name_other_dir"
+   ]
+  },
+  {
+   "name": "config paths compared without case",
+   "bf": false,
+   "why": "ci/Pipeline.toml and ci/pipeline.toml read as the same file",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if (collapse(`${A.repo}/${cc}`).toLowerCase() !== collapse(`${A.repo}/${ci}`).toLowerCase()) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
+    "09i_config_path_case_differs"
+   ]
+  },
+  {
+   "name": "config paths collapsed on the codebase side only",
+   "bf": false,
+   "why": "the infra side stays raw, so .truth//pipeline.toml differs",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if (collapse(`${A.repo}/${cc}`) !== `${A.repo}/${ci}`) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
     "09j_control_infra_same_file_slashes"
+   ]
+  },
+  {
+   "name": "config paths collapsed on the infra side only",
+   "bf": false,
+   "why": "the codebase side stays raw, so ./.truth/pipeline.toml differs",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if (`${A.repo}/${cc}` !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
+    "09j_control_infra_same_file_dot"
+   ]
+  },
+  {
+   "name": "config paths compared after dropping a leading ./",
+   "bf": false,
+   "why": "only a leading ./ folds; .truth//pipeline.toml differs",
+   "plant": [
+    {
+     "replace": "    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')\n",
+     "with": "    if (cc.replace(/^\\.\\//, '') !== ci.replace(/^\\.\\//, '')) badCode('config_path names another file than the infra config_path')\n"
+    }
+   ],
+   "cases": [
+    "09j_control_infra_same_file_slashes"
+   ]
+  },
+  {
+   "name": "the check skipped when the infra arg is present",
+   "bf": false,
+   "why": "the codebase check runs only without an infra arg",
+   "plant": [
+    {
+     "replace": "if (HAS_CODE) codeChecks()",
+     "with": "if (HAS_CODE && !HAS_INFRA) codeChecks()"
+    }
+   ],
+   "cases": [
+    "09i_infra_config_explicit_codebase_default",
+    "09i_config_path_same_name_other_dir",
+    "09i_config_path_case_differs"
+   ]
+  },
+  {
+   "name": "the check skipped when truth is present",
+   "bf": false,
+   "why": "the codebase check runs only without a truth arg",
+   "plant": [
+    {
+     "replace": "if (HAS_CODE) codeChecks()",
+     "with": "if (HAS_CODE && !('truth' in A)) codeChecks()"
+    }
+   ],
+   "cases": [
+    "09k_truth_present_bad_tier"
+   ]
+  },
+  {
+   "name": "the check skipped when dashboard is false",
+   "bf": false,
+   "why": "the codebase check runs only when dashboard is not false",
+   "plant": [
+    {
+     "replace": "if (HAS_CODE) codeChecks()",
+     "with": "if (HAS_CODE && A.dashboard !== false) codeChecks()"
+    }
+   ],
+   "cases": [
+    "09k_dashboard_false_bad_tier"
    ]
   }
  ],

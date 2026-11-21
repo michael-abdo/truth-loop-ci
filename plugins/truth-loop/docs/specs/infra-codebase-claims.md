@@ -567,7 +567,7 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Covers.** E-INFRA-06.
 
-**Predicate.** When `infra` is present and bad, PW throws before its first `agent`, `phase` or `log` call, with a message that starts `pipeline: infra: ` and names the bad key. It throws when: the value is not a plain object (`undefined`, `null`, an array, a string, a number); it holds a key other than `tier` and `config_path`; `tier` is absent or not exactly `A`, `B` or `C`; `config_path` is present but not a non-blank string, or starts with `/`, or holds a `..` segment, or holds CR or LF.
+**Predicate.** When `infra` is present and bad, PW throws before its first `agent`, `phase` or `log` call, with a message that starts `pipeline: infra: ` and, for a bad key, names that key. It throws when: the value is not a plain object (`undefined`, `null`, an array, a string, a number); it holds a key other than `tier` and `config_path` (the keys of the other args count as unknown here: `slug`, `handoff_path`, `code_paths`, `build_branch`); `tier` is absent or not exactly `A`, `B` or `C` (`['A']`, `' A'` and `'AB'` throw); `config_path` is present but not a non-blank string, or starts with `/`, or holds a `..` segment (split on `/`), or holds CR or LF. Presence reads as in 0.1, for the nested key too: `config_path` set to `null` or `undefined` is present, so it throws. A `..` inside a longer part (`ci/a..b.toml`) is no segment and passes. The throw comes whatever else the args hold (`dashboard: false`, `truth` present, a good `codebase` present).
 
 **Scope.** PW's arg checks.
 
@@ -575,13 +575,13 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Violation.** No throw; a throw after any call; a message without the prefix or the key.
 
-**Check.** One W-stub case per bad shape; the record's `threw` starts `pipeline: infra: ` and names the key, `threw_name` is none of the engine error names (`NOT_A_DELIBERATE_THROW` of `test_gate_phase_workflow.py`), and `calls`, `phases`, `logs` and `workflow_calls` are all empty. Control cases (no throw): `{tier: 'A'}`, `{tier: 'C', config_path: 'ci/pipeline.toml'}`.
+**Check.** One W-stub case per bad shape; the record's `threw` starts `pipeline: infra: ` and names the key, `threw_name` is none of the engine error names (`NOT_A_DELIBERATE_THROW` of `test_gate_phase_workflow.py`), and `calls`, `phases`, `logs` and `workflow_calls` are all empty. Bad shapes: the value `undefined`, `null`, `[]`, `'x'`, `1`; `{}`; tier `'a'`, `'D'`, `''`, `['A']`, `' A'`, `'AB'`; an extra key `owner`, `slug`, `handoff_path`, `code_paths` or `build_branch`; config_path `''`, `'  '`, `'/x.toml'`, `'a/../b'`, `'..'`, `'a\nb.toml'`, `'a\rb.toml'`, `5`, `null`, `undefined`; and a bad tier or a bad key laid on `dashboard: false`, on `truth` present and on a good `codebase` present. Controls (no throw, `Spec` among the phases): `{tier: 'A'}`; `{tier: 'C', config_path: 'ci/pipeline.toml'}`; `{tier: 'B', config_path: 'ci/a..b.toml'}`.
 
 **B_f.** `C-INFRA-13.workflow.json`; mutants: the check moved after `phase('Spec')`; `tier: 'a'` accepted.
 
 **B_o.** A W-stub run with `infra: {tier: 'D'}` on a live scenario.
 
-**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text.
+**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text. Each bad value has its own case, so one shared refusal cannot pass them all; the controls (the `a..b` one included) prove the checks refuse no good arg.
 
 **Today.** Red: PW ignores `args.infra` (no throw).
 
@@ -592,9 +592,9 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 **Predicate.**
 - Shape: one `phase('Infra proof')`; agent labels `infra-proof:probe` and `infra-proof:drive`; options `phase: 'Infra proof'`, model `sonnet`, effort `low` (the W-stub record shows both calls under the current phase `Infra proof`); prompt `${RELAY}${WHOLE}` + two newlines + the command. A new schema: `required` exactly [`process_exit`]; its properties hold every RELAY_SCHEMA name plus `phase`, `gate`, `tier`, `runner`, `kind`, `proofs`; `slug`, `stage`, `mode`, `error`, `gate`, `tier`, `runner`, `kind` and `proofs` admit null; `proofs` admits an array. RELAY_SCHEMA and TRUTH_SCHEMA stay unchanged.
 - Command: `python3 -I ${S}/infra_gate.py drive[ --resume-only] --repo ${SH(A.repo)} --config ${SH(CFG)} --gate codebase --tier ${TIER}`, with CFG = `infra.config_path` when present, else `.truth/pipeline.toml`, and no `--timeout`. The probe carries `--resume-only`; the drive does not.
-- Void rule: an answer reads void unless all hold: `exit` === `process_exit`; `phase` === `'drive'`; `mode` === the call's mode (`'resume-only'` for the probe, `'checker'` for the drive; null allowed only with exit 2); exit ∈ {0, 1, 2}; for exit 0 or 1: `slug` a string, `stage` a string starting `infra:`, `proofs` an array, `tier` === TIER, `gate` === `'codebase'`; the drive's slug and stage equal the probe's. A void answer pushes `{phase: 'infra-proof', row_id: null, status: null, skipped: false, error: 'no_driver_answer', proofs: null}` and returns done(`'infra-proof'`).
-- Flow: a probe exit 1 or 2 pushes its entry and returns done(`'infra-proof'`). A probe hit (exit 0 and skipped true) or a probe with proofs [] pushes the probe's entry and runs no drive. Else the drive runs; a drive exit other than 0 pushes its entry and returns done(`'infra-proof'`).
-- Entry: `{phase: 'infra-proof', row_id, status, skipped, error, proofs}` from the deciding answer: row_id, status and proofs as the answer gives them (undefined reads null), skipped = (the answer's `skipped` === true), error = the answer's `error` when it is a string, else null. When kind reads `local`, PW logs `infra-proof: runner: local, proofs: none; no row written` once.
+- Void rule: an answer reads void unless all hold: `exit` === `process_exit`; `phase` === `'drive'`; `mode` === the call's mode (`'resume-only'` for the probe, `'checker'` for the drive; null allowed only with exit 2); exit ∈ {0, 1, 2}; for exit 0 or 1: `slug` a string, `stage` a string starting `infra:`, `proofs` an array, `tier` === TIER, `gate` === `'codebase'`. For the drive, at every exit, the match with the probe holds too: `slug` and `stage` equal the probe's, so a refusal with exit 2 whose slug or stage differs (a null slug included) reads void. (The design says only "slug, stage and mode match"; this strict reading is the claim's pin.) A void answer pushes `{phase: 'infra-proof', row_id: null, status: null, skipped: false, error: 'no_driver_answer', proofs: null}` and returns done(`'infra-proof'`).
+- Flow: a probe exit 1 or 2 pushes its entry and returns done(`'infra-proof'`). A probe hit (exit 0 and `skipped === true`; `skipped: 1` is no hit) or a probe with proofs [] pushes the probe's entry and runs no drive. Else the drive runs; a drive exit other than 0 pushes its entry and returns done(`'infra-proof'`).
+- Entry: `{phase: 'infra-proof', row_id, status, skipped, error, proofs}` from the deciding answer (the probe's when it stops the run, else the drive's): row_id, status and proofs as the answer gives them (undefined reads null), skipped = (the answer's `skipped` === true), error = the answer's `error` when it is a string, else null. When the deciding answer's `kind` reads `local`, PW logs `infra-proof: runner: local, proofs: none; no row written` once, whatever its proofs hold.
 - Placement: after the truth phases when truth is present, else after dashboard-match on both of its paths, and only while stopped_at is null. No new top-level key in the returned value, and `models` keeps exactly its two keys (`inspector`, `author`). With `infra` present, four truth hits continue the run instead of ending it.
 
 **Scope.** PW with `infra` present.
@@ -603,13 +603,18 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Violation.** A drive after a probe stop or a hit; a void answer read as a pass; a phase placed before dashboard-match; a new top-level key.
 
-**Check.** W-stub scenarios: probe hit; probe proofs [] (local, with the log line); probe exit 1; probe exit 2; drive exit 0, 1, 2; each void clause broken once (`exit` ≠ `process_exit`, `phase` `'gate'`, `mode` `'checker'` on the probe, exit 3, `stage` `'spec'`, `tier` `'B'` for TIER A, a drive slug unlike the probe's); four truth hits with infra present (the run goes on).
+**Check.** W-stub scenarios, each asserting the labels, the commands, the entry, the logs and stopped_at:
+- flow: probe hit (no drive); probe proofs [] with kind `local` (no drive, the log line once) and with a hosted kind (no drive, no log line); probe `skipped: 1` with open proofs (the drive runs); probe exit 1; probe exit 2, and a refusal with `mode` null stays valid; drive exit 0, exit 1, and a late refusal with exit 2; a drive answer with kind `local` (the log line once);
+- each void clause broken once, on the probe (exit 0) and on the drive (exit 0): `exit` ≠ `process_exit`; `phase` not `'drive'`; `mode` wrong, and `mode` null with exit 0; exit 3; `stage` `'spec'`; `slug` not a string; `proofs` null; `tier` `'B'` for TIER A; `gate` other. The exit 0-or-1 clauses again on a failed probe (exit 1) and on a failed drive. A drive whose `slug` or `stage` differs from the probe's, on exit 0, on exit 1, and on exit 2 (a late refusal, and an early refusal that carries a null slug);
+- the entry readings: `skipped: 1` reads false; `error: 5` reads null; a refusal with no `row_id`, `status` or `proofs` key reads each as null;
+- the command quoting: a repo with an accented letter and a `config_path` with a space (both single-quoted); a config of safe characters only (left bare); a `config_path` holding `'`; the default config;
+- placement: four truth hits, passing truth phases and `dashboard: false`, each with infra present (the run goes on to `Infra proof`); with codebase present too, `codebase:drive` after `infra-proof:drive`.
 
 **B_f.** `C-INFRA-14.workflow.json`; mutants: the void rule skips the mode check; the drive runs after a hit; the entry drops `proofs`.
 
 **B_o.** T10 in the W-stub (infra plus codebase, the codebase drive answering one fail): the `infra-proof` entry comes before the `codebase` entry, and stopped_at reads `codebase`.
 
-**Tautology notes.** The stub answers come from the scenario table, never from PW's own text; each void clause gets its own case, so one shared check cannot pass them all by accident.
+**Tautology notes.** The stub answers come from the scenario table, never from PW's own text; each void clause gets its own case, so one shared check cannot pass them all by accident. Mutant sweep (R18): each void clause, command flag, quote rule, call option and entry key planted missing or changed turns the lane red, bar three that read equal to the base: the drive's own `slug` string and `stage` prefix clauses (the probe match implies them) and a hit read by exit 0 alone (exits 1 and 2 stopped the run earlier).
 
 **Today.** Red: PW never reads `args.infra`.
 
@@ -627,13 +632,13 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Violation.** Any record field differs.
 
-**Check.** The scenario tables of `test_truth_gate_workflow.py` and the gate-phase workflow tests, run on PW and on PW₀ from `git show` plus the digest.
+**Check.** Every scenario table the truth and gate-phase workflow tests read (the `FIX_*` fixtures of `test_truth_gate_workflow.py`, `test_gate_phase_workflow.py`, `test_gate_phase_r4_workflow.py` and `test_gate_phase_r5_workflow.py`), each scenario run with neither new arg on PW and on PW₀ from `git show` plus the digest. The fixture's table list must equal the set of those `FIX_*` constants, so a table added later turns the lane red until it gets listed. One red-today pair row (`15a_infra_present`): the same kind of run with `infra` present shows the infra calls.
 
 **B_f.** `C-INFRA-15.workflow.json`; mutants: RELAY_SCHEMA gains a key; four truth hits stop returning done(null) without infra.
 
 **B_o.** The tripwires `test_truth_gate_workflow` and `test_gate_phase_workflow` stay green.
 
-**Tautology notes.** PW₀ from `git show`, never the working tree.
+**Tautology notes.** PW₀ from `git show`, never the working tree; the base text's sha256 and newline count get checked. A table whose runs all give one record says nothing, so it reads red unless it states why every run throws. Mutant sweep (R18): the two table plants (a key added to RELAY_SCHEMA; four truth hits that stop returning done(null) without infra) each make some table run differ from PW₀'s, and a stub failure or an engine throw never counts as the kill.
 
 **Today.** Holds. Red-today pair: with `infra` present, the record shows the infra calls (base ignores the arg).
 
@@ -916,7 +921,7 @@ Each row also runs the mirror: LG on W and LG₀ on W′ give equal lists and eq
 - `code_paths` is present and not a non-empty array of good paths (`[]` throws);
 - `build_branch` is present and not a non-blank string, or holds CR or LF, or starts with `/`, or holds a `..` segment.
 
-When `infra` is present too (and passes C-INFRA-13), PW also throws, with the same prefix, when `codebase.tier` !== `infra.tier` (naming `tier`), or when collapse(`${A.repo}/${c}`) !== collapse(`${A.repo}/${i}`) (naming `config_path`), where c and i = each arg's `config_path`, or `.truth/pipeline.toml` when absent. Every check runs before the formula-probe agent. The order among several bad keys stays unpinned: a case with two bad keys accepts either name.
+When `infra` is present too (and passes C-INFRA-13), PW also throws, with the same prefix, when `codebase.tier` !== `infra.tier` (naming `tier`), or when collapse(`${A.repo}/${c}`) !== collapse(`${A.repo}/${i}`) (naming `config_path`), where c and i = each arg's `config_path`, or `.truth/pipeline.toml` when absent. Every check runs before PW's first `agent`, `phase` or `log` call, whatever else the args hold (`dashboard: false`, `truth` present). Presence reads as in 0.1, for each nested key too: `config_path`, `code_paths` or `build_branch` set to `null` or `undefined` is present, so it throws. A `..` inside a longer part (`docs/a..b.json`, `src/a..b`) is no segment and passes; for `build_branch` only the segment rule is pinned, so a name such as `a..b` stays unpinned (git refuses it later, at adopt). Every entry of `code_paths` gets checked: a bad first, middle or last entry throws. The order among several bad keys stays unpinned: a case with two bad keys accepts either name, and with `infra` and `codebase` both bad either prefix may win.
 
 **Formal.** bad(codebase) ⇒ threw ∧ prefix(threw) = `pipeline: codebase: ` ∧ calls = phases = logs = workflow_calls = [].
 
@@ -926,13 +931,24 @@ When `infra` is present too (and passes C-INFRA-13), PW also throws, with the sa
 
 **Violation.** No throw for a bad shape; a throw for a good one; a throw after any call; a message without the prefix or the key.
 
-**Check.** One W-stub case per bad shape: the record's `threw` starts `pipeline: codebase: ` and holds the key name; `threw_name` is none of the engine error names; `calls`, `phases`, `logs` and `workflow_calls` are all empty. Bad shapes: `null`; `[]`; `'x'`; `1`; `true`; `{}`; `{handoff_path: 'docs/specs/widget-handoff.json'}` (no tier); tier `'a'`, `'D'`, `''`; handoff_path `''`, `'  '`, `'/abs.json'`, `'docs/../x.json'`, `'a\nb.json'`, `'a\rb.json'`, `5`; config_path `'/x.toml'`, `'..'`; code_paths `[]`, `'src'`, `['src', '']`, `['../src']`; build_branch `''`, `'a\nb'`, `'/x'`, `'a/../b'`, `7`; an extra key `owner`; with infra `{tier: 'A'}`: codebase tier `'B'` (names `tier`), codebase config_path `ci/other.toml` (names `config_path`). Controls, each with no throw and `Spec` in `phases`: `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`; the same with every optional key good (`config_path: 'ci/p.toml'`, `code_paths: ['src']`, `build_branch: 'build/widget'`); infra `{tier: 'A'}` with codebase config_path `./.truth/pipeline.toml`; infra config_path `.truth//pipeline.toml` with codebase config_path absent.
+**Check.** One W-stub case per bad shape: the record's `threw` starts `pipeline: codebase: ` and holds the key name; `threw_name` is none of the engine error names; `calls`, `phases`, `logs` and `workflow_calls` are all empty. Bad shapes:
+- the value: `undefined`, `null`, `[]`, `'x'`, `1`, `true`; `{}`; `{handoff_path: 'docs/specs/widget-handoff.json'}` (no tier);
+- tier `'a'`, `'D'`, `''`, `['A']`, `' A'`, `'AB'`;
+- handoff_path `''`, `'  '`, `'/abs.json'`, `'docs/../x.json'`, `'..'`, `'a\nb.json'`, `'a\rb.json'`, `5`;
+- config_path `''`, `'  '`, `'/x.toml'`, `'..'`, `'ci/../x.toml'`, `'../x.toml'`, `'a\nb.toml'`, `'a\rb.toml'`, `5`, `null`, `undefined`;
+- code_paths `[]`, `'src'`, `''`, `null`, `undefined`, and an array with one bad entry: `''` (first or last), `'  '`, `5`, `'../src'`, `'src/../x'`, `'/src'`, `'a\nb'`, `'a\rb'`;
+- build_branch `''`, `'  '`, `'a\nb'`, `'a\rb'`, `'/x'`, `'a/../b'`, `'..'`, `7`, `null`, `undefined`;
+- an extra key `owner`, `slug`, `repo`, `infra`, `dashboard`, `truth`, `spec` or `design`;
+- with infra `{tier: 'A'}`: codebase tier `'B'` (names `tier`) and codebase config_path `ci/other.toml` (names `config_path`); with infra `{tier: 'B'}`: codebase tier `'C'`; with infra config_path `ci/p.toml`: no codebase config_path (the default `.truth/pipeline.toml` differs); with infra config_path `ci/pipeline.toml`: codebase `other/pipeline.toml` (same file name, other folder); with infra config_path `ci/Pipeline.toml`: codebase `ci/pipeline.toml` (case differs);
+- a bad tier laid on `dashboard: false`, and on `truth` present.
+
+Controls, each with no throw and `Spec` in `phases`: `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`; the same with every optional key good (`config_path: 'ci/p.toml'`, `code_paths: ['src']`, `build_branch: 'build/widget'`); handoff_path `docs/a..b.json`; config_path `ci/a..b.toml`; code_paths `['src', 'lib']` and `['src/a..b']`; infra `{tier: 'A'}` with codebase config_path `./.truth/pipeline.toml`; infra config_path `.truth//pipeline.toml` with codebase config_path absent.
 
 **B_f.** `C-CODE-09.workflow.json`; mutants: the agreement check dropped; `code_paths: []` accepted; the check moved after `phase('Spec')`; `tier: 'a'` accepted; config paths compared as raw strings (the `./` control throws).
 
 **B_o.** A W-stub run with `codebase: {handoff_path: 'docs/../x.json', tier: 'A'}` on a live scenario: a throw naming `handoff_path`, zero calls.
 
-**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text. Each bad shape gets its own case, so one shared refusal cannot pass them all by accident, and the controls prove the checks refuse no good arg.
+**Tautology notes.** The zero-call count reads the stub's call log, never the thrown text. Each bad shape gets its own case, so one shared refusal cannot pass them all by accident, and the controls (the `a..b` names and the `./` and `//` same-file pairs included) prove the checks refuse no good arg. Mutant sweep (R18): each check planted missing, loosened or moved turns the lane red. Four plants stay labeled: a `..` inside a `build_branch` name (only the segment rule is pinned); the order of the `infra` and `codebase` checks; the type of the thrown value (a plain string reads as deliberate under the shared doctrine); and the array test on `code_paths`, which red-lines through an engine `TypeError` only (an engine error never counts as a deliberate kill).
 
 **Today.** Red: PW ignores `args.codebase` (no throw).
 
@@ -956,16 +972,16 @@ When `infra` is present too (and passes C-INFRA-13), PW also throws, with the sa
 **Violation.** An adopt without BB, after a probe stop, or with a flag outside the list; a drive after an adopt failure or a void adopt; no adopt after a probe hit while BB is present.
 
 **Check.** W-stub scenarios, each asserting the label list, the adopt command, the entry and stopped_at:
-- BB with a probe miss: labels probe, adopt, drive in that order; BB with a probe hit: probe, adopt, drive; no BB with a hit: probe only; BB with a probe exit 2: probe only;
-- BB `feat/a b`: the command holds `--branch 'feat/a b'`; truth absent: one `--scripts-dir` (S); truth present: two, `T.scripts_dir` first; `design: ['docs/d1.md', 'docs/d2.md']`: three `--protect` (the spec, then d1, then d2);
-- an adopt answering `{phase: 'adopt', ok: false, exit: 2, process_exit: 2, error: 'not_fast_forward: build/widget'}`: entry error `adopt_failed: not_fast_forward`, no drive; error `5`: `adopt_failed: unknown`;
-- void adopts, one each: phase `'drive'`; exit ≠ process_exit; exit 0 without `adopted`; exit 0 with `adopted: false`. Each gives `no_driver_answer` and no drive.
+- BB with a probe miss: labels probe, adopt, drive in that order; BB with a probe hit: probe, adopt, drive; BB with `infra` present: the two infra-proof calls, then probe, adopt, drive; no BB with a hit: probe only; BB with a probe exit 2: probe only; BB with a void probe (an exit 2 answer whose stage reads `spec`; an answer whose `process_exit` differs from `exit`): probe only, one void entry;
+- BB `feat/a b`: the command holds `--branch 'feat/a b'`; a repo, a scripts folder, a truth scripts folder, a spec and a design file that each hold a non-ASCII letter: `--root`, both `--scripts-dir` values and each `--protect` come single-quoted; truth absent: one `--scripts-dir` (S); truth present: two, `T.scripts_dir` first; `design: ['docs/d1.md', 'docs/d2.md']`: three `--protect` (the spec, then d1, then d2); `code_paths` present: no `--protect` for them;
+- an adopt answering `{phase: 'adopt', ok: false, exit: 2, process_exit: 2, error: 'not_fast_forward: build/widget'}`: entry error `adopt_failed: not_fast_forward`, no drive; error `5`: `adopt_failed: unknown`; exit 1 with `adopted: false` and exit 3 (each with `process_exit` equal): `adopt_failed`, never void; a token holding spaces, dots, capitals and underscores (kept; the first colon splits, the token is trimmed); an error with no colon (the whole text);
+- void adopts, one each: phase `'drive'`; `exit` ≠ `process_exit`; no `exit` key; exit 0 without `adopted`; exit 0 with `adopted: false`; exit 0 with `adopted: 1`. Each gives `no_driver_answer` and no drive.
 
 **B_f.** `C-CODE-10.workflow.json`; mutants: `--allow-missing` added; no adopt after a hit; the drive runs after an adopt failure; `adopted: false` read as adopted.
 
 **B_o.** The live relay on REPO, tier C, codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'C', build_branch: 'build/widget'}`, where `build/widget` holds one commit on top of HEAD (an edit to `src/widget.py`): after the run, `git rev-parse HEAD` = that branch tip, and the `codebase` row's report `commit` = the tip. A second REPO whose `build/widget` forks from commit 1 with a commit of its own: entry error `adopt_failed: not_fast_forward`, HEAD unchanged, the ledger bytes equal the bytes before the run, and no `codebase:drive` call.
 
-**Tautology notes.** TG's own refusals come from the live branch shapes in the B_o, never from a stub; the W-stub cases pin only what PW does with each answer. The flag list gets compared as a whole command string, so an added flag reads red.
+**Tautology notes.** TG's own refusals come from the live branch shapes in the B_o, never from a stub; the W-stub cases pin only what PW does with each answer. The flag list gets compared as a whole command string, so an added flag reads red. Mutant sweep (R18): each adopt flag, quote rule, void clause, token rule and entry key planted missing or changed turns the lane red; the probe and drive commands and the probe void rule belong to C-CODE-11, whose cases kill their plants.
 
 **Today.** Red: PW never reads `args.codebase`.
 
@@ -1000,20 +1016,19 @@ When `infra` is present too (and passes C-INFRA-13), PW also throws, with the sa
 **Violation.** A drive after a probe stop, or after a hit with no BB; a void answer read as a pass or as a row; a second `codebase` entry; `commit` or `tree` on an entry with no numeric row_id; a command with another flag or order; a new top-level key.
 
 **Check.** W-stub scenarios, each asserting the labels, the commands, the entry and stopped_at:
-- probe miss, drive pass (row_id 7): stopped_at null; the entry holds commit and tree;
-- probe miss, drive fail (exit 1, status fail): stopped_at `codebase`; drive exit 2 (a GP refusal through CG, mode `checker`): stopped_at `codebase`, entry error = the answer's error;
-- probe hit with no BB: no drive call; the entry reads skipped true and holds no `commit` or `tree` key; stopped_at null;
-- GPhit with proof_ok false: the drive runs; GPhit with commit_ok false: the drive runs;
+- flow: probe miss, drive pass (row_id 7): stopped_at null; the entry holds commit and tree; probe miss, drive fail (exit 1, status fail): stopped_at `codebase`; drive exit 2 (a GP refusal through CG, mode `checker`): stopped_at `codebase`, entry error = the answer's error; the exit decides, never the status (a drive exit 0 with status fail goes on; a drive exit 1 with status pass stops);
+- the hit: a probe hit with no BB: no drive call; the entry reads skipped true and holds no `commit` or `tree` key; stopped_at null; a GPhit whose `proof_ok` or `commit_ok` reads false, `1` or absent: the drive runs;
 - probe exit 2 (a CG refusal `{ok: false, exit: 2, process_exit: 2, phase: 'drive', error: 'no_handoff: docs/specs/widget-handoff.json'}`): entry error = that error, stopped_at `codebase`, no drive;
-- each void clause broken once: exit ≠ process_exit; stage `'spec'`; mode `'checker'` on the probe; slug `'other'`; phase `'drive'` with exit 0; probe exit 1; drive exit 3; a probe exit 0 with skipped true and ok false;
-- `code_paths: ['src', 'lib x']`: two `--code-path`, the second quoted `'lib x'`; truth present: four `--owned`, in order; `config_path: 'ci/p.toml'`: `--config ci/p.toml`;
-- the schema validates every live CG answer shape (pass, fail, skip, a CG refusal, a GP refusal through CG) under the test's minimal validator.
+- each void clause broken once, on the probe and (where it applies) on the drive: `exit` ≠ `process_exit` (also on a probe answering exit 2); stage `'spec'` (also on a probe answering exit 2) and, on the probe, `'codebase-x'`; mode `'checker'` on the probe, `'resume-only'` on the drive, null on each; slug `'other'`; phase `'drive'` with exit 0 (probe and drive) and with exit 1 (drive); a probe exit 1 and exit 3; a drive exit 3; a probe exit 0 that reads neither GPhit nor GPmiss: each of the three tests of each shape broken once (`skipped`, `ok` and `resume.skip` flipped; `1` for `true` and `0` for `false`; `resume` null; `resume` with no `skip` key);
+- the entry readings: `skipped: 1` reads false; `error: 5` reads null; `error: ''` stays; `row_id: 0` keeps 0 and holds commit and tree; row_id `'7'` holds no commit or tree key; `status: ''` stays; commit `5` and tree `false` read null; a numeric row_id with no commit or tree key holds both as null; a probe hit with a numeric row_id holds them too (the rule reads row_id, never the call);
+- the command: `code_paths: ['src', 'lib x']`: two `--code-path`, the second quoted `'lib x'`; one code path per shell-special or non-ASCII character, each single-quoted; paths of letters, digits and `_ @ % + = : , . / -` only, left bare; a repo with an accented letter and a handoff, config and code path with a space, single-quoted in both calls; truth present: four `--owned`, in order, quoted; `config_path: 'ci/p.toml'`: `--config ci/p.toml`; infra naming `./.truth/pipeline.toml` with no codebase config_path: `--config .truth/pipeline.toml`;
+- the schema validates every live answer shape (a drive pass, a drive fail, a probe hit, a CG refusal, a GP refusal through CG, an adopt answer) under the test's minimal validator; two planted schema edits (`resume` no longer admits null; `detail` no longer admits null) turn it red.
 
 **B_f.** `C-CODE-11.workflow.json`; mutants: the hit ignores proof_ok; `--timeout` added to the command; the owned list drops the inspection report (the B_o reads `tree_dirty`); the void rule skips the mode check; commit and tree added on a skip.
 
 **B_o.** The live relay on REPO, tier A, run mode all-pass, infra `{tier: 'A'}` and codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`, with an untracked `docs/inspections/widget-spec-inspection.md` present: each recorded codebase answer validates against the schema; the `codebase` entry reads status pass; its row_id names the jsonl's last row (stage `codebase`, slug `widget`); its commit and tree equal `git rev-parse HEAD` and `git rev-parse HEAD^{tree}` read by the test.
 
-**Tautology notes.** The stub answers come from the scenario table, never from PW's text; each void clause gets its own case; the B_o reads git and the jsonl itself, never through PW's entry.
+**Tautology notes.** The stub answers come from the scenario table, never from PW's text; each void clause gets its own case; the B_o reads git and the jsonl itself, never through PW's entry. Mutant sweep (R18): each clause, flag, quote rule, hit conjunct, call option and entry key planted missing or changed turns the lane red, bar three equivalent plants: the `has no exit key` half of void clause 1 (an answer with no `exit` key reads void by clause 4 as well); the identity of the schema object (the stub records each call's schema by value, so one object and three copies read the same); and a hit read from `skipped === true` alone (once the void rule has run, an exit 0 probe reads GPhit or GPmiss, and `skipped` tells the two apart).
 
 **Today.** Red: PW never reads `args.codebase`.
 
@@ -1038,16 +1053,17 @@ When `infra` is present too (and passes C-INFRA-13), PW also throws, with the sa
 **Violation.** A new phase before the truth phases or before dashboard-match; a new phase after a stop; four truth hits that end the run while a new arg is present; an `Infra proof` phase without `infra`; a codebase phase skipped because `infra` is absent.
 
 **Check.** W-stub scenarios:
-- each of the 8 combinations of `truth`, `infra` and `codebase` present, with all-pass answers: the phase and label order above;
+- each of the 8 combinations of `truth`, `infra` and `codebase` present, with all-pass answers: the phase and label order above (the two with neither new arg read as today);
 - with both new args present, one stop planted per case (spec, inspection, dashboard-match, a truth checker drive, a truth throw, an infra-proof probe exit 1, an infra-proof drive exit 1): no later new-phase call, and stopped_at names the planted stop;
 - four truth hits with `codebase` present: the codebase phase runs;
-- dashboard false with both new args: the `not_run` entry, then `infra-proof`, then `codebase`.
+- dashboard false with both new args, without and with `truth`: the `not_run` entry, then `infra-proof`, then `codebase`;
+- `codebase` alone with a failing drive: stopped_at `codebase`; infra passing, then the codebase drive failing: stopped_at `codebase`, the entries in the order infra-proof, codebase.
 
 **B_f.** `C-CODE-12.workflow.json`; mutants: infra-proof placed before truth; four truth hits end the run while `codebase` is present; codebase runs after an infra-proof stop; codebase skipped when `infra` is absent.
 
 **B_o.** T10 through the live relay on REPO (tier A, canary yes, run mode one-fail, infra `{tier: 'A'}`, codebase `{handoff_path: 'docs/specs/widget-handoff.json', tier: 'A'}`): stopped_at `codebase`; the jsonl holds the two `infra:runner-a` rows, then exactly one `codebase` row, which is its last row; that row reads status fail, with token `ID_NOT_GREEN` and the second handoff id in its report's detail; its id equals the `codebase` entry's row_id; no agent call follows `codebase:drive`.
 
-**Tautology notes.** The order reads the stub's phase and call logs. Each stop case plants one stop, so a run that never reaches the new phases cannot pass the all-pass cases. The B_o reads the jsonl rows, never PW's entries.
+**Tautology notes.** The order reads the stub's phase and call logs. Each stop case plants one stop, so a run that never reaches the new phases cannot pass the all-pass cases. The B_o reads the jsonl rows, never PW's entries. Mutant sweep (R18): each placement, stop rule, order, phase title and result-handling plant turns the lane red; the plants that run the infra-proof phase without `infra`, or the codebase phase without `codebase`, end in an engine `TypeError` (never a deliberate kill), and the fixture's plant `an infra-proof phase call with neither arg` covers the same rule.
 
 **Today.** Red: PW runs no infra-proof or codebase phase.
 

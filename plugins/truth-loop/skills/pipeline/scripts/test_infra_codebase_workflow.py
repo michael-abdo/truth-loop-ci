@@ -376,7 +376,13 @@ HARNESS_IC_JS = patched(HARNESS_TRUTH_JS, [
     ("  let answer\n  if (tgs.length) {\n", NEW_BRANCH_JS),
     ("ctx.args = sc.args_absent ? undefined : innerParse(JSON.stringify(sc.args))\n",
      "ctx.args = sc.args_absent ? undefined : innerParse(JSON.stringify(sc.args))\n"
-     "for (const k of (sc.args_undefined || [])) if (ctx.args) ctx.args[k] = undefined\n")], "IC W-stub")
+     "for (const k of (sc.args_undefined || [])) {\n"
+     "  if (!ctx.args) continue\n"
+     "  const ps = k.split('.')\n"
+     "  let o = ctx.args\n"
+     "  for (let i = 0; i < ps.length - 1 && o !== null && typeof o === 'object'; i++) o = o[ps[i]]\n"
+     "  if (o !== null && typeof o === 'object') o[ps[ps.length - 1]] = undefined\n"
+     "}\n")], "IC W-stub")
 
 
 # ---- the test-only sample: SAMPLE_PATCHES laid on the base text (claims 0.5); never the build -----------------------
@@ -771,7 +777,7 @@ FX_EXTRA = {"C-INFRA-13": {"live_tables", "live_arg"}, "C-CODE-09": {"live_table
 CASE_KEYS = {"why", "today", "setup", "base_stop", "expect"}
 MUTANT_KEYS = {"name", "bf", "why", "plant", "cases"}
 SETUP_FIELDS = {"with_truth", "args_patch", "args_undefined", "truth_patch", "truth_drop", "outcomes", "answers",
-                "verdict", "tg", "child", "nl"}
+                "verdict", "tg", "child", "nl", "repo"}
 FLOW_KEYS = {"labels", "titles", "entries", "stopped_at", "local_log"}
 
 
@@ -817,9 +823,10 @@ def case_row(name, setup, with_new=True):
 
 
 def case_sc(name, setup, with_new=True):
-    sc, ctx = scenario(case_row(name, setup, with_new), REPO_W)
-    sc["nl"] = expand(copy.deepcopy(setup.get("nl", {})), REPO_W) if with_new else {}
-    und = [k for k in setup.get("args_undefined", []) if with_new or k not in NEW_ARGS]
+    repo = setup.get("repo", REPO_W)
+    sc, ctx = scenario(case_row(name, setup, with_new), repo)
+    sc["nl"] = expand(copy.deepcopy(setup.get("nl", {})), repo) if with_new else {}
+    und = [k for k in setup.get("args_undefined", []) if with_new or k.split(".")[0] not in NEW_ARGS]
     if und:
         sc["args_undefined"] = und
     return sc, ctx["args"]
@@ -902,7 +909,7 @@ def flow_problems(rec, base, exp, args, claim):
     want_t = (base.get("phases") or []) + exp["titles"]
     if (rec.get("phases") or []) != want_t:
         add(f"phase calls {rec.get('phases')}, want {want_t}")
-    prefix = relay_whole(REPO_W)
+    prefix = relay_whole(args["repo"])
     for c in new:
         lab = c.get("label")
         if lab not in cf["own"]:

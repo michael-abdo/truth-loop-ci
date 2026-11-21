@@ -494,6 +494,401 @@
      "stopped_at": "codebase"
     }
    }
+  },
+  "10d_quoted_adopt_slots": {
+   "why": "a repo, a scripts folder, a truth scripts folder, a spec and a design entry that each hold a non-ASCII letter: root, both scripts-dir values and each protect are single-quoted",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     },
+     "scripts_dir": "/opt/scr\u00efpts",
+     "spec": "docs/specs/sp\u00e9c.md",
+     "design": [
+      "docs/design/acme-design.md",
+      "docs/design/ui\u00e9.md"
+     ]
+    },
+    "repo": "/srv/acme-r\u00e9po",
+    "with_truth": true,
+    "truth_patch": {
+     "scripts_dir": "/opt/tr\u00fcth-scripts"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10d_code_paths_not_protected": {
+   "why": "code paths never ride in the adopt command: only the spec and the designs are protected",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget",
+      "code_paths": [
+       "src",
+       "lib x"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10a_adopt_after_infra": {
+   "why": "infra runs first, then the codebase probe, the adopt and the drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:adopt",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:drive"
+      },
+      {
+       "from": "codebase:drive"
+      }
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "10c_void_probe_exit_2_no_adopt": {
+   "why": "a probe answering exit 2 with stage 'spec' is void (the void rule runs before the exit 2 stop): one void entry, no adopt",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "miss",
+      "merge": {
+       "exit": 2,
+       "stage": "spec"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_exit_absent": {
+   "why": "an adopt answer with no exit key is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "exit": "$DROP"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10f_void_adopt_adopted_one": {
+   "why": "an adopt answer with exit 0 and adopted 1 (truthy, not true) is void: one void entry, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "adopted": 1
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "void": "codebase"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10e_adopt_exit_1_adopted_false": {
+   "why": "an adopt answer with exit 1 (process_exit 1) and adopted false is no void: entry adopt_failed, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "ok": false,
+       "exit": 1,
+       "adopted": false,
+       "error": "not_ff: x"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10e_adopt_exit_3": {
+   "why": "an adopt answer with exit 3 (process_exit 3) is no void: entry adopt_failed, no drive",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "ok": false,
+       "exit": 3,
+       "adopted": false,
+       "error": "boom: x"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10e_adopt_error_token_edges": {
+   "why": "the token is the text before the FIRST colon, trimmed, with spaces, dots, capitals and underscores kept",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "ok": false,
+       "exit": 2,
+       "adopted": false,
+       "error": " Not_FF.v2 x: tail: more"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "10e_adopt_error_no_colon": {
+   "why": "an adopt error with no colon: the token is the whole text",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    },
+    "nl": {
+     "codebase:adopt": {
+      "outcome": "pass",
+      "merge": {
+       "ok": false,
+       "exit": 2,
+       "adopted": false,
+       "error": "nocolon"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:adopt"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "adopt_failed": true
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
   }
  },
  "mutants": [
@@ -518,7 +913,16 @@
     "10f_void_adopt_phase_not_adopt",
     "10f_void_adopt_process_exit_differs",
     "10f_void_adopt_adopted_absent",
-    "10f_void_adopt_adopted_false"
+    "10f_void_adopt_adopted_false",
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one",
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges",
+    "10e_adopt_error_no_colon"
    ]
   },
   {
@@ -547,7 +951,11 @@
    ],
    "cases": [
     "10e_adopt_refused",
-    "10e_adopt_error_not_a_string"
+    "10e_adopt_error_not_a_string",
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges",
+    "10e_adopt_error_no_colon"
    ]
   },
   {
@@ -561,7 +969,8 @@
     }
    ],
    "cases": [
-    "10f_void_adopt_adopted_false"
+    "10f_void_adopt_adopted_false",
+    "10f_void_adopt_adopted_one"
    ]
   },
   {
@@ -646,7 +1055,1649 @@
    ],
    "cases": [
     "10f_void_adopt_adopted_absent",
+    "10f_void_adopt_adopted_false",
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "quoting: adopt --root unquoted",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (adopt --root unquoted)",
+   "plant": [
+    {
+     "replace": "--root ${shq(A.repo)} --branch",
+     "with": "--root ${A.repo} --branch"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: adopt --branch unquoted",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (adopt --branch unquoted)",
+   "plant": [
+    {
+     "replace": "--branch ${shq(BBQ)}`",
+     "with": "--branch ${BBQ}`"
+    }
+   ],
+   "cases": [
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "quoting: adopt --scripts-dir T unquoted",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (adopt --scripts-dir T unquoted)",
+   "plant": [
+    {
+     "replace": "` --scripts-dir ${shq(T.scripts_dir)}`",
+     "with": "` --scripts-dir ${T.scripts_dir}`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: adopt --scripts-dir S unquoted",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (adopt --scripts-dir S unquoted)",
+   "plant": [
+    {
+     "replace": "` --scripts-dir ${shq(S)}`",
+     "with": "` --scripts-dir ${S}`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: adopt --protect unquoted",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (adopt --protect unquoted)",
+   "plant": [
+    {
+     "replace": " --protect ${shq(d)}",
+     "with": " --protect ${d}"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: safe class drops '.'",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class drops '.')",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,/-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "quoting: safe class drops '/'",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class drops '/')",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,.-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "quoting: safe class drops '-'",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class drops '-')",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "quoting: safe class drops digits",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class drops digits)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_two_designs_protected"
+   ]
+  },
+  {
+   "name": "quoting: safe class drops lower",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class drops lower)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "quoting: safe class adds ' '",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class adds ' ')",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./ -]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "quoting: safe class adds '\\\\u00e9'",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe class adds '\\\\u00e9')",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./\\u00e9-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: safe test unanchored at the start",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe test unanchored at the start)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "quoting: safe test unanchored at the end",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe test unanchored at the end)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "quoting: safe test is any-safe-char",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe test is any-safe-char)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/[A-Za-z0-9_@%+=:,./-]/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "quoting: safe test is non-space",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe test is non-space)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^\\S+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots"
+   ]
+  },
+  {
+   "name": "quoting: safe test is word chars only (drops @%+=:,./-)",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (safe test is word chars only (drops @%+=:,./-))",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^\\w+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "quoting: quote with doubles",
+   "bf": false,
+   "why": "a command slot loses its quotes or the quote rule bends (quote with doubles)",
+   "plant": [
+    {
+     "replace": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split(\"'\").join(`'\"'\"'`)}'`)",
+     "with": "const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `\"${s}\"`)"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_branch_with_space_quoted"
+   ]
+  },
+  {
+   "name": "command: adopt drops -I",
+   "bf": false,
+   "why": "the codebase_gate command text changes (adopt drops -I)",
+   "plant": [
+    {
+     "replace": "`python3 -I ${S}/truth_gate.py adopt",
+     "with": "`python3 ${S}/truth_gate.py adopt"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt --allow-missing added",
+   "bf": false,
+   "why": "the adopt command text changes (adopt --allow-missing added)",
+   "plant": [
+    {
+     "replace": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}`",
+     "with": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)} --allow-missing`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt --facts added",
+   "bf": false,
+   "why": "the adopt command text changes (adopt --facts added)",
+   "plant": [
+    {
+     "replace": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}`",
+     "with": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)} --facts x`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt --facts-sha added",
+   "bf": false,
+   "why": "the adopt command text changes (adopt --facts-sha added)",
+   "plant": [
+    {
+     "replace": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}`",
+     "with": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)} --facts-sha ${'0'.repeat(64)}`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt branch before root",
+   "bf": false,
+   "why": "the adopt command text changes (adopt branch before root)",
+   "plant": [
+    {
+     "replace": "`python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}`",
+     "with": "`python3 -I ${S}/truth_gate.py adopt --branch ${shq(BBQ)} --root ${shq(A.repo)}`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt scripts-dir order swapped",
+   "bf": false,
+   "why": "the adopt command text changes (adopt scripts-dir order swapped)",
+   "plant": [
+    {
+     "replace": "(HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}`",
+     "with": "` --scripts-dir ${shq(S)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_truth_scripts_dir_first"
+   ]
+  },
+  {
+   "name": "adopt command: adopt truth scripts-dir dropped",
+   "bf": false,
+   "why": "the adopt command text changes (adopt truth scripts-dir dropped)",
+   "plant": [
+    {
+     "replace": "(HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_truth_scripts_dir_first"
+   ]
+  },
+  {
+   "name": "adopt command: adopt S scripts-dir dropped",
+   "bf": false,
+   "why": "the adopt command text changes (adopt S scripts-dir dropped)",
+   "plant": [
+    {
+     "replace": " + ` --scripts-dir ${shq(S)}` + [A.spec",
+     "with": " + [A.spec"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt S dir twice without truth",
+   "bf": false,
+   "why": "the adopt command text changes (adopt S dir twice without truth)",
+   "plant": [
+    {
+     "replace": "(HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ",
+     "with": "(HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : ` --scripts-dir ${shq(S)}`) + "
+    }
+   ],
+   "cases": [
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra",
+    "10f_void_adopt_exit_absent"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect spec dropped",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect spec dropped)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [...A.design].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect designs dropped",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect designs dropped)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect first design only",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect first design only)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, A.design[0]].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect design before spec",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect design before spec)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [...A.design, A.spec].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect designs reversed",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect designs reversed)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...[...A.design].reverse()].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect joined",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect joined)",
+   "plant": [
+    {
+     "replace": "[A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "` --protect ${[A.spec, ...A.design].map(shq).join(',')}`"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect a code path",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect a code path)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design, ...(CB.code_paths || [])].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_code_paths_not_protected"
+   ]
+  },
+  {
+   "name": "adopt command: adopt protect the handoff",
+   "bf": false,
+   "why": "the adopt command text changes (adopt protect the handoff)",
+   "plant": [
+    {
+     "replace": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')",
+     "with": "const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BBQ)}` + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}` + [A.spec, ...A.design, CB.handoff_path].map((d) => ` --protect ${shq(d)}`).join('')"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC phase option other",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC phase option other)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Infra proof', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC model opus",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC model opus)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'opus', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC effort medium",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC effort medium)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'medium', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC model dropped",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC model dropped)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC effort dropped",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC effort dropped)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC label dropped",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC label dropped)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC schema dropped",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC schema dropped)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low' })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC schema is RELAY_SCHEMA",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC schema is RELAY_SCHEMA)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: RELAY_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC prompt without WHOLE",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC prompt without WHOLE)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC prompt without RELAY",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC prompt without RELAY)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC one newline",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC one newline)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC three newlines",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC three newlines)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: callC command trailing newline",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (callC command trailing newline)",
+   "plant": [
+    {
+     "replace": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })",
+     "with": "const callC = (label, cmd) => agent(`${RELAY}${WHOLE}\\n\\n${cmd}\\n`, { label, phase: 'Codebase', model: 'sonnet', effort: 'low', schema: CODE_SCHEMA })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: phase title Codebase renamed",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (phase title Codebase renamed)",
+   "plant": [
+    {
+     "replace": "  phase('Codebase')\n",
+     "with": "  phase('Code')\n"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: phase title lower",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (phase title lower)",
+   "plant": [
+    {
+     "replace": "  phase('Codebase')\n",
+     "with": "  phase('codebase')\n"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: label adopt renamed",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (label adopt renamed)",
+   "plant": [
+    {
+     "replace": "callC('codebase:adopt'",
+     "with": "callC('codebase:adopt-branch'"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "call: one schema object per label (adopt copy)",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (one schema object per label (adopt copy))",
+   "plant": [
+    {
+     "replace": "const ad = await callC('codebase:adopt', adoptCmd())",
+     "with": "const ad = await agent(`${RELAY}${WHOLE}\\n\\n${adoptCmd()}`, { label: 'codebase:adopt', phase: 'Codebase', model: 'sonnet', effort: 'low', schema: Object.assign({}, CODE_SCHEMA, { required: [] }) })"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "void rule: exit == process_exit dropped",
+   "bf": false,
+   "why": "the void rule reads a wrong answer as a real one (exit == process_exit dropped)",
+   "plant": [
+    {
+     "replace": "if (!isObjIC(r) || !('exit' in r) || r.exit !== r.process_exit) return true",
+     "with": "if (!isObjIC(r) || !('exit' in r)) return true"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "void rule: exit == process_exit on drive only",
+   "bf": false,
+   "why": "the void rule reads a wrong answer as a real one (exit == process_exit on drive only)",
+   "plant": [
+    {
+     "replace": "if (!isObjIC(r) || !('exit' in r) || r.exit !== r.process_exit) return true",
+     "with": "if (!isObjIC(r) || !('exit' in r) || (mode !== 'resume-only' && r.exit !== r.process_exit)) return true"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "void rule: stage check dropped",
+   "bf": false,
+   "why": "the void rule reads a wrong answer as a real one (stage check dropped)",
+   "plant": [
+    {
+     "replace": "r.stage !== 'codebase' || r.mode",
+     "with": "r.mode"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt"
+   ]
+  },
+  {
+   "name": "void rule: stage check on drive only",
+   "bf": false,
+   "why": "the void rule reads a wrong answer as a real one (stage check on drive only)",
+   "plant": [
+    {
+     "replace": "r.stage !== 'codebase' || r.mode",
+     "with": "(mode !== 'resume-only' && r.stage !== 'codebase') || r.mode"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt"
+   ]
+  },
+  {
+   "name": "void rule: probe exit set drops 2",
+   "bf": false,
+   "why": "the void rule reads a wrong answer as a real one (probe exit set drops 2)",
+   "plant": [
+    {
+     "replace": "![0, 2].includes(r.exit)",
+     "with": "![0].includes(r.exit)"
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopt phase check dropped",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopt phase check dropped)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopt phase check lax (drive ok)",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopt phase check lax (drive ok))",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || (r.phase !== 'adopt' && r.phase !== 'drive') || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopt exit-key check dropped",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopt exit-key check dropped)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_exit_absent"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopt exit == process_exit dropped",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopt exit == process_exit dropped)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || (r.exit === 0 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_process_exit_differs"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopted check dropped",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopted check dropped)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_adopted_one",
+    "10f_void_adopt_adopted_absent",
     "10f_void_adopt_adopted_false"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopted truthy",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopted truthy)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && !r.adopted)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopted undefined only",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopted undefined only)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted === undefined)"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_adopted_one",
+    "10f_void_adopt_adopted_false"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopted checked on every exit",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopted checked on every exit)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || r.adopted !== true"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "adopt void rule: adopted checked for exit 0 or 1",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (adopted checked for exit 0 or 1)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit < 2 && r.adopted !== true)"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false"
+   ]
+  },
+  {
+   "name": "adopt void rule: exit set 0 and 2 only",
+   "bf": false,
+   "why": "the void rule on the adopt answer reads a wrong answer as real (exit set 0 and 2 only)",
+   "plant": [
+    {
+     "replace": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)",
+     "with": "const voidAdopt = (r) => !isObjIC(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true) || ![0, 2].includes(r.exit)"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3"
+   ]
+  },
+  {
+   "name": "flow: adopt exit 2 only fails",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt exit 2 only fails)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit === 2) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3"
+   ]
+  },
+  {
+   "name": "flow: adopt exit 1 only fails",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt exit 1 only fails)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit === 1) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges",
+    "10e_adopt_error_no_colon"
+   ]
+  },
+  {
+   "name": "flow: adopt failure keeps the drive",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure keeps the drive)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) stopC(`adopt_failed: ${tokq(ad.error)}`)\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt failure has no token",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure has no token)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) return stopC('adopt_failed')\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt failure names whole error",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure names whole error)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${ad.error}`)\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt failure reads no_driver_answer",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure reads no_driver_answer)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) return stopC('no_driver_answer')\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt failure keeps the adopt entry as row",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure keeps the adopt entry as row)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) { keepC(ad); return done('codebase') }\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt failure returns done(null)",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt failure returns done(null))",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) { stopC(`adopt_failed: ${tokq(ad.error)}`); return done(null) }\n"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq no trim",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq no trim)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0] : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq whole error",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq whole error)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq second part",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq second part)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[1] : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_exit_1_adopted_false",
+    "10e_adopt_exit_3",
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq slice to indexOf",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq slice to indexOf)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e.slice(0, e.indexOf(':')).trim() : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_no_colon"
+   ]
+  },
+  {
+   "name": "flow: tokq falsy is unknown",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq falsy is unknown)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (e ? String(e).split(':')[0].trim() : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_not_a_string"
+   ]
+  },
+  {
+   "name": "flow: tokq String() of non-string",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq String() of non-string)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => String(e).split(':')[0].trim()"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_not_a_string"
+   ]
+  },
+  {
+   "name": "flow: tokq regex words",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq regex words)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? (e.match(/^\\w+/) || ['unknown'])[0] : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq lower",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq lower)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim().toLowerCase() : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: tokq splits on whitespace too",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (tokq splits on whitespace too)",
+   "plant": [
+    {
+     "replace": "const tokq = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')",
+     "with": "const tokq = (e) => (typeof e === 'string' ? e.split(/[:\\s]/)[0] : 'unknown')"
+    }
+   ],
+   "cases": [
+    "10e_adopt_error_token_edges"
+   ]
+  },
+  {
+   "name": "flow: adopt void is a stop with the adopt token",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt void is a stop with the adopt token)",
+   "plant": [
+    {
+     "replace": "    if (voidAdopt(ad)) return stopC('no_driver_answer')\n",
+     "with": "    if (voidAdopt(ad)) return stopC('adopt_failed: unknown')\n"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one",
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "flow: adopt void drives",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt void drives)",
+   "plant": [
+    {
+     "replace": "    if (voidAdopt(ad)) return stopC('no_driver_answer')\n",
+     "with": "    if (voidAdopt(ad)) stopC('no_driver_answer')\n"
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one",
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "flow: adopt void check dropped",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt void check dropped)",
+   "plant": [
+    {
+     "replace": "    if (voidAdopt(ad)) return stopC('no_driver_answer')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one",
+    "10f_void_adopt_phase_not_adopt"
+   ]
+  },
+  {
+   "name": "flow: adopt runs on a void probe",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt runs on a void probe)",
+   "plant": [
+    {
+     "replace": "  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: adopt after hit only (miss skips adopt)",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt after hit only (miss skips adopt))",
+   "plant": [
+    {
+     "replace": "  if (BBQ !== null) {",
+     "with": "  if (BBQ !== null && hitC(pr)) {"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "flow: adopt only when truth absent",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt only when truth absent)",
+   "plant": [
+    {
+     "replace": "  if (BBQ !== null) {",
+     "with": "  if (BBQ !== null && !HAS_TRUTH) {"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_truth_scripts_dir_first"
+   ]
+  },
+  {
+   "name": "flow: adopt only with infra absent",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt only with infra absent)",
+   "plant": [
+    {
+     "replace": "  if (BBQ !== null) {",
+     "with": "  if (BBQ !== null && !HAS_INFRA) {"
+    }
+   ],
+   "cases": [
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "flow: adopt before the probe",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt before the probe)",
+   "plant": [
+    {
+     "replace": "  const pr = await callC('codebase:probe', cmdC(true))\n  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n",
+     "with": "  const ad0 = BBQ !== null ? await callC('codebase:adopt', adoptCmd()) : null\n  const pr = await callC('codebase:probe', cmdC(true))\n  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "flow: adopt twice",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (adopt twice)",
+   "plant": [
+    {
+     "replace": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n",
+     "with": "    if (ad.exit !== 0) return stopC(`adopt_failed: ${tokq(ad.error)}`)\n    await callC('codebase:adopt', adoptCmd())\n"
+    }
+   ],
+   "cases": [
+    "10d_quoted_adopt_slots",
+    "10d_code_paths_not_protected",
+    "10a_adopt_after_infra"
+   ]
+  },
+  {
+   "name": "flow: hit without branch keeps nothing",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (hit without branch keeps nothing)",
+   "plant": [
+    {
+     "replace": "  } else if (hitC(pr)) { keepC(pr); return done(null) }\n",
+     "with": "  } else if (hitC(pr)) { return done(null) }\n"
+    }
+   ],
+   "cases": [
+    "10b_no_branch_hit_ends"
+   ]
+  },
+  {
+   "name": "flow: hit without branch stops",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (hit without branch stops)",
+   "plant": [
+    {
+     "replace": "  } else if (hitC(pr)) { keepC(pr); return done(null) }\n",
+     "with": "  } else if (hitC(pr)) { keepC(pr); return done('codebase') }\n"
+    }
+   ],
+   "cases": [
+    "10b_no_branch_hit_ends"
+   ]
+  },
+  {
+   "name": "flow: hit without branch drives anyway then keeps probe",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (hit without branch drives anyway then keeps probe)",
+   "plant": [
+    {
+     "replace": "  } else if (hitC(pr)) { keepC(pr); return done(null) }\n",
+     "with": "  } else if (hitC(pr)) { keepC(pr) }\n"
+    }
+   ],
+   "cases": [
+    "10b_no_branch_hit_ends"
+   ]
+  },
+  {
+   "name": "flow: probe exit 2 drives",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe exit 2 drives)",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (pr.exit === 2) { keepC(pr) }\n"
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe exit 2 reads void",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe exit 2 reads void)",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (pr.exit === 2) return stopC('no_driver_answer')\n"
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe exit 2 returns done(null)",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe exit 2 returns done(null))",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (pr.exit === 2) { keepC(pr); return done(null) }\n"
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe exit 2 keeps nothing",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe exit 2 keeps nothing)",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (pr.exit === 2) return done('codebase')\n"
+    }
+   ],
+   "cases": [
+    "10c_probe_refused_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe void is not a stop",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe void is not a stop)",
+   "plant": [
+    {
+     "replace": "  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n",
+     "with": "  if (voidC(pr, 'resume-only')) { stopC('no_driver_answer') }\n"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe void returns done(null)",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe void returns done(null))",
+   "plant": [
+    {
+     "replace": "  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n",
+     "with": "  if (voidC(pr, 'resume-only')) { stopC('no_driver_answer'); return done(null) }\n"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "flow: probe void error renamed",
+   "bf": false,
+   "why": "the probe, adopt and drive flow takes a wrong branch (probe void error renamed)",
+   "plant": [
+    {
+     "replace": "  if (voidC(pr, 'resume-only')) return stopC('no_driver_answer')\n",
+     "with": "  if (voidC(pr, 'resume-only')) return stopC('driver_void')\n"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10c_void_probe_no_adopt"
+   ]
+  },
+  {
+   "name": "entry: void entry has proofs",
+   "bf": false,
+   "why": "the codebase entry holds a wrong value (void entry has proofs)",
+   "plant": [
+    {
+     "replace": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error })",
+     "with": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error, proofs: null })"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "entry: void entry carries commit",
+   "bf": false,
+   "why": "the codebase entry holds a wrong value (void entry carries commit)",
+   "plant": [
+    {
+     "replace": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error })",
+     "with": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error, commit: null, tree: null })"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "entry: void entry skipped true",
+   "bf": false,
+   "why": "the codebase entry holds a wrong value (void entry skipped true)",
+   "plant": [
+    {
+     "replace": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error })",
+     "with": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: true, error })"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "entry: void entry status error",
+   "bf": false,
+   "why": "the codebase entry holds a wrong value (void entry status error)",
+   "plant": [
+    {
+     "replace": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error })",
+     "with": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: 'error', skipped: false, error })"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one"
+   ]
+  },
+  {
+   "name": "entry: void entry row_id 0",
+   "bf": false,
+   "why": "the codebase entry holds a wrong value (void entry row_id 0)",
+   "plant": [
+    {
+     "replace": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error })",
+     "with": "const stopC = (error) => { phases.push({ phase: 'codebase', row_id: 0, status: null, skipped: false, error })"
+    }
+   ],
+   "cases": [
+    "10c_void_probe_exit_2_no_adopt",
+    "10f_void_adopt_exit_absent",
+    "10f_void_adopt_adopted_one"
    ]
   }
  ]
