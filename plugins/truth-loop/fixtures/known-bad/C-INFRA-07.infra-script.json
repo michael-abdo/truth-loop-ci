@@ -104,10 +104,10 @@
        "proofs": [
         {
          "proof": "x",
-         "vb": "any",
+         "vb": "unknown",
          "row": null,
          "status": null,
-         "skipped": "any"
+         "skipped": false
         }
        ],
        "calls": [],
@@ -627,6 +627,111 @@
     }
    ]
   },
+  "guard-hash-65": {
+   "what": "a current_hash of 65 hex digits: the guard refuses",
+   "tree": "pc:hash-65",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "config_check_failed: no current hash for runner-a",
+       "proofs": null,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "guard-hash-nl": {
+   "what": "a current_hash of 64 hex digits and a newline: the guard refuses",
+   "tree": "pc:hash-nl",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "config_check_failed: no current hash for runner-a",
+       "proofs": null,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "advisory-hosted": {
+   "what": "a hosted runner whose findings hold ADVISORY_RUNNER: only a local runner drops it, so the run stops",
+   "tree": "pc:advisory-hosted",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "ADVISORY_RUNNER: ADVISORY_RUNNER",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
   "guard-files-empty": {
    "what": "an empty files list: the guard refuses",
    "tree": "pc:files-empty",
@@ -822,6 +927,113 @@
      }
     }
    ]
+  },
+  "dup-proof": {
+   "what": "a repeated proof name: PC raises BAD_VALUE, so the drive stops with no call and no row, and the entries list each name once",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = [\"red-canary\", \"kill-shard\", \"red-canary\"]\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "BAD_VALUE: BAD_VALUE",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "no-adapter-guard": {
+   "what": "no adapter key and no current hash: ADAPTER_MISSING comes before the hash guard",
+   "setup": {
+    "config_replace": [
+     [
+      "adapter = \"ci/adapter-a.py\"\n",
+      ""
+     ]
+    ],
+    "chmod000": [
+     "ci/runner-a.yml"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "ADAPTER_MISSING: runner-a",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
   }
  },
  "mutants": {
@@ -847,6 +1059,47 @@
     "name": "adapter-before-fprime",
     "rows": [
      "no-adapter-vacuous"
+    ]
+   }
+  ],
+  "a repeated proof name listed twice": [
+   {
+    "name": "no-dedupe",
+    "rows": [
+     "dup-proof"
+    ]
+   }
+  ],
+  "the hash guard checked before ADAPTER_MISSING": [
+   {
+    "name": "guard-before-adapter",
+    "rows": [
+     "no-adapter-guard"
+    ]
+   }
+  ],
+  "the hash guard matched at its start only (a 65-character hash passes)": [
+   {
+    "name": "guard-prefix",
+    "rows": [
+     "guard-hash-65",
+     "guard-hash-nl"
+    ]
+   }
+  ],
+  "the hash guard matched with a `$` anchor (a trailing newline passes)": [
+   {
+    "name": "guard-dollar",
+    "rows": [
+     "guard-hash-nl"
+    ]
+   }
+  ],
+  "ADVISORY_RUNNER dropped for a hosted runner as well": [
+   {
+    "name": "advisory-always-dropped",
+    "rows": [
+     "advisory-hosted"
     ]
    }
   ]

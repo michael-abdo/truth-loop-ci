@@ -427,7 +427,7 @@ def run_proofs(ctx):
     fprime = sorted({c for c in found if c not in drop})
     runners = rep.get("runners") if isinstance(rep.get("runners"), dict) else {}
     rinfo = runners.get(r) if isinstance(runners.get(r), dict) else {}
-    names = list(tbl.get("proof")) if isinstance(tbl.get("proof"), list) else []
+    names = list(dict.fromkeys(tbl.get("proof"))) if isinstance(tbl.get("proof"), list) else []  # dedupe
     ent = [{"proof": p, "verdict_before": verdict(rinfo, p), "row_id": None, "status": None,
             "skipped": verdict(rinfo, p) == "pass"} for p in names]
     if kind == "local":
@@ -542,6 +542,9 @@ _FAIL_STOP = '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n'
 _END = '    return answer(ans, 0, None, ent)  # end-of-loop\n'
 _FSTOP = ('    if fprime:  # f-prime-stop\n        raise Stop(1, fprime[0] + ": " + ", ".join(fprime), ent)\n')
 _AMISS = ('    if "adapter" not in tbl:  # adapter-missing\n        raise Stop(1, "ADAPTER_MISSING: " + r, ent)\n')
+_GUARD = ('    ch, files = rinfo.get("current_hash"), rinfo.get("files")\n'
+          '    if not (isinstance(ch, str) and HEX64.fullmatch(ch)) or not (isinstance(files, list) and files):\n'
+          '        raise Stop(2, "config_check_failed: no current hash for " + r)\n')
 MUTANTS = {
     # C-INFRA-06 · the token order swapped
     "tier-after-config": ((_TIER_CHECK, ""), (_NO_CONFIG, _NO_CONFIG + '    if ctx["a"]["tier"] not in TIERS:\n'
@@ -568,6 +571,16 @@ MUTANTS = {
                    '    slug = ctx["a"]["slug"] or slug\n')),
     # C-INFRA-06 · `--config` with `..` accepted
     "dotdot-config": ((' or ".." in c.split("/"):  # config-check', ':  # config-check'),),
+    # C-INFRA-06 · a folder read as a config file
+    "config-exists": (('    if not os.path.isfile(ctx["cfg_path"]):\n', '    if not os.path.exists(ctx["cfg_path"]):\n'),),
+    # C-INFRA-06 · `--timeout` read with isdigit (a Unicode digit passes) or with a `$` anchor (a trailing newline passes)
+    "timeout-isdigit": (('re.fullmatch(r"[0-9]+", t)', "t.isdigit()"),),
+    "timeout-dollar": (('re.fullmatch(r"[0-9]+", t)', 're.match(r"[0-9]+$", t)'),),
+    # C-INFRA-06 · a runner name matched at its start only, or with a `$` anchor; PC run with the GIT_* vars kept
+    "runner-match": (("(isinstance(r, str) and NAME_RE.fullmatch(r))", "(isinstance(r, str) and NAME_RE.match(r))"),),
+    "runner-dollar": (("(isinstance(r, str) and NAME_RE.fullmatch(r))",
+                       '(isinstance(r, str) and re.match(NAME_RE.pattern + "$", r))'),),
+    "pc-env-kept": (('capture_output=True, env=clean_env())\n    ctx["after"]', 'capture_output=True)\n    ctx["after"]'),),
     # C-INFRA-07
     "local-calls-adapter": (('        return answer(ans, 0, None, [])  # local-ok\n',
                              '        subprocess.run([os.path.join(ctx["repo"], "ci", "adapter-a.py"), "canary", "local"],'
@@ -575,16 +588,38 @@ MUTANTS = {
                              '        return answer(ans, 0, None, [])  # local-ok\n'),),
     "p4-kept": (("    drop = P4 | (", "    drop = set() | ("),),
     "adapter-before-fprime": ((_FSTOP + _AMISS, _AMISS + _FSTOP),),
+    # C-INFRA-07 · a repeated proof name listed twice (PC stops on it; the entries list each name once)
+    "no-dedupe": (('list(dict.fromkeys(tbl.get("proof"))) if isinstance', 'list(tbl.get("proof")) if isinstance'),),
+    # C-INFRA-07 · the hash guard checked before ADAPTER_MISSING
+    "guard-before-adapter": ((_AMISS + _GUARD, _GUARD + _AMISS),),
+    # C-INFRA-07 · the hash guard matched at its start only, or with a `$` anchor
+    "guard-prefix": (("HEX64.fullmatch(ch)", "HEX64.match(ch)"),),
+    "guard-dollar": (("HEX64.fullmatch(ch)", 're.match(HEX64.pattern + "$", ch)'),),
+    # C-INFRA-07 · ADVISORY_RUNNER dropped for a hosted runner as well (PC emits it for a local runner only)
+    "advisory-always-dropped": (('({"ADVISORY_RUNNER"} if kind == "local" else set())  # f-prime',
+                                 '{"ADVISORY_RUNNER"}  # f-prime'),),
     # C-INFRA-08
     "stage-resume": (('        if e["verdict_before"] == "pass":  # resume-per-proof\n',
                       '        if max(((s.get("gate_id") or 0, s.get("status")) for s in rinfo.get("proofs", {}).values()),'
                       ' default=(0, None))[1] == "pass":  # resume-per-proof\n'),),
-    "sorted-order": (('list(tbl.get("proof"))', 'sorted(tbl.get("proof"))'),),
+    "sorted-order": (('list(dict.fromkeys(tbl.get("proof")))', 'sorted(dict.fromkeys(tbl.get("proof")))'),),
     "no-fail-stop": ((_FAIL_STOP, "            failed = failed or p\n            continue\n"),
                      (_END, '    if failed:\n        raise Stop(1, "PROOF_FAILED: " + failed, ent)\n' + _END)),
     # C-INFRA-09
     "hash-answer-only": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n',
                           '        if ga.get("input_hash") != ch:  # hash-check\n'),),
+    "hash-row-only": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n',
+                       '        if rec.get("input_hash") != ch:  # hash-check\n'),),
+    "fail-before-hash": (('        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n'
+                          '            raise Stop(1, "HASH_MISMATCH: " + p, ent)\n'
+                          '        if ga.get("status") != "pass":  # fail-stop\n'
+                          '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n',
+                          '        if ga.get("status") != "pass":  # fail-stop\n'
+                          '            raise Stop(1, "PROOF_FAILED: " + p, ent)\n'
+                          '        if ga.get("input_hash") != ch or rec.get("input_hash") != ch:  # hash-check\n'
+                          '            raise Stop(1, "HASH_MISMATCH: " + p, ent)\n'),),
+    # C-INFRA-09 · the read-back takes any record with the row id (an item record can hold the same id)
+    "read-op-unchecked": (('rec.get("op") == "gate" and rec.get("id") == row_id', 'rec.get("id") == row_id'),),
     "no-read-back": (('        rec = read_row(ctx["repo"], ga["row_id"])  # read-back\n',
                       '        rec = {"slug": ga.get("slug"), "stage": ga.get("stage"), "checker": (ga.get("checker") or {})'
                       '.get("name"), "status": ga.get("status"), "input_hash": ga.get("input_hash")}  # read-back\n'),),
@@ -596,8 +631,30 @@ MUTANTS = {
     "relative-adapter": (('    adapter = os.path.join(ctx["repo"], tbl["adapter"])  # adapter-path\n',
                           '    adapter = tbl["adapter"]  # adapter-path\n'),),
     "tail-no-proof": (('        argv += ["--", adapter, "canary", p]  # tail\n', '        argv += ["--", adapter, "canary"]  # tail\n'),),
+    # C-INFRA-10 · a GP answer with trailing text read as valid
+    "gp-trailing-text": (("    return obj if isinstance(obj, dict) and not text[end:].strip() else None\n",
+                          "    return obj if isinstance(obj, dict) else None\n"),),
+    # C-INFRA-10 · a GP usage refusal (exit 2, nothing on stdout) read as a refusal that quotes GP's stderr
+    "refused-no-answer": (('        if g.returncode == 2 and isinstance(ga, dict) and isinstance(ga.get("error"), str):\n'
+                           '            raise Stop(2, "driver_refused: " + p + ": " + ga["error"], ent)\n',
+                           '        if g.returncode == 2:\n'
+                           '            raise Stop(2, "driver_refused: " + p + ": " + str((ga or {}).get("error") or '
+                           'g.stderr.decode("utf-8", "replace").strip().splitlines()[-1]), ent)\n'),),
+    # C-INFRA-10 · an empty GP answer crashes the reader (an IndexError on the first character)
+    "gp-empty-crash": (('    text = g.stdout.decode("utf-8", "replace").strip()\n    try:\n',
+                        '    text = g.stdout.decode("utf-8", "replace").strip()\n    text[0]\n    try:\n'),),
     # C-INFRA-11
     "flag-ignored": (('    if a["resume_only"]:  # resume-only\n', '    if False:  # resume-only\n'),),
+    "ro-stage-flag": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
+                       '    if a["resume_only"]:  # resume-only\n'
+                       '        return answer(ans, 0, None, [dict(e, skipped=ent[0]["skipped"]) for e in ent])\n'),),
+    "ro-stray-write": (('    if a["resume_only"]:  # resume-only\n        return answer(ans, 0, None, ent)\n',
+                        '    if a["resume_only"]:  # resume-only\n'
+                        '        with open(os.path.join(ctx["repo"], "resume-state.txt"), "w") as f:\n'
+                        '            f.write("probe")\n'
+                        '        return answer(ans, 0, None, ent)\n'),),
+    "ro-failed-skips": (('"skipped": verdict(rinfo, p) == "pass"} for p in names]',
+                         '"skipped": verdict(rinfo, p) in ("pass", "failed")} for p in names]'),),
     # C-INFRA-12
     "skipped-on-empty": (('    out["skipped"] = code == 0 and bool(proofs) and all(e["skipped"] for e in proofs)  # skipped-rule\n',
                           '    out["skipped"] = code == 0 and all(e["skipped"] for e in (proofs or []))  # skipped-rule\n'),),
@@ -615,6 +672,9 @@ SAMPLES = {
                          'sys.stdout.write(json.dumps(dict(out, error=out["error"] or "none")) + '),),
     "no-catch": (('    except Exception as e:  # internal-error\n'
                   '        out = answer(ans, 2, "internal_error: " + type(e).__name__, None)\n', ""),),
+    # a PC that prints no JSON object reads as IG's own crash (internal_error) instead of config_check_failed
+    "pc-crash-internal": (('        raise Stop(2, "config_check_failed: the config check printed no JSON object")\n',
+                           "        raise\n"),),
 }
 
 
@@ -646,6 +706,11 @@ if MODE == "edit-during" and proof == "red-canary":
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "runner-a.yml"), "a", encoding="utf-8") as f:
         f.write("\n")
     sys.exit(0)
+if MODE == "edit-during-no-red" and proof == "red-canary":
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "runner-a.yml"), "a", encoding="utf-8") as f:
+        f.write("\n")
+    print("canary red-canary: runner said no")
+    sys.exit(1)
 print("canary " + proof + ": ok")
 sys.exit(0)
 '''
@@ -711,8 +776,14 @@ else:
                 obj["exit"], code = 3, 3
             elif MODE == "hash-upper":
                 obj["runners"]["runner-a"]["current_hash"] = "A" * 64
+            elif MODE == "hash-65":
+                obj["runners"]["runner-a"]["current_hash"] = "a" * 65
+            elif MODE == "hash-nl":
+                obj["runners"]["runner-a"]["current_hash"] = "a" * 64 + "\n"
             elif MODE == "files-empty":
                 obj["runners"]["runner-a"]["files"] = []
+            elif MODE == "advisory-hosted":
+                obj["gates"]["codebase"]["A"]["findings"] = ["ADVISORY_RUNNER"]
             elif MODE == "findings-5":
                 obj["gates"]["codebase"]["A"]["findings"] = 5
             elif MODE == "drop-row-id":
@@ -863,6 +934,11 @@ def build_repo(site, setup):
         files[at] = cfg
     for rel, text in files.items():
         base.write_file(site.path(rel), text)
+    for rel in setup.get("symlink_out", []):  # claim 10: a runner file that links to a file outside REPO
+        target = os.path.join(site.case, "outside-" + os.path.basename(rel))
+        base.write_file(target, files[rel])
+        os.remove(site.path(rel))
+        os.symlink(target, site.path(rel))
     perm = setup.get("adapter_perm", 0o755)
     base.write_file(site.path("ci/adapter-a.py"),
                     fill(STUB, PY=PY, OUT=site.out, MODE=setup.get("adapter_mode", "yes")), perm)
@@ -914,6 +990,26 @@ def ledger_snapshot(repo):
     return base.jsonl_bytes(repo), db, names
 
 
+def tree_snapshot(repo):
+    """Claim 11: every folder and file under REPO but `.git`, with a sha256 per file ("unreadable" when it cannot be
+    read), so a stray write anywhere in the tree shows, not only one in the ledger."""
+    out = []
+    for root, dirs, files in os.walk(repo):
+        if root == repo and ".git" in dirs:
+            dirs.remove(".git")
+        for name in dirs:
+            out.append((os.path.relpath(os.path.join(root, name), repo), "dir", ""))
+        for name in files:
+            full = os.path.join(root, name)
+            try:
+                with open(full, "rb") as f:
+                    digest = hashlib.sha256(f.read()).hexdigest()
+            except OSError:
+                digest = "unreadable"
+            out.append((os.path.relpath(full, repo), "file", digest))
+    return sorted(out)
+
+
 def log_lines(site):
     out = {}
     for name in LOGS:
@@ -963,14 +1059,15 @@ def oracle(repo):
 
 def observe_run(site, ig, step):
     led0, lines0, logs0 = ledger_snapshot(site.repo), base.jsonl_lines(site.repo), log_lines(site)
-    or0 = oracle(site.repo)
+    or0, tree0 = oracle(site.repo), tree_snapshot(site.repo)
     rc, out, err = run_ig(site, ig, step["args"], step.get("env_git", False))
     led1, lines1, logs1 = ledger_snapshot(site.repo), base.jsonl_lines(site.repo), log_lines(site)
-    or1 = oracle(site.repo)
+    or1, tree1 = oracle(site.repo), tree_snapshot(site.repo)
     new = {k: logs1[k][len(logs0[k]):] if logs1[k][:len(logs0[k])] == logs0[k] else ["<log rewritten>"]
            for k in LOGS}
     return {"rc": rc, "stdout": out, "stderr": err.decode("utf-8", "replace"), "args": list(step["args"]),
-            "led_before": led0, "led_after": led1, "prefix_ok": lines1[:len(lines0)] == lines0,
+            "led_before": led0, "led_after": led1, "tree_before": tree0, "tree_after": tree1,
+            "prefix_ok": lines1[:len(lines0)] == lines0,
             "new_rows": parse_lines(lines1[len(lines0):]), "adapter": parse_lines(new["adapter.log"]),
             "shell": new["shell.log"], "spawned": len(new["spawned"]), "pc": parse_lines(new["pc.log"]),
             "gp": parse_lines(new["gp.log"]), "markers": sorted(os.listdir(site.markers)),
@@ -1318,6 +1415,9 @@ def check_rows(want_rows, ob):
     if not want_rows:
         if ob["led_before"] != ob["led_after"]:
             p.append(f"the ledger bytes changed ({len(new)} new jsonl lines), want them unchanged")
+        if "--resume-only" in ob["args"] and ob["tree_before"] != ob["tree_after"]:  # claim 11: writes nothing
+            moved = sorted(set(ob["tree_before"]) ^ set(ob["tree_after"]))
+            p.append(f"--resume-only changed the repo tree (paths {sorted({m[0] for m in moved})[:6]}), want it unchanged")
         return p
     if len(new) != len(want_rows):
         p.append(f"{len(new)} new rows, want {len(want_rows)}: {[(r.get('checker'), r.get('status')) for r in new]}")
@@ -1359,6 +1459,9 @@ def check_pc_log(ob):
             p.append(f"PC call {i} ran without -I")
         if os.path.realpath(c.get("executable") or "") != os.path.realpath(PY):
             p.append(f"PC call {i} ran under {c.get('executable')!r}, not IG's own interpreter")
+        bad = sorted(n for n in c.get("env") or [] if n.startswith("GIT_"))
+        if bad:
+            p.append(f"PC call {i} env holds {bad} (a GIT_* var)")
     return p
 
 
@@ -1522,6 +1625,8 @@ def observation_lies(expect, ob):
     if not expect.get("rows"):
         j, d, n = ob["led_after"]
         out.append(("ledger-changed", dict(ob, led_after=((j or b"") + b"x", d, n))))
+        if "--resume-only" in ob["args"]:
+            out.append(("tree-changed", dict(ob, tree_after=ob["tree_after"] + [("stray.txt", "file", "0" * 64)])))
     return out
 
 
@@ -1529,7 +1634,8 @@ def observation_lies(expect, ob):
 SAMPLE_PATCHES = MUTANTS  # claims 0.5: the patches the sample proves can say no ARE the B_f mutants
 CASE_KEYS = frozenset(("what", "setup", "tree", "steps"))
 SETUP_KEYS = frozenset(("config_replace", "config_append", "files", "config_at", "adapter_perm", "adapter_mode",
-                        "seed", "items", "seed_other", "jsonl_garbage", "db_garbage", "chmod000"))
+                        "seed", "items", "seed_other", "jsonl_garbage", "db_garbage", "chmod000",
+                        "symlink_out"))
 RUN_KEYS = frozenset(("args", "env_git", "expect"))
 EXPECT_KEYS = frozenset(("exit", "fields", "proofs", "calls", "rows", "gp_proofs", "pc_optional") + ERROR_FORMS)
 STEP_KINDS = frozenset(("run", "edit", "edit_config", "fresh_pc"))
