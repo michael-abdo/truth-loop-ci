@@ -2254,6 +2254,43 @@
      "stopped_at": "codebase"
     }
    }
+  },
+  "11c_probe_refused_hit_shape_stops": {
+   "why": "the probe refuses (exit 2) with an answer that carries every hit flag (skipped, ok, resume.skip, proof_ok, commit_ok): the exit decides, so its entry and stopped_at codebase, never a hit",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:probe": {
+      "outcome": "hit",
+      "merge": {
+       "exit": 2,
+       "error": "inputs_missing: x"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      {
+       "from": "codebase:probe"
+      }
+     ],
+     "stopped_at": "codebase"
+    }
+   }
   }
  },
  "mutants": [
@@ -8746,6 +8783,34 @@
    "cases": [
     "11d_void_probe_exit_2_stage_spec",
     "11d_void_probe_exit_2_process_exit_differs"
+   ]
+  },
+  {
+   "name": "order: the hit test runs before the probe exit 2 return",
+   "bf": false,
+   "why": "a refused probe whose answer carries the hit flags reads as a hit: the run ends green with no branch to adopt",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (BBQ === null && hitC(pr)) { keepC(pr); return done(null) }\n  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n"
+    }
+   ],
+   "cases": [
+    "11c_probe_refused_hit_shape_stops"
+   ]
+  },
+  {
+   "name": "order: the hit test of skipped, proof_ok and commit_ok runs before the probe exit 2 return",
+   "bf": false,
+   "why": "the same early hit test cut to skipped, proof_ok and commit_ok: a refused probe still reads as a hit",
+   "plant": [
+    {
+     "replace": "  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n",
+     "with": "  if (BBQ === null && (pr.skipped === true && pr.proof_ok === true && pr.commit_ok === true)) { keepC(pr); return done(null) }\n  if (pr.exit === 2) { keepC(pr); return done('codebase') }\n"
+    }
+   ],
+   "cases": [
+    "11c_probe_refused_hit_shape_stops"
    ]
   }
  ],

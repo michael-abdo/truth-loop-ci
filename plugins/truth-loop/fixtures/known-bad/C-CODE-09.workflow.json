@@ -1696,6 +1696,29 @@
      ]
     }
    }
+  },
+  "09i_bad_infra_tier_good_codebase": {
+   "why": "a bad infra tier with a good codebase: the agreement check reads only an infra that passed, so the throw names infra's tier with the infra prefix",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "D"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
   }
  },
  "mutants": [
@@ -2979,6 +3002,20 @@
    ],
    "cases": [
     "09k_dashboard_false_bad_tier"
+   ]
+  },
+  {
+   "name": "the codebase check runs before the infra check",
+   "bf": false,
+   "why": "codeChecks runs ahead of infraChecks, so the agreement check reads an infra that never passed and throws with the codebase prefix",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()\nif (HAS_CODE) codeChecks()\n",
+     "with": "if (HAS_CODE) codeChecks()\nif (HAS_INFRA) infraChecks()\n"
+    }
+   ],
+   "cases": [
+    "09i_bad_infra_tier_good_codebase"
    ]
   }
  ],

@@ -1902,6 +1902,115 @@
      "local_log": 0
     }
    }
+  },
+  "14c_probe_fail_skipped_true_stops": {
+   "why": "the probe exits 1 and also carries skipped true: the exit decides, so its entry and stopped_at infra-proof, never a hit",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "fail",
+      "merge": {
+       "skipped": true
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14c_probe_refused_skipped_true_stops": {
+   "why": "the probe refuses (exit 2) and also carries skipped true: the exit decides, so its entry and stopped_at infra-proof, never a hit",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "refuse:inputs_missing: ci/pipeline.toml",
+      "merge": {
+       "skipped": true
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
+  },
+  "14c_probe_fail_proofs_empty_stops": {
+   "why": "the probe exits 1 with proofs [] (a vacuous proof list): the exit decides, so its entry and stopped_at infra-proof, never 'nothing to prove'",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": {
+      "outcome": "fail",
+      "merge": {
+       "proofs": [],
+       "error": "PROOF_VACUOUS: PROOF_VACUOUS"
+      }
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      {
+       "from": "infra-proof:probe"
+      }
+     ],
+     "stopped_at": "infra-proof",
+     "local_log": 0
+    }
+   }
   }
  },
  "mutants": [
@@ -3111,6 +3220,35 @@
     "14e_void_probe_mode_null",
     "14e_void_probe_exit_1_tier_differs",
     "14e_void_probe_exit_1_gate_not_codebase"
+   ]
+  },
+  {
+   "name": "order: the hit test runs before the probe exit check",
+   "bf": false,
+   "why": "a probe that exits 1 or 2 but carries skipped true reads as a hit: the run goes on past a failed infra proof",
+   "plant": [
+    {
+     "replace": "  if (pr.exit !== 0) { keepI(pr); return done('infra-proof') }\n",
+     "with": "  if (pr.skipped === true) { keepI(pr); return done(null) }\n  if (pr.exit !== 0) { keepI(pr); return done('infra-proof') }\n"
+    }
+   ],
+   "cases": [
+    "14c_probe_fail_skipped_true_stops",
+    "14c_probe_refused_skipped_true_stops"
+   ]
+  },
+  {
+   "name": "order: the empty-proofs test runs before the probe exit check",
+   "bf": false,
+   "why": "a probe that exits 1 with proofs [] reads as 'nothing to prove': the run goes on past a vacuous proof list",
+   "plant": [
+    {
+     "replace": "  if (pr.exit !== 0) { keepI(pr); return done('infra-proof') }\n",
+     "with": "  if (Array.isArray(pr.proofs) && pr.proofs.length === 0) { keepI(pr); return done(null) }\n  if (pr.exit !== 0) { keepI(pr); return done('infra-proof') }\n"
+    }
+   ],
+   "cases": [
+    "14c_probe_fail_proofs_empty_stops"
    ]
   }
  ]

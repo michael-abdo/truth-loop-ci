@@ -630,6 +630,53 @@
      "spec_in_phases": true
     }
    }
+  },
+  "13e_codebase_present_bad_infra_tier": {
+   "why": "a bad infra tier with a good codebase present: the throw blames infra, never the codebase (the codebase agreement check reads only an infra that passed)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "D"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13e_codebase_present_bad_infra_config_path": {
+   "why": "a bad infra config_path with a good codebase present: the throw blames infra's config_path, never the codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": 5
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
   }
  },
  "mutants": [
@@ -1156,6 +1203,21 @@
    ],
    "cases": [
     "13e_dashboard_false_bad_tier"
+   ]
+  },
+  {
+   "name": "the codebase check runs before the infra check",
+   "bf": false,
+   "why": "codeChecks runs ahead of infraChecks, so a bad infra beside a good codebase fails the codebase agreement check with the codebase prefix",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()\nif (HAS_CODE) codeChecks()\n",
+     "with": "if (HAS_CODE) codeChecks()\nif (HAS_INFRA) infraChecks()\n"
+    }
+   ],
+   "cases": [
+    "13e_codebase_present_bad_infra_tier",
+    "13e_codebase_present_bad_infra_config_path"
    ]
   }
  ],
