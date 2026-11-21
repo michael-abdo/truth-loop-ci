@@ -39,6 +39,12 @@
     ],
     "the detail left uncut for the run step": [
       "02j-ids-cap"
+    ],
+    "commit and tree left null on a failed proof read": [
+      "02b-proof-before-commit"
+    ],
+    "the cut fixed at the count that fits one width": [
+      "02k-long-names-wide"
     ]
   },
   "cases": {
@@ -718,6 +724,43 @@
       "red": [
         {
           "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02k-long-names-wide": {
+      "what": "150 edited files with paths of about 514 bytes (a second width, wider than 02h's): the largest cut that keeps the line under the byte cap differs from 02h's, so a cut fixed at one count cannot pass both; detail_count still reads 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@",
+          "detail_count": 150,
+          "trim": true
+        }
+      },
+      "setup": [
+        {
+          "pad": [
+            150,
+            250
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
         },
         {
           "report.detail": [

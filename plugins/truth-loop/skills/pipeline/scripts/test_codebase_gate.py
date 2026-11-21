@@ -1441,6 +1441,15 @@ SAMPLE_PATCHES = {m["name"]: m for m in (
     {"name": 'the detail left uncut for the run step', "claim": 'C-CODE-02', "plant": [
         {"replace": ('    rep["detail"] = rep["detail"][:CAP]\n'),
          "with": ('    rep["detail"] = rep["detail"][:CAP] if rep["step"] != "run" else rep["detail"]\n')}]},
+    {"name": 'commit and tree left null on a failed proof read', "claim": 'C-CODE-02', "plant": [
+        {"replace": 'advisory=c["verdict"] == "advisory", commit=c["commit"], tree=c["tree"], handoff_check=hc,',
+         "with": ('advisory=c["verdict"] == "advisory", commit=None if rep["step"] == "proof_read" else c["commit"],\n'
+                 '               tree=None if rep["step"] == "proof_read" else c["tree"], handoff_check=hc,')}]},
+    {"name": 'the cut fixed at the count that fits one width', "claim": 'C-CODE-02', "plant": [
+        {"replace": ('    while len(line.encode("utf-8")) + 1 >= BYTE_CAP and cut > 0:  # one shared cut, lowered until the line fits\n'
+                    '        cut -= 1\n'),
+         "with": ('    if len(line.encode("utf-8")) + 1 >= BYTE_CAP:\n'
+                 '        cut = 77\n')}]},
     {"name": "resume read before the proof", "claim": "C-CODE-03", "plant": [
         {"replace": "    force = not (proof_ok and commit_ok)", "with": "    force = not commit_ok"}]},
     {"name": "`unknown` read as pass", "claim": "C-CODE-03", "plant": [
