@@ -239,15 +239,15 @@ Coverage of the required dimensions:
 
 **Covers.** E-INFRA-03 (the driver flag that sets the row's checker); the backward-compatibility rule.
 
-**Predicate.** For every argv A that holds no `--checker-name` token and no token starting `--checker-name=` before its first `--`, GP and GP₀, each run on its own twin REPO built the same way, give equal stdout bytes, stderr bytes, exit code and `.truth/ledger.jsonl` bytes after masks. Masks: the row field `at`, `checker.seconds`, `input_stamp`, and the twin's repo path replaced by `@REPO@`. Nothing else gets masked. GP's usage text and its `-h` text stay exactly GP₀'s.
+**Predicate.** For every argv A that holds no `--checker-name` token and no token starting `--checker-name=` before its first `--`, GP and GP₀, each run on its own twin REPO built the same way, give equal stdout bytes, stderr bytes, exit code and `.truth/ledger.jsonl` bytes after masks, and leave the same file names under `.truth/`. Masks: the row field `at`, `checker.seconds`, `input_stamp`, and the twin's repo path replaced by `@REPO@`. Nothing else gets masked, and the file names never do. GP's usage text and its `-h` text stay exactly GP₀'s.
 
-**Formal.** ∀ A ∈ Corpus01: mask(run(GP, A, REPO₁)) = mask(run(GP₀, A, REPO₂)), where run returns (stdout, stderr, exit, jsonl).
+**Formal.** ∀ A ∈ Corpus01: mask(run(GP, A, REPO₁)) = mask(run(GP₀, A, REPO₂)), where run returns (stdout, stderr, exit, jsonl, names), names is the sorted list of file names under `.truth/`, and mask leaves names alone.
 
 **Scope.** GP's CLI in every mode (checker, inspection, resume-only), pass and fail paths, refusals and help.
 
-**Min class.** E3 + E1; E4 for the jsonl bytes.
+**Min class.** E3 + E1; E4 for the jsonl bytes and the file names under `.truth/`.
 
-**Violation.** Any masked byte differs in any corpus row; or the usage or help text names `--checker-name`.
+**Violation.** Any masked byte differs in any corpus row; a file name under `.truth/` differs from the one GP₀'s run leaves; or the usage or help text names `--checker-name`.
 
 **Check.** Corpus01, each row on fresh twins:
 - 01a checker passes; 01b checker exits 3 (fail row); 01c resume skip (the latest stage row passed on the same inputs); 01d `--force`;
@@ -257,11 +257,11 @@ Coverage of the required dimensions:
 - 01k `--checker x` (an abbreviation must stay unrecognized, as GP₀ has it);
 - 01l `--checker-name red-canary` after `--` (it belongs to the checker's argv and reaches the checker unchanged).
 
-**B_f.** `C-INFRA-01.gate-flag.json`: rows 01a–01l, each with its argv, the masks, and `today` = `holds`. Mutants: USAGE gains the flag; the name gets read from the argv[0] path even with the flag absent but with a token starting `--checker` (01k).
+**B_f.** `C-INFRA-01.gate-flag.json`: rows 01a–01l, each with its argv, the masks, and `today` = `holds`; mutants: USAGE gains the flag; a token starting --checker dropped with its value; argparse abbreviations on; the help text names the flag; the name read from the flag only; a new answer key; the resume skip lost without the flag; the flag stolen from the checker's tail; the timeout report reworded; an infra: stage names the row after its runner when the flag is absent; a stray file in the .truth folder.
 
 **B_o.** The tripwire suites `test_gate_phase*` (§0.7) stay green against the built GP.
 
-**Tautology notes.** GP₀ comes from `git show a142b02` plus the digest, never from the working tree (else the claim compares GP with itself). The mask list stays exact: a mask that blanks all of stderr or the whole answer makes the claim vacuous and reads red in the null-oracle run.
+**Tautology notes.** GP₀ comes from `git show a142b02` plus the digest, never from the working tree (else the claim compares GP with itself); the test also checks that the oracle script is the one in that folder, that the folder sits outside the working tree, and that GP₀'s usage and `-h` text never name the flag. The mask list stays exact: a mask that blanks all of stderr or the whole answer makes the claim vacuous. The mask test feeds each mask pairs that differ only in the four fields (they must compare equal) and pairs that differ anywhere else (they must stay different); a mask that blanks a whole stream, blanks `exit`, `input_hash` or `status`, or blanks nothing reads red. File names under `.truth/` stay unmasked, so a stray file reads red. Null-oracle run (§0.5): the lane's SAMPLE swapped in where GP₀ belongs reads red with ORACLE problems only, because a SAMPLE compared with a SAMPLE reads clean and only the oracle guard names the swap.
 
 **Today.** Holds (GP = GP₀). Red-today pair: T2, the flag on `infra:runner-a` writes a row whose checker reads `red-canary` (base refuses).
 
@@ -281,42 +281,45 @@ Coverage of the required dimensions:
 - 02a pass; 02b fail (exit 3); 02c the form `--checker-name=red-canary`; 02d the flag after `--input`; 02e `--force`;
 - 02f no `--force` while the latest `infra:runner-a` row passed on the same inputs: a skip (ok true, exit 0, skipped true) and no row;
 - 02g timeout: a fail row whose report starts `TIMEOUT after ` and whose checker = N;
-- 02h a checker that cannot start: a fail row whose report starts `CANNOT START: ` and whose checker = N.
+- 02h a checker that cannot start: a fail row whose report starts `CANNOT START: ` and whose checker = N;
+- 02i a name that uses every character class NAME_RE allows after its first character (`0a.1_-z`: a digit, a dot, an underscore, a dash); 02j a runner name with a digit, a dot and an underscore (stage `infra:0r.2_x`; the row's stage keeps all of it).
 After 02a, PC on REPO reads proof red-canary as `pass` at current_hash (the row carries the right slug, stage, checker and inputs).
 
-**B_f.** `C-INFRA-02.gate-flag.json`: rows 02a–02h; mutants: the name from argv[0] despite the flag; the flag consumed from the tail; the row written with stage `infra` without the runner.
+**B_f.** `C-INFRA-02.gate-flag.json`: rows 02a–02j; mutants: the name from argv[0] despite the flag; the flag consumed from the tail; the row written with stage infra without the runner; the resume skip lost under the flag; the answer keeps the argv name; the name must start with a letter; no digit allowed after the first character of the name; no dot allowed in the name; no underscore allowed in the name; the runner part of the stage narrowed to letters and dashes.
 
 **B_o.** A live IG drive on REPO (C-INFRA-08 case T6) whose rows read checker red-canary and kill-shard.
 
-**Tautology notes.** The twin comparison must use GP₀ with no flag, not GP with the flag (else equal by construction). PC's read after 02a uses PC from the built tree, so it adds a second reader of the row.
+**Tautology notes.** The twin comparison must use GP₀ with no flag, not GP with the flag (else equal by construction). The names vary on purpose: rows 02i and 02j put every character NAME_RE allows after the first one into the name and into the runner part of the stage, so a build that narrows either pattern, drops the runner from the row's stage, or names the row from argv[0] reads red. PC's read after 02a uses PC from the built tree, so it adds a second reader of the row; it also needs the adapter key of section 1.2, so that one test stays red until the adapter lane is built too and never turns green from the flag alone. So the lane's SAMPLE (§0.5), built from GP alone, covers rows 02a–02j; that read stays outside the sweep.
 
-**Today.** Red: GP₀ refuses the flag (exit 2).
+**Today.** Red: GP₀ refuses the flag (exit 2), and PC₀ reads the adapter key as UNKNOWN_KEY (§0.6 T4).
 
 #### C-INFRA-03 · Misuse of `--checker-name` refuses and writes nothing
 
 **Covers.** E-INFRA-03 (the flag works on `infra:` stages only; design default 10).
 
-**Predicate.** Each misuse row exits 2, prints nothing on stdout, prints GP₀'s usage text as the start of stderr, and ends stderr with a line that starts `gate_phase.py: error: `. Rows 03a–03p name `--checker-name` in that last line. Ledger bytes stay unchanged and the no-spawn marker stays absent.
+**Predicate.** Each misuse row exits 2, prints nothing on stdout, prints GP₀'s usage text as the start of stderr, and puts exactly one line after it, a line that starts `gate_phase.py: error: `. A value that holds a newline never reaches that line raw (GP₀'s own refusal of an unknown flag echoes it raw, so the build writes it escaped or leaves it out). Rows 03a–03p, forms included, name `--checker-name` in that last line. Ledger bytes (§0.1: the jsonl, the db and the file names under `.truth/`) stay unchanged and the no-spawn marker stays absent.
 
 **Scope.** GP's argument checks.
 
 **Min class.** E3 + E1; E4 for the ledger bytes.
 
-**Violation.** Any exit other than 2; any stdout byte; a row; a spawned checker; a last line without the prefix or (03a–03p) without the flag's name.
+**Violation.** Any exit other than 2; any stdout byte; stderr that does not start with GP₀'s usage text; more or fewer than one line after it; a changed ledger byte or file name (a row, a new db, a stray file); a spawned checker; a last line without the prefix or (03a–03p) without the flag's name.
 
 **Check.** Rows:
 - with another mode: 03a `--resume-only`; 03b inspection mode;
 - on a stage outside `infra:<r>`: 03c `spec`, 03d `infra`, 03e `infrastructure:x`;
 - bad values: 03f empty, 03g `A`, 03h `-x`, 03i `.x`, 03j `a b`, 03k `a/b`, 03l `a:b`, 03m `é`, 03n `a` plus a newline;
+- the same bad values in another place or form: 03g-mid `aB` (an upper-case letter after the first character), 03h-eq `--checker-name=-x`, 03i-us `_x`, 03m-mid `aé`;
 - 03o the flag twice; 03p the flag with no value; 03q `--checker red-canary` (no abbreviation).
+Each row also runs a control: the same argv without the misuse tokens exits 0, so the refusal comes from the misuse alone.
 
-**B_f.** `C-INFRA-03.gate-flag.json`: rows 03a–03q; mutants: the stage check dropped; NAME_RE matched as a prefix instead of whole; the last of a repeated flag accepted.
+**B_f.** `C-INFRA-03.gate-flag.json`: rows 03a–03q; mutants: the stage check dropped; NAME_RE matched as a prefix instead of whole; the last of a repeated flag accepted; the mode check dropped; the stage checked as a prefix; NAME_RE matched with a dollar; the name check dropped; an empty value taken as no flag; the value made optional; argparse abbreviations on; the usage text changed; an upper-case letter allowed after the first character; the name checked with the word class after the first character; an underscore allowed as the first character; the refusal comes after the checker ran; the refusal comes after the ledger store was opened.
 
-**B_o.** A live GP run with the flag on stage `spec` in REPO: exit 2, ledger bytes unchanged.
+**B_o.** A live GP run in REPO after one `spec` run: the flag on stage `spec`, with `--force`, exits 2 with the shape above (usage, then one line that names the flag) and leaves the ledger bytes as they were (§0.6 T3).
 
-**Tautology notes.** "Exit 2" alone holds at base for an unknown flag, so the check also demands the named flag and the unchanged ledger, and pairs with the red-today case.
+**Tautology notes.** "Exit 2" alone holds at base for an unknown flag, so the check also demands the named flag, the one line and the unchanged ledger, and pairs with the red-today case. GP₀ makes `.truth/ledger.db` only when it opens the store to write a row, so the db and the file names under `.truth/` count as ledger bytes: a build that opens the store before it refuses, or that refuses after the checker ran, reads red. Row 03n has no clean side in GP₀ (its refusal spans two lines), so its B_f runs on GP₀'s own refusal with that one value written escaped, made test-only, and reads clean there; the row itself reads red at base.
 
-**Today.** Holds (base refuses every unknown flag). Red-today pair: T2.
+**Today.** Holds for every row but 03n (base refuses every unknown flag, but it echoes the raw value, so 03n's text after the usage spans two lines and the row reads red). Red-today pair: T2.
 
 ### 1.2 The adapter key (`pipeline_config.py`)
 
