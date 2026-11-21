@@ -325,19 +325,19 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 #### C-INFRA-04 · The optional `adapter` key joins the runner's hashed files
 
-**Covers.** E-INFRA-02 (one adapter file per runner, in the hash).
+**Covers.** E-INFRA-02 (one adapter file per runner, in the hash, so an adapter edit counts as an infra edit).
 
 **Predicate.** For every runner kind, PC reads `runners.<r>.adapter` as follows:
 - (a) no `UNKNOWN_KEY` for `adapter` on any kind, nor on a runner whose kind is missing or unknown;
-- (b) a non-string value (1, true, an array, an inline table) gives exactly one `BAD_TYPE` at path `runners.<r>.adapter`, message `adapter must be a string`, expected `string`, scoped to the runner; current_hash none;
-- (c) a blank string (empty or spaces only) gives current_hash none, plus `RUNNER_FILE_MISSING` at `runners.<r>.adapter` when a gate uses the runner;
-- (d) a path to a regular file gets listed once in the runner's sorted `files`, and current_hash = LG₀.input_hash(repo, files)[0];
-- (e) a missing path, or a path that is not a regular file, gets listed in `files` and gives `RUNNER_FILE_MISSING` (with runner and file fields) when a gate uses the runner;
-- (f) adding the key to a proven runner flips each `pass` proof to `stale`; removing it again restores `pass`;
-- (g) a `local` runner with an adapter: files = [adapter], current_hash none, proofs {}, proven none, no `PROOF_VACUOUS`; advisory on tiers B and C; tier A reads `ADVISORY_RUNNER`; missing and used gives `RUNNER_FILE_MISSING`; rules (b) and (c) apply;
+- (b) a non-string value (1, true, an array, an inline table, or a falsy one: 0, false, [], {}) gives exactly one `BAD_TYPE` at path `runners.<r>.adapter`, message `adapter must be a string`, expected `string`, scoped to the runner; the value joins no `files` list; current_hash none;
+- (c) a blank string (empty, or only whitespace such as spaces or a tab, as PC₀ reads `workflow`) joins no `files` list on any kind, gives current_hash none, and gives exactly one `RUNNER_FILE_MISSING` at `runners.<r>.adapter` if and only if a gate uses the runner (an unused runner reports none, as PC₀ does for `workflow`);
+- (d) a path to a regular file gets listed once in the runner's sorted `files`, as spelled (like `workflow`: no trimming, no normalizing), and current_hash = LG₀.input_hash(repo, files)[0];
+- (e) a missing path, or a path that is not a regular file, gets listed in `files`, gives current_hash none, and gives exactly one `RUNNER_FILE_MISSING` (with runner and file fields) at `runners.<r>.adapter` if and only if a gate uses the runner;
+- (f) adding the key to a proven runner flips each `pass` proof to `stale`; removing it again restores `pass`; editing the adapter's bytes after a proof passed flips each `pass` proof to `stale`, with `proof_hash` and `current_hash` both shown;
+- (g) a `local` runner with an adapter: files = [adapter] (empty for a blank or non-string value), current_hash none, proofs {}, proven none, no `PROOF_VACUOUS`; advisory on tiers B and C; tier A reads `ADVISORY_RUNNER`; a missing adapter gives exactly one `RUNNER_FILE_MISSING` if and only if a gate uses the runner; rules (b) and (c) apply;
 - (h) the schema id stays `truth-pipeline-config/1`.
 
-**Formal.** Mirror oracle for (b), (c), (e): for V ∈ {1, true, ["a"], {x=1}, "", "  ", "ci/none.py", "ci"}, report(PC, `adapter = V`) = rename(report(PC₀, `merge = V`)) on a ci-hosted runner, where rename maps the path `runners.runner-a.merge` to `runners.runner-a.adapter` and the message `merge must be a string` to `adapter must be a string`.
+**Formal.** Mirror oracle for (b), (c), (e): for V ∈ {1, true, ["a"], {x=1}, "", "  ", "\t", "ci/none.py", "ci", 0, false, [], {}, " ci/adapter-a.py "}, report(PC, `adapter = V`) = rename(report(PC₀, `merge = V`)) on a ci-hosted runner, where rename maps the path `runners.runner-a.merge` to `runners.runner-a.adapter` and the message `merge must be a string` to `adapter must be a string`.
 
 **Scope.** PC's runner checks and its hash input set; every kind.
 
@@ -345,13 +345,13 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Violation.** Any (a)–(h) clause fails; the mirror differs after the rename.
 
-**Check.** One PC run per value and kind on REPO variants; (f) runs IG first (canary yes), then PC with and without the key.
+**Check.** One PC run per value and kind on REPO variants, one for a path spelled `./ci/adapter-a.py` (listed as spelled), and per missing-path value once more with the runner used by no gate; (f) runs IG first (canary yes), then PC with and without the key; a second (f) row seeds LG₀ proof rows, runs PC, edits the adapter's bytes and runs PC again.
 
-**B_f.** `C-INFRA-04.config-adapter.json`: one row per value and kind; mutants: the adapter left out of `files`; a blank adapter read as absent; `UNKNOWN_KEY` kept for `local`.
+**B_f.** `C-INFRA-04.config-adapter.json`: one row per value and kind; mutants: the adapter left out of `files`; a blank adapter read as absent; `UNKNOWN_KEY` kept for `local`; a missing adapter reported though no gate uses the runner; a blank adapter listed in `files`; a falsy non-string adapter read as absent.
 
 **B_o.** PC on CFG_A in a live REPO lists `ci/adapter-a.py` in `runners.runner-a.files`.
 
-**Tautology notes.** The mirror uses PC₀'s `merge` handling as an independent oracle; a mirror of PC with itself reads red in the null-oracle run.
+**Tautology notes.** The mirror uses PC₀'s `merge` handling as an independent oracle; a mirror of PC with itself reads red in the null-oracle run. The mirror covers the ci-hosted kind only, so the self-hosted and local rows carry their own pins (`files`, exact counts, the unused runner, each falsy non-string).
 
 **Today.** Red: `adapter` reads `UNKNOWN_KEY` (exit 1).
 
@@ -359,7 +359,7 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Covers.** E-INFRA-02; the backward-compatibility rule for PC.
 
-**Predicate.** For every config with no `adapter` key, PC and PC₀ run one after the other on the same repo give equal stdout bytes, stderr bytes and exit code. No masks.
+**Predicate.** For every config in which no runner table holds an `adapter` key, PC and PC₀ run one after the other on the same repo give equal stdout bytes, stderr bytes and exit code. No masks. An `adapter` key outside every runner table (at the top level, under `project`, `tests` or `gates`, or under `runners` itself) belongs to this set: it names no runner's adapter, so it reads as at base.
 
 **Scope.** PC's whole report, every finding family.
 
@@ -367,9 +367,9 @@ Each row also runs a control: the same argv without the misuse tokens exits 0, s
 
 **Violation.** Any byte or exit differs.
 
-**Check.** Corpus05: the example config with planted runner files, with and without LG₀ proof rows; CFG_A minus the adapter line, with and without rows; the typo `adaptor` (still `UNKNOWN_KEY`, same bytes); one config per finding family; a usage error; a missing config; a config that does not parse.
+**Check.** Corpus05: the example config with planted runner files, with and without LG₀ proof rows; CFG_A minus the adapter line, with and without rows; the typo `adaptor` (still `UNKNOWN_KEY`, same bytes); the key `adapter` outside every runner table (at the top level, under each of `project`, `tests` and `gates`, and under `runners` itself); one config per finding family; a usage error; a missing config; a config that does not parse.
 
-**B_f.** `C-INFRA-05.config-adapter.json`: one row per corpus entry; mutant: `adaptor` accepted as an alias.
+**B_f.** `C-INFRA-05.config-adapter.json`: one row per corpus entry; mutants: `adaptor` accepted as an alias; `adapter` accepted at the top level; `adapter` accepted under `project`.
 
 **B_o.** The tripwire `test_pipeline_config` stays green against the built PC.
 

@@ -3,7 +3,7 @@
   "lane": "config-adapter",
   "doc": "docs/specs/infra-codebase-claims.md",
   "base": "a142b02",
-  "why": "for every config with no adapter key, PC and PC0 (git show a142b02 plus its digest) run one after the other on the same repo copy give equal stdout bytes, stderr bytes and exit code; Corpus05 = one row per entry.",
+  "why": "for every config in which no runner table holds an adapter key (the key at the top level, under project, tests or gates, or under runners itself included), PC and PC0 (git show a142b02 plus its digest) run one after the other on the same repo copy give equal stdout bytes, stderr bytes and exit code; Corpus05 = one row per entry.",
   "cases": {
     "05-example-rows": {
       "family": null,
@@ -153,6 +153,176 @@
         "exit": 1,
         "family": "UNKNOWN_KEY",
         "path": "runners.runner-a.adaptor"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adapter-top": {
+      "family": "UNKNOWN_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "schema = \"truth-pipeline-config/1\"\n",
+              "schema = \"truth-pipeline-config/1\"\nadapter = \"ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KEY",
+        "path": "adapter"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adapter-project": {
+      "family": "UNKNOWN_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "slug = \"acme\"\n",
+              "slug = \"acme\"\nadapter = \"ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KEY",
+        "path": "project.adapter"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adapter-tests": {
+      "family": "UNKNOWN_KEY",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "command = \"python3 -m pytest -q tests\"\n",
+              "command = \"python3 -m pytest -q tests\"\nadapter = \"ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "UNKNOWN_KEY",
+        "path": "tests.adapter"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adapter-gates": {
+      "family": "BAD_TYPE",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[gates]\n",
+              "[gates]\nadapter = \"ci/adapter-a.py\"\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "BAD_TYPE",
+        "path": "gates.adapter"
+      },
+      "must_read_red": [
+        {
+          "t": "stdout_append",
+          "text": " "
+        },
+        {
+          "t": "stderr_append",
+          "text": "x"
+        },
+        {
+          "t": "exit_add",
+          "value": 1
+        }
+      ]
+    },
+    "05-adapter-runners": {
+      "family": "BAD_TYPE",
+      "today": "green",
+      "setup": {
+        "config": {
+          "base": "minus",
+          "edits": [
+            [
+              "[runners.local]\n",
+              "[runners]\nadapter = \"ci/adapter-a.py\"\n[runners.local]\n"
+            ]
+          ]
+        }
+      },
+      "pc0": {
+        "exit": 1,
+        "family": "BAD_TYPE",
+        "path": "runners.adapter"
       },
       "must_read_red": [
         {
@@ -1069,6 +1239,36 @@
         "05-adaptor"
       ],
       "why": "the typo joins the hashed files and loses its UNKNOWN_KEY"
+    },
+    {
+      "name": "adapter accepted at the top level",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "TOP_KEYS = (\"schema\", \"project\", \"tests\", \"runners\", \"gates\")\n",
+          "replace": "TOP_KEYS = (\"schema\", \"project\", \"tests\", \"runners\", \"gates\", \"adapter\")\n"
+        }
+      ],
+      "rows": [
+        "05-adapter-top"
+      ],
+      "why": "the key outside every runner table loses its UNKNOWN_KEY at the top level"
+    },
+    {
+      "name": "adapter accepted under project",
+      "target": "pipeline_config.py",
+      "on": "sample",
+      "edits": [
+        {
+          "find": "check_keys(col, pj, \"project\", (\"slug\", \"tiers\", \"previous_tiers\", \"tier_decisions\"), (\"slug\", \"tiers\"), label=\"project\")",
+          "replace": "check_keys(col, pj, \"project\", (\"slug\", \"tiers\", \"previous_tiers\", \"tier_decisions\", \"adapter\"), (\"slug\", \"tiers\"), label=\"project\")"
+        }
+      ],
+      "rows": [
+        "05-adapter-project"
+      ],
+      "why": "the key outside every runner table loses its UNKNOWN_KEY under project"
     }
   ]
 }
