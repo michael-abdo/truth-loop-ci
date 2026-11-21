@@ -480,8 +480,11 @@ def answer(ans, code, error, proofs):
     out["exit"], out["ok"], out["error"] = code, code == 0, error
     out["proofs"] = proofs
     ran = [e for e in (proofs or []) if e["row_id"] is not None]
-    out["row_id"] = ran[-1]["row_id"] if ran else None
-    out["status"] = ran[-1]["status"] if ran else None
+    top = ran[-1] if ran else None
+    if error and error.split(":", 1)[0] in ("driver_void", "driver_refused"):  # top-pair
+        top = [e for e in proofs if e["proof"] == error.split(": ")[1]][0]
+    out["row_id"] = top["row_id"] if top else None
+    out["status"] = top["status"] if top else None
     out["skipped"] = code == 0 and bool(proofs) and all(e["skipped"] for e in proofs)  # skipped-rule
     return out
 
@@ -658,6 +661,9 @@ MUTANTS = {
     # C-INFRA-12
     "skipped-on-empty": (('    out["skipped"] = code == 0 and bool(proofs) and all(e["skipped"] for e in proofs)  # skipped-rule\n',
                           '    out["skipped"] = code == 0 and all(e["skipped"] for e in (proofs or []))  # skipped-rule\n'),),
+    # C-INFRA-12 · on a driver stop the top-level pair taken from the last row-writing proof, not the stopping entry
+    "top-pair-last-row": (('    if error and error.split(":", 1)[0] in ("driver_void", "driver_refused"):  # top-pair\n'
+                           '        top = [e for e in proofs if e["proof"] == error.split(": ")[1]][0]\n', ""),),
     "ok-on-exit-1": (('    out["exit"], out["ok"], out["error"] = code, code == 0, error\n',
                       '    out["exit"], out["ok"], out["error"] = code, code in (0, 1), error\n'),),
 }
@@ -1309,6 +1315,14 @@ def check_answer(obj, ob):
         if not same(obj.get("row_id"), want_rid) or not same(obj.get("status"), want_st):
             p.append(f"top-level row_id/status {obj.get('row_id')!r}/{obj.get('status')!r}, want the last proof that ran: "
                      f"{want_rid!r}/{want_st!r}")
+    if tok in LOOSE_TOKENS and isinstance(proofs, list):  # the stop ran through GP: the top-level pair = the stopping entry's
+        named = err.split(": ")[1] if err.count(": ") >= 1 else None
+        stops = [e for e in proofs if isinstance(e, dict) and e.get("proof") == named]
+        if len(stops) != 1:
+            p.append(f"{tok} names proof {named!r}, which holds {len(stops)} entries, want exactly one")
+        elif (not same(obj.get("row_id"), stops[0].get("row_id")) or not same(obj.get("status"), stops[0].get("status"))):
+            p.append(f"top-level row_id/status {obj.get('row_id')!r}/{obj.get('status')!r}, want the stopping entry's: "
+                     f"{stops[0].get('row_id')!r}/{stops[0].get('status')!r}")
     want_sk = bool(ex == 0 and isinstance(proofs, list) and proofs
                    and all(isinstance(e, dict) and e.get("skipped") is True for e in proofs))
     if obj.get("skipped") is not want_sk:

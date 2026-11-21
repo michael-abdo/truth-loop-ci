@@ -291,6 +291,63 @@
      }
     }
    ]
+  },
+  "void-after-row": {
+   "what": "a later proof's driver_void after an earlier proof wrote a row: the top-level pair equals the stopping entry's, never the earlier proof's pass",
+   "tree": "gp:row-id-minus-1",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: kill-shard",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
   }
  },
  "mutants": {
@@ -308,6 +365,14 @@
     "rows": [
      "no-red",
      "adapter-missing"
+    ]
+   }
+  ],
+  "top-level pair taken from the last row-writing proof": [
+   {
+    "name": "top-pair-last-row",
+    "rows": [
+     "void-after-row"
     ]
    }
   ]
