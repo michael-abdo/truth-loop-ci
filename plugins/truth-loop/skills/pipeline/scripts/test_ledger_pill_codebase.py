@@ -6,6 +6,8 @@ Predicate under test: for each element e that pills(slug, element) lists, verifi
 with the highest id among rows with slug = es and stage exactly `codebase` exists and has status
 exactly `pass`. element, slug, validated and owner keep the base rule, and the CLI
 `ledger.py --repo R [--slug S] pills [--element ID]` keeps printing one object {"pills": [...]}.
+The design's byte rule keeps every output byte for byte today's, so the mirror compares the bytes
+printed (key order and CLI formatting included), not only the parsed values.
 
 Evidence (claims 0.5): E3 = a fresh run of the real ledger.py in a fresh temp repo per row; E1 = this
 file's own read of stdout; E4 = the .truth/ledger.jsonl lines read back after the writes. Expected
@@ -15,8 +17,11 @@ Oracle (R17): LG0 = ledger.py at a142b02, taken with `git show` and checked agai
 claims doc pins, run on W' (each gate stage `codebase` written as `ship`, each `ship` as `ship-old`).
 The build cannot edit it. A failed `git show` or a digest mismatch reads red, never a skip.
 
-Each row test reads four ways, and all four must hold:
-  [target]        the ledger under test on W: the hand-written entry, E4, and the mirror against LG0 on W'
+Each row has two tests. test_C_CODE_08_row reads the ledger under test only:
+  [target]        the ledger under test on W: the hand-written entry (keys and key order), E4, and the
+                  mirror against LG0 on W' (parsed values, then the printed bytes of the API run and of the CLI)
+test_C_CODE_08_row_checks_can_say_no proves the checker apart from the target (green today on every row),
+reading three ways that must all hold:
   [sample]        the test-only sample (LG0 plus SAMPLE_PATCHES) must hold the same row
   [must-read-red] each wrong answer the fixture lists for the row must read red against the
                   sample's answer, through every key it changes
@@ -74,8 +79,8 @@ INTERPRETER_RE = re.compile(r"python(3(\.[0-9]+)?)?(\.exe)?")
 ANY_CLAIM_ID = re.compile(r"\bC-[A-Za-z0-9]+-[A-Za-z0-9]+\b")
 
 MIRROR = {"codebase": "ship", "ship": "ship-old"}
-ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j"]
-TODAY_RED = {"08a", "08c", "08d", "08g", "08h"}
+ROW_NAMES = ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08i", "08j", "08k", "08l", "08m", "08n", "08o"]
+TODAY_RED = {"08a", "08c", "08d", "08g", "08h", "08k", "08l", "08n"}
 KEYS = ["element", "slug", "verified", "validated", "owner"]
 # Hand-written from the claim's check table: (verified, validated, owner) for E-1 under slug s.
 EXPECTED = {
@@ -89,6 +94,11 @@ EXPECTED = {
     "08h": (True, False, None),
     "08i": (False, False, None),
     "08j": (False, False, None),
+    "08k": (True, False, None),
+    "08l": (False, False, None),
+    "08m": (False, False, None),
+    "08n": (True, False, "acme-other"),
+    "08o": (False, False, None),
 }
 CP = ("gate", "s", "codebase", "pass")
 CF = ("gate", "s", "codebase", "fail")
@@ -103,6 +113,16 @@ WRITES = {
     "08h": [CP],
     "08i": [("gate", "s", "Codebase", "pass")],
     "08j": [("gate", "s", "infra:runner-a", "pass")],
+    # a codebase pass, then a fail, a fail and a fail at three other stages: nothing demotes it
+    "08k": [CP, ("gate", "s", "ship", "fail"), ("gate", "s", "infra:runner-a", "fail"), ("gate", "s", "Codebase", "fail")],
+    # a codebase fail, then a pass at three other stages: nothing rescues it
+    "08l": [CF, ("gate", "s", "ship", "pass"), ("gate", "s", "infra:runner-a", "pass"), ("gate", "s", "Codebase", "pass")],
+    # stages that only contain the word: a prefix, a suffix and a qualified name
+    "08m": [("gate", "s", "codebase-old", "pass"), ("gate", "s", "precodebase", "pass"), ("gate", "s", "codebase:A", "pass")],
+    # two signoffs: the latest one (a no, by acme-other) answers validated and owner
+    "08n": [CP, ("signoff", "s", "E-1", "acme-owner", "D-1", "yes"), ("signoff", "s", "E-1", "acme-other", "D-2", "no")],
+    # a codebase pass, then a ledger line edited by hand to status PASS and replayed by `rebuild`
+    "08o": [CP, ("gate-edited", "s", "codebase", "PASS")],
 }
 CLI_READS = {"08h": [["--repo", "@REPO@", "--slug", "s", "pills"], ["--repo", "@REPO@", "pills", "--element", "E-1"]]}
 READS = [{"slug": "s", "element": None}, {"slug": None, "element": None},
@@ -234,6 +254,20 @@ L.link(job["link"]["slug"], job["link"]["from"], job["link"]["to"])
 for w in job["writes"]:
     if w[0] == "gate":
         L.gate(w[1], w[2], job["checker"], w[3], [])
+    elif w[0] == "gate-edited":
+        # the API writes a fail row (it refuses other statuses); a hand edit then sets the status on the
+        # jsonl line, and `rebuild` replays it (the ledger's own, documented way to take a line in)
+        L.gate(w[1], w[2], job["checker"], "fail", [])
+        with open(L.jsonl, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        rec = json.loads(lines[-1])
+        if rec.get("op") != "gate" or rec.get("stage") != w[2]:
+            raise SystemExit("the last ledger line is not the gate row just written: " + repr(rec))
+        rec["status"] = w[3]
+        lines[-1] = json.dumps(rec, sort_keys=True)
+        with open(L.jsonl, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        L.rebuild()
     elif w[0] == "signoff":
         L.signoff(w[1], w[2], w[3], w[4], w[5])
     else:
@@ -258,7 +292,7 @@ def entry(name):
 
 
 def wrong_answers(name):
-    """The answers that must read red for a row: verified flipped; for 08f and 08g also validated
+    """The answers that must read red for a row: verified flipped; for 08f, 08g and 08n also validated
     and owner moved off LG0's signoff rule."""
     e = entry(name)
     out = [dict(e, verified=not e["verified"])]
@@ -266,6 +300,8 @@ def wrong_answers(name):
         out += [dict(e, validated=True), dict(e, owner="acme-owner")]
     if name == "08g":
         out += [dict(e, validated=False), dict(e, owner=None)]
+    if name == "08n":
+        out += [dict(e, validated=True), dict(e, owner="acme-owner")]
     return out
 
 
@@ -356,7 +392,7 @@ def mirrored(writes):
     out = []
     for w in writes:
         w = list(w)
-        if w[0] == "gate" and w[2] in MIRROR:
+        if w[0] in ("gate", "gate-edited") and w[2] in MIRROR:
             w[2] = MIRROR[w[2]]
         out.append(w)
     return out
@@ -443,13 +479,13 @@ def observe(lg_path, writes, cli, where):
     driver, job = os.path.join(top, "driver.py"), os.path.join(top, "job.json")
     write(driver, DRIVER)
     write(job, json.dumps({"link": LINK, "checker": CHECKER, "writes": [list(w) for w in writes], "reads": READS}))
-    res = {"problems": [], "reads": None, "jsonl": None, "cli": []}
+    res = {"problems": [], "reads": None, "raw": b"", "jsonl": None, "cli": []}
     p = run([PY, "-I", driver, lg_path, repo, job], cwd, env)
     obj = one_object(p.stdout)
     if p.returncode != 0 or obj is None or not isinstance(obj.get("reads"), list):
         res["problems"].append(f"the API run did not answer: {said(p)}")
         return res
-    res["reads"] = obj["reads"]
+    res["reads"], res["raw"] = obj["reads"], p.stdout
     path = os.path.join(repo, ".truth", "ledger.jsonl")
     if not os.path.isfile(path):
         res["problems"].append("E4: no .truth/ledger.jsonl after the writes")
@@ -463,7 +499,7 @@ def observe(lg_path, writes, cli, where):
     res["jsonl"] = lines
     for argv in cli:
         q = run([PY, "-I", lg_path, *[repo if a == "@REPO@" else a for a in argv]], cwd, env)
-        res["cli"].append({"argv": argv, "exit": q.returncode, "obj": one_object(q.stdout), "said": said(q)})
+        res["cli"].append({"argv": argv, "exit": q.returncode, "obj": one_object(q.stdout), "raw": q.stdout, "said": said(q)})
     return res
 
 
@@ -473,7 +509,7 @@ def e4_problems(name, lines, writes):
     wants = [("link line", {"op": "link", "slug": "s", "from_kind": "element", "from_id": "E-1",
                             "to_kind": "requirement", "to_id": "R-1"})]
     for w in writes:
-        if w[0] == "gate":
+        if w[0] in ("gate", "gate-edited"):
             wants.append(("gate line", {"op": "gate", "slug": w[1], "stage": w[2], "checker": CHECKER,
                                         "status": w[3], "inputs": "[]"}))
         else:
@@ -494,7 +530,8 @@ def e4_problems(name, lines, writes):
 
 
 def judge(obs, name, expect, oracle, writes, cli):
-    """Every way the observation breaks the row: hand-written entry, E4, mirror, CLI shape."""
+    """Every way the observation breaks the row: hand-written entry (keys, key order), E4, the mirror
+    (parsed values and printed bytes), CLI shape."""
     if obs["problems"]:
         return [f"{name}: {p}" for p in obs["problems"]]
     probs = []
@@ -509,6 +546,8 @@ def judge(obs, name, expect, oracle, writes, cli):
         g = got[0]
         if sorted(g) != sorted(expect):
             probs.append(f"{at}: keys {sorted(g)}, want {sorted(expect)}")
+        elif list(g) != KEYS:
+            probs.append(f"{at}: key order {list(g)}, want {KEYS}")
         for k in KEYS:
             if k not in g or not same(g[k], expect[k]):
                 probs.append(f"{at}: key {k} got {g.get(k, '<absent>')!r}, want {expect[k]!r}")
@@ -517,9 +556,15 @@ def judge(obs, name, expect, oracle, writes, cli):
         if oracle["problems"]:
             probs += [f"{name} mirror: LG0 on W' did not answer: {p}" for p in oracle["problems"]]
         else:
+            if len(oracle["reads"]) != len(READS):
+                probs.append(f"{name} mirror: LG0 on W' answered {len(oracle['reads'])} reads, want {len(READS)}")
             for r, got, want in zip(READS, reads, oracle["reads"]):
                 if not same(got, want):
                     probs.append(f"{where_read(name, r)} mirror: got {got!r}, LG0 on W' gives {want!r}")
+            if obs["raw"] != oracle["raw"]:
+                probs.append(f"{name} mirror bytes: the API run printed {obs['raw']!r}, LG0 on W' printed {oracle['raw']!r}")
+            if len(oracle["cli"]) != len(cli):
+                probs.append(f"{name} CLI mirror: LG0 on W' ran {len(oracle['cli'])} CLI runs, want {len(cli)}")
     if len(obs["cli"]) != len(cli):
         probs.append(f"{name} CLI: {len(obs['cli'])} CLI runs, want {len(cli)}")
     for i, c in enumerate(obs["cli"]):
@@ -533,6 +578,8 @@ def judge(obs, name, expect, oracle, writes, cli):
             if c["exit"] != o["exit"] or not same(c["obj"], o["obj"]):
                 probs.append(f"{name} CLI mirror `ledger.py {shown}`: exit {c['exit']} {c['obj']!r}, "
                              f"LG0 on W' gives exit {o['exit']} {o['obj']!r}")
+            if c["raw"] != o["raw"]:
+                probs.append(f"{name} CLI mirror bytes `ledger.py {shown}`: printed {c['raw']!r}, LG0 on W' printed {o['raw']!r}")
     return probs
 
 
@@ -545,7 +592,7 @@ def oracle_obs(x0):
         if name not in cache:
             if x0["problems"]:
                 cache[name] = {"problems": ["LG0 unavailable: " + "; ".join(x0["problems"])],
-                               "reads": None, "jsonl": None, "cli": []}
+                               "reads": None, "raw": b"", "jsonl": None, "cli": []}
             else:
                 cache[name] = observe(x0["ledger"], mirrored(WRITES[name]), CLI_READS.get(name, []), x0["base"])
         return cache[name]
@@ -556,13 +603,34 @@ def oracle_obs(x0):
 
 @pytest.mark.parametrize("name", ROW_NAMES)
 def test_C_CODE_08_row(name, x0, oracle_obs):
-    """@claim C-CODE-08: row 08a to 08j of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'.
+    """@claim C-CODE-08: row 08a to 08o of the check table, E3 + E1 + E4, plus the mirror against LG0 on W'
+    (parsed values, then printed bytes). This test reads the ledger under test only; its checker is
+    proven separately by test_C_CODE_08_row_checks_can_say_no, which stays green whatever the target does.
 
     08a/08c: the latest codebase pass for es turns verified true; 08b: a later codebase fail turns it
     false; 08d: a ship pass feeds nothing; 08e: another slug's codebase pass feeds nothing; 08f: no
     rows, every derived key keeps LG0's empty answer; 08g: validated and owner keep LG0's signoff
     rule; 08h: the CLI prints one object {"pills": [...]}; 08i/08j: Codebase and infra:runner-a feed
-    nothing (the stage compares exactly)."""
+    nothing (the stage compares exactly); 08k: fails at other stages demote nothing; 08l: passes at
+    other stages rescue nothing; 08m: codebase-old, precodebase and codebase:A feed nothing (exact, not
+    prefix or suffix); 08n: the latest of two signoffs answers validated and owner; 08o: a hand-edited
+    status PASS is not `pass`."""
+    assert FX_PROBLEM is None, FX_PROBLEM
+    assert not x0["problems"], x0["problems"]
+    expect, writes, cli = entry(name), WRITES[name], CLI_READS.get(name, [])
+    problems = ["[target] " + p for p in judge(observe(TARGET, writes, cli, x0["base"]), name, expect,
+                                                oracle_obs(name), writes, cli)]
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("name", ROW_NAMES)
+def test_C_CODE_08_row_checks_can_say_no(name, x0, oracle_obs):
+    """@claim C-CODE-08: the row's checker can say NO (R6, R18), apart from the target. It reads three
+    ways, all of which must hold: [sample] the test-only sample (LG0 plus SAMPLE_PATCHES) holds the row
+    and matches the oracle; [must-read-red] each wrong answer the fixture lists reads red against the
+    sample's answer, through every key it changes; [mutant m] each mutant that names the row, planted on
+    the sample, reads red the way the fixture says. Green today for every row, red or not for the target.
+    Rows 08a to 08o as in test_C_CODE_08_row."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     case = case_named(name)
@@ -571,8 +639,6 @@ def test_C_CODE_08_row(name, x0, oracle_obs):
     if case.get("writes") != [list(w) for w in writes] or case.get("expect") != expect:
         problems.append(f"[fixture] row {name} differs from the hand-written writes or entry")
     oracle = oracle_obs(name)
-
-    problems += ["[target] " + p for p in judge(observe(TARGET, writes, cli, x0["base"]), name, expect, oracle, writes, cli)]
 
     sobs = observe(sample_file(x0), writes, cli, x0["base"])
     problems += ["[sample] the test-only sample must hold: " + p for p in judge(sobs, name, expect, oracle, writes, cli)]
@@ -599,7 +665,8 @@ def test_C_CODE_08_row(name, x0, oracle_obs):
 
 def test_C_CODE_08_base_reads_red_where_today_says(x0, oracle_obs):
     """@claim C-CODE-08: calibration. LG0 itself on W reads red on exactly the rows the claim marks red
-    today (08a, 08c, 08d, 08g, 08h), each through `key verified`, and holds the other five."""
+    today (08a, 08c, 08d, 08g, 08h, 08k, 08l, 08n), each through `key verified`, and holds the other
+    seven (08b, 08e, 08f, 08i, 08j, 08m, 08o)."""
     assert FX_PROBLEM is None, FX_PROBLEM
     assert not x0["problems"], x0["problems"]
     red = {}
@@ -629,6 +696,31 @@ def test_C_CODE_08_mirror_with_itself_reads_red(x0):
         p = judge(on_w, "08a", entry("08a"), self_oracle, w, [])
         p_mirror = [x for x in p if " mirror" in x]
         assert p_mirror, f"{label}: a mirror of the ledger with itself read green at 08a: {p}"
+
+
+def test_C_CODE_08_judge_reads_red_on_a_changed_or_short_oracle(x0, oracle_obs):
+    """@claim C-CODE-08: the checker can say NO (R6, R1). Against the sample's own observation of 08h,
+    the true oracle reads green; an oracle that printed other bytes, answered fewer reads or ran fewer
+    CLI calls reads red, each through its own message. No check hides behind a zip or an index guard."""
+    assert FX_PROBLEM is None, FX_PROBLEM
+    assert not x0["problems"], x0["problems"]
+    name, cli = "08h", CLI_READS["08h"]
+    writes = WRITES[name]
+    obs = observe(sample_file(x0), writes, cli, x0["base"])
+    good = oracle_obs(name)
+    assert not obs["problems"] and not good["problems"], (obs["problems"], good["problems"])
+    assert len(good["reads"]) == len(READS) and len(good["cli"]) == len(cli) == 2
+    assert not judge(obs, name, entry(name), good, writes, cli), "the sample must read green against the true oracle"
+    doctored = [
+        ("the API bytes differ by one byte", dict(good, raw=good["raw"] + b" "), "mirror bytes: the API run printed"),
+        ("the oracle answered 3 reads", dict(good, reads=good["reads"][:3]), "LG0 on W' answered 3 reads"),
+        ("the oracle ran 1 CLI call", dict(good, cli=good["cli"][:1]), "CLI mirror: LG0 on W' ran 1 CLI runs"),
+        ("the CLI bytes differ by one byte", dict(good, cli=[dict(c, raw=c["raw"] + b" ") for c in good["cli"]]),
+         "CLI mirror bytes"),
+    ]
+    for label, oracle, needle in doctored:
+        probs = judge(obs, name, entry(name), oracle, writes, cli)
+        assert any(needle in p for p in probs), f"{label}: judge did not read red with {needle!r}; got {probs}"
 
 
 def test_C_CODE_08_null_target_patch_errors(x0):
@@ -670,7 +762,7 @@ def test_C_CODE_08_base_text_digest(x0):
 
 
 def test_C_CODE_08_fixture_shape():
-    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08j with the
+    """@claim C-CODE-08: the B_f pinned. The known-bad fixture holds rows 08a to 08o with the
     hand-written writes, entries, must-read-red entries and today marks; the B_f's four mutants;
     invented names only; no other claim id."""
     assert FX_PROBLEM is None, FX_PROBLEM
@@ -686,7 +778,7 @@ def test_C_CODE_08_fixture_shape():
     need(fx.get("doc") == "docs/specs/infra-codebase-claims.md", "doc path differs")
     need(isinstance(fx.get("why"), str) and fx["why"].strip(), "why is blank")
     cases = fx.get("cases")
-    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08j, in order")
+    need(isinstance(cases, dict) and list(cases) == ROW_NAMES, "cases are not keyed by the row ids 08a..08o, in order")
     for n, c in (cases.items() if isinstance(cases, dict) else []):
         if n not in EXPECTED or not isinstance(c, dict):
             problems.append(f"case {n!r}: not a row the claim names")
@@ -861,5 +953,79 @@ def test_C_CODE_08_live_repo_codebase_pass_turns_pill(x0):
     top = os.path.realpath(tempfile.mkdtemp(prefix="acme-live-"))
     try:
         live_case(top, IG, CG, TARGET, x0["ledger"])
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+
+
+# The stand-ins for IG (T6) and CG (T7) that the B_o machinery check uses. They write the rows the real
+# scripts will write, through the base ledger's API; they never stand in for the pill.
+STUB_IG = '''import argparse
+import sys
+
+sys.path.insert(0, @LG0DIR@)
+import ledger
+
+ap = argparse.ArgumentParser()
+sub = ap.add_subparsers(dest="cmd", required=True)
+d = sub.add_parser("drive")
+d.add_argument("--repo", required=True)
+d.add_argument("--tier", required=True)
+a = ap.parse_args()
+L = ledger.Ledger(a.repo)
+for _ in range(2):
+    L.gate("acme", "infra:runner-a", "infra_gate.py", "pass", [])
+'''
+STUB_CG = '''import argparse
+import sys
+
+sys.path.insert(0, @LG0DIR@)
+import ledger
+
+ap = argparse.ArgumentParser()
+sub = ap.add_subparsers(dest="cmd", required=True)
+d = sub.add_parser("drive")
+d.add_argument("--repo", required=True)
+d.add_argument("--slug", required=True)
+d.add_argument("--handoff", required=True)
+d.add_argument("--tier", required=True)
+a = ap.parse_args()
+ledger.Ledger(a.repo).gate(a.slug, "codebase", "codebase_gate.py", "pass", [])
+'''
+
+
+def test_C_CODE_08_live_repo_check_reads_green_and_red_with_stub_gates(x0):
+    """@claim C-CODE-08 (B_o machinery): the live-REPO check can say yes and no before the build lands.
+    With stub IG and CG that write their rows through the base ledger's API, the live case reads green
+    for the sample, and red for the base ledger and for a pill left at `ship` (at T8) and for a
+    fail-open pill (before CG). So the real B_o can turn green once the build lands, and it reads red
+    for the faults that reach this level. The stubs stand in for IG and CG only, never for the pill."""
+    assert FX_PROBLEM is None, FX_PROBLEM
+    assert not x0["problems"], x0["problems"]
+    top = os.path.realpath(tempfile.mkdtemp(prefix="acme-stubs-"))
+    try:
+        stubs = {}
+        for name, text in (("infra_gate.py", STUB_IG), ("codebase_gate.py", STUB_CG)):
+            stubs[name] = os.path.join(top, name)
+            write(stubs[name], text.replace("@LG0DIR@", json.dumps(x0["dir"])))
+        by_name = {m["name"]: m for m in mutant_list()}
+        runs = [
+            ("the sample", sample_file(x0), None),
+            ("the base ledger", x0["ledger"], "T8: after CG's pass row"),
+            ("read-left-at-ship", mutant_file(x0, by_name["read-left-at-ship"]), "T8: after CG's pass row"),
+            ("fail-open-no-row", mutant_file(x0, by_name["fail-open-no-row"]), "before CG, "),
+        ]
+        problems = []
+        for label, path, want in runs:
+            live = os.path.realpath(tempfile.mkdtemp(prefix="acme-live-", dir=top))
+            err = None
+            try:
+                live_case(live, stubs["infra_gate.py"], stubs["codebase_gate.py"], path, x0["ledger"])
+            except AssertionError as e:
+                err = str(e)
+            if want is None and err is not None:
+                problems.append(f"{label}: the live case should read green with stub gates, got {err[:300]!r}")
+            elif want is not None and (err is None or want not in err):
+                problems.append(f"{label}: the live case should read red with {want!r}, got {err and err[:300]!r}")
+        assert not problems, "\n".join(problems)
     finally:
         shutil.rmtree(top, ignore_errors=True)
