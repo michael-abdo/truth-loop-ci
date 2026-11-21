@@ -1,6 +1,6 @@
 # Infra-proof and codebase phases — claims (truth-loop v2, build step 7, third slice)
 
-> source: ../design/infra-codebase-design.md sha256:601a46ab0c405b2ab48bf245901c31497e287ef6f4c69cab270cb4a2db52b006
+> source: ../design/infra-codebase-design.md sha256:77dee56d5011a49a4f42d67325cbe05aca37f666b9813a6085775871701dba86
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
 > source: ledger-claims.md sha256:b3e10a69f45750dc2131477f4dcf9d9b4edabadca5a282997ba68ef6708070ce
 > source: pipeline-config-claims.md sha256:efb5a2e5a0e12fac2fd80d31038708c332d377fc76d6152d1376d660ad9d4d05
