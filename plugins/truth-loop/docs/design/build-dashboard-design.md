@@ -1,5 +1,6 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
+Revision 8 (2026-11-21): a workflow step writes the stripped copy before the lint gate call.
 Revision 7 (2026-11-21): the lint's stripped page becomes a real file the row hashes, and the chip re-strips the live page.
 Revision 6 (2026-11-21): closes revision 5's 3 inspection findings (the lint gets its own gate row, a shape across slugs takes the worst color plus a `data-ring` tag, design docs and element ids defined).
 Revision 5 (2026-11-21): the owner's intent made explicit: the Design Docs step makes each project's OWN visuals, which become the build's pictures for the whole build, with the status toggle. Revision 4's sign-off (e14a3bb) covered the fixed-pictures version; revision 5 needs a new sign-off.
@@ -139,10 +140,13 @@ marker pair, at least one `data-phase` shape, every `data-phase` names a phase i
 `data-ring` is 0–3, every `data-element` names a design element id, and every design element id has at
 least one shape; else exit 1 with one line per fault; exit 2 when `P` or a design doc cannot be read.
 With `build_page` set, the workflow runs it through `gate_phase.py` as its own checker, stage
-`dashboard-lint`, right after `spec-inspection`; a failed row stops the run like any failed gate. Each
-`--lint` run first writes the page with the data block stripped to
-`.truth/dashboard-lint/page-stripped.html` (gitignored), and the checker command names that copy and
-the design docs as the row's inputs, so `gate_phase.py` hashes real files as it does today. For this
+`dashboard-lint`, right after `spec-inspection`; a failed row stops the run like any failed gate. Before the
+gate call, a mechanical workflow step runs `dashboard.py --repo R --page P --emit-stripped`, which
+writes the page with the data block stripped to `.truth/dashboard-lint/page-stripped.html`
+(gitignored; exit 2 when `P` has no single marker pair, and the run stops). The gate call then names
+that fresh copy and the design docs as `--input`s, so `gate_phase.py` hashes real files as it does
+today and the copy always exists; a picture edit changes the copy's hash, so resume re-runs the lint,
+and an unchanged picture resumes as any gate does. For this
 stage only, the E-DASH-02 green rule does not trust the copy on disk: it strips the live page in memory
 and compares that hash, with the design docs' hashes, against the row; a picture edit with no new lint
 run reads amber, a data-block refresh stays green. The page is never an input of the `spec` or `spec-inspection` rows. With
@@ -152,7 +156,8 @@ costs: no check (a renamed element stays grey forever); asking the inspection mo
 verdict never carries the lint's exit). What this one costs: one more short gate, and the author tags
 every element. Pass/fail: a page tagging `E-X-09` that no design doc holds exits 1 naming it, and the
 run stops at `dashboard-lint`; a design element with no shape exits 1 naming it; a page with no marker
-exits 1; a refresh that changes only the data block leaves the `dashboard-lint` chip green; a
+exits 1; a first run with no copy on disk still writes a row; a picture edit makes the gate re-run
+(no resume); a refresh that changes only the data block leaves the `dashboard-lint` chip green; a
 picture edit after the last lint reads amber even when the stale copy on disk still matches the row.
 
 ## Non-goals
