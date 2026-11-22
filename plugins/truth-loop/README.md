@@ -17,7 +17,7 @@ then track build status. From L3 check down, the pipeline owns every phase.
 |---|---|---|
 | `truth-telling` | Agents · Claim → Agents · Test (+ different-model review, handoff file) | v1 ✅ installed |
 | `execute` | Agents · Build → Codebase, against the locked handoff | v1 ✅ installed |
-| `design-docs` | Stakeholders · Mike · Design Docs: owner revision loop, stakeholder sign-off, tagged pictures | design drafted, not signed ⏳ |
+| `design-docs` | Stakeholders · Mike · Design Docs: owner revision loop, stakeholder sign-off, tagged pictures | design signed (revision 3), spec next ⏳ |
 | `pipeline` | the whole chain as one resumable workflow over the ledger | v2 🛠 ledger done |
 | `specify`, `stage`, `trail` | Spec + inspection · Staging + openclaw · orphans + pills | v2 ⏳ |
 

@@ -278,7 +278,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 (Renumbered 2026-11-09: step 5 added; the first `CONFORMANCE.md` cites the old numbers.)
 
 Standalone builds beside the numbered steps (they feed the Design Docs box and show build status):
-- **`design-docs` skill** (the first three boxes): 🟡 design drafted (`docs/design/design-docs-skill-design.md`), not signed.
+- **`design-docs` skill** (the first three boxes): 🟡 design signed by the owner 2026-11-21 on revision 3 (`docs/design/design-docs-skill-design.md`); spec next.
 - **Build dashboard** (tagged pictures that track build status): design signed, revision 8 (`docs/design/build-dashboard-design.md`); spec in progress.
 
 Grow in place (A): `claims_check --spec`, fixtures in the hash set, test-gaming line in the tests
