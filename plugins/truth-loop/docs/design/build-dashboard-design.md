@@ -1,6 +1,7 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
-Revision 3 (2026-11-21): closes the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
+Revision 4 (2026-11-21): infra-proof reads the required proof list from the project config, so a missing proof never reads green.
+Revision 3 (2026-11-21): closed the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
 Revision 2 (2026-11-21): closed the 8 blocking findings of the first inspection (arg name clash, the
 store read, the green rule, empty sign-offs, the missing phase and ring tables, cost bars with no data,
 `--check` wording, the refresh command). Draft for sign-off; nothing here builds yet.
@@ -28,7 +29,7 @@ byte for byte today's (the C-TRUTH-34 and C-GLUE-04 rule).
 | dashboard-match | gate, stage `dashboard-match` | 1 |
 | claim · test · review · handoff | gate, stage of the same name | 0 |
 | build | gate, stage `build` (no phase writes it yet: grey) | 0 |
-| infra-proof | gate, every stage `infra:<runner>`, latest row per (stage, checker), as `pipeline_config.py` reads a proof; any red proof → red, any amber → amber, green only when every proof is green, no row → grey | 0 |
+| infra-proof | gate, every stage `infra:<runner>`, latest row per (stage, checker), as `pipeline_config.py` reads a proof; the required proofs per runner come from `.truth/pipeline.toml` through `pipeline_config.py` (`evaluate_runner`); any red proof → red, any amber → amber, a required proof with no row → amber (reason `proof missing`), green only when every required proof is green; no config readable → at most amber (reason `no config`); no row at all → grey | 0 |
 | codebase | gate, stage `codebase` (no phase writes it yet: grey) | 0 |
 | staging | gate, stage `staging` (none yet: grey) | 1 |
 | mike-test | gate, stage `mike-test` (none yet: grey) | 2 |
@@ -76,7 +77,7 @@ edits (stale without warning, the reason for this design); reading `ledger.db` (
 on a clone, stale after a pull). What this one costs: phases with no gate row stay grey even when work
 on them has started. Pass/fail: a slug whose `handoff` row passed shows green; after one stored input
 is edited it shows amber naming that file; after that file is deleted it still shows amber, never
-green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red. Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
+green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red; a runner with a passing canary row and a required lint proof with no row is not green. A failed latest `spec-inspection` row without a model reads red (a failed latest row wins). Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
 
 #### E-DASH-03 · The page can prove it is current
 Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --check --out P` renders in memory and
@@ -103,7 +104,7 @@ refresh only at the end (the page lies for the whole run); refresh as a gate (a 
 build). What this one costs: one short script call per phase. Pass/fail: a run with `build_page` set
 that stops at a failed `review` leaves a page showing spec, spec-inspection, dashboard-match, claim and
 test green, review red, later phases grey; the same run with a script that always exits 1 returns the
-same `stopped_at` and logs one line per phase.
+same `stopped_at` and logs one line per phase; a run where every phase resumes still writes the page.
 
 #### E-DASH-05 · Self-contained and project-agnostic
 Cites D-PIPE-AGNOSTIC. Decision: the page template lives in the plugin
