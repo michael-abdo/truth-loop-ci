@@ -6,6 +6,8 @@ export const meta = {
     { title: 'Spec inspection', detail: 'the driver is asked first whether the gate would skip; if not, a different-model reader inspects the spec, writes its own report file and answers the verdict, and the driver records it' },
     { title: 'Dashboard match', detail: 'the dashboard-match checker run through the phase driver, forced past resume, with the pinned pull record joined to the inputs by the driver' },
     { title: 'Truth', detail: 'only with the truth arg: four resume probes, then at most one truth-telling child run, then the claim, test, review and handoff gates through the truth gate script, each recorded as one ledger row by the phase driver' },
+    { title: 'Infra proof', detail: 'only with the infra arg: the infra-proof script is asked first whether the proofs would skip; if not, it proves the mapped runner\'s proofs one by one through the phase driver' },
+    { title: 'Codebase', detail: 'only with the codebase arg: a resume probe, an optional fast-forward adopt of the build branch, then the codebase script runs the handoff tests on the gated commit and the phase driver records one row' },
   ],
 }
 
@@ -19,6 +21,10 @@ export const meta = {
 //   truth (default absent; an object: the four truth phases run after dashboard-match) with required target, claims_path, test_command,
 //   scripts_dir (the truth-telling scripts folder) and review_model, and optional author_models, map_path, handoff_path, facts_path,
 //   fixtures_dir, id_pattern, context_paths and constraints. Absent, the run is the run without it: same phases, same prompts, same keys.
+//   infra (default absent; an object: the infra-proof phase runs after the truth phases, or after dashboard-match without truth) with required
+//   tier (A, B or C) and optional config_path (repo-relative). codebase (default absent; an object: the codebase phase runs last) with required
+//   handoff_path and tier, and optional config_path, code_paths (a non-empty list) and build_branch. With both present the tiers agree and
+//   the config paths name one file. With neither, the run is the run without them: same phases, same prompts, same keys, same return.
 // A failed phase ends the run by a return that names it in stopped_at; only a bad argument throws, before any agent.
 const A = args || {}
 for (const k of ['repo', 'slug', 'spec', 'design', 'author_model', 'scripts_dir']) if (!A[k]) throw new Error(`pipeline: missing arg ${k}`)
@@ -75,6 +81,39 @@ if (HAS_TRUTH) {
   if (/[\r\n]/.test(T.test_command)) badTruth('test_command holds a line break')
   const five = named.slice(0, 5).map(([, p]) => collapse(`${A.repo}/${p}`))
   if (new Set(five).size !== five.length) badTruth('two of spec, claims_path, map_path, handoff_path and facts_path name one path')
+}
+
+// the infra and codebase args, checked before any agent; presence reads as `in`, so null and undefined count as present
+const HAS_INFRA = 'infra' in A
+const HAS_CODE = 'codebase' in A
+const IA = HAS_INFRA ? A.infra : null
+const CB = HAS_CODE ? A.codebase : null
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+const goodPath = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\r\n]/.test(p)
+const TIERS = ['A', 'B', 'C']
+const DEFAULT_CONFIG = '.truth/pipeline.toml'
+const badInfra = (why) => { throw new Error(`pipeline: infra: ${why}`) }
+const badCode = (why) => { throw new Error(`pipeline: codebase: ${why}`) }
+if (HAS_INFRA) {
+  if (!isObj(IA)) badInfra('must be a plain object')
+  for (const k of Object.keys(IA)) if (k !== 'tier' && k !== 'config_path') badInfra(`unknown key ${k}`)
+  if (!TIERS.includes(IA.tier)) badInfra('tier must be A, B or C')
+  if ('config_path' in IA && !goodPath(IA.config_path)) badInfra('config_path must be a repo-relative path without .. or line breaks')
+}
+if (HAS_CODE) {
+  if (!isObj(CB)) badCode('must be a plain object')
+  for (const k of Object.keys(CB)) if (!['handoff_path', 'tier', 'config_path', 'code_paths', 'build_branch'].includes(k)) badCode(`unknown key ${k}`)
+  if (!goodPath(CB.handoff_path)) badCode('handoff_path must be a repo-relative path without .. or line breaks')
+  if (!TIERS.includes(CB.tier)) badCode('tier must be A, B or C')
+  if ('config_path' in CB && !goodPath(CB.config_path)) badCode('config_path must be a repo-relative path without .. or line breaks')
+  if ('code_paths' in CB && !(Array.isArray(CB.code_paths) && CB.code_paths.length > 0 && CB.code_paths.every(goodPath))) badCode('code_paths must be a non-empty list of repo-relative paths')
+  if ('build_branch' in CB && !(typeof CB.build_branch === 'string' && CB.build_branch.trim() !== '' && !/[\r\n]/.test(CB.build_branch) && !CB.build_branch.startsWith('/') && !CB.build_branch.split('/').includes('..'))) badCode('build_branch must be a branch name without .. or line breaks')
+  if (HAS_INFRA) {
+    if (CB.tier !== IA.tier) badCode(`tier ${CB.tier} differs from the infra tier ${IA.tier}`)
+    const ci = 'config_path' in IA ? IA.config_path : DEFAULT_CONFIG
+    const cc = 'config_path' in CB ? CB.config_path : DEFAULT_CONFIG
+    if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')
+  }
 }
 
 const VERDICT_SCHEMA = { type: 'object', properties: { verdict: { type: 'string', enum: ['pass', 'fail'] } }, required: ['verdict'] }
@@ -231,6 +270,122 @@ const truthPhases = async () => {
   return done(thrown === null ? null : 'handoff')
 }
 
+// ---- the infra-proof and codebase phases: after the truth phases, only with the infra or codebase arg ---------------------------
+// Every command goes to one mechanical relay agent; infra_gate.py and codebase_gate.py hold the gate logic and the phase driver
+// writes the rows. This code orders the calls, voids an answer that does not match its call, and stops on the first failure.
+const shq = (s) => (/^[A-Za-z0-9_@%+=:,./-]+$/.test(s) ? s : `'${s.split("'").join(`'"'"'`)}'`)
+const tokOf = (e) => (typeof e === 'string' ? e.split(':')[0].trim() : 'unknown')
+const orNull = (v) => (v === undefined ? null : v)
+const INFRA_SCHEMA = {
+  type: 'object',
+  properties: Object.assign({}, RELAY_SCHEMA.properties, {
+    slug: { type: ['string', 'null'] }, stage: { type: ['string', 'null'] }, mode: { type: ['string', 'null'] }, error: { type: ['string', 'null'] },
+    phase: { type: 'string' }, gate: { type: ['string', 'null'] }, tier: { type: ['string', 'null'] }, runner: { type: ['string', 'null'] },
+    kind: { type: ['string', 'null'] }, proofs: { type: ['array', 'null'] },
+  }),
+  required: ['process_exit'],
+}
+const CODE_SCHEMA = {
+  type: 'object',
+  properties: Object.assign({}, RELAY_SCHEMA.properties, {
+    resume: { type: ['object', 'null'] }, phase: { type: 'string' }, adopted: { type: 'boolean' },
+    verdict_before: { type: ['string', 'null'] }, proof_ok: { type: 'boolean' }, commit_ok: { type: 'boolean' },
+    step: { type: ['string', 'null'] }, token: { type: ['string', 'null'] }, detail: { type: ['array', 'null'] },
+    commit: { type: ['string', 'null'] }, tree: { type: ['string', 'null'] },
+  }),
+  required: ['process_exit'],
+}
+const CFG_INFRA = HAS_INFRA && 'config_path' in IA ? IA.config_path : DEFAULT_CONFIG
+const CFG_CODE = HAS_CODE && 'config_path' in CB ? CB.config_path : DEFAULT_CONFIG
+const BUILD_BRANCH = HAS_CODE && 'build_branch' in CB ? CB.build_branch : null
+const infraCmd = (probe) => `python3 -I ${S}/infra_gate.py drive${probe ? ' --resume-only' : ''} --repo ${shq(A.repo)} --config ${shq(CFG_INFRA)} --gate codebase --tier ${IA.tier}`
+const ownedPaths = () => [`docs/inspections/${A.slug}-spec-inspection.md`, ...(HAS_TRUTH ? [TP.facts, TP.handoff, TP.map] : [])]
+const codeCmd = (probe) => `python3 -I ${S}/codebase_gate.py drive${probe ? ' --resume-only' : ''} --repo ${shq(A.repo)} --slug ${A.slug} --handoff ${shq(CB.handoff_path)} --config ${shq(CFG_CODE)} --tier ${CB.tier}`
+  + (CB.code_paths || []).map((p) => ` --code-path ${shq(p)}`).join('')
+  + ownedPaths().map((o) => ` --owned ${shq(o)}`).join('')
+const adoptCmd = () => `python3 -I ${S}/truth_gate.py adopt --root ${shq(A.repo)} --branch ${shq(BUILD_BRANCH)}`
+  + (HAS_TRUTH ? ` --scripts-dir ${shq(T.scripts_dir)}` : '') + ` --scripts-dir ${shq(S)}`
+  + [A.spec, ...A.design].map((d) => ` --protect ${shq(d)}`).join('')
+const WHOLE_OBJECT = ' Answer with the whole stdout object: every key as printed, phase and exit included.'
+const relayWith = (label, title, schema, cmd) => agent(`${RELAY}${WHOLE_OBJECT}\n\n${cmd}`, { label, phase: title, model: 'sonnet', effort: 'low', schema })
+
+const infraEntry = (r) => {
+  phases.push({ phase: 'infra-proof', row_id: orNull(r.row_id), status: orNull(r.status), skipped: r.skipped === true, error: typeof r.error === 'string' ? r.error : null, proofs: orNull(r.proofs) })
+  if (r.kind === 'local') log('infra-proof: runner: local, proofs: none; no row written')
+}
+const infraVoid = () => { phases.push({ phase: 'infra-proof', row_id: null, status: null, skipped: false, error: 'no_driver_answer', proofs: null }); return done('infra-proof') }
+// void unless the answer is the script's JSON for this call; the drive must also name the probe's slug and stage, at every exit
+const isInfraVoid = (r, mode, probe) => {
+  if (!isObj(r) || !('exit' in r) || r.exit !== r.process_exit) return true
+  if (r.phase !== 'drive') return true
+  if (r.mode !== mode && !(r.mode === null && r.exit === 2)) return true
+  if (r.exit !== 0 && r.exit !== 1 && r.exit !== 2) return true
+  if (r.exit !== 2) {
+    if (typeof r.slug !== 'string' || typeof r.stage !== 'string' || !r.stage.startsWith('infra:')) return true
+    if (!Array.isArray(r.proofs) || r.tier !== IA.tier || r.gate !== 'codebase') return true
+  }
+  if (probe !== null && (r.slug !== probe.slug || r.stage !== probe.stage)) return true
+  return false
+}
+const infraPhase = async () => {
+  phase('Infra proof')
+  const probe = await relayWith('infra-proof:probe', 'Infra proof', INFRA_SCHEMA, infraCmd(true))
+  if (isInfraVoid(probe, 'resume-only', null)) return infraVoid()
+  if (probe.exit !== 0) { infraEntry(probe); return done('infra-proof') }
+  if (probe.skipped === true || (Array.isArray(probe.proofs) && probe.proofs.length === 0)) { infraEntry(probe); return done(null) }
+  const drv = await relayWith('infra-proof:drive', 'Infra proof', INFRA_SCHEMA, infraCmd(false))
+  if (isInfraVoid(drv, 'checker', probe)) return infraVoid()
+  infraEntry(drv)
+  return done(drv.exit === 0 ? null : 'infra-proof')
+}
+
+const codeEntry = (r) => {
+  const e = { phase: 'codebase', row_id: orNull(r.row_id), status: orNull(r.status), skipped: r.skipped === true, error: typeof r.error === 'string' ? r.error : null }
+  if (typeof r.row_id === 'number') { e.commit = typeof r.commit === 'string' ? r.commit : null; e.tree = typeof r.tree === 'string' ? r.tree : null }
+  phases.push(e)
+}
+const codeStop = (error) => { phases.push({ phase: 'codebase', row_id: null, status: null, skipped: false, error }); return done('codebase') }
+const gpHit = (r) => r.skipped === true && r.ok === true && isObj(r.resume) && r.resume.skip === true
+const gpMiss = (r) => r.skipped === false && r.ok === false && isObj(r.resume) && r.resume.skip === false
+const isCodeVoid = (r, mode) => {
+  if (!isObj(r) || !('exit' in r) || r.exit !== r.process_exit) return true
+  if (r.phase === 'drive' && r.exit !== 2) return true
+  if (r.phase !== 'drive' && (r.slug !== A.slug || r.stage !== 'codebase' || r.mode !== mode)) return true
+  if (mode === 'resume-only' ? (r.exit !== 0 && r.exit !== 2) : (r.exit !== 0 && r.exit !== 1 && r.exit !== 2)) return true
+  if (mode === 'resume-only' && r.exit === 0 && !gpHit(r) && !gpMiss(r)) return true
+  return false
+}
+const isAdoptVoid = (r) => !isObj(r) || r.phase !== 'adopt' || !('exit' in r) || r.exit !== r.process_exit || (r.exit === 0 && r.adopted !== true)
+const codePhase = async () => {
+  phase('Codebase')
+  const probe = await relayWith('codebase:probe', 'Codebase', CODE_SCHEMA, codeCmd(true))
+  if (isCodeVoid(probe, 'resume-only')) return codeStop('no_driver_answer')
+  if (probe.exit === 2) { codeEntry(probe); return done('codebase') }
+  if (BUILD_BRANCH !== null) {
+    // the branch moves HEAD, so the drive runs after it even when the probe hit
+    const ad = await relayWith('codebase:adopt', 'Codebase', CODE_SCHEMA, adoptCmd())
+    if (isAdoptVoid(ad)) return codeStop('no_driver_answer')
+    if (ad.exit !== 0) return codeStop(`adopt_failed: ${tokOf(ad.error)}`)
+  } else if (gpHit(probe) && probe.proof_ok === true && probe.commit_ok === true) {
+    codeEntry(probe)
+    return done(null)
+  }
+  const drv = await relayWith('codebase:drive', 'Codebase', CODE_SCHEMA, codeCmd(false))
+  if (isCodeVoid(drv, 'checker')) return codeStop('no_driver_answer')
+  codeEntry(drv)
+  return done(drv.exit === 0 ? null : 'codebase')
+}
+// a stopped run stays stopped; else the infra phase, then the codebase phase, each only when its arg is present
+const afterTruth = async (res) => {
+  if (!HAS_INFRA && !HAS_CODE) return res
+  if (res.stopped_at !== null) return res
+  if (HAS_INFRA) {
+    const si = await infraPhase()
+    if (si.stopped_at !== null) return si
+  }
+  return HAS_CODE ? await codePhase() : done(null)
+}
+
 // 1. spec
 phase('Spec')
 const r1 = await relay('spec', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec ${inputs} -- python3 -I ${S}/spec_check.py --spec ${A.spec} ${designs}`)
@@ -263,10 +418,10 @@ phase('Dashboard match')
 if (!DASHBOARD) {
   phases.push({ phase: 'dashboard-match', row_id: null, status: 'not_run', skipped: false, error: null })
   log('dashboard-match: not run (dashboard false); no row written')
-  return HAS_TRUTH ? await truthPhases() : done(null)
+  return await afterTruth(HAS_TRUTH ? await truthPhases() : done(null))
 }
 const r3 = await relay('dashboard-match', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage dashboard-match --force --input ${A.spec} --pin-input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE}`)
 if (isVoid(r3, 'dashboard-match', 'checker')) return stop('dashboard-match', 'no_driver_answer')
 keep('dashboard-match', r3)
-if (r3.exit !== 0 || !HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')
-return await truthPhases()
+if (r3.exit !== 0) return done('dashboard-match')
+return await afterTruth(HAS_TRUTH ? await truthPhases() : done(null))
