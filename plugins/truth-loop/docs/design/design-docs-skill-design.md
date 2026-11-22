@@ -1,6 +1,6 @@
 # Design-docs skill — design elements (the front of the Design Docs phase)
 
-Draft for sign-off; nothing here builds yet. Design doc for a new skill, `skills/design-docs/`, that
+Revision 2. Draft for sign-off; nothing here builds yet. Design doc for a new skill, `skills/design-docs/`, that
 runs the front of the Design Docs box: pull the sources that exist, help the owner revise design docs
 and pictures until he understands the design, take the design to stakeholders, record their yes or no,
 and hand the signed result to the build dashboard. The back of the box (signed pictures become tagged
@@ -18,12 +18,34 @@ layers of the COS Concern-to-Intent method (L1 value, L2 concern with its source
 dimensions, L3 intent) to uncover their values and concerns; concerns roll up into intents, and the
 intents are the design elements. D-DDS-04 = the owner's correction: the skill stands on its own, usable
 without the rest of the pipeline, and stops at L3; everything after L3 is what the pipeline already does.
-D-DDS-02 = the owner's privacy rule: sources may hold private data, and the skill never sends them to
-an outside model. D-PIPE-STAGES = PIPELINE.md stage table (rows "Stakeholders · MCPs (Read)" and "Design
+D-DDS-02 = the owner's privacy rule: sources may hold private data, and the skill never sends them (or
+anything derived from them) to a model the project has not cleared for private data. D-PIPE-STAGES = PIPELINE.md stage table (rows "Stakeholders · MCPs (Read)" and "Design
 Docs"). D-PIPE-INVARIANTS = V5 (every element names its human-verifiable pass/fail; stakeholders sign
 the Design Docs), I2 (a different model inspects), M1 (a trail, never a hand-set status).
 D-PIPE-RINGS = `docs/symmetry/rings.md` (a red at ring 3 returns to Design Docs). D-PIPE-LEDGER =
 the ledger section. D-PIPE-AGNOSTIC = CLAUDE.md §1.
+
+## Revision 2
+
+Closes four inspection blockers and applies four defaults. Fixes:
+1. E-DDS-16: the ledger accepts link kinds `element, requirement, claim, test, commit` only, so a link to
+   `decision:<D-ID>` exits 2. Release now writes a self-link `element:<ID>` to `element:<ID>` pinned to the
+   block hash; the decision id stays in the review log and round file; a Pass/fail line runs the real
+   `ledger.py link` and expects exit 0.
+2. Fail-open on private data (E-DDS-04, -05, -07, -10, -13, open question 5): every model call, whatever
+   its role, uses a model on `private_models` whenever its input derives from a private source or the
+   register; the round file records model and input class and `design_check` fails a mismatch; predict
+   questions use public sources or invented fixtures; with no second cleared model the owner does the
+   job and the round file says `owner-graded`.
+3. E-DDS-04: the subprocess allow-list now names `dashboard.py`.
+4. E-DDS-20: the manifest carries a reason hash and a file location for each parked concern and conflict,
+   never the text.
+
+Defaults applied: reopen scans for changed block hashes at `design_check --signoff` and at every
+`design_review` call (E-DDS-18); `--signoff` cross-checks the review log's ledger row ids against the
+ledger when one exists (E-DDS-19); each stakeholder's packet shows only that person's concerns plus the
+conflicts naming them (E-DDS-16); E-DDS-20's account of what the Spec phase does is informational, the
+Spec phase's own design decides.
 
 ## COS layers and who does each one
 
@@ -126,13 +148,19 @@ Cites D-DDS-02, D-PIPE-AGNOSTIC. Decision: every source is `private` unless its 
 `public_locators` entry in the project config; the agent cannot mark one public. The config also holds
 `private_models`, the models the project allows to read private sources; an empty or absent list means
 no private source may be read at all, and `source_pin.py add` refuses it. The pin records the reading
-model, and `design_check` fails when a private source's reader is not on the list. Four more rules:
-(a) scripts hold no network call and print counts, ids and hashes only, never source text; (b) a
-grader or inspector off the list receives the committed design text, the question and the owner's answer
-and never a captured file; (c) committed files hold no run of 8 or more consecutive words (case
+model, and `design_check` fails when a private source's reader is not on the list. Five more rules:
+(a) scripts hold no network call and print counts, ids and hashes only, never source text; (b) every model
+call the skill makes (reader, grader, conflict reader, case writer, any other) has an input class:
+`private` when its input holds a captured private file, the people register's text, an owner answer or
+session text, or any element, question or draft that cites a private source id; `public` otherwise. A
+`private` call uses a model on `private_models`; the round file (E-DDS-12) records each call's model and
+input class, and `design_check` exits 1 on a `private` call whose model is off the list. Where no second
+cleared model exists beside the drafter, the owner does that call's job himself and the round file says
+`owner-graded`; nothing private goes to an uncleared model to fill the gap; (c) committed files hold no run of 8 or more consecutive words (case
 folded) copied from a private source or from the people register's text (E-DDS-05): `design_check` scans the docs, the page, the index and the round
 files against every private captured file present, and exits 1 naming file and id; (d) the review
-packet (E-DDS-16) carries ids for a private source and never its text. The plugin holds no source,
+packet (E-DDS-16) carries ids for a private source and never its text; (e) the scripts' only subprocess
+targets are `ledger.py`, `gate_phase.py` and `dashboard.py`. The plugin holds no source,
 locator or model name; its fixtures use invented ones. Why this one: the safe default costs one config
 line, and a leak check turns a promise into an exit code. What the other costs: public by default (one
 forgotten mark leaks); trusting the agent to paraphrase (no check). What this one costs: a project
@@ -140,9 +168,10 @@ with no `private_models` list cannot use private sources until it writes one, an
 catches copied runs, not a paraphrase that still reveals a fact. Pass/fail: a locator with no
 `public_locators` match pins as private; a private pin with an empty `private_models` list exits 1,
 nothing written; a design doc holding 8 words of a private file exits 1 naming the file and id, and 7
-words pass; a private pin whose reader model sits off the list fails `design_check`; no script of the
-skill imports `socket`, `http`, `urllib`, `ssl` or `subprocess` against anything but the ledger and gate
-scripts; a script's JSON output holds no run of 8 words from any captured file.
+words pass; a private pin whose reader model sits off the list fails `design_check`; a round file with a
+`private`-class call on a model off the list fails `design_check`, and the same call with no cleared second
+model passes only as `owner-graded`; no script of the skill imports `socket`, `http`, `urllib` or `ssl`,
+and none runs a subprocess against anything but `ledger.py`, `gate_phase.py` and `dashboard.py`; a script's JSON output holds no run of 8 words from any captured file.
 
 #### E-DDS-05 · A people register: values first, for the owner and for every stakeholder
 Cites D-DDS-03, D-PIPE-INVARIANTS (V5). Decision: the skill follows the COS Concern-to-Intent method
@@ -151,7 +180,9 @@ opens a register of people: the owner first, then every stakeholder named in `.t
 (opaque handles). For each person it proposes L1 values (what he or she ultimately protects, `VAL-<handle>-NN`)
 from sources already pinned, then asks for the person's own words to confirm or correct them. The owner
 answers in the session; the skill saves that exchange verbatim to a captured file and pins it as a
-source of kind `session` (a fourth kind beside E-DDS-02's three). A stakeholder is never interviewed by
+source of kind `session` (a fourth kind beside E-DDS-02's three; private, E-DDS-04). Every model call that
+proposes values, concerns or intents reads that text or the register, so it runs on a `private_models`
+model (E-DDS-04 rule b). A stakeholder is never interviewed by
 the skill: it reads transcripts and read-only records first, and when they say too little it writes a
 short question set as a draft the owner may send; the written answer comes back as a pinned
 `transcript` source. A value is `confirmed` only when a pinned source holds that person's own words;
@@ -166,7 +197,8 @@ owner and stakeholders sign for words they never said). What this one costs: a r
 a stakeholder with no pinned words stays `proposed`. Pass/fail: an entry with no source cite exits 1; a
 stakeholder value marked `confirmed` whose cite is an owner `session` exits 1; a handle absent from the
 config is refused; the committed index holds no run of 8 words from the register text; the owner's
-entries are written before any stakeholder's.
+entries are written before any stakeholder's; a proposing call fed session text or register
+text on a model off `private_models` is refused.
 
 #### E-DDS-06 · Concerns: "What if X?", each with a person, a value and a source named
 Cites D-DDS-03. Decision: for each value the skill proposes L2 concerns, each a felt threat worded
@@ -187,7 +219,9 @@ stay two ids; every concern's text starts "What if".
 Cites D-DDS-03, D-PIPE-INVARIANTS (I2). Decision: the COS L2.5 gate runs when the register holds more than 3
 independent concerns, or the owner asks for exhaustive coverage. The skill names the objects the design
 handles, lists each object's properties (the properties are the dimensions, `DIM-NN`), then a
-different-model agent writes 20 adversarial failure cases meant to escape the dimensions. A case that
+different-model agent writes 20 adversarial failure cases meant to escape the dimensions; its input is
+`private` whenever the register or a private source feeds it, so that model is on `private_models` too
+(E-DDS-04 rule b), or the owner writes the cases and the round file says `owner-graded`. A case that
 escapes becomes a new dimension or an adversarial concern `CON-ADV-NN` (owned by no person, needing
 the owner's confirmation). It repeats until no case escapes or 3 rounds pass; leftovers become open
 questions with defaults. The count of cases and escapes goes in the round file. The later COS layers
@@ -197,7 +231,8 @@ the costly ones, and properties of the object count what brainstorming misses. W
 dimension pass (unknown unknowns reach the build); an exhaustive claim with no test. What this one
 costs: one agent call per round and a second model. Pass/fail: 4 concerns with neither a dimension
 record nor a `waived` line fail `design_check`; a record claiming zero escapes with fewer than 20 cases
-exits 1; the case writer on the drafter's model is refused; an escaping case left unrecorded exits 1.
+exits 1; the case writer on the drafter's model is refused; a case writer off `private_models` given register
+text is refused; an escaping case left unrecorded exits 1.
 
 #### E-DDS-08 · Concerns roll up to intents; the owner confirms each as a decision
 Cites D-DDS-03, D-DDS-04, D-PIPE-STAGES (the decision record, human-confirmed), D-PIPE-INVARIANTS (M1).
@@ -242,7 +277,8 @@ Cites D-DDS-03, D-PIPE-RINGS. Decision: a conflict is two entries (values, conce
 different people, the owner included, that cannot both hold, or an intent that meets one person's
 concern at the cost of another's. The agent proposes conflicts while the register grows; before
 `ready`, a different-model reader takes the register and decisions, labelled by handle, and lists the
-pairs it judges in conflict; each one missing from the list is a finding. Two sources that disagree
+pairs it judges in conflict. The register makes that input `private`, so the reader is on `private_models`
+(E-DDS-04 rule b); with no second cleared model the owner reads it and the round file says `owner-graded`; each one missing from the list is a finding. Two sources that disagree
 join the same list (kind `source`). The list is `docs/decisions/<slug>-conflicts.md`, entries
 `### CFL-NN · <title>`, each naming both ids and people, what each protects and a status:
 `open`, `owner-decided`, `for-review` or `stakeholders-agreed`. Only the owner moves a status, by one
@@ -255,7 +291,8 @@ lost gets to object. What the other costs: the agent smoothing conflicts into on
 open conflict blocks `ready`, and the owner makes the call. Pass/fail: a pair the reader flags and the list
 lacks exits 1 in `ready`; an `open` entry blocks `ready`; a `for-review` entry appears in both people's
 packets; `release` refuses an `owner-decided` entry against a stakeholder with no packet item; a status
-change with no owner act (a pinned `session` cite) is refused.
+change with no owner act (a pinned `session` cite) is refused; a conflict reader off `private_models`
+given the register is refused.
 
 #### E-DDS-11 · Elements satisfy decisions, in the repo's own shape less the binding Pass/fail
 Cites D-PIPE-INVARIANTS (M1: an element cites a decision), D-DDS-04, E-DASH-06. Decision: the agent
@@ -283,8 +320,8 @@ an `open` conflict (E-DDS-10, both cites shown by id), a concern neither rolled 
 uses, a decision still open. (5) The check questions of E-DDS-13. The owner answers, redirects ("this
 element is wrong, because..."), or adds a source; the skill folds each into the next round. Each
 owner answer lands in `.truth/design-rounds/rNN-answers.md` (gitignored); the committed round file holds
-question ids, element ids, grades, the answers' hashes and the change table's cites, never an answer's
-text. The skill drafts and redraws; it never decides a contradiction between sources, the owner does.
+question ids, element ids, grades, the answers' hashes, each model call's model and input class
+(E-DDS-04 rule b) and the change table's cites, never an answer's text. The skill drafts and redraws; it never decides a contradiction between sources, the owner does.
 Why this one: a round the owner can read in one sitting, with every change tied to its cause. What the
 other costs: a rewritten doc handed over whole (the owner cannot see what moved); no recorded cause (a
 change nobody can trace). What this one costs: a round file and a change table to keep honest. Pass/fail:
@@ -294,12 +331,14 @@ run of 8 words from any answer file.
 #### E-DDS-13 · "Understands" means: restates, predicts and breaks it, and the owner says so
 Cites D-DDS-01, D-PIPE-INVARIANTS (I2). Decision: the skill never judges that the owner understands by
 asking "do you understand?". Each round it writes check questions from the current text, three kinds:
-restate ("in your words, what changes for whom?"), predict ("given this input from source S-04, what
-does the page show?") and break ("name a case where this element gives the wrong result"). Coverage
+restate ("in your words, what changes for whom?"), predict ("given this input, what does the page show?", the input taken only from a `public` source or an
+invented fixture the skill writes, never from a private source) and break ("name a case where this element gives the wrong result"). Coverage
 rule: one question for every element with no `match` at its current block hash, one reading question per
 picture ("which shape shows X, and what turns it red?"), and one per open conflict. A grader on a
 different model from the drafter (refused otherwise) marks each answer `match`, `partial` or `miss`
-against the element's own text, and must point at the lines that support a `match`. An answer sharing a
+against the element's own text, and must point at the lines that support a `match`. The owner's answers
+are private, so the grader is on `private_models` (E-DDS-04 rule b); with no second cleared model the
+owner grades himself and the round file says `owner-graded`. An answer sharing a
 run of 12 or more words with its element's text counts as copied, grades nothing and the question
 returns reworded. A `match` binds to the element's block hash: an edit after the match reopens that
 element. The owner has the last word on his own understanding: he may overrule a grade; the override and
@@ -312,7 +351,9 @@ other costs: a self-rating ("I understand", unchecked); a score threshold (a num
 What this one costs: a grader call per round and an owner who answers in writing. Pass/fail: an answer
 copying 12 words of its element returns the question; an element edited after a `match` shows no match
 again; `ready` with one element ungraded exits 1 naming it; `ready` after an owner override writes the
-row and the round file names the override; a grader on the drafter's model is refused.
+row and the round file names the override; a grader on the drafter's model is refused; a predict question citing a private source exits 1; a grader
+off `private_models` given an owner answer is refused, and with no cleared second model the round passes
+only as `owner-graded`.
 
 #### E-DDS-14 · The owner loop stops on four rules, and never forwards by itself
 Cites D-DDS-01. Decision: the loop stops when (a) `ready` is written and `design_check` passes (E-DDS-17, E-DDS-03,
@@ -353,17 +394,26 @@ writes `docs/design/review/<slug>-pNN.json`: the packet id `P-<slug>-NN`, one en
 block hash, the file hashes of the docs and of the page with its data block stripped, the source ids
 cited (a private source as id only), and the required stakeholders per element (the `Confirms` handles, E-DDS-09). Stakeholders come from
 `.truth/design-docs.toml`: each has an opaque handle, a role label, the element ids or "all" they must
-sign, and the channel the owner uses. The skill also writes the human-readable packet (per element: the
-intent in plain words, the person's own concerns it answers, its picture, the validation question of E-DDS-09, a yes/no/question line) and a draft
+sign, and the channel the owner uses. The skill also writes one human-readable packet per stakeholder (per element: the
+intent in plain words, that person's own concerns it answers and no one else's, its picture, the validation question of E-DDS-09, a yes/no/question line, plus each conflict that names that person) and a draft
 note. It never sends anything; sending is the owner's act, and the connected source tools are
-read-only. With the ledger present, release writes one ledger link row per element,
-`link --from element:<ID> --to decision:<D-ID> --pin <block hash>`, so the build dashboard's
-design-signoff reads a grey chip for every element the packet holds. Why this one: stakeholders sign
+read-only. With the ledger present, release writes one ledger link row per element, a self-link,
+`link --from element:<ID> --to element:<ID> --pin <block hash>`, so the build dashboard's
+design-signoff (which reads link rows with `from_kind='element'`) shows a grey chip for every element the
+packet holds. The ledger's link kinds are `element, requirement, claim, test, commit`, so a link to a
+`decision:` id exits 2; the decision id therefore stays in the review log and the round file, and
+`ledger.py` does not change. A self-link leaves `orphans` quiet for the element and also hides its
+"no requirement yet" finding until the Spec phase links it onward. Why this one: stakeholders sign
 what was frozen, and the dashboard shows the open set from the first packet. What the other costs:
 reviewing the live docs (stakeholders sign a moving text); skill-sent messages (an outward act on its
-own). What this one costs: any later edit needs a new packet. Pass/fail: `release` with a failed
+own); a link to the decision (the ledger refuses the kind). What this one costs: any later edit needs a
+new packet, and the missing-requirement finding for an element waits on the Spec phase's links. Pass/fail: `release` with a failed
 `design-ready` check, a failed lint or a changed doc exits 1 and writes nothing; a release writes one link
-row per element; the packet names no private source text; the skill makes no call to a send or write tool.
+row per element, each made by running the real `ledger.py link --from element:<ID> --to element:<ID> --pin <hash>`
+on a fresh ledger, which exits 0 (a non-zero exit from it makes `release` exit 1 naming the element), after
+which `ledger.py orphans` reports no finding for that element and `pills` lists it; the same call with
+`--to decision:<D-ID>` exits 2; a packet for stakeholder X holds no concern text of stakeholder Y apart from
+a conflict naming X; the packet names no private source text; the skill makes no call to a send or write tool.
 
 #### E-DDS-17 · A stakeholder's yes or no lands as a signoff row, only with their words pinned
 Cites D-PIPE-INVARIANTS (V5), D-PIPE-LEDGER, E-DASH-02. Decision: a reply (a message, a call's text, a
@@ -395,7 +445,8 @@ the element back into step 2. The next round lists it first, with the pinned rep
 picks one of three: revise (a new block hash; the element goes into the next packet and every required
 stakeholder reviews it again, earlier yeses on the old hash do not count); defend (the same text goes
 again with the owner's reason, and the stakeholder's verdict must change; the skill never overrides a
-stakeholder); or withdraw. Two further rules close ledger gaps. Reopen: when an edit changes an element
+stakeholder); or withdraw. Two further rules close ledger gaps. Reopen: `design_check --signoff` and every `design_review` call first scan for element blocks whose hash
+changed since the packet; when an edit changed an element
 whose latest ledger verdict is yes, the skill writes a `no` row with owner `reopened` and a decision id
 ending `:reopened`, so the page reads red until the new packet is signed (fail closed; the review log
 holds the reason). Withdraw: a link row cannot be deleted, so an element that held a link row and then
@@ -409,14 +460,17 @@ being append-only). What this one costs: a `no` row the stakeholders never wrote
 owner name and suffix; the page's red chip for a reopen reads like a rejection. Pass/fail: an edit
 to a signed element writes a `no` row with owner `reopened` and the dashboard chip reads red; the old yes
 does not count toward the new packet; a withdrawn element signed by all required stakeholders reads
-green on design-signoff; a 4th `no` on one element stops the loop and prints the owner decision; a
+green on design-signoff; `design_review.py record` for one element, run after an edit to another signed
+element, writes that element's `reopened` row first; a 4th `no` on one element stops the loop and prints the owner decision; a
 "defend" resend leaves the stakeholder's `no` as the latest row until a new verdict lands.
 
 #### E-DDS-19 · Sign-off completes; the page and rows go to the build dashboard when the repo has one
 Cites D-PIPE-PHASES, E-DASH-01, E-DASH-02, E-DASH-06. Decision: `design_check --signoff` exits 0 only when
 every element in `docs/design/*.md` has, in the review log, a yes from every required stakeholder on
 its current block hash; no `open` conflict, no concern neither rolled nor parked, no `Open` decision,
-no unwithdrawn element with a reopen row; the source check passes. That ends the skill's own work.
+no unwithdrawn element with a reopen row; the source check passes; and, when a ledger exists, every
+ledger row id the review log names matches a ledger row of the same element, owner and verdict (exit 1 on a
+mismatch). That ends the skill's own work.
 Where the repo also holds the build dashboard, `design_check --handoff-dashboard` then requires the lint
 to pass, checks that the page holds one marker pair and a data block (the template's), runs
 `dashboard.py --repo R --page P` once so the chips fill from the rows already written, runs `--check`,
@@ -432,7 +486,8 @@ Pass/fail: with one stakeholder's yes missing `--signoff` exits 1 naming the ele
 exits 0 in a repo with no ledger and no dashboard script; with the dashboard present
 `--handoff-dashboard` exits 0 and the dashboard's `--check` on the page exits 0 afterward; the handoff
 leaves the bytes between the markers to `dashboard.py` alone and writes no row of stage `dashboard-lint`;
-a page lacking a marker pair exits 1 and the dashboard script is not called.
+a page lacking a marker pair exits 1 and the dashboard script is not called; a review log row naming a
+ledger row id the ledger lacks, or one with a different verdict, makes `--signoff` exit 1 naming it.
 
 #### E-DDS-20 · The handoff file: what the pipeline's next phase reads
 Cites D-DDS-04, D-PIPE-STAGES (row "Agents · Spec": requirements with ids, each reaching an element),
@@ -441,11 +496,12 @@ D-PIPE-INVARIANTS (M1). Decision: after sign-off `design_check --handoff` writes
 docs, nothing else from this skill. It holds: per element, its id, block hash, the decision ids it
 satisfies, the concern ids and person handles it answers, the source ids cited, its draft `Confirms`
 handles, and its sign-off state per stakeholder (packet id, verdict, review-log line); the decisions
-with their intents' locations; every `parked` concern with its reason; every conflict with its status
-and the owner's reason; the dimension record, or its `waived` line; the page path and its stripped-page
-hash; the source index path and hash; the hash of every design doc. It holds ids, handles and hashes
-only, never a register text or a source text, so a downstream phase never receives private bytes it was
-not cleared for. What the Spec phase does with it (this design fixes the inputs, not the Spec): one or
+with their intents' locations; every `parked` concern with a reason hash and the reason's file location (path and entry id); every
+conflict with its status, and a reason hash and file location for the owner's reason; the dimension record, or its `waived` line; the page path and its stripped-page
+hash; the source index path and hash; the hash of every design doc. It holds ids, handles, hashes, status
+words and file locations only, never a register text, a source text or a free-text reason, so a downstream
+phase never receives private bytes it was not cleared for. What the Spec phase does with it is
+informational; the Spec phase's own design decides, and this design fixes only the inputs: one or
 more requirements per element, each carrying `Why:` from the concern ids and `Asked by:` from the
 handles; the human-verifiable Pass/fail from the draft `Confirms` line; each parked concern and each
 conflict decided against a stakeholder as an assumption or open question of the spec. The Claim phase
@@ -456,7 +512,8 @@ the signed design without reading the skill's folders, and the trail from a pers
 spec stays unbroken. What the other costs: the Spec phase reading the register and sources (private text
 travels downstream); a prose hand-over (nothing pins it). What this one costs: a manifest format to keep
 stable (a version field) and one more file per project. Pass/fail: `--handoff` exits 1 while any
-sign-off is missing; the file holds no run of 8 words from any register or source text; every element
+sign-off is missing; the file holds no run of 8 words from any register, source or reason text, and every parked-concern and
+conflict entry holds a reason hash and location with no free-text reason field; every element
 in the docs appears once in the file, and an element the file names that no doc holds exits 1; changing a
 design doc by one byte makes `design_check --handoff --check` exit 1 naming the doc; the file holds no
 key named `l4`, `l5`, `test` or `pass_fail` with a value.
@@ -483,8 +540,10 @@ key named `l4`, `l5`, `test` or `pass_fail` with a value.
    them by config, and the 8-word scan then skips answer files.
 3. **Leak scan length (E-DDS-04):** 8 words. Default: 8, a config key may raise it, never lower it below 6.
 4. **Copy test length (E-DDS-13):** 12 words. Default: 12.
-5. **Grader model (E-DDS-13):** any model on the project's list other than the drafter. Default: the
-   second model the project's I2 inspection already uses.
+5. **Grader model (E-DDS-13):** any model on the project's `private_models` list other than the drafter
+   (a model off the list never sees private-class input, E-DDS-04 rule b). Default: the second cleared
+   model the project's I2 inspection already uses; with none, the owner grades and the round file says
+   `owner-graded`.
 6. **Gate stages in the phase table:** `design-sources` and `design-ready` color nothing today.
    Default: leave them under "other rows"; a later slice of the build dashboard may add a phase.
 7. **Reopen label (E-DDS-18):** a `no` row labelled `reopened` can read as a rejection. Default: keep,
@@ -506,13 +565,14 @@ key named `l4`, `l5`, `test` or `pass_fail` with a value.
 15. **Dimension trigger (E-DDS-07):** more than 3 independent concerns. Default: 3; a lower number by
     config, never off without a `waived` line.
 16. **Conflict reader (E-DDS-10):** which different model lists the conflicts. Default: the same second
-    model as the grader of E-DDS-13.
+    cleared model as the grader of E-DDS-13; with none, the owner reads (`owner-graded`).
 17. **Parked concerns have no ledger row (E-DDS-08):** the ledger's signoff table is per element. Default:
     a stakeholder's pinned objection to a parked concern reopens it in the review log only.
 18. **Stakeholder elicitation (E-DDS-05):** the skill writes a question draft; sending is the owner's.
     Default: no outward message from the skill, ever.
-19. **Handoff manifest carries no words (E-DDS-20):** the Spec phase may need a concern's own words.
-    Default: it asks the owner, who may share the text by hand; the manifest stays ids and hashes.
+19. **Handoff manifest carries no words (E-DDS-20):** the Spec phase may need a concern's own words or a
+    reason's text. Default: it asks the owner, who may share the text by hand; the manifest stays ids,
+    hashes and file locations.
 20. **Draft `Confirms` line (E-DDS-09):** Default: optional per element with `none: <reason>`; the
     Spec phase may overrule it when it writes the binding Pass/fail.
 21. **Standalone use (E-DDS-01):** without a ledger, sign-off lives in the review log. Default: the log
