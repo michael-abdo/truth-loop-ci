@@ -56,6 +56,7 @@ DETAIL_CAP = 100
 LINE_CAP = 65536
 DEFAULT_TIMEOUT = 540
 GATE_MARGIN = 60
+TIMEOUT_CEILING = 10 ** 9
 DEFAULT_CONFIG = ".truth/pipeline.toml"
 SINGLE_FLAGS = ("--repo", "--slug", "--handoff", "--tier", "--config", "--timeout")
 REPEAT_FLAGS = ("--code-path", "--owned")
@@ -178,9 +179,11 @@ def parse(argv, sub):
     if a["tier"] not in TIERS:
         return None, "--tier " + repr(a["tier"]) + " is not A, B or C"
     if "--timeout" in seen:
-        if not DIGITS_RE.fullmatch(a["timeout"]) or int(a["timeout"]) < 1:
+        if not DIGITS_RE.fullmatch(a["timeout"]) or a["timeout"].strip("0") == "":
             return None, "--timeout " + repr(a["timeout"]) + " must be ASCII digits and at least 1"
-        a["timeout"] = int(a["timeout"])
+        # a very long digit string stays valid; it clamps to a ceiling far past any real wait (never int() on it)
+        digits = a["timeout"].lstrip("0")
+        a["timeout"] = int(digits) if len(digits) <= len(str(TIMEOUT_CEILING)) else TIMEOUT_CEILING
     elif sub == "check":
         return None, "--timeout is required"
     else:
