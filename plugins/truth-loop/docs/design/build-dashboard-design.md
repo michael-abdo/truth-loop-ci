@@ -1,5 +1,6 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
+Revision 6 (2026-11-21): closes revision 5's 3 inspection findings (the lint gets its own gate row, a shape across slugs takes the worst color plus a `data-ring` tag, design docs and element ids defined).
 Revision 5 (2026-11-21): the owner's intent made explicit: the Design Docs step makes each project's OWN visuals, which become the build's pictures for the whole build, with the status toggle. Revision 4's sign-off (e14a3bb) covered the fixed-pictures version; revision 5 needs a new sign-off.
 Revision 4 (2026-11-21): infra-proof reads the required proof list from the project config, so a missing proof never reads green.
 Revision 3 (2026-11-21): closed the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
@@ -35,6 +36,7 @@ byte for byte today's (the C-TRUTH-34 and C-GLUE-04 rule).
 | staging | gate, stage `staging` (none yet: grey) | 1 |
 | mike-test | gate, stage `mike-test` (none yet: grey) | 2 |
 | demo | signoff rows whose decision id starts `DEMO-` (a new convention: the demo sign-off writer must use it; the pipeline's demo phase, not built yet, adopts it) | 3 |
+| dashboard-lint | gate, stage `dashboard-lint` (E-DASH-06; written only when `build_page` is set) | 1 |
 | trail | gate, stage `trail` (none yet: grey) | 3 |
 
 A stage the table does not name never colors a shape; the page lists it under "other rows" by name.
@@ -45,8 +47,8 @@ self-contained HTML file, `docs/design/build-dashboard.html` in the adopting rep
 design docs and signed off with them. It holds the pictures that explain THIS project (its flow, its
 parts, its rings, whatever the design needs), started from the plugin's starter template (E-DASH-05).
 Every shape that stands for a pipeline phase carries `data-phase="<phase>"` (a name from the phase
-table); every shape that stands for a design element carries `data-element="<element id>"` (an id from
-the project's design docs). A toggle shows (a) the pictures as drawn, uncolored, or (b) the build
+table); every shape that stands for a design element carries `data-element="<element id>"` (an id as E-DASH-06
+defines it); a shape that stands for a ring carries `data-ring="0"`..`"3"`. A toggle shows (a) the pictures as drawn, uncolored, or (b) the build
 status as colors on those same shapes; the page remembers the pick per viewer and works without that
 memory. A table under the legend lists one row per slug, one chip per phase. The pictures stay the
 author's for the whole build; only the status data block (E-DASH-02) ever changes by script. Why this
@@ -76,7 +78,10 @@ legend says so. Sign-off phases read the slug's elements from link rows with `fr
 no element → grey; any element whose latest verdict says no → red; any element with no verdict → grey;
 every element's latest verdict yes → green. A ring (and its bar) takes: red if any of its phases is
 red; else amber if any is amber, or if it mixes green with grey (work started, not finished); else
-green if all are green; else grey. A shape tagged `data-phase` takes its phase's color. A shape tagged `data-element` takes that
+green if all are green; else grey. One page serves every slug in view (all slugs, or the `--slug` list): a shape tagged
+`data-phase` takes the worst of that phase's colors across those slugs, by the ring rule (any red →
+red; else any amber, or green mixed with grey → amber; all green → green; all grey → grey); a shape
+tagged `data-ring` takes that ring's color the same way; the slug table keeps one row per slug. A shape tagged `data-element` takes that
 element's latest sign-off verdict: yes → green, no → red, none → grey; an id no link row names → grey. Why this one: the same
 derived-only rule as `ledger.py pills`, so the page cannot say more than the ledger, and a fresh clone
 renders the same page as the machine that ran the build. What the other costs: a status list a person
@@ -84,7 +89,7 @@ edits (stale without warning, the reason for this design); reading `ledger.db` (
 on a clone, stale after a pull). What this one costs: phases with no gate row stay grey even when work
 on them has started. Pass/fail: a slug whose `handoff` row passed shows green; after one stored input
 is edited it shows amber naming that file; after that file is deleted it still shows amber, never
-green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red; a runner with a passing canary row and a required lint proof with no row is not green. A failed latest `spec-inspection` row without a model reads red (a failed latest row wins). Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
+green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a two-slug page where slug A passed `review` and slug B failed it colors the `review` shape red; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red; a runner with a passing canary row and a required lint proof with no row is not green. A failed latest `spec-inspection` row without a model reads red (a failed latest row wins). Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
 
 #### E-DASH-03 · The page can prove it is current
 Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --check --page P` renders in memory and
@@ -125,23 +130,33 @@ library (a download, a version to pin). What this one costs: pictures drawn in p
 `agnostic_check` passes on the starter and on a filled page; the filled page loads with the network
 off.
 
-#### E-DASH-06 · Design inspection checks the visuals
-Cites D-PIPE-PHASES. Decision: `dashboard.py --repo R --page P --lint` exits 0 when the page has one
+#### E-DASH-06 · A lint gate checks the visuals against the design docs
+Cites D-PIPE-PHASES. Decision: design docs = every `docs/design/*.md` file in the adopting repo; a
+design element id = the `<ID>` of a heading line `#### <ID> · <title>`, where `<ID>` matches
+`[A-Z][A-Z0-9]*(-[A-Z0-9]+)+`. `dashboard.py --repo R --page P --lint` exits 0 when the page has one
 marker pair, at least one `data-phase` shape, every `data-phase` names a phase in the table, every
-`data-element` names an element id in the repo's design docs, and every design element id has at least
-one shape; else exit 1 with one line per fault; exit 2 when `P` or the design docs cannot be read. The
-spec-inspection step runs it as part of inspecting the design docs, so a page that drifts from the docs
-fails there; no new phase. Why this one: the pictures only help if each tag points at something real.
-What the other costs: no check (a renamed element silently stays grey forever). What this one costs:
-the design author tags every element. Pass/fail: a page tagging `E-X-09` that the docs do not hold
-exits 1 naming it; a design element with no shape exits 1 naming it; a page with no marker exits 1.
+`data-ring` is 0–3, every `data-element` names a design element id, and every design element id has at
+least one shape; else exit 1 with one line per fault; exit 2 when `P` or a design doc cannot be read.
+With `build_page` set, the workflow runs it through `gate_phase.py` as its own checker, stage
+`dashboard-lint`, right after `spec-inspection`; a failed row stops the run like any failed gate. Its
+row's inputs are the design docs plus the page hashed with the data block stripped, so a status refresh
+never turns it stale. The page is never an input of the `spec` or `spec-inspection` rows. With
+`build_page` absent, no lint runs and no row is written. Why this one: the pictures only help if each
+tag points at something real, and only a gate row makes a drifted page stop the run. What the other
+costs: no check (a renamed element stays grey forever); asking the inspection model to check tags (its
+verdict never carries the lint's exit). What this one costs: one more short gate, and the author tags
+every element. Pass/fail: a page tagging `E-X-09` that no design doc holds exits 1 naming it, and the
+run stops at `dashboard-lint`; a design element with no shape exits 1 naming it; a page with no marker
+exits 1; a refresh that changes only the data block leaves the `dashboard-lint` row green.
 
 ## Non-goals
-- No new phase and no change to any gate's verdict; the page only shows what rows already say.
+- No change to any existing gate's verdict; the page only shows what rows already say. The one new
+  gate, `dashboard-lint`, runs only with `build_page` set.
 - No hosted or published page; a project may publish the file itself.
 - No status for work outside the ledger (a project's own build-order list, its prose plans).
 - No edit to any existing script (`ledger.py`, `gate_phase.py`, `truth_gate.py`); the workflow change
-  is the `build_page` arg only.
+  is the `build_page` arg only (the refresh and the `dashboard-lint` gate run only with it, so with it
+  absent every output stays byte for byte today's).
 
 ## Open questions (each with the default this design assumes)
 1. **Where the page lives (E-DASH-01):** committed, or gitignored and rebuilt on demand? Default:
@@ -152,8 +167,8 @@ exits 1 naming it; a design element with no shape exits 1 naming it; a page with
    color; amber means stale or partly done only. A later slice may add a start row.
 4. **The plugin's own 2.0.0 tracker:** the hand-made local page already has a STATUS block and the
    pictures; once built, it moves into `docs/design/build-dashboard.html` with tags, and its data
-   block fills from the ledger. Default: yes; the owner picks at cutover whether build-order steps
-   with no ledger row keep a hand-set "in progress" mark.
+   block fills from the ledger. Default: yes, with no hand-set marks (one would break the
+   ledger-only rule); a step with no ledger row reads grey.
 5. **Clock-bound passes:** a `dashboard-match` pass depends on the pull's age. Default: the chip shows
    the row's age; a pass older than 24 h reads amber.
 6. **`dashboard: false`:** leaves no dashboard-match row, so the chip reads grey. Default: label it
