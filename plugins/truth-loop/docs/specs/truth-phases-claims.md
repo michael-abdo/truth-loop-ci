@@ -853,10 +853,10 @@ other than `test`, whose row is `20d_drive_word_then_test`), and the word `drive
 
 Covers: R-TRUTH-11
 
-**Predicate.** With no `truth` key, the built workflow's W-stub record, row by row, equals that of
+**Predicate.** With none of `truth`, `infra` and `codebase` present (C-INFRA-15 holds base equality for the two new args), the built workflow's W-stub record, row by row, equals that of
 `pipeline.workflow.js` at `b1de320`: the same calls in order (prompt, label, model, effort, schema keys), the same
 `phase()` titles and the same `returned`; neither throws; no `workflow()` call, no TG line. **Scope**
-`pipeline.workflow.js` without `truth`. **Evidence** E3 (oracle: the base text, by `git show`).
+`pipeline.workflow.js` without `truth`, `infra` and `codebase`. **Evidence** E3 (oracle: the base text, by `git show`).
 **Rows.** 21a all pass; 21b spec fails; 21c inspection hit; 21d `dashboard: false`, the probe answering
 `no_formulas`; 21e a void spec answer; 21f an inspection `fail`; 21g dashboard-match fails (the exit by the new
 code).
@@ -896,7 +896,7 @@ no `--timeout` (the driver's 1200 and 600 stand, R-TRUTH-10; `truth` has no such
 `truth` that gives `id_pattern`, then with that value; a path from `truth` goes in as given, not trimmed, collapsed or
 respelt; "one word" means a POSIX shell split of the whole line returns `test_command` byte for byte and leaves
 nothing in it for the shell to expand or run (`$`, a backtick, `;`, `|`, a quote mark), the relay agent running
-the line in a shell. Four hits → `stopped_at`, `child_slug`, `child_error` null, `child_ran:
+the line in a shell. With neither `infra` nor `codebase` present (C-CODE-12 governs the run otherwise), four hits → `stopped_at`, `child_slug`, `child_error` null, `child_ran:
 false`, no plan, adopt, `workflow()` or checker drive. An `error` starting `inputs_missing:` or `map_invalid:` is a
 miss; any other exit 2 ends the run: `stopped_at` = that phase, entry `error` starting with the token (two probes that stop:
 the first in phase order claim, test, review, handoff names the run's stop; hits before it keep their entries, hits

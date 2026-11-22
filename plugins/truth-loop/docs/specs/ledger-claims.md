@@ -23,7 +23,7 @@ A `fail` gate recorded after a `pass` on the same inputs makes `resume` say `ski
 B_f: pass then fail, same inputs.
 
 #### C-LEDGER-05 · Pills derive, never set
-`verified` = latest `ship` gate for the slug passed. `validated` = latest signoff for the element says
+`verified` = latest `codebase` gate for the slug passed (C-CODE-08 of `infra-codebase-claims.md` superseded the earlier `ship` reading). `validated` = latest signoff for the element says
 yes. No command sets a pill; the CLI rejects an unknown `set-pill` command (exit 2). B_f: a signoff
 `no` after a `yes` → validated false.
 

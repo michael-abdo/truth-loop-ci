@@ -2113,7 +2113,7 @@ cannot-start; revision 2: the driver's own exit is 0/1 and this field alone keep
 `checker.stdout_bytes` and `checker.stderr_bytes` equal the raw byte counts captured (before decoding,
 before the cap), and `checker.seconds` is a float with at most three decimals, `0 <= seconds <= wall`
 where `wall` is the test's measured duration of the whole driver run. `checker.name` and the ledger row's
-`checker` column hold one string, the checker's name (revision 2, R-GATE-11, I-6; round 1 took
+`checker` column hold one string, the checker's name, which comes from argv as follows unless the optional `--checker-name` flag applies on an `infra:<runner>` checker run, where the flag's value names the checker (C-INFRA-01, C-INFRA-02) (revision 2, R-GATE-11, I-6; round 1 took
 `os.path.basename(argv[0])` and left the rest to Q2): `os.path.basename(argv[0])`, unless that basename is
 a Python interpreter — exactly `python`, `python3` or `python3.<digits>`, each with or without `.exe`,
 case-sensitive — in which case the five rules of revision 7 pick the name (R-GATE-11; rules (r1) to (r5)

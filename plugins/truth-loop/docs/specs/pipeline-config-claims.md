@@ -247,7 +247,7 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
 
 - **Predicate.** `schema` equals the exact string `truth-pipeline-config/1`. At every table level (top,
   `project`, `project.tiers`, `project.previous_tiers`, each `project.tier_decisions[i]`, `tests`, each
-  `runners.<r>` by kind, `gates`, each `gates.<g>`), the key set ⊆ the registry (§0.7), every required
+  `runners.<r>` by kind, `gates`, each `gates.<g>`), the key set ⊆ the registry (§0.7; `adapter` joins the registry as an optional string key of a runner table, so it no longer reads `UNKNOWN_KEY`, per C-INFRA-04 and C-INFRA-05), every required
   key exists, every value has the registry type. The checker reports **every** violation it finds in
   one run, each with its dotted `path`; it never stops at the first, never coerces (`"3"` ≠ 3,
   `"red-canary"` ≠ `["red-canary"]`), never drops or ignores a key, never stores a value it rejected.
@@ -376,7 +376,7 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
 #### C-CFG-05 · A runner serves a mapping only with proof at the current hash — stale or missing = red, never advisory
 
 - **Predicate.** For every runner `r` with `kind ≠ "local"` that at least one mapping names: (1) every
-  file in `runner_files(r)` exists (else `RUNNER_FILE_MISSING` at `runners.<r>.<key>`, one finding per
+  file in `runner_files(r)` (which also holds the optional `adapter` file, per C-INFRA-04) exists (else `RUNNER_FILE_MISSING` at `runners.<r>.<key>`, one finding per
   path; `current_hash` then reads `null` and every proof `unknown`); (2) `proof` holds ≥ 1 name (else
   `PROOF_VACUOUS`); (3) with the ledger readable (§0.6), `H = ledger.input_hash(repo, runner_files(r))`
   computed **now, from disk**, and for **every** proof name `p` in `r.proof` the latest gate row with
