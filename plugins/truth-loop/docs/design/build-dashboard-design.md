@@ -197,3 +197,7 @@ picture edit after the last lint reads amber even when the stale copy on disk st
     slug, so a shared page never drops a slug. Default: yes.
 13. **Lint scope (E-DASH-06):** every `docs/design/*.md` element needs a shape. Default: keep it; an
     exclusion list only if a project asks.
+14. **`.truth/` creation (E-DASH-02, -06):** "never creates `.truth/`" covers `--page` and `--check`;
+    `--emit-stripped` writes only when `.truth/` exists, else exit 2. Default: yes.
+15. **Ignoring the copy (E-DASH-06):** `--emit-stripped` adds `dashboard-lint/` to `.truth/.gitignore`
+    when missing. Default: yes.

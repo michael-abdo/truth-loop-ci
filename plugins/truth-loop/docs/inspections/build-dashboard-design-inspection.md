@@ -1,4 +1,4 @@
-verdict: pass
+verdict: pass (revision 8)
 
 Inspects `docs/design/build-dashboard-design.md` through 4 rounds by a second model, read-only, under the I2 severity rule (only a contradiction, a fail-open, an untestable line, a missing id or Pass/fail line, or a project name blocks).
 
@@ -11,3 +11,9 @@ Inspects `docs/design/build-dashboard-design.md` through 4 rounds by a second mo
 
 ## Non-blocking, taken as open questions with defaults
 - How the page reads the config: import `evaluate_runner` and pass it the replayed rows (open question 11, added at e14a3bb).
+
+## Revisions 5–8 (2026-11-21, owner's intent: each project's own visuals made at Design Docs)
+- Revision 5 (a332940): fail, 3 blockers: lint had no gate row (fail-open); colour across slugs undefined, no ring tag; design docs and ids undefined.
+- Revision 6 (ed3d17a): fail, 1 blocker: a stripped-page hash had no real file behind it.
+- Revision 7 (b5e2145): fail, 1 blocker: the copy was written inside the checker, after the gate's input check (first run refuses; stale copy resumes).
+- Revision 8 (8913b0c): **verdict: pass.** Non-blocking: `.truth/` creation and ignoring the copy, recorded as open questions 14 and 15.
