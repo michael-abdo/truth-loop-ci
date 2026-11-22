@@ -1,5 +1,6 @@
-# Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
+# Build dashboard — design elements (each project's own visuals, colored by the ledger)
 
+Signed off by the owner 2026-11-21 on revision 8 (commit 4c06181), all 15 open-question defaults as written. Scope: the last part of the Design Docs phase (signed pictures become tagged visuals that track status); the skill that pulls sources, runs the owner's revision loop and the stakeholder loop gets its own design (design-docs skill).
 Revision 8 (2026-11-21): a workflow step writes the stripped copy before the lint gate call.
 Revision 7 (2026-11-21): the lint's stripped page becomes a real file the row hashes, and the chip re-strips the live page.
 Revision 6 (2026-11-21): closes revision 5's 3 inspection findings (the lint gets its own gate row, a shape across slugs takes the worst color plus a `data-ring` tag, design docs and element ids defined).
