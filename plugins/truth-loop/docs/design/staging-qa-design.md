@@ -1,6 +1,8 @@
 # Staging and owner test — design elements (one QA check set, run twice)
 
-Revision 3 (2026-11-21). Draft for inspection and sign-off; nothing here builds yet.
+Signed off by the owner 2026-11-21 on revision 3 (commit 690f9f2), all 17 open-question defaults as written. Nothing here builds yet.
+
+Revision 3 (2026-11-21).
 
 Revision 2 note. An independent inspection failed revision 1. Fixes:
 - B1: staging evidence now rides in one fixed-path manifest; the resume probe and the row use the same four inputs (E-STAGE-06, E-STAGE-07).
