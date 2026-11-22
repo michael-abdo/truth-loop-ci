@@ -56,7 +56,7 @@ DETAIL_CAP = 100
 LINE_CAP = 65536
 DEFAULT_TIMEOUT = 540
 GATE_MARGIN = 60
-TIMEOUT_CEILING = 10 ** 9
+TIMEOUT_CEILING = 10 ** 6  # as gate_phase.py clamps; keeps n + 180 far under what subprocess accepts
 DEFAULT_CONFIG = ".truth/pipeline.toml"
 SINGLE_FLAGS = ("--repo", "--slug", "--handoff", "--tier", "--config", "--timeout")
 REPEAT_FLAGS = ("--code-path", "--owned")
@@ -183,7 +183,7 @@ def parse(argv, sub):
             return None, "--timeout " + repr(a["timeout"]) + " must be ASCII digits and at least 1"
         # a very long digit string stays valid; it clamps to a ceiling far past any real wait (never int() on it)
         digits = a["timeout"].lstrip("0")
-        a["timeout"] = int(digits) if len(digits) <= len(str(TIMEOUT_CEILING)) else TIMEOUT_CEILING
+        a["timeout"] = min(int(digits), TIMEOUT_CEILING) if len(digits) <= len(str(TIMEOUT_CEILING)) else TIMEOUT_CEILING
     elif sub == "check":
         return None, "--timeout is required"
     else:
@@ -450,7 +450,7 @@ def drive(argv):
     cmd = gate_call(c, force=not (proof_ok and commit_ok))
     try:
         p = subprocess.run(cmd, cwd=repo, env=child_env(), capture_output=True, timeout=a["timeout"] + 180)
-    except (OSError, subprocess.SubprocessError) as e:
+    except (OSError, ValueError, OverflowError, subprocess.SubprocessError) as e:
         refuse("driver_void", "gate_phase.py gave no answer (" + type(e).__name__ + ")")
     ans = one_object(decode(p.stdout))
     if ans is None:
@@ -611,7 +611,7 @@ def run_step(c):
                 p = subprocess.run(argv, cwd=repo, env=child_env(), capture_output=True, timeout=n)
             except subprocess.TimeoutExpired:
                 return "RESULT_UNREADABLE", ["the adapter ran past " + str(n) + " s"]
-            except (OSError, subprocess.SubprocessError) as e:
+            except (OSError, ValueError, OverflowError, subprocess.SubprocessError) as e:
                 return "RESULT_UNREADABLE", ["the adapter did not start (" + type(e).__name__ + ")"]
             if p.returncode != 0:
                 return "RESULT_UNREADABLE", ["the adapter exited " + str(p.returncode)]
@@ -626,7 +626,7 @@ def run_step(c):
                 p = subprocess.run(shlex.split(command), cwd=repo, env=env, capture_output=True, timeout=n)
             except subprocess.TimeoutExpired:
                 return "RESULT_UNREADABLE", ["the test command ran past " + str(n) + " s"]
-            except (OSError, ValueError, subprocess.SubprocessError) as e:
+            except (OSError, ValueError, OverflowError, subprocess.SubprocessError) as e:
                 return "RESULT_UNREADABLE", ["the test command did not start (" + type(e).__name__ + ")"]
             c["run_exit"] = p.returncode
             if p.returncode != 0:
