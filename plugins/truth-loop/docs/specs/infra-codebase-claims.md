@@ -2,10 +2,10 @@
 
 > source: ../design/infra-codebase-design.md sha256:77dee56d5011a49a4f42d67325cbe05aca37f666b9813a6085775871701dba86
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
-> source: ledger-claims.md sha256:b3e10a69f45750dc2131477f4dcf9d9b4edabadca5a282997ba68ef6708070ce
-> source: pipeline-config-claims.md sha256:efb5a2e5a0e12fac2fd80d31038708c332d377fc76d6152d1376d660ad9d4d05
-> source: gate-phase-claims.md sha256:e3baa9577d6170754557500047dfdc7a6c2088d8f16e50d544051b467162ef33
-> source: truth-phases-claims.md sha256:7476c5b93ea080604fcb17c2f3edd7a85063019356ebb18ba3235c82e2a790d3
+> source: ledger-claims.md sha256:a078f11446ff268166b299e32aac44a311fed73bce5ea68fafcdb15817cda3f6
+> source: pipeline-config-claims.md sha256:77358f175565d8ab965ada8b5a4a061743042632975386050d435441e986626c
+> source: gate-phase-claims.md sha256:e9df580b2cee013273a270b2b9bb794e02ab41fffa8e4cdd44ea468c8b8234e8
+> source: truth-phases-claims.md sha256:7e9c1ea650f121a013e3fe352599d3d54cf0ec07bc5a9b1de729526261c7b959
 > source: ../../skills/pipeline/scripts/truth_gate.py sha256:7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b
 > source: ../../skills/execute/scripts/check_handoff.py sha256:b25d071fed81bbf29fb3f151201ebe65579f5672262d131d2548ff22e1ff74fe
 > source: ../../skills/truth-telling/scripts/write_handoff.py sha256:37ecca80bd84c5973dd12c182cedb0230bd07e31c8e81ceae42662a88ffa5035

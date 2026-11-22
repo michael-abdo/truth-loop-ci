@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "infra-codebase",
   "claims_path": "plugins/truth-loop/docs/specs/infra-codebase-claims.md",
-  "claims_commit_sha": "a779d54",
+  "claims_commit_sha": "5f963d032c990d14bbcaf6b4720e601b585f6809",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py",
   "test_files": [
     {
@@ -3571,11 +3571,11 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "a779d54f82ca4c7c0954369754ecefdbaae92660",
+  "tests_worktree_head": "5f963d032c990d14bbcaf6b4720e601b585f6809",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/infra-codebase-claims-map.json",
-    "sha256": "469379dbcb48645c462c6915a6aa7cb5d990e1e43355259ce6e2853e96be39c7",
-    "map_hash": "f159b13042821d24445137d534603aa5e889e57009903ee4f44b7482f217c3ba",
+    "sha256": "bf817970b6e1bfac1ce316eeba9e0fd388911ce26a58a1271d7425a03e3a8496",
+    "map_hash": "30d8e57850f96529d11ceb760cc2f0455c378a2e74511ff2ac59ec263232a047",
     "counts": {
       "claims": 27,
       "claims_with_tests": 27,
