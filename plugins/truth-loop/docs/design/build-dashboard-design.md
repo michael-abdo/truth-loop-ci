@@ -1,6 +1,6 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
-Signed off by the owner 2026-11-21 on revision 4 (commit e14a3bb), all 11 open-question defaults as written.
+Revision 5 (2026-11-21): the owner's intent made explicit: the Design Docs step makes each project's OWN visuals, which become the build's pictures for the whole build, with the status toggle. Revision 4's sign-off (e14a3bb) covered the fixed-pictures version; revision 5 needs a new sign-off.
 Revision 4 (2026-11-21): infra-proof reads the required proof list from the project config, so a missing proof never reads green.
 Revision 3 (2026-11-21): closed the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
 Revision 2 (2026-11-21): closed the 8 blocking findings of the first inspection (arg name clash, the
@@ -39,24 +39,29 @@ byte for byte today's (the C-TRUTH-34 and C-GLUE-04 rule).
 
 A stage the table does not name never colors a shape; the page lists it under "other rows" by name.
 
-#### E-DASH-01 · One generated page per project, kept beside the design docs
-Cites D-PIPE-PHASES. Decision: a new script `dashboard.py --repo R [--slug S ...] --out P` writes one
-self-contained HTML file; the default path is `docs/design/build-dashboard.html` in the adopting repo,
-committed with the design docs. With no `--slug`, the page covers every slug in the ledger. The page
-holds the same five pictures for every project: the pipeline flow (phases in the table's order, with
-its three validation loops), the rings, the same cycle as a line, the V-fold, and the per-ring bars of
-the cost thesis. The bars' heights are part of the drawing (the thesis picture), not data; only their
-color comes from rows, one bar per ring. A toggle shows (a) the pictures as drawn, uncolored, or (b)
-the build status as colors on those same shapes; the page remembers the pick per viewer and works
-without that memory. A table under the legend lists one row per slug (a slice of work), with one
-colored chip per phase. Why this one: the pictures already explain the pipeline; coloring them answers
-"where are we" without new reading. What the other costs: a text report (one more thing to read); a
-hosted page (a server to run, and private data leaves the repo). What this one costs: one more
-committed file that changes with each run. Pass/fail: running the script on a repo with two slugs
-writes one file that opens offline and shows five pictures and a two-row table.
+#### E-DASH-01 · The Design Docs step makes the project's own visuals; they serve the whole build
+Cites D-PIPE-PHASES. Decision: while writing the design docs, the design author also writes one
+self-contained HTML file, `docs/design/build-dashboard.html` in the adopting repo, committed with the
+design docs and signed off with them. It holds the pictures that explain THIS project (its flow, its
+parts, its rings, whatever the design needs), started from the plugin's starter template (E-DASH-05).
+Every shape that stands for a pipeline phase carries `data-phase="<phase>"` (a name from the phase
+table); every shape that stands for a design element carries `data-element="<element id>"` (an id from
+the project's design docs). A toggle shows (a) the pictures as drawn, uncolored, or (b) the build
+status as colors on those same shapes; the page remembers the pick per viewer and works without that
+memory. A table under the legend lists one row per slug, one chip per phase. The pictures stay the
+author's for the whole build; only the status data block (E-DASH-02) ever changes by script. Why this
+one: the pictures made to explain the design are the ones people already read, so coloring them
+answers "where are we" in the project's own terms. What the other costs: one fixed set of pipeline
+pictures for every project (says nothing about the project's own parts); a page drawn after the build
+(too late to guide it). What this one costs: the design author draws and tags the pictures, and a tag
+can drift from the docs (E-DASH-06 checks it). Pass/fail: a repo whose design docs hold a tagged page
+renders status colors on its own shapes; the uncolored view equals the page as the author wrote it,
+byte for byte outside the data block.
 
 #### E-DASH-02 · Status comes only from the committed ledger; no command sets a color
-Cites D-PIPE-M1. Decision: the script replays `.truth/ledger.jsonl` in memory and reads the files the
+Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --page P` rewrites only the status data
+block of the page at `P` (between two fixed marker comments), never the pictures; a page with no
+markers, or two pairs, exits 2 and writes nothing. The script replays `.truth/ledger.jsonl` in memory and reads the files the
 rows name. It never opens or writes `ledger.db`, never creates `.truth/`, takes no status flag and
 reads no hand-kept list. A replay fault (a line that does not parse, a row missing a needed field)
 exits 2 and writes no page. Per slug and gate phase, the latest row for that stage decides the color:
@@ -71,7 +76,8 @@ legend says so. Sign-off phases read the slug's elements from link rows with `fr
 no element → grey; any element whose latest verdict says no → red; any element with no verdict → grey;
 every element's latest verdict yes → green. A ring (and its bar) takes: red if any of its phases is
 red; else amber if any is amber, or if it mixes green with grey (work started, not finished); else
-green if all are green; else grey. A picture shape takes its phase's color. Why this one: the same
+green if all are green; else grey. A shape tagged `data-phase` takes its phase's color. A shape tagged `data-element` takes that
+element's latest sign-off verdict: yes → green, no → red, none → grey; an id no link row names → grey. Why this one: the same
 derived-only rule as `ledger.py pills`, so the page cannot say more than the ledger, and a fresh clone
 renders the same page as the machine that ran the build. What the other costs: a status list a person
 edits (stale without warning, the reason for this design); reading `ledger.db` (gitignored, missing
@@ -81,7 +87,7 @@ is edited it shows amber naming that file; after that file is deleted it still s
 green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red; a runner with a passing canary row and a required lint proof with no row is not green. A failed latest `spec-inspection` row without a model reads red (a failed latest row wins). Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
 
 #### E-DASH-03 · The page can prove it is current
-Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --check --out P` renders in memory and
+Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --check --page P` renders in memory and
 compares with the file at `P`: exit 0 when the bytes match; exit 1 when they differ, with one line
 naming the first phase whose color changed, or `text only` when colors match but a chip's text differs, or `time only` when only the ledger time differs; exit 2 on bad inputs
 or when `P` does not exist. The page prints the `at` of the newest ledger row it read, labeled "ledger
@@ -95,7 +101,7 @@ page exits 1 and names `review`; after a re-render it exits 0; with `P` deleted 
 #### E-DASH-04 · The workflow refreshes the page after each phase
 Cites D-PIPE-PHASES. Decision: the new optional workflow arg `build_page` (a repo-relative path). With
 it present, after each phase that writes a ledger row (pass or fail) and before the next phase starts
-or the run stops, and once more at the end of the run (so a run where every phase resumes still writes the page), a mechanical step runs `dashboard.py --repo <repo> --slug <slug> --out <build_page>`
+or the run stops, and once more at the end of the run (so a run where every phase resumes still writes the page), a mechanical step runs `dashboard.py --repo <repo> --page <build_page>`
 and reads back the JSON it printed (keys `ok`, `out`, `changed`). A non-zero exit or an answer that
 does not parse writes one log line naming the exit and never changes the run's result (the page is a
 view, never a gate). With the arg absent, nothing runs. A bad `build_page` (not a string, absolute, or
@@ -107,16 +113,28 @@ that stops at a failed `review` leaves a page showing spec, spec-inspection, das
 test green, review red, later phases grey; the same run with a script that always exits 1 returns the
 same `stopped_at` and logs one line per phase; a run where every phase resumes still writes the page.
 
-#### E-DASH-05 · Self-contained and project-agnostic
-Cites D-PIPE-AGNOSTIC. Decision: the page template lives in the plugin
-(`skills/pipeline/templates/build-dashboard.html`); the script fills one data block in it and writes
-the result. The output holds no network call, no external script, font or style, and no machine path;
-labels come from the plugin's own phase names plus the slug names in the ledger. The colors meet
-contrast in light and dark modes. Python stays stdlib. Why this one: a page a person can open from a
-clone, on any machine, with nothing running. What the other costs: a chart library (a download, a
-version to pin). What this one costs: the five pictures drawn in plain SVG by the template. Pass/fail:
-`agnostic_check` passes on the template and on a rendered page; the rendered page loads with the
-network off.
+#### E-DASH-05 · A starter template; the page stays self-contained and agnostic
+Cites D-PIPE-AGNOSTIC. Decision: the plugin ships a starter at
+`skills/pipeline/templates/build-dashboard.html`: the marker comments with an empty data block, the
+toggle, the legend, the slug table and the fixed coloring script, plus the pipeline pictures as an
+example the author may keep, change or replace. The script that colors shapes reads only the data
+block and the tags. The page holds no network call, no external script, font or style, and no machine
+path; the colors meet contrast in light and dark modes. Python stays stdlib. Why this one: a page a
+person can open from a clone, on any machine, with nothing running. What the other costs: a chart
+library (a download, a version to pin). What this one costs: pictures drawn in plain SVG. Pass/fail:
+`agnostic_check` passes on the starter and on a filled page; the filled page loads with the network
+off.
+
+#### E-DASH-06 · Design inspection checks the visuals
+Cites D-PIPE-PHASES. Decision: `dashboard.py --repo R --page P --lint` exits 0 when the page has one
+marker pair, at least one `data-phase` shape, every `data-phase` names a phase in the table, every
+`data-element` names an element id in the repo's design docs, and every design element id has at least
+one shape; else exit 1 with one line per fault; exit 2 when `P` or the design docs cannot be read. The
+spec-inspection step runs it as part of inspecting the design docs, so a page that drifts from the docs
+fails there; no new phase. Why this one: the pictures only help if each tag points at something real.
+What the other costs: no check (a renamed element silently stays grey forever). What this one costs:
+the design author tags every element. Pass/fail: a page tagging `E-X-09` that the docs do not hold
+exits 1 naming it; a design element with no shape exits 1 naming it; a page with no marker exits 1.
 
 ## Non-goals
 - No new phase and no change to any gate's verdict; the page only shows what rows already say.
@@ -132,9 +150,10 @@ network off.
    not look like work in progress.
 3. **"Building now" (E-DASH-02):** the ledger holds no row while a phase runs. Default: no such
    color; amber means stale or partly done only. A later slice may add a start row.
-4. **The plugin's own 2.0.0 tracker:** once built, does the hand-made local page give way to the
-   rendered one (one row per slice slug)? Default: yes; the build-order table stays prose in
-   PIPELINE.md.
+4. **The plugin's own 2.0.0 tracker:** the hand-made local page already has a STATUS block and the
+   pictures; once built, it moves into `docs/design/build-dashboard.html` with tags, and its data
+   block fills from the ledger. Default: yes; the owner picks at cutover whether build-order steps
+   with no ledger row keep a hand-set "in progress" mark.
 5. **Clock-bound passes:** a `dashboard-match` pass depends on the pull's age. Default: the chip shows
    the row's age; a pass older than 24 h reads amber.
 6. **`dashboard: false`:** leaves no dashboard-match row, so the chip reads grey. Default: label it
@@ -148,3 +167,5 @@ network off.
    loop reaches outside systems. Default: ring 1.
 11. **How the page reads the config (E-DASH-02):** Default: import `pipeline_config.py`'s
     `evaluate_runner` and pass it the replayed rows; the claims pin the call.
+12. **Refresh scope (E-DASH-04):** the refresh fills the block for every slug in the ledger, never one
+    slug, so a shared page never drops a slug. Default: yes.
