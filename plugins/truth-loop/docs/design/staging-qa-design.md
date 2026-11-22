@@ -1,12 +1,13 @@
 # Staging and owner test — design elements (one QA check set, run twice)
 
-Revision 2 (2026-11-21). Draft for inspection and sign-off; nothing here builds yet.
+Revision 3 (2026-11-21). Draft for inspection and sign-off; nothing here builds yet.
 
 Revision 2 note. An independent inspection failed revision 1. Fixes:
 - B1: staging evidence now rides in one fixed-path manifest; the resume probe and the row use the same four inputs (E-STAGE-06, E-STAGE-07).
 - B2: chips stay on the plain latest-row rule of the signed dashboard design; the extra chip text moves to a named follow-up dashboard revision that needs its own sign-off (E-STAGE-11, open question 17).
 - B3: the staging chip shows state only; per-check counts stay in the report, so the owner sees no partial staging result (E-STAGE-11).
 - B4: a gate checker that cannot decide exits 2, and the phase driver (`gate_phase.py`) records a fail row with `no_verdict` leading the report. Checks outside the gate (`--build`, `qa_owner.py prepare`) refuse with no row (gate exit rule below).
+- Revision 3 (round 2 passed; non-blocking): the `mike-test` chip reads grey only with no staging pass and no earlier `mike-test` row; `driver_version` is the script's sha256 of the adapter files, never the driver's word; E-STAGE-03 refusals exit 2 with a fail row and `no_verdict` first; E-STAGE-06 puts `blocked=1` in the `qa:` line.
 - Also: pills wording and the `validated` rule; `--ring 2` needs the staging row green on the same hashes; `driver_version` in the build record; the driver timeout lives in the workflow step; the dashboard open question number; where the new phases land in PIPELINE.md; `--build` refuses until a `codebase` row exists; a driver could fake agreeing values and the owner pass is the control.
 
 Design doc for two pipeline phases that PIPELINE.md draws as boxes with no code behind them:
@@ -189,7 +190,7 @@ and no agent's word counts. What the other costs: a hash only in the report (an 
 text there); a signed copy of the file per ring (two copies, the drift again). What this one costs: a
 canonical form to define and to keep stable. Pass/fail: the owner runs `--same-set` and reads one
 line, `same-set ok sha=<12 hex>`; after a one-character edit to the file it exits 1 naming both rows;
-a ring-2 results file that lacks one id is refused; one that rewords an `expect_text` is refused.
+a ring-2 results file that lacks one id exits 2, a fail row with `no_verdict` first; one that rewords an `expect_text` does the same.
 
 ## Staging (ring 1)
 
@@ -215,7 +216,7 @@ timeout_s   = 900                                    # read by the workflow's ag
 Cites D-PIPE-STAGES (Staging: "deployed build, on the environment the config names"), D-PIPE-RINGS,
 D-PIPE-AGNOSTIC. Decision: before any check runs, `qa_check.py --build` (outside the gate, so a refusal writes no row) reads the config, finds the
 named environment, runs its `build_read` steps through the driver, and writes
-`.truth/qa/<slug>/build.json` (environment name, url, the build id it read, driver name, `driver_version`; no
+`.truth/qa/<slug>/build.json` (environment name, url, the build id it read, driver name, `driver_version`, which the script computes as the sha256 of the adapter files and never takes from the driver; no
 clock value, so the same build and driver give the same bytes). The workflow passes the commit the codebase gate
 passed on; a build id that differs exits 2 with `build_mismatch`: a result for another build says
 nothing about this one. The script exits 2 and writes no row when the config file, the environment, the
@@ -258,7 +259,7 @@ line lists both with their `sha256`. `qa_check.py --ring 1` exits 1 when a check
 no read-back, when a stored hash does not match the file, when `observed` does not occur inside the
 read-back text (an invented value fails), when a check reads `blocked`, or when `expect` does not hold.
 It exits 2 (a fail row, `no_verdict` first) when the results header is missing or the set of ids differs (E-STAGE-03).
-A `blocked` check never counts as a pass; its row reads `fail` with `blocked` leading the report, so a
+A `blocked` check never counts as a pass; its row reads `fail` with `blocked` counted in the `qa:` line, so a
 reader can tell a red page from a dead environment. One fixed-path manifest, `.truth/qa/<slug>/staging/evidence.json`, lists
 every evidence file as `{id, path, sha256}`; the manifest and the results file, `results.json` beside
 it, are inputs of the row, so the row pins the evidence through the manifest and the checker re-hashes
@@ -270,7 +271,7 @@ search or compare). What this one costs: disk for the evidence and a rule that o
 Pass/fail: the owner opens one check's folder and sees a screenshot and a text file in under ten
 seconds; deleting the screenshot and re-running `--ring 1` exits 1 naming the id; editing the read-back so
 the observed value no longer occurs exits 1; one `blocked` check turns the row red with `blocked=1` in the
-first report line.
+`qa:` line.
 
 #### E-STAGE-07 · Resume and stale rules for staging
 Cites D-PIPE-LEDGER, D-PIPE-BUILD, D-PIPE-INVARIANTS (M1). Decision: the workflow first reads the
@@ -394,7 +395,7 @@ passed on the inputs now on disk, amber when a stored input changed or went miss
 new build id, a changed manifest), red when the latest row failed, grey with no row. The staging chip
 shows state only (passed, stale, failed, not run). Per-check counts, `blocked` counts, `same-set` and
 `false_positive` counts stay in the row's report and in `qa_owner.py audit`; no chip carries them, so
-the owner sees no partial staging result before staging passes in full (D-QA-03). With no staging pass the
+the owner sees no partial staging result before staging passes in full (D-QA-03). With no staging pass and no earlier `mike-test` row the
 `mike-test` chip reads grey, the plain "no row" state, and nothing on the page asks him for anything.
 `dashboard.py` stays as it is. Any richer chip text (counts, a same-checks line, a false-positive count)
 needs a named follow-up dashboard revision with its own sign-off (open question 17). Pills keep V5's
@@ -409,7 +410,7 @@ on ring 1 and 2 now (a pill that changes meaning under people who read it). What
 tells him a phase failed, not which check; he reads the report for that. Ring 1 and ring 2 read amber
 at best until both phases write rows; the legend already says so. Pass/fail: the owner opens the
 rendered page and sees, for a repo with 12 checks all passing at staging, a green staging chip with no
-count on it; with one staging check red, the staging chip reads red, the `mike-test` chip reads grey and
+count on it; with one staging check red, the staging chip reads red, the `mike-test` chip (no earlier row) reads grey and
 nothing asks him for anything; after a redeploy the staging chip reads amber; the `verified` and
 `validated` pills read the same as before the change on an unchanged ledger (a test compares the two
 `pills` outputs).
