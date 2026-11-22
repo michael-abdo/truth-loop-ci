@@ -4,7 +4,7 @@
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
 > source: ledger-claims.md sha256:a078f11446ff268166b299e32aac44a311fed73bce5ea68fafcdb15817cda3f6
 > source: pipeline-config-claims.md sha256:77358f175565d8ab965ada8b5a4a061743042632975386050d435441e986626c
-> source: gate-phase-claims.md sha256:e9df580b2cee013273a270b2b9bb794e02ab41fffa8e4cdd44ea468c8b8234e8
+> source: gate-phase-claims.md sha256:e3baa9577d6170754557500047dfdc7a6c2088d8f16e50d544051b467162ef33
 > source: truth-phases-claims.md sha256:7e9c1ea650f121a013e3fe352599d3d54cf0ec07bc5a9b1de729526261c7b959
 > source: ../../skills/pipeline/scripts/truth_gate.py sha256:7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b
 > source: ../../skills/execute/scripts/check_handoff.py sha256:b25d071fed81bbf29fb3f151201ebe65579f5672262d131d2548ff22e1ff74fe
@@ -55,7 +55,7 @@ python3 -I skills/truth-telling/scripts/claims_check.py --root . \
 |---|---|---|---|
 | C-LEDGER-05 `ship` sentence and `test_C_LEDGER_05_pills_from_gate_and_signoff` (`test_ledger.py` 116–123; the row at line 120) | verified = the latest `ship` row passed | C-CODE-08 | the retire commit re-pins the test to `codebase` |
 | C-CFG-01 and C-CFG-05 text | `adapter` reads UNKNOWN_KEY; the hashed set holds workflow, shards, merge, infra | C-INFRA-04, C-INFRA-05 | text only, no test changes |
-| C-GATE-11 naming rule | the checker name always comes from argv | C-INFRA-01, C-INFRA-02 | text only |
+| C-GATE-11 naming rule | the checker name always comes from argv | C-INFRA-01, C-INFRA-02 | text only; the C-GATE-11 text stays unchanged because C-TRUTH-36e locks `gate-phase-claims.md` byte for byte, and C-INFRA-01 and C-INFRA-02 govern `--checker-name` |
 | C-TRUTH-21 text | base equality holds when truth is absent | C-INFRA-15 | text only |
 | C-TRUTH-23 text | four truth hits end the run | C-CODE-12 (only when neither new arg is present) | text only |
 
