@@ -1,5 +1,6 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
+Signed off by the owner 2026-11-21 on revision 4 (commit e14a3bb), all 11 open-question defaults as written.
 Revision 4 (2026-11-21): infra-proof reads the required proof list from the project config, so a missing proof never reads green.
 Revision 3 (2026-11-21): closed the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
 Revision 2 (2026-11-21): closed the 8 blocking findings of the first inspection (arg name clash, the
