@@ -145,3 +145,5 @@ network off.
    so rings 0, 1 and 3 cannot read green. Default: the legend says so.
 10. **Phase → ring map (table above):** dashboard-match sits in ring 1 with the spec box, though its
    loop reaches outside systems. Default: ring 1.
+11. **How the page reads the config (E-DASH-02):** Default: import `pipeline_config.py`'s
+    `evaluate_runner` and pass it the replayed rows; the claims pin the call.
