@@ -6,7 +6,7 @@ Revision 2 note. An independent inspection failed revision 1. Fixes:
 - B1: staging evidence now rides in one fixed-path manifest; the resume probe and the row use the same four inputs (E-STAGE-06, E-STAGE-07).
 - B2: chips stay on the plain latest-row rule of the signed dashboard design; the extra chip text moves to a named follow-up dashboard revision that needs its own sign-off (E-STAGE-11, open question 17).
 - B3: the staging chip shows state only; per-check counts stay in the report, so the owner sees no partial staging result (E-STAGE-11).
-- B4: a gate checker that cannot decide exits 2, and the driver records a fail row with `no_verdict` leading the report. Checks outside the gate (`--build`, `qa_owner.py prepare`) refuse with no row (gate exit rule below).
+- B4: a gate checker that cannot decide exits 2, and the phase driver (`gate_phase.py`) records a fail row with `no_verdict` leading the report. Checks outside the gate (`--build`, `qa_owner.py prepare`) refuse with no row (gate exit rule below).
 - Also: pills wording and the `validated` rule; `--ring 2` needs the staging row green on the same hashes; `driver_version` in the build record; the driver timeout lives in the workflow step; the dashboard open question number; where the new phases land in PIPELINE.md; `--build` refuses until a `codebase` row exists; a driver could fake agreeing values and the owner pass is the control.
 
 Design doc for two pipeline phases that PIPELINE.md draws as boxes with no code behind them:
