@@ -1,6 +1,7 @@
 # Build dashboard — design elements (a picture of the pipeline, colored by the ledger)
 
-Revision 2 (2026-11-21): closes the 8 blocking findings of the first inspection (arg name clash, the
+Revision 3 (2026-11-21): closes the second inspection's 2 findings (infra-proof read per proof; design-signoff excludes demo rows) and takes its 5 suggested defaults.
+Revision 2 (2026-11-21): closed the 8 blocking findings of the first inspection (arg name clash, the
 store read, the green rule, empty sign-offs, the missing phase and ring tables, cost bars with no data,
 `--check` wording, the refresh command). Draft for sign-off; nothing here builds yet.
 
@@ -21,17 +22,17 @@ byte for byte today's (the C-TRUTH-34 and C-GLUE-04 rule).
 
 | Phase | Ledger source | Ring |
 |---|---|---|
-| design-signoff | signoff rows | 3 |
+| design-signoff | signoff rows whose decision id does not start `DEMO-` | 3 |
 | spec | gate, stage `spec` | 1 |
-| spec-inspection | gate, stage `spec-inspection`, counted only with checker `inspection` and a model named (as `resume` counts it) | 1 |
+| spec-inspection | gate, stage `spec-inspection`, counted only with checker `inspection` and a model named (as `resume` counts it); a latest row without them reads amber, reason `not an inspection row` | 1 |
 | dashboard-match | gate, stage `dashboard-match` | 1 |
 | claim · test · review · handoff | gate, stage of the same name | 0 |
 | build | gate, stage `build` (no phase writes it yet: grey) | 0 |
-| infra-proof | gate, every stage `infra:<runner>`; the phase takes the ring rule below over all runners | 0 |
+| infra-proof | gate, every stage `infra:<runner>`, latest row per (stage, checker), as `pipeline_config.py` reads a proof; any red proof → red, any amber → amber, green only when every proof is green, no row → grey | 0 |
 | codebase | gate, stage `codebase` (no phase writes it yet: grey) | 0 |
 | staging | gate, stage `staging` (none yet: grey) | 1 |
 | mike-test | gate, stage `mike-test` (none yet: grey) | 2 |
-| demo | signoff rows, decision ids starting `DEMO-` | 3 |
+| demo | signoff rows whose decision id starts `DEMO-` (a new convention: the demo sign-off writer must use it; the pipeline's demo phase, not built yet, adopts it) | 3 |
 | trail | gate, stage `trail` (none yet: grey) | 3 |
 
 A stage the table does not name never colors a shape; the page lists it under "other rows" by name.
@@ -75,12 +76,12 @@ edits (stale without warning, the reason for this design); reading `ledger.db` (
 on a clone, stale after a pull). What this one costs: phases with no gate row stay grey even when work
 on them has started. Pass/fail: a slug whose `handoff` row passed shows green; after one stored input
 is edited it shows amber naming that file; after that file is deleted it still shows amber, never
-green; with the edit undone it shows green; a slug with no element links shows design-signoff grey.
+green; with the edit undone it shows green; a slug with no element links shows design-signoff grey; a `DEMO-` yes leaves design-signoff unchanged; an `infra:<runner>` stage whose canary failed and whose later lint passed reads red. Ring rule: a ring with one red and one amber phase reads red, one green and one grey reads amber, all grey reads grey.
 
 #### E-DASH-03 · The page can prove it is current
 Cites D-PIPE-M1. Decision: `dashboard.py --repo R [--slug S ...] --check --out P` renders in memory and
 compares with the file at `P`: exit 0 when the bytes match; exit 1 when they differ, with one line
-naming the first phase whose color changed, or `time only` when no color changed; exit 2 on bad inputs
+naming the first phase whose color changed, or `text only` when colors match but a chip's text differs, or `time only` when only the ledger time differs; exit 2 on bad inputs
 or when `P` does not exist. The page prints the `at` of the newest ledger row it read, labeled "ledger
 time", never the clock at render time, so the same ledger and the same files render the same bytes.
 Why this one: a committed page can still go stale between runs; `--check` turns staleness into a red
@@ -92,7 +93,7 @@ page exits 1 and names `review`; after a re-render it exits 0; with `P` deleted 
 #### E-DASH-04 · The workflow refreshes the page after each phase
 Cites D-PIPE-PHASES. Decision: the new optional workflow arg `build_page` (a repo-relative path). With
 it present, after each phase that writes a ledger row (pass or fail) and before the next phase starts
-or the run stops, a mechanical step runs `dashboard.py --repo <repo> --slug <slug> --out <build_page>`
+or the run stops, and once more at the end of the run (so a run where every phase resumes still writes the page), a mechanical step runs `dashboard.py --repo <repo> --slug <slug> --out <build_page>`
 and reads back the JSON it printed (keys `ok`, `out`, `changed`). A non-zero exit or an answer that
 does not parse writes one log line naming the exit and never changes the run's result (the page is a
 view, never a gate). With the arg absent, nothing runs. A bad `build_page` (not a string, absolute, or
@@ -139,5 +140,7 @@ network off.
 7. **Sign-off after a design edit:** a sign-off is not pinned to the design's bytes yet (PIPELINE.md
    decision row 6 pending). Default: the legend says so.
 8. **Refusals:** a refusal writes no row, so the page shows the phase unchanged. Default: yes.
-9. **Phase → ring map (table above):** dashboard-match sits in ring 1 with the spec box, though its
+9. **Rings read amber for now:** build, codebase, staging, mike-test and trail write no rows yet,
+   so rings 0, 1 and 3 cannot read green. Default: the legend says so.
+10. **Phase → ring map (table above):** dashboard-match sits in ring 1 with the spec box, though its
    loop reaches outside systems. Default: ring 1.
