@@ -42,5 +42,6 @@ Build steps that close gaps, lowest first:
 - **Step 4** closes: BOX-06, BOX-08, INV-I3, INV-I4, INFRA-03
 - **Step 7** closes: BOX-01, BOX-02, BOX-03, BOX-04, BOX-10, BOX-11, BOX-12, LOOP-RED, LOOP-GREEN, INV-I2, INV-V5, LEDGER, RULE, INFRA-02, INFRA-04
   - Slice 2 (truth phases, 2026-11-16) gave claim, test, review and handoff a phase each (`truth_gate.py drive`, the truth step in `pipeline.workflow.js`); the BOX-04, INV-I2 and RULE rows above predate it, so the next conformance run re-reads them.
+  - The infra-proof + codebase slice (2026-11-22) gave infra-proof and codebase a phase each (`infra_gate.py`, `codebase_gate.py`, the infra and codebase steps in `pipeline.workflow.js`), named the proof with `gate_phase.py --checker-name`, hashed the runner key `adapter`, and moved the pill to stage `codebase`; the BOX-08, BOX-12, INFRA-02 and INFRA-04 rows above predate it, so the next conformance run re-reads them.
 - **Step 8** closes: BOX-09, LOOP-PURPLE
 - **No step assigned** (partial, gap text names the fix): BOX-07, RULE-AGNOSTIC
