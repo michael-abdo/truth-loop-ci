@@ -904,6 +904,27 @@ def tweak(r, eid, label, path=DOC):
     return old, new
 
 
+def tweak_decision(r, did, label="Intent"):
+    """Replace one nonce word on the `label:` line of a decision block with a fresh nonce word."""
+    hit = []
+
+    def fn(blk):
+        out = []
+        for ln in blk:
+            if ln.startswith(label + ":") and not hit:
+                m = re.search(r"\b[a-z]{10}\b", ln)
+                if not m:
+                    raise SetupFailed("no nonce word in %s of %s" % (label, did))
+                ln = ln[:m.start()] + nword() + ln[m.end():]
+                hit.append(1)
+            out.append(ln)
+        return out
+    text = edit_block(r.r(DECISIONS), did, 3, 3, fn)
+    if not hit:
+        raise SetupFailed("label %s missing in %s" % (label, did))
+    r.w(DECISIONS, text)
+
+
 def del_elem(r, eid, path=DOC):
     lines = r.r(path).split("\n")
     sp = _span(lines, eid, 4, 4)
@@ -1901,14 +1922,41 @@ def test_39d_no_text_in_any_round_file(mk):
 
 # ---------------------------------------------------------------- C-DDS-40
 def test_40a_change_without_cause_reads_red(mk):
-    """@claim C-DDS-40 — row 40a: an edited Why line and a round started with no cause gives change_no_cause naming the element."""
-    r = build(mk, 4)
+    """@claim C-DDS-40 — row 40a: an edited Why line, an edited decision Intent line and a moved picture, each in a round started with no cause, give change_no_cause naming the changed id; a caused twin of the decision and of the picture reads clean."""
+    base = build(mk, 4)
+    r = base.clone()
     tweak(r, E1, "Why this one")
     r.full_dc()
     run_ok(r, "RO", "start", "--drafter-model", "m1")
     chk("path_is", path=rfile(2), found=r.exists(rfile(2)), want=True)
     res, a = dc(r, "--only", "rounds")
     chk("finding", code=res.code, answer=a, find="change_no_cause", names=[E1])
+    r = base.clone()
+    tweak_decision(r, "D-X-01")
+    r.full_dc()
+    run_ok(r, "RO", "start", "--drafter-model", "m1")
+    res, a = dc(r, "--only", "rounds")
+    chk("finding", code=res.code, answer=a, find="change_no_cause", names=["D-X-01"])
+    twin = base.clone()
+    tweak_decision(twin, "D-X-01")
+    twin.full_dc()
+    run_ok(twin, "RO", "start", "--drafter-model", "m1", "--cause", "S-02#L1-3")
+    res, a = dc(twin, "--only", "rounds")
+    chk("no_finding", answer=a, find="change_no_cause", names=["D-X-01"])
+    r = base.clone()
+    r.w(PAGE, page_html(rect(E1), rect(E2)))
+    r.must(next_round(r), "RO start round 2")
+    pic_twin = r.clone()
+    r.w(PAGE, page_html(rect(E2), rect(E1)))
+    r.full_dc()
+    run_ok(r, "RO", "start", "--drafter-model", "m1")
+    res, a = dc(r, "--only", "rounds")
+    chk("finding", code=res.code, answer=a, find="change_no_cause", names=["p1"])
+    pic_twin.w(PAGE, page_html(rect(E2), rect(E1)))
+    pic_twin.full_dc()
+    run_ok(pic_twin, "RO", "start", "--drafter-model", "m1", "--cause", "S-02#L1-3")
+    res, a = dc(pic_twin, "--only", "rounds")
+    chk("no_finding", answer=a, find="change_no_cause", names=["p1"])
 
 
 def test_40b_change_with_cause_reads_clean(mk):
