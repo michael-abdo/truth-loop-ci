@@ -10,7 +10,8 @@
     "the rerun, owner-session or workflow sentence missing",
     "a script file missing",
     "a stray file at the skill root",
-    "a deny-list word in the skill"
+    "a deny-list word in the skill",
+    "a real model family or model id in the skill"
   ],
   "why": "SKILL.md and the skill folder are plain text and file names, so the judges can read planted layouts: each row's judge must read the plausible layout green and every planted layout red for the named reason.",
   "rows": [
@@ -20,7 +21,8 @@
     "01d",
     "01e",
     "01f",
-    "01g"
+    "01g",
+    "01h"
   ],
   "cases": {
     "01a": {
@@ -574,6 +576,28 @@
           "fault": "exits 2 on the plugin, wanted 0"
         }
       ]
+    },
+    "01h": {
+      "setup": "the SKILL.md the generator writes with no edit (the plausible layout), and the same text with a real model id appended as its last line (the planted layout)",
+      "call": "read SKILL.md through the model-name judge of row 01h",
+      "twin": "the plausible text names no model and reads green; the planted text reads red for the model it holds",
+      "expected": "no model family (opus, sonnet, haiku, fable) and no claude- model id in SKILL.md; the appended id reads red",
+      "green": [
+        {
+          "name": "SKILL.md as the generator writes it",
+          "judge": "text",
+          "row": "01h"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a real model id appended to SKILL.md",
+          "judge": "text",
+          "row": "01h",
+          "op": "append:claude-opus-5-5",
+          "fault": "claude-opus-5-5"
+        }
+      ]
     }
   },
   "mutants": [
@@ -851,6 +875,36 @@
           }
         ],
         "fault": "wanted 1"
+      }
+    },
+    {
+      "id": "m01-real-model-id",
+      "violation": "a real model family or model id in the skill",
+      "plant": "a real model id appended to SKILL.md as its last line",
+      "rows": [
+        "01h"
+      ],
+      "outcome": {
+        "name": "a real model id appended to SKILL.md",
+        "judge": "text",
+        "row": "01h",
+        "op": "append:claude-opus-5-5",
+        "fault": "claude-opus-5-5"
+      }
+    },
+    {
+      "id": "m01-model-family-name",
+      "violation": "a real model family or model id in the skill",
+      "plant": "a model family name written into SKILL.md as a sentence",
+      "rows": [
+        "01h"
+      ],
+      "outcome": {
+        "name": "a model family name written into SKILL.md",
+        "judge": "text",
+        "row": "01h",
+        "op": "append:Use sonnet for the drafter.",
+        "fault": "'sonnet'"
       }
     }
   ]

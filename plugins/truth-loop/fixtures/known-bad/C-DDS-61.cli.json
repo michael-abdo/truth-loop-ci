@@ -6,7 +6,8 @@
     "An off-list value that exits 0 or 1",
     "writes a line, a row or a file",
     "prints a traceback",
-    "a listed value refused"
+    "a listed value refused",
+    "a capitalized or empty listed value accepted, though the lists are exact"
   ],
   "why": "Each of the ten closed lists has one oracle, the usage triple for an off-list word plus a twin with a listed word, so a planted word that runs, exits 1, writes first, raises, or a listed word that gets refused must read red.",
   "rows": [
@@ -182,6 +183,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "the capitalized word Session is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty kind is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -368,6 +385,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -546,6 +579,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -709,6 +758,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -887,6 +952,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1050,6 +1131,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1228,6 +1325,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1406,6 +1519,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1584,6 +1713,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1747,6 +1892,22 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a capitalized first word is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "an empty value is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     }
@@ -2108,6 +2269,40 @@
         "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
         "err": "",
         "fault": "stdout is not one JSON object on one line"
+      }
+    },
+    {
+      "id": "m61-capitalized-value-accepted",
+      "violation": "a capitalized or empty listed value accepted, though the lists are exact",
+      "plant": "the capitalized listed word Session is accepted and a line written",
+      "rows": [
+        "61a"
+      ],
+      "outcome": {
+        "name": "the capitalized word Session is accepted and a line written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-empty-value-accepted",
+      "violation": "a capitalized or empty listed value accepted, though the lists are exact",
+      "plant": "an empty source kind is accepted and a row written",
+      "rows": [
+        "61a"
+      ],
+      "outcome": {
+        "name": "an empty kind is accepted and a row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
       }
     }
   ]

@@ -10,7 +10,8 @@
     "`exit` 0 on a process exit 1",
     "an exit code of 3 or more",
     "a Traceback",
-    "a failing DC group run that leaves the result file as it was"
+    "a failing DC group run that leaves the result file as it was",
+    "an exit 2 call with stdout, a stderr count other than one, a blank line, a Traceback or can't open file"
   ],
   "why": "The shared exit contract is a pure judge over each call's exit, stdout and stderr, and the result file is read from disk, so planted Answers of every bad shape must read red and the plain shapes must read green.",
   "rows": [
@@ -18,7 +19,8 @@
     "03b",
     "03c",
     "03d",
-    "03e"
+    "03e",
+    "03f"
   ],
   "cases": {
     "03a": {
@@ -453,8 +455,8 @@
       ]
     },
     "03d": {
-      "setup": "the sweep: the G0 to G7 flow, one refused call, and the usage faults of every script, plus the exit of every call any earlier test made",
-      "call": "collect every exit code of the sweep and of the run",
+      "setup": "the contract sweep alone: the calls logged on the way to G7, one refused CO value add, and every bad call of the sweep makers (not the calls of other tests)",
+      "call": "collect the exit code of every call of the sweep, with the script that made it",
       "twin": "the sweep itself must reach exit 0, exit 1 and exit 2, so a run that never refuses reads red",
       "expected": "no code outside 0, 1 and 2; every script shows both 0 and 2; the sweep shows 0, 1 and 2",
       "green": [
@@ -464,10 +466,10 @@
           "n": 30
         },
         {
-          "name": "30 calls and the run's exit set {0, 1, 2}",
+          "name": "30 calls and the codes 0, 1 and 2 named",
           "judge": "exits",
           "n": 30,
-          "exits": [
+          "codes": [
             0,
             1,
             2
@@ -500,15 +502,15 @@
           "fault": "exit codes outside 0, 1 and 2 appeared"
         },
         {
-          "name": "an earlier test saw exit 4",
+          "name": "one call of the sweep exits 4",
           "judge": "exits",
           "n": 30,
-          "exits": [
-            0,
-            1,
-            2,
-            4
-          ],
+          "plant": {
+            "at": 9,
+            "code": 4,
+            "out": "",
+            "err": ""
+          },
           "fault": "exit codes outside 0, 1 and 2 appeared"
         },
         {
@@ -537,11 +539,17 @@
           "n": 30,
           "skip": "RV",
           "fault": "design_review.py: the sweep saw the exit codes []"
+        },
+        {
+          "name": "the sweep is empty",
+          "judge": "exits",
+          "n": 0,
+          "fault": "the sweep is empty, so the row proves nothing"
         }
       ]
     },
     "03e": {
-      "setup": "the same sweep as row 03d, plus every call any earlier test of the run made",
+      "setup": "the same contract sweep as row 03d",
       "call": "search stdout and stderr of every call for the word Traceback",
       "twin": "the sweep itself must reach every script with an exit 0 or 1, so a script that fails to start reads red",
       "expected": "no Traceback in any call; the sweep holds 100 or more calls; every script answers with exit 0 or 1",
@@ -590,12 +598,15 @@
           "fault": "Traceback appeared in"
         },
         {
-          "name": "an earlier test saw a Traceback",
+          "name": "a Traceback on stderr of an exit 1 call of the sweep",
           "judge": "traces",
           "n": 120,
-          "traces": [
-            "design_cos.py open -> exit 1; stderr='Traceback (most recent call last)'"
-          ],
+          "plant": {
+            "at": 3,
+            "code": 1,
+            "out": "",
+            "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+          },
           "fault": "Traceback appeared in"
         },
         {
@@ -619,6 +630,91 @@
           "n": 120,
           "skip": "DC",
           "fault": "design_check.py never answered with exit 0 or 1"
+        }
+      ]
+    },
+    "03f": {
+      "setup": "the contract sweep of row 03d: every call of it that exits 2",
+      "call": "for each call that exits 2, read its stdout and its stderr",
+      "twin": "the sweep must hold at least one call that exits 2, so a sweep without one reads red",
+      "expected": "stdout empty, exactly one non-blank stderr line, no Traceback and no can't-open-file line on every call that exits 2",
+      "green": [
+        {
+          "name": "30 calls, each exit 2 call prints one usage line",
+          "judge": "exit2",
+          "n": 30
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "an exit 2 call prints an Answer on stdout",
+          "judge": "exit2",
+          "n": 30,
+          "plant": {
+            "at": 10,
+            "code": 2,
+            "out": "{\"ok\": false, \"exit\": 2}\n",
+            "err": "usage: one reason\n"
+          },
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "an exit 2 call prints two stderr lines",
+          "judge": "exit2",
+          "n": 30,
+          "plant": {
+            "at": 11,
+            "code": 2,
+            "out": "",
+            "err": "usage: one reason\nusage: see the manual\n"
+          },
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "an exit 2 call prints a blank stderr line",
+          "judge": "exit2",
+          "n": 30,
+          "plant": {
+            "at": 12,
+            "code": 2,
+            "out": "",
+            "err": "  \n"
+          },
+          "fault": "the stderr line is blank"
+        },
+        {
+          "name": "an exit 2 call holds a Traceback",
+          "judge": "exit2",
+          "n": 30,
+          "plant": {
+            "at": 13,
+            "code": 2,
+            "out": "",
+            "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+          },
+          "fault": "a Traceback"
+        },
+        {
+          "name": "an exit 2 call says can't open file",
+          "judge": "exit2",
+          "n": 30,
+          "plant": {
+            "at": 14,
+            "code": 2,
+            "out": "",
+            "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+          },
+          "fault": "the script file cannot be opened"
+        },
+        {
+          "name": "the sweep holds no call that exits 2",
+          "judge": "exit2",
+          "n": 30,
+          "codes": [
+            0,
+            1
+          ],
+          "fault": "the sweep holds no call that exits 2"
         }
       ]
     }
@@ -948,6 +1044,86 @@
         "n": 30,
         "skip": "RV",
         "fault": "design_review.py: the sweep saw the exit codes []"
+      }
+    },
+    {
+      "id": "m03-exit-2-with-stdout",
+      "violation": "an exit 2 call with stdout, a stderr count other than one, a blank line, a Traceback or can't open file",
+      "plant": "an exit 2 call prints an Answer on stdout beside its usage line",
+      "rows": [
+        "03f"
+      ],
+      "outcome": {
+        "name": "an exit 2 call prints an Answer on stdout",
+        "judge": "exit2",
+        "n": 30,
+        "plant": {
+          "at": 10,
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: one reason\n"
+        },
+        "fault": "stdout not empty"
+      }
+    },
+    {
+      "id": "m03-exit-2-two-stderr-lines",
+      "violation": "an exit 2 call with stdout, a stderr count other than one, a blank line, a Traceback or can't open file",
+      "plant": "an exit 2 call prints two usage lines on stderr",
+      "rows": [
+        "03f"
+      ],
+      "outcome": {
+        "name": "an exit 2 call prints two stderr lines",
+        "judge": "exit2",
+        "n": 30,
+        "plant": {
+          "at": 11,
+          "code": 2,
+          "out": "",
+          "err": "usage: one reason\nusage: see the manual\n"
+        },
+        "fault": "stderr holds 2 lines"
+      }
+    },
+    {
+      "id": "m03-exit-2-traceback",
+      "violation": "an exit 2 call with stdout, a stderr count other than one, a blank line, a Traceback or can't open file",
+      "plant": "an exit 2 call prints a Traceback on stderr",
+      "rows": [
+        "03f"
+      ],
+      "outcome": {
+        "name": "an exit 2 call holds a Traceback",
+        "judge": "exit2",
+        "n": 30,
+        "plant": {
+          "at": 13,
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+        },
+        "fault": "a Traceback"
+      }
+    },
+    {
+      "id": "m03-exit-2-cannot-open-file",
+      "violation": "an exit 2 call with stdout, a stderr count other than one, a blank line, a Traceback or can't open file",
+      "plant": "an exit 2 call from a missing script file says can't open file",
+      "rows": [
+        "03f"
+      ],
+      "outcome": {
+        "name": "an exit 2 call says can't open file",
+        "judge": "exit2",
+        "n": 30,
+        "plant": {
+          "at": 14,
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+        },
+        "fault": "the script file cannot be opened"
       }
     }
   ]
