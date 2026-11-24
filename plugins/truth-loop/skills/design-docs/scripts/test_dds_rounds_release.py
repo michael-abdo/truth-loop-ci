@@ -34,7 +34,7 @@ Evidence floor (claims doc, section 0.4)
   E2 (audit log) for 50.
 
 Known-bad evidence (R6, R18)
-  fixtures/known-bad/C-DDS-NN.<lane>.json, one per claim; lane rounds-b for 44 to 47, release for 48 to 51.
+  fixtures/known-bad/<claim id>.<lane>.json, one per claim; lane rounds-b for 44 to 47, release for 48 to 51.
   Each case holds a row's setup, what the row reads today, one good observation and the known-bad
   observations (B_f) that must read red. The B_f test of each claim feeds them to the same judge functions
   the row tests use and demands good = green, every bad = red. C-DDS-51 also names one live case (B_o):
