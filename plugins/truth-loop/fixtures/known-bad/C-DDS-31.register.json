@@ -1,0 +1,246 @@
+{
+  "claim": "C-DDS-31",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Every concern rolled or parked; a park carries a reason reference and gets no ledger row",
+  "violation_line": "An unplaced concern that reads clean, a mark written past one, an empty reason accepted, a park whose reference is gone that reads clean, a decision with no valid concern that reads clean, or a ledger row naming a `CON-` id.",
+  "why": "Every concern must sit in a decision or carry the owner's park with a reason. An unplaced concern must fail the check and block `RO ready`; a park with an empty reason, a gone reference, a decision with no valid concern and a ledger row naming a concern must each read red.",
+  "cases": {
+    "31a": {
+      "tests": [
+        "test_c_dds_31a_an_unplaced_concern_fails_the_check_and_blocks_ready"
+      ],
+      "setup": "G3 plus CON-ann-02 in no decision, then G4's steps through `RO grade`, a full `DC`, and `RO ready --round 1`. Twin: the same flow with CON-ann-02 parked first.",
+      "expected": "`DC` exits 1 with concern_unplaced naming CON-ann-02; `RO ready` gives the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) and no `docs/design/rounds/acme-ready.json`; the twin reaches the mark.",
+      "must_read_red": [
+        "an unplaced concern that reads clean",
+        "a ready mark written past an unplaced concern",
+        "a script that always reports concern_unplaced (the twin fails)"
+      ]
+    },
+    "31b": {
+      "tests": [
+        "test_c_dds_31b_a_park_needs_a_reason"
+      ],
+      "setup": "`CO park --concern CON-ann-02 --reason-text \"\" --cite S-01#L7-8`. Twin: a nonce reason.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for the empty reason; the twin exits 0.",
+      "must_read_red": [
+        "a park with an empty reason accepted"
+      ]
+    },
+    "31c": {
+      "tests": [
+        "test_c_dds_31c_a_park_writes_its_text_to_the_reasons_file_and_a_reference_to_the_index"
+      ],
+      "setup": "The park of 31b with a nonce reason.",
+      "expected": "exit 0; the reasons file gains a `### RSN-01` block holding the nonce; the cos index gains a string equal to the valid reason reference to that block; the next full `DC` reports no concern_unplaced.",
+      "must_read_red": [
+        "the reason text in the cos index",
+        "a reference whose hash differs from the block",
+        "a parked concern still reported as unplaced"
+      ]
+    },
+    "31d": {
+      "tests": [
+        "test_c_dds_31d_a_park_whose_reference_is_gone_fails_the_check"
+      ],
+      "setup": "After 31c, the reference string in the cos index replaced by \"\" (the rest of its line kept); `DC --only register`; then the line restored.",
+      "expected": "exit 1 with park_no_reason naming CON-ann-02; restored, clean.",
+      "must_read_red": [
+        "a park whose reference is gone that reads clean"
+      ]
+    },
+    "31e": {
+      "tests": [
+        "test_c_dds_31e_a_decision_without_a_valid_concern_fails_the_check"
+      ],
+      "setup": "D-X-01's `Concerns:` line hand-emptied; in a second run hand-set to `Concerns: CON-zed-09`; `DC --only register`; then restored.",
+      "expected": "decision_no_concern naming D-X-01 in both runs; restored, clean.",
+      "must_read_red": [
+        "a decision with an empty Concerns line that reads clean",
+        "a decision naming an unknown concern that reads clean"
+      ]
+    },
+    "31f": {
+      "tests": [
+        "test_c_dds_31f_a_park_gets_no_ledger_row"
+      ],
+      "setup": "L run (real ledger scripts) through G7 with CON-ann-02 parked as in 31c; read `.truth/ledger.jsonl` from disk.",
+      "expected": "no ledger line holds `CON-`; every signoff row's element is E-X-01; at least one signoff row exists.",
+      "must_read_red": [
+        "a ledger row naming a CON- id",
+        "a ledger with no signoff row"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "31a",
+        "31b",
+        "31c",
+        "31d",
+        "31e",
+        "31f"
+      ]
+    },
+    {
+      "name": "m31_unplaced_reads_clean",
+      "kind": "violation",
+      "fault": "an unplaced concern reads clean",
+      "violation_item": "unplaced concern reads clean",
+      "rows_red": [
+        "31a",
+        "31c"
+      ]
+    },
+    {
+      "name": "m31_parked_still_unplaced",
+      "kind": "predicate",
+      "fault": "a parked concern still reads as unplaced",
+      "violation_item": "info: park does not place",
+      "rows_red": [
+        "31a",
+        "31c",
+        "31d",
+        "31f"
+      ]
+    },
+    {
+      "name": "m31_ready_past_register",
+      "kind": "violation",
+      "fault": "ready writes a mark past a failing register",
+      "violation_item": "mark written past one",
+      "rows_red": [
+        "31a"
+      ]
+    },
+    {
+      "name": "m31_empty_reason_ok",
+      "kind": "violation",
+      "fault": "a park with an empty reason accepted",
+      "violation_item": "empty reason accepted",
+      "rows_red": [
+        "31b"
+      ]
+    },
+    {
+      "name": "m31_park_ref_gone_clean",
+      "kind": "violation",
+      "fault": "a park whose reference is gone reads clean",
+      "violation_item": "park with gone reference reads clean",
+      "rows_red": [
+        "31d"
+      ]
+    },
+    {
+      "name": "m31_decision_no_concern_clean",
+      "kind": "violation",
+      "fault": "a decision with no valid concern reads clean",
+      "violation_item": "decision with no valid concern reads clean",
+      "rows_red": [
+        "31e"
+      ]
+    },
+    {
+      "name": "m31_decision_unknown_concern_clean",
+      "kind": "violation",
+      "fault": "a decision naming an unknown concern reads clean",
+      "violation_item": "decision with no valid concern reads clean",
+      "rows_red": [
+        "31e"
+      ]
+    },
+    {
+      "name": "m31_park_ledger_row",
+      "kind": "violation",
+      "fault": "a park writes a ledger row naming the concern",
+      "violation_item": "ledger row naming a CON- id",
+      "rows_red": [
+        "31f"
+      ]
+    },
+    {
+      "name": "m31_no_signoff_rows",
+      "kind": "predicate",
+      "fault": "no signoff row reaches the ledger",
+      "violation_item": "info: ledger rows missing",
+      "rows_red": [
+        "31f"
+      ],
+      "also_red_in_other_claims": [
+        "33a",
+        "33b"
+      ]
+    },
+    {
+      "name": "o_reasons_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong reasons location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31c",
+        "31d"
+      ]
+    },
+    {
+      "name": "o_cos_index_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong cos index location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31c",
+        "31d"
+      ]
+    },
+    {
+      "name": "o_decisions_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong decisions location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31e"
+      ]
+    },
+    {
+      "name": "o_code_concern_unplaced",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for concern_unplaced",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31a",
+        "31c"
+      ]
+    },
+    {
+      "name": "o_code_park_no_reason",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for park_no_reason",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31d"
+      ]
+    },
+    {
+      "name": "o_code_decision_no_concern",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for decision_no_concern",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "31e"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 16,
+    "killed": 16,
+    "survived_beyond_claim": []
+  }
+}

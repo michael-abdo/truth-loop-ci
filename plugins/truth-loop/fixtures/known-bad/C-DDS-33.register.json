@@ -1,0 +1,233 @@
+{
+  "claim": "C-DDS-33",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "No L4, L5, Pass/fail or Test label or key in anything the skill writes",
+  "violation_line": "One such line or key in any written file.",
+  "why": "No file the skill writes may hold a line starting with Pass/fail, Failure, L4, L5 or Test and a colon, and no JSON or JSONL file may hold a key reading l4, l5, test or pass_fail. Command-line text must not plant one. The scan must see real files, so a run that writes nothing cannot pass, and the scanner must flag a planted line and key.",
+  "cases": {
+    "33a": {
+      "tests": [
+        "test_c_dds_33a_no_file_the_skill_wrote_holds_a_label_line"
+      ],
+      "setup": "After G7, and after L run to G7: every file in the snapshot difference from G0 that the test did not write itself.",
+      "expected": "each exists, holds bytes, and has no line matching `^\\s*(Pass/fail|Failure|L4|L5|Test)\\s*:`.",
+      "must_read_red": [
+        "a label line in the round page, the people file, the decisions file or the answers file",
+        "a run that writes nothing (empty difference)"
+      ]
+    },
+    "33b": {
+      "tests": [
+        "test_c_dds_33b_no_json_key_reads_l4_l5_test_or_pass_fail"
+      ],
+      "setup": "A recursive key walk over every JSON and JSONL file the run wrote (the index, the cos index, the result file, the round file, the mark, the packet, LOG, the manifest, in L the ledger).",
+      "expected": "no key whose casefold reads l4, l5, test or pass_fail; each named file exists and holds a value.",
+      "must_read_red": [
+        "a forbidden key in the packet, the manifest, the result file, the round file, the cos index, the mark, LOG or the sources index"
+      ]
+    },
+    "33c": {
+      "tests": [
+        "test_c_dds_33c_command_line_text_cannot_plant_a_label_line"
+      ],
+      "setup": "On G3 with round 1 open and Q-r01-01 asked: `CO value add ... --text \"<n>\\nPass/fail: <n>\"`, `RO question add ... --text \"<n>\\nTest: <n>\"`, `RO answer ... --text \"<n>\\nL4: <n>\"`; one case per run. Twin: a clean text.",
+      "expected": "each call gives the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) or exits 0 and leaves no matching line in any file under the repo; a refusal has a twin that exits 0.",
+      "must_read_red": [
+        "a newline in a value, question or answer text that plants a label line"
+      ]
+    },
+    "33d": {
+      "tests": [
+        "test_c_dds_33d_the_scanner_can_say_no"
+      ],
+      "setup": "The test's own scanner against a copy of the round page holding `Pass/fail: x`, a copy of the packet holding the key `pass_fail`, and a list of near misses.",
+      "expected": "the scanner flags the planted line and the planted key and none of the near misses.",
+      "must_read_red": [
+        "a scanner whose pattern cannot match",
+        "a scanner that flags the near misses"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "33a",
+        "33b",
+        "33c",
+        "33d"
+      ]
+    },
+    {
+      "name": "m33_label_in_page",
+      "kind": "violation",
+      "fault": "a label line in the round page",
+      "violation_item": "label line in a written file",
+      "rows_red": [
+        "33a",
+        "33c",
+        "33d"
+      ]
+    },
+    {
+      "name": "m33_label_in_people",
+      "kind": "violation",
+      "fault": "a label line in the people file",
+      "violation_item": "label line in a written file",
+      "rows_red": [
+        "33a",
+        "33c"
+      ]
+    },
+    {
+      "name": "m33_label_in_decision",
+      "kind": "violation",
+      "fault": "a label line in the decisions file",
+      "violation_item": "label line in a written file",
+      "rows_red": [
+        "33a",
+        "33c"
+      ]
+    },
+    {
+      "name": "m33_label_in_answers",
+      "kind": "violation",
+      "fault": "a label line in the answers file",
+      "violation_item": "label line in a written file",
+      "rows_red": [
+        "33a",
+        "33c"
+      ]
+    },
+    {
+      "name": "m33_key_in_packet",
+      "kind": "violation",
+      "fault": "a key `test` in the packet",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b",
+        "33d"
+      ]
+    },
+    {
+      "name": "m33_key_in_manifest",
+      "kind": "violation",
+      "fault": "a key `L4` in the manifest",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_result",
+      "kind": "violation",
+      "fault": "a key `pass_fail` in the result file",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_round_file",
+      "kind": "violation",
+      "fault": "a key `l5` in the round file",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_cos_index",
+      "kind": "violation",
+      "fault": "a key `Test` in the cos index",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_ready",
+      "kind": "violation",
+      "fault": "a key `Pass_Fail` in the ready mark",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_log",
+      "kind": "violation",
+      "fault": "a key `L5` in LOG",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_key_in_sources",
+      "kind": "violation",
+      "fault": "a key `l4` in the sources index",
+      "violation_item": "forbidden key in a written file",
+      "rows_red": [
+        "33b"
+      ]
+    },
+    {
+      "name": "m33_value_newline_ok",
+      "kind": "violation",
+      "fault": "value add lets a planted line through",
+      "violation_item": "label line planted from the command line",
+      "rows_red": [
+        "33c"
+      ]
+    },
+    {
+      "name": "m33_question_newline_ok",
+      "kind": "violation",
+      "fault": "question add lets a planted line through",
+      "violation_item": "label line planted from the command line",
+      "rows_red": [
+        "33c"
+      ]
+    },
+    {
+      "name": "m33_answer_newline_ok",
+      "kind": "violation",
+      "fault": "answer lets a planted line through",
+      "violation_item": "label line planted from the command line",
+      "rows_red": [
+        "33c"
+      ]
+    },
+    {
+      "name": "o_label_regex",
+      "kind": "null-oracle",
+      "fault": "null oracle: the label scanner cannot match",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "33d"
+      ]
+    },
+    {
+      "name": "o_forbidden_keys",
+      "kind": "null-oracle",
+      "fault": "null oracle: no key forbidden",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "33d"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 18,
+    "killed": 18,
+    "survived_beyond_claim": []
+  }
+}

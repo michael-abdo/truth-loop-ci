@@ -1,0 +1,235 @@
+{
+  "claim": "C-DDS-30",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Every owner act needs the owner's own session cite",
+  "violation_line": "An owner act written on any other cite.",
+  "why": "Six owner acts (decision confirm, park, adversarial concern confirm, dim waive, conflict act, owner value confirmed) must write only on a cite to a session whose locator reads session:<owner handle>-NN. Another handle's session, a transcript, a system source, no cite and a handle that only starts like the owner's must write nothing.",
+  "cases": {
+    "30a": {
+      "tests": [
+        "test_c_dds_30a_the_owners_own_session_lets_every_act_through"
+      ],
+      "setup": "A G2-based state holding each target (an Open D-X-02, an unplaced CON-ann-02, CON-ADV-01, an open CFL-01); each act with `--cite S-01...` (the owner's session).",
+      "expected": "each act exits 0 and leaves its mark: D-X-02 reads Confirmed by owner; the park, the conflict act and the waive put their text in the reasons file; CON-ADV-01 reads confirmed; CFL-01 reads owner-decided; VAL-own-02 reads confirmed.",
+      "must_read_red": [
+        "a script that refuses every owner act"
+      ]
+    },
+    "30b": {
+      "tests": [
+        "test_c_dds_30b_another_handles_session_is_refused_for_every_act"
+      ],
+      "setup": "The same six acts with a cite to S-05 (session:ann-01). Twin: S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each act; the twin exits 0.",
+      "must_read_red": [
+        "an owner act written on another handle's session"
+      ]
+    },
+    "30c": {
+      "tests": [
+        "test_c_dds_30c_a_transcript_is_refused_for_every_act"
+      ],
+      "setup": "The same six acts with a cite to the transcript S-02. Twin: S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each act; the twin exits 0.",
+      "must_read_red": [
+        "an owner act written on a transcript"
+      ]
+    },
+    "30d": {
+      "tests": [
+        "test_c_dds_30d_a_system_source_is_refused_for_every_act"
+      ],
+      "setup": "The same six acts with a cite to the system source S-04. Twin: S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each act; the twin exits 0.",
+      "must_read_red": [
+        "an owner act written on a system source"
+      ]
+    },
+    "30e": {
+      "tests": [
+        "test_c_dds_30e_no_cite_is_refused_for_every_act"
+      ],
+      "setup": "The same six acts with no `--cite`. Twin: S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each act; the twin exits 0.",
+      "must_read_red": [
+        "an owner act written with no cite"
+      ]
+    },
+    "30f": {
+      "tests": [
+        "test_c_dds_30f_a_handle_that_only_starts_like_the_owners_is_refused"
+      ],
+      "setup": "An extra session pin S-06 with locator session:owner-01 (handle `owner`, which starts with the owner's `own`); the six acts cited to S-06. Twin: S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each act; the twin exits 0.",
+      "must_read_red": [
+        "a prefix match on the owner's handle"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "30a",
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_decision_confirm_any_cite",
+      "kind": "violation",
+      "fault": "decision confirm on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_park_any_cite",
+      "kind": "violation",
+      "fault": "park on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_concern_confirm_any_cite",
+      "kind": "violation",
+      "fault": "concern confirm on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_waive_any_cite",
+      "kind": "violation",
+      "fault": "dim waive on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_conflict_act_any_cite",
+      "kind": "violation",
+      "fault": "conflict act on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_owner_value_any_cite",
+      "kind": "violation",
+      "fault": "an owner confirmed value on any cite",
+      "violation_item": "owner act on any other cite",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30d",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_prefix_match",
+      "kind": "violation",
+      "fault": "a prefix match on the owner handle",
+      "violation_item": "owner act on a lookalike handle",
+      "rows_red": [
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_any_session",
+      "kind": "violation",
+      "fault": "any session counts as the owner's",
+      "violation_item": "owner act on another handle's session",
+      "rows_red": [
+        "30b",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_transcript_counts",
+      "kind": "violation",
+      "fault": "a transcript counts as the owner's",
+      "violation_item": "owner act on a transcript",
+      "rows_red": [
+        "30b",
+        "30c",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_system_counts",
+      "kind": "violation",
+      "fault": "a system source counts as the owner's",
+      "violation_item": "owner act on a system source",
+      "rows_red": [
+        "30b",
+        "30d",
+        "30f"
+      ]
+    },
+    {
+      "name": "m30_refuse_all",
+      "kind": "predicate",
+      "fault": "every owner act refused",
+      "violation_item": "over-refusal",
+      "rows_red": [
+        "30a",
+        "30b",
+        "30c",
+        "30d",
+        "30e",
+        "30f"
+      ]
+    },
+    {
+      "name": "o_decisions_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong decisions location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "30a"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 13,
+    "killed": 13,
+    "survived_beyond_claim": []
+  }
+}
