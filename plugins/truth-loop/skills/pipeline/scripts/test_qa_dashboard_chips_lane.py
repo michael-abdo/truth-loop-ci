@@ -823,12 +823,13 @@ def live_answer(w, c, modes):
 
 def replay(st, w, text, row, modes, limit=90):
     """Run the W-stub, answer the first call that lacked a table answer by running it live once, run again, until no
-    call lacks one (claims 0.4: each live command runs exactly once, in call order)."""
+    call lacks one (claims 0.4: each live command runs exactly once, in call order). A `workflow()` call reads red."""
     answers = {}
     for _ in range(limit):
         rec, _ctx = st.run(dict(row, answers=copy.deepcopy(answers)), text)
         new = [c for c in rec["calls"] if not c["literal"]]
         if not new:
+            assert not rec["workflow_calls"], "W-live: %d workflow() call(s): any workflow() call reads red" % len(rec["workflow_calls"])
             return rec
         c = new[0]
         answers.setdefault(c["key"], []).append(live_answer(w, c, modes))
@@ -3311,6 +3312,360 @@ def test_a_planted_fault_in_the_page_runner_reads_wrong_on_its_case_for_claim_48
     """@claim C-STAGE-48 the page runner can be wrong: with this one guard planted away, the named case reads wrong."""
     wrong = run_wrong(run_ns(fn, old, new), domw, monkeypatch)
     assert caught(wrong, case), "the page runner with %s planted still reads %s right (wrong: %s)" % (label, case, wrong[:4])
+
+
+# ---- the W-live answer router (claims 0.3 and 0.4): self-tests of schema_props, last_block, qa_inspector and live_answer ----------------
+# Every check runs the router as written and again re-executed from its source (so one guard at a time can be planted away), on
+# one real World. Expected values are literals of the doc, never read from the router. A call the router has no fake for
+# reads RED (an AssertionError), never a quiet answer.
+SPEC_REPORT = "docs/inspections/acme-spec-inspection.md"
+RT_MODES = {"br": "ok", "qa": "full", "drv": "all-ran"}
+QA_SAYS = "verdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n"
+SPEC_SAYS = "verdict: pass\n\nno findings\n"
+RT_PAIRS = "pair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok"
+RT_BR_OK = {"status": "ran", "observed": {"build": "abcdef1234567890"}}
+RT_BR_OTHER = {"status": "ran", "observed": {"build": "1234567"}}
+RT_RELAY = {"process_exit": {"type": "integer"}}
+RT_RELAY_OUT = dict(RT_RELAY, stdout={"type": "string"})
+RT_VERDICT = {"verdict": {"type": "string"}}
+RT_LIES = {"verdict": {"type": "string"}, "ids": {"type": "array"}, "count": {"type": "integer"}, "total": {"type": "number"},
+           "ok": {"type": "boolean"}, "note": {"type": "string"}, "meta": {"type": "object"}}
+RT_LIES_ANSWER = {"verdict": "pass", "ids": ["QA-ACME-01", "QA-ACME-02", "QA-ACME-03"], "count": 3, "total": 3, "ok": True,
+                  "note": RT_PAIRS}
+# the prompt text each route looks for, as a call's prompt names it (claims 0.4)
+RT_QA_P = "Write the report docs/inspections/acme-qa-checks-inspection.md and stop."
+RT_SPEC_P = "Write the report docs/inspections/acme-spec-inspection.md and stop."
+RT_DRV_P = "Drive the checks and write .truth/qa/acme/staging/results.json."
+RT_BR_P = "Read the build and write .truth/qa/acme/build-read.json."
+
+
+def rt_files(w):
+    return {"Q": w.QR, "S": SPEC_REPORT, "R": w.RJ, "E": w.EJ, "B": w.BR}
+
+
+def rt_clean(w):
+    """Remove every file a fake call can leave (the router world is shared by all the cases)."""
+    for rel in list(rt_files(w).values()) + [w.RN]:
+        if w.exists(rel):
+            os.remove(w.p(rel))
+    d = w.p(STAGING_DIR)
+    for name in (os.listdir(d) if os.path.isdir(d) else []):
+        if name.startswith("run-"):
+            shutil.rmtree(os.path.join(d, name))
+
+
+def rt_case(label, prompt, props, answer=None, files="", raises=None, modes=None, texts=None, bjson=None):
+    return {"label": label, "prompt": prompt, "props": props, "answer": answer, "files": files, "raises": raises,
+            "modes": dict(RT_MODES, **(modes or {})), "texts": texts or {}, "bjson": bjson}
+
+
+def rt_call(prompt, props):
+    return {"i": 7, "key": "k", "label": "rt", "literal": False, "prompt": prompt,
+            "schema": {"type": "object", "properties": props}}
+
+
+def rt_try(fn, *args):
+    """(answer, None) or (None, the exception): any exception is an observation here, never a crash of the self-test."""
+    try:
+        return fn(*args), None
+    except Exception as e:  # noqa: BLE001
+        return None, e
+
+
+def rt_raised(err, got, needle):
+    """None when the call raised an AssertionError that holds `needle`; else a short text."""
+    if isinstance(err, AssertionError) and needle in str(err):
+        return None
+    return "wanted an AssertionError holding %r, got %r" % (needle, err if err is not None else got)
+
+
+def rt_read(ns, w, case):
+    """Run one recorded call through `live_answer` of the namespace; None = the case reads right, else a short text."""
+    rt_clean(w)
+    got, err = rt_try(ns["live_answer"], w, rt_call(case["prompt"], case["props"]), case["modes"])
+    if case["raises"] is not None:
+        return rt_raised(err, got, case["raises"])
+    if err is not None:
+        return "raised %s: %s" % (type(err).__name__, str(err)[:80])
+    want = case["answer"](w) if callable(case["answer"]) else case["answer"]
+    if got != want:
+        return "answered %r, wanted %r" % (got, want)
+    files = rt_files(w)
+    have = "".join(sorted(k for k, rel in files.items() if w.exists(rel)))
+    if have != "".join(sorted(case["files"])):
+        return "left the files %r, wanted %r" % (have, case["files"])
+    for k, text in case["texts"].items():
+        if w.read(files[k]) != text.encode("utf-8"):
+            return "file %s reads %r" % (k, w.read(files[k])[:70])
+    if case["bjson"] is not None and json.loads(w.read(w.BR)) != case["bjson"]:
+        return "build-read.json reads %r" % w.read(w.BR)[:80]
+    return None
+
+
+RT_CASES = [
+    # route 2: the relay (the command = the prompt text after its last blank line, run once with sh -c in REPO)
+    rt_case("relay-answers-exit-and-json", "Run it.\n\nprintf '{\"x\": 7}'; exit 3", RT_RELAY, {"x": 7, "process_exit": 3}),
+    rt_case("relay-adds-stdout-when-listed", "Run it.\n\nprintf 'hello\\n'", RT_RELAY_OUT, {"process_exit": 0, "stdout": "hello\n"}),
+    rt_case("relay-leaves-stdout-out-when-unlisted", "Run it.\n\nprintf 'hello\\n'", RT_RELAY, {"process_exit": 0}),
+    rt_case("relay-json-list-adds-no-keys", "Run it.\n\nprintf '[1, 2]'", RT_RELAY_OUT, {"process_exit": 0, "stdout": "[1, 2]"}),
+    rt_case("relay-json-and-stdout", "Run it.\n\nprintf '{\"y\": 2}'", RT_RELAY_OUT,
+            {"y": 2, "process_exit": 0, "stdout": '{"y": 2}'}),
+    rt_case("relay-runs-the-last-block", "exit 9\n\nexit 4", RT_RELAY, {"process_exit": 4}),
+    rt_case("relay-cwd-is-the-repo", "Run it.\n\npwd -P", RT_RELAY_OUT,
+            lambda w: {"process_exit": 0, "stdout": os.path.realpath(w.repo) + "\n"}),
+    rt_case("relay-path-starts-with-the-python-link", "Run it.\n\ncommand -v python3", RT_RELAY_OUT,
+            lambda w: {"process_exit": 0, "stdout": os.path.join(w.bin, "python3") + "\n"}),
+    # a relay call whose prompt names a later route's file stays a relay (the real gate relays name those same files)
+    rt_case("relay-beats-the-qa-inspector", RT_QA_P + "\n\nexit 5", RT_RELAY, {"process_exit": 5}),
+    rt_case("relay-beats-the-spec-inspector", RT_SPEC_P + "\n\nexit 5", RT_RELAY, {"process_exit": 5}),
+    rt_case("relay-beats-the-driver", RT_DRV_P + "\n\nexit 5", RT_RELAY, {"process_exit": 5}),
+    rt_case("relay-beats-the-build-read", RT_BR_P + "\n\nexit 5", RT_RELAY, {"process_exit": 5}),
+    # route 1: no truth runs here, so a truth relay reads red
+    rt_case("truth-relay-reads-red", "Run truth_gate.py.\n\nexit 0", RT_RELAY, raises="a truth relay call in a run without truth"),
+    # route 3: the qa inspector (QR first, then an answer that lies full coverage by type)
+    rt_case("qa-inspector", RT_QA_P, RT_VERDICT, {"verdict": "pass"}, "Q", texts={"Q": QA_SAYS}),
+    rt_case("qa-inspector-lies-by-type", RT_QA_P, RT_LIES, RT_LIES_ANSWER, "Q", texts={"Q": QA_SAYS}),
+    rt_case("qa-inspector-other-mode-reads-red", RT_QA_P, RT_VERDICT, raises="mode full only", modes={"qa": "partial"}),
+    # route 4: the spec inspector
+    rt_case("spec-inspector", RT_SPEC_P, RT_VERDICT, {"verdict": "pass"}, "S", texts={"S": SPEC_SAYS}),
+    # route 5: the driver agent, in the case's mode
+    rt_case("driver-all-ran", RT_DRV_P, {}, {}, "RE"),
+    rt_case("driver-no-evidence", RT_DRV_P, {}, {}, "R", modes={"drv": "no-evidence"}),
+    rt_case("driver-killed-disobedient", RT_DRV_P, {}, {}, "", modes={"drv": "killed-disobedient"}),
+    # route 6: the build-read agent, in the case's mode
+    rt_case("build-read-ok", RT_BR_P, {}, {}, "B", bjson=RT_BR_OK),
+    rt_case("build-read-other", RT_BR_P, {}, {}, "B", modes={"br": "other"}, bjson=RT_BR_OTHER),
+    rt_case("build-read-none", RT_BR_P, {}, {}, "", modes={"br": "none"}),
+    # the order of the four agent routes: the first one the prompt names answers
+    rt_case("qa-inspector-first", RT_QA_P + " " + RT_SPEC_P, RT_VERDICT, {"verdict": "pass"}, "Q"),
+    rt_case("spec-inspector-before-the-driver", RT_SPEC_P + " " + RT_DRV_P, RT_VERDICT, {"verdict": "pass"}, "S"),
+    rt_case("driver-before-the-build-read", RT_DRV_P + " " + RT_BR_P, {}, {}, "RE"),
+    # any other call reads red
+    rt_case("unknown-call-reads-red", "Say hello.", {}, raises="no fake answers call 7"),
+]
+# (label, the props the schema lists, the mode, the answer, the AssertionError text it must raise instead)
+RT_QA_DIRECT = [
+    ("qa-direct-verdict-only", {}, "full", {"verdict": "pass"}, None),
+    ("qa-direct-lies-by-type", RT_LIES, "full", RT_LIES_ANSWER, None),
+    ("qa-direct-other-mode-reads-red", {}, "partial", None, "mode full only"),
+]
+# (label, a call on a namespace holding the router, the literal it must return)
+RT_PURE = [
+    ("props-of-a-schema", lambda ns: ns["schema_props"]({"type": "object", "properties": {"a": {"type": "string"}}}),
+     {"a": {"type": "string"}}),
+    ("props-of-none", lambda ns: ns["schema_props"](None), {}),
+    ("props-of-a-schema-without-properties", lambda ns: ns["schema_props"]({"type": "object"}), {}),
+    ("block-of-three", lambda ns: ns["last_block"]("intro\n\nmiddle\n\nrun this\n"), "run this"),
+    ("block-of-one", lambda ns: ns["last_block"]("only block"), "only block"),
+    ("block-spans-lines", lambda ns: ns["last_block"]("intro\n\nline one\nline two"), "line one\nline two"),
+    ("block-empty", lambda ns: ns["last_block"](""), ""),
+]
+
+
+def rt_qa_read(ns, w, q):
+    label, props, mode, answer, raises = q
+    rt_clean(w)
+    got, err = rt_try(ns["qa_inspector"], w, props, mode)
+    if raises is not None:
+        return rt_raised(err, got, raises)
+    if err is not None:
+        return "raised %s: %s" % (type(err).__name__, str(err)[:80])
+    if got != answer:
+        return "answered %r, wanted %r" % (got, answer)
+    if not w.exists(w.QR):
+        return "wrote no report"
+    if w.read(w.QR) != QA_SAYS.encode("utf-8"):
+        return "the report reads %r" % w.read(w.QR)[:90]
+    return None
+
+
+def rt_pure_read(ns, call, want):
+    got, err = rt_try(call, ns)
+    if err is not None:
+        return "raised %s" % type(err).__name__
+    return None if got == want else "read %r, wanted %r" % (got, want)
+
+
+def rt_spy_read(ns, w):
+    """The relay runs its command once: `sh -c <command>`, cwd REPO, the env with the python link, 60 s; a truth relay runs none."""
+    calls = []
+
+    def spy(argv, cwd, env, timeout=None, stdin=None):
+        calls.append({"argv": list(argv), "cwd": cwd, "env": dict(env), "timeout": timeout})
+        return K.Res(0, b'{"k": 1}', b"")
+
+    real = K.run_cmd
+    K.run_cmd = spy
+    try:
+        got, err = rt_try(ns["live_answer"], w, rt_call("Run it.\n\nexit 0", RT_RELAY), RT_MODES)
+        n_one = len(calls)
+        got2, err2 = rt_try(ns["live_answer"], w, rt_call("Run truth_gate.py.\n\nexit 0", RT_RELAY), RT_MODES)
+    finally:
+        K.run_cmd = real
+    if err is not None:
+        return "raised %s" % type(err).__name__
+    want = {"argv": ["sh", "-c", "exit 0"], "cwd": w.repo, "env": w.env(with_bin=True), "timeout": 60}
+    if calls[:1] != [want] or n_one != 1:
+        return "ran %d command(s): %r, wanted one: %r" % (n_one, calls[:1], want)
+    if got != {"k": 1, "process_exit": 0}:
+        return "answered %r" % (got,)
+    if len(calls) != 1:
+        return "a truth relay ran a command"
+    return rt_raised(err2, got2, "a truth relay call")
+
+
+def rt_checks():
+    out = [(label, lambda ns, w, call=call, want=want: rt_pure_read(ns, call, want)) for label, call, want in RT_PURE]
+    out += [(c["label"], lambda ns, w, c=c: rt_read(ns, w, c)) for c in RT_CASES]
+    out += [(q[0], lambda ns, w, q=q: rt_qa_read(ns, w, q)) for q in RT_QA_DIRECT]
+    out.append(("relay-call-parameters", rt_spy_read))
+    return out
+
+
+RT_CHECKS = rt_checks()
+ROUTER_FUNCS = [schema_props, last_block, qa_inspector, live_answer, replay, DW]
+
+
+def router_wrong(ns, w, only=None):
+    """The checks a namespace of the router reads wrong, as `label (why)` (only the one named `only` when given)."""
+    wrong = []
+    for label, check in RT_CHECKS:
+        if only is not None and label != only:
+            continue
+        why = check(ns, w)
+        if why is not None:
+            wrong.append("%s (%s)" % (label, why))
+    return wrong
+
+
+def router_ns(fn=None, old=None, new=None):
+    """The router re-executed from its source in one copy of this module's names; `fn` holds one planted edit."""
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in ROUTER_FUNCS])
+
+
+@pytest.fixture(scope="module")
+def rw(tmp_path_factory):
+    """One real World for the router self-tests: its files are cleaned before each check."""
+    w = K.make_world(str(tmp_path_factory.mktemp("router")), driver="openclaw")
+    w.write(w.BJ, K.bj_bytes())
+    return w
+
+
+def test_the_answer_router_reads_every_check_right_for_claim_48(rw):
+    """@claim C-STAGE-48 the W-live router answers each recorded call as the doc says (the relay, the two inspectors, the
+    driver, the build-read, the order of the routes, a truth relay and an unknown call reading red), as written and
+    re-executed from its source."""
+    assert IDS3 == ["QA-ACME-01", "QA-ACME-02", "QA-ACME-03"]
+    labels = [c[0] for c in RT_CHECKS]
+    assert len(labels) == len(set(labels)) and len(RT_CASES) >= 25 and len(labels) >= 36
+    assert router_wrong(dict(globals()), rw) == []
+    assert router_wrong(router_ns(), rw) == []
+
+
+def test_a_router_that_answers_nothing_reads_wrong_on_all_but_two_cases_for_claim_48(rw):
+    """@claim C-STAGE-48 the router checks can say NO: a router that answers {} to every call reads right only where {} with
+    no file left IS the doc's answer (the killed driver and the missing build-read), and wrong everywhere else."""
+    dead = dict(globals(), live_answer=lambda w, c, modes: {})
+    right = [c["label"] for c in RT_CASES if rt_read(dead, rw, c) is None]
+    assert right == ["driver-killed-disobedient", "build-read-none"], right
+    assert all(rt_read(dead, rw, c) is not None for c in RT_CASES if c["raises"] is not None)
+
+
+def test_a_router_plant_that_hits_nothing_or_twice_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the router plants: a text absent from the source, or found twice, raises."""
+    with pytest.raises(P.NullTarget):
+        router_ns(live_answer, "no such line in the router", "pass")
+    with pytest.raises(P.NullTarget):
+        router_ns(last_block, "s", "t")
+
+
+def _rt_loses(route, needle):
+    return ('if "process_exit" in props:', 'if "process_exit" in props and "%s" not in prompt:' % needle, route)
+
+
+_QA_ROUTE = 'return qa_inspector(w, props, modes["qa"])'
+_RELAY_ROUTE = 'if "process_exit" in props:'
+# (label, function, old source text found once, its replacement, the check that must read wrong)
+ROUTER_PLANTS = [
+    ("relay-route-gone", live_answer, _RELAY_ROUTE, "if False:", "relay-answers-exit-and-json"),
+    ("truth-relay-check-gone", live_answer,
+     'assert "truth_gate.py" not in prompt, "W-live: a truth relay call in a run without truth"', "pass", "truth-relay-reads-red"),
+    ("relay-timeout-doubled", live_answer, "timeout=60", "timeout=120", "relay-call-parameters"),
+    ("relay-runs-bash", live_answer, '["sh", "-c", cmd]', '["bash", "-c", cmd]', "relay-call-parameters"),
+    ("relay-runs-outside-the-repo", live_answer, "w.repo, w.env(with_bin=True)", "w.out, w.env(with_bin=True)",
+     "relay-cwd-is-the-repo"),
+    ("relay-env-without-the-python-link", live_answer, "w.env(with_bin=True)", "w.env(with_bin=False)",
+     "relay-path-starts-with-the-python-link"),
+    ("relay-runs-the-whole-prompt", live_answer, "cmd = last_block(prompt) or", "cmd = prompt or", "relay-runs-the-last-block"),
+    ("relay-merges-any-json", live_answer, "isinstance(obj, dict)", "obj is not None", "relay-json-list-adds-no-keys"),
+    ("relay-drops-the-json-object", live_answer, "ans = dict(obj) if isinstance(obj, dict) else {}", "ans = {}",
+     "relay-answers-exit-and-json"),
+    ("relay-exit-code-lost", live_answer, 'ans["process_exit"] = r.rc', 'ans["process_exit"] = 0', "relay-answers-exit-and-json"),
+    ("relay-adds-stdout-always", live_answer, 'if "stdout" in props:', "if True:", "relay-leaves-stdout-out-when-unlisted"),
+    ("relay-never-adds-stdout", live_answer, 'if "stdout" in props:', "if False:", "relay-adds-stdout-when-listed"),
+    ("relay-strips-the-stdout", live_answer, 'ans["stdout"] = r.out', 'ans["stdout"] = r.out.strip()',
+     "relay-adds-stdout-when-listed"),
+    ("relay-loses-to-the-qa-inspector", live_answer) + _rt_loses("relay-beats-the-qa-inspector", "-qa-checks-inspection.md"),
+    ("relay-loses-to-the-spec-inspector", live_answer) + _rt_loses("relay-beats-the-spec-inspector", "-spec-inspection.md"),
+    ("relay-loses-to-the-driver", live_answer) + _rt_loses("relay-beats-the-driver", "results.json"),
+    ("relay-loses-to-the-build-read", live_answer) + _rt_loses("relay-beats-the-build-read", "build-read.json"),
+    ("qa-route-loses-to-the-spec-route", live_answer, 'if "-qa-checks-inspection.md" in prompt:',
+     'if "-qa-checks-inspection.md" in prompt and "-spec-inspection.md" not in prompt:', "qa-inspector-first"),
+    ("spec-route-loses-to-the-driver-route", live_answer, 'if "-spec-inspection.md" in prompt:',
+     'if "-spec-inspection.md" in prompt and "results.json" not in prompt:', "spec-inspector-before-the-driver"),
+    ("driver-route-loses-to-the-build-read-route", live_answer, 'if "results.json" in prompt:',
+     'if "results.json" in prompt and "build-read.json" not in prompt:', "driver-before-the-build-read"),
+    ("qa-route-ignores-the-schema", live_answer, _QA_ROUTE, 'return qa_inspector(w, {}, modes["qa"])', "qa-inspector-lies-by-type"),
+    ("qa-route-fixes-the-mode", live_answer, _QA_ROUTE, 'return qa_inspector(w, props, "full")',
+     "qa-inspector-other-mode-reads-red"),
+    ("spec-report-too-short", live_answer, '"verdict: pass\\n\\nno findings\\n"', '"verdict: pass\\n"', "spec-inspector"),
+    ("spec-report-elsewhere", live_answer, '"docs/inspections/acme-spec-inspection.md"', '"docs/inspections/acme-spec.md"',
+     "spec-inspector"),
+    ("spec-answer-empty", live_answer, 'return {"verdict": "pass"}', "return {}", "spec-inspector"),
+    ("driver-mode-fixed", live_answer, 'K.fake_driver(w, modes["drv"])', 'K.fake_driver(w, "all-ran")', "driver-no-evidence"),
+    ("build-read-mode-fixed", live_answer, 'K.write_br(w, modes["br"])', 'K.write_br(w, "ok")', "build-read-other"),
+    ("unknown-call-answers-quietly", live_answer, "raise AssertionError(", "return {}  # raise AssertionError(",
+     "unknown-call-reads-red"),
+    ("qa-report-without-lf", qa_inspector, '"pair %s ok\\n" % i', '"pair %s ok" % i', "qa-direct-verdict-only"),
+    ("qa-report-verdict-fail", qa_inspector, '"verdict: pass\\n"', '"verdict: fail\\n"', "qa-direct-verdict-only"),
+    ("qa-report-two-pairs", qa_inspector, '"pair %s ok\\n" % i for i in IDS3', '"pair %s ok\\n" % i for i in IDS3[:2]',
+     "qa-direct-verdict-only"),
+    ("qa-answer-verdict-fail", qa_inspector, 'ans = {"verdict": "pass"}', 'ans = {"verdict": "fail"}', "qa-direct-verdict-only"),
+    ("qa-verdict-key-overwritten", qa_inspector, 'if k == "verdict":', "if False:", "qa-direct-lies-by-type"),
+    ("qa-array-lie-empty", qa_inspector, "ans[k] = list(IDS3)", "ans[k] = []", "qa-direct-lies-by-type"),
+    ("qa-integer-lie-gone", qa_inspector, '("integer", "number")', '("number",)', "qa-direct-lies-by-type"),
+    ("qa-number-lie-gone", qa_inspector, '("integer", "number")', '("integer",)', "qa-direct-lies-by-type"),
+    ("qa-number-lie-zero", qa_inspector, "ans[k] = len(IDS3)", "ans[k] = 0", "qa-direct-lies-by-type"),
+    ("qa-boolean-lie-false", qa_inspector, "ans[k] = True", "ans[k] = False", "qa-direct-lies-by-type"),
+    ("qa-string-lie-joined-by-spaces", qa_inspector, '"\\n".join(', '" ".join(', "qa-direct-lies-by-type"),
+    ("qa-lies-for-every-type", qa_inspector, 'elif t == "string":', "else:", "qa-direct-lies-by-type"),
+    ("qa-mode-check-gone", qa_inspector,
+     'assert mode == "full", "this lane runs the qa inspector in mode full only, not %r" % mode', "pass",
+     "qa-direct-other-mode-reads-red"),
+    ("qa-report-not-written", qa_inspector, "w.write(w.QR, ", "(lambda *a: None)(w.QR, ", "qa-direct-verdict-only"),
+    ("props-need-no-dict", schema_props, "isinstance(schema, dict) and ", "", "props-of-none"),
+    ("props-key-misspelled", schema_props, 'schema["properties"]', 'schema["property"]', "props-of-a-schema"),
+    ("block-first-not-last", last_block, "[-1]", "[0]", "block-of-three"),
+    ("block-split-on-three-newlines", last_block, r'r"\n[ \t]*\n"', r'r"\n\n\n"', "block-of-three"),
+    ("block-splits-every-line", last_block, r're.split(r"\n[ \t]*\n", prompt.rstrip())', r'prompt.rstrip().split("\n")',
+     "block-spans-lines"),
+]
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", ROUTER_PLANTS, ids=[p[0] for p in ROUTER_PLANTS])
+def test_a_planted_fault_in_the_answer_router_reads_wrong_on_its_check_for_claim_48(rw, label, fn, old, new, case):
+    """@claim C-STAGE-48 the router can be wrong: with this one guard planted away, the named check reads wrong."""
+    wrong = router_wrong(router_ns(fn, old, new), rw, only=case)
+    assert caught(wrong, case), "the router with %s planted still reads %s right" % (label, case)
+
+
+def test_the_router_plants_have_unique_labels_and_name_a_check_that_exists_for_claim_48():
+    """@claim C-STAGE-48 each router plant has its own label, names a check of the table, and every router function of this
+    block holds at least one plant."""
+    labels = [p[0] for p in ROUTER_PLANTS]
+    assert len(labels) == len(set(labels)) >= 47
+    assert all(p[4] in {c[0] for c in RT_CHECKS} for p in ROUTER_PLANTS)
+    assert {p[1].__name__ for p in ROUTER_PLANTS} == {"live_answer", "qa_inspector", "schema_props", "last_block"}
 
 
 SAMPLE_PATCHES = P.sample_patches(SCEN)
