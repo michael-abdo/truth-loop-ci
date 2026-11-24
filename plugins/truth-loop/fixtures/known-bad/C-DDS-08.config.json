@@ -156,13 +156,20 @@
     },
     "08c": {
       "setup": "The page's data region bytes (between the build-dashboard:data markers) before and after RO page set --from F, and before and after DC --handoff-dashboard with a spy that writes nothing.",
-      "expect": "Region bytes equal.",
+      "expect": "Region bytes equal; DC --handoff-dashboard exits 0 with one JSON line.",
       "red": [
         {
           "oracle": "same",
           "a": "<script id=build-data>{}</script>",
           "b": "<script id=build-data>{\"x\": \"decoy\"}</script>",
           "note": "F's region replaced the page's"
+        },
+        {
+          "oracle": "ok",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "a page call refused with exit 1"
         }
       ],
       "green": [
@@ -171,6 +178,13 @@
           "a": "<script id=build-data>{}</script>",
           "b": "<script id=build-data>{}</script>",
           "note": "region kept"
+        },
+        {
+          "oracle": "ok",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "each page call exits 0 with one JSON line"
         }
       ]
     },
@@ -244,7 +258,7 @@
       ]
     },
     "08e": {
-      "setup": "After G7, every file under the repo outside .git/ is searched for the text DEMO-.",
+      "setup": "After G7, every file under the repo outside .git/ is searched for a token starting DEMO- (a D-DEMO- id does not count).",
       "expect": "No hit.",
       "red": [
         {
@@ -254,6 +268,11 @@
           ],
           "b": [],
           "note": "the manifest holds a DEMO- id"
+        },
+        {
+          "oracle": "token",
+          "text": "decision DEMO-X-01 cited",
+          "note": "a DEMO- token in the text"
         }
       ],
       "green": [
@@ -262,6 +281,11 @@
           "a": [],
           "b": [],
           "note": "no hit"
+        },
+        {
+          "oracle": "token",
+          "text": "### D-DEMO-01 \u00b7 t",
+          "note": "a D-DEMO- id is not a token"
         }
       ]
     },

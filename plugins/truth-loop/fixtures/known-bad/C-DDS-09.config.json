@@ -142,13 +142,13 @@
           "diff": {
             "added": [],
             "modified": [
-              "docs/design/build-dashboard.html"
+              "docs/design/sources/index.jsonl"
             ],
             "removed": [],
             "added_dirs": [],
             "removed_dirs": []
           },
-          "note": "the handoff writes the page itself"
+          "note": "the handoff writes the sources index"
         }
       ],
       "green": [

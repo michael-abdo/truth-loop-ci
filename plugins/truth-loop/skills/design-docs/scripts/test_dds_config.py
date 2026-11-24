@@ -1,6 +1,6 @@
 """Tests for claims C-DDS-05 to C-DDS-10, the config lane of the design-docs skill.
 
-Claims doc: docs/specs/design-docs-skill-claims.md (section 6).  Spec: design-docs-skill-spec.md.
+Claims doc: docs/specs/design-docs-skill-claims.md (section 1.2).  Spec: design-docs-skill-spec.md.
 The claims, in words:
   05  config check: every script gives the usage triple for a bad design-docs.toml, takes
       the boundary values, and applies the defaults
@@ -11,8 +11,9 @@ The claims, in words:
   09  every command changes only the files in its allowed set, and never another slug's files
   10  no ledger: LOG holds the record; ledger later on: the next record backfills once
 
-The skill does not exist yet.  Every call of its scripts exits 2 with "can't open file", so
-every row that runs a script FAILS today (a row that cannot run fails, it never skips).
+The skill does not exist yet.  Each call of its scripts fails: exit 2 with "can't open file", or
+exit 1 with a FileNotFoundError when it runs wrapped, so every row that runs a script FAILS today
+(a row that cannot run fails, it never skips).  Run 2026-11-24: 29 tests fail, 10 pass.
 Green today: 06c, the 06 and 08 live known-bad checks (B_o), the 07f scanner checks and the
 known-bad self-checks of the oracles.
 
@@ -938,7 +939,7 @@ def prot_faults(before, after):
     return f
 
 
-def rows10_faults(log, signoffs):
+def rows10_faults(log, signoffs, want_replies):
     f = []
     rows = [r for r in signoffs or [] if r.get("element_id") == "E-X-01"]
     if [r.get("owner") for r in rows] != ["ann", "bob"]:
@@ -947,8 +948,8 @@ def rows10_faults(log, signoffs):
         f.append("a ledger verdict is not yes")
     replies = [x for x in log or [] if x.get("kind") == "reply"]
     ledg = [x for x in log or [] if x.get("kind") == "ledger"]
-    if len(replies) != 2:
-        f.append(f"{len(replies)} reply lines, want 2")
+    if len(replies) != want_replies:
+        f.append(f"{len(replies)} reply lines, want {want_replies}")
     if len(ledg) != 2 or [x.get("ledger_row") for x in ledg] != [r.get("id") for r in rows]:
         f.append(f"ledger lines name {[x.get('ledger_row') for x in ledg]}, ledger rows are "
                  f"{[r.get('id') for r in rows]}")
@@ -966,6 +967,23 @@ def plain10_faults(log, ledger_files):
         f.append("a ledger line exists while standalone")
     if ledger_files:
         f.append("ledger files exist: " + ", ".join(ledger_files))
+    return f
+
+
+def repeat10_faults(a, b):
+    f = []
+    rows_a = [r for r in a.get("signoffs") or [] if r.get("element_id") == "E-X-01"]
+    rows_b = [r for r in b.get("signoffs") or [] if r.get("element_id") == "E-X-01"]
+    if rows_b != rows_a:
+        f.append(f"E-X-01 signoff rows changed: {len(rows_a)} became {len(rows_b)}")
+    led_a = [x for x in a.get("log") or [] if x.get("kind") == "ledger"]
+    led_b = [x for x in b.get("log") or [] if x.get("kind") == "ledger"]
+    if led_b != led_a:
+        f.append(f"ledger lines changed: {len(led_a)} became {len(led_b)}")
+    rep_a = [x for x in a.get("log") or [] if x.get("kind") == "reply"]
+    rep_b = [x for x in b.get("log") or [] if x.get("kind") == "reply"]
+    if len(rep_b) != len(rep_a) + 1:
+        f.append(f"reply lines {len(rep_a)} became {len(rep_b)}, want one more")
     return f
 
 
@@ -1034,7 +1052,7 @@ def allowed(which, args, slug=SLUG, ledger=False):
         if "--signoff" in a:
             pats = [log]
         elif "--handoff-dashboard" in a:
-            pats = []
+            pats = [page]
         elif "--handoff" in a:
             pats = [] if "--check" in a else [manifest]
         else:                       # group modes, the full run and the gate: the checker may write the result file
@@ -1146,8 +1164,10 @@ ORACLES = {
     "protected": lambda s: prot_faults(s["before"], s["after"]),
     "allowed": lambda s: allowed_faults(s["diff"], allowed(s["which"], s["args"], s.get("slug", SLUG),
                                                            bool(s.get("ledger")))),
-    "rows10": lambda s: rows10_faults(s["log"], s["signoffs"]),
+    "rows10": lambda s: rows10_faults(s["log"], s["signoffs"], s["want"]),
     "plain10": lambda s: plain10_faults(s["log"], s["files"]),
+    "repeat10": lambda s: repeat10_faults(s["a"], s["b"]),
+    "token": lambda s: ["a token starting DEMO- is in the text"] if DEMO_TOKEN.search(s["text"].encode("utf-8")) else [],
     "same": lambda s: [] if s["a"] == s["b"] else ["the two sides differ"],
     "nonempty": lambda s: [] if s["items"] else ["empty list"],
 }
@@ -1254,14 +1274,14 @@ BAD05 = {
     "05b": [("ledger = 1", ap_cfg(m_set("ledger", 1))),
             ("max_rounds = 2.0", ap_cfg(m_set("max_rounds", 2.0))),
             ("read_tools is a string", ap_cfg(m_set("read_tools", "reader-a"))),
-            ("signs = some", ap_cfg(m_stk("signs", "some"))),
             ("commit_register = yes", ap_cfg(m_set("commit_register", "yes"))),
             ("commit_answers = 1", ap_cfg(m_set("commit_answers", 1)))],
     "05c": [("leak_words = 5", ap_cfg(m_set("leak_words", 5))),
             ("max_rounds = 0", ap_cfg(m_set("max_rounds", 0))),
             ("max_no = 0", ap_cfg(m_set("max_no", 0))),
             ("dim_trigger = -1", ap_cfg(m_set("dim_trigger", -1))),
-            ("dim_trigger = never", ap_cfg(m_set("dim_trigger", "never")))],
+            ("dim_trigger = never", ap_cfg(m_set("dim_trigger", "never"))),
+            ("signs = some", ap_cfg(m_stk("signs", "some")))],
     "05d": [("stakeholder adv", ap_cfg(m_stk("handle", "adv"))),
             ("owner adv", ap_cfg(m_own("adv"))),
             ("two stakeholders ann", ap_cfg(m_stk("handle", "ann", 1))),
@@ -1344,7 +1364,7 @@ def test_05b_wrong_types():
 
 
 def test_05c_out_of_range_values():
-    """@claim C-DDS-05  row 05c: leak_words under 6, a max_* under 1 or a bad dim_trigger gives the usage triple."""
+    """@claim C-DDS-05  row 05c: leak_words under 6, a max_* under 1, a bad dim_trigger or a bad signs value gives the usage triple."""
     fail_if(usage_row("05c", chain("plain")), "05c")
 
 
@@ -1371,20 +1391,29 @@ def test_05g_config_file_absent_or_invalid():
 MIN05 = [("SP", ["next-id"]), ("DC", ["--only", "sources"])]
 
 
+class Logged:
+    """One logged chain step, shaped like an Out for ok_faults."""
+    def __init__(self, e):
+        self.code, self.ans = e["code"], e["ans"]
+
+
 def test_05h_boundary_values_accepted():
-    """@claim C-DDS-05  row 05h: boundary values load (no exit 2, one JSON line); schema plus [owner] loads."""
+    """@claim C-DDS-05  row 05h: boundary values load (exit 0, one JSON line, ok true); schema plus [owner] runs SP next-id and DC --only sources with exit 0 and ok true."""
     faults = []
     for label, var, state in ACCEPT05:
+        ch = chain(var)
         try:
-            chain(var).at(state)          # every step of the chain is a call that must exit 0 with one JSON line
+            ch.at(state)          # every step of the chain must exit 0 with one JSON line
         except StepFail as e:
             faults.append(f"{label}: {str(e)[:260]}")
+            continue
+        faults += [f"{label}: {x}" for e in ch.log_to(state) for x in ok_faults(Logged(e))]
     for which, args in MIN05:
         R = WORK / f"min-{which}" / "r"
         R.mkdir(parents=True)
         git(R, "init", "-q")
         write_cfg(R, 'schema = "truth-design-docs/1"\n\n[owner]\nhandle = "own"\n')
-        faults += [f"schema + owner only / {which}: {x}" for x in twin_faults(call(which, R, *args))]
+        faults += [f"schema + owner only / {which}: {x}" for x in ok_faults(call(which, R, *args))]
         drop(R)
     fail_if(faults, "05h")
 
@@ -1604,7 +1633,7 @@ def test_07d_no_dynamic_import_or_eval():
     fail_if(scan_rows("07d"), "07d")
 
 
-def test_07e_audit_log_shows_no_network_and_only_claim_21_spawns():
+def test_07e_audit_log_shows_no_network_and_only_allowed_spawns():
     """@claim C-DDS-07  row 07e: under the audit wrapper G0 to G7 logs no socket event, no banned import, and Popen only in L and D with an allowed target."""
     faults = []
     ch = chain("plain", True)
@@ -1726,7 +1755,7 @@ def test_08b_the_skill_process_never_opens_ledger_db():
 
 
 def test_08c_page_data_region_survives_page_set_and_handoff_dashboard():
-    """@claim C-DDS-08  row 08c: the page's data region keeps its bytes across RO page set --from F and across DC --handoff-dashboard run with a spy that writes nothing."""
+    """@claim C-DDS-08  row 08c: the page's data region keeps its bytes across RO page set --from F and across DC --handoff-dashboard run with a spy that writes nothing, each call exiting 0."""
     faults = []
     ch = chain("L", True, True, False, True)
     if walk(ch, "g4g", faults) is not None:
@@ -1748,7 +1777,7 @@ def test_08c_page_data_region_survives_page_set_and_handoff_dashboard():
                 faults.append(str(e))
                 r0 = None
             o = call("DC", R, "--handoff-dashboard", scripts=ch.scripts)
-            if o.code not in (0, 1) or not o.one_json():
+            if o.code != 0 or not o.one_json():
                 faults.append(f"DC --handoff-dashboard did not run: {o.brief()}")
             spy = WORK / "spy-08c.jsonl"
             if not spy.is_file() or not spy.read_text().strip():
@@ -1805,8 +1834,11 @@ def test_08d_demo_ids_get_the_refusal_triple():
     fail_if(faults, "08d")
 
 
+DEMO_TOKEN = re.compile(rb"(?<![A-Za-z0-9_-])DEMO-")
+
+
 def demo_hits(root):
-    """(files scanned, files holding the bytes DEMO-) under root, outside .git/."""
+    """(files scanned, files holding a token starting DEMO-) under root, outside .git/."""
     n, hits = 0, []
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d != ".git"]
@@ -1815,13 +1847,13 @@ def demo_hits(root):
             if p.is_symlink():
                 continue
             n += 1
-            if b"DEMO-" in p.read_bytes():
+            if DEMO_TOKEN.search(p.read_bytes()):
                 hits.append(str(p.relative_to(root)))
     return n, hits
 
 
 def test_08e_no_file_holds_a_demo_id_after_g7():
-    """@claim C-DDS-08  row 08e: after G7 no file under R outside .git/ holds the bytes DEMO-."""
+    """@claim C-DDS-08  row 08e: after G7 no file under R outside .git/ holds a token starting DEMO- (a D-DEMO- id does not count)."""
     faults = []
     R = saved(chain("plain"), "g7", faults)
     if R is not None:
@@ -1830,7 +1862,7 @@ def test_08e_no_file_holds_a_demo_id_after_g7():
             faults.append(f"vacuous: only {n} files scanned")
         if not (R / "docs" / "design" / f"{SLUG}-design-handoff.json").is_file():
             faults.append("vacuous: the handoff manifest is missing at G7")
-        faults += [f"{h} holds DEMO-" for h in hits]
+        faults += [f"{h} holds a DEMO- token" for h in hits]
     fail_if(faults, "08e")
 
 
@@ -2165,7 +2197,7 @@ def test_10a_without_a_ledger_steps_1_to_6_run_and_log_holds_the_replies():
 
 
 def test_10b_turning_the_ledger_on_backfills_each_logged_reply_once_in_log_order():
-    """@claim C-DDS-10  row 10b: after ledger = true, a repeat of ann's record leaves two E-X-01 rows (ann, bob), two ledger lines naming them, and no second reply line."""
+    """@claim C-DDS-10  row 10b: after ledger = true, a repeat of ann's record leaves two E-X-01 rows (ann, bob), two ledger lines naming them, and one further reply line (three in all)."""
     faults = []
     ch = chain("nl")
     R = reach(ch, "g6", faults)
@@ -2176,7 +2208,7 @@ def test_10b_turning_the_ledger_on_backfills_each_logged_reply_once_in_log_order
                 faults.append("vacuous: the base state fails its own row: " + "; ".join(base[:2]))
             to_ledger(R)
             faults += ok_faults(must(R, "RV", *REPEAT10, scripts=ch.scripts))
-            faults += rows10_faults(log_lines(R), ledger_view(R)["signoff"])
+            faults += rows10_faults(log_lines(R), ledger_view(R)["signoff"], want_replies=3)
         except AssertionError as e:      # StepFail is one; a ledger.py read that fails is another
             faults.append(str(e)[:300])
         finally:
@@ -2184,8 +2216,8 @@ def test_10b_turning_the_ledger_on_backfills_each_logged_reply_once_in_log_order
     fail_if(faults, "10b")
 
 
-def test_10c_a_second_repeat_adds_no_ledger_row_and_no_log_line():
-    """@claim C-DDS-10  row 10c: a second identical record leaves the ledger and the LOG bytes unchanged."""
+def test_10c_a_second_repeat_appends_one_reply_line_and_no_ledger_row():
+    """@claim C-DDS-10  row 10c: a second identical record appends one more reply line and leaves the ledger row count and the ledger lines unchanged."""
     faults = []
     ch = chain("nl")
     R = reach(ch, "g6", faults)
@@ -2193,20 +2225,18 @@ def test_10c_a_second_repeat_adds_no_ledger_row_and_no_log_line():
         try:
             to_ledger(R)
             faults += ok_faults(must(R, "RV", *REPEAT10, scripts=ch.scripts))
-            v1 = ledger_view(R)
-            lg = R / "docs" / "design" / "review" / f"{SLUG}-reviews.jsonl"
-            b1 = lg.read_bytes() if lg.is_file() else None
+            v1, log1 = ledger_view(R), log_lines(R)
             rows = [r for r in v1["signoff"] if r.get("element_id") == "E-X-01"]
-            ledg = [x for x in (log_lines(R) or []) if x.get("kind") == "ledger"]
+            ledg = [x for x in (log1 or []) if x.get("kind") == "ledger"]
             if len(rows) != 2 or len(ledg) != 2:
                 faults.append(f"vacuous: the first repeat left {len(rows)} E-X-01 row(s) and {len(ledg)} ledger "
                               f"line(s), want 2 and 2")
             faults += ok_faults(must(R, "RV", *REPEAT10, scripts=ch.scripts))
-            if ledger_view(R) != v1:
-                faults.append("the second repeat changed the ledger")
-            b2 = lg.read_bytes() if lg.is_file() else None
-            if b1 is None or b2 != b1:
-                faults.append("the second repeat changed the LOG bytes")
+            v2, log2 = ledger_view(R), log_lines(R)
+            if v2 != v1:
+                faults.append("the second repeat changed the ledger view")
+            faults += repeat10_faults({"log": log1, "signoffs": v1["signoff"]},
+                                      {"log": log2, "signoffs": v2["signoff"]})
         except AssertionError as e:
             faults.append(str(e)[:300])
         finally:
