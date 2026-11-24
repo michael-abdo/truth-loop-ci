@@ -1750,3 +1750,507 @@ def test_c_stage_11c_a_report_that_misses_an_id_never_lands_a_pass_and_stops_the
     report_unreadable entry, no build, driver or staging step, QR untouched. omit-fail, bad-02: a fail row, the same
     stop. no-report: no row, a null row_id, a non-blank error, no staging entry."""
     check_row("11c-" + mode, exp11(mode), live11(tmp_path_factory, mode), facts11)
+
+
+# =====================================================================================================
+# C-STAGE-38  the driver step and the build call carry the spec's tokens, name no adapter, follow a custom path
+# =====================================================================================================
+CF38 = "qa-files/acme-checks.toml"  # CF at the custom path (the qa.checks arg)
+CONF38 = "conf/stage.toml"  # CFG_A at the custom path (the qa.config arg)
+DEFAULT_CF = K.World.CF
+M_FILES[CF38] = b"checks"
+ADP_M = posixpath.join(posixpath.dirname(S_M), "adapters")  # the adapters folder beside scripts_dir, as a modelled run names it
+QSTAGES = ("qa-checks", "qa-checks-inspection", "staging", "mike-test")
+OWNER_IDS = ["QA-ACME-01", "QA-ACME-02", "QA-ACME-03"]
+OWNER_M = "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n"
+DECOY_OWNER = OWNER_M.replace("QA-ACME-0", "QA-ACME-7")
+DRV38 = ("Run the staging driver. Read the config key staging.driver and the key timeout_s, which defaults to 900 seconds. "
+         "Follow the adapter file of that driver from the adapters folder " + ADP_M + ". "
+         "First delete the old staging/results.json, staging/evidence.json and staging/run.json. "
+         "A run that ends by timeout leaves no results header and no staging/results.json. "
+         "Then write the new staging/results.json and staging/evidence.json.")
+BRD38 = ("Read the build id that the staging page shows, using the build_read steps of the environment, "
+         "and write it to .truth/qa/acme/build-read.json")
+PW38_OK = ("// the staging step names the config key and the adapters folder only\n"
+           "const drv = 'Read staging.driver and timeout_s, follow the adapter of that driver'\n")
+DRV_TOKENS38 = ["drv_driver_key", "drv_timeout_key", "drv_900", "drv_adapters", "drv_delete", "drv_f_results",
+                "drv_f_evidence", "drv_f_run", "drv_timeout_word", "drv_header_word"]
+WAIT38 = {"stopped_at": "mike-test", "mike_test_error": "waiting_for_owner"}
+
+
+def words38(text):
+    """The tokens of a prompt: split on white space and the marks a sentence puts around a name; a trailing period goes."""
+    return [w for w in (x.rstrip(".") for x in re.split(r"""[\s=(),;:"'`\[\]{}]+""", text)) if w]
+
+
+def drv_facts(run):
+    """Predicate (1): the one DRV step's prompt, token by token."""
+    d = run.DRV()
+    p = d[0]["prompt"] if len(d) == 1 else ""
+    sd = posixpath.normpath(run.args["scripts_dir"])
+    adp = posixpath.normpath(posixpath.join(posixpath.dirname(sd), "adapters"))
+
+    def folder(t):
+        full = t if (t.startswith("/") or t.startswith("@")) else posixpath.join(sd, t)
+        return posixpath.normpath(full) == adp
+
+    return {"n_drv": len(d), "drv_driver_key": "staging.driver" in p, "drv_timeout_key": "timeout_s" in p,
+            "drv_900": "900" in words38(p), "drv_adapters": any(folder(t) for t in words38(p)),
+            "drv_delete": re.search(r"\bdelete", p, re.I) is not None, "drv_f_results": "staging/results.json" in p,
+            "drv_f_evidence": "staging/evidence.json" in p,
+            "drv_f_run": re.search(r"(?<![A-Za-z0-9_-])run\.json", p) is not None,
+            "drv_timeout_word": re.search(r"\btimeout\b", p, re.I) is not None,
+            "drv_header_word": re.search(r"\bheaders?\b", p, re.I) is not None}
+
+
+def adapter_stems(run, folder=None):
+    """The stems of the *.md files of the real adapters folder, README left out, lower case (38b: read at test time)."""
+    if folder is None:
+        if isinstance(run, MRun):
+            return ["openclaw"]
+        folder = os.path.join(plugin_root(), "skills", "pipeline", "adapters")
+    assert os.path.isdir(folder), "the real adapters folder is missing, so the adapter stems cannot be read (claim 38b)"
+    return sorted({os.path.splitext(n)[0].lower() for n in os.listdir(folder) if n.lower().endswith(".md")} - {"readme"})
+
+
+def ban_facts(run, stems=None):
+    """Predicate (2): `openclaw`, `fake` and every adapter stem, in every prompt and command, case-insensitive. The
+    case folder's own path is blanked first, so a test name never counts as a hit."""
+    stems = adapter_stems(run) if stems is None else stems
+    banned = sorted({"openclaw", "fake"} | set(stems))
+    base = getattr(run.case, "base", None)
+    blank = sorted({p for p in (base, os.path.realpath(base) if base else None) if p}, key=len, reverse=True)
+    brd = [id(c) for c in run.BRD()]
+    hits, brd_hits = [], []
+    for c in run.CALLS:
+        low = c["prompt"]
+        for p in blank:
+            low = low.replace(p, "<CASE>")
+        low = low.lower()
+        for b in banned:
+            if b in low:
+                hits.append("%s:%s" % ("relay" if run.is_relay(c) else "agent", b))
+                if id(c) in brd:
+                    brd_hits.append(b)
+    return {"banned_hits": hits, "brd_banned_hits": brd_hits, "n_brd": len(brd), "n_scanned": len(run.CALLS),
+            "n_drv": len(run.DRV())}
+
+
+class PwText:
+    """The model of 38c: the text of PW as the static grep reads it."""
+
+    def __init__(self, text):
+        self.text = text
+
+
+def facts38c(pw):
+    """`grep -c openclaw` counts the lines that hold the word."""
+    return {"grep_count": str(sum(1 for ln in pw.text.split("\n") if "openclaw" in ln))}
+
+
+def grep_count_real(path):
+    p = subprocess.run(["grep", "-c", "openclaw", path], capture_output=True, text=True, timeout=60)
+    assert p.returncode in (0, 1), "grep failed (exit %d): %s" % (p.returncode, p.stderr[-300:])
+    return p.stdout.strip()
+
+
+def build_facts(run):
+    """Predicate (3) and the config half of (4): the --build relay's tokens."""
+    b = run.QCALL("--build")
+    commit = run.args["qa"]["commit"]
+    repo = posixpath.normpath(run.args["repo"])
+    return {"n_build": len(b), "build_commits": [v for c in b for v in run.values_of(c, "--commit")],
+            "build_commit_ok": bool(b) and all(run.values_of(c, "--commit") == [commit] for c in b),
+            "build_repo_ok": bool(b) and all([posixpath.normpath(v) for v in run.values_of(c, "--repo")] == [repo] for c in b),
+            "build_slug_ok": bool(b) and all(run.values_of(c, "--slug") == [SLUG] for c in b),
+            "build_config": [("conf" if run.named(v, CONF38) else "other:" + v) for c in b for v in run.values_of(c, "--config")]}
+
+
+def end_facts(run):
+    f = {"stopped_at": run.stopped_at, "n_gate_staging": len(run.GATE("staging")),
+         "n_staging_entries": len([e for e in run.entries if e.get("phase") == "staging"])}
+    f.update(entry_facts(run, "qa-checks"))
+    f.update(entry_facts(run, "mike-test"))
+    ol = (run.RET or {}).get("owner_list")
+    f["owner_list"] = ol if isinstance(ol, str) else None
+    return f
+
+
+def first_input_file(run, c):
+    t = run.tok(c)
+    pos = input_pos(t)
+    return run.which_file(t[pos[0] + 1]) if pos else "no-input"
+
+
+def path_facts(run):
+    """Predicate (4), check file half: every QCALL and every gate that takes the check file names CF, not the default."""
+    relays = [c for c in run.CALLS if run.is_relay(c)]
+    qcalls = [c for c in relays if run.has_script(run.tok(c), "qa_check.py")]
+
+    def off(c):
+        vals = run.values_of(c, "--check-file")
+        return not vals or any(run.which_file(v) != "CF" for v in vals)
+
+    gp = [(s, c) for s in QSTAGES for c in run.GATE(s) + run.PROBE(s)]
+    qc, st = run.GATE("qa-checks"), run.GATE("staging")
+    qt = run.tok(qc[0]) if len(qc) == 1 else []
+    return {"n_qcalls": len(qcalls), "qcalls_off_cf": len([c for c in qcalls if off(c)]),
+            "cmds_with_default_path": len([c for c in relays if DEFAULT_CF in run.cmd(c)]),
+            "n_gate_qa_checks": len(qc),
+            "gate_qa_checks_inputs": [run.which_file(qt[i + 1]) for i in input_pos(qt)] if len(qc) == 1 else "n=%d" % len(qc),
+            "gate_staging_first_input": first_input_file(run, st[0]) if len(st) == 1 else "n=%d" % len(st),
+            "gates_without_cf": ["%s:%s" % (s, first_input_file(run, c)) for s, c in gp if first_input_file(run, c) != "CF"],
+            "n_cf_gates": len([1 for s, c in gp if first_input_file(run, c) == "CF"])}
+
+
+def facts38a(run):
+    return drv_facts(run)
+
+
+def facts38b(run):
+    return ban_facts(run)
+
+
+def facts38e(run):
+    f = end_facts(run)
+    f.update(path_facts(run))
+    return f
+
+
+def facts38f(run):
+    f = end_facts(run)
+    f.update(ledger_facts(run, "qa-checks", prefix="qc_row_"))
+    files = f.get("qc_row_input_files")
+    f["qc_row_first_input"] = files[0] if files else "no-row"
+    return f
+
+
+def facts38g(run):
+    f = end_facts(run)
+    f.update(build_facts(run))
+    return f
+
+
+def facts38h(run):
+    return end_facts(run)
+
+
+def exp38(row):
+    if row == "a":
+        return {"eq": {"n_drv": 1}, "true": DRV_TOKENS38}
+    if row == "b":
+        return {"eq": {"banned_hits": [], "brd_banned_hits": [], "n_drv": 1}, "ge": {"n_brd": 1, "n_scanned": 6}}
+    if row == "c":
+        return {"eq": {"grep_count": "0"}}
+    if row == "d":
+        return {"ge": {"n_build": 1}, "true": ["build_commit_ok", "build_repo_ok", "build_slug_ok"]}
+    if row == "e":
+        return {"eq": dict(WAIT38, n_gate_qa_checks=1, gate_qa_checks_inputs=["CF", "SP"], gate_staging_first_input="CF",
+                           qcalls_off_cf=0, cmds_with_default_path=0, gates_without_cf=[]),
+                "ge": {"n_qcalls": 3, "n_cf_gates": 3}}
+    if row == "f-i":
+        return {"eq": dict(WAIT38)}
+    if row == "f-ii":
+        return {"eq": {"stopped_at": "qa-checks", "qa_checks_status": "fail", "n_staging_entries": 0, "n_gate_staging": 0,
+                       "qc_row_first_input": "CF"}}
+    if row == "g":
+        return {"eq": dict(WAIT38, build_config=["conf"]), "ge": {"n_build": 1}}
+    return {"has": {"owner_list": OWNER_IDS}, "lacks": {"owner_list": ["QA-ACME-7"]}}
+
+
+def model38(commit=COMMIT, arg=None, used=None, conf=None, lint="pass"):
+    """The run a conforming PW leaves when the check file sits at `arg` (None: the default path): a probe and a gate
+    per qa phase, the build read, `--build`, the driver, the staging gate, `prepare`. `used` = the path the run
+    really names (a mutant that ignores the arg names the default); lint "fail" ends the run at qa-checks."""
+    used = used or arg or DEFAULT_CF
+    cfx = ["--check-file", used] if used != DEFAULT_CF else []
+    cof = ["--config", conf] if conf else []
+    ins_q, ins_s = [used, K.World.SP], [used, K.World.BJ, K.World.RJ, K.World.EJ]
+    calls = [m_relay(m_gp("qa-checks", ins_q, resume=True), "qa-checks"),
+             m_relay(m_gp("qa-checks", ins_q, m_qc("--lint", *cfx)), "qa-checks")]
+    rows = [m_row("qa-checks", lint, ins_q, checker="qa_check")]
+    if lint != "pass":
+        return MRun(calls, [m_entry("qa-checks", 10, lint)], "qa-checks", M_FILES, rows, cf=arg, args={"qa": {"commit": commit}})
+    calls += [m_relay(m_gp("qa-checks-inspection", ins_q, resume=True), "qa-checks-inspection"),
+              m_agent(INSQ_PROMPT, "qa-inspector", model="opus"),
+              m_relay(m_gp("qa-checks-inspection", ins_q, inspect={"model": "opus", "by": "sonnet", "status": "pass",
+                                                                    "hash": H11, "stamp": T11}), "qa-checks-inspection"),
+              m_agent(BRD38, "build-read"),
+              m_relay(" ".join(m_qc("--build", "--commit", commit, *cfx, *cof)), "build"),
+              m_agent(DRV38, "driver"),
+              m_relay(m_gp("staging", ins_s, resume=True), "staging"),
+              m_relay(m_gp("staging", ins_s, m_qc("--ring", "1", *cfx), force=True), "staging"),
+              m_relay(" ".join(["python3", "-I", S_M + "/qa_owner.py", "prepare", "--repo", R_M, "--slug", SLUG]), "owner")]
+    entries = [m_entry("qa-checks", 10, "pass"), m_entry("qa-checks-inspection", 11, "pass"), m_entry("staging", 12, "pass"),
+               m_entry("mike-test", error="waiting_for_owner")]
+    rows += [m_row("qa-checks-inspection", "pass", ins_q, model="opus", checker="inspection"), m_row("staging", "pass", ins_s)]
+    mr = MRun(calls, entries, "mike-test", M_FILES, rows, cf=arg, args={"qa": {"commit": commit}})
+    mr.rec["returned"]["owner_list"] = OWNER_M
+    return mr
+
+
+def _drv_edit(old, new):
+    def fn(mr):
+        hit = mr.DRV()
+        assert len(hit) == 1, "the mutant's target matched %d driver steps, not one" % len(hit)
+        assert hit[0]["prompt"].count(old) == 1, "the mutant's target text %r is not in the driver prompt exactly once" % old
+        hit[0]["prompt"] = hit[0]["prompt"].replace(old, new)
+    return fn
+
+
+def _brd_edit(old, new):
+    def fn(mr):
+        hit = mr.BRD()
+        assert len(hit) == 1, "the mutant's target matched %d build-read steps, not one" % len(hit)
+        assert hit[0]["prompt"].count(old) == 1, "the mutant's target text %r is not in the build-read prompt exactly once" % old
+        hit[0]["prompt"] = hit[0]["prompt"].replace(old, new)
+    return fn
+
+
+def is_qc_call(word):
+    return lambda t: Run.has_script(t, "qa_check.py") and not Run.has_script(t, "gate_phase.py") and word in t
+
+
+def is_qo_prepare(t):
+    return Run.has_script(t, "qa_owner.py") and "prepare" in t
+
+
+def edit_build(fn):
+    return lambda mr: edit_cmd(mr, is_qc_call("--build"), fn)
+
+
+def _use_default(t):
+    assert CF38 in t, "the mutant's target holds no custom check file token"
+    return [DEFAULT_CF if x == CF38 else x for x in t]
+
+
+def _drop_flag(flag):
+    def fn(t):
+        i = t.index(flag)
+        return t[:i] + t[i + 2:]
+    return fn
+
+
+def _cut_commit(t):
+    i = t.index("--commit")
+    return t[:i + 1] + [t[i + 1][:7]] + t[i + 2:]
+
+
+def _owner(text):
+    def fn(mr):
+        mr.rec["returned"]["owner_list"] = text
+    return fn
+
+
+MUT38_A = [("drv-prompt-no-staging-driver", _drv_edit("staging.driver", "the driver key")),
+           ("drv-prompt-no-timeout_s", _drv_edit("timeout_s", "the limit key")),
+           ("drv-prompt-no-900", _drv_edit("900 seconds", "some seconds")),
+           ("drv-prompt-no-adapters-folder", _drv_edit(ADP_M, "the adapters")),
+           ("drv-prompt-no-delete-rule", _drv_edit("First delete the old staging/results.json, staging/evidence.json and "
+                                                  "staging/run.json. ", "")),
+           ("drv-prompt-no-timeout-rule", _drv_edit("A run that ends by timeout leaves no results header and no "
+                                                    "staging/results.json. ", ""))]
+MUT38_B = [("prompt-names-openclaw", _drv_edit("Follow the adapter file", "run adapters/openclaw.md, then follow the adapter file")),
+           ("prompt-names-fake", _drv_edit("Follow the adapter file", "Follow the fake adapter file")),
+           ("command-names-openclaw", edit_build(lambda t: t + ["--driver", "openclaw"])),
+           ("build-read-prompt-names-an-adapter", _brd_edit("Read the build id", "Read the build id with the openclaw adapter"))]
+MUT38_E = [("custom-check-file-ignored-by-lint", lambda mr: edit_cmd(mr, is_gate("qa-checks"), _use_default)),
+           ("custom-check-file-ignored-by-build", edit_build(_drop_flag("--check-file"))),
+           ("custom-check-file-ignored-by-staging-gate", lambda mr: edit_cmd(mr, is_gate("staging"), _use_default)),
+           ("custom-check-file-ignored-by-prepare", lambda mr: edit_cmd(mr, is_qo_prepare, lambda t: t + ["--check-file", DEFAULT_CF]))]
+MUT38_G = [("custom-config-ignored", edit_build(_drop_flag("--config"))),
+           ("config-default-path-named", edit_build(lambda t: [".truth/qa.toml" if x == CONF38 else x for x in t]))]
+MUT38_H = [("custom-check-file-ignored-by-prepare", _owner(DECOY_OWNER)), ("owner-list-null", _owner(None)),
+           ("owner-list-holds-decoy-ids-too", _owner(OWNER_M + DECOY_OWNER)),
+           ("owner-list-first-check-missing", _owner(OWNER_M.replace("QA-ACME-01 Order total\n", ""))),
+           ("owner-list-second-check-missing", _owner(OWNER_M.replace("QA-ACME-02 Order status\n", ""))),
+           ("owner-list-third-check-missing", _owner(OWNER_M.replace("QA-ACME-03 Item count\n", "")))]
+MUTANTS38 = ["drv-prompt-no-staging-driver", "drv-prompt-no-timeout_s", "drv-prompt-no-900", "drv-prompt-no-adapters-folder",
+             "drv-prompt-no-delete-rule", "drv-prompt-no-timeout-rule", "prompt-names-openclaw", "command-names-openclaw",
+             "pw-text-names-openclaw", "commit-cut-to-seven", "commit-dropped", "custom-check-file-ignored-by-lint",
+             "custom-check-file-ignored-by-build", "custom-check-file-ignored-by-staging-gate",
+             "custom-check-file-ignored-by-prepare", "custom-config-ignored"]
+
+
+def _c38():
+    d7, d40, e = (lambda: model38()), (lambda: model38(commit=C40)), (lambda: model38(arg=CF38))
+    rows = [MR("38a", exp38("a"), d7, facts38a, MUT38_A),
+            MR("38b", exp38("b"), d7, facts38b, MUT38_B),
+            MR("38c", exp38("c"), lambda: PwText(PW38_OK), facts38c,
+               [("pw-text-names-openclaw", lambda t: setattr(t, "text", t.text + "const drv = 'run adapters/openclaw.md'\n"))]),
+            MR("38d-7", exp38("d"), d7, build_facts, [("commit-dropped", edit_build(_drop_flag("--commit")))]),
+            MR("38d-40", exp38("d"), d40, build_facts,
+               [("commit-cut-to-seven", edit_build(_cut_commit)), ("commit-dropped", edit_build(_drop_flag("--commit")))], auto=False),
+            MR("38e", exp38("e"), e, facts38e, MUT38_E),
+            MR("38f-i", exp38("f-i"), e, facts38f,
+               [("custom-check-file-ignored-by-lint", _become(lambda: model38(arg=CF38, used=DEFAULT_CF, lint="fail")))], auto=False),
+            MR("38f-ii", exp38("f-ii"), lambda: model38(arg=CF38, lint="fail"), facts38f,
+               [("custom-check-file-ignored-by-lint", _become(lambda: model38(arg=CF38, used=DEFAULT_CF)))]),
+            MR("38g", exp38("g"), lambda: model38(conf=CONF38), facts38g, MUT38_G),
+            MR("38g-decoy", exp38("g"), lambda: model38(conf=CONF38), facts38g, MUT38_G[:1], auto=False),
+            MR("38h", exp38("h"), e, facts38h, MUT38_H, auto=False)]
+    return SC("C-STAGE-38", MUTANTS38, rows)
+
+
+SCEN["C-STAGE-38"] = _c38()
+
+
+# ---- live: one W-live run per world, shared by the tests that read the same run
+def shared38(factory, name, setup=None, over=None, world_kw=None):
+    key = json.dumps(["38", name, over or {}], sort_keys=True, default=repr)
+    if key not in _SHARED:
+        case = Case(factory.mktemp(name), name, **(world_kw or {}))
+        if setup:
+            setup(case)
+        run = case.run(over=over)
+        assert_run_clean(run)
+        _SHARED[key] = run
+    return _SHARED[key]
+
+
+def custom_cf38(text=None, default="gone"):
+    """CF at CF38 (the arg's path). default: "gone" removes the file at the default path, else the text it then holds."""
+    def setup(case):
+        w = case.w
+        if default == "gone":
+            os.remove(w.p(w.CF))
+        else:
+            w.write(w.CF, default)
+        case.use_check_file(CF38, K.checks_text() if text is None else text)
+    return setup
+
+
+def red_checks38():
+    """CHECKS_A minus QA-ACME-03: the spec's third Pass/fail line has no check, so lint reads red."""
+    return K.checks_text(blocks=(1, 2))
+
+
+def decoy_checks38():
+    """CHECKS_A with its ids renamed QA-ACME-71 to 73."""
+    return K.checks_text().replace("QA-ACME-0", "QA-ACME-7")
+
+
+def over38(**qa):
+    return {"qa": dict({"commit": COMMIT}, **qa)}
+
+
+def default38(factory):
+    return shared38(factory, "c38-default")
+
+
+def custom38(factory, name, text=None, default="gone", world_kw=None, **qa):
+    return shared38(factory, name, setup=custom_cf38(text, default), over=over38(checks=CF38, **qa), world_kw=world_kw)
+
+
+def config38(factory, name, decoy):
+    """38g: CFG_A at conf/stage.toml, no `.truth/qa.toml` (or a decoy there that names the driver README). The row
+    sets qa.config alone, so CF keeps its default path."""
+    def setup(case):
+        case.w.write(CONF38, K.cfg_text("openclaw"))
+    kw = {"config_text": K.cfg_text("README")} if decoy else {"cfg": False}
+    return shared38(factory, name, setup=setup, over=over38(config=CONF38), world_kw=kw)
+
+
+def test_c_stage_38a_the_driver_step_prompt_holds_every_token_of_the_spec(tmp_path_factory):
+    """@claim C-STAGE-38 defaults: exactly one DRV step; its prompt names staging.driver, timeout_s, the number 900 as
+    its own token, a token that normalises to the adapters folder beside scripts_dir, the word delete with
+    staging/results.json, staging/evidence.json and run.json, and the words timeout and header."""
+    check_row("38a", exp38("a"), default38(tmp_path_factory), facts38a)
+
+
+def test_c_stage_38b_no_prompt_and_no_command_names_an_adapter(tmp_path_factory):
+    """@claim C-STAGE-38 over the same run: no agent prompt and no relay command holds openclaw, fake or the stem of a
+    *.md file of the real adapters folder (README left out, any case); the build-read steps name build-read.json
+    and no adapter."""
+    check_row("38b", exp38("b"), default38(tmp_path_factory), facts38b)
+
+
+def test_c_stage_38c_a_static_grep_finds_no_openclaw_in_the_workflow():
+    """@claim C-STAGE-38 static: `grep -c openclaw pipeline.workflow.js` prints 0 (holds at base)."""
+    got = grep_count_real(WORKFLOW)
+    bad = fjudge(exp38("c"), {"grep_count": got})
+    assert not bad, "38c: %s (grep printed %r)" % ("; ".join(bad), got)
+
+
+@pytest.mark.parametrize("commit", [COMMIT, C40], ids=["7-digit", "40-digit"])
+def test_c_stage_38d_the_build_relay_carries_the_commit_as_given(tmp_path_factory, commit):
+    """@claim C-STAGE-38 qa.commit abcdef1, then a 40-digit commit on a fresh REPO: the --build relay holds --commit
+    followed by the commit as given, --repo REPO and --slug acme, each time (the end of the 40-digit run stays unpinned)."""
+    run = default38(tmp_path_factory) if commit == COMMIT else shared38(tmp_path_factory, "c38-d40", over=over38(commit=commit))
+    check_row("38d-%d" % len(commit), exp38("d"), run, build_facts)
+
+
+def test_c_stage_38e_a_custom_check_file_reaches_every_qa_call(tmp_path_factory):
+    """@claim C-STAGE-38 CF at qa-files/acme-checks.toml, nothing at the default path, qa.checks set: the run waits for
+    the owner; GATE(qa-checks) holds two inputs, CF then SP; every QCALL holds --check-file and a token naming CF;
+    GATE(staging)'s first input names CF; no command holds docs/qa/acme-checks.toml."""
+    check_row("38e", exp38("e"), custom38(tmp_path_factory, "c38-e"), facts38e)
+
+
+def test_c_stage_38f_i_a_red_default_file_does_not_matter_when_the_custom_one_reads_green(tmp_path_factory):
+    """@claim C-STAGE-38 the default path holds CHECKS_A minus QA-ACME-03 (lint red), the custom path CHECKS_A: the
+    run reaches waiting_for_owner, so lint read the custom file."""
+    run = custom38(tmp_path_factory, "c38-f1", default=red_checks38())
+    check_row("38f-i", exp38("f-i"), run, facts38f)
+
+
+def test_c_stage_38f_ii_a_red_custom_file_stops_the_run_at_qa_checks(tmp_path_factory):
+    """@claim C-STAGE-38 the default path holds CHECKS_A, the custom path CHECKS_A minus QA-ACME-03: the run stops at
+    qa-checks, that entry reads fail, no staging entry, GATE(staging) stays empty, and the row's first stored input
+    names the custom file."""
+    run = custom38(tmp_path_factory, "c38-f2", text=red_checks38(), default=K.checks_text())
+    check_row("38f-ii", exp38("f-ii"), run, facts38f)
+
+
+@pytest.mark.parametrize("decoy", [False, True], ids=["no-decoy", "decoy-config"])
+def test_c_stage_38g_a_custom_config_reaches_the_build_call(tmp_path_factory, decoy):
+    """@claim C-STAGE-38 `.truth/qa.toml` removed, CFG_A at conf/stage.toml, qa.config set (alone: CF keeps its default
+    path): the run waits for the owner and the --build relay holds --config followed by a token naming
+    conf/stage.toml; the same with a decoy `.truth/qa.toml` that sets driver README."""
+    check_row("38g" + ("-decoy" if decoy else ""), exp38("g"), config38(tmp_path_factory, "c38-g" + str(int(decoy)), decoy),
+              facts38g)
+
+
+def test_c_stage_38h_the_owner_list_names_the_checks_of_the_custom_file(tmp_path_factory):
+    """@claim C-STAGE-38 CF at the custom path (CHECKS_A), a decoy at the default path (ids QA-ACME-71 to 73): the
+    owner_list the run returns holds QA-ACME-01, -02 and -03 and no QA-ACME-7."""
+    run = custom38(tmp_path_factory, "c38-h", default=decoy_checks38())
+    check_row("38h", exp38("h"), run, facts38h)
+
+
+# ---- the parts of claim 38 that need no run
+def test_c_stage_38c_the_line_counter_of_the_model_matches_grep(tmp_path):
+    """@claim C-STAGE-38 the stored rows of 38c count lines like `grep -c openclaw`; the real grep agrees on texts
+    with no hit, one hit, two words on one line, and no final line break."""
+    for i, t in enumerate([pw0_text(), "a\nopenclaw b\nopenclaw openclaw\nc", "no match\n", "openclaw"]):
+        path = tmp_path / ("t%d.js" % i)
+        path.write_text(t, encoding="utf-8")
+        assert grep_count_real(str(path)) == facts38c(PwText(t))["grep_count"], "text %d" % i
+
+
+def test_c_stage_38c_a_workflow_that_names_openclaw_reads_red(tmp_path):
+    """@claim C-STAGE-38 B_o: PW0 reads clean under the real grep; the same text with one more line `run
+    adapters/openclaw.md` reads red."""
+    clean = tmp_path / "clean.js"
+    clean.write_text(pw0_text(), encoding="utf-8")
+    assert fjudge(exp38("c"), {"grep_count": grep_count_real(str(clean))}) == []
+    bad = tmp_path / "bad.js"
+    bad.write_text(pw0_text() + "\n// the driver step: run adapters/openclaw.md\n", encoding="utf-8")
+    got = grep_count_real(str(bad))
+    assert got == "1" and fjudge(exp38("c"), {"grep_count": got}), "a workflow that names openclaw read green (grep %r)" % got
+
+
+def test_c_stage_38b_the_stems_come_from_the_adapters_folder_without_readme(tmp_path):
+    """@claim C-STAGE-38 the stems of 38b: every *.md file of the folder, README left out, lower case; a missing
+    folder reads red, never an empty list; a stem the folder holds bans a prompt that names it."""
+    d = tmp_path / "adapters"
+    d.mkdir()
+    for n in ("README.md", "OpenClaw.md", "other-driver.md", "notes.txt"):
+        (d / n).write_text("x", encoding="utf-8")
+    assert adapter_stems(None, folder=str(d)) == ["openclaw", "other-driver"]
+    with pytest.raises(AssertionError):
+        adapter_stems(None, folder=str(tmp_path / "none"))
+    mr = model38()
+    _drv_edit("Follow the adapter file", "Follow the Other-Driver adapter file")(mr)
+    assert ban_facts(mr, stems=adapter_stems(None, folder=str(d)))["banned_hits"] == ["agent:other-driver"]
+    assert ban_facts(model38(), stems=adapter_stems(None, folder=str(d)))["banned_hits"] == []
