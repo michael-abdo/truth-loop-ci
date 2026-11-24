@@ -214,28 +214,38 @@ def act_qoxr(w, *args):
     return _observe(w, args, with_repo=False)
 
 
-def act_rec(w, *args, dv=K.PIN["DV"]):
-    """A record that should succeed: MT is the one file allowed to change; the line is measured against the formula."""
-    K.need(QOS, w.tree)
-    args = P.fill(_lh(w, args), w)
-    r = _observe(w, args, skip_mt=True)
-    f = r.obs_extra["fields"]
-    m0, m1 = r.s0["mtb"] or b"", r.s1["mtb"] or b""
+STAGING_WORDS = ("png", "run-", "120.00")  # 32a: neither stream of a pass holds one of them
+QUOTE_ESCAPE = b'"note":"say \\"hi\\""'  # 32d: how a line holds the note say "hi"
+
+
+def rec_fields(args, out, err, m0, m1, dv, first32a):
+    """What 32 pins about one record call, from MT's bytes before (m0) and after (m1), both streams, BJ's driver_version
+    and the bytes of 32a's line: pure, so a test can hand it good and bad data and watch every field say yes and no."""
     kv = _kv(args)
     new = m1[len(m0):] if m1.startswith(m0) else b""
-    f["before_lines"] = m0.count(b"\n")
-    f["has_quote_escape"] = b'"note":"say \\"hi\\""' in new
-    f["appended_exact"] = m1 == m0 + want_line(args, dv)
-    f["first_is_32a"] = m1.split(b"\n")[0] + b"\n" == want_line(P.fill(_lh(w, pickn(1)), w), dv)
+    f = {"before_lines": m0.count(b"\n"),
+         "has_quote_escape": QUOTE_ESCAPE in new,
+         "appended_exact": m1 == m0 + want_line(args, dv),
+         "first_is_32a": m1.split(b"\n")[0] + b"\n" == first32a}
     try:
         f["appended_roundtrip"] = new.endswith(b"\n") and new.count(b"\n") == 1 and \
             json.loads(new.decode("utf-8")) == want_dict(args, dv)
     except ValueError:
         f["appended_roundtrip"] = False
-    f["no_staging_words"] = not any(t in r.out + r.err for t in ("png", "run-", "120.00"))
+    f["no_staging_words"] = not any(t in out + err for t in STAGING_WORDS)
     others = [c for c in IDS if c != kv["--id"]]
-    f["other_checks_absent"] = not any(o + "." in r.out for o in others) and \
-        (kv["--id"] == "QA-ACME-01" or "120.00" not in r.out)
+    f["other_checks_absent"] = not any(o + "." in out for o in others) and \
+        (kv["--id"] == "QA-ACME-01" or "120.00" not in out)
+    return f
+
+
+def act_rec(w, *args, dv=K.PIN["DV"]):
+    """A record that should succeed: MT is the one file allowed to change; the line is measured against the formula."""
+    K.need(QOS, w.tree)
+    args = P.fill(_lh(w, args), w)
+    r = _observe(w, args, skip_mt=True)
+    first32a = want_line(P.fill(_lh(w, pickn(1)), w), dv)
+    r.obs_extra["fields"].update(rec_fields(args, r.out, r.err, r.s0["mtb"] or b"", r.s1["mtb"] or b"", dv, first32a))
     return r
 
 
@@ -2010,6 +2020,118 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     assert ri["exp"]["fields"]["same_as_33b"] is True and ri["exp"]["fields"]["first_exit_0"] is True
     src = inspect.getsource(st_moveout)
     assert all(tok in src for tok in ("w.BJ", "w.RJ", "w.EJ", "w.CFG", "LG_REL", tk["i"][1], RUN1)), src
+
+
+def test_claim_32_rows_pin_the_docs_prints_line_bytes_counts_note_cases_driver_version_and_ledger_words():
+    """@claim C-STAGE-32
+    the Predicate's key list equals the line oracle's; every row of 32 runs one PICK of the doc's table, expects exit 0,
+    no file but MT changed and the ledger's op counts unchanged (32f), the exact `recorded <id> pass` line for a pass
+    or that id's `recorded <id> false_positive` first line and its evidence for a fail, and the exact line bytes
+    unless the note holds a non-ASCII word (which only round-trips); each Check bullet's literals sit in the rows of
+    that letter at the place the bullet gives them: the staging words of 32a, the evidence and the forbidden words of
+    32b, the line counts of 32c, the three notes of 32d, the stray byte and the two driver_version prefixes of 32e."""
+    pred = _doc_para(32, "Predicate")
+    m = re.search(r"The line holds exactly the keys (.+?): the argv's words for ", pred)
+    assert m, pred
+    keys = re.split(r", | and ", m.group(1))
+    assert len(keys) == 10 and keys == sorted(keys) == sorted(want_dict(pick())), keys
+    for words in ("A record that passes every test of C-STAGE-31 appends exactly one line to MT, creating MT on first use",
+                  'driver_version = BJ\'s; finding = `false_positive` for a `fail`, else ""',
+                  "a non-ASCII note only round-trips",
+                  "A `pass` prints exactly `recorded <id> pass` plus LF and no staging value.",
+                  "A `fail` prints first `recorded <id> false_positive`, then that id's evidence paths from RJ and its "
+                  "observed values, and nothing of another check.",
+                  "The run adds no ledger record of any op."):
+        assert words in pred, words
+    rows = {r["name"]: r for r in SCEN[_claim(32)]["rows"]}
+    bul = {x: _doc_bullet(32, x) for x in "abcdef"}
+    tk = {x: _ticks(b) for x, b in bul.items()}
+    paid = {"QA-ACME-02": "Paid"}  # the one observed value the doc's 32b names, for the one fail it runs
+    for r in rows.values():  # every row, by the Predicate's rules
+        kv = _kv(r["act"])
+        cid, note, e, fl = kv["--id"], kv.get("--note", ""), r["exp"], r["exp"]["fields"]
+        assert (e.get("exit"), e.get("unchanged"), fl.get("ledger_ops_unchanged")) == (0, True, True), r["name"]
+        if kv["--answer"] == "pass":
+            assert e.get("stdout") == "recorded %s pass\n" % cid and not {"first", "contains"} & set(e), r["name"]
+        else:
+            assert kv["--answer"] == "fail" and e.get("first") == "recorded %s false_positive" % cid, r["name"]
+            assert "stdout" not in e and e.get("contains") == [RUN1 + "/%s.png" % cid, RUN1 + "/%s.txt" % cid, paid[cid]], r["name"]
+        if note.isascii():
+            assert fl.get("appended_exact") is True, r["name"]
+        else:
+            assert "appended_exact" not in fl and fl.get("appended_roundtrip") is True, (r["name"], fl)
+    g1p = [["g1"], ["prep"]]
+    # 32a
+    ra, ta = rows["32a-pass"], tk["a"]
+    kva = _kv(ra["act"])
+    assert len(ta) == 5 and bul["a"].startswith("- 32a PICK(%s, %s) → exit 0; stdout exactly `%s` plus LF; neither stream holds "
+                                                "`%s`, `%s` or `%s`; MT = exactly `{" % (kva["--id"], kva["--answer"], *ta[:4])), bul["a"]
+    assert ra["act"] == ["rec"] + pick() and ra["setup"] == g1p and ta[0] == "recorded %s pass" % kva["--id"]
+    assert tuple(ta[1:4]) == STAGING_WORDS and ra["exp"].get("stdout") == ta[0] + "\n"
+    fla = ra["exp"]["fields"]
+    assert (fla.get("no_staging_words"), fla.get("before_lines"), fla.get("mt_lines")) == (True, 0, 1), fla  # MT = the one line plus LF
+    # 32b
+    rb, tb = rows["32b-fail"], tk["b"]
+    kvb = _kv(rb["act"])
+    assert len(tb) == 11 and bul["b"].startswith("- 32b FP's PICK(%s, %s) call → exit 0; stdout's first line exactly `%s`; "
+                                                 % (kvb["--id"], kvb["--answer"], tb[0])), bul["b"]
+    assert "stdout holds `%s`, `%s` and `%s`, and no `%s`, no `%s` and no `%s`; " % tuple(tb[1:7]) in bul["b"], bul["b"]
+    assert "MT's line 2 = the formula with answer `%s`, CH(%s), finding `%s`, id `%s` and note `%s`." % (
+        tb[7], tb[9], tb[8], tb[9], tb[10]) in bul["b"], bul["b"]
+    assert tb[7:] == ["fail", "false_positive", kvb["--id"], kvb["--note"]], tb
+    assert rb["act"] == ["rec"] + pickn(int(tb[9][-1]), tb[7], note=tb[10]), rb["act"]
+    assert rb["setup"] == FP_SETUP[:3] and FP_SETUP[3] == ["pick", tb[9], tb[7], tb[10]], (rb["setup"], FP_SETUP)
+    assert (rb["exp"].get("first"), rb["exp"].get("contains")) == (tb[0], tb[1:4]), rb["exp"]
+    assert tb[4:6] == [i + "." for i in IDS if i != tb[9]] and tb[6] == STAGING_WORDS[2], tb  # what other_checks_absent reads
+    k2 = int(re.search(r"MT's line (\d+) = the formula", bul["b"]).group(1))
+    flb = rb["exp"]["fields"]
+    assert (flb.get("before_lines"), flb.get("mt_lines"), flb.get("other_checks_absent")) == (k2 - 1, k2, True), flb
+    # 32c
+    rc = rows["32c-after-fp"]
+    m = re.fullmatch(r"- 32c after FP, MT holds (\d+) lines and its first line equals 32a's bytes; one more "
+                     r"PICK\((QA-ACME-0\d), (pass|fail)\) → (\d+) lines, the first (\d+) byte for byte unchanged\.", bul["c"])
+    assert m, bul["c"]
+    before, cid, answer, after, kept = m.groups()
+    assert int(kept) == int(before) and int(after) == int(before) + 1 and not tk["c"], bul["c"]
+    assert rc["setup"] == FP_SETUP and rc["act"] == ["rec"] + pickn(int(cid[-1]), answer), (rc["setup"], rc["act"])
+    assert len([st for st in FP_SETUP if st[0] == "pick"]) == int(before)  # FP's three PICKs put three lines in MT
+    flc = rc["exp"]["fields"]
+    assert (flc.get("before_lines"), flc.get("mt_lines"), flc.get("first_is_32a"), flc.get("mt_prefix_kept")) == (
+        int(before), int(after), True, True), flc
+    # 32d
+    td = tk["d"]
+    assert len(td) == 7 and bul["d"].rstrip() == ("- 32d PICK(QA-ACME-01, pass) with `%s` → the line holds `%s`; with `%s` → `%s` of the line "
+                                                  "gives that note back; a pass with `%s` stores `%s` and prints exactly `%s`." % tuple(td)), bul["d"]
+    quote, utf = (td[i][len("--note '"):-1] for i in (0, 2))
+    fine = td[5]
+    assert td[0] == "--note '%s'" % quote and td[2] == "--note '%s'" % utf and td[4] == "--note " + fine, td
+    assert td[1].encode("utf-8") == QUOTE_ESCAPE and td[3] == "json.loads" and "json.loads(" in inspect.getsource(rec_fields)
+    assert td[6] == "recorded QA-ACME-01 pass" and not utf.isascii() and quote.isascii() and fine.isascii()
+    for name, words in (("32d-quote", quote), ("32d-utf8", utf), ("32d-fine", fine)):
+        r = rows[name]
+        assert r["act"] == ["rec"] + pick(note=words) and r["setup"] == g1p, (name, r["act"], r["setup"])
+        assert r["exp"].get("stdout") == td[6] + "\n", name
+    assert (rows["32d-quote"]["exp"]["fields"].get("has_quote_escape"), rows["32d-quote"]["exp"]["fields"].get("appended_roundtrip")) == (True, True)
+    assert rows["32d-utf8"]["exp"]["fields"].get("appended_roundtrip") is True
+    sess, newl = rows["32d-session"], rows["32d-newline"]  # lane extras: the line holds the argv's session and a note that holds an LF
+    assert sess["act"] == ["rec"] + pick(session="s2") and sess["setup"] == g1p and _kv(sess["act"])["--session"] != "s1"
+    assert newl["act"] == ["rec"] + pick(note="line one\nline two") and newl["setup"] == g1p
+    assert newl["exp"]["fields"].get("mt_lines") == 1  # json.dumps escapes the LF, so the line stays one line
+    # 32e
+    te, re_ = tk["e"], rows["32e-bang"]
+    assert len(te) == 4 and bul["e"].startswith("- 32e `%s` appended to fake.md before G1 (DV `%s`), PREP, then fake.md restored, then "
+                                                "PICK(QA-ACME-01, pass) → the line's driver_version holds the `%s` value (BJ's), not `%s`."
+                                                % (te[0], te[1], te[2], te[3])), bul["e"]
+    assert te[1] == K.PIN["DV_BANG"] and K.PIN["DV_BANG"].startswith(te[2].rstrip("…")) and K.PIN["DV"].startswith(te[3].rstrip("…"))
+    assert te[2] != te[3] and not K.PIN["DV_BANG"].startswith(te[3].rstrip("…")), te
+    assert re_["world"] == {"bang": True} and re_["setup"] == g1p + [["restore_fake"]] and re_["act"] == ["recb"] + pick(), re_
+    assert 'dv=K.PIN["DV_BANG"]' in inspect.getsource(act_recb)
+    assert re_["exp"]["fields"].get("appended_exact") is True
+    # 32f: the generic loop pinned the ledger counts and the no-write snapshot of every row; the lane's extra fail row
+    assert "every row: the ledger's count of each op unchanged across the call; no file but MT changes." in bul["f"], bul["f"]
+    rf = rows["32f-first-fail"]
+    flf = rf["exp"]["fields"]
+    assert rf["act"] == rb["act"] and rf["setup"] == g1p and (flf.get("before_lines"), flf.get("mt_lines")) == (0, 1), rf
 
 
 # @@PART8@@
