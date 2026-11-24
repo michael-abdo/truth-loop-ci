@@ -2377,6 +2377,13 @@ def selftest(claim):
     return fx
 
 
+def test_selftest_chk_can_say_no():
+    """The check layer: chk passes a good oracle input and raises on a bad one, so a no-op chk cannot turn every row green (R18)."""
+    chk("exit_is", code=0, want=0)
+    with pytest.raises(AssertionError):
+        chk("exit_is", code=1, want=0)
+
+
 def test_selftest_34():
     """@claim C-DDS-34 — the oracles of rows 34a to 34f fail every bad input of the fixture and pass the good one; B_o names the signed design doc."""
     fx = selftest("C-DDS-34")
