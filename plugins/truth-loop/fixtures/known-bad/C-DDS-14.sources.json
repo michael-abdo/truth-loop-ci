@@ -9,38 +9,248 @@
       "checks": [
         {
           "judge": "refusal",
-          "kw": {"need": ["source_not_here", "S-01"]},
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
           "good": [
-            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-01.md",
+                    "id": "S-01",
+                    "code": "source_not_here",
+                    "detail": "S-01: the captured file is not here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
-            {"why": "exit 1 with exit 0 in the Answer", "rec": {"rc": 1, "ans": {"ok": false, "exit": 0}}},
-            {"why": "exit 1 with the boolean true as exit", "rec": {"rc": 1, "ans": {"ok": false, "exit": true}}},
-            {"why": "a crash: exit 1, a Traceback and no Answer", "rec": {"rc": 1, "out": "", "err": "Traceback (most recent call last):\n"}},
-            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
-            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the Answer does not name S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the refusal names the code and S-02, not S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}},
-            {"why": "the refusal names S-01 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "missing_source", "detail": "S-01: no file"}]}}},
-            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "exit 1 with exit 0 in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "exit 1 with the boolean true as exit",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": true
+                }
+              }
+            },
+            {
+              "why": "a crash: exit 1, a Traceback and no Answer",
+              "rec": {
+                "rc": 1,
+                "out": "",
+                "err": "Traceback (most recent call last):\n"
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-02, not S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "source_not_here",
+                      "detail": "S-02: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-01 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-01.md",
+                      "id": "S-01",
+                      "code": "missing_source",
+                      "detail": "S-01: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}},
-            {"why": "stdout is not JSON", "rec": {"rc": 0, "out": "done\n"}},
-            {"why": "two JSON lines on stdout", "rec": {"rc": 0, "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n"}},
-            {"why": "the Answer exit differs from the process exit", "rec": {"rc": 0, "ans": {"ok": true, "exit": 1}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "stdout is not JSON",
+              "rec": {
+                "rc": 0,
+                "out": "done\n"
+              }
+            },
+            {
+              "why": "two JSON lines on stdout",
+              "rec": {
+                "rc": 0,
+                "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n"
+              }
+            },
+            {
+              "why": "the Answer exit differs from the process exit",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            }
           ]
         }
       ]
@@ -50,32 +260,196 @@
       "checks": [
         {
           "judge": "refusal",
-          "kw": {"need": ["source_not_here", "S-02"]},
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
           "good": [
-            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-02.txt",
+                    "id": "S-02",
+                    "code": "source_not_here",
+                    "detail": "S-02: the captured file is not here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
-            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
-            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the Answer does not name S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the refusal names the code and S-01, not S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}},
-            {"why": "the refusal names S-02 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "missing_source", "detail": "S-02: no file"}]}}},
-            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-02",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-01, not S-02",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-01.md",
+                      "id": "S-01",
+                      "code": "source_not_here",
+                      "detail": "S-01: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-02 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "missing_source",
+                      "detail": "S-02: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
           ]
         }
       ]
@@ -85,89 +459,611 @@
       "checks": [
         {
           "judge": "usage",
-          "kw": {"err_names": ["intake"]},
+          "kw": {
+            "err_names": [
+              "intake"
+            ]
+          },
           "good": [
-            {"rc": 2, "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"}
+            {
+              "rc": 2,
+              "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"
+            }
           ],
           "red": [
-            {"why": "a refusal Answer at exit 1 where the usage exit 2 belongs", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "exit 2 with an Answer on stdout", "rec": {"rc": 2, "ans": {"ok": false, "exit": 2}, "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"}},
-            {"why": "two stderr lines", "rec": {"rc": 2, "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\na second line\n"}},
-            {"why": "a Traceback on stderr", "rec": {"rc": 2, "err": "Traceback (most recent call last):\n"}},
-            {"why": "the missing-script line on stderr", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "an empty stderr", "rec": {"rc": 2}},
-            {"why": "the snapshot moved", "rec": {"rc": 2, "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n", "same": false}},
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "stderr does not name intake", "rec": {"rc": 2, "err": "source_pin.py: usage error\n"}}
+            {
+              "why": "a refusal Answer at exit 1 where the usage exit 2 belongs",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "exit 2 with an Answer on stdout",
+              "rec": {
+                "rc": 2,
+                "ans": {
+                  "ok": false,
+                  "exit": 2
+                },
+                "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"
+              }
+            },
+            {
+              "why": "two stderr lines",
+              "rec": {
+                "rc": 2,
+                "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\na second line\n"
+              }
+            },
+            {
+              "why": "a Traceback on stderr",
+              "rec": {
+                "rc": 2,
+                "err": "Traceback (most recent call last):\n"
+              }
+            },
+            {
+              "why": "the missing-script line on stderr",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "an empty stderr",
+              "rec": {
+                "rc": 2
+              }
+            },
+            {
+              "why": "the snapshot moved",
+              "rec": {
+                "rc": 2,
+                "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n",
+                "same": false
+              }
+            },
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "stderr does not name intake",
+              "rec": {
+                "rc": 2,
+                "err": "source_pin.py: usage error\n"
+              }
+            }
           ]
         },
         {
           "judge": "sources",
-          "kw": {"rc": 0, "all_rows": "not_here", "rows_include": ["S-01", "S-02", "S-03", "S-04"]},
+          "kw": {
+            "rc": 0,
+            "all_rows": "not_here",
+            "rows_include": [
+              "S-01",
+              "S-02",
+              "S-03",
+              "S-04"
+            ]
+          },
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "not_here"}]}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0,
+                "findings": [],
+                "notes": [],
+                "rows": [
+                  {
+                    "id": "S-01",
+                    "state": "not_here"
+                  },
+                  {
+                    "id": "S-02",
+                    "state": "not_here"
+                  },
+                  {
+                    "id": "S-03",
+                    "state": "not_here"
+                  },
+                  {
+                    "id": "S-04",
+                    "state": "not_here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "every row reads ok on the clone", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
-            {"why": "one row reads ok", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}},
-            {"why": "one row reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "changed"}]}}},
-            {"why": "a row is missing", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}]}}},
-            {"why": "no rows list", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": []}}},
-            {"why": "the check fails: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "not_here"}]}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+            {
+              "why": "every row reads ok on the clone",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": [],
+                  "rows": [
+                    {
+                      "id": "S-01",
+                      "state": "ok"
+                    },
+                    {
+                      "id": "S-02",
+                      "state": "ok"
+                    },
+                    {
+                      "id": "S-03",
+                      "state": "ok"
+                    },
+                    {
+                      "id": "S-04",
+                      "state": "ok"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "one row reads ok",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": [],
+                  "rows": [
+                    {
+                      "id": "S-01",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-02",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-03",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-04",
+                      "state": "ok"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "one row reads changed",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": [],
+                  "rows": [
+                    {
+                      "id": "S-01",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-02",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-03",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-04",
+                      "state": "changed"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "a row is missing",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": [],
+                  "rows": [
+                    {
+                      "id": "S-01",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-02",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-03",
+                      "state": "not_here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no rows list",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                }
+              }
+            },
+            {
+              "why": "the check fails: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "hash_mismatch",
+                      "detail": "S-02: the file's hash differs from the index"
+                    }
+                  ],
+                  "notes": [],
+                  "rows": [
+                    {
+                      "id": "S-01",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-02",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-03",
+                      "state": "not_here"
+                    },
+                    {
+                      "id": "S-04",
+                      "state": "not_here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"
+              }
+            }
           ]
         },
         {
           "judge": "refusal",
-          "kw": {"need": ["source_not_here", "S-02"]},
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
           "good": [
-            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-02.txt",
+                    "id": "S-02",
+                    "code": "source_not_here",
+                    "detail": "S-02: the captured file is not here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
-            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
-            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the Answer does not name S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the refusal names the code and S-03, not S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "source_not_here", "detail": "S-03: the captured file is not here"}]}}},
-            {"why": "the refusal names S-02 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "missing_source", "detail": "S-02: no file"}]}}},
-            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-02",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-03, not S-02",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-03.txt",
+                      "id": "S-03",
+                      "code": "source_not_here",
+                      "detail": "S-03: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-02 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "missing_source",
+                      "detail": "S-02: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
           ]
         },
         {
           "judge": "unchanged",
           "good": [
-            {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0]}
+            {
+              "before": [
+                "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                0
+              ],
+              "after": [
+                "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                0
+              ]
+            }
           ],
           "red": [
-            {"why": "a verdict line appended by the refused record", "rec": {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0]}},
-            {"why": "the log emptied", "rec": {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["", 0]}},
-            {"why": "the log rewritten", "rec": {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"no\"}\n", 0]}},
-            {"why": "the same bytes written again", "rec": {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 5000000000]}}
+            {
+              "why": "a verdict line appended by the refused record",
+              "rec": {
+                "before": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  0
+                ],
+                "after": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  0
+                ]
+              }
+            },
+            {
+              "why": "the log emptied",
+              "rec": {
+                "before": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  0
+                ],
+                "after": [
+                  "",
+                  0
+                ]
+              }
+            },
+            {
+              "why": "the log rewritten",
+              "rec": {
+                "before": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  0
+                ],
+                "after": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"no\"}\n",
+                  0
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again",
+              "rec": {
+                "before": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  0
+                ],
+                "after": [
+                  "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+                  5000000000
+                ]
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
           ]
         }
       ]
@@ -177,32 +1073,196 @@
       "checks": [
         {
           "judge": "refusal",
-          "kw": {"need": ["source_not_here", "S-01"]},
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
           "good": [
-            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-01.md",
+                    "id": "S-01",
+                    "code": "source_not_here",
+                    "detail": "S-01: the captured file is not here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
-            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
-            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the Answer does not name S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the refusal names the code and S-02, not S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}},
-            {"why": "the refusal names S-01 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "missing_source", "detail": "S-01: no file"}]}}},
-            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-02, not S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "source_not_here",
+                      "detail": "S-02: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-01 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-01.md",
+                      "id": "S-01",
+                      "code": "missing_source",
+                      "detail": "S-01: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_review.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
           ]
         }
       ]
@@ -212,32 +1272,395 @@
       "checks": [
         {
           "judge": "refusal",
-          "kw": {"need": ["source_not_here", "S-01"]},
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
           "good": [
-            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-01.md",
+                    "id": "S-01",
+                    "code": "source_not_here",
+                    "detail": "S-01: the captured file is not here"
+                  }
+                ]
+              }
+            }
           ],
           "red": [
-            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
-            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
-            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
-            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the Answer does not name S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
-            {"why": "the refusal names the code and S-02, not S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}},
-            {"why": "the refusal names S-01 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "missing_source", "detail": "S-01: no file"}]}}},
-            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-02, not S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "source_not_here",
+                      "detail": "S-02: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-01 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-01.md",
+                      "id": "S-01",
+                      "code": "missing_source",
+                      "detail": "S-01: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
           ]
         },
         {
           "judge": "ok",
           "good": [
-            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
           ],
           "red": [
-            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
-            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"}},
-            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "14f": {
+      "setup": "After build(2), with S-01's captured file deleted and DC --only sources rerun (exit 0), CO concern add (handle ann, value VAL-ann-01, a text, the cite S-01#L7-8) gives the refusal triple naming source_not_here and S-01; with the file restored and DC rerun, the same call exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "file": ".truth/sources/S-01.md",
+                    "id": "S-01",
+                    "code": "source_not_here",
+                    "detail": "S-01: the captured file is not here"
+                  }
+                ]
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "the Answer does not name source_not_here",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the Answer does not name S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "notes": [
+                    "refused"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names the code and S-02, not S-01",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-02.txt",
+                      "id": "S-02",
+                      "code": "source_not_here",
+                      "detail": "S-02: the captured file is not here"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names S-01 but not the code",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": ".truth/sources/S-01.md",
+                      "id": "S-01",
+                      "code": "missing_source",
+                      "detail": "S-01: no file"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal names neither the code nor the id",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "file": "",
+                      "id": "",
+                      "code": "source_not_here",
+                      "detail": "a cited source is not here"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
           ]
         }
       ]
@@ -249,7 +1672,22 @@
       "row": "14a",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -257,7 +1695,30 @@
       "row": "14a",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": false, "exit": 0, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": false,
+              "exit": 0,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "source_not_here",
+                  "detail": "S-01: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -265,7 +1726,30 @@
       "row": "14a",
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "missing_source", "detail": "S-01: no file"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "missing_source",
+                  "detail": "S-01: no file"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -273,7 +1757,30 @@
       "row": "14a",
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": "",
+                  "id": "",
+                  "code": "source_not_here",
+                  "detail": "a cited source is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -281,7 +1788,22 @@
       "row": "14b",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-02"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -289,7 +1811,30 @@
       "row": "14b",
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-02"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "source_not_here",
+                  "detail": "S-01: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -297,7 +1842,22 @@
       "row": "14d",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -305,7 +1865,25 @@
       "row": "14d",
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["a cited file is missing"]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "notes": [
+                "a cited file is missing"
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -313,7 +1891,22 @@
       "row": "14e",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -321,7 +1914,30 @@
       "row": "14e",
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-02.txt",
+                  "id": "S-02",
+                  "code": "source_not_here",
+                  "detail": "S-02: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -329,7 +1945,21 @@
       "row": "14c",
       "violation": "a fresh clone whose gated command runs before any DC",
       "reads": [
-        {"judge": "usage", "kw": {"err_names": ["intake"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "intake"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -337,7 +1967,22 @@
       "row": "14c",
       "violation": "a fresh clone whose gated command runs before any DC",
       "reads": [
-        {"judge": "usage", "kw": {"err_names": ["intake"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": []}}}
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "intake"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": []
+            }
+          }
+        }
       ]
     },
     {
@@ -345,7 +1990,18 @@
       "row": "14c",
       "violation": "a fresh clone whose gated command runs before any DC",
       "reads": [
-        {"judge": "usage", "kw": {"err_names": ["intake"]}, "rec": {"rc": 2, "err": "design_cos.py: a step is not closed\n"}}
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "intake"
+            ]
+          },
+          "rec": {
+            "rc": 2,
+            "err": "design_cos.py: a step is not closed\n"
+          }
+        }
       ]
     },
     {
@@ -353,7 +2009,46 @@
       "row": "14c",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "sources", "kw": {"rc": 0, "all_rows": "not_here", "rows_include": ["S-01", "S-02", "S-03", "S-04"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+        {
+          "judge": "sources",
+          "kw": {
+            "rc": 0,
+            "all_rows": "not_here",
+            "rows_include": [
+              "S-01",
+              "S-02",
+              "S-03",
+              "S-04"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": [],
+              "rows": [
+                {
+                  "id": "S-01",
+                  "state": "ok"
+                },
+                {
+                  "id": "S-02",
+                  "state": "ok"
+                },
+                {
+                  "id": "S-03",
+                  "state": "ok"
+                },
+                {
+                  "id": "S-04",
+                  "state": "ok"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -361,7 +2056,22 @@
       "row": "14c",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-02"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
       ]
     },
     {
@@ -369,7 +2079,19 @@
       "row": "14c",
       "violation": "A cite to an absent file accepted",
       "reads": [
-        {"judge": "unchanged", "rec": {"before": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0]}}
+        {
+          "judge": "unchanged",
+          "rec": {
+            "before": [
+              "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+              0
+            ],
+            "after": [
+              "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+              0
+            ]
+          }
+        }
       ]
     },
     {
@@ -377,8 +2099,30 @@
       "row": "14a",
       "violation": "null target: a stub that exits 0 and prints a bare ok true",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true}}},
-        {"judge": "ok", "rec": {"rc": 0, "ans": {"ok": true}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "judge": "ok",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
       ]
     },
     {
@@ -386,7 +2130,21 @@
       "row": "14b",
       "violation": "null target: a stub that exits 0 and prints a bare ok true",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-02"]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-02"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
       ]
     },
     {
@@ -394,8 +2152,39 @@
       "row": "14c",
       "violation": "null target: a stub that exits 0 and prints a bare ok true",
       "reads": [
-        {"judge": "usage", "kw": {"err_names": ["intake"]}, "rec": {"rc": 0, "ans": {"ok": true}}},
-        {"judge": "sources", "kw": {"rc": 0, "all_rows": "not_here", "rows_include": ["S-01", "S-02", "S-03", "S-04"]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "intake"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "judge": "sources",
+          "kw": {
+            "rc": 0,
+            "all_rows": "not_here",
+            "rows_include": [
+              "S-01",
+              "S-02",
+              "S-03",
+              "S-04"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
       ]
     },
     {
@@ -403,7 +2192,21 @@
       "row": "14d",
       "violation": "null target: a stub that exits 0 and prints a bare ok true",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
       ]
     },
     {
@@ -411,8 +2214,30 @@
       "row": "14e",
       "violation": "null target: a stub that exits 0 and prints a bare ok true",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true}}},
-        {"judge": "ok", "rec": {"rc": 0, "ans": {"ok": true}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "judge": "ok",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
       ]
     },
     {
@@ -420,7 +2245,30 @@
       "row": "14a",
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-07"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-07"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "source_not_here",
+                  "detail": "S-01: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -428,7 +2276,18 @@
       "row": "14c",
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
-        {"judge": "usage", "kw": {"err_names": ["people"]}, "rec": {"rc": 2, "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"}}
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "people"
+            ]
+          },
+          "rec": {
+            "rc": 2,
+            "err": "design_cos.py: step 1 (intake) is not closed; run design_check.py --only sources first\n"
+          }
+        }
       ]
     },
     {
@@ -436,7 +2295,46 @@
       "row": "14c",
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
-        {"judge": "sources", "kw": {"rc": 0, "all_rows": "ok", "rows_include": ["S-01", "S-02", "S-03", "S-04"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "not_here"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "not_here"}]}}}
+        {
+          "judge": "sources",
+          "kw": {
+            "rc": 0,
+            "all_rows": "ok",
+            "rows_include": [
+              "S-01",
+              "S-02",
+              "S-03",
+              "S-04"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": [],
+              "rows": [
+                {
+                  "id": "S-01",
+                  "state": "not_here"
+                },
+                {
+                  "id": "S-02",
+                  "state": "not_here"
+                },
+                {
+                  "id": "S-03",
+                  "state": "not_here"
+                },
+                {
+                  "id": "S-04",
+                  "state": "not_here"
+                }
+              ]
+            }
+          }
+        }
       ]
     },
     {
@@ -444,7 +2342,19 @@
       "row": "14c",
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
-        {"judge": "unchanged", "rec": {"before": ["", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0]}}
+        {
+          "judge": "unchanged",
+          "rec": {
+            "before": [
+              "",
+              0
+            ],
+            "after": [
+              "{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n",
+              0
+            ]
+          }
+        }
       ]
     },
     {
@@ -452,7 +2362,172 @@
       "row": "14e",
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
-        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-09"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}}
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-09"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "source_not_here",
+                  "detail": "S-01: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concern-add-accepts-an-absent-cite",
+      "row": "14f",
+      "violation": "A cite to an absent file accepted by concern add",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concern-add-refusal-names-the-wrong-source",
+      "row": "14f",
+      "violation": "A concern add refusal that names S-02, not S-01",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-02.txt",
+                  "id": "S-02",
+                  "code": "source_not_here",
+                  "detail": "S-02: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "concern-add-refusal-names-no-code",
+      "row": "14f",
+      "violation": "A concern add refusal that names no code",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "notes": [
+                "a cited file is missing"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-target-concern-add",
+      "row": "14f",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-01"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "judge": "ok",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-concern-add",
+      "row": "14f",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here",
+              "S-09"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "file": ".truth/sources/S-01.md",
+                  "id": "S-01",
+                  "code": "source_not_here",
+                  "detail": "S-01: the captured file is not here"
+                }
+              ]
+            }
+          }
+        }
       ]
     }
   ]
