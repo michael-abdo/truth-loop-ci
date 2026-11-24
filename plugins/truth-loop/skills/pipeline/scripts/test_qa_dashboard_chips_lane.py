@@ -3668,6 +3668,248 @@ def test_the_router_plants_have_unique_labels_and_name_a_check_that_exists_for_c
     assert {p[1].__name__ for p in ROUTER_PLANTS} == {"live_answer", "qa_inspector", "schema_props", "last_block"}
 
 
+# ---- the replay loop (claims 0.4): each call that lacks a table answer runs live exactly once, in call order, until none lacks one ----
+class FakeStub:
+    """The W-stub as `replay` meets it, scripted. `plan` lists the calls one run makes, as (key, label), or is a function of the
+    answers table. A call reads `literal` when the table holds its answer: the n-th call of a key reads the n-th answer of that key."""
+
+    def __init__(self, plan, workflow_calls=()):
+        self.plan, self.workflow_calls = plan, list(workflow_calls)
+        self.runs, self.records = [], []
+
+    def run(self, row, text):
+        table = row.get("answers", {})
+        self.runs.append((row, text, copy.deepcopy(table)))
+        plan = self.plan(table) if callable(self.plan) else self.plan
+        seen, calls = {}, []
+        for i, (key, label) in enumerate(plan):
+            n = seen.get(key, 0)
+            seen[key] = n + 1
+            calls.append({"i": i, "key": key, "label": label, "literal": len(table.get(key, [])) > n})
+        rec = {"calls": calls, "workflow_calls": list(self.workflow_calls), "threw": None, "threw_name": None}
+        self.records.append(rec)
+        return rec, None
+
+
+def rp_live():
+    """A stand-in for `live_answer` that records each live run and answers with its own number and label."""
+    log = []
+
+    def live(w, c, modes):
+        log.append({"key": c["key"], "label": c["label"], "w": w, "modes": modes})
+        return {"live": len(log), "label": c["label"]}
+    return log, live
+
+
+RP_ROW = {"name": "row", "args_patch": {"k": 1}}
+RP_TEXT = "workflow text"
+
+
+def rp_run(old, new, plan, limit=None, workflow_calls=()):
+    """One `replay` of a copy of this module that holds the planted edit, against a scripted stub and a recording `live_answer`."""
+    ns = planted_ns((replay, old, new))
+    st = FakeStub(plan, workflow_calls)
+    log, live = rp_live()
+    ns["live_answer"] = live
+    world, modes, row = object(), {"m": 1}, copy.deepcopy(RP_ROW)
+    args = (st, world, RP_TEXT, row, modes) + (() if limit is None else (limit,))
+    got, err = rt_try(ns["replay"], *args)
+    return {"st": st, "log": log, "got": got, "err": err, "world": world, "modes": modes, "row": row}
+
+
+def rp_ans(i, label):
+    return {"live": i, "label": label}
+
+
+def rp_raised_text(r):
+    return "raised %s: %s" % (type(r["err"]).__name__, str(r["err"])[:80])
+
+
+def rp_order(old, new):
+    r = rp_run(old, new, [("K1", "a"), ("K2", "b"), ("K3", "c")])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    keys = [e["key"] for e in r["log"]]
+    if keys != ["K1", "K2", "K3"]:
+        return "answered live in the order %r" % keys
+    t1, t2, t3 = rp_ans(1, "a"), rp_ans(2, "b"), rp_ans(3, "c")
+    want = [{}, {"K1": [t1]}, {"K1": [t1], "K2": [t2]}, {"K1": [t1], "K2": [t2], "K3": [t3]}]
+    seen = [run[2] for run in r["st"].runs]
+    if seen != want:
+        return "the stub saw the tables %r" % seen
+    if r["got"] is not r["st"].records[-1]:
+        return "returned another record than the last run's"
+    return None
+
+
+def rp_same_key(old, new):
+    r = rp_run(old, new, [("K", "a"), ("K", "b")])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    seen = [run[2] for run in r["st"].runs]
+    want = [{}, {"K": [rp_ans(1, "a")]}, {"K": [rp_ans(1, "a"), rp_ans(2, "b")]}]
+    if [e["label"] for e in r["log"]] != ["a", "b"] or seen != want:
+        return "answered %r and the stub saw the tables %r" % ([e["label"] for e in r["log"]], seen)
+    return None
+
+
+def rp_labels(old, new):
+    r = rp_run(old, new, [("K1", "same"), ("K2", "same")])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    seen = [run[2] for run in r["st"].runs]
+    want = [{}, {"K1": [rp_ans(1, "same")]}, {"K1": [rp_ans(1, "same")], "K2": [rp_ans(2, "same")]}]
+    if seen != want:
+        return "the stub saw the tables %r" % seen
+    return None
+
+
+def rp_forwards(old, new):
+    r = rp_run(old, new, [("K1", "a")])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    for row, text, _table in r["st"].runs:
+        if text != RP_TEXT:
+            return "a run got the text %r" % text
+        if "answers" not in row or {k: v for k, v in row.items() if k != "answers"} != RP_ROW:
+            return "a run got the row %r" % (row,)
+    if r["row"] != RP_ROW:
+        return "the caller's row changed to %r" % (r["row"],)
+    for e in r["log"]:
+        if e["w"] is not r["world"]:
+            return "the live run got another world"
+        if e["modes"] is not r["modes"]:
+            return "the live run got other modes: %r" % (e["modes"],)
+    return None
+
+
+def rp_limit(old, new):
+    def plan(table):
+        return [("N%d" % (sum(len(v) for v in table.values()) + 1), "n")]
+    r = rp_run(old, new, plan, limit=3)
+    if not isinstance(r["err"], AssertionError) or "did not settle in 3 runs" not in str(r["err"]):
+        return "wanted the error 'did not settle in 3 runs', got %r" % (r["err"] if r["err"] is not None else r["got"])
+    if len(r["log"]) != 3 or len(r["st"].runs) != 3:
+        return "made %d live answers in %d runs, wanted 3 in 3" % (len(r["log"]), len(r["st"].runs))
+    return None
+
+
+def rp_empty(old, new):
+    r = rp_run(old, new, [])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    if r["log"] or len(r["st"].runs) != 1 or r["got"] is not r["st"].records[0]:
+        return "made %d live answers in %d runs" % (len(r["log"]), len(r["st"].runs))
+    return None
+
+
+def rp_workflow_call(old, new):
+    r = rp_run(old, new, [], workflow_calls=[{"name": "child"}])
+    return rt_raised(r["err"], r["got"], "1 workflow() call")
+
+
+def rp_grows(old, new):
+    def plan(table):
+        return [("K1", "a")] + ([("K2", "b")] if "K1" in table else [])
+    r = rp_run(old, new, plan)
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    seen = [run[2] for run in r["st"].runs]
+    want = [{}, {"K1": [rp_ans(1, "a")]}, {"K1": [rp_ans(1, "a")], "K2": [rp_ans(2, "b")]}]
+    if [e["key"] for e in r["log"]] != ["K1", "K2"] or seen != want:
+        return "answered %r and the stub saw the tables %r" % ([e["key"] for e in r["log"]], seen)
+    return None
+
+
+def rp_twelve(old, new):
+    r = rp_run(old, new, [("K%d" % n, "c%d" % n) for n in range(1, 13)])
+    if r["err"] is not None:
+        return rp_raised_text(r)
+    if len(r["log"]) != 12 or len(r["st"].runs) != 13:
+        return "made %d live answers in %d runs, wanted 12 in 13" % (len(r["log"]), len(r["st"].runs))
+    return None
+
+
+RP_CHECKS = [("replay-order", rp_order), ("replay-same-key", rp_same_key), ("replay-labels", rp_labels),
+             ("replay-forwards", rp_forwards), ("replay-limit", rp_limit), ("replay-empty", rp_empty),
+             ("replay-workflow-call", rp_workflow_call), ("replay-grows", rp_grows), ("replay-twelve", rp_twelve)]
+
+
+def replay_wrong(old=None, new=None, only=None):
+    """The checks a copy of `replay` reads wrong, as `label (why)` (only the one named `only` when given)."""
+    wrong = []
+    for label, check in RP_CHECKS:
+        if only is not None and label != only:
+            continue
+        why = check(old, new)
+        if why is not None:
+            wrong.append("%s (%s)" % (label, why))
+    return wrong
+
+
+def test_replay_answers_each_call_live_once_in_call_order_for_claim_48():
+    """@claim C-STAGE-48 the W-live replay runs the stub, answers the first call that lacks a table answer by one live run, adds
+    that answer to the table and runs again until none lacks one (each live command exactly once, in call order; a call that a
+    key repeats reads the next answer of its key), forwards the row, text, world and modes, stops at its limit with an error,
+    and reads any workflow() call red."""
+    labels = [c[0] for c in RP_CHECKS]
+    assert len(labels) == len(set(labels)) == 9
+    assert replay_wrong() == []
+
+
+def test_a_replay_plant_that_hits_nothing_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the replay plants: a text absent from the source raises."""
+    with pytest.raises(P.NullTarget):
+        replay_wrong("no such line in replay", "pass")
+
+
+_RP_ANSWER = 'answers.setdefault(c["key"], []).append(live_answer(w, c, modes))'
+_RP_CALL = "rec, _ctx = st.run(dict(row, answers=copy.deepcopy(answers)), text)"
+# (label, old source text found once in `replay`, its replacement, the check that must read wrong)
+RP_PLANTS = [
+    ("replay-answers-the-last-call-first", "c = new[0]", "c = new[-1]", "replay-order"),
+    ("replay-answers-every-new-call-in-one-pass",
+     'c = new[0]\n        answers.setdefault(c["key"], []).append(live_answer(w, c, modes))',
+     'for c in new:\n            answers.setdefault(c["key"], []).append(live_answer(w, c, modes))', "replay-order"),
+    ("replay-counts-answered-calls-as-new", 'new = [c for c in rec["calls"] if not c["literal"]]',
+     'new = [c for c in rec["calls"]]', "replay-order"),
+    ("replay-reads-answered-calls-as-new", 'if not c["literal"]', 'if c["literal"]', "replay-order"),
+    ("replay-stops-while-a-call-lacks-an-answer", "if not new:", "if new:", "replay-order"),
+    ("replay-sends-no-answers", "answers=copy.deepcopy(answers)", "answers={}", "replay-order"),
+    ("replay-returns-nothing", "return rec", "return None", "replay-order"),
+    ("replay-keys-by-label", 'answers.setdefault(c["key"], [])', 'answers.setdefault(c["label"], [])', "replay-labels"),
+    ("replay-keeps-one-answer-per-key", _RP_ANSWER, 'answers[c["key"]] = [live_answer(w, c, modes)]', "replay-same-key"),
+    ("replay-loses-the-modes", "live_answer(w, c, modes)", "live_answer(w, c, {})", "replay-forwards"),
+    ("replay-loses-the-world", "live_answer(w, c, modes)", "live_answer(None, c, modes)", "replay-forwards"),
+    ("replay-drops-the-row", "dict(row, answers=copy.deepcopy(answers))", "dict(answers=copy.deepcopy(answers))",
+     "replay-forwards"),
+    ("replay-edits-the-callers-row", _RP_CALL, 'row["answers"] = copy.deepcopy(answers); rec, _ctx = st.run(row, text)',
+     "replay-forwards"),
+    ("replay-loses-the-text", "copy.deepcopy(answers)), text)", 'copy.deepcopy(answers)), "")', "replay-forwards"),
+    ("replay-limit-fixed", "for _ in range(limit):", "for _ in range(90):", "replay-limit"),
+    ("replay-exhaustion-returns-quietly", 'raise AssertionError("the W-live replay did not settle in %d runs" % limit)',
+     "return rec", "replay-limit"),
+    ("replay-default-limit-small", "limit=90", "limit=5", "replay-twelve"),
+    ("replay-workflow-guard-gone",
+     'assert not rec["workflow_calls"], "W-live: %d workflow() call(s): any workflow() call reads red" % len(rec["workflow_calls"])',
+     "pass", "replay-workflow-call"),
+]
+
+
+@pytest.mark.parametrize("label,old,new,case", RP_PLANTS, ids=[p[0] for p in RP_PLANTS])
+def test_a_planted_fault_in_the_replay_loop_reads_wrong_on_its_check_for_claim_48(label, old, new, case):
+    """@claim C-STAGE-48 the replay loop can be wrong: with this one guard planted away, the named check reads wrong."""
+    wrong = replay_wrong(old, new, only=case)
+    assert caught(wrong, case), "replay with %s planted still reads %s right" % (label, case)
+
+
+def test_the_replay_plants_have_unique_labels_and_name_a_check_that_exists_for_claim_48():
+    """@claim C-STAGE-48 each replay plant has its own label and names a check of the table."""
+    labels = [p[0] for p in RP_PLANTS]
+    assert len(labels) == len(set(labels)) >= 18
+    assert all(p[3] in {c[0] for c in RP_CHECKS} for p in RP_PLANTS)
+
+
 SAMPLE_PATCHES = P.sample_patches(SCEN)
 
 if __name__ == "__main__":
