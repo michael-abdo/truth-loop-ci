@@ -1639,6 +1639,8 @@ def test_claim_31_codes_stand_in_the_docs_order_and_each_row_expects_the_code_th
         _row31_code(r)  # every row: exit 2, no `recorded` on stdout, the snapshot unchanged
         once = r["name"].startswith("31k-")
         assert r["exp"]["fields"]["mt_present"] is once, r["name"]
+        picks = [s for s in r["setup"] if s[0] == "pick"]  # 31k holds the one PICK(QA-ACME-03, pass) of the doc, no other row a PICK
+        assert picks == ([["pick", "QA-ACME-03", "pass"]] if once else []), (r["name"], picks)
     # a pair swapped in K31 prints the pair's later code; bad_answer and no_note never hold together, so no pair joins them
     assert "`bad_answer` and `no_note` never hold together, so no pair joins them" in _doc_para(31, "Tautology notes")
     swapped = [(r, b) for r in _rows_of(31, "j") for b in r["bad"] if b["mutant"] == "k31_neighbours_swapped"]
