@@ -1,0 +1,2454 @@
+{
+  "claim": "C-DDS-35",
+  "lane": "elements",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad inputs for C-DDS-35 (Confirms line covers the chain): a missed person, an unknown handle accepted, a missing line accepted without a valid none: reference, a free-text excuse accepted.",
+  "cases": {
+    "35a": {
+      "setup": "G3 repo with `Confirms (draft): ann, bob, zed`; run `DC --only elements`.",
+      "expect": "exit 1 with confirms_handle_unknown naming zed",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35a",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_handle_unknown",
+                  "file": "docs/design/acme-design.md",
+                  "id": "zed",
+                  "detail": "confirms_handle_unknown: zed"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_handle_unknown",
+            "names": [
+              "zed"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "ann",
+                      "detail": "confirms_handle_unknown: ann"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed",
+                      "detail": "confirms_handle_unknown: zed"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed",
+                      "detail": "confirms_handle_unknown: zed"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed",
+                      "detail": "confirms_handle_unknown: zed"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed",
+                      "detail": "confirms_handle_unknown: zed"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed",
+                      "detail": "unrelated_finding: zed"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_handle_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "zed9",
+                      "detail": "confirms_handle_unknown: zed9"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_handle_unknown",
+                "names": [
+                  "zed"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_handle_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "zed",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_handle_unknown",
+              "names": [
+                "zed"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_handle_unknown",
+                    "file": "zed",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_handle_unknown",
+              "names": [
+                "zed"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_handle_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "zed",
+                    "detail": "confirms_handle_unknown: zed"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_handle_unknown",
+              "names": [
+                "zed"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "35b": {
+      "setup": "G3 repo with `Confirms (draft): ann`; twin: the same block plus the line `not asked: bob <valid reason reference>`.",
+      "expect": "exit 1 with confirms_omits_person naming E-X-01 and bob; the twin exits 0 with no such finding",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35b",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_omits_person",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-01",
+                  "detail": "confirms_omits_person: E-X-01, bob"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "E-X-01",
+              "bob"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "confirms_omits_person: E-X-02, ann"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "unrelated_finding: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the first id only",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-019",
+                      "detail": "confirms_omits_person: E-X-019, bob9"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "E-X-01 bob",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "confirms_omits_person: E-X-01, bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "35b twin",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "35b twin",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "bob"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "confirms_omits_person",
+                          "file": "docs/design/acme-design.md",
+                          "id": "bob",
+                          "detail": "confirms_omits_person: bob"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "ann",
+                    "detail": "confirms_omits_person: ann"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "bob"
+              ]
+            },
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "bob",
+                    "detail": "unrelated_finding: bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "bob"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "35c": {
+      "setup": "G3 repo with the Confirms line removed; twin: the line replaced by `none: <valid reason reference>`.",
+      "expect": "exit 1 with confirms_missing naming E-X-01; the twin carries no confirms_missing",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35c",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_missing",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-01",
+                  "detail": "confirms_missing: E-X-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_missing",
+            "names": [
+              "E-X-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "confirms_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "unrelated_finding: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-019",
+                      "detail": "confirms_missing: E-X-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_missing",
+              "names": [
+                "E-X-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_missing",
+                    "file": "E-X-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_missing",
+              "names": [
+                "E-X-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "confirms_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_missing",
+              "names": [
+                "E-X-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "35c twin",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": "confirms_missing",
+            "names": [
+              "E-X-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "confirms_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-01",
+                          "detail": "confirms_missing: E-X-01"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": "confirms_missing: E-X-02"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_missing",
+              "names": [
+                "E-X-01"
+              ]
+            },
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "unrelated_finding: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_missing",
+              "names": [
+                "E-X-01"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "35d": {
+      "setup": "G2 repo plus an owner concern CON-own-01 (on VAL-own-01, cited S-01#L7-8) added to a new confirmed decision D-X-02 that E-X-01 also cites; `Confirms (draft): ann, bob`; twin: `Confirms (draft): ann, bob, own`.",
+      "expect": "exit 1 with confirms_omits_person naming E-X-01 and own; the twin carries none naming own",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35d",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_omits_person",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-01",
+                  "detail": "confirms_omits_person: E-X-01, own"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "E-X-01",
+              "own"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "confirms_omits_person: E-X-02, ann"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "unrelated_finding: E-X-01, own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the first id only",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-019",
+                      "detail": "confirms_omits_person: E-X-019, own9"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "own"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "own"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "own"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "E-X-01 own",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "own"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "confirms_omits_person: E-X-01, own"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "own"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "35d twin",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "own"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "own",
+                      "detail": "confirms_omits_person: own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "confirms_omits_person: own"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "confirms_omits_person",
+                          "file": "docs/design/acme-design.md",
+                          "id": "own",
+                          "detail": "confirms_omits_person: own"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "own"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "own"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "ann",
+                    "detail": "confirms_omits_person: ann"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "own"
+              ]
+            },
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "own",
+                    "detail": "unrelated_finding: own"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "own"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "35e": {
+      "setup": "G3 repo, twice: `not asked: bob busy` (free text) and `not asked: bob <64 hex zeros> .truth/design-cos/acme-reasons.md#RSN-01` (a reference to no block).",
+      "expect": "each keeps confirms_omits_person naming bob",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35e free text",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_omits_person",
+                  "file": "docs/design/acme-design.md",
+                  "id": "bob",
+                  "detail": "confirms_omits_person: bob"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "bob"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "ann",
+                      "detail": "confirms_omits_person: ann"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "confirms_omits_person: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob",
+                      "detail": "unrelated_finding: bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "bob9",
+                      "detail": "confirms_omits_person: bob9"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "bob"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "bob",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "bob",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "bob",
+                    "detail": "confirms_omits_person: bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "bob"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "finding",
+          "use": "35e zero hash",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_omits_person",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-01",
+                  "detail": "confirms_omits_person: E-X-01, bob"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_omits_person",
+            "names": [
+              "E-X-01",
+              "bob"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "confirms_omits_person: E-X-02, ann"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "unrelated_finding: E-X-01, bob"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the first id only",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-019",
+                      "detail": "confirms_omits_person: E-X-019, bob9"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_omits_person",
+                "names": [
+                  "E-X-01",
+                  "bob"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "E-X-01 bob",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "confirms_omits_person",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "confirms_omits_person: E-X-01, bob"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "confirms_omits_person",
+              "names": [
+                "E-X-01",
+                "bob"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "M35-1",
+      "fault": "an unknown handle is accepted (confirms_handle_unknown never raised)",
+      "rows": [
+        "35a"
+      ]
+    },
+    {
+      "id": "M35-2",
+      "fault": "the chain reach misses the second person: only the first person is required",
+      "rows": [
+        "35b"
+      ]
+    },
+    {
+      "id": "M35-3",
+      "fault": "confirms_omits_person names the element but not the handle",
+      "rows": [
+        "35b"
+      ]
+    },
+    {
+      "id": "M35-4",
+      "fault": "a missing Confirms line reads clean without a `none:` reference",
+      "rows": [
+        "35c"
+      ]
+    },
+    {
+      "id": "M35-5",
+      "fault": "any text after `none:` counts as a valid reference",
+      "rows": [
+        "35c"
+      ]
+    },
+    {
+      "id": "M35-6",
+      "fault": "the owner never counts as a reached person",
+      "rows": [
+        "35d"
+      ]
+    },
+    {
+      "id": "M35-7",
+      "fault": "a free-text excuse (`not asked: bob busy`) is accepted",
+      "rows": [
+        "35e"
+      ]
+    },
+    {
+      "id": "M35-8",
+      "fault": "a well-formed reference to a block that does not exist (zero hash) is accepted",
+      "rows": [
+        "35e"
+      ]
+    },
+    {
+      "id": "M35-9",
+      "fault": "a `not asked:` line for one person excuses every person",
+      "rows": [
+        "35b",
+        "35d"
+      ]
+    }
+  ]
+}

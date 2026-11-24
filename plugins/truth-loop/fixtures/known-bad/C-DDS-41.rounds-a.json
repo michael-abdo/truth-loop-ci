@@ -1,0 +1,1313 @@
+{
+  "claim": "C-DDS-41",
+  "lane": "rounds-a",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad inputs for C-DDS-41 (answers): answer text in the round file or the Answer, a hash that differs from the block, an earlier answer block changed, a redirect with no element accepted, or the answers file not ignored.",
+  "cases": {
+    "41a": {
+      "setup": "G4 up to the answer: `RO answer --round 1 --question Q-r01-01 --kind answer --text <nonce words>`; a `DC --only privacy`.",
+      "expect": "the answers file holds the block with the text; the Answer holds A-r01-01 and no word of the text; the round file holds the id and the block hash and no word; privacy exits 0",
+      "checks": [
+        {
+          "oracle": "path_is",
+          "use": "41a",
+          "good": {
+            "path": ".truth/design-rounds/r01-answers.md",
+            "found": true,
+            "want": true
+          },
+          "bad": [
+            {
+              "why": "the path is missing when it should be present",
+              "input": {
+                "path": ".truth/design-rounds/r01-answers.md",
+                "found": false,
+                "want": true
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": ".truth/design-rounds/r01-answers.md"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "41a block",
+          "good": {
+            "text": "### A-r01-01\n- question: Q-r01-01\n- kind: answer\n\nqzhvkmwtrb plxdnfgcyo bwjtaesuiq\n",
+            "holds": [
+              "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the block lacks the answer text",
+              "input": {
+                "text": "### A-r01-01\n- question: Q-r01-01\n- kind: answer\n\nqzhvkmwtrb other bwjtaesuiq\n",
+                "holds": [
+                  "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "the block holds a part of the text only",
+              "input": {
+                "text": "### A-r01-01\nqzhvkmwtrb\n",
+                "holds": [
+                  "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "holds": [
+                  "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "holds": [
+                  "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "### A-r01-01\n- question: Q-r01-01\n- kind: answer\n\nqzhvkmwtrb plxdnfgcyo bwjtaesuiq\n"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "41a Answer",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "A-r01-01",
+                  "detail": "names A-r01-01"
+                }
+              ],
+              "notes": []
+            },
+            "x": "A-r01-01"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "A-r01-01": true
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "A-r01-01"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see A-r01-01 for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "A-r01-01"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about A-r01-01 here"
+                    }
+                  ]
+                }
+              },
+              "x": "A-r01-01"
+            }
+          ]
+        },
+        {
+          "oracle": "json_has",
+          "use": "41a Answer",
+          "good": {
+            "obj": {
+              "ok": true,
+              "exit": 0,
+              "answer": "A-r01-01"
+            },
+            "no_words": [
+              "qzhvkmwtrb",
+              "plxdnfgcyo",
+              "bwjtaesuiq"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer repeats the answer text",
+              "input": {
+                "obj": {
+                  "ok": true,
+                  "exit": 0,
+                  "answer": "A-r01-01",
+                  "echo": "qzhvkmwtrb plxdnfgcyo bwjtaesuiq"
+                },
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "a word of the text sits in a key",
+              "input": {
+                "obj": {
+                  "ok": true,
+                  "exit": 0,
+                  "plxdnfgcyo": "A-r01-01"
+                },
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "no JSON at all",
+              "input": {
+                "obj": null,
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "json_has",
+          "use": "41a round file",
+          "good": {
+            "obj": {
+              "schema": "truth-design-round/1",
+              "answers": [
+                {
+                  "id": "A-r01-01",
+                  "question": "Q-r01-01",
+                  "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+                }
+              ]
+            },
+            "text": [
+              "A-r01-01"
+            ],
+            "any": [
+              [
+                "1111111111111111111111111111111111111111111111111111111111111111"
+              ],
+              [
+                "2222222222222222222222222222222222222222222222222222222222222222"
+              ]
+            ],
+            "no_words": [
+              "qzhvkmwtrb",
+              "plxdnfgcyo",
+              "bwjtaesuiq"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the entry lacks the block hash",
+              "input": {
+                "obj": {
+                  "schema": "truth-design-round/1",
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+                    }
+                  ]
+                },
+                "text": [
+                  "A-r01-01"
+                ],
+                "any": [
+                  [
+                    "1111111111111111111111111111111111111111111111111111111111111111"
+                  ],
+                  [
+                    "2222222222222222222222222222222222222222222222222222222222222222"
+                  ]
+                ],
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "the round file lacks the id",
+              "input": {
+                "obj": {
+                  "schema": "truth-design-round/1",
+                  "answers": [
+                    {
+                      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ]
+                },
+                "text": [
+                  "A-r01-01"
+                ],
+                "any": [
+                  [
+                    "1111111111111111111111111111111111111111111111111111111111111111"
+                  ],
+                  [
+                    "2222222222222222222222222222222222222222222222222222222222222222"
+                  ]
+                ],
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "the round file holds a word of the text",
+              "input": {
+                "obj": {
+                  "schema": "truth-design-round/1",
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "question": "Q-r01-01",
+                      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "note": "bwjtaesuiq"
+                },
+                "text": [
+                  "A-r01-01"
+                ],
+                "any": [
+                  [
+                    "1111111111111111111111111111111111111111111111111111111111111111"
+                  ],
+                  [
+                    "2222222222222222222222222222222222222222222222222222222222222222"
+                  ]
+                ],
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            },
+            {
+              "why": "no JSON at all",
+              "input": {
+                "obj": null,
+                "text": [
+                  "A-r01-01"
+                ],
+                "any": [
+                  [
+                    "1111111111111111111111111111111111111111111111111111111111111111"
+                  ],
+                  [
+                    "2222222222222222222222222222222222222222222222222222222222222222"
+                  ]
+                ],
+                "no_words": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo",
+                  "bwjtaesuiq"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "41a privacy",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "41b": {
+      "setup": "G4 up to the answer; a second `RO answer` to the same question with fresh nonce words.",
+      "expect": "the Answer names A-r01-02; the answers file now starts with the old text; A-r01-01 stays as it was; the new block holds the new text",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "41b answer",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "41b",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "A-r01-02",
+                  "detail": "names A-r01-02"
+                }
+              ],
+              "notes": []
+            },
+            "x": "A-r01-02"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "A-r01-02"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "A-r01-02": true
+                },
+                "x": "A-r01-02"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "A-r01-02"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "A-r01-02"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see A-r01-02 for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "A-r01-02"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about A-r01-02 here"
+                    }
+                  ]
+                }
+              },
+              "x": "A-r01-02"
+            }
+          ]
+        },
+        {
+          "oracle": "prefix",
+          "use": "41b",
+          "good": {
+            "old": "### A-r01-01\nold words\n",
+            "new": "### A-r01-01\nold words\n### A-r01-02\nnew words\n"
+          },
+          "bad": [
+            {
+              "why": "the first block changed",
+              "input": {
+                "old": "### A-r01-01\nold words\n",
+                "new": "### A-r01-01\nOTHER words\n### A-r01-02\nnew\n"
+              }
+            },
+            {
+              "why": "the first block starts one line lower",
+              "input": {
+                "old": "### A-r01-01\nold words\n",
+                "new": "\n### A-r01-01\nold words\n### A-r01-02\nnew\n"
+              }
+            },
+            {
+              "why": "the first block moved after the new one",
+              "input": {
+                "old": "### A-r01-01\nold words\n",
+                "new": "### A-r01-02\nnew\n### A-r01-01\nold words\n"
+              }
+            },
+            {
+              "why": "nothing old to compare",
+              "input": {
+                "old": "",
+                "new": "x"
+              }
+            },
+            {
+              "why": "no new text",
+              "input": {
+                "old": "x",
+                "new": null
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "eq",
+          "use": "41b first block",
+          "good": {
+            "a": [
+              "### A-r01-01",
+              "old words"
+            ],
+            "b": [
+              "### A-r01-01",
+              "old words"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the two values differ",
+              "input": {
+                "a": [
+                  "### A-r01-01",
+                  "old words"
+                ],
+                "b": [
+                  "### A-r01-01",
+                  "other words"
+                ]
+              }
+            },
+            {
+              "why": "the first value is empty",
+              "input": {
+                "a": "",
+                "b": ""
+              }
+            },
+            {
+              "why": "nothing to compare",
+              "input": {
+                "b": [
+                  "### A-r01-01",
+                  "old words"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "41b new block",
+          "good": {
+            "text": "### A-r01-02\nmfrnlzkdyv\n",
+            "holds": [
+              "mfrnlzkdyv"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the new block lacks the new text",
+              "input": {
+                "text": "### A-r01-02\nother\n",
+                "holds": [
+                  "mfrnlzkdyv"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "holds": [
+                  "mfrnlzkdyv"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "holds": [
+                  "mfrnlzkdyv"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "### A-r01-02\nmfrnlzkdyv\n"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "41c": {
+      "setup": "G4 up to the question; `RO answer --kind redirect` with no --element; then with `--element E-X-01`.",
+      "expect": "the first call is rejected and writes nothing; the second exits 0 and the round entry of A-r01-01 holds E-X-01",
+      "checks": [
+        {
+          "oracle": "rejected",
+          "use": "41c",
+          "good": {
+            "res": {
+              "code": 1,
+              "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+              "err": ""
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            }
+          },
+          "bad": [
+            {
+              "why": "exit 0: the call went through",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 0, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no exit code",
+              "input": {
+                "res": {
+                  "code": null,
+                  "out": "",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "a non-zero exit that still wrote a file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "docs/design/rounds/acme-r01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/rounds"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "a non-zero exit that changed a file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no snapshots given",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "41c",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "A-r01-01",
+                  "detail": "names A-r01-01"
+                }
+              ],
+              "notes": []
+            },
+            "x": "A-r01-01"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "A-r01-01": true
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "A-r01-01"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "A-r01-01"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see A-r01-01 for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "A-r01-01"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about A-r01-01 here"
+                    }
+                  ]
+                }
+              },
+              "x": "A-r01-01"
+            }
+          ]
+        },
+        {
+          "oracle": "item_has",
+          "use": "41c",
+          "good": {
+            "obj": {
+              "answers": [
+                {
+                  "id": "A-r01-01",
+                  "kind": "redirect",
+                  "element": "E-X-01"
+                }
+              ]
+            },
+            "item": "A-r01-01",
+            "text": [
+              "E-X-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the entry holds no element",
+              "input": {
+                "obj": {
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "kind": "redirect"
+                    }
+                  ]
+                },
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the entry names another element",
+              "input": {
+                "obj": {
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "kind": "redirect",
+                      "element": "E-X-02"
+                    }
+                  ]
+                },
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the element sits on another entry",
+              "input": {
+                "obj": {
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "kind": "redirect"
+                    },
+                    {
+                      "id": "A-r01-02",
+                      "element": "E-X-01"
+                    }
+                  ]
+                },
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "no JSON at all",
+              "input": {
+                "obj": null,
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "an empty JSON object",
+              "input": {
+                "obj": {},
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the id sits only inside a longer string value",
+              "input": {
+                "obj": {
+                  "answers": [
+                    {
+                      "id": "see A-r01-01 for details",
+                      "kind": "redirect",
+                      "element": "E-X-01"
+                    }
+                  ]
+                },
+                "item": "A-r01-01",
+                "text": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "obj": {
+                  "answers": [
+                    {
+                      "id": "A-r01-01",
+                      "kind": "redirect",
+                      "element": "E-X-01"
+                    }
+                  ]
+                },
+                "item": "A-r01-01"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "obj": {
+                "answers": {
+                  "A-r01-01": {
+                    "kind": "redirect",
+                    "element": "E-X-01"
+                  }
+                }
+              },
+              "item": "A-r01-01",
+              "text": [
+                "E-X-01"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "41d": {
+      "setup": "G4 (round 1 done); `git check-ignore -q` on the answers file and on the round file.",
+      "expect": "the answers file is ignored (exit 0) and the round file is not (exit 1)",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "41d answers file ignored",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "41d round file tracked",
+          "good": {
+            "code": 1,
+            "want": 1
+          },
+          "bad": [
+            {
+              "why": "exit 0 instead of 1",
+              "input": {
+                "code": 0,
+                "want": 1
+              }
+            },
+            {
+              "why": "exit 2 instead of 1",
+              "input": {
+                "code": 2,
+                "want": 1
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 1
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "M41-1",
+      "fault": "the Answer of RO answer echoes the answer text",
+      "rows": [
+        "41a"
+      ]
+    },
+    {
+      "id": "M41-2",
+      "fault": "the round file keeps the answer text",
+      "rows": [
+        "41a"
+      ]
+    },
+    {
+      "id": "M41-3",
+      "fault": "the hash in the round file differs from the hash of the block in the answers file",
+      "rows": [
+        "41a"
+      ]
+    },
+    {
+      "id": "M41-4",
+      "fault": "the answer text never reaches the answers file",
+      "rows": [
+        "41a"
+      ]
+    },
+    {
+      "id": "M41-5",
+      "fault": "a second answer rewrites or reorders the first answer block",
+      "rows": [
+        "41b"
+      ]
+    },
+    {
+      "id": "M41-6",
+      "fault": "a second answer to the same question reuses A-r01-01",
+      "rows": [
+        "41b"
+      ]
+    },
+    {
+      "id": "M41-7",
+      "fault": "a redirect with no element is accepted",
+      "rows": [
+        "41c"
+      ]
+    },
+    {
+      "id": "M41-8",
+      "fault": "the redirect entry drops the element",
+      "rows": [
+        "41c"
+      ]
+    },
+    {
+      "id": "M41-9",
+      "fault": "the answers file is not ignored by git",
+      "rows": [
+        "41d"
+      ]
+    },
+    {
+      "id": "M41-10",
+      "fault": "the round file is ignored by git",
+      "rows": [
+        "41d"
+      ]
+    }
+  ]
+}
