@@ -192,7 +192,7 @@ def base_pw0():
 
 META_JS = r'''
 const vm = require('vm')
-const text = require('fs').readFileSync(process.argv[1], 'utf8')
+const text = require('fs').readFileSync(process.argv[2], 'utf8')
 const once = () => JSON.stringify(vm.runInNewContext('(' + text + ')', {}))
 const a = once()
 const b = once()
@@ -1693,3 +1693,264 @@ def J45h(X, final=True):
         if bad:
             p.p.append("45h: group %s: %d of %d items differ from PW0" % (g, bad, len(recs)))
     return p.p
+
+
+# ---- 45i: meta.phases holds PW0's four entries plus four, and reads no variable ------------------------------------
+def meta_obs(d, pw):
+    """What PW's meta literal gives in an empty vm context, evaluated twice; a failure reads as {"error": ...}."""
+    try:
+        r = eval_meta(d, pw)
+    except AssertionError as e:
+        return {"error": str(e)}
+    first = r.get("first")
+    return {"phases": first.get("phases") if isinstance(first, dict) else None, "same": r.get("same")}
+
+
+def run_45i(d, pw, pw0):
+    need_node()
+    return {"base": eval_meta(d, pw0)["first"]["phases"], "now": meta_obs(d, pw)}
+
+
+def blank(x):
+    return not isinstance(x, str) or not x.strip()
+
+
+def J45i(X, final=True):
+    p = Pr()
+    base, now = X["base"], X["now"]
+    p.ok(isinstance(base, list) and len(base) == 4, "45i: PW0's own meta.phases must hold four entries, found %s" % clip(base))
+    if "error" in now:
+        p.p.append("45i: PW's meta literal did not evaluate in an empty context (it reads a free variable?): %s" % now["error"])
+        return p.p
+    ph = now.get("phases")
+    ents = ph if isinstance(ph, list) else []
+    p.ok(len(ents) == 8, "45i: meta.phases holds %s entries, the claim names eight (PW0's four plus four)" % (len(ents) if isinstance(ph, list) else clip(ph)))
+    for i in range(min(4, len(ents), len(base) if isinstance(base, list) else 0)):
+        a, b = ents[i], base[i]
+        for f in ("title", "detail"):
+            ga = a.get(f, ABSENT) if isinstance(a, dict) else ABSENT
+            gb = b.get(f, ABSENT) if isinstance(b, dict) else ABSENT
+            p.ok(ga == gb, "45i: base phase %d %s differs from PW0's: %s" % (i, f, val_diff(ga, gb)))
+    for i, e in enumerate(ents[4:], 4):
+        for f in ("title", "detail"):
+            p.ok(isinstance(e, dict) and not blank(e.get(f)), "45i: added phase %d has a blank or missing %s: %s" % (i, f, clip(e)))
+    titles = [e.get("title") for e in ents if isinstance(e, dict)]
+    p.ok(len(titles) == len(ents) and len(set(titles)) == len(titles), "45i: the titles of meta.phases do not differ from one another: %s" % clip(titles))
+    p.ok(now.get("same") is True, "45i: a second evaluation of the meta literal gives another value")
+    return p.p
+
+
+# ---- 45j: the existing tests stay as they were --------------------------------------------------------------------
+BASE_TESTS_N = 42  # `git ls-tree --name-only` of the base commit in the scripts folder names this many test_*.py files
+WORKFLOW_TESTS = ("test_gate_phase_workflow.py", "test_gate_phase_r4_workflow.py", "test_gate_phase_r5_workflow.py",
+                  "test_truth_gate_workflow.py")
+
+
+def run_45j(d, pw):
+    """X for J45j: the sha256 of every test file the base commit holds, beside the working tree's; PW's static reads."""
+    git = need_git()
+    need_node()
+    ls = subprocess.run([git, "-C", HERE, "ls-tree", "--name-only", BASE_COMMIT], capture_output=True, text=True, timeout=TIMEOUT)
+    assert ls.returncode == 0, "git ls-tree %s exited %d: %r" % (BASE_COMMIT, ls.returncode, ls.stderr[-300:])
+    names = sorted(n for n in ls.stdout.split("\n") if n.startswith("test_") and n.endswith(".py"))
+    base, now = {}, {}
+    for n in names:
+        sp = subprocess.run([git, "-C", HERE, "show", "%s:./%s" % (BASE_COMMIT, n)], capture_output=True, timeout=TIMEOUT)
+        assert sp.returncode == 0, "git show %s:./%s exited %d: %r" % (BASE_COMMIT, n, sp.returncode, sp.stderr[-300:])
+        base[n] = hashlib.sha256(sp.stdout).hexdigest()
+        f = os.path.join(HERE, n)
+        now[n] = hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.isfile(f) else None
+    return {"base": base, "now": now, "must": list(WORKFLOW_TESTS),
+            "static": {"text": workflow_text_problems(pw), "ledger": workflow_ledger_problems(pw),
+                       "node": node_check_text(pw, d, "workflow")}}
+
+
+def J45j(X, final=True):
+    p = Pr()
+    base, now = X["base"], X["now"]
+    p.ok(len(base) == BASE_TESTS_N, "45j: the base commit names %d test files, expected %d" % (len(base), BASE_TESTS_N))
+    for n in X["must"]:
+        p.ok(n in base, "45j: the base table lacks %s: the rule would cover no workflow test" % n)
+    for n in sorted(base):
+        cur = now.get(n)
+        if cur is None:
+            p.p.append("45j: %s, a test file of the base commit, no longer stands in the scripts folder" % n)
+        elif cur != base[n]:
+            p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
+    st = X["static"]
+    for k, fn in (("text", "workflow_text_problems"), ("ledger", "workflow_ledger_problems")):
+        if st[k]:
+            p.p.append("45j: %s names %d problem(s) in PW: %s" % (fn, len(st[k]), clip(st[k][0], 120)))
+    p.ok(st["node"] is True, "45j: node --check does not pass PW (answer %r)" % (st["node"],))
+    return p.p
+
+
+# ---- 45k: every line PW adds outside meta sits under a qa branch ---------------------------------------------------
+QA_RE = re.compile("qa", re.I)
+DECL_RE = re.compile(r"^(?:export\s+)?(?:async\s+)?(?:const|let|var|function|class)\b")
+TOP_QA_RE = re.compile(r"^const [A-Z_]+ = .*qa", re.I)
+CANARY = "const CANARY = 1"
+
+
+def diff_added(d, a, b):
+    """`git diff -U0` of text a against text b: [(line number in b, text)] of every added line."""
+    git = need_git()
+    fa, fb = d / "diff-a.js", d / "diff-b.js"
+    fa.write_text(a, encoding="utf-8")
+    fb.write_text(b, encoding="utf-8")
+    env = {"PATH": os.environ.get("PATH", ""), "HOME": str(d), "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}
+    p = subprocess.run([git, "diff", "--no-index", "--no-color", "--no-ext-diff", "-U0", "--", str(fa), str(fb)],
+                       capture_output=True, env=env, timeout=TIMEOUT)
+    assert p.returncode in (0, 1), "git diff --no-index exited %d: %r" % (p.returncode, p.stderr[-300:])
+    out, ln = [], None
+    for raw in p.stdout.decode("utf-8").split("\n"):
+        m = re.match(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", raw)
+        if m:
+            ln = int(m.group(1))
+        elif ln is not None and raw.startswith("+"):  # a content line `+++x` stays: only lines before the first hunk are headers
+            out.append((ln, raw[1:]))
+            ln += 1
+    return out
+
+
+def meta_range(pw):
+    """(first, last) line number of the meta block: from `export const meta = ` to the first later line that reads `}`."""
+    lines = pw.split("\n")
+    first = next((i for i, s in enumerate(lines, 1) if s.startswith("export const meta = ")), None)
+    assert first is not None, "PW holds no `export const meta = `"
+    last = next((i for i in range(first + 1, len(lines) + 1) if lines[i - 1] == "}"), None)
+    assert last is not None, "meta has no closing line `}`"
+    return first, last
+
+
+def openers_of(lines, first, indent):
+    """The enclosing opening lines of the line `first` (1-based), found by indentation: walking up, every nearer line that sits less indented."""
+    out, cur, i = [], indent, first - 2
+    while i >= 0 and cur > 0:
+        s = lines[i]
+        if s.strip():
+            ind = len(s) - len(s.lstrip(" \t"))
+            if ind < cur:
+                out.append(s)
+                cur = ind
+        i -= 1
+    return out
+
+
+def run_45k(d, pw, pw0):
+    """X for J45k: the added hunks outside meta with their enclosing opening lines, and a planted line the reader must see."""
+    seen = diff_added(d, pw0, pw0.rstrip("\n") + "\n" + CANARY + "\n")
+    X = {"canary": [t for _, t in seen] == [CANARY], "hunks": []}
+    first, last = meta_range(pw)
+    lines = pw.split("\n")
+    cur = None
+    for ln, text in diff_added(d, pw0, pw):
+        if first <= ln <= last:
+            continue
+        if cur is not None and ln == cur["end"] + 1:
+            cur["added"].append(text)
+            cur["end"] = ln
+        else:
+            cur = {"line": ln, "end": ln, "added": [text]}
+            X["hunks"].append(cur)
+    for h in X["hunks"]:
+        ind = min((len(t) - len(t.lstrip(" \t")) for t in h["added"] if t.strip()), default=0)
+        h["openers"] = openers_of(lines, h["line"], ind)
+        del h["end"]
+    return X
+
+
+def J45k(X, final=True):
+    """Each added hunk outside meta mentions qa (any case) or sits under an opening line that does; each added top-level
+    declaration reads `^const [A-Z_]+ = .*qa`. A hunk of blank lines only carries no code."""
+    p = Pr()
+    p.ok(X.get("canary") is True, "45k: the diff reader did not see a planted line: a reader that sees nothing would read green")
+    for h in X["hunks"]:
+        if not any(t.strip() for t in h["added"]):
+            continue
+        if not any(QA_RE.search(t) for t in h["added"] + h["openers"]):
+            p.p.append("45k: line %d adds %s outside meta under no branch that tests for qa (enclosing: %s)" % (h["line"], clip(h["added"][0], 90), clip(h["openers"], 90)))
+        for t in h["added"]:
+            if DECL_RE.match(t) and not TOP_QA_RE.search(t):
+                p.p.append("45k: the top-level declaration %s does not match ^const [A-Z_]+ = .*qa" % clip(t, 90))
+    return p.p
+
+
+# ---- SAMPLE_PW: PW0 with a minimal qa branch, the workflow a correct build could be; the PW mutants turn it red ----------
+QA_META_ENTRIES = (
+    "    { title: 'QA checks', detail: 'only with the qa arg: the checks file lint, recorded as one row' },\n"
+    "    { title: 'QA checks inspection', detail: 'only with the qa arg: a different-model reader inspects the checks file' },\n"
+    "    { title: 'Staging', detail: 'only with the qa arg: the staging run recorded as one row' },\n"
+    "    { title: 'Mike test', detail: 'only with the qa arg: the owner picks, then the second ring' },\n"
+)
+META_CLOSE = "  ],\n}\n\n// ---- inputs"
+VALIDATION_ANCHOR = ("for (const k of ['dashboard', 'force_inspection']) if (k in A && typeof A[k] !== 'boolean') "
+                     "throw new Error(`pipeline: ${k} must be true or false`)")
+QA_BLOCK = (
+    "if (HAS_QA) {\n"
+    "  for (const name of ['qa-checks', 'qa-checks-inspection', 'staging', 'mike-test']) phases.push({ phase: name, row_id: null, status: 'not_run', skipped: false, error: null })\n"
+    "  log('qa: the four qa phases stand not_run in this sample')\n"
+    "}"
+)
+SAMPLE_OPS = [
+    ["replace", META_CLOSE, QA_META_ENTRIES + META_CLOSE],
+    ["insert_after", "const A = args || {}", "const HAS_QA = A.qa !== undefined"],
+    ["insert_after", VALIDATION_ANCHOR,
+     "if (HAS_QA && (A.qa === null || typeof A.qa !== 'object' || Array.isArray(A.qa))) throw new Error('pipeline: qa: must be a plain object')"],
+    ["insert_before", "phase('Dashboard match')", QA_BLOCK],
+]
+ALL_ROWS_45 = tuple("45" + c for c in "abcdefghijk")
+# name -> (ops on the sample, the rows that must read red). `45a`.. stand for the letters; 45a-45g and 45h share one list.
+REC_ROWS = ("45a", "45b", "45c", "45d", "45e", "45f", "45g", "45h")
+PW_MUTANTS = {
+    # doc-named mutants (B_f of C-STAGE-45)
+    "owner_list_added_to_returned": ([["replace", ": { slug: A.slug, spec: A.spec, stopped_at, phases, models })", ": { slug: A.slug, spec: A.spec, stopped_at, phases, models, owner_list: null })"]], REC_ROWS),
+    "inspection_prompt_word": ([["replace", "You did NOT write this spec; inspect it (I2).", "You did NOT write this spec; inspect it now (I2)."]], ("45a", "45d", "45f", "45g", "45h")),
+    "label_changed": ([["replace", "label: 'inspect:spec', phase", "label: 'inspect:specs', phase"]], ("45a", "45d", "45f", "45g", "45h")),
+    "effort_changed": ([["replace", "effort: 'max', schema: VERDICT_SCHEMA", "effort: 'high', schema: VERDICT_SCHEMA"]], ("45a", "45d", "45f", "45g", "45h")),
+    "log_line_qa_off": ([["insert_after", "phase('Spec')", "log('qa: off')"]], REC_ROWS),
+    "validation_runs_on_absent": ([["replace", "if (HAS_QA && (A.qa === null", "if ((A.qa === null"]], REC_ROWS),
+    "not_run_entries_when_absent": ([["replace", "if (HAS_QA) {", "if (true) {"]], ("45a", "45c", "45d", "45f", "45g", "45h")),
+    "qa_relay_before_guard": ([["insert_before", "if (HAS_QA) {", "await relay('qa-probe', 'true')"]], ("45a", "45c", "45d", "45f", "45g", "45h")),
+    "meta_phases_from_args": ([["replace", META_CLOSE, "  ].concat(args && args.qa ? [{ title: 'Extra', detail: 'x' }] : []),\n}\n\n// ---- inputs"]], ("45i",)),
+    "meta_without_new_titles": ([["replace", QA_META_ENTRIES, ""]], ("45i",)),
+    "base_title_edited": ([["replace", "{ title: 'Spec inspection', detail:", "{ title: 'Spec inspections', detail:"]], ("45i",)),
+    "unguarded_line_without_qa": ([["insert_after", "const AUTHOR = A.author_model", "const NOTE = 1"]], ("45k",)),
+    # one change only the Truth rows of 45h see, and one that mentions qa so 45k lets it pass
+    "truth_call_changed_under_qa_test": ([["replace", "gate_scripts_dir: S,", "gate_scripts_dir: S + (HAS_QA ? '' : '/'),"]], ("45h",)),
+}
+
+
+def sample_pw(pw0):
+    return P.apply_ops(pw0, SAMPLE_OPS)
+
+
+def mutant_pw(name, pw0):
+    return P.apply_ops(sample_pw(pw0), PW_MUTANTS[name][0])
+
+
+def read_rows(d, pw, pw0, rows=ALL_ROWS_45, first_red=True):
+    """The rows 45a..45k run on one PW text: {row: problem list}. 45h stops at the first differing item when first_red."""
+    out = {}
+    for r in rows:
+        if r in REC_ROWS and r != "45h":
+            sub = d / r
+            sub.mkdir(exist_ok=True)
+            out[r] = J45ag(run_45ag(sub, r[-1], pw, pw0))
+        elif r == "45h":
+            out[r] = J45h(run_45h(d, pw, pw0, first_red=first_red), final=not first_red)
+        elif r == "45i":
+            sub = d / r
+            sub.mkdir(exist_ok=True)
+            out[r] = J45i(run_45i(sub, pw, pw0))
+        elif r == "45j":
+            sub = d / r
+            sub.mkdir(exist_ok=True)
+            out[r] = J45j(run_45j(sub, pw))
+        elif r == "45k":
+            sub = d / r
+            sub.mkdir(exist_ok=True)
+            out[r] = J45k(run_45k(sub, pw, pw0))
+        else:
+            raise AssertionError("unknown row " + r)
+    return out
