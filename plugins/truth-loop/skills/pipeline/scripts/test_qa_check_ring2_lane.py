@@ -691,7 +691,349 @@ def test_c_stage_35_through_gm_the_row_holds_cf_bj_and_mt_and_no_model(tmp_path)
     _live("C-STAGE-35", tmp_path, only=N35_GM)
 
 
-# <<GUARDS: the tests below read the claims doc and run this file's own oracles, steps and acts; all offline>>
+# ---------------------------------------------------------------------------------------------------------
+# Guards. What this file takes from the claims doc stays equal to what the doc says, and the file's own oracles, steps
+# and acts run on worlds the real ledger tool wrote. All offline: they read GREEN today, and a slip in the lane's own
+# code (a typo in a step name, an oracle that reads the wrong row) reads red here instead of showing up as a false red
+# once the tools exist.
+# ---------------------------------------------------------------------------------------------------------
+def _doc():
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        return fp.read()
+
+
+def _claim_text(claim):
+    """The doc's section of one claim: from its `#### <id> ` heading up to the next heading of that level."""
+    text = _doc()
+    i = text.index("\n#### %s " % claim) + 1
+    j = text.find("\n#### ", i)
+    return text[i:j if j >= 0 else len(text)]
+
+
+def _doc_row(claim, letter):
+    """The doc's bullet of one Check row (`- 34a ...`)."""
+    pre = "- %s%s " % (claim[-2:], letter)
+    for ln in _claim_text(claim).split("\n"):
+        if ln.startswith(pre):
+            return ln
+    raise AssertionError("claims doc: %s has no row %s%s" % (claim, claim[-2:], letter))
+
+
+def _doc_line(prefix):
+    for ln in _doc().split("\n"):
+        if ln.startswith(prefix):
+            return ln
+    raise AssertionError("claims doc: no line starts with %r" % prefix)
+
+
+def _rows(claim):
+    return SCEN[claim]["rows"]
+
+
+def _row(claim, name):
+    return next(r for r in _rows(claim) if r["name"] == name)
+
+
+def _kinds(row):
+    return [st[0] for st in row["setup"]]
+
+
+DOC_ROWS = {"C-STAGE-13": "abcde", "C-STAGE-34": "abcdefghijklm", "C-STAGE-35": "abcdef"}
+DELTA = "Δ"       # the doc writes the row count as Δ(mike-test)
+
+
+def test_the_rows_of_the_doc_and_the_rows_of_this_file_match_letter_for_letter():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the doc's Check lists rows 13a-13e, 34a-34m and 35a-35f; every
+    letter has a stored row (13d lives as the REPO and TMPDIR snapshot on every row of 13), every stored row names a
+    letter of the doc, and no row name repeats (two rows with one name would share one world folder)."""
+    for claim, letters in DOC_ROWS.items():
+        doc = "".join(re.findall(r"^- %s([a-z]) " % claim[-2:], _claim_text(claim), re.M))
+        assert doc == letters, "%s: the doc lists rows %r, this file expects %r" % (claim, doc, letters)
+        have = "".join(sorted({r["name"][2] for r in _rows(claim)}))
+        want = letters.replace("d", "") if claim == "C-STAGE-13" else letters
+        assert have == want, "%s: stored rows cover %r, the doc lists %r" % (claim, have, want)
+        names = [r["name"] for r in _rows(claim)]
+        assert len(names) == len(set(names)), "%s: a row name repeats" % claim
+        assert all(n.startswith(claim[-2:]) for n in names), claim
+
+
+def test_the_red_today_pairs_of_the_doc_have_rows():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the doc names 13a, 34i and 35a as the red-today pair of its claim;
+    each has a stored row that runs a live act."""
+    for claim, letter in (("C-STAGE-13", "13a"), ("C-STAGE-34", "34i"), ("C-STAGE-35", "35a")):
+        assert "Red-today pair: %s." % letter in _claim_text(claim), claim
+        assert [r for r in _rows(claim) if r["name"].startswith(letter) and r["act"][0] != "gp"], claim
+
+
+DOC_MUTANTS = {
+    "C-STAGE-13": {"the oldest row read": "oldest-row-read", "the rows' input_hash compared": "input-hash-compared",
+                   "the slug ignored": "slug-ignored", "the replay run in place under REPO": "replay-in-place-under-repo",
+                   "the temp folder left in TMPDIR": "temp-folder-left-in-tmpdir"},
+    "C-STAGE-34": {"R-STAGE-08's tests before the staging test": "file-tests-before-staging-test",
+                   "the staging test on the row's status alone": "staging-test-on-row-status-alone",
+                   "a missing id read as `id_set`": "missing-id-read-as-id-set",
+                   "stale_picks skipped": "stale-picks-skipped", "only present lines checked": "only-present-lines-checked",
+                   "ids sorted": "ids-sorted", "every evidence file re-hashed": "evidence-files-rehashed"},
+    "C-STAGE-35": {"a stop at the first fail": "stop-at-first-fail",
+                   "`owner_fail` beside `false_positive`": "owner-fail-beside-false-positive",
+                   "fp counted inside fail": "fp-counted-inside-fail", "the earliest line per id": "earliest-line-per-id",
+                   "sha from another file or the whole hash": "sha-from-another-file-or-whole-hash",
+                   "RJ among the inputs or `--model` passed": "rj-among-inputs-or-model-passed",
+                   "`blocked=` counting anything": "blocked-counts-anything"},
+}
+
+
+def _doc_mutant_phrases(claim):
+    """The items of the B_f paragraph's `Mutants:` list, each without its trailing `(row ...)` note."""
+    line = next(ln for ln in _claim_text(claim).split("\n") if ln.startswith("**B_f.**"))
+    tail = line.partition("Mutants: ")[2]
+    assert tail, "%s: no `Mutants:` list in the B_f paragraph" % claim
+    return [re.sub(r"\s*\([^()]*\)$", "", item.strip()) for item in tail.rstrip(".").split("; ")]
+
+
+def test_every_mutant_the_doc_names_has_one_lane_name_in_the_docs_order():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the B_f paragraphs list 5, 7 and 7 mutants; the lane's list holds one
+    name for each, in the doc's order (the offline test then demands a stored bad observation for every name)."""
+    for claim, table in DOC_MUTANTS.items():
+        phrases = _doc_mutant_phrases(claim)
+        assert phrases == list(table), "%s: the doc's mutants read %r" % (claim, phrases)
+        assert list(table.values()) == SCEN[claim]["mutants"], claim
+    assert [len(DOC_MUTANTS[c]) for c in sorted(DOC_MUTANTS)] == [5, 7, 7]
+
+
+def test_the_commands_of_this_file_stand_in_the_doc():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 B1, B2, HPR, RING2 and the `--same-set` call are the argv the doc
+    names for the setups and acts of these rows."""
+    assert "`QC --repo REPO %s`" % " ".join(B1_ARGS) in _doc_line("B1 = `QC --repo REPO")
+    b2 = S + ["--build", "--commit", "1234567", "--adapters", ADP]
+    assert "`QC --repo REPO %s`" % " ".join(b2) in _doc_line("- B2 = ")
+    assert "with BR mode other" in _doc_line("- B2 = ")
+    assert _doc_line("RING2 = ").startswith("RING2 = `QC --repo REPO %s`" % " ".join(RING2))
+    hpr = "`LG --repo REPO --slug acme gate --stage staging --checker %s --status pass --input CF --input BJ --input RJ --input EJ`"
+    assert hpr % QCS in _doc_line("- HPR = ")
+    assert "`QC --repo REPO %s`" % " ".join(SAME) in _claim_text("C-STAGE-13")
+
+
+def test_the_lines_and_rows_of_claim_13_stand_in_the_doc():
+    """@claim C-STAGE-13 the ok, differ and no_row lines, the reword and the widget rows this file pins are the doc's literals,
+    and every row stores the line the doc names for it."""
+    t = _claim_text("C-STAGE-13")
+    for lit in ("same-set ok sha=<short>", "same-set differ staging_row=<id> sha=<short> mike_test_row=<id> sha=<short>",
+                "`no_row <stage>`", "(`staging` when neither row exists)", "A failed replay → exit 2 and a line starting `no_row`"):
+        assert lit in t, lit
+    a, b, c, e = (_doc_row("C-STAGE-13", x) for x in "abce")
+    assert "G1, PREP, P3, GM (one mike-test row, status pass)" in a and "`same-set ok sha=%s`" % SHORT_FH in a
+    assert "sha=%s mike_test_row=<m> sha=%s" % (SHORT_FH_REWORD, SHORT_FH) in b
+    assert "the reword, the fake driver in mode all-ran and GS (a pass row on the new CF)" in b
+    assert "`no_row mike-test`" in c and "`no_row staging`" in c and "`not json`" in c and "stdout starts `no_row`" in c
+    assert "`--input src/widget.txt`" in e and "slug `widget`" in e and "`same-set ok sha=%s`" % SHORT_FH in e
+    exp = {r["name"]: r["exp"] for r in _rows("C-STAGE-13")}
+    assert exp["13a-ok"]["exit"] == 0 and exp["13a-ok"]["stdout"] == OK13 == exp["13e-other-slug-rows-last"]["stdout"]
+    assert exp["13b-differ"]["exit"] == 1 and exp["13b-differ"]["first_re"] == DIFF13_RE
+    assert re.fullmatch(DIFF13_RE, DIFF13_SAMPLE) and DIFF13_SAMPLE.count("sha=") == 2
+    assert (exp["13c1-no-mike-test-row"]["exit"], exp["13c1-no-mike-test-row"]["stdout"]) == (2, "no_row mike-test\n")
+    assert (exp["13c2-no-staging-row"]["exit"], exp["13c2-no-staging-row"]["stdout"]) == (2, "no_row staging\n")
+    assert (exp["13c3-replay-fails"]["exit"], exp["13c3-replay-fails"]["first_prefix"]) == (2, "no_row")
+    assert _kinds(_row("C-STAGE-13", "13a-ok")) == ["g1", "p3", "gm_ok"]
+    assert _kinds(_row("C-STAGE-13", "13b-differ")) == ["g1", "p3", "gm_ok", "cf", "driver", "gs_ok"]
+    assert _row("C-STAGE-13", "13b-differ")["setup"][3] == ["cf", REWORD]
+    assert _kinds(_row("C-STAGE-13", "13c1-no-mike-test-row")) == ["g1"]
+    assert _kinds(_row("C-STAGE-13", "13c2-no-staging-row")) == []
+    assert _kinds(_row("C-STAGE-13", "13c3-replay-fails")) == ["g1", "p3", "gm_ok", "ledger_junk"]
+    assert _kinds(_row("C-STAGE-13", "13e-other-slug-rows-last")) == ["g1", "p3", "gm_ok", "widget_rows"]
+
+
+def test_row_13d_the_repo_and_tmpdir_snapshots_ride_on_every_row_of_claim_13():
+    """@claim C-STAGE-13 `--same-set` leaves REPO and TMPDIR as they were: every stored row of 13 snapshots both folders and
+    expects them unchanged (row 13d; the replay in a temp folder outside REPO and its removal)."""
+    d = _doc_row("C-STAGE-13", "d")
+    assert "the REPO snapshot after equals the one before" in d and "TMPDIR holds the same entries after exit" in d
+    for r in _rows("C-STAGE-13"):
+        assert r["snap"] == ["repo", "tmp"], r["name"]
+        assert r["exp"].get("unchanged") is True, r["name"]
+
+
+def test_the_refusal_lines_of_claim_34_stand_in_their_doc_rows():
+    """@claim C-STAGE-34 K34 reads as the doc says; every direct row pins exit 2 and the one `no_verdict` line its doc row names
+    (the id after the code only for check_hash, stale_picks and missing_pick), and all six codes occur."""
+    assert "K34 = [%s]" % ", ".join(K34) in _claim_text("C-STAGE-34")
+    seen = set()
+    for r in _rows("C-STAGE-34"):
+        if r["act"][0] != "qc":
+            continue
+        first = r["exp"]["first"]
+        assert r["exp"]["exit"] == 2 and first.startswith("no_verdict "), r["name"]
+        code = first[len("no_verdict "):].split(" ")
+        assert code[0] in K34 and len(code) == (2 if code[0] in K34[3:] else 1), r["name"]
+        assert " ".join(code) in _doc_row("C-STAGE-34", r["name"][2]), r["name"]
+        seen.add(code[0])
+    assert seen == set(K34)
+
+
+def test_the_setups_of_claim_34_follow_their_doc_rows():
+    """@claim C-STAGE-34 each row's setup steps follow its doc row: the sequence of step kinds and a phrase of the doc row for
+    every row whose setup is more than G1, PREP and P3."""
+    s = "C-STAGE-34"
+    cases = [("a", "34a1-rj-byte", "one byte appended to RJ", ["g1", "p3", "rj_byte"]),
+             ("a", "34a2-reword", "the reword instead", ["g1", "p3", "cf"]),
+             ("a", "34a2-reword", "(file_hash and check_hash also hold)", ["g1", "p3", "cf"]),
+             ("b", "34b-staging-fail-row", "the fake driver one-expect-fail, then GS (a fail row)",
+              ["g1", "p3", "driver", "gs_fail"]),
+             ("c", "34c1-no-staging-row", "B1 only (no staging row), MT = HL lines for the three ids, each pass",
+              ["build", "hl3"]),
+             ("c", "34c2-no-mike-test-file", "B1 only with no MT, through GM", ["build"]),
+             ("d", "34d-blocked-line", "HP(blocked-02)", ["g1", "p3", "build", "driver", "hpr"]),
+             ("e", "34e-new-check-file", "the reword, then B1, the fake driver all-ran and GS (a pass row on the new CF)",
+              ["g1", "p3", "cf", "build", "driver", "gs_ok"]),
+             ("f", "34f-check-hash-zeros", "MT line 2's check_sha256 replaced by 64 zeros", ["g1", "p3", "mt_zero_check2"]),
+             ("g", "34g-id-outside-cf", "a fourth line = HL(QA-ACME-01, pass, \"\", \"\") with its id set to `QA-ACME-99`",
+              ["g1", "p3", "hl99"]),
+             ("h", "34h-stale-picks", "B2, the fake driver all-ran and GS (a pass row on build `1234567`)",
+              ["g1", "p3", "b2", "driver", "gs_ok"]),
+             ("j", "34j2-file-hash-before-id-set", "34e plus 34g's line", ["g1", "p3", "cf", "build", "driver", "gs_ok", "hl99"]),
+             ("j", "34j3-id-set-before-check-hash", "34g plus 34f's edit", ["g1", "p3", "hl99", "mt_zero_check2"]),
+             ("j", "34j4-check-hash-before-stale-picks", "34h plus 34f's edit",
+              ["g1", "p3", "b2", "driver", "gs_ok", "mt_zero_check2"]),
+             ("j", "34j5-stale-picks-before-missing-pick", "34h with MT's line 3 removed",
+              ["g1", "p3", "b2", "driver", "gs_ok", "mt_drop3"]),
+             ("l", "34l-evidence-file-rewritten", "`RUN(1)/QA-ACME-02.png` rewritten in place as `x` plus LF",
+              ["g1", "p3", "png_x"]),
+             ("m", "34m-cf-order-not-sorted", "CF = CHECKS_A with the QA-ACME-02 table moved first",
+              ["g1", "prep", "pick"])]
+    for letter, name, phrase, kinds in cases:
+        assert phrase in _doc_row(s, letter), "%s: the doc row has no %r" % (name, phrase)
+        assert _kinds(_row(s, name)) == kinds, name
+    assert _doc_row(s, "d").count("a line reads blocked") == 1
+    assert _row(s, "34a2-reword")["setup"][2] == ["cf", REWORD]
+    assert _row(s, "34e-new-check-file")["setup"][2] == ["cf", REWORD]
+    assert _row(s, "34d-blocked-line")["setup"][3] == ["driver", "blocked-02"]
+    assert _row(s, "34b-staging-fail-row")["setup"][2] == ["driver", "one-expect-fail"]
+    assert _row(s, "34m-cf-order-not-sorted")["setup"][2] == ["pick", "QA-ACME-03", "pass"]
+    assert _row(s, "34m-cf-order-not-sorted")["world"] == {"checks": {"blocks": [2, 1, 3]}}
+    assert "(CF order, not sorted order)" in _doc_row(s, "m") and "`no_verdict missing_pick QA-ACME-02`" in _doc_row(s, "m")
+
+
+def test_row_34i_each_picks_case_matches_its_segment_of_the_doc_row():
+    """@claim C-STAGE-34 row 34i: PICK 01 and 02, PICK 02 and 03, PICK 02 alone and an empty MT file, each from G1 and PREP; the
+    doc row's four segments name the picks and the first missing id, and each stored row says the same."""
+    segs = _doc_row("C-STAGE-34", "i").split("; ")
+    rows = [r for r in _rows("C-STAGE-34") if r["name"].startswith("34i")]
+    assert len(segs) == 4 == len(rows) and "from G1 and PREP" in segs[0]
+    for seg, r in zip(segs, rows):
+        assert r["setup"][:2] == [["g1"], ["prep"]], r["name"]
+        picks = ["PICK(%s, %s)" % (s[1], s[2]) for s in r["setup"] if s[0] == "pick"]
+        if picks:
+            phrase = " and ".join(picks) + (" alone" if len(picks) == 1 else "")
+        else:
+            assert r["setup"][2:] == [["mt_empty"]], r["name"]
+            phrase = "MT an empty file"
+        assert phrase in seg, (r["name"], phrase, seg)
+        assert r["exp"]["first"].split(" ", 1)[1] in seg, r["name"]
+
+
+def test_row_34k_through_gm_each_refusal_adds_one_fail_row_and_row_34c_names_the_missing_file():
+    """@claim C-STAGE-34 row 34k: GM on rows 34a, 34b, 34c (with MT) and 34d-34j gives exit 1, one new row, status fail and a
+    report that opens with the direct call's line; row 34c: GM with no MT file is refused naming `input_missing` and
+    the MT path, with no row."""
+    s = "C-STAGE-34"
+    k = _doc_row(s, "k")
+    assert "exit 1, %s(mike-test) = 1, status fail, report first line equal to the direct call's" % DELTA in k
+    direct = [r for r in _rows(s) if r["act"][0] == "qc" and not r["name"].startswith("34m")]
+    twins = [r for r in _rows(s) if r["name"].startswith("34k-")]
+    assert len(direct) == len(twins) == 17
+    for d, t in zip(direct, twins):
+        assert t["name"] == "34k-" + d["name"][2:], (d["name"], t["name"])
+        assert t["setup"] == d["setup"] and t["act"] == ["gmx"] and not t.get("world"), t["name"]
+        e = t["exp"]
+        assert (e["exit"], e["delta"], e["row"], e["report_first"]) == (1, 1, {"status": "fail"}, d["exp"]["first"]), t["name"]
+        assert e["gp"] == {"ok": False, "status": "fail", "exit": 1, "checker.exit": 2}, t["name"]
+        assert e["fields"] == {"direct_first_equals_report_first": True}, t["name"]
+    c = _doc_row(s, "c")
+    assert "GP refuses naming `input_missing` and `%s`, %s(mike-test) = 0" % (MT_REL, DELTA) in c
+    e = _row(s, "34c2-no-mike-test-file")["exp"]
+    assert (e["gp_error_prefix"], e["contains"], e["delta"], e["exit_nonzero"]) == ("input_missing", [MT_REL], 0, True)
+    l = _doc_row(s, "l")
+    assert "RING2 exits 0 with C-STAGE-35a's first line" in l
+    assert _row(s, "34l-evidence-file-rewritten")["exp"]["first"] == L35A and PNG2.endswith("run-1/QA-ACME-02.png")
+
+
+def test_the_count_lines_and_rows_of_claim_35_stand_in_the_doc():
+    """@claim C-STAGE-35 the first line, its five counts and the finding lines this file pins are the doc's literals, and every
+    row stores the line the doc names for it."""
+    s = "C-STAGE-35"
+    t = _claim_text(s)
+    tmpl = "qa: ring=2 checks=<n> pass=<p> fail=<f> blocked=0 sha=<short(FH)> false_positive=<fp>"
+    assert "`%s`" % tmpl in t
+    keys = ["ring", "checks", "pass", "fail", "blocked", "sha", "false_positive"]
+    assert re.findall(r"(\w+)=", tmpl) == re.findall(r"(\w+)=", ring2_line(1, 1, 0, 0)) == keys
+    assert re.findall(r"(\w+)=", FIRST_RE.pattern) == keys
+    a, b, c, d, e = (_doc_row(s, x) for x in "abcde")
+    for row, line in ((a, L35A), (b, L35B), (c, L35C)):
+        assert "`%s`" % line in row
+    assert "`false_positive QA-ACME-01` and `false_positive QA-ACME-02`" in b and "no `owner_fail`" in b and "exit 1" in b
+    assert "`owner_fail QA-ACME-03`" in c and "exit 1" in c and "HL(QA-ACME-03, fail, `wrong count`, \"\")" in c
+    assert "no finding lines" in a and "model null" in a and "inputs exactly CF, BJ and MT with their sha256 now" in a
+    assert "`pass=2 fail=0` and `false_positive=1`" in d and "`--note x`" in d and "35a's first line" in d
+    assert "checks=12 pass=12 fail=0 blocked=0 sha=<short of its sha256> false_positive=0" in e and "exit 0" in e
+    assert L35E == "qa: ring=2 checks=12 pass=12 fail=0 blocked=0 sha=%s false_positive=0" % SHORT_12
+    assert SHORT_12 != SHORT_FH and len(SHORT_12) == len(SHORT_FH) == 12
+    ex = {r["name"]: r["exp"] for r in _rows(s)}
+    assert ex["35a-direct"]["first"] == L35A == ex["35a-gm-row"]["report_first"]
+    assert ex["35b-two-false-positives"]["first"] == L35B and ex["35b-gm-fail-row"]["report_first"] == L35B
+    assert ex["35c-owner-fail"]["first"] == L35C and ex["35c-gm-fail-row"]["report_first"] == L35C
+    assert ex["35d1-false-positive-then-pass"]["first"] == L35A
+    assert ex["35d2-pass-then-false-positive"]["first"] == L35D == ring2_line(3, 2, 0, 1)
+    assert ex["35e-twelve-checks"]["first"] == L35E and ex["35e-twelve-checks"]["exit"] == 0
+    assert ex["35f-mixed-kinds"]["first"] == L35F
+    assert ex["35b-two-false-positives"]["findings_exact"] == ["false_positive QA-ACME-01", "false_positive QA-ACME-02"]
+    assert ex["35c-owner-fail"]["findings_exact"] == ["owner_fail QA-ACME-03"]
+    assert [ex[n]["exit"] for n in ("35a-direct", "35b-two-false-positives", "35c-owner-fail", "35d1-false-positive-then-pass",
+                                    "35d2-pass-then-false-positive", "35e-twelve-checks", "35f-mixed-kinds")] == [0, 1, 1, 0, 1, 0, 1]
+    for n in ("35a-gm-row", "35b-gm-fail-row", "35c-gm-fail-row"):
+        g = ex[n]
+        st = "pass" if g["exit"] == 0 else "fail"
+        assert g["delta"] == 1 and g["row"] == {"status": st, "model": None} and g["fields"] == {"inputs_exact": True}, n
+        assert g["gp"]["status"] == st and g["gp"]["exit"] == g["exit"], n
+
+
+def test_the_setups_of_claim_35_follow_their_doc_rows():
+    """@claim C-STAGE-35 the picks each row makes are the picks its doc row names (35a-35f); every direct row pins the five
+    fields of row 35f (counts add up, blocked 0, finding lines = f + fp, and the lines and exit of the second oracle)."""
+    s = "C-STAGE-35"
+
+    def picks(name):
+        return ["PICK(%s, %s)" % (st[1], st[2]) + (" with `--note '%s'`" % st[3] if len(st) > 3 else "")
+                for st in _row(s, name)["setup"] if st[0] == "pick"]
+
+    b = _doc_row(s, "b")
+    assert picks("35b-two-false-positives") == ["PICK(QA-ACME-01, fail) with `--note 'wrong total'`",
+                                                 "PICK(QA-ACME-02, fail) with `--note 'wrong status'`", "PICK(QA-ACME-03, pass)"]
+    assert ", ".join(picks("35b-two-false-positives")) in b
+    c = _row(s, "35c-owner-fail")["setup"]
+    assert [st[0] for st in c] == ["g1", "prep", "pick", "pick", "hl"] and c[4] == ["hl", "QA-ACME-03", "fail", "wrong count", ""]
+    assert ", ".join(picks("35c-owner-fail")) in _doc_row(s, "c")
+    d1 = _row(s, "35d1-false-positive-then-pass")["setup"]
+    assert d1[:2] == [["g1"], ["prep"]] and d1[2:5] == [["pick", "QA-ACME-01", "pass"], ["pick", "QA-ACME-02", "fail", "wrong status"],
+                                                        ["pick", "QA-ACME-03", "pass"]] and d1[5] == ["pick", "QA-ACME-02", "pass"]
+    assert "FP, then PICK(QA-ACME-02, pass)" in _doc_row(s, "d")
+    d2 = _row(s, "35d2-pass-then-false-positive")["setup"]
+    assert d2 == BASE + [["pick", "QA-ACME-02", "fail", "x"]] and "P3, then PICK(QA-ACME-02, fail) with `--note x`" in _doc_row(s, "d")
+    assert "FP = the setup of C-STAGE-24: G1, PREP, PICK(QA-ACME-01, pass), PICK(QA-ACME-02, fail) with `--note 'wrong status'`, PICK(QA-ACME-03, pass)" \
+        in _doc_line("- FP = ")
+    e = _row(s, "35e-twelve-checks")
+    assert _kinds(e) == ["g1", "prep", "picks12"] and e["world"] == {"checks": K.checks_12_text()}
+    assert "CF = CHECKS_12: G1, PREP, then PICK pass for each of the twelve ids" in _doc_row(s, "e")
+    assert _kinds(_row(s, "35a-gm-row")) == ["g1", "p3"] == _kinds(_row(s, "35a-direct"))
+    assert "35a P3, then GM" in _doc_row(s, "a")
+    f = _row(s, "35f-mixed-kinds")
+    assert "every row: the first line's p + f + fp = n with blocked = 0, and the count of finding lines equals f + fp" in _doc_row(s, "f")
+    for r in _rows(s):
+        if r["act"][0] == "ring2s":
+            assert r["exp"]["fields"] == F5, r["name"]
+    assert f["exp"]["fields"] == F5
+
+
+# <<GUARDS: more below>>
 
 
 # ---------------------------------------------------------------------------------------------------------
