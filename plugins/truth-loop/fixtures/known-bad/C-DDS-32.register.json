@@ -11,7 +11,7 @@
       "tests": [
         "test_c_dds_32a_five_acts_append_five_blocks_in_order_each_holding_its_text"
       ],
-      "setup": "A G4 that also runs, each with its own nonce reason, CO park, CO dim waive, CO conflict act, a second grade with `--override`, and (after G5 and a `no` from ann) RV decide.",
+      "setup": "The reason acts in this order: G3; CON-ann-02 in no decision (as in C-DDS-31); an open CFL-01 for VAL-ann-01 and VAL-bob-01; `CO park --concern CON-ann-02 --reason-text <nonce> --cite S-01#L7-8`; `CO dim require`; `CO dim waive --reason-text <nonce> --cite S-01#L7-8`; `CO conflict act --id CFL-01 --act value-wins --reason-text <nonce> --cite S-01#L7-8`; round 1 opened, a question, an answer, a grader call on m3, a grade miss, and a grade match with `--override --reason-text <nonce> --cite S-01#L7-8`; DC; `RO ready`; DC; G5; `RV record … --verdict no --cite S-02#L5-6` from ann; `RV decide --element E-X-01 --act defend --reason-text <nonce> --cite S-01#L9-10`.",
       "expected": "the reasons file holds exactly the blocks RSN-01 .. RSN-05 in act order, each holding the words of its own reason and no word of another reason.",
       "must_read_red": [
         "numbering that restarts or repeats",

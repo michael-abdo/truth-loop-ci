@@ -60,9 +60,9 @@
         "a floor set too low (10) or too high (30)"
       ]
     },
-    "28e-twin": {
+    "28k": {
       "tests": [
-        "test_c_dds_28e_a_short_round_that_found_escapes_is_accepted"
+        "test_c_dds_28k_a_short_round_that_found_escapes_is_accepted"
       ],
       "setup": "A case-writer call printed as `1:<i>`; `CO dim round --n 1 --cases 12 --escapes 2 --case-writer-call 1:<i>`.",
       "expected": "exit 0; one new round record holds 12 cases and 2 escapes (the refusal needs both halves: fewer than 20 cases and no escape).",
@@ -74,7 +74,7 @@
       "tests": [
         "test_c_dds_28f_the_case_writer_call_needs_another_model_and_a_known_call"
       ],
-      "setup": "`RO call --role case-writer --model m1` (the drafter), `--model m2` (off private_models); `--case-writer-call 9:9` and `1:99`; a case-writer entry hand-set to model m1 then named by `dim round`.",
+      "setup": "`RO call --round 1 --role case-writer --model m1 --input REGISTER` (the drafter) and `--model m2 --input REGISTER` (off private_models); `--case-writer-call 9:9` and `--case-writer-call 1:99`; a reader call (m3) named as the case-writer call; a case-writer entry hand-set to m1, then to m2, each named by `dim round`; then the same entry restored to m3.",
       "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each; restored to m3 the round exits 0.",
       "must_read_red": [
         "a case writer on the drafter model accepted",
@@ -87,12 +87,13 @@
       "tests": [
         "test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded"
       ],
-      "setup": "DIM-01, round 1 with 0 escapes, DIM-02, round 2 with `--escapes 2`: one DIM line since the previous round. Twin: two DIM lines since it.",
-      "expected": "the first flow gives escape_unrecorded in `DC --only register`; the twin gives none.",
+      "setup": "Per kind (a DIM line, or a CON-ADV concern): `CO dim add` (DIM-01), `RO start` with drafter m1, round 1 with 20 cases and 0 escapes; then one new record of that kind; then round 2 with 20 cases and `--escapes 2`, naming the round-1 case-writer call (read as `1:<i>`); `DC --only register`. Twin: two new records of that kind since round 1.",
+      "expected": "for each kind, the flow with one new record gives escape_unrecorded in `DC --only register`; the twin with two gives none.",
       "must_read_red": [
         "escapes never checked",
         "an off-by-one count",
-        "a new-DIM count that never resets at a round"
+        "a new-DIM count that never resets at a round",
+        "a new-CON-ADV count that never resets at a round"
       ]
     },
     "28h": {
@@ -141,7 +142,7 @@
         "28c",
         "28d",
         "28e",
-        "28e-twin",
+        "28k",
         "28f",
         "28g",
         "28h",
@@ -231,7 +232,7 @@
       "fault": "a short round refused even with an escape",
       "violation_item": "info: over-refusal",
       "rows_red": [
-        "28e-twin"
+        "28k"
       ]
     },
     {
@@ -414,7 +415,7 @@
       "rows_red": [
         "28d",
         "28e",
-        "28e-twin",
+        "28k",
         "28h"
       ]
     },

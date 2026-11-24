@@ -20,10 +20,10 @@
     },
     "24b": {
       "tests": [
-        "test_c_dds_24b_blocks_hold_six_labels_and_index_lines_match_block_hashes"
+        "test_c_dds_24b_blocks_hold_their_labels_and_index_lines_match_block_hashes"
       ],
       "setup": "G2 (owner value, ann and bob values, one concern each, one decision); the test reads both files itself.",
-      "expected": "every `### <ID>` block holds person, layer, status, value, cite and text; VAL blocks hold `layer: L1`, CON blocks `layer: L2`; every cos index line has exactly the keys id, handle, layer, status, cite, block_sha256; block_sha256 equals the test's own sha256 of the block lines joined by newline (a `###` block may keep or drop its trailing blank lines: both hashes pass).",
+      "expected": "every VAL block holds five labels (person, layer, status, cite, text), every CON block those five plus value, VAL blocks hold `layer: L1`, CON blocks `layer: L2`; every cos index line has exactly the keys id, handle, layer, status, cite, block_sha256; block_sha256 equals the test's own sha256 of the block lines joined by newline (a `###` block may keep or drop its trailing blank lines: both hashes pass).",
       "must_read_red": [
         "a missing label",
         "layer L2 on a value",

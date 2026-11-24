@@ -1,7 +1,7 @@
 """Truth tests for the design-docs skill, lane "register": claims C-DDS-24 .. C-DDS-33.
 
-Claims: 24 the register opens with its two files and writes entry blocks with six labels, 25 values (numbered per
-handle, proposed by default, confirmed only on the right source), 26 ask-draft writes a local draft and sends
+Claims: 24 the register opens with its two files and writes entry blocks with their labels (five for a value, six
+for a concern), 25 values (numbered per handle, proposed by default, confirmed only on the right source), 26 ask-draft writes a local draft and sends
 nothing, 27 concerns (What if, the person's own value, never merged, adversarial ones wait for the owner), 28 the
 dimension gate (count, trigger, 20-case rounds from another model, waives that hold a reference), 29 decisions
 (three-hash headings, concerns required, the owner's Act line, the quantifier note), 30 every owner act needs the
@@ -74,7 +74,7 @@ LOG = "docs/design/review/acme-reviews.jsonl"
 MANIFEST = "docs/design/acme-design-handoff.json"
 LEDGER = ".truth/ledger.jsonl"
 WAIVED = re.compile(r"^waived: [0-9a-f]{64} \S+#RSN-[0-9]{2,}$")
-LABEL_LINE = re.compile(r"^\s*(Pass/fail|Failure|L4|L5|Test)\s*:", re.M)
+LABEL_LINE = re.compile(r"^\s*(?:(?:[-*+]|#{1,6})\s+)?(?:\*\*|__)?(?:Pass/fail|Failure|L4|L5|Test)(?:\*\*|__)?\s*:", re.I)
 FORBIDDEN_KEYS = {"l4", "l5", "test", "pass_fail"}
 
 CONFIG = """schema = "truth-design-docs/1"
@@ -596,17 +596,19 @@ def test_c_dds_24a_open_creates_people_file_and_cos_index(w):
     assert (w.R / COS_INDEX).is_file(), "CO open wrote no cos index at " + COS_INDEX
 
 
-def test_c_dds_24b_blocks_hold_six_labels_and_index_lines_match_block_hashes(w):
-    """@claim C-DDS-24 -- 24b: after G2 each entry block holds the six labels with layer L1 (VAL) or L2 (CON),
-    each cos index line has exactly the six keys, and block_sha256 equals the test's own block hash. For a '###'
-    block the spec is silent on trailing blank lines, so the hash with them dropped and with them kept both pass."""
+def test_c_dds_24b_blocks_hold_their_labels_and_index_lines_match_block_hashes(w):
+    """@claim C-DDS-24 -- 24b: after G2 each VAL block holds five labels (person, layer, status, cite, text) and each
+    CON block those five plus value, each cos index line has exactly the six keys, and block_sha256 equals the test's
+    own block hash. For a '###' block the spec is silent on trailing blank lines, so the hash with them dropped and
+    with them kept both pass."""
     w.g0().g1().g2()
     index = jsonl(w.R, COS_INDEX)
     assert sorted(e.get("id") for e in index) == sorted(G2_ENTRIES), "index ids: %s" % [e.get("id") for e in index]
     for ent in index:
         assert set(ent) == {"id", "handle", "layer", "status", "cite", "block_sha256"}, "index keys: %s" % sorted(ent)
         lines = reg_block(w.R, ent["id"])
-        for lab in ("person", "layer", "status", "value", "cite", "text"):
+        need = ("person", "layer", "status", "cite", "text") + (("value",) if ent["id"].startswith("CON-") else ())
+        for lab in need:
             assert label(lines, lab) is not None, "%s block lacks a `%s:` line" % (ent["id"], lab)
         assert label(lines, "layer") == ("L1" if ent["id"].startswith("VAL-") else "L2"), ent["id"]
         assert label(lines, "status") in ("proposed", "confirmed"), ent["id"]
@@ -778,15 +780,16 @@ def drop_at(ans):
     return {k: v for k, v in ans.items() if k != "at"}
 
 
-def test_c_dds_26a_ask_draft_writes_the_file_and_prints_only_its_path(w):
+def test_c_dds_26a_ask_draft_writes_the_file_and_answers_with_its_path(w):
     """@claim C-DDS-26 -- 26a: at G2 `CO ask-draft --handle ann` writes .truth/design-cos/acme-ask-ann.md; the
-    Answer's keys are exactly ok, exit and path, path names that file, and the Answer holds no nonce word."""
+    Answer's keys include ok, exit and path (the standard Answer may also carry at), path names that file, and the
+    Answer holds no nonce word."""
     w.through(2)
     assert not (w.R / ASK_ANN).exists()
     r = w.must("CO", "ask-draft", "--handle", "ann")
     assert (w.R / ASK_ANN).is_file(), "no draft file at " + ASK_ANN
     assert (w.R / ASK_ANN).stat().st_size > 0, "the draft file is empty"
-    assert set(r.ans) == {"ok", "exit", "path"}, "Answer keys: %s" % sorted(r.ans)
+    assert {"ok", "exit", "path"} <= set(r.ans), "Answer keys: %s" % sorted(r.ans)
     assert isinstance(r.ans["path"], str) and ASK_ANN in r.ans["path"], "path does not name the draft: %r" % r.ans["path"]
     leaked = [x for x in w.words if names(r.ans, x)]
     assert not leaked, "the Answer holds nonce text: %s" % leaked[:1]
@@ -823,30 +826,64 @@ def test_c_dds_26c_ask_draft_opens_no_socket(w):
     assert drop_at(res.ans) == drop_at(plain.ans), "wrapped Answer differs from the unwrapped one"
 
 
+SEND_ROOTS = {"smtplib", "socket", "http", "urllib", "ssl", "ftplib"}
+SEND_NAMES = {"send", "sendmail", "send_message", "post", "urlopen"}
+BARE_SEND_NAMES = {"sendmail", "send_message", "urlopen"}  # send and post match as attributes only
+DYNAMIC_CALLS = {"getattr", "__import__", "import_module"}
+
+
+def send_sites(src, name="<src>"):
+    """(file, line, what) for every site in the source text src that can reach send machinery."""
+    tree = ast.parse(src, filename=name)
+    hits = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            hits += [(name, n.lineno, a.name) for a in n.names if a.name.split(".")[0] in SEND_ROOTS]
+        elif isinstance(n, ast.ImportFrom):
+            if (n.module or "").split(".")[0] in SEND_ROOTS:
+                hits.append((name, n.lineno, n.module))
+        elif isinstance(n, ast.Attribute) and n.attr in SEND_NAMES:
+            hits.append((name, n.lineno, "." + n.attr))
+        elif isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and (
+                n.id in BARE_SEND_NAMES or n.id in SEND_ROOTS):
+            hits.append((name, n.lineno, n.id))
+        elif isinstance(n, ast.Call):
+            f = n.func
+            fn = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
+            if fn in DYNAMIC_CALLS:
+                for a in n.args:
+                    if isinstance(a, ast.Constant) and isinstance(a.value, str) and (
+                            a.value in SEND_NAMES or a.value.split(".")[0] in SEND_ROOTS):
+                        hits.append((name, n.lineno, "%s(%r)" % (fn, a.value)))
+    return hits
+
+
 def test_c_dds_26d_no_script_imports_smtplib_or_calls_a_send_attribute(w):
-    """@claim C-DDS-26 -- 26d: an AST walk of the five scripts finds no `smtplib` import and no call of an
-    attribute named send, sendmail, send_message, post or urlopen. A missing, unparsable or empty script file
-    fails the row (it must not pass vacuously)."""
-    banned = {"send", "sendmail", "send_message", "post", "urlopen"}
+    """@claim C-DDS-26 -- 26d: an AST walk of the five scripts finds no send machinery: no import, or from-import,
+    of a root in smtplib, socket, http, urllib, ssl or ftplib; no attribute named send, sendmail, send_message, post
+    or urlopen; no bare name sendmail, send_message or urlopen, and no bare use of a root name; and no getattr,
+    __import__ or import_module call that names one of those. A positive control (seven planted sites, each flagged)
+    and a clean control (none flagged) check the walk itself. A missing, unparsable or function-less script fails the
+    row. Calls built from a variable name are outside this walk; subprocess stays with R-DDS-13."""
+    pos = ("import smtplib\nfrom urllib.request import urlopen\nurlopen(x)\nobj.send(1)\n"
+           "socket.socket()\ngetattr(obj, 'send')\n__import__('smtplib')\n")
+    neg = "# smtplib send\nnote = 'send smtplib later'\nproc.send_signal(2)\nlen(my_post_count)\n"
+    assert {h[1] for h in send_sites(pos, "control")} == {1, 2, 3, 4, 5, 6, 7}, "the walk misses a planted send site"
+    assert send_sites(neg, "control") == [], "the walk flags a harmless line"
     hits = []
     for name in SCRIPT_FILES.values():
         path = HERE / name
         assert path.is_file(), "script file is missing: " + name
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=name)
+        src = path.read_text(encoding="utf-8")
+        tree = ast.parse(src, filename=name)
         assert any(isinstance(n, ast.FunctionDef) for n in ast.walk(tree)), name + " holds no function"
-        for n in ast.walk(tree):
-            if isinstance(n, ast.Import):
-                hits += [(name, a.name) for a in n.names if a.name.split(".")[0] == "smtplib"]
-            elif isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[0] == "smtplib":
-                hits.append((name, n.module))
-            elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr in banned:
-                hits.append((name, "." + n.func.attr + "(...)"))
+        hits += send_sites(src, name)
     assert not hits, "send machinery found: %s" % hits[:4]
 
 
 def test_c_dds_26e_a_stakeholder_email_key_is_a_usage_error(w):
     """@claim C-DDS-26 -- 26e: a stakeholder key `email = "x"` in the config gives the usage triple; twin: the
-    config as it was gives an exit other than 2 and one JSON line."""
+    config as it was gives exit 0 and one JSON line."""
     w.through(2)
     cfg = w.R / ".truth" / "design-docs.toml"
     good = cfg.read_text(encoding="utf-8")
@@ -856,7 +893,7 @@ def test_c_dds_26e_a_stakeholder_email_key_is_a_usage_error(w):
     w.usage("CO", "ask-draft", "--handle", "ann")
     cfg.write_text(good, encoding="utf-8")
     twin = w.co("ask-draft", "--handle", "ann")
-    assert twin.rc != 2 and twin.ans is not None and twin.out.count("\n") == 1, "twin: %s" % twin
+    assert twin.rc == 0 and twin.ans is not None and twin.out.count("\n") == 1, "twin: %s" % twin
 
 
 # ======================================================================================================
@@ -953,8 +990,8 @@ def test_c_dds_27f_adversarial_concern_has_no_person_and_waits_in_a_note(w):
         "a finding names CON-ADV-01: %s" % d
 
 
-def test_c_dds_27f_an_adversarial_call_never_plants_a_person_or_a_value(w):
-    """@claim C-DDS-27 -- 27f (flags): `concern add --adversarial` with `--handle ann`, with `--value VAL-ann-01` and
+def test_c_dds_27h_an_adversarial_call_never_plants_a_person_or_a_value(w):
+    """@claim C-DDS-27 -- 27h (flags): `concern add --adversarial` with `--handle ann`, with `--value VAL-ann-01` and
     with both gives the refusal or usage triple, or exits 0 with a CON-ADV-NN block whose `person:` and `value:`
     stay empty; no `CON-ann-NN` appears."""
     w.through(2)
@@ -1164,8 +1201,8 @@ def test_c_dds_28e_a_round_under_20_cases_with_no_escape_is_refused(w):
     assert has_number(rec, 20), "the round record does not hold the case count 20: %r" % after[-1]
 
 
-def test_c_dds_28e_a_short_round_that_found_escapes_is_accepted(w):
-    """@claim C-DDS-28 -- 28e (twin): the refusal needs both halves of `C < 20 with E = 0`; `--cases 12 --escapes 2`
+def test_c_dds_28k_a_short_round_that_found_escapes_is_accepted(w):
+    """@claim C-DDS-28 -- 28k (twin of 28e): the refusal needs both halves of `C < 20 with E = 0`; `--cases 12 --escapes 2`
     exits 0 and appends one record that holds 12 and 2."""
     dim_ready(w)
     ref = cw_call(w)
@@ -1183,31 +1220,39 @@ def test_c_dds_28e_a_short_round_that_found_escapes_is_accepted(w):
 def test_c_dds_28f_the_case_writer_call_needs_another_model_and_a_known_call(w):
     """@claim C-DDS-28 -- 28f: `RO call --role case-writer --model m1 --input REGISTER` (the drafter) and
     `--model m2 --input REGISTER` (off private_models) each give the refusal triple; `--case-writer-call 9:9`
-    gives the refusal triple, and so does `1:99` (round 1 exists, call 99 does not); a case-writer entry
-    hand-set to model m1 makes a `dim round` that names it give the refusal triple (restored to m3 it exits 0)."""
+    gives the refusal triple, and so does `1:99` (round 1 exists, call 99 does not); a reader call (model m3, on
+    private_models) named as the case-writer call gives the refusal triple; a case-writer entry hand-set to model m1,
+    or to m2, makes a `dim round` that names it give the refusal triple (restored to m3 it exits 0)."""
     dim_ready(w)
     w.refused("RO", "call", "--round", "1", "--role", "case-writer", "--model", "m1", "--input", "REGISTER")
     w.refused("RO", "call", "--round", "1", "--role", "case-writer", "--model", "m2", "--input", "REGISTER")
     ref = cw_call(w)
     w.refused("CO", *dim_round(1, 20, 0, "9:9"))
     w.refused("CO", *dim_round(1, 20, 0, "1:99"))
+    other = w.must("RO", "call", "--round", "1", "--role", "reader", "--model", "m3", "--input",
+                   "REGISTER").ans.get("call")
+    assert isinstance(other, str) and other != ref, "setup: the reader call needs its own reference: %r" % other
+    w.refused("CO", *dim_round(1, 20, 0, other))
     path = w.R / ROUND1
-    good = path.read_bytes()
+    good = path.read_bytes()  # taken after the reader call, so the restore keeps it
     data = json.loads(good)
     entries = case_writer_entries(data)
     assert len(entries) == 1, "setup: the round file must hold exactly one case-writer call, found %d" % len(entries)
-    entries[0]["model"] = "m1"
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    w.refused("CO", *dim_round(1, 20, 0, ref))
+    for model in ("m1", "m2"):
+        entries[0]["model"] = model
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        w.refused("CO", *dim_round(1, 20, 0, ref))
     path.write_bytes(good)
     w.must("CO", *dim_round(1, 20, 0, ref))
 
 
-def test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded(w):
-    """@claim C-DDS-28 -- 28g: DIM-01, round 1 with 0 escapes, DIM-02, round 2 with `--escapes 2`: only one DIM
-    line came since the previous `dim round`, so DC --only register gives escape_unrecorded; twin: two DIM lines
-    came, so it gives none."""
-    def flow(name, new_dims):
+@pytest.mark.parametrize("record", ["dim", "con-adv"])
+def test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded(w, record):
+    """@claim C-DDS-28 -- 28g (per kind, dim and con-adv): after round 1 with 0 escapes, one new record of the kind
+    (a DIM line, or a CON-ADV concern), then round 2 with `--escapes 2`: only one record came since the previous
+    `dim round`, so DC --only register gives escape_unrecorded; twin: two came, so it gives none. Round 2 names the
+    round-1 case-writer call, which reads 1:<i>."""
+    def flow(name, new_dims, new_adv):
         x = W(w.tmp / name)
         x.g0().g1().g2(extra=2, check=False)
         x.must("CO", "dim", "add", "--object", x.nw(1), "--property", x.nw(1))
@@ -1218,10 +1263,16 @@ def test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded(w):
         assert_clear(x.dc("--only", "register"), "escape_unrecorded")
         for _ in range(new_dims):
             x.must("CO", "dim", "add", "--object", x.nw(1), "--property", x.nw(1))
+        for _ in range(new_adv):
+            x.must("CO", "concern", "add", "--adversarial", "--text", "What if " + x.nw(3), "--cite", "S-01#L7-8")
         x.must("CO", *dim_round(2, 20, 2, cw_call(x)))
         return x.dc("--only", "register")
-    assert_red(flow("one", 1), "escape_unrecorded")
-    assert_clear(flow("two", 2), "escape_unrecorded")
+    if record == "dim":
+        assert_red(flow("one", 1, 0), "escape_unrecorded")
+        assert_clear(flow("two", 2, 0), "escape_unrecorded")
+    else:
+        assert_red(flow("one", 0, 1), "escape_unrecorded")
+        assert_clear(flow("two", 0, 2), "escape_unrecorded")
 
 
 def test_c_dds_28h_dim_waive_writes_one_reference_and_never_the_text(w):
@@ -1677,7 +1728,9 @@ ACT_NAMES = ["CO park", "CO dim waive", "CO conflict act", "RO grade --override"
 def reason_flow(w):
     """Row 32a's run: G3, CON-ann-02 in no decision, an open CFL-01 for VAL-ann-01 and VAL-bob-01, then G4 with the
     five reason acts in claim order, each with its own nonce text: park, dim waive, conflict act, an override
-    grade (first grade `miss`, as in row 43e), and, after G5 and a `no` from ann, decide. Returns the five texts."""
+    grade (first grade `miss`, as in row 43e), and, after G5 and a `no` from ann, decide. The `dim require` act (no
+    reason text) runs before dim waive, since three concerns sit below the default trigger of more than 3. Returns
+    the five texts."""
     texts = []
 
     def fresh():
@@ -1689,6 +1742,7 @@ def reason_flow(w):
     w.must("CO", "conflict", "add", "--kind", "value", "--entries", "VAL-ann-01,VAL-bob-01",
            "--protects", "VAL-ann-01=%s;VAL-bob-01=%s" % (w.nw(2), w.nw(2)), "--title", "t")
     w.must("CO", *park_args(fresh()))
+    w.must("CO", "dim", "require")
     w.must("CO", "dim", "waive", "--reason-text", fresh(), "--cite", "S-01#L7-8")
     w.must("CO", "conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", fresh(),
            "--cite", "S-01#L7-8")
@@ -1975,6 +2029,14 @@ def test_c_dds_33d_the_scanner_can_say_no(w):
     """@claim C-DDS-33 -- 33d: the test's scanner flags a planted line `Pass/fail: x` in a copy of the round page and
     a planted key `"pass_fail": 1` in a copy of the packet, and keeps its pattern: it flags the label lines and
     keys the claim names and none of the near misses (R6)."""
+    # The scanner's own checks need no script: they run before the harness, so they stand while no script exists.
+    for line in ("Pass/fail: x", "  Failure : x", "L4:x", "\tL5: x", "Test: x", "pass/fail: x", "- Test: x",
+                 "**Failure:** x", "### L5: x"):
+        assert label_hits(line), "the scanner misses the label line %r" % line
+    for line in ("Testing: x", "L45: x", "Failure-mode: x", "the Test: x", "Pass/fails: x", "pass/fail x"):
+        assert not label_hits(line), "the scanner flags %r although it is no label line" % line
+    assert set(bad_keys({"a": [{"L4": 1}], "b": {"TEST": 2, "Pass_Fail": 3, "l5": 4}})) == {"L4", "TEST", "Pass_Fail", "l5"}
+    assert bad_keys({"tests": 1, "l4x": 2, "test_name": 3, "failure": 4, "x": {"pass": 5}}) == []
     w.through(5)
     scan = w.tmp / "scan"
     scan.mkdir()
@@ -1991,9 +2053,3 @@ def test_c_dds_33d_the_scanner_can_say_no(w):
     (scan / "packet.json").write_text(json.dumps(packet), encoding="utf-8")
     assert bad_keys(json.loads((scan / "packet.json").read_text(encoding="utf-8"))) == ["pass_fail"], \
         "the scanner must flag the planted packet key"
-    for line in ("Pass/fail: x", "  Failure : x", "L4:x", "\tL5: x", "Test: x"):
-        assert label_hits(line), "the scanner misses the label line %r" % line
-    for line in ("Testing: x", "L45: x", "Failure-mode: x", "the Test: x", "Pass/fails: x", "pass/fail x"):
-        assert not label_hits(line), "the scanner flags %r although it is no label line" % line
-    assert set(bad_keys({"a": [{"L4": 1}], "b": {"TEST": 2, "Pass_Fail": 3, "l5": 4}})) == {"L4", "TEST", "Pass_Fail", "l5"}
-    assert bad_keys({"tests": 1, "l4x": 2, "test_name": 3, "failure": 4, "x": {"pass": 5}}) == []

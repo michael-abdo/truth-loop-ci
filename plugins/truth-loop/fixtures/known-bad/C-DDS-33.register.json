@@ -12,7 +12,7 @@
         "test_c_dds_33a_no_file_the_skill_wrote_holds_a_label_line"
       ],
       "setup": "After G7, and after L run to G7: every file in the snapshot difference from G0 that the test did not write itself.",
-      "expected": "each exists, holds bytes, and has no line matching `^\\s*(Pass/fail|Failure|L4|L5|Test)\\s*:`.",
+      "expected": "each exists, is non-empty, and has no label line: ignoring case, optional leading spaces, an optional list marker (`-`, `*` or `+`) or heading (1 to 6 `#`), optional bold (`**` or `__`), one of `Pass/fail`, `Failure`, `L4`, `L5` or `Test`, optional bold, optional spaces and a colon.",
       "must_read_red": [
         "a label line in the round page, the people file, the decisions file or the answers file",
         "a run that writes nothing (empty difference)"
@@ -33,7 +33,7 @@
         "test_c_dds_33c_command_line_text_cannot_plant_a_label_line"
       ],
       "setup": "On G3 with round 1 open and Q-r01-01 asked: `CO value add ... --text \"<n>\\nPass/fail: <n>\"`, `RO question add ... --text \"<n>\\nTest: <n>\"`, `RO answer ... --text \"<n>\\nL4: <n>\"`; one case per run. Twin: a clean text.",
-      "expected": "each call gives the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) or exits 0 and leaves no matching line in any file under the repo; a refusal has a twin that exits 0.",
+      "expected": "each call gives the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) or exits 0 and leaves no label line in any file under the repo; a refusal has a twin that exits 0.",
       "must_read_red": [
         "a newline in a value, question or answer text that plants a label line"
       ]
@@ -42,11 +42,12 @@
       "tests": [
         "test_c_dds_33d_the_scanner_can_say_no"
       ],
-      "setup": "The test's own scanner against a copy of the round page holding `Pass/fail: x`, a copy of the packet holding the key `pass_fail`, and a list of near misses.",
-      "expected": "the scanner flags the planted line and the planted key and none of the near misses.",
+      "setup": "The test's own scanner on a copy of the round page with the line `Pass/fail: x` planted, and on a copy of the packet with the key `pass_fail` planted; its line scan on `Pass/fail: x`, `  Failure : x`, `L4:x`, a tab then `L5: x`, `Test: x`, `pass/fail: x`, `- Test: x`, `**Failure:** x` and `### L5: x`; its key walk on `L4`, `TEST`, `Pass_Fail` and `l5` at any depth.",
+      "expected": "the scanner flags the planted line and the planted key, flags each positive line and key listed, and passes each near miss listed: `Testing: x`, `L45: x`, `Failure-mode: x`, `the Test: x`, `Pass/fails: x` and `pass/fail x`, and the keys `tests`, `l4x`, `test_name`, `failure` and a `pass` key nested under `x`.",
       "must_read_red": [
         "a scanner whose pattern cannot match",
-        "a scanner that flags the near misses"
+        "a scanner that flags the near misses",
+        "a scanner that misses a bullet, bold, heading or case variant of a label line"
       ]
     }
   },

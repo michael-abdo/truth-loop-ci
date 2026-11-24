@@ -75,7 +75,7 @@
       "tests": [
         "test_c_dds_29g_the_quantifier_note_reads_whole_words_only"
       ],
-      "setup": "Intents `It works well`, `nobody <nonce>`, `No <nonce>`, `every <nonce>`; then one intent per word of every, all, always, never, no; then `each <nonce>` and `none <nonce>`; then a wide net of twenty more words, none of the five (any, some, many, most, only, either, neither, nothing, everyone, everything, anything, sometimes, often, both, several, allow, nevertheless, know, now, another), each as the intent of its own decision.",
+      "setup": "Intents `It works well` and `nobody <nonce>`; then `No <nonce>` and `every <nonce>`; then the pairs `all` with `always` and `never` with `EVERY`; then `each <nonce>` and `none <nonce>`; then each of twenty words that hold none of the five (any, some, many, most, only, either, neither, nothing, everyone, everything, anything, sometimes, often, both, several, allow, nevertheless, know, now, another), each as the intent of its own decision.",
       "expected": "the first two give the note advice_no_quantifier with exit 0; the others give none, except `each`, `none` and the twenty words of the wide net, which give it.",
       "must_read_red": [
         "a substring match (nobody clears the note)",
