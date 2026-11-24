@@ -76,7 +76,8 @@
       "red_rows": [
         "21a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-fstring-argv",
@@ -85,7 +86,8 @@
       "red_rows": [
         "21a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-claim-shell",
@@ -94,7 +96,8 @@
       "red_rows": [
         "21a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-shell-true",
@@ -103,7 +106,8 @@
       "red_rows": [
         "21a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-os-system",
@@ -112,7 +116,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-os-popen",
@@ -121,7 +126,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-os-execv",
@@ -130,7 +136,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-os-spawn",
@@ -139,7 +146,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-posix-spawn",
@@ -148,7 +156,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-pty-import",
@@ -157,7 +166,8 @@
       "red_rows": [
         "21b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-child-shell-wrapper",
@@ -167,7 +177,8 @@
         "21a",
         "21c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-child-git",
@@ -177,7 +188,8 @@
         "21a",
         "21c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-child-other-script",
@@ -186,7 +198,8 @@
       "red_rows": [
         "21c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-child-no-dash-i",
@@ -196,7 +209,8 @@
         "21a",
         "21c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "21-child-cwd",
@@ -205,11 +219,12 @@
       "red_rows": [
         "21c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "21a",
       "21c"
@@ -224,7 +239,8 @@
         "why": "the scanner proof appends faults to a copy of the stub and flags them; it does not depend on the target doing real work, and it exists to prove the scanner can say no"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -235,7 +251,8 @@
         "red_tests": [
           "test_21a_subprocess_calls_take_an_argv_list_and_no_shell"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21a-total",
@@ -243,7 +260,8 @@
         "red_tests": [
           "test_21a_subprocess_calls_take_an_argv_list_and_no_shell"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21b-bad",
@@ -251,7 +269,8 @@
         "red_tests": [
           "test_21b_no_other_process_start_function"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21c-faults",
@@ -259,7 +278,8 @@
         "red_tests": [
           "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21c-need",
@@ -267,7 +287,8 @@
         "red_tests": [
           "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21c-nproc",
@@ -275,7 +296,8 @@
         "red_tests": [
           "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21d-new",
@@ -283,7 +305,8 @@
         "red_tests": [
           "test_21d_scanner_flags_planted_mutants_of_every_script"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21d-twin",
@@ -291,7 +314,8 @@
         "red_tests": [
           "test_21d_scanner_flags_planted_mutants_of_every_script"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21d-table",
@@ -299,7 +323,8 @@
         "red_tests": [
           "test_21d_scanner_flags_planted_mutants_of_every_script"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21d-good",
@@ -307,7 +332,8 @@
         "red_tests": [
           "test_21d_scanner_flags_planted_mutants_of_every_script"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "21d-events",
@@ -315,12 +341,14 @@
         "red_tests": [
           "test_21d_scanner_flags_planted_mutants_of_every_script"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
-  "red_by_design": "rows 21c[D] and 22a[D] need dashboard.py and the starter page, which do not exist yet: they fail today by design, and the mutation sweeps and the null-target run deselect them",
+  "red_by_design": "rows 21c[D] and 22a[D] need dashboard.py and the starter page (absent today), so they fail today by design; no mutation sweep or null-target run was made, so outcomes are not_run with predictions.",
   "scanner_mutants": {
     "row": "21d",
     "planted": [
@@ -342,10 +370,14 @@
     ]
   },
   "proof": {
-    "mutants_run": 15,
-    "mutants_red": 15,
+    "mutants_run": 0,
+    "mutants_red": 0,
     "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 11
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 15,
+    "predicted_mutants_red": 15,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 11
   }
 }

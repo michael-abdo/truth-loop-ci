@@ -3,8 +3,7 @@
   "lane": "privacy",
   "doc": "docs/specs/design-docs-skill-claims.md",
   "covers": [
-    "R-DDS-14",
-    "R-DDS-04"
+    "R-DDS-14"
   ],
   "title": "`.truth/.gitignore`: six lines, added only when missing, never clobbered",
   "why": "The private folders under .truth must stay out of git. A writing call makes the file hold the six lines, appends only the missing ones, keeps every existing line and its order, leaves a complete file byte-equal, and a call that writes nothing makes no file. Git's own check-ignore answers whether the private paths are ignored, a channel the skill does not speak for.",
@@ -104,7 +103,8 @@
         "23d",
         "23e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-line-missing-sources",
@@ -117,7 +117,8 @@
         "23d",
         "23e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-line-repeated",
@@ -128,7 +129,8 @@
         "23c",
         "23e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-reordered",
@@ -138,7 +140,8 @@
         "23b",
         "23c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-existing-dropped",
@@ -148,7 +151,8 @@
         "23b",
         "23c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-complete-rewritten",
@@ -158,7 +162,8 @@
         "23b",
         "23c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-always-rewrites",
@@ -170,7 +175,8 @@
         "23c",
         "23e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-next-id-writes",
@@ -180,7 +186,8 @@
         "23a",
         "23f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-refused-add-writes",
@@ -189,7 +196,8 @@
       "red_rows": [
         "23f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-fused-append",
@@ -198,7 +206,8 @@
       "red_rows": [
         "23b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "23-people-ignored-at-root",
@@ -207,11 +216,12 @@
       "red_rows": [
         "23e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "23a",
       "23b",
@@ -221,7 +231,8 @@
       "23f"
     ],
     "green_rows": [],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -232,7 +243,8 @@
         "red_tests": [
           "test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23a-next-id",
@@ -240,7 +252,8 @@
         "red_tests": [
           "test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23b-first",
@@ -249,7 +262,8 @@
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23b-once",
@@ -258,7 +272,8 @@
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23b-rest",
@@ -267,7 +282,8 @@
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
           "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23c1-equal",
@@ -275,7 +291,8 @@
         "red_tests": [
           "test_23c_later_writing_calls_leave_a_complete_file_byte_equal"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23c1-six",
@@ -283,7 +300,8 @@
         "red_tests": [
           "test_23c_later_writing_calls_leave_a_complete_file_byte_equal"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23c2-equal",
@@ -292,7 +310,8 @@
           "test_23c_a_complete_file_in_any_order_is_not_rewritten[newline-ended]",
           "test_23c_a_complete_file_in_any_order_is_not_rewritten[no-final-newline]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23c3-six",
@@ -301,7 +320,8 @@
           "test_23c_every_line_stays_single_through_the_whole_run[G]",
           "test_23c_every_line_stays_single_through_the_whole_run[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23d-private",
@@ -309,7 +329,8 @@
         "red_tests": [
           "test_23d_git_ignores_the_private_paths_after_g7"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23d-committed",
@@ -317,7 +338,8 @@
         "red_tests": [
           "test_23d_git_ignores_the_private_paths_after_g7"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23e-committed",
@@ -325,7 +347,8 @@
         "red_tests": [
           "test_23e_committed_register_is_not_ignored_and_the_default_is"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23e-default",
@@ -333,7 +356,8 @@
         "red_tests": [
           "test_23e_committed_register_is_not_ignored_and_the_default_is"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f1-ignore",
@@ -341,7 +365,8 @@
         "red_tests": [
           "test_23f_next_id_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f1-id",
@@ -349,7 +374,8 @@
         "red_tests": [
           "test_23f_next_id_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f2-ignore",
@@ -357,7 +383,8 @@
         "red_tests": [
           "test_23f_a_refused_pin_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f2-twin",
@@ -365,7 +392,8 @@
         "red_tests": [
           "test_23f_a_refused_pin_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f3-ignore",
@@ -373,7 +401,8 @@
         "red_tests": [
           "test_23f_a_usage_error_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "23f3-twin",
@@ -381,16 +410,22 @@
         "red_tests": [
           "test_23f_a_usage_error_makes_no_gitignore"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "proof": {
-    "mutants_run": 11,
-    "mutants_red": 11,
+    "mutants_run": 0,
+    "mutants_red": 0,
     "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 19
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 11,
+    "predicted_mutants_red": 11,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 19
   }
 }

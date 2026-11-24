@@ -1070,7 +1070,9 @@ def test_19d_absent_answers_file_is_a_note(tmp_path):
 
 def test_19e_owner_graded_call_is_a_note(tmp_path):
     """@claim C-DDS-19 row 19e: a second call made with --owner-graded: exit 0 with exactly one owner_graded note
-    naming round 1's call 1:2, and no finding. Twin: before that call the repo holds no owner_graded note."""
+    naming round 1's call 1:2, and no finding. Twin: before that call the repo holds no owner_graded note.
+    Limit: the needle "1:2" is a substring of "1:20"; the call_ref precheck and the single-note count close
+    that gap here, because the only owner-graded call in the repo is the one just made."""
     lab = built(tmp_path, "g4")
     base = clean_baseline(lab)
     assert not notes_of(base.ans, "owner_graded"), "G4 holds an owner_graded note before any owner-graded call"
