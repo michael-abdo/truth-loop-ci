@@ -2698,3 +2698,218 @@ def r44h():
         ("driver step after a red lint", "driver steps", each(lambda T: T["calls"].append(cl("driver", marks=[MARKS[2]])))),
         ("lint-red row never written", "qa-checks rows written", each(lambda T: (T["rows"].__setitem__("qa-checks", []), T["delta"].__setitem__("qa-checks", 0)))),
     ])
+
+
+# ---- C-STAGE-45: the stored rows --------------------------------------------------------------------------------------
+MUT45 = ["owner_list null added to returned", "one word added to the spec-inspection prompt", "a label changed", "an effort changed",
+         "a log line qa: off", "qa validation run on an absent value and throwing",
+         "four qa entries added as not_run when qa stands absent", "qa relay call made before its guard",
+         "meta.phases built from args", "meta.phases without the four titles", "a base title edited",
+         "unguarded added line with no qa text", "one existing test file edited"]
+STEP45 = (("spec", "Spec", "model-c"), ("spec-inspection", "Spec inspection", "opus"), ("dashboard-probe", "Dashboard match", "model-c"),
+          ("dashboard-answer", "Dashboard match", "model-c"), ("dashboard-read", "Dashboard match", "opus"))
+W45 = {"a": (None, 5), "b": ("spec", 1), "c": (None, 3), "d": (None, 5), "e": ("spec", 1), "f": ("spec-inspection", 4), "g": ("dashboard-match", 5)}
+ENT45 = {"a": (("spec", 1, "pass"), ("spec-inspection", 2, "pass"), ("dashboard-match", 3, "pass")),
+         "b": (("spec", 1, "fail"),),
+         "c": (("spec", 1, "pass"), ("spec-inspection", 2, "pass"), ("dashboard-match", 3, "pass")),
+         "d": (("spec", 1, "pass"), ("spec-inspection", 2, "pass"), ("dashboard-match", None, "not_run")),
+         "e": (("spec", None, None),),
+         "f": (("spec", 1, "pass"), ("spec-inspection", 2, "fail")),
+         "g": (("spec", 1, "pass"), ("spec-inspection", 2, "pass"), ("dashboard-match", 3, "fail"))}
+
+
+def rec45(letter):
+    """A stand-in for one W-stub record: the nine fields of a row as plain data (a real record names machine paths, a stored one cannot)."""
+    stop, n = W45[letter]
+    ents = [en(p, r, s) for p, r, s in ENT45[letter]]
+    calls = [{"label": lab, "model": mod, "effort": "high", "phase": ph, "prompt": "Prompt of the %s step: read the repo and answer." % lab,
+              "schema": {"type": "object", "properties": {"verdict": {"type": "string"}}}} for lab, ph, mod in STEP45[:n]]
+    return {"threw": None, "threw_name": None, "returned": {"models": {"author": "model-c", "inspector": "opus"}, "phases": ents, "stopped_at": stop},
+            "calls": calls, "phases": ["Spec", "Spec inspection", "Dashboard match"], "logs": [],
+            "file_table": {"@REPO@/docs/inspections/acme-spec-inspection.md": "verdict: pass"},
+            "ledger": [{"id": e["row_id"], "mode": "checker", "stage": e["phase"], "status": e["status"]} for e in ents if e["row_id"]],
+            "workflow_calls": []}
+
+
+def relay_call():
+    return {"label": "qa-relay", "model": "model-c", "effort": "high", "phase": "Spec", "prompt": "Run the qa gate and report its exit.",
+            "schema": {"type": "object", "properties": {"process_exit": {"type": "integer"}}}}
+
+
+def relay_call_r3():
+    """The relay call as the r3 harness records it: the keys of its schema, not the schema."""
+    c = {k: v for k, v in relay_call().items() if k != "schema"}
+    c["schema_keys"] = ["process_exit"]
+    return c
+
+
+def pw_(f):
+    """An edit of the PW record of a stored 45a..45g X."""
+    return lambda X: f(X["pw"])
+
+
+def both(f):
+    return lambda X: [f(X["pw"]), f(X["pw0"])]
+
+
+M45 = {
+    "owner": ("owner_list null added to returned", "returned keys differ", pw_(lambda r: r["returned"].update(owner_list=None))),
+    "word": ("one word added to the spec-inspection prompt", "field prompt differs",
+             pw_(lambda r: r["calls"][1].update(prompt=r["calls"][1]["prompt"] + " qa"))),
+    "label": ("a label changed", "field label differs", pw_(lambda r: r["calls"][0].update(label="spec-v2"))),
+    "effort": ("an effort changed", "field effort differs", pw_(lambda r: r["calls"][0].update(effort="low"))),
+    "log": ("a log line qa: off", "logs differs", pw_(lambda r: r["logs"].append("qa: off"))),
+    "throw": ("qa validation run on an absent value and throwing", "threw differs",
+              pw_(lambda r: r.update(threw="pipeline: qa: commit is required", threw_name="Error", returned=None))),
+    "entries": ("four qa entries added as not_run when qa stands absent", "returned.phases differs",
+                pw_(lambda r: r["returned"]["phases"].extend(dict(NOT_RUN, phase=s) for s in QA_STAGES))),
+    "relay": ("qa relay call made before its guard", "PW makes", pw_(lambda r: r["calls"].insert(0, relay_call()))),
+}
+EMPTY45 = ("failed stub, two empty records", "agent calls", both(lambda r: r.update(calls=[])))
+NOFIELD45 = ("a record without the file_table field", "the record lacks the field", both(lambda r: r.pop("file_table")))
+STOP45 = ("PW0 stopping elsewhere than the base gives", "PW0: stopped_at", both(lambda r: r["returned"].update(stopped_at="qa-checks")))
+
+
+def sim45(letter, bads):
+    stop, n = W45[letter]
+    return row("45" + letter, {"pw": rec45(letter), "pw0": rec45(letter), "want": {"stopped_at": stop, "agent_calls": n}}, bads)
+
+
+def r45a():
+    return sim45("a", [M45["owner"], M45["word"], M45["log"], EMPTY45, NOFIELD45])
+
+
+def r45b():
+    return sim45("b", [M45["label"], M45["relay"], EMPTY45])
+
+
+def r45c():
+    return sim45("c", [M45["effort"], M45["entries"]])
+
+
+def r45d():
+    return sim45("d", [M45["throw"], M45["log"]])
+
+
+def r45e():
+    return sim45("e", [M45["relay"], M45["owner"]])
+
+
+def r45f():
+    return sim45("f", [M45["word"], M45["effort"], STOP45])
+
+
+def r45g():
+    return sim45("g", [M45["entries"], M45["label"]])
+
+
+def rec_r3():
+    """A stand-in for a record of the r3 harness: a call holds the keys of its schema, not the schema."""
+    r = rec45("a")
+    for c in r["calls"]:
+        c["schema_keys"] = sorted(c.pop("schema")["properties"])
+    return r
+
+
+def r45h():
+    def grp(g, i, f):
+        return lambda X: f(X["groups"][g][i]["pw"])
+
+    def floor(X):
+        X["floors"]["tg"] = 3
+
+    def dead(X):
+        for r in X["groups"]["r3"]:
+            r["pw"]["calls"], r["pw0"]["calls"] = [], []
+
+    good = {"groups": {"tg": [{"id": "tg/0", "pw": rec45("a"), "pw0": rec45("a")}, {"id": "tg/1", "pw": rec45("f"), "pw0": rec45("f")}],
+                       "r3": [{"id": "r3/0", "pw": rec_r3(), "pw0": rec_r3()}]},
+            "floors": {"tg": 2, "r3": 1}, "partial": False}
+    return row("45h", good, [
+        ("a group that ran fewer items than its floor", "the floor is", floor),
+        ("owner_list null added to returned", "returned keys differ", grp("tg", 0, lambda r: r["returned"].update(owner_list=None))),
+        ("qa relay call made before its guard", "PW makes", grp("r3", 0, lambda r: r["calls"].insert(0, relay_call_r3()))),
+        ("a label changed", "field label differs", grp("tg", 1, lambda r: r["calls"][0].update(label="spec-v2"))),
+        ("a log line qa: off", "logs differs", grp("r3", 0, lambda r: r["logs"].append("qa: off"))),
+        ("one word added to the spec-inspection prompt", "field prompt differs", grp("tg", 0, lambda r: r["calls"][1].update(prompt=r["calls"][1]["prompt"] + " qa"))),
+        ("failed stub, two empty records", "no agent call", dead),
+    ])
+
+
+BASE_META = [{"title": "Spec", "detail": "Check the spec against the design."}, {"title": "Spec inspection", "detail": "A second reader inspects the spec."},
+             {"title": "Dashboard match", "detail": "Match the dashboard formulas to the spec."}, {"title": "Truth", "detail": "Gate the truth rows."}]
+NEW_META = [{"title": "QA checks", "detail": "Lint the check file."}, {"title": "QA checks inspection", "detail": "Inspect the checks."},
+            {"title": "Staging", "detail": "Run the checks on the staging build."}, {"title": "Mike test", "detail": "The owner picks pass or fail."}]
+
+
+def r45i():
+    def now(f):
+        def g(X):
+            f(X["now"])
+        return g
+
+    def retitle(n):
+        n["phases"][0] = dict(n["phases"][0], title="Spec check")
+
+    def blank_detail(n):
+        n["phases"][5] = dict(n["phases"][5], detail="  ")
+
+    def dup(n):
+        n["phases"][6] = dict(n["phases"][6], title="Spec")
+
+    return row("45i", {"base": copy.deepcopy(BASE_META), "now": {"phases": BASE_META + NEW_META, "same": True}}, [
+        ("meta.phases built from args", "did not evaluate in an empty context", lambda X: X.update(now={"error": "ReferenceError: args is not defined"})),
+        ("meta.phases without the four titles", "holds 4 entries", now(lambda n: n.update(phases=list(BASE_META)))),
+        ("a base title edited", "base phase 0 title differs", now(retitle)),
+        ("added phase with a blank detail", "blank or missing detail", now(blank_detail)),
+        ("added title repeating another", "do not differ", now(dup)),
+        ("meta literal giving another value on the second read", "second evaluation", now(lambda n: n.update(same=False))),
+    ])
+
+
+T45J = ["test_part_%02d.py" % i for i in range(BASE_TESTS_N - len(WORKFLOW_TESTS))] + list(WORKFLOW_TESTS)
+
+
+def r45j():
+    def edit(X):
+        X["now"][WORKFLOW_TESTS[0]] = K.sha("an edited test")
+
+    def gone(X):
+        X["now"][T45J[0]] = None
+
+    def lacks(X):
+        del X["base"][WORKFLOW_TESTS[1]]
+        del X["now"][WORKFLOW_TESTS[1]]
+
+    def static(k, v):
+        return lambda X: X["static"].update({k: v})
+
+    base = {n: K.sha("the base of " + n) for n in T45J}
+    return row("45j", {"base": base, "now": dict(base), "must": list(WORKFLOW_TESTS), "static": {"text": [], "ledger": [], "node": True}}, [
+        ("one existing test file edited", "differs from the base commit's", edit),
+        ("one existing test file removed", "no longer stands", gone),
+        ("rule that covers no workflow test", "the base table lacks", lacks),
+        ("a static workflow rule broken", "workflow_text_problems names", static("text", ["line 3: a forbidden call"])),
+        ("a ledger rule of the workflow broken", "workflow_ledger_problems names", static("ledger", ["the workflow writes a row itself"])),
+        ("syntax error in PW", "node --check does not pass", static("node", False)),
+    ])
+
+
+def r45k():
+    good = {"canary": True, "hunks": [
+        {"line": 24, "added": ['const QA_STAGES = ["qa-checks", "qa-checks-inspection", "staging", "mike-test"]'], "openers": []},
+        {"line": 60, "added": ["  const q = args.qa", "  if (q) {"], "openers": []},
+        {"line": 81, "added": ["    doThing()"], "openers": ["  if (args.qa) {", "async function run() {"]},
+        {"line": 99, "added": ["", ""], "openers": []}]}
+
+    def hunk(i, **kw):
+        def g(X):
+            X["hunks"][i].update(kw)
+        return g
+
+    return row("45k", good, [
+        ("unguarded added line with no qa text", "under no branch that tests for qa", hunk(2, added=["    const NOTE = 1"], openers=["  if (args.truth) {", "async function run() {"])),
+        ("unguarded added line with no qa text", "under no branch that tests for qa", hunk(1, added=["  const q = args.mode", "  if (q) {"])),
+        ("an added top-level declaration that does not name qa", "the top-level declaration", hunk(0, added=["let note = 1 // qa"])),
+        ("a diff reader that sees nothing", "did not see a planted line", lambda X: X.update(canary=False)),
+    ])
