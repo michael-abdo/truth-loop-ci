@@ -1074,9 +1074,10 @@ class Stages(dict):
         return v
 
 
-def observe(w, label=None):
-    """DASHRUN, then read the page: one observation (see snap_of)."""
-    ob = snap_of(w, dashrun(w))
+def observe(w, label=None, tree=None):
+    """DASHRUN, then read the page: one observation (see snap_of). `tree` = a scripts folder other than the one under test
+    (the MODEL self-tests pass theirs)."""
+    ob = snap_of(w, dashrun(w, tree))
     if label:
         ob["case"] = label
     return ob
@@ -1361,3 +1362,291 @@ def test_c_stage_48g_every_chip_in_every_case_holds_state_only_and_staging_takes
         st = stored(key, lambda m=mkr: m(mk))
         named += [("%s/%s" % (key, n), st.val(n)) for n in steps]
     verdict("48g", cross_of(named))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The MODEL dashboard (self-tests only, never the target). `dashboard.py` and its starter page are absent at base, so the
+# lane proves its OWN live path (DASHRUN, the DOM double, the page reader, the verdict) on a small double built inside the
+# temp folder at run time: the double follows R-DASH-04 and claim 48 and reads YES on every row; each planted fault reads NO.
+# The same code path serves the real tool once it exists (QA_TREE points the live rows at a planted copy of the real tree).
+# ---------------------------------------------------------------------------------------------------------
+MODEL_DASH = r'''import argparse
+import hashlib
+import json
+import os
+import sys
+
+TABLE = ["design-signoff", "spec", "spec-inspection", "dashboard-match", "claim", "test", "review", "handoff", "build",
+         "infra-proof", "codebase", "staging", "mike-test", "demo", "dashboard-lint", "trail"]
+STATE = {"green": "passed", "amber": "stale", "red": "failed", "grey": "not run"}
+BEGIN = "<!-- build-dashboard:data:begin -->"
+END = "<!-- build-dashboard:data:end -->"
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def gate_rows(repo):
+    last = {}
+    path = os.path.join(repo, ".truth", "ledger.jsonl")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    rec = json.loads(line)
+                    if rec.get("op") == "gate":
+                        last[(rec.get("slug"), rec.get("stage"))] = rec
+    return last
+
+
+def judge(repo, row):
+    if row is None:
+        return "grey", None
+    if row.get("status") != "pass":
+        return "red", None
+    try:
+        stored = json.loads(row.get("inputs") or "[]")
+    except ValueError:
+        return "amber", "inputs not parsed"
+    for ent in stored:
+        full = os.path.join(repo, ent["path"])
+        if not os.path.isfile(full):
+            return "amber", "input missing " + ent["path"]
+        if sha(full) != ent["sha256"]:
+            return "amber", "input changed " + ent["path"]
+    return "green", None
+
+
+def chip_text(phase, color, reason, row):
+    return STATE[color] + (": " + reason if color == "amber" else "")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--page", required=True)
+    ap.add_argument("--slug", required=True)
+    a = ap.parse_args()
+    rows = gate_rows(a.repo)
+    phases = {}
+    for ph in TABLE:
+        row = rows.get((a.slug, ph))
+        color, reason = judge(a.repo, row)
+        phases[ph] = {"color": color, "state": STATE[color], "reason": reason, "text": chip_text(ph, color, reason, row)}
+    other = sorted({st for (_slug, st) in rows if st not in TABLE and not st.startswith("infra:")})
+    data = {"schema": 1, "ledger_time": "", "phases": TABLE, "combined": "grey", "other_rows": other,
+            "slugs": [{"slug": a.slug, "phases": phases, "rings": {}}]}
+    page = os.path.join(a.repo, a.page)
+    with open(page, "rb") as f:
+        raw = f.read().decode("utf-8")
+    i, j = raw.index(BEGIN), raw.index(END)
+    block = BEGIN + '\n<script type="application/json" id="build-data">' + json.dumps(data, sort_keys=True) + "</script>\n"
+    with open(page, "wb") as f:
+        f.write((raw[:i] + block + raw[j:]).encode("utf-8"))
+    print(json.dumps({"ok": True}))
+
+
+if __name__ == "__main__":
+    sys.exit(main() or 0)
+'''
+
+MODEL_PAGE = r'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build dashboard</title>
+</head>
+<body>
+<h1>Build dashboard</h1>
+<ul id="other-rows"></ul>
+<table id="slug-table"><tbody></tbody></table>
+<!-- build-dashboard:data:begin -->
+<script type="application/json" id="build-data">{}</script>
+<!-- build-dashboard:data:end -->
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById("build-data").textContent);
+  var body = document.querySelector("#slug-table tbody");
+  (data.slugs || []).forEach(function (s) {
+    var tr = document.createElement("tr");
+    var th = document.createElement("th");
+    th.textContent = s.slug;
+    tr.appendChild(th);
+    (data.phases || []).forEach(function (ph) {
+      var e = (s.phases || {})[ph];
+      if (!e) { return; }
+      var td = document.createElement("td");
+      var chip = document.createElement("span");
+      chip.className = "chip";
+      chip.setAttribute("data-status", e.color);
+      chip.setAttribute("data-chip-phase", ph);
+      chip.textContent = e.text;
+      td.appendChild(chip);
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+  var list = document.getElementById("other-rows");
+  (data.other_rows || []).forEach(function (n) {
+    var li = document.createElement("li");
+    li.textContent = n;
+    list.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
+'''
+
+_TXT = '    return STATE[color] + (": " + reason if color == "amber" else "")'
+# one planted fault per name: (file, target text that occurs exactly once, replacement). The qa-side faults (a gate call
+# without `--input EJ` or `--input MT`) live in the model WORLDS below, not in a file.
+FAULTS = {
+    "text-count-passed": ("dash", _TXT, _TXT + ' + (" 12/12" if color == "green" else "")'),
+    "b_o-count-12": ("dash", _TXT, _TXT + ' + (" 12" if color == "green" and phase == "staging" else "")'),
+    "text-count-failed": ("dash", _TXT, _TXT + ' + (" 1" if color == "red" else "")'),
+    "text-blocked-count": ("dash", _TXT, '    return ("blocked 1" if color == "red" else STATE[color]) + (": " + reason if color == "amber" else "")'),
+    "text-false-positive": ("dash", _TXT, _TXT + ' + (" false_positive 1" if color == "red" and phase == "mike-test" else "")'),
+    "report-false-positive": ("dash", _TXT, _TXT + ' + (" " + str(row.get("report")) if color == "red" and row and row.get("report") else "")'),
+    "skip-rehash": ("dash", 'if sha(full) != ent["sha256"]:', "if False:"),
+    "mike-test-from-staging": ("dash", "        row = rows.get((a.slug, ph))", '        row = rows.get((a.slug, "staging" if ph == "mike-test" else ph))'),
+    "qa-checks-row-hidden": ("dash", 'if st not in TABLE and not st.startswith("infra:")}', 'if st not in TABLE and st != "qa-checks" and not st.startswith("infra:")}'),
+    "qa-checks-chip": ("dash", '"dashboard-lint", "trail"]', '"dashboard-lint", "trail", "qa-checks"]'),
+    "span-only-count": ("page", "chip.textContent = e.text;", 'chip.textContent = e.text + (e.color === "green" ? " 12/12" : "");'),
+}
+
+
+def build_model(root, fault=None):
+    """The MODEL under <root>/skills/pipeline/{scripts,templates}; `fault` plants one FAULTS edit (a target that occurs
+    zero or two times raises P.NullTarget, never a quiet no-op). Returns the scripts folder."""
+    texts = {"dash": MODEL_DASH, "page": MODEL_PAGE}
+    if fault is not None:
+        which, old, new = FAULTS[fault]
+        texts[which] = P.edit_once(texts[which], old, new)
+    scripts = os.path.join(str(root), "skills", "pipeline", "scripts")
+    tpl = os.path.join(str(root), "skills", "pipeline", "templates")
+    os.makedirs(scripts)
+    os.makedirs(tpl)
+    with open(os.path.join(scripts, "dashboard.py"), "w", encoding="utf-8", newline="") as f:
+        f.write(texts["dash"])
+    with open(os.path.join(tpl, "build-dashboard.html"), "w", encoding="utf-8", newline="") as f:
+        f.write(texts["page"])
+    return scripts
+
+
+# ---- the model worlds: the REAL ledger writes the gate rows (stored inputs sorted by path, hashed as the ledger hashes them)
+def mgate(w, stage, status, inputs, report=None):
+    argv = ["--slug", "acme", "gate", "--stage", stage, "--checker", "model", "--status", status]
+    for rel in inputs:
+        argv += ["--input", rel]
+    if report:
+        argv += ["--report", report]
+    r = w.lg(*argv)
+    want = 0 if status == "pass" else 1  # the ledger exits 1 after it writes a failed gate row (like a test runner)
+    assert r.rc == want, "MODEL premise: the ledger gate call for %s exited %s, want %s: %s" % (stage, r.rc, want, (r.err or r.out)[-300:])
+
+
+def _staging(base, status="pass", inputs=None):
+    w = K.make_world(base)
+    for rel in (w.BJ, w.RJ, w.EJ):
+        w.write(rel, "{}\n")
+    mgate(w, "staging", status, inputs or [w.CF, w.BJ, w.RJ, w.EJ])
+    return w
+
+
+def _mike_test(base, status="pass", inputs=None, report=None):
+    w = _staging(base)
+    w.write(w.MT, '{"id": "QA-ACME-01", "answer": "pass"}\n')
+    mgate(w, "mike-test", status, inputs or [w.CF, w.BJ, w.MT], report=report)
+    return w
+
+
+def _after(build, change):
+    def make(base):
+        w = build(base)
+        change(w)
+        return w
+    return make
+
+
+MODEL_WORLDS = {
+    "fresh": K.make_world,
+    "d12": _staging,
+    "fail": lambda base: _staging(base, "fail"),
+    "same-bytes": _after(_staging, lambda w: w.write(w.BJ, "{}\n")),
+    "bj": _after(_staging, lambda w: w.write(w.BJ, '{"build_id": "abcdef1999999999"}\n')),
+    "cf": _after(_staging, lambda w: w.write(w.CF, K.checks_text(reword=True))),
+    "rj": _after(_staging, lambda w: append_byte(w, w.RJ)),
+    "ej": _after(_staging, lambda w: append_byte(w, w.EJ)),
+    "removed": _after(_staging, lambda w: shutil.rmtree(w.p(STAGING_DIR))),
+    "mt-green": _mike_test,
+    "mt-edit": _after(_mike_test, lambda w: append_byte(w, w.MT)),
+    "mt-red": lambda base: _mike_test(base, "fail"),
+    "fp": lambda base: _mike_test(base, "fail", report="false_positive 1"),
+    # the qa-side faults: a staging gate call without `--input EJ`, a mike-test gate call without `--input MT`
+    "pw-no-ej": _after(lambda base: _staging(base, inputs=["docs/qa/acme-checks.toml", ".truth/qa/acme/build.json", ".truth/qa/acme/staging/results.json"]),
+                       lambda w: append_byte(w, w.EJ)),
+    "pw-no-mt": _after(lambda base: _mike_test(base, inputs=["docs/qa/acme-checks.toml", ".truth/qa/acme/build.json"]),
+                       lambda w: append_byte(w, w.MT)),
+}
+
+
+def _dw(base):
+    w = _staging(base)
+    w.write(w.QR, "verdict: pass\n")
+    mgate(w, "qa-checks", "pass", [w.CF, w.SP])
+    mgate(w, "qa-checks-inspection", "pass", [w.QR])
+    return w
+
+
+MODEL_WORLDS["dw"] = _dw
+
+# (model row, claim row it feeds): the control reads YES on every one
+MODEL_ROWS = [("fresh", "48a-grey"), ("d12", "48a"), ("fail", "48b"), ("same-bytes", "48c-control"), ("bj", "48c"),
+              ("cf", "48d-i"), ("rj", "48d-ii"), ("ej", "48d-iii"), ("removed", "48d-iv-weak"), ("mt-green", "48e-green"),
+              ("mt-edit", "48e-mt"), ("mt-red", "48e-red"), ("dw", "48f-dw"), ("d12", "48f-d12"), ("fail", "48g-blocked"),
+              ("fp", "48g-fp")]
+# (planted fault, model world, claim row): the fault reads NO
+FAULT_ROWS = [("text-count-passed", "d12", "48a"), ("b_o-count-12", "d12", "48a"), ("span-only-count", "d12", "48a"),
+              ("text-count-failed", "fail", "48b"), ("mike-test-from-staging", "fail", "48b"),
+              ("text-blocked-count", "fail", "48g-blocked"), ("skip-rehash", "bj", "48c"),
+              ("text-false-positive", "fp", "48g-fp"), ("report-false-positive", "fp", "48g-fp"),
+              ("qa-checks-chip", "dw", "48f-dw"), ("qa-checks-row-hidden", "dw", "48f-dw"),
+              (None, "pw-no-ej", "48d-iii"), (None, "pw-no-mt", "48e-mt")]
+
+
+@pytest.fixture(scope="module")
+def mworld(tmp_path_factory):
+    """A model world, built once per run (the worlds never change after they are built)."""
+    cache = {}
+
+    def get(name):
+        if name not in cache:
+            cache[name] = MODEL_WORLDS[name](tmp_path_factory.mktemp("mw-" + name))
+        return cache[name]
+    return get
+
+
+@pytest.fixture(scope="module")
+def mtree(tmp_path_factory):
+    """A model tree per fault (None = the control), built once per run."""
+    cache = {}
+
+    def get(fault=None):
+        if fault not in cache:
+            cache[fault] = build_model(tmp_path_factory.mktemp("mt-" + (fault or "control")) / "tree", fault)
+        return cache[fault]
+    return get
+
+
+def model_problems(mworld, mtree, fault, world, row):
+    ob = observe(mworld(world), "model-" + world, tree=mtree(fault))
+    return check_row(row, ob)
+
+
+def test_selftest_the_model_control_reads_yes_on_one_row(mworld, mtree):
+    """Self-test: the live path (DASHRUN, page reader, DOM double, verdict) on the MODEL says YES to the doc's D12 row."""
+    got = model_problems(mworld, mtree, None, "d12", "48a")
+    assert got == [], got
