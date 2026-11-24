@@ -1,0 +1,617 @@
+{
+  "claim": "C-DDS-13",
+  "lane": "sources",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad records for claim C-DDS-13 (the sources check, rows 13a to 13h). Each check names a judge of the test file and holds good Answers that must read green and red Answers that must read red through that same judge. The red Answers are what a faulty checker would print: a drifted or unknown source with exit 0, an absent captured file read as ok or turned into a finding, findings in discovery order, a note turned into a finding, an inverted range accepted. The mutants plant one fault per clause of the claim's Violation line, plus a null-target stub (exit 0, a bare ok true) and a null-oracle (a wrong expected value read against a good Answer). The spec names no code for an inverted range, so the 13h records use a stand-in code and the judge accepts a finding of any code. Row 13g holds two groups of checks: the G3 repo as the claim words it, and a one-cite repo where one note holds under every reading of the spec; only the one-cite group stores a two-notes record as red. Invented names only.",
+  "cases": {
+    "13a": {
+      "setup": "One byte of the captured file S-02.txt changed gives exit 1, a finding hash_mismatch naming S-02 and a rows entry for S-02 with state changed; the restored file is the twin and reads clean.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with the drifted file", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a finding of another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "unknown_source", "detail": "S-02: unknown_source"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a finding that names S-03 only", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the S-02 row reads ok", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the S-02 row reads not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "not_here"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "no rows list", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": []}}},
+            {"why": "the Answer says ok true at exit 1", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "stdout is not JSON", "rec": {"rc": 1, "out": "found faults\n"}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a finding after the restore", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that still reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that reads not_here", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "fewer than four rows", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}},
+            {"why": "no rows at all", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": []}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13b": {
+      "setup": "S-99#L1-2 added to the design doc, to the decisions file and to the people file, one file at a time, each gives exit 1 and a finding unknown_source naming that file's path and S-99; the restored repo is the twin.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["unknown_source", "docs/design/acme-design.md", "S-99"]]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with the unknown cite", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names another file", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/design-cos/acme-people.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names another id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-98", "code": "unknown_source", "detail": "S-98#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding has another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "hash_mismatch", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["unknown_source", "docs/decisions/acme-decisions.md", "S-99"]]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/decisions/acme-decisions.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with the unknown cite", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/decisions/acme-decisions.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names another file", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["unknown_source", ".truth/design-cos/acme-people.md", "S-99"]]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/design-cos/acme-people.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with the unknown cite", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": ".truth/design-cos/acme-people.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names another file", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a finding after the restore", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that still reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13c": {
+      "setup": "S-01#L1-9999 in the design doc (S-01 holds ten lines) gives exit 1 and a finding range_past_end naming S-01; S-01#L1-10, the last valid range, is the twin and gives exit 0 with no finding.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["range_past_end", "S-01"]]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with a range past the end", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding has another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "unknown_source", "detail": "S-01: unknown_source"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_past_end", "detail": "S-02#L1-9999"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "the last valid range gets a finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 0 with a finding in the list", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13d": {
+      "setup": "A hand-appended copy of S-03's index line gives exit 1 and a finding duplicate_id naming S-03; the restored index is the twin.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["duplicate_id", "S-03"]]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "exit 0 with a repeated index id", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding has another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the finding names S-02", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "duplicate_id", "detail": "S-02: duplicate_id"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a finding after the restore", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that still reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13e": {
+      "setup": "With the faults of rows 13a to 13d at once, findings holds all four codes and equals its own sort by file, then id, then code; the twin with every file restored reads clean.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1}},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "discovery order: the unknown cite before the range", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "reversed order", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "sorted by code first", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}, {"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "sorted by id only", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the duplicate_id finding dropped", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the hash_mismatch finding dropped", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 0 with all four findings", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a finding after the restore", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that still reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13f": {
+      "setup": "The captured file S-03.txt deleted gives exit 0, a rows entry for S-03 with state not_here, no S-03 row that reads ok, no finding naming S-03, and every other row ok; the restored file is the twin.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "the absent file reads ok", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the absent file fails the group: exit 1 and a finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "changed"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 0 but a finding names S-03", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the absent file reads changed at exit 0", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "changed"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the absent file has no row", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a second row reads not_here too", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "not_here"}]}}},
+            {"why": "the absent file is an unknown source: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-03", "code": "unknown_source", "detail": "S-03: unknown_source"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a finding after the restore", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a row that still reads changed", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "13g": {
+      "setup": "Two groups of checks. First, on the G3 repo: a second pin of S-02's locator gives exit 0, exactly one note may_be_stale naming S-02 and no finding; the same repo before the second pin gives no such note. Second, on a repo with exactly one cite of S-02, the same two checks, where one note holds under every reading.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_note_codes": ["may_be_stale"], "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a note before the second pin", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a finding before the second pin", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "no note after the second pin", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the note turned into a finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the note names S-03", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-03", "code": "may_be_stale", "detail": "S-03 has a newer pin"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a note of another code", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a note and a finding together", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_note_codes": ["may_be_stale"], "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a note before the second pin", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a finding before the second pin", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "no note after the second pin", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the note turned into a finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the note names S-03", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-03", "code": "may_be_stale", "detail": "S-03 has a newer pin"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a note of another code", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "a note and a finding together", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}},
+            {"why": "two notes for one cite", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}, {"file": ".truth/design-cos/acme-people.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05 (a second cite)"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+          ]
+        }
+      ]
+    },
+    "13h": {
+      "setup": "S-02#L4-2 in the design doc (the first line above the last) gives exit 1 with a finding of any code; S-02#L2-4 is the twin and gives exit 0 with no finding.",
+      "checks": [
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "any_finding": true},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "the inverted range accepted: exit 0 and no finding", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 1 with an empty findings list", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 0 with a finding in the list", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the Answer says ok true at exit 1", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}},
+            {"why": "stdout is not JSON", "rec": {"rc": 1, "out": "found faults\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "the in-order range gets a finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "exit 0 with a finding in the list", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "drift-exit-0",
+      "row": "13a",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "drift-hash-read-from-the-index",
+      "row": "13a",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "drift-finding-without-a-changed-row",
+      "row": "13a",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "drift-names-the-wrong-source",
+      "row": "13a",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "unknown-source-exit-0",
+      "row": "13b",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["unknown_source", "docs/design/acme-design.md", "S-99"]]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "unknown-source-skipped-in-the-people-file",
+      "row": "13b",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["unknown_source", ".truth/design-cos/acme-people.md", "S-99"]]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "unknown-source-skipped-in-the-decisions-file",
+      "row": "13b",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["unknown_source", "docs/decisions/acme-decisions.md", "S-99"]]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "range-past-the-end-accepted",
+      "row": "13c",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["range_past_end", "S-01"]]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "last-valid-range-refused",
+      "row": "13c",
+      "violation": "twin guard (T1): the last valid range refused",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_findings_at_all": true}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "duplicate-id-accepted",
+      "row": "13d",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["duplicate_id", "S-03"]]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "findings-in-discovery-order",
+      "row": "13e",
+      "violation": "an unsorted list",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "findings-sorted-by-code-first",
+      "row": "13e",
+      "violation": "an unsorted list",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}, {"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "findings-in-reverse",
+      "row": "13e",
+      "violation": "an unsorted list",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "absent-file-reads-ok",
+      "row": "13f",
+      "violation": "an absent file read as `ok`",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "absent-file-fails-the-group",
+      "row": "13f",
+      "violation": "an absent file read as `ok`",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-03.txt", "id": "S-03", "code": "hash_mismatch", "detail": "S-03: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "changed"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "absent-file-has-no-row",
+      "row": "13f",
+      "violation": "an absent file read as `ok`",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "absent-file-reads-changed",
+      "row": "13f",
+      "violation": "an absent file read as `ok`",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "changed"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "note-turned-into-a-finding",
+      "row": "13g",
+      "violation": "a note turned into a finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "note-never-given",
+      "row": "13g",
+      "violation": "a note turned into a finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "note-on-the-wrong-source",
+      "row": "13g",
+      "violation": "a note turned into a finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-03", "code": "may_be_stale", "detail": "S-03 has a newer pin"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "note-before-the-second-pin",
+      "row": "13g",
+      "violation": "a note turned into a finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_note_codes": ["may_be_stale"], "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "two-notes-for-a-single-cite",
+      "row": "13g",
+      "violation": "a note turned into a finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}, {"file": ".truth/design-cos/acme-people.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05 (a second cite)"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "inverted-range-accepted",
+      "row": "13h",
+      "violation": "A drifted or unknown source with exit 0",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "any_finding": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "in-order-range-refused",
+      "row": "13h",
+      "violation": "twin guard (T1): the in-order range refused",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_findings_at_all": true}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "range_inverted", "detail": "S-02#L4-2: the first line lies above the last"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-target-13a",
+      "row": "13a",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-02"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-13c",
+      "row": "13c",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["range_past_end", "S-01"]]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-13e",
+      "row": "13e",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1}}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-13f",
+      "row": "13f",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "not_here"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-13g",
+      "row": "13g",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 1}, "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-13h",
+      "row": "13h",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "any_finding": true}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-twin",
+      "row": "13a",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_findings_at_all": true, "all_rows": "ok", "min_rows": 4}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-oracle-13a",
+      "row": "13a",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["hash_mismatch", "S-03"]], "rows": {"S-02": "changed"}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "changed"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-13b",
+      "row": "13b",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["unknown_source", "docs/design/acme-design.md", "S-98"]]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-13e",
+      "row": "13e",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "sorted_findings": true, "min_findings": {"hash_mismatch": 1, "unknown_source": 1, "range_past_end": 1, "duplicate_id": 1, "may_be_stale": 1}}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: the file's hash differs from the index"}, {"file": "docs/design/acme-design.md", "id": "S-01", "code": "range_past_end", "detail": "S-01#L1-9999: the file holds 10 lines"}, {"file": "docs/design/acme-design.md", "id": "S-99", "code": "unknown_source", "detail": "S-99#L1-2 names no pin"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "duplicate_id", "detail": "S-03 appears twice in the index"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-13f",
+      "row": "13f",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "rows": {"S-03": "ok"}, "no_ok_row": ["S-03"], "no_finding_naming": ["S-03"], "all_rows_ok_except": ["S-03"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "not_here"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-13g",
+      "row": "13g",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "notes": [["may_be_stale", "S-02"]], "note_codes_exact": {"may_be_stale": 2}, "no_findings_at_all": true}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [{"file": "docs/design/acme-design.md", "id": "S-02", "code": "may_be_stale", "detail": "S-02 has a newer pin S-05"}], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}, {"id": "S-04", "state": "ok"}]}}}
+      ]
+    }
+  ]
+}

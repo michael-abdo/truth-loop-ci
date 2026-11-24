@@ -1,0 +1,797 @@
+{
+  "claim": "C-DDS-17",
+  "lane": "sources",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad records for claim C-DDS-17 (the class of a pin, rows 17a to 17h). Each check names a judge of the test file, a list of good records that must read green and a list of red records that must read red through that same judge. The red records are what a faulty pin script or a faulty check would give: a private pin stored as public, a case-insensitive match, a private add accepted with an empty or absent model list, an off-list model with no finding, a session pin made public by a wildcard, a class taken from a flag or the environment. The mutants plant one fault per clause of the claim's Violation line, plus a null-target stub (exit 0, a bare ok true) and a null-oracle (a wrong expected value read against a good record). Invented names only.",
+  "cases": {
+    "17a": {
+      "setup": "On the default config (public_locators lists only pub:*, private_models lists m1 and m3) a transcript pin of notes:ann.txt exits 0 and the stored index line reads class private.",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    },
+    "17b": {
+      "setup": "On the same default config a system pin of pub:a.txt (--tool reader-a, matched by the entry pub:*) exits 0 and the stored index line reads class public.",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads private", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Public", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    },
+    "17c": {
+      "setup": "With public_locators = [notes:Ann*] the transcript pin of notes:ann.txt exits 0 and stays class private (a match that ignores case would make it public); with the entry notes:ann* the same pin reads class public (the twin).",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "a case-insensitive match: Ann* matched ann.txt", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the twin reads private: notes:ann* never matched", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    },
+    "17d": {
+      "setup": "With private_models = [] and again with the key absent, a transcript pin of notes:ann.txt gives the refusal triple with the index bytes and modification time equal, and a system pin of pub:a.txt exits 0 and reads class public; with private_models = [m1] the private pin exits 0 and reads class private (the twin).",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1}}
+          ],
+          "red": [
+            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
+            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
+            {"why": "exit 1 with exit 0 in the Answer", "rec": {"rc": 1, "ans": {"ok": false, "exit": 0}}},
+            {"why": "exit 1 with the boolean true as exit", "rec": {"rc": 1, "ans": {"ok": false, "exit": true}}},
+            {"why": "a crash: exit 1, a Traceback and no Answer", "rec": {"rc": 1, "out": "", "err": "Traceback (most recent call last):\n"}},
+            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}}
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000]}
+          ],
+          "red": [
+            {"why": "a line appended and the time moved", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n", 1000000005000000000]}},
+            {"why": "a line appended with the old time restored", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n", 1000000000000000000]}},
+            {"why": "the same bytes written again (the time moved)", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000007000000000]}},
+            {"why": "the index truncated", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06", 1000000003000000000]}},
+            {"why": "the index emptied", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["", 1000000003000000000]}},
+            {"why": "an index created by the refused call", "rec": {"before": ["", null], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1790000000000000000]}}
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads private", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Public", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    },
+    "17e": {
+      "setup": "With private_models = [m1], a transcript pin of notes:ann.txt with --model m2 writes its line (class private, model m2); a transcript pin with m1 and a public pin with m2 raise nothing; DC --only sources exits 1 with reader_off_list naming S-01 and no other pin; a repo holding only the on-list pin is the twin and exits 0 with no finding.",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        },
+        {
+          "judge": "line_fields",
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}, "want": {"model": "m2"}}
+          ],
+          "red": [
+            {"why": "the model reads m1", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}, "want": {"model": "m2"}}},
+            {"why": "the model key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}, "want": {"model": "m2"}}},
+            {"why": "the index holds no such line", "rec": {"line": {}, "want": {"model": "m2"}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "public", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads private", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "private", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": null, "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "Public", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["reader_off_list", "S-01"]], "no_finding_naming": ["S-02", "S-03"]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "no finding: the off-list model passes (exit 0)", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}},
+            {"why": "exit 0 with the finding in the Answer", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}]}}},
+            {"why": "the finding carries another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.txt", "id": "S-01", "code": "hash_mismatch", "detail": "S-01: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}},
+            {"why": "the finding names the on-list pin S-02 too", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}, {"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "reader_off_list", "detail": "S-02: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}},
+            {"why": "the finding names the public pin S-03 too", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "reader_off_list", "detail": "S-03: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}},
+            {"why": "the finding names S-02 instead of S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "reader_off_list", "detail": "S-02: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}},
+            {"why": "exit 1 with an empty findings list", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings_at_all": true},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "the on-list pin is flagged: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "exit 0 with a finding in the Answer", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "17f": {
+      "setup": "A session pin (session:own-01) with model m1, which sits on private_models, leaves DC --only sources at exit 0 with no reader_off_list; a second session pin (session:own-02) with model m2 makes DC exit 1 with reader_off_list naming S-02 and not S-01. Both lines read class private.",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}},
+            {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "private", "id": "S-02", "kind": "session", "locator": "session:own-02", "model": "m2", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the class reads public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}},
+            {"why": "the second session line reads public", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "public", "id": "S-02", "kind": "session", "locator": "session:own-02", "model": "m2", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 0, "no_findings": ["reader_off_list"], "no_finding_naming": ["S-01"]},
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a session pin on the list is flagged: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "exit 0 with the finding in the Answer", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}]}}},
+            {"why": "exit 1 with no finding", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        },
+        {
+          "judge": "sources",
+          "kw": {"rc": 1, "findings": [["reader_off_list", "S-02"]], "no_finding_naming": ["S-01"]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "reader_off_list", "detail": "S-02: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}
+          ],
+          "red": [
+            {"why": "a session pin is exempt: exit 0 with no finding", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}},
+            {"why": "the finding names the on-list pin S-01 instead", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}},
+            {"why": "the findings name both session pins", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}, {"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "reader_off_list", "detail": "S-02: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}},
+            {"why": "the finding carries another code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.md", "id": "S-02", "code": "hash_mismatch", "detail": "S-02: hash_mismatch"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}},
+            {"why": "exit 1 with an empty findings list", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n"}}
+          ]
+        }
+      ]
+    },
+    "17g": {
+      "setup": "With public_locators = [*] a session pin (session:own-01) stores class private; a transcript pin of notes:ann.txt in the same repo stores class public (the twin that proves the wildcard works).",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the wildcard made the session pin public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "public", "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the twin reads private: the wildcard matched nothing", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "private", "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": null, "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "", "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "Public", "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    },
+    "17h": {
+      "setup": "SP add with --class public gives the usage triple with the index bytes and modification time equal (the same call without the flag exits 0 and stores private); an environment variable CLASS=public leaves a private pin private, and CLASS=private leaves a public pin public.",
+      "checks": [
+        {
+          "judge": "usage",
+          "good": [
+            {"rc": 2, "err": "source_pin.py: add: unrecognized arguments: --class public\n"}
+          ],
+          "red": [
+            {"why": "a refusal Answer at exit 1 where the usage exit 2 belongs", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "exit 2 with an Answer on stdout", "rec": {"rc": 2, "ans": {"ok": false, "exit": 2}, "err": "source_pin.py: add: unrecognized arguments: --class public\n"}},
+            {"why": "two stderr lines", "rec": {"rc": 2, "err": "source_pin.py: add: unrecognized arguments: --class public\na second line\n"}},
+            {"why": "a Traceback on stderr", "rec": {"rc": 2, "err": "Traceback (most recent call last):\n"}},
+            {"why": "the missing-script line on stderr", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "an empty stderr", "rec": {"rc": 2}},
+            {"why": "the snapshot moved", "rec": {"rc": 2, "err": "source_pin.py: add: unrecognized arguments: --class public\n", "same": false}},
+            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000]}
+          ],
+          "red": [
+            {"why": "a line appended and the time moved", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n", 1000000005000000000]}},
+            {"why": "a line appended with the old time restored", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n", 1000000000000000000]}},
+            {"why": "the same bytes written again (the time moved)", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000007000000000]}},
+            {"why": "the index truncated", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06", 1000000003000000000]}},
+            {"why": "the index emptied", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["", 1000000003000000000]}},
+            {"why": "an index created by the refused call", "rec": {"before": ["", null], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1790000000000000000]}}
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "private"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}},
+            {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "private", "id": "S-02", "kind": "transcript", "locator": "notes:bob.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "the flag set the class: public", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": null, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the class reads Private (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "Private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}},
+            {"why": "CLASS=public in the environment set the class", "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "public", "id": "S-02", "kind": "transcript", "locator": "notes:bob.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}}
+          ]
+        },
+        {
+          "judge": "class",
+          "kw": {"want": "public"},
+          "good": [
+            {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "public", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}
+          ],
+          "red": [
+            {"why": "CLASS=private in the environment set the class", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "private", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class key is missing", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class is null", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": null, "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class is an empty string", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the class reads Public (the wrong case)", "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "Public", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}},
+            {"why": "the index holds no such line", "rec": {"line": {}}}
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "transcript-pin-stored-public",
+      "row": "17a",
+      "violation": "A private pin stored as public",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "class-never-stored",
+      "row": "17a",
+      "violation": "A private pin stored as public (no class value at all)",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "listed-pin-stored-private",
+      "row": "17b",
+      "violation": "a listed locator stored private (the sufficient direction)",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "match-ignores-case",
+      "row": "17c",
+      "violation": "a case-insensitive match",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "glob-entry-never-matches",
+      "row": "17c",
+      "violation": "a glob entry that never matches (the row 17c twin)",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "private-add-accepted-with-an-empty-list",
+      "row": "17d",
+      "violation": "a private add accepted with an empty list",
+      "reads": [
+        {"judge": "refusal", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+      ]
+    },
+    {
+      "id": "private-add-accepted-with-the-key-absent",
+      "row": "17d",
+      "violation": "a private add accepted with an empty list (the key absent)",
+      "reads": [
+        {"judge": "refusal", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "id": "S-01"}}}
+      ]
+    },
+    {
+      "id": "refused-add-still-writes-its-line",
+      "row": "17d",
+      "violation": "a private add accepted with an empty list: a refusal that changes the index",
+      "reads": [
+        {"judge": "unchanged", "rec": {"before": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n", 1000000005000000000]}}
+      ]
+    },
+    {
+      "id": "public-add-refused-for-want-of-private-models",
+      "row": "17d",
+      "violation": "the list guard applied to a public add",
+      "reads": [
+        {"judge": "ok", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}}
+      ]
+    },
+    {
+      "id": "off-list-model-no-finding",
+      "row": "17e",
+      "violation": "an off-list model with no finding",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-01"]], "no_finding_naming": ["S-02", "S-03"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "off-list-finding-names-the-wrong-pin",
+      "row": "17e",
+      "violation": "an off-list model with no finding (the wrong pin named)",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-01"]], "no_finding_naming": ["S-02", "S-03"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-02", "code": "reader_off_list", "detail": "S-02: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "on-list-pin-flagged",
+      "row": "17e",
+      "violation": "a pin on the list flagged (the row 17e twin)",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_findings_at_all": true}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "public-pin-flagged-off-list",
+      "row": "17e",
+      "violation": "a public pin flagged for its model",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-01"]], "no_finding_naming": ["S-02", "S-03"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}, {"file": "docs/design/sources/index.jsonl", "id": "S-03", "code": "reader_off_list", "detail": "S-03: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "off-list-pin-stored-public",
+      "row": "17e",
+      "violation": "A private pin stored as public",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "off-list-add-stores-the-listed-model",
+      "row": "17e",
+      "violation": "the line records another model than the one read",
+      "reads": [
+        {"judge": "line_fields", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}, "want": {"model": "m2"}}}
+      ]
+    },
+    {
+      "id": "session-pin-exempt-from-the-list",
+      "row": "17f",
+      "violation": "an off-list model with no finding (a session pin)",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-02"]], "no_finding_naming": ["S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "session-pin-on-the-list-flagged",
+      "row": "17f",
+      "violation": "a session pin on the list flagged",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 0, "no_findings": ["reader_off_list"], "no_finding_naming": ["S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "session-pin-public-under-a-wildcard",
+      "row": "17g",
+      "violation": "A private pin stored as public (a session pin under *)",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "wildcard-matches-nothing",
+      "row": "17g",
+      "violation": "a wildcard entry that matches nothing (the row 17g twin)",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "private", "id": "S-02", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "class-flag-accepted",
+      "row": "17h",
+      "violation": "a class taken from a flag or the environment",
+      "reads": [
+        {"judge": "usage", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+      ]
+    },
+    {
+      "id": "class-flag-stores-public",
+      "row": "17h",
+      "violation": "a class taken from a flag or the environment",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "class-taken-from-the-environment",
+      "row": "17h",
+      "violation": "a class taken from a flag or the environment",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:07-06:00", "bytes": 69, "class": "public", "id": "S-02", "kind": "transcript", "locator": "notes:bob.txt", "model": "m1", "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "environment-turns-a-public-pin-private",
+      "row": "17h",
+      "violation": "a class taken from a flag or the environment",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:09-06:00", "bytes": 76, "class": "private", "id": "S-03", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "null-target-private-pin",
+      "row": "17a",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "ok", "rec": {"rc": 0, "ans": {"ok": true}}},
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-listed-pin",
+      "row": "17b",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-glob",
+      "row": "17c",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-empty-list",
+      "row": "17d",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "refusal", "rec": {"rc": 0, "ans": {"ok": true}}},
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-check",
+      "row": "17e",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-01"]], "no_finding_naming": ["S-02", "S-03"]}, "rec": {"rc": 0, "ans": {"ok": true}}},
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-session",
+      "row": "17f",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-02"]], "no_finding_naming": ["S-01"]}, "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-target-wildcard",
+      "row": "17g",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {}}}
+      ]
+    },
+    {
+      "id": "null-target-flag",
+      "row": "17h",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "usage", "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
+      "id": "null-oracle-private",
+      "row": "17a",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "null-oracle-public",
+      "row": "17b",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "system", "locator": "pub:a.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "null-oracle-case",
+      "row": "17c",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "class", "kw": {"want": "private"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "public", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "null-oracle-refusal",
+      "row": "17d",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "refusal", "kw": {"need": ["private_models"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}}
+      ]
+    },
+    {
+      "id": "null-oracle-finding",
+      "row": "17e",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "findings": [["reader_off_list", "S-07"]], "no_finding_naming": ["S-02", "S-03"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "docs/design/sources/index.jsonl", "id": "S-01", "code": "reader_off_list", "detail": "S-01: a private line whose model is off private_models"}], "notes": [], "rows": [{"id": "S-01", "state": "ok"}, {"id": "S-02", "state": "ok"}, {"id": "S-03", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-model",
+      "row": "17e",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "line_fields", "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "transcript", "locator": "notes:ann.txt", "model": "m2", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}, "want": {"model": "m1"}}}
+      ]
+    },
+    {
+      "id": "null-oracle-session",
+      "row": "17f",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "sources", "kw": {"rc": 1, "no_findings": ["reader_off_list"], "no_finding_naming": ["S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0, "findings": [], "notes": [], "rows": [{"id": "S-01", "state": "ok"}]}}}
+      ]
+    },
+    {
+      "id": "null-oracle-wildcard",
+      "row": "17g",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "class", "kw": {"want": "public"}, "rec": {"line": {"at": "2026-11-24T03:04:05-06:00", "bytes": 74, "class": "private", "id": "S-01", "kind": "session", "locator": "session:own-01", "model": "m1", "sha256": "68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8", "supersedes": null}}}
+      ]
+    },
+    {
+      "id": "null-oracle-usage",
+      "row": "17h",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "usage", "kw": {"err_names": ["--force"]}, "rec": {"rc": 2, "err": "source_pin.py: add: unrecognized arguments: --class public\n"}}
+      ]
+    },
+    {
+      "id": "null-oracle-index",
+      "row": "17d",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "unchanged", "rec": {"before": ["", null], "after": ["{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n", 1000000000000000000]}}
+      ]
+    }
+  ]
+}
