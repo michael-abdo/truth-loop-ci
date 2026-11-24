@@ -988,6 +988,9 @@ def test_44e_driver_exit_2_comes_back_as_ready_exit_2(tmp_path):
     o = obs(rig.ready(1), exists=exists_map(rig, mark=MARK_REL))
     bad = JUDGES["j44e"](o)
     assert not bad, explain("44e", bad)
+    shutil.copyfile(rig.realpipe / "gate_phase.py", rig.p("pipe/gate_phase.py"))   # twin: the real driver back in place
+    twin = rig.ready(1)
+    assert twin.rc != 2 and twin.answer is not None, "44e twin: ready with the real driver: " + twin.brief()
 
 
 def test_44f_an_owner_override_counts_as_coverage(tmp_path):
