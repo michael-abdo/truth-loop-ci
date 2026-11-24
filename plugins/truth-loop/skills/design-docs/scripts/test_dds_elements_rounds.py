@@ -208,7 +208,7 @@ def reg_block(text, ident):
 
 
 def reason_hash(r, n):
-    """Pinned block hash of reasons block RSN-n: sha256 of its lines, trailing blank lines dropped (C-DDS-32)."""
+    """Pinned block hash of reasons block RSN-n: sha256 of its lines, trailing blank lines dropped."""
     if not r.exists(REASONS):
         raise SetupFailed("the reasons file does not exist")
     blk = reg_block(r.r(REASONS), "RSN-%02d" % n)
