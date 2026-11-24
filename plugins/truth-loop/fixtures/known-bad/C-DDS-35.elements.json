@@ -3870,6 +3870,162 @@
           ]
         }
       ]
+    },
+    "35f": {
+      "setup": "G3 repo; the `Confirms (draft):` line replaced by `none: <64 hex zeros> .truth/design-cos/acme-reasons.md#RSN-99` (a reference to no block).",
+      "expect": "exit 1 with confirms_missing naming E-X-01; the none line does not clear it",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "35f",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "confirms_missing",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-01",
+                  "detail": "confirms_missing: E-X-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "confirms_missing",
+            "names": [
+              "E-X-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong element",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "confirms_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_omits_person",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_omits_person: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says ok true",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "confirms_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "confirms_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "confirms_missing",
+                "names": [
+                  "E-X-01"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "mutants": [

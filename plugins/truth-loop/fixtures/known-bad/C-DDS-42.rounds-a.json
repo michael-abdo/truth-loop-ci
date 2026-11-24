@@ -2558,13 +2558,13 @@
       "expect": "the call is rejected and writes nothing; no round file 09; the twin exits 0",
       "checks": [
         {
-          "oracle": "rejected",
+          "oracle": "usage",
           "use": "42g",
           "good": {
             "res": {
-              "code": 1,
-              "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
-              "err": ""
+              "code": 2,
+              "out": "",
+              "err": "usage: RO question add --round 9: round 9 does not exist\n"
             },
             "before": {
               "files": {
@@ -2661,12 +2661,46 @@
               }
             },
             {
-              "why": "a non-zero exit that still wrote a file",
+              "why": "exit 1: a refusal, not the usage triple",
               "input": {
                 "res": {
                   "code": 1,
                   "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
                   "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "a usage error that still wrote a file",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: RO question add --round 9: round 9 does not exist\n"
                 },
                 "before": {
                   "files": {
@@ -2690,18 +2724,85 @@
                     ".truth",
                     ".truth/design-cos",
                     "docs",
-                    "docs/design",
-                    "docs/design/rounds"
+                    "docs/design"
                   ]
                 }
               }
             },
             {
-              "why": "a non-zero exit that changed a file",
+              "why": "a usage error that changed the design doc",
               "input": {
                 "res": {
-                  "code": 1,
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: RO question add --round 9: round 9 does not exist\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout is not empty",
+              "input": {
+                "res": {
+                  "code": 2,
                   "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": "usage: RO question add --round 9: round 9 does not exist\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no stderr reason line",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
                   "err": ""
                 },
                 "before": {
@@ -2718,7 +2819,109 @@
                 },
                 "after": {
                   "files": {
-                    "docs/design/acme-design.md": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stderr has two lines",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: a\nerror: b\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "python failed to run the script (a Traceback)",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "Traceback (most recent call last): NameError: name 'x' is not defined\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "python could not open the script",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "python3: can't open file '/x/y.py': [Errno 2] No such file or directory\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                     ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                   },
                   "dirs": [
@@ -2734,9 +2937,9 @@
               "why": "no snapshots given",
               "input": {
                 "res": {
-                  "code": 1,
-                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
-                  "err": ""
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: RO question add --round 9: round 9 does not exist\n"
                 }
               }
             }

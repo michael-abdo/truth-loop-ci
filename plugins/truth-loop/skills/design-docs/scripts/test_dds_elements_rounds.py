@@ -68,12 +68,12 @@ STAGES = ["start", "question", "answer", "call", "grade", "ready"]
 
 ROWS = {
     "C-DDS-34": ["34a", "34b", "34c", "34d", "34e", "34f"],
-    "C-DDS-35": ["35a", "35b", "35c", "35d", "35e"],
+    "C-DDS-35": ["35a", "35b", "35c", "35d", "35e", "35f"],
     "C-DDS-36": ["36a", "36b", "36c", "36d"],
-    "C-DDS-37": ["37a", "37b", "37c", "37d", "37e", "37f"],
+    "C-DDS-37": ["37a", "37b", "37c", "37d", "37e", "37f", "37g"],
     "C-DDS-38": ["38a", "38b", "38c", "38d", "38e", "38f"],
     "C-DDS-39": ["39a", "39b", "39c", "39d"],
-    "C-DDS-40": ["40a", "40b", "40c", "40d", "40e", "40f", "40g"],
+    "C-DDS-40": ["40a", "40b", "40c", "40d", "40e", "40f", "40g", "40h"],
     "C-DDS-41": ["41a", "41b", "41c", "41d"],
     "C-DDS-42": ["42a", "42b", "42c", "42d", "42e", "42f", "42g"],
     "C-DDS-43": ["43a", "43b", "43c", "43d", "43e", "43f", "43g"],
@@ -636,17 +636,6 @@ def usage(i):
         return "stderr has %d lines, wanted one reason line" % len(err.splitlines())
     if "Traceback" in err or "can't open file" in err:
         return "python failed to run the script: %s" % short(err)
-    if "before" not in i or "after" not in i:
-        return "no snapshots given"
-    return None if i["before"] == i["after"] else "the repo changed"
-
-
-@oracle
-def rejected(i):
-    """Non-zero exit and a snapshot that did not change."""
-    res = i.get("res") or {}
-    if res.get("code") in (0, None):
-        return "exit %r, wanted non-zero" % res.get("code")
     if "before" not in i or "after" not in i:
         return "no snapshots given"
     return None if i["before"] == i["after"] else "the repo changed"
@@ -2320,7 +2309,7 @@ def test_selftest_34():
 
 
 def test_selftest_35():
-    """@claim C-DDS-35 — the oracles of rows 35a to 35e fail every bad input of the fixture and pass the good one."""
+    """@claim C-DDS-35 — the oracles of rows 35a to 35f fail every bad input of the fixture and pass the good one."""
     selftest("C-DDS-35")
 
 
@@ -2330,7 +2319,7 @@ def test_selftest_36():
 
 
 def test_selftest_37():
-    """@claim C-DDS-37 — the oracles of rows 37a to 37f fail every bad input of the fixture and pass the good one."""
+    """@claim C-DDS-37 — the oracles of rows 37a to 37g fail every bad input of the fixture and pass the good one."""
     selftest("C-DDS-37")
 
 
@@ -2345,7 +2334,7 @@ def test_selftest_39():
 
 
 def test_selftest_40():
-    """@claim C-DDS-40 — the oracles of rows 40a to 40g fail every bad input of the fixture and pass the good one."""
+    """@claim C-DDS-40 — the oracles of rows 40a to 40h fail every bad input of the fixture and pass the good one."""
     selftest("C-DDS-40")
 
 
