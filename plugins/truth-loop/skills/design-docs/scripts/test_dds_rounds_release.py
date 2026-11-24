@@ -413,6 +413,13 @@ def read_log(path):
 
 
 # ----------------------------------------------------------------------------- the scratch repo (spec section 0.2)
+def outside_any_repo(folder):
+    """Claims doc section 0.2: each test builds its own repo in a temp folder outside any git repo."""
+    p = subprocess.run(["git", "-C", str(folder), "rev-parse", "--git-dir"], capture_output=True, text=True)
+    assert p.returncode != 0, ("%s sits inside a git repo: claims 0.2 builds each scratch repo outside any repo "
+                               "(run pytest with --basetemp outside every repo)" % folder)
+
+
 class Rig:
     def __init__(self, tmp, *, ledger=False, top=(), bob_signs=(), layout=None):
         self.base = Path(tmp)
@@ -478,6 +485,7 @@ class Rig:
 
     def g0(self):
         R = self.R
+        outside_any_repo(self.base)
         R.mkdir(parents=True)
         for c in (["git", "init", "-q"], ["git", "config", "user.name", "Tester"], ["git", "config", "user.email", "t@example.invalid"]):
             subprocess.run(c, cwd=R, check=True, capture_output=True)
@@ -2261,6 +2269,7 @@ def test_51d_no_packet_file_exists_at_any_link_call(tmp_path):
 def test_51_b_o_the_real_ledger_refuses_a_decision_link(tmp_path):
     """@claim C-DDS-51 B_o: the real ledger.py exits 2 on a link to a decision: kind and exits 0 on the same call to an element."""
     R = Path(tmp_path) / "r"
+    outside_any_repo(tmp_path)
     R.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=R, check=True, capture_output=True)
     led = PIPE_SRC / "scripts" / "ledger.py"
