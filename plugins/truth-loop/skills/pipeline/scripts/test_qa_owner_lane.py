@@ -174,8 +174,9 @@ def _qo_run(w, args, with_repo=True, env=None):
     return K.run_cmd(argv + list(args), w.cwd, e)
 
 
-def read_fields(s0, s1, out, staging_delta):
-    """The fields a row pins about one call, read from the two states the test took and from stdout (never from QO)."""
+def read_fields(s0, s1, out, staging_delta, err=""):
+    """The fields a row pins about one call, read from the two states the test took and from the streams (never from
+    QO): `code`, `bad_lines` and the `staging` count read stdout; `recorded_printed` and `audit_printed` read both streams."""
     m0, m1 = s0["mtb"], s1["mtb"]
     lines = out.split("\n")
     return {"code": (out.split() or [""])[0],
@@ -186,8 +187,8 @@ def read_fields(s0, s1, out, staging_delta):
             "mt_prefix_kept": m0 is None or (m1 is not None and m1.startswith(m0)),
             "ledger_ops_unchanged": s0["ops"] == s1["ops"],
             "staging_delta": staging_delta,
-            "recorded_printed": "recorded" in out,
-            "audit_printed": any(ln.startswith("audit ") for ln in lines),
+            "recorded_printed": "recorded" in out + err,
+            "audit_printed": any(ln.startswith("audit ") for ln in lines + err.split("\n")),
             "bad_lines": sorted(ln for ln in lines if re.fullmatch(r"bad_line [0-9]+", ln))}
 
 
@@ -199,7 +200,7 @@ def _observe(w, args, with_repo=True, skip_mt=False, env=None):
     s0 = _state(w)
     r = _qo_run(w, args, with_repo, env)
     s1 = _state(w)
-    f = read_fields(s0, s1, r.out, len(w.ledger_rows("staging")) - n0)
+    f = read_fields(s0, s1, r.out, len(w.ledger_rows("staging")) - n0, r.err)
     r.obs_extra = {"changed": _changed(s0, s1, skip_mt), "fields": f}
     r.s0, r.s1 = s0, s1
     return r
@@ -604,8 +605,9 @@ def aud(first, *lines):
     return "\n".join((first,) + lines) + "\n"
 
 
-def F30(mt=False, audit=False):
-    return {"mt_present": mt, "audit_printed": audit}
+def F30(mt=False, audit=False, rec=False):
+    """What 30's refusal rows pin beside the exit and the snapshot: MT absent, no `audit ` line and no `recorded` on either stream."""
+    return {"mt_present": mt, "audit_printed": audit, "recorded_printed": rec}
 
 
 # --- C-STAGE-28 -------------------------------------------------------------------------------------------
@@ -754,15 +756,16 @@ def refuse30(**fields):
 
 def _c30():
     set30 = [["g1"], ["prep"]]
-    recp = ("prints_recorded_line", {"out": "recorded QA-ACME-01 pass\n"})
+    recp = ("prints_recorded_line", {"out": "recorded QA-ACME-01 pass\n", "fields": F30(rec=True)})
+    recerr = ("prints_recorded_on_stderr", {"err": "recorded QA-ACME-01 pass\n", "fields": F30(rec=True)})
     abbrev = ["--answ" if x == "--answer" else x for x in pick()]
     p3_audit = aud(hdr(3, 3, 0, 0), "QA-ACME-01 pass - s1 -", "QA-ACME-02 pass - s1 -", "QA-ACME-03 pass - s1 -")
 
     def done(out):
-        return {"rc": 0, "out": out, "changed": [["file", MT_KEY]], "fields": F30(mt=True)}
+        return {"rc": 0, "out": out, "changed": [["file", MT_KEY]], "fields": F30(mt=True, rec=True)}
 
     def ref(name, act, setup=None, *muts):
-        return mk(name, act, refuse30(), set30 if setup is None else setup, [recp] + list(muts))
+        return mk(name, act, refuse30(), set30 if setup is None else setup, [recp, recerr] + list(muts))
 
     x_plant = set30 + [["plant_x"]]
     e30y = {"exit": 0, "stdout": "recorded QA-ACME-01 pass\n", "fields": {"mt_present": True, "mt_lines": 1}}
@@ -779,7 +782,7 @@ def _c30():
         ref("30g-audit", ["qox", "--slug", "../x", "audit"], x_plant,
             ("slug_joined_unchecked", {"rc": 0, "out": p3_audit, "fields": F30(audit=True)})),
         ref("30g-record", ["qox"] + pick(slug="../x"), x_plant,
-            ("slug_joined_unchecked", {"rc": 0, "out": "recorded QA-ACME-01 pass\n",
+            ("slug_joined_unchecked", {"rc": 0, "out": "recorded QA-ACME-01 pass\n", "fields": F30(rec=True),
                                        "changed": [["file", "repo/.truth/x/mike-test.jsonl"]]})),
         ref("30h", ["qox"] + abbrev, None, ("allow_abbrev_left_on", done("recorded QA-ACME-01 pass\n"))),
         ref("30i", ["qox"] + pick(extra=("--answer", "fail", "--note", "x")), None,
@@ -794,7 +797,8 @@ def _c30():
     ]
     return P.scen("C-STAGE-30", LANE,
                   ["allow_abbrev_left_on", "repeated_flag_last_wins", "repeated_flag_first_wins",
-                   "slug_joined_unchecked", "prints_recorded_line", "prepare_touches_mt", "audit_writes_a_cache"], rows)
+                   "slug_joined_unchecked", "prints_recorded_line", "prints_recorded_on_stderr", "prepare_touches_mt",
+                   "audit_writes_a_cache"], rows)
 
 
 SCEN["C-STAGE-28"] = _c28()
