@@ -1653,10 +1653,11 @@ def test_37f_hand_set_status_reads_red(mk, new):
 
 @pytest.mark.parametrize("route", ["act", "agree"])
 def test_37g_missing_cite_file_refuses_the_owner_act(mk, route):
-    """@claim C-DDS-37 — row 37g: an act or agree whose cite names a deleted captured file gives the refusal triple and a source_not_here finding naming that source."""
+    """@claim C-DDS-37 — row 37g: an act or agree whose cite names a deleted captured file gives the refusal triple and a source_not_here finding naming that source, and the same argv on a copy from before the deletion exits 0."""
     r = build(mk, 2)
     open_cfl(r)
     if route == "act":
+        t = r.clone()
         os.remove(r.p(".truth/sources/S-01.md"))
         src = "S-01"
         argv = ["CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
@@ -1664,6 +1665,7 @@ def test_37g_missing_cite_file_refuses_the_owner_act(mk, route):
     else:
         run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
                "--cite", "S-01#L7-8")
+        t = r.clone()
         os.remove(r.p(".truth/sources/S-02.txt"))
         src = "S-02"
         argv = ["CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6"]
@@ -1672,6 +1674,8 @@ def test_37g_missing_cite_file_refuses_the_owner_act(mk, route):
     a = answer(res)
     chk("refusal", res=res.d(), before=before, after=r.snap())
     chk("finding", code=res.code, answer=a, find="source_not_here", names=[src])
+    res_t = t.run(*argv)
+    chk("exit_is", code=res_t.code, want=0)
 
 
 # ---------------------------------------------------------------- C-DDS-38
