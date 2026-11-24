@@ -633,6 +633,10 @@ def test_c_dds_24d_stakeholder_before_owner_is_refused(w):
     w.must("CO", "open")
     text = w.nw(4)
     w.refused("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2")
+    # The index no longer sits empty, but it holds no entry of the owner: an adversarial concern has no person,
+    # so it never counts as the owner's first entry and ann's value stays refused.
+    w.must("CO", "concern", "add", "--adversarial", "--text", "What if " + w.nw(3), "--cite", "S-01#L7-8")
+    w.refused("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2")
     w.value("own", "S-01#L1-2")
     w.must("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2")
 
@@ -713,6 +717,12 @@ def test_c_dds_25c_stakeholder_confirmed_needs_a_transcript(w):
     w.g0().g1(extra_sessions=("session:ann-01",)).g2()
     text = w.nw(4)
     w.refused("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-05#L1-2", "--status", "confirmed")
+    # S-05 is a session and fails earlier, at the session rule. These two cites are no session: a system source
+    # (S-04) and an mcp source, so the transcript rule itself decides a confirmed stakeholder value.
+    mcp = w.pin("mcp", '{"args":{"q":1},"tool":"reader-a"}', "txt", w.nonce_file().encode(), "m1", tool="reader-a")
+    w.must("DC", "--only", "sources")
+    for sid in ("S-04", mcp):
+        w.refused("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", sid + "#L1-2", "--status", "confirmed")
     w.must("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L5-6", "--status", "confirmed")
     assert label(reg_block(w.R, "VAL-ann-02"), "status") == "confirmed"
 
@@ -890,8 +900,15 @@ def test_c_dds_26e_a_stakeholder_email_key_is_a_usage_error(w):
     bad = good.replace('channel = "desk"\n', 'channel = "desk"\nemail = "x"\n', 1)
     assert bad != good
     cfg.write_text(bad, encoding="utf-8")
-    w.usage("CO", "ask-draft", "--handle", "ann")
+    # The edit alone breaks the sources fingerprint, so the step gate ("intake is not finished") would answer
+    # first. Re-run the sources group on the edited config (exit unread: it may stamp or refuse) so the gate
+    # holds whatever the config rule does, then ask: the answer must name the stakeholder table.
+    w.dc("--only", "sources")
+    r = w.usage("CO", "ask-draft", "--handle", "ann")
+    assert "stakeholder" in r.err.lower(), "the usage line does not name the stakeholder table: %s" % r
+    assert "intake" not in r.err.lower(), "the step gate answered, not the config rule: %s" % r
     cfg.write_text(good, encoding="utf-8")
+    w.must("DC", "--only", "sources")
     twin = w.co("ask-draft", "--handle", "ann")
     assert twin.rc == 0 and twin.ans is not None and twin.out.count("\n") == 1, "twin: %s" % twin
 

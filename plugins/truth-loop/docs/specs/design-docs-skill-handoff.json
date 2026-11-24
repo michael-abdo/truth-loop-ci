@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "design-docs-skill",
   "claims_path": "plugins/truth-loop/docs/specs/design-docs-skill-claims.md",
-  "claims_commit_sha": "d6e5eb71136e42f546d4bc20b1eeff418e1ac34b",
+  "claims_commit_sha": "d97bb0a",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
   "test_files": [
     {
@@ -19,11 +19,11 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py",
-      "sha256": "52d0f92202cdaff08de5beeebd3de292fe45136c83805cfc5508b5f51d649854"
+      "sha256": "af1f1788095d79026485bad42b986b3b11a1b77b497aa5c20a401dc65fca968e"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
-      "sha256": "6579d58c8c912615896cf897c442f1ee8deb5d3989a1800ca8dc5cc90ab1ff04"
+      "sha256": "85d1e1322f3ee509e104219603eb69187013bb08c493b26a46b4f317fd521561"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
@@ -1179,11 +1179,11 @@
     "tests": "sonnet",
     "review": "haiku"
   },
-  "tests_worktree_head": "d6e5eb71136e42f546d4bc20b1eeff418e1ac34b",
+  "tests_worktree_head": "96a6c23e691bc6dc20aeac9eba6dbfa3d033abfb",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
-    "sha256": "62d7859a9bd1cb6817dc3fa267b18bd56f2b3ef1f108200d296d994381ce261b",
-    "map_hash": "3c0aa967309cda8a873da8698085c1e965d381d60c014b115c63f87dbbf5895f",
+    "sha256": "52f80338a440b44309cb7eb868b350dbe13f9619af517b1c6fc683d68ae4d939",
+    "map_hash": "be293bf27e9285cdb3293374fcbb5f1a99b88f5f2ad3d749bae2f602ec49cfe9",
     "counts": {
       "claims": 61,
       "claims_with_tests": 61,
