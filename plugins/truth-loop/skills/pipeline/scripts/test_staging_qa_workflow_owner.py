@@ -2913,3 +2913,385 @@ def r45k():
         ("an added top-level declaration that does not name qa", "the top-level declaration", hunk(0, added=["let note = 1 // qa"])),
         ("a diff reader that sees nothing", "did not see a planted line", lambda X: X.update(canary=False)),
     ])
+
+
+# =====================================================================================================================
+# The stored scenarios (fixtures/known-bad/C-STAGE-NN.workflow-b.json), the live rows and the offline checks
+# =====================================================================================================================
+SCEN = {
+    "C-STAGE-42": P.scen("C-STAGE-42", LANE, MUT42, [r42a(), r42b(), r42c(), r42d(), r42e(), r42f()]),
+    "C-STAGE-43": P.scen("C-STAGE-43", LANE, MUT43, r43abc() + [r43d(), r43e(), r43f(), r43g()]),
+    "C-STAGE-44": P.scen("C-STAGE-44", LANE, MUT44, [r44a(), r44b(), r44c(), r44d(), r44e(), r44f(), r44g(), r44h()]),
+    "C-STAGE-45": P.scen("C-STAGE-45", LANE, MUT45, [r45a(), r45b(), r45c(), r45d(), r45e(), r45f(), r45g(), r45h(), r45i(), r45j(), r45k()]),
+}
+
+
+def holds(judge, X):
+    """The row holds: its judge lists no problem. A red row prints its problems (the first H45_CAP of them)."""
+    got = judge(X)
+    assert got == [], "%d problem(s):\n  %s" % (len(got), "\n  ".join(clip(g, 600) for g in got[:H45_CAP]))
+
+
+@pytest.fixture(scope="session")
+def w45(tmp_path_factory):
+    """One folder for every live run of claim 45, so PW0's records of the 45h items are made once for all the texts."""
+    return tmp_path_factory.mktemp("w45")
+
+
+def row_holds(d, row, pw=None, pw0=None):
+    pw = pw_text() if pw is None else pw
+    pw0 = base_pw0() if pw0 is None else pw0
+    holds(lambda _x: read_rows(d, pw, pw0, rows=(row,), first_red=False)[row], None)
+
+
+# ---- C-STAGE-42: the live rows (red until the build exists) ----------------------------------------------------------
+def test_c_stage_42a_the_owner_list_comes_from_prepare_and_the_run_waits_for_the_owner(tmp_path):
+    """@claim C-STAGE-42 row 42a: WL with the defaults (all green, no picks) stops at `mike-test` as the waiting shape;
+    RET.owner_list equals the stdout of `qa_owner.py prepare` byte for byte, holds the three ids and ends with a
+    `list_sha256` line; no ring-2 gate or probe runs, MT stays absent, no CMD or prompt holds `--answer`."""
+    holds(J42a, run_42a(tmp_path))
+
+
+def test_c_stage_42b_prepare_waits_for_a_green_staging(tmp_path):
+    """@claim C-STAGE-42 row 42b: a red staging (`one-expect-fail`), a blocked one (`blocked-02`) and a refused build
+    (REPO0) each give no `prepare` call, an `owner_list` that reads as no string and no `mike-test` entry."""
+    holds(J42b, run_42b(tmp_path))
+
+
+def test_c_stage_42c_the_ring_two_gate_runs_once_over_the_owners_file(tmp_path):
+    """@claim C-STAGE-42 row 42c: after PREP and three passing picks, call 2 stops at null; the `mike-test` entry reads
+    pass with the new row id; one ring-2 gate call holds the CF, BJ, MT inputs in that order; the row, its report first
+    line and its three inputs match; the staging entry reads skipped; no driver step; MT holds the test's three lines."""
+    holds(J42c, run_42c(tmp_path))
+
+
+def test_c_stage_42d_the_ring_two_gate_waits_for_the_last_pick(tmp_path):
+    """@claim C-STAGE-42 row 42d: with the pick of QA-ACME-03 missing, call 2 waits (no row, no gate call); once that
+    pick lands, call 3 stops at null and the first `mike-test` row appears."""
+    holds(J42d, run_42d(tmp_path))
+
+
+def test_c_stage_42e_a_rerun_with_nothing_changed_runs_ring_two_again(tmp_path):
+    """@claim C-STAGE-42 row 42e: after a pass, call 3 with nothing changed calls the gate once with `--force`: a new
+    row, an entry that reads skipped false with a row id unlike call 2's, and no probe."""
+    holds(J42e, run_42e(tmp_path))
+
+
+def test_c_stage_42f_a_changed_check_file_meets_a_new_staging_before_any_owner_list(tmp_path):
+    """@claim C-STAGE-42 row 42f: after a pass and a reworded check file, `prepare` refuses with `staging_not_green
+    stale` and writes no row; call 4 then runs the new staging gate before any `prepare` call."""
+    holds(J42f, run_42f(tmp_path))
+
+
+# ---- C-STAGE-43 ---------------------------------------------------------------------------------------------------------
+def test_c_stage_43a_a_red_owner_pick_lands_as_one_failed_row_naming_its_id_once(tmp_path):
+    """@claim C-STAGE-43 row 43a: picks pass, fail (with a note), pass: call 2 stops at `mike-test` with a failed entry
+    and a row id, `error` names {QA-ACME-02} once, the report reads `false_positive=1` with a `false_positive` line and
+    no `owner_fail` line, staging reads skipped, and MT holds the three lines the test wrote."""
+    holds(J43a, run_43a(tmp_path))
+
+
+def test_c_stage_43b_two_red_picks_name_both_ids(tmp_path):
+    """@claim C-STAGE-43 row 43b: two failed picks name {QA-ACME-01, QA-ACME-02} in `error`; the report ends
+    `false_positive=2` and holds two `false_positive` lines."""
+    holds(J43b, run_43b(tmp_path))
+
+
+def test_c_stage_43c_a_hand_line_and_a_noted_pick_name_both_ids(tmp_path):
+    """@claim C-STAGE-43 row 43c: a hand line (HL) failing 01 plus a noted fail of 02: the report reads `pass=1 fail=1`
+    and ends `false_positive=1`, with the lines `owner_fail QA-ACME-01` and `false_positive QA-ACME-02`."""
+    holds(J43c, run_43c(tmp_path))
+
+
+def test_c_stage_43d_a_plain_rerun_stays_red(tmp_path):
+    """@claim C-STAGE-43 row 43d: call 3 with nothing changed stops at `mike-test` with a failed entry, the same id set
+    and a new row id; staging reads skipped; no driver step."""
+    holds(J43d, run_43d(tmp_path))
+
+
+def test_c_stage_43e_a_redeploy_alone_stays_blocked(tmp_path):
+    """@claim C-STAGE-43 row 43e: with `modes.br` = `redeploy`, call 3 reruns staging and the row fails with
+    `no_verdict false_positive_unaddressed QA-ACME-02`; the run stops at `staging`, with no `mike-test` entry and no
+    `prepare` call."""
+    holds(J43e, run_43e(tmp_path))
+
+
+def test_c_stage_43f_a_changed_check_file_lifts_the_block(tmp_path):
+    """@claim C-STAGE-43 row 43f: a reworded `expect_text` reruns the qa phases and staging (pass, ring=1 line); the run
+    waits again on a new list; fresh passing picks then end it with a `mike-test` row that passes."""
+    holds(J43f, run_43f(tmp_path))
+
+
+def test_c_stage_43g_a_changed_adapters_folder_lifts_the_block(tmp_path):
+    """@claim C-STAGE-43 row 43g: one byte appended to the adapters folder's `openclaw.md` changes DV; call 3 reruns
+    staging (one driver step, one row, pass) and the report does not read `no_verdict false_positive_unaddressed`."""
+    holds(J43g, run_43g(tmp_path))
+
+
+# ---- C-STAGE-44 ---------------------------------------------------------------------------------------------------------
+def test_c_stage_44a_tier_a_without_a_check_file_stops_at_qa_checks(tmp_path):
+    """@claim C-STAGE-44 row 44a: tier A (absent, then given) with no check file stops at `qa-checks`: the entries read
+    spec, spec-inspection, qa-checks; that entry has a null `row_id`, `skipped` false and a non-blank `error`; no row,
+    no inspector, build-read or driver step, no `--build` call."""
+    holds(J44a, run_44a(tmp_path))
+
+
+def test_c_stage_44b_tier_b_without_a_check_file_runs_no_qa_phase(tmp_path):
+    """@claim C-STAGE-44 row 44b: tier B with no check file gives four entries that equal exactly {phase, row_id null,
+    status "not_run", skipped false, error null}, the three base entries equal O's, `stopped_at` null, no row, gate,
+    inspector, driver, build-read or owner step, and no string `owner_list`."""
+    holds(J44b, run_44b(tmp_path))
+
+
+def test_c_stage_44c_tier_c_without_a_check_file_runs_no_qa_phase(tmp_path):
+    """@claim C-STAGE-44 row 44c: tier C with no check file gives the 44b result."""
+    holds(J44c, run_44c(tmp_path))
+
+
+def test_c_stage_44d_a_check_file_with_no_table_runs_no_qa_phase(tmp_path):
+    """@claim C-STAGE-44 row 44d: tiers B and C with CF0 (a file holding no table) give the 44b result."""
+    holds(J44d, run_44d(tmp_path))
+
+
+def test_c_stage_44e_a_check_file_with_exempt_tables_only_runs_no_qa_phase(tmp_path):
+    """@claim C-STAGE-44 row 44e: tiers B and C with CF0X (exempt tables, no `[[check]]`) give the 44b result."""
+    holds(J44e, run_44e(tmp_path))
+
+
+def test_c_stage_44f_a_check_file_with_one_check_runs_the_four_phases(tmp_path):
+    """@claim C-STAGE-44 row 44f: tiers B and C with CHECKS_1 write a pass row each for `qa-checks`,
+    `qa-checks-inspection` and `staging` (one driver step), stop at `mike-test` with the waiting shape, and list
+    QA-ACME-01 only in `owner_list`."""
+    holds(J44f, run_44f(tmp_path))
+
+
+def test_c_stage_44g_the_qa_checks_arg_names_the_file_the_tier_reads(tmp_path):
+    """@claim C-STAGE-44 row 44g: tier B with `qa.checks` set to a custom path runs the phases when the file stands
+    there and nothing stands at the default path; a file at the default path alone reads as no file."""
+    holds(J44g, run_44g(tmp_path))
+
+
+def test_c_stage_44h_a_lint_red_file_never_reads_as_no_file(tmp_path):
+    """@claim C-STAGE-44 row 44h: tiers B and C with RED_LINT (CHECKS_A against the edited spec) stop at `qa-checks`
+    with a failed entry and a row id; no `qa-checks-inspection` entry; no driver step."""
+    holds(J44h, run_44h(tmp_path))
+
+
+# ---- C-STAGE-45: the live rows on the real workflow (green today but 45i) -----------------------------------------------
+def test_c_stage_45_the_base_text_equals_the_digest_and_the_length_the_claims_name():
+    """@claim C-STAGE-45 PW0, read with `git show 5e53a53:./pipeline.workflow.js`, hashes to the claims' digest and
+    holds 272 lines; a git failure or a digest drift reads red (base_pw0 asserts both)."""
+    assert hashlib.sha256(base_pw0().encode("utf-8")).hexdigest() == BASE_DIGEST
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        doc = fp.read()
+    assert BASE_DIGEST in doc and BASE_COMMIT in doc, "the claims doc no longer names the digest or the base commit of the lane"
+
+
+@pytest.mark.parametrize("letter", list("abcdefg"))
+def test_c_stage_45a_to_45g_with_qa_absent_the_record_equals_the_base_record(letter, w45):
+    """@claim C-STAGE-45 rows 45a..45g: for each of the seven no-truth rows of C-TRUTH-21, PW and PW0 run through one
+    W-stub give the same nine fields (`returned` key by key, `calls` call by call, prompt, schema and label as full
+    strings); PW0's own record holds the stop and the call count the base gives."""
+    row_holds(w45, "45" + letter)
+
+
+def test_c_stage_45h_every_other_existing_workflow_row_gives_the_base_record(w45):
+    """@claim C-STAGE-45 row 45h: every other existing workflow row (the Truth rows and the r3, r4, r5 groups) gives
+    the same nine fields under PW and under PW0, and each group runs at least its floor of items."""
+    row_holds(w45, "45h")
+
+
+def test_c_stage_45i_meta_phases_holds_the_four_base_entries_plus_four_new_ones(w45):
+    """@claim C-STAGE-45 row 45i: PW's `meta` literal evaluates in an empty vm context (no free variable) to eight
+    `phases`; the first four equal PW0's on title and detail; the other four hold a non-blank title and detail; the
+    eight titles differ; a second evaluation gives the same value."""
+    row_holds(w45, "45i")
+
+
+def test_c_stage_45j_the_existing_tests_stand_unedited_and_the_workflow_passes_the_static_rules(w45):
+    """@claim C-STAGE-45 row 45j: each `test_*.py` of the base commit stands in the scripts folder with the sha256 the
+    base commit gives (the four workflow tests among them); PW passes the static text and ledger rules and
+    `node --check`. (The 42 suites themselves run in the full skills suite, not here.)"""
+    row_holds(w45, "45j")
+
+
+def test_c_stage_45k_every_line_pw_adds_outside_meta_sits_under_a_qa_branch(w45):
+    """@claim C-STAGE-45 row 45k: in `git diff -U0` of PW against PW0, every added hunk outside `meta` mentions `qa` or
+    sits under an opening line that does, and each added top-level declaration reads `^const [A-Z_]+ = .*qa`; the diff
+    reader sees a planted line (canary)."""
+    row_holds(w45, "45k")
+
+
+def test_c_stage_45_a_workflow_with_a_correct_qa_branch_holds_every_row(w45):
+    """@claim C-STAGE-45 the sample workflow (PW0 plus a minimal qa branch behind `args.qa`) reads green on 45a..45k,
+    so the rows can say YES to a workflow that adds the four phases the right way."""
+    pw0 = base_pw0()
+    got = read_rows(w45, sample_pw(pw0), pw0, rows=ALL_ROWS_45, first_red=False)
+    red = {r: g for r, g in got.items() if g}
+    assert not red, "rows read red on the sample: %s" % {r: [clip(x, 300) for x in g[:2]] for r, g in red.items()}
+
+
+# why the mutant reads red: a text each red row's problems hold (the exact predicate, not just "red")
+MUTANT_WHY = {
+    "owner_list_added_to_returned": "returned keys differ (only PW: ['owner_list']; only PW0: [])",
+    "inspection_prompt_word": "field prompt differs",
+    "label_changed": "field label differs",
+    "effort_changed": "field effort differs",
+    "log_line_qa_off": "logs differs",
+    "validation_runs_on_absent": "threw differs",
+    "not_run_entries_when_absent": "returned.phases differs",
+    "qa_relay_before_guard": "PW makes",
+    "meta_phases_from_args": "did not evaluate in an empty context",
+    "meta_without_new_titles": "holds 4 entries",
+    "base_title_edited": "base phase 1 title differs",
+    "unguarded_line_without_qa": "under no branch that tests for qa",
+    "truth_call_changed_under_qa_test": "workflow_calls differs",
+}
+
+
+@pytest.mark.parametrize("name", sorted(PW_MUTANTS))
+def test_c_stage_45_a_planted_change_of_the_workflow_reads_red_on_its_rows(name, w45):
+    """@claim C-STAGE-45 each planted one-line change of the sample workflow (the doc's B_f list: owner_list null, a
+    prompt word, a label, an effort, a log line, validation on an absent qa, not_run entries without qa, a relay before
+    its guard, meta from args, meta without the four titles, a base title edited, an unguarded added line, a Truth
+    call changed) turns its rows red, each for the reason its text names."""
+    pw0 = base_pw0()
+    _ops, must = PW_MUTANTS[name]
+    text = mutant_pw(name, pw0)  # an op that hits nothing raises NullTarget: an error, never a pass
+    assert text != sample_pw(pw0), "the planted change %s changes nothing" % name
+    got = read_rows(w45, text, pw0, rows=must, first_red=True)
+    green = [r for r in must if not got[r]]
+    assert not green, "mutant %s left rows %s green" % (name, green)
+    why = MUTANT_WHY[name]
+    assert any(why in g for r in must for g in got[r]), "mutant %s reads red, but no problem holds %r: %s" % (name, why, {r: [clip(x, 200) for x in got[r][:2]] for r in must})
+
+
+def test_c_stage_45_a_workflow_returning_owner_list_null_on_every_run_reads_red_on_returned(w45):
+    """@claim C-STAGE-45 B_o: a PW that returns `owner_list: null` on every run reads red on 45a, on `returned` (the
+    key set differs from PW0's)."""
+    pw0 = base_pw0()
+    got = read_rows(w45, mutant_pw("owner_list_added_to_returned", pw0), pw0, rows=("45a",), first_red=True)["45a"]
+    assert any("returned keys differ (only PW: ['owner_list']; only PW0: [])" in g for g in got), got
+
+
+# ---- offline: the stored rows say NO ------------------------------------------------------------------------------------
+CLAIM_IDS = sorted(SCEN)
+PAR = pytest.mark.parametrize("claim", CLAIM_IDS)
+
+
+def doc_rows():
+    """The row names the claims doc lists for C-STAGE-42..45: lines `- 42a ...` and the range `45a-45g`."""
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        text = fp.read()
+    out = {}
+    for m in re.finditer(r"^- (4[2-5])([a-k])(?:\u20134[2-5]([a-k]))?(?=\s)", text, re.M):
+        n, a, z = m.group(1), m.group(2), m.group(3) or m.group(2)
+        out.setdefault("C-STAGE-" + n, set()).update(n + c for c in map(chr, range(ord(a), ord(z) + 1)))
+    return out
+
+
+def test_every_row_the_claims_doc_names_has_a_stored_row():
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 the stored rows are exactly the rows 42a..45k the claims doc
+    lists, one stored row each."""
+    want = doc_rows()
+    assert sorted(want) == CLAIM_IDS, "the doc lists rows for %s" % sorted(want)
+    for claim in CLAIM_IDS:
+        have = [r["name"] for r in SCEN[claim]["rows"]]
+        assert len(have) == len(set(have)), "%s: a row stands twice: %s" % (claim, have)
+        assert set(have) == want[claim], "%s: stored %s, the doc lists %s" % (claim, sorted(have), sorted(want[claim]))
+    assert sum(len(v) for v in want.values()) == 32
+
+
+@PAR
+def test_the_verdict_says_no_on_every_stored_mutant_for_its_reason(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 each stored good observation reads clean; each stored bad one
+    (the effect of a doc mutant or a B_f fault) reads red, and a problem holds the text of the reason it names."""
+    scen = P.load(claim, LANE)
+    gs, bs = P.can_say_no(scen, judge=judge_row)
+    assert gs >= 1 and bs >= 1
+    for r in scen["rows"]:
+        for b in r["bad"]:
+            got = "\n".join(judge_row(r["exp"], b["obs"]))
+            assert b["why"] in got, "row %s, mutant %r: no problem holds %r:\n%s" % (r["name"], b["mutant"], b["why"], clip(got, 500))
+
+
+@PAR
+def test_every_doc_mutant_has_a_stored_sample(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 every mutant the doc names for the claim has a stored bad
+    observation."""
+    P.mutants_covered(P.load(claim, LANE))
+
+
+@PAR
+def test_a_verdict_that_accepts_everything_reads_red(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 null oracle: a verdict that returns no problem is caught by
+    the stored bad observations."""
+    assert P.null_oracle_red(P.load(claim, LANE)), "a verdict that accepts everything read green for " + claim
+
+
+@PAR
+def test_a_row_does_not_pass_vacuously_the_good_observation_holds_data(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 each stored good observation holds data the judge reads (a
+    judge fed an empty observation reads red, so an empty run never reads as a pass)."""
+    scen = P.load(claim, LANE)
+    for r in scen["rows"]:
+        assert r["good"] and r["good"][0]["obs"], "row %s holds no good observation" % r["name"]
+        try:
+            got = judge_row(r["exp"], {})
+        except (KeyError, TypeError, IndexError, AttributeError):
+            continue  # a judge that cannot read an empty observation does not accept it either
+        assert got, "row %s: the judge accepts an empty observation" % r["name"]
+
+
+def test_a_patch_that_hits_nothing_reads_as_an_error():
+    """@claim C-STAGE-45 null target: an edit whose target text stands absent or twice raises NullTarget; every edit of
+    the sample and of each planted change hits its text exactly once, changes it, and raises when its target spoils."""
+    assert P.null_target_reads_error()
+    pw0 = base_pw0()
+    for ops in ([["replace", "text that stands nowhere in the workflow", "x"]], [["replace", "const", "let"]]):
+        with pytest.raises(P.NullTarget):
+            P.apply_ops(pw0, ops)
+    sample = sample_pw(pw0)
+    assert sample != pw0
+    for name in sorted(PW_MUTANTS):
+        assert mutant_pw(name, pw0) != sample, "the planted change %s changes nothing" % name
+    for name, (ops, _rows) in sorted(PW_MUTANTS.items()):
+        for op in ops:  # the same edit with its target spoiled hits nothing: an error, never a silent no-op that reads green
+            spoiled = [[op[0], op[1] + "\u0001"] + list(op[2:])]
+            with pytest.raises(P.NullTarget):
+                P.apply_ops(sample, spoiled)
+    for op in SAMPLE_OPS:
+        spoiled = [[op[0], op[1] + "\u0001"] + list(op[2:])]
+        with pytest.raises(P.NullTarget):
+            P.apply_ops(pw0, spoiled)
+
+
+@PAR
+def test_stored_fixture_equals_the_scenario(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 fixtures/known-bad/<claim>.workflow-b.json equals the bytes the
+    lane's scenario function builds now (run the file with --regen to rewrite it)."""
+    P.fx_current(claim, LANE, SCEN[claim])
+
+
+@PAR
+def test_no_machine_path_in_a_fixture_or_a_scenario(claim):
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 neither the stored fixture nor the scenario holds a path of this
+    machine."""
+    assert P.no_abs_path(P.load(claim, LANE)) == []
+    assert P.no_abs_path(SCEN[claim]) == []
+
+
+def test_every_sample_patch_reads_red():
+    """@claim C-STAGE-42 C-STAGE-43 C-STAGE-44 C-STAGE-45 every stored mutant observation of the lane reads red under the
+    row's own judge, and every claim holds at least one."""
+    sp = P.sample_patches({c: P.load(c, LANE) for c in CLAIM_IDS})
+    assert len({x["claim"] for x in sp}) == len(CLAIM_IDS), "a claim has no sample patch"
+    for x in sp:
+        assert judge_row(x["exp"], x["obs"]), "sample patch %s/%s/%s reads green" % (x["claim"], x["row"], x["mutant"])
+
+
+SAMPLE_PATCHES = P.sample_patches(SCEN)
+
+
+if __name__ == "__main__":
+    P.lane_main(LANE, SCEN)
