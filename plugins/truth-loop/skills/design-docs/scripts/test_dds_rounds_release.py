@@ -1824,3 +1824,385 @@ def test_49e_a_config_signer_joins_the_confirms_handles(tmp_path):
     o = {"packet": packet(rig), "bh": block_hash(rig.p(DOC_REL), "E-X-02")}
     bad = JUDGES["j49e"](o)
     assert not bad, explain("49e", bad)
+
+
+# ============================================================================= C-DDS-50 · one readable packet per stakeholder
+ASK = "if this held, would your concern be answered?"
+YNQ = "yes / no / question"
+
+
+def stake(rig, who, n=1):
+    """A stakeholder file (or the note, who = 'note') of packet n: its text, or None when it does not exist."""
+    return txt(rig.p("%s/acme-p%02d-%s.md" % (STAKE_REL, n, who)))
+
+
+def lines_in(t):
+    return (t or "").split("\n")
+
+
+def runs_of(ws, k=8):
+    return {tuple(ws[i:i + k]) for i in range(len(ws) - k + 1)}
+
+
+def shared_run(ws, private, k=8):
+    """True when the word list `ws` holds k consecutive words that the word list `private` holds in the same order."""
+    g = runs_of(private, k)
+    return any(tuple(ws[i:i + k]) in g for i in range(len(ws) - k + 1))
+
+
+@judge
+def j50a(o):
+    t = o["ann"]
+    if t is None:
+        return ["no acme-p01-ann.md"]
+    p, ws = [], set(words_of(t))
+    if "E-X-01" not in t:
+        p.append("the file does not hold E-X-01")
+    for label in ("intent", "concern"):
+        if not o[label]:
+            p.append("the test holds no %s words, so the check proves nothing" % label)
+        miss = [w for w in o[label] if w not in ws]
+        if miss:
+            p.append("%d of %d nonce words of the %s are missing" % (len(miss), len(o[label]), label))
+    if not any(ASK in x.casefold() for x in lines_in(t)):
+        p.append("no line holds the question")
+    if not any(YNQ in x for x in lines_in(t)):
+        p.append("no line holds " + YNQ)
+    return p
+
+
+@judge
+def j50a_page(o):
+    t = o["pic"]
+    if t is None:
+        return ["no acme-p01-ann.md after the page flow"]
+    if not re.search(r"(?<![0-9A-Za-z])p1(?![0-9A-Za-z])", t):
+        return ["the file does not hold p1"]
+    return []
+
+
+@judge
+def j50b(o):
+    p = []
+    for who, other in (("ann", "bob"), ("bob", "ann")):
+        t, foreign = o[who], o[other + "_words"]
+        if t is None:
+            p.append("no acme-p01-%s.md" % who)
+            continue
+        if not foreign:
+            p.append("the test holds no %s words, so the check proves nothing" % other)
+        hit = sorted(set(foreign) & set(words_of(t)))
+        if hit:
+            p.append("%s's file holds %d nonce word(s) of %s's value or concern" % (who, len(hit), other))
+    return p
+
+
+@judge
+def j50c(o):
+    a, b = o["proposed"], o["confirmed"]
+    if a is None or b is None:
+        return ["a stakeholder file is missing (%s)" % ("the proposed run" if a is None else "the confirmed twin")]
+    p = []
+    if not any("proposed" in x.casefold() for x in lines_in(a)):
+        p.append("no line holds proposed, though VAL-ann-01 is proposed")
+    if "E-X-01" not in b:
+        p.append("the twin's file does not hold E-X-01")
+    hit = [x for x in lines_in(b) if "proposed" in x.casefold()]
+    if hit:
+        p.append("%d line(s) of the twin (values confirmed) hold proposed" % len(hit))
+    return p
+
+
+@judge
+def j50d(o):
+    n = o["note"]
+    if n is None:
+        return ["no acme-p01-note.md"]
+    return [] if n.strip() else ["acme-p01-note.md is empty"]
+
+
+@judge
+def j50e(o):
+    p = []
+    for name, t in sorted(o["files"].items()):
+        if t is None:
+            p.append("no file for %s" % name)
+    for s, ws in sorted(o["private"].items()):
+        if len(ws) < 8:
+            p.append("%s holds under 8 words, so the check proves nothing" % s)
+    for name, t in sorted(o["files"].items()):
+        fw = words_of(t or "")
+        for s, ws in sorted(o["private"].items()):
+            if shared_run(fw, ws):
+                p.append("%s holds a run of 8 words of %s" % (name, s))
+    return p
+
+
+@judge
+def j50f(o):
+    p = []
+    for who in ("ann", "bob"):
+        if not o[who]:
+            p.append("no file for %s: the check would pass on an empty folder" % who)
+    if o["own"]:
+        p.append("acme-p01-own.md exists though own is no required signer")
+    return p
+
+
+@judge
+def j50g(o):
+    p = []
+    if o["rc"] != 0:
+        p.append("release exit %s, wanted 0" % o["rc"])
+    if not o["events"]:
+        p.append("the audit log is empty: the wrapper never ran the script")
+    bad = sorted({e for e in o["events"] if e.startswith("socket.")})
+    if bad:
+        p.append("socket events: %s" % ", ".join(bad))
+    return p
+
+
+def test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture(tmp_path):
+    """@claim C-DDS-50 row 50a: G5: acme-p01-ann.md holds E-X-01, its intent and her concern words, the question and the yes / no / question line; after the page flow it holds p1."""
+    rig = fresh(tmp_path, "a")
+    rig.g4()
+    rig.g5()
+    o = {"ann": stake(rig, "ann"), "intent": sorted(nonce_in(rig.el["E-X-01"]["intent"])),
+         "concern": sorted(nonce_in(rig.t["CON-ann-01"]))}
+    bad = JUDGES["j50a"](o)
+    assert not bad, explain("50a", bad)
+    pg = Rig(Path(tmp_path) / "page", layout="inv")
+    pg.page_flow()
+    res = pg.release()
+    assert res.rc == 0, "setup: release after the page flow: " + res.brief()
+    bad = JUDGES["j50a_page"]({"pic": stake(pg, "ann")})
+    assert not bad, explain("50a page", bad)
+
+
+def test_50b_each_file_holds_only_its_own_persons_value_and_concern(tmp_path):
+    """@claim C-DDS-50 row 50b: no conflict: ann's file holds no nonce word of VAL-bob-01 or CON-bob-01, and bob's none of VAL-ann-01 or CON-ann-01."""
+    rig = fresh(tmp_path, "b")
+    rig.g4()
+    rig.g5()
+    t = rig.t
+    o = {"ann": stake(rig, "ann"), "bob": stake(rig, "bob"),
+         "ann_words": sorted(nonce_in(t["VAL-ann-01"]) | nonce_in(t["CON-ann-01"])),
+         "bob_words": sorted(nonce_in(t["VAL-bob-01"]) | nonce_in(t["CON-bob-01"]))}
+    bad = JUDGES["j50b"](o)
+    assert not bad, explain("50b", bad)
+
+
+def test_50c_a_proposed_value_marks_the_file_and_a_confirmed_one_does_not(tmp_path):
+    """@claim C-DDS-50 row 50c: VAL-ann-01 proposed: a line of ann's file holds proposed; both values confirmed with transcript cites: no line does."""
+    rig = fresh(tmp_path, "proposed")
+    rig.g4()
+    rig.g5()
+    twin = Rig(Path(tmp_path) / "confirmed")
+    twin.g1()
+    twin.g2(confirmed=True)
+    twin.g3()
+    twin.g4()
+    twin.g5()
+    o = {"proposed": stake(rig, "ann"), "confirmed": stake(twin, "ann")}
+    bad = JUDGES["j50c"](o)
+    assert not bad, explain("50c", bad)
+
+
+def test_50d_a_draft_note_exists_and_holds_something(tmp_path):
+    """@claim C-DDS-50 row 50d: G5: acme-p01-note.md exists and is non-empty."""
+    rig = fresh(tmp_path, "d")
+    rig.g4()
+    rig.g5()
+    bad = JUDGES["j50d"]({"note": stake(rig, "note")})
+    assert not bad, explain("50d", bad)
+
+
+def test_50e_no_file_holds_a_run_of_eight_private_words(tmp_path):
+    """@claim C-DDS-50 row 50e: G5: no stakeholder file or note holds 8 consecutive words of S-02.txt, S-03.txt (or S-01.md)."""
+    rig = fresh(tmp_path, "e")
+    rig.g4()
+    rig.g5()
+    o = {"files": {w: stake(rig, w) for w in ("ann", "bob", "note")},
+         "private": {s: words_of(txt(rig.p(".truth/sources/" + s)) or "") for s in ("S-01.md", "S-02.txt", "S-03.txt")}}
+    bad = JUDGES["j50e"](o)
+    assert not bad, explain("50e", bad)
+
+
+def test_50f_the_owner_gets_no_file_when_the_owner_signs_nothing(tmp_path):
+    """@claim C-DDS-50 row 50f: G5: acme-p01-own.md does not exist (own is no required signer) while ann's and bob's files do."""
+    rig = fresh(tmp_path, "f")
+    rig.g4()
+    rig.g5()
+    o = {w: rig.p("%s/acme-p01-%s.md" % (STAKE_REL, w)).exists() for w in ("own", "ann", "bob")}
+    bad = JUDGES["j50f"](o)
+    assert not bad, explain("50f", bad)
+
+
+def test_50g_release_opens_no_socket(tmp_path):
+    """@claim C-DDS-50 row 50g: G4: the audit wrapper logs no socket.* event during release (and logs something, so it ran)."""
+    rig = fresh(tmp_path, "g")
+    rig.g4()
+    w = rig.wrapper()
+    res = rig.r("rv", "release", wrapper=w)
+    o = {"rc": res.rc, "events": [e[0] for e in read_log(rig.audit)]}
+    bad = JUDGES["j50g"](o)
+    assert not bad, explain("50g", bad)
+
+
+# ============================================================================= C-DDS-51 · the element self-links
+def l_two(tmp, name):
+    """L (ledger = true) with G1 to G3 and the second element E-X-02."""
+    rig = Rig(Path(tmp) / name, ledger=True)
+    rig.g1(); rig.g2(); rig.g3(two=True)
+    return rig
+
+
+def new_links(rig, before):
+    """The link rows the ledger holds beyond `before` (it only appends)."""
+    rows = link_rows(rig)
+    assert rows[:len(before)] == before, "setup: an earlier link row changed"
+    return rows[len(before):]
+
+
+def block_hashes(rig, ids=("E-X-01", "E-X-02")):
+    return {e: block_hash(rig.p(DOC_REL), e) for e in ids}
+
+
+@judge
+def j51a(o):
+    p, new, want = [], o["new"], o["want"]
+    if len(new) != len(want):
+        p.append("%d new link rows, wanted %d" % (len(new), len(want)))
+    for eid, h in sorted(want.items()):
+        rows = [r for r in new if r.get("from_kind") == "element" and r.get("from_id") == eid
+                and r.get("to_kind") == "element" and r.get("to_id") == eid]
+        if len(rows) != 1:
+            p.append("%d new link rows go from element:%s to itself, wanted 1" % (len(rows), eid))
+        elif rows[0].get("pin") != h:
+            p.append("the link row of %s holds pin %r, wanted its block hash" % (eid, rows[0].get("pin")))
+    for eid in sorted(want):
+        if not holds_text(o["pills"], eid):
+            p.append("ledger.py pills does not list %s" % eid)
+    if not isinstance(o["orphans"], dict):
+        p.append("ledger.py orphans printed no answer")
+    else:
+        for eid in sorted(want):
+            if holds_text(o["orphans"].get("orphans"), eid):
+                p.append("ledger.py orphans reports %s" % eid)
+    return p
+
+
+@judge
+def j51b(o):
+    p = j_refusal(o, must_name=("E-X-01",))
+    if o.get("review"):
+        p.append("files under docs/design/review/: %r" % (o["review"],))
+    if o.get("stake"):
+        p.append("files under .truth/design-review/: %r" % (o["stake"],))
+    return p
+
+
+@judge
+def j51c(o):
+    """o: calls (every logged argv after the script path), root (R), want ({id: block hash})."""
+    p, links = [], [c for c in o["calls"] if "link" in c]
+    for eid, h in sorted(o["want"].items()):
+        exact = ["--repo", P(o["root"]), "--slug", "acme", "link", "--from", "element:" + eid, "--to", "element:" + eid,
+                 "--pin", h]
+        got = [c for c in links if argv_equal(c, exact, o["root"])]
+        if len(got) != 1:
+            p.append("%d logged link argv equal the exact list of %s, wanted 1" % (len(got), eid))
+    if len(links) != len(o["want"]):
+        p.append("%d link calls logged, wanted %d" % (len(links), len(o["want"])))
+    if any("decision:" in a for c in o["calls"] for a in c):
+        p.append("a logged argv holds decision:")
+    return p
+
+
+@judge
+def j51d(o):
+    """o: calls (spy records with argv, review and stake), count (the number of elements)."""
+    p, links = [], [c for c in o["calls"] if "link" in c.get("argv", [])]
+    if len(links) != o["count"]:
+        p.append("%d link calls logged, wanted %d" % (len(links), o["count"]))
+    for i, c in enumerate(links, 1):
+        if c.get("review") is None or c.get("stake") is None:
+            p.append("link call %d logged no folder listing" % i)
+            continue
+        if "acme-p01.json" in c["review"]:
+            p.append("link call %d: acme-p01.json already existed" % i)
+        if any(f.startswith("acme-p01-") for f in c["stake"]):
+            p.append("link call %d: a file of acme-p01 already existed under .truth/design-review/" % i)
+    return p
+
+
+def test_51a_release_writes_one_self_link_per_element_and_the_real_ledger_reads_them(tmp_path):
+    """@claim C-DDS-51 row 51a: L with two elements: release adds exactly two link rows, each element to itself pinned to its block hash; pills lists both, orphans none."""
+    rig = l_two(tmp_path, "a")
+    rig.g4(two=True)
+    before = link_rows(rig)
+    res = rig.release()
+    assert res.rc == 0, "setup: release in L: " + res.brief()
+    _, pills = rig.ledger_cli("pills")
+    _, orphans = rig.ledger_cli("orphans")
+    o = {"new": new_links(rig, before), "want": block_hashes(rig), "pills": pills, "orphans": orphans}
+    bad = JUDGES["j51a"](o)
+    assert not bad, explain("51a", bad)
+
+
+def test_51b_a_failing_link_stops_release_and_leaves_no_packet_file(tmp_path):
+    """@claim C-DDS-51 row 51b: a link stub exits 3 on link: release exits 1 naming E-X-01 and nothing exists under the two review folders."""
+    rig = Rig(tmp_path, ledger=True)
+    rig.g1(); rig.g2(); rig.g3()
+    rig.g4()
+    rig.spy("ledger.py", stub={"when": "link", "exit": 3})
+    o = obs(rig.release())
+    o["review"], o["stake"] = rig.review_files(), stake_files(rig)
+    bad = JUDGES["j51b"](o)
+    assert not bad, explain("51b", bad)
+    shutil.copyfile(rig.realpipe / "ledger.py", rig.p("pipe/ledger.py"))     # twin: the real ledger.py is back
+    released(rig.release(), "51b twin")
+
+
+def test_51c_each_link_call_has_the_exact_argv_and_none_names_a_decision(tmp_path):
+    """@claim C-DDS-51 row 51c: a spy at pipe/ledger.py: each logged link argv equals the exact list for its element, and none holds decision:."""
+    rig = l_two(tmp_path, "c")
+    rig.g4(two=True)
+    log = rig.spy("ledger.py")
+    res = rig.release()
+    assert res.rc == 0, "setup: release in L: " + res.brief()
+    o = {"calls": [c["argv"] for c in read_log(log)], "root": str(rig.R), "want": block_hashes(rig)}
+    bad = JUDGES["j51c"](o)
+    assert not bad, explain("51c", bad)
+
+
+def test_51d_no_packet_file_exists_at_any_link_call(tmp_path):
+    """@claim C-DDS-51 row 51d: the spy records the two review folders at each link call: acme-p01.json and every acme-p01- file are absent each time."""
+    rig = l_two(tmp_path, "d")
+    rig.g4(two=True)
+    log = rig.spy("ledger.py")
+    res = rig.release()
+    assert res.rc == 0, "setup: release in L: " + res.brief()
+    o = {"calls": read_log(log), "count": 2}
+    bad = JUDGES["j51d"](o)
+    assert not bad, explain("51d", bad)
+
+
+def test_51_b_o_the_real_ledger_refuses_a_decision_link(tmp_path):
+    """@claim C-DDS-51 B_o: the real ledger.py exits 2 on a link to a decision: kind and exits 0 on the same call to an element."""
+    R = Path(tmp_path) / "r"
+    R.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=R, check=True, capture_output=True)
+    led = PIPE_SRC / "scripts" / "ledger.py"
+    assert led.is_file(), "the real ledger.py does not exist"
+    pin = sha_b(b"element block bytes")
+    assert len(pin) == 64
+
+    def call(to):
+        return subprocess.run([sys.executable, "-I", str(led), "--repo", str(R), "--slug", SLUG, "link", "--from",
+                               "element:E-X-01", "--to", to, "--pin", pin], capture_output=True, text=True, cwd=tmp_path)
+    refused = call("decision:D-X-01")
+    assert refused.returncode == 2, "decision link: rc %s out %r err %r" % (refused.returncode, refused.stdout[:200], refused.stderr[:200])
+    assert not (R / ".truth/ledger.jsonl").exists(), "the refused call wrote a ledger row"
+    twin = call("element:E-X-01")
+    assert twin.returncode == 0, "element link (the twin): rc %s out %r err %r" % (twin.returncode, twin.stdout[:200], twin.stderr[:200])
