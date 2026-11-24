@@ -1033,6 +1033,220 @@ def test_the_setups_of_claim_35_follow_their_doc_rows():
     assert f["exp"]["fields"] == F5
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Guards, part 2: the lane's own oracles and its line maker run on worlds the real ledger tool wrote. No QC and no QO
+# runs in them, so they read GREEN today. A slip in an oracle (the wrong row, the wrong slug, a count off by one) reads
+# red here instead of passing for a red or a green of the tools once they exist.
+# ---------------------------------------------------------------------------------------------------------
+def _mini(tmp_path, name, **kw):
+    """A fresh world whose BJ, RJ, EJ and MT came by hand: what GS and GM read, without a run of QC or QO."""
+    w = K.make_world(str(tmp_path / name), **kw)
+    w.write(w.BJ, K.bj_bytes())
+    w.write(w.RJ, b"{}\n")
+    w.write(w.EJ, b"{}\n")
+    w.write(w.MT, b"")
+    return w
+
+
+def _mtr(w):
+    """A mike-test row (status pass) over CF, BJ and MT, written by the ledger tool: what GM leaves behind."""
+    _lg_gate(w, "mike-test", "pass", [w.CF, w.BJ, w.MT])
+
+
+def _reworded(w):
+    w.write(w.CF, P.apply_ops(w.read(w.CF).decode("utf-8"), REWORD))
+
+
+def _original(w):
+    w.write(w.CF, K.checks_text())
+
+
+def test_oracle_13_names_the_stage_without_a_row_and_ignores_rows_of_another_slug(tmp_path):
+    """@claim C-STAGE-13 the second oracle of rows 13a-13e answers from the ledger lines alone: `no_row staging` while no staging
+    row stands (also with a mike-test row alone), `no_row mike-test` with a staging row alone, `same-set ok` once both rows
+    hold the same CF hash, rows of slug widget change nothing, and one line that is no JSON leaves it without an answer."""
+    w = _mini(tmp_path, "seq")
+    assert same_oracle(w) == (2, "no_row staging\n")
+    st_hpr(w)
+    assert same_oracle(w) == (2, "no_row mike-test\n")
+    _mtr(w)
+    assert same_oracle(w) == (0, OK13)
+    st_widget_rows(w)
+    assert same_oracle(w) == (0, OK13)
+    st_ledger_junk(w)
+    assert same_oracle(w) is None
+    m = _mini(tmp_path, "mike-test-only")
+    _mtr(m)
+    assert same_oracle(m) == (2, "no_row staging\n")
+
+
+def test_oracle_13_names_both_rows_and_both_hashes_when_the_sets_differ(tmp_path):
+    """@claim C-STAGE-13 after the reword and a new staging row, the second oracle says `same-set differ` with the staging row
+    first, the id of each row and the short CF hash of each, exit 1 (row 13b); the ids and hashes come from the ledger lines,
+    and the stored fixture's sample line equals the line of the doc's own chain (rows 2, 3 and 4 of the ledger)."""
+    w = _mini(tmp_path, "differ")
+    st_hpr(w)
+    _mtr(w)
+    _reworded(w)
+    st_hpr(w)
+    s_id, m_id = w.ledger_rows("staging")[-1]["id"], w.ledger_rows("mike-test")[-1]["id"]
+    line = "same-set differ staging_row=%d sha=%s mike_test_row=%d sha=%s\n" % (s_id, SHORT_FH_REWORD, m_id, SHORT_FH)
+    assert same_oracle(w) == (1, line)
+    assert re.fullmatch(DIFF13_RE + "\n", line)
+    assert s_id > m_id
+    assert line == DIFF13_SAMPLE + "\n"
+    st_widget_rows(w)
+    assert same_oracle(w) == (1, line)
+
+
+def test_oracle_13_reads_the_row_with_the_highest_id_of_each_stage(tmp_path):
+    """@claim C-STAGE-13 the latest row of a stage decides, by id: an older staging row over another CF, or an older mike-test
+    row over another CF, changes nothing once a newer row of that stage holds the CF the other stage holds (rows 13a and
+    13b); a staging row with no CF among its inputs leaves the oracle without an answer."""
+    a = _mini(tmp_path, "old-staging-row")
+    _reworded(a)
+    st_hpr(a)
+    _original(a)
+    st_hpr(a)
+    _mtr(a)
+    assert same_oracle(a) == (0, OK13)
+    b = _mini(tmp_path, "old-mike-test-row")
+    st_hpr(b)
+    _reworded(b)
+    _mtr(b)
+    _original(b)
+    _mtr(b)
+    assert same_oracle(b) == (0, OK13)
+    c = _mini(tmp_path, "staging-row-without-cf")
+    _lg_gate(c, "staging", "pass", [c.BJ, c.RJ, c.EJ])
+    _mtr(c)
+    assert same_oracle(c) is None
+
+
+_FP = "false_positive"
+_MT_CASES = [
+    ("35a-three-pass", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass")], ORA_A),
+    ("35b-two-false-positives", [("QA-ACME-01", "fail", "wrong total", _FP), ("QA-ACME-02", "fail", "wrong status", _FP),
+                                 ("QA-ACME-03", "pass")], ORA_B),
+    ("35c-owner-fail", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "fail", "wrong count", "")], ORA_C),
+    ("35d1-false-positive-then-pass", [("QA-ACME-01", "pass"), ("QA-ACME-02", "fail", "wrong status", _FP),
+                                       ("QA-ACME-03", "pass"), ("QA-ACME-02", "pass")], ORA_A),
+    ("35d2-pass-then-false-positive", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass"),
+                                       ("QA-ACME-02", "fail", "x", _FP)], ORA_D2),
+    ("35f-mixed-kinds", [("QA-ACME-01", "pass"), ("QA-ACME-02", "fail", "x", _FP), ("QA-ACME-03", "fail", "", "")], ORA_F),
+]
+
+
+@pytest.mark.parametrize("name,lines,want", _MT_CASES, ids=[c[0] for c in _MT_CASES])
+def test_the_mt_oracle_counts_the_latest_line_of_each_id(tmp_path, name, lines, want):
+    """@claim C-STAGE-35 the second oracle of rows 35a-35f counts the latest MT line of each CF id as pass, owner fail (answer
+    fail, no finding) or false positive (finding `false_positive`), lists the finding lines in CF order and answers exit 0
+    iff every id passes; it says what the ORA_* tuples of the stored rows say."""
+    w = _mini(tmp_path, name)
+    for ln in lines:
+        st_hl(w, *ln)
+    assert mt_oracle(w) == want
+
+
+def test_the_mt_oracle_counts_twelve_checks_and_hashes_that_file(tmp_path):
+    """@claim C-STAGE-35 row 35e: with CHECKS_12 the oracle counts twelve ids and carries the short hash of that file, not FH."""
+    w = _mini(tmp_path, "twelve", checks=K.checks_12_text())
+    ids = list(K.ch_map(w.read(w.CF).decode("utf-8")))
+    assert len(ids) == 12
+    w.write(w.MT, "".join(json.dumps({"answer": "pass", "finding": "", "id": cid}) + "\n" for cid in ids))
+    assert mt_oracle(w) == ORA_E
+    assert SHORT_12 == K.short(K.sha(w.read(w.CF))) != SHORT_FH
+
+
+def test_the_mt_oracle_follows_the_cf_on_disk_and_cannot_answer_without_a_line_for_every_id(tmp_path):
+    """@claim C-STAGE-35 the hash in the oracle's line comes from the CF now on disk (after the reword: the doc's FH after the
+    reword); an id with no MT line leaves the oracle with no answer (a KeyError, which the act turns into `no oracle`), so a
+    row whose ring 2 must refuse never reads green by comparing with an invented count."""
+    w = _mini(tmp_path, "reworded")
+    for cid in IDS3:
+        st_hl(w, cid, "pass")
+    assert mt_oracle(w) == ORA_A
+    _reworded(w)
+    assert mt_oracle(w) == (0, ring2_line(3, 3, 0, 0, SHORT_FH_REWORD), [])
+    st_mt_drop3(w)
+    with pytest.raises(KeyError):
+        mt_oracle(w)
+    st_mt_empty(w)
+    with pytest.raises(KeyError):
+        mt_oracle(w)
+
+
+_OUT_F = "\n".join([L35F, "false_positive QA-ACME-02", "owner_fail QA-ACME-03"]) + "\n"
+_FIELD_CASES = [
+    # (name, stdout, exit, oracle, the fields that must read False; every other field reads True)
+    ("right-output", _OUT_F, 1, ORA_F, ()),
+    ("findings-in-another-order", "\n".join([L35F, "owner_fail QA-ACME-03", "false_positive QA-ACME-02"]) + "\n", 1, ORA_F, ()),
+    ("another-sha", _OUT_F.replace(SHORT_FH, SHORT_FH_REWORD), 1, ORA_F, ("first_equals_oracle",)),
+    ("one-finding-line-dropped", "\n".join([L35F, "false_positive QA-ACME-02"]) + "\n", 1, ORA_F,
+     ("findings_equal_oracle", "finding_count_ok")),
+    ("one-finding-line-twice", "\n".join([L35F, "false_positive QA-ACME-02", "false_positive QA-ACME-02", "owner_fail QA-ACME-03"]) + "\n",
+     1, ORA_F, ("findings_equal_oracle", "finding_count_ok")),
+    ("another-exit", _OUT_F, 0, ORA_F, ("exit_equals_oracle",)),
+    ("blocked-one", _OUT_F.replace("blocked=0", "blocked=1"), 1, ORA_F, ("first_equals_oracle", "sum_is_n")),
+    ("counts-miss-n", _OUT_F.replace("checks=3", "checks=4"), 1, ORA_F, ("first_equals_oracle", "sum_is_n")),
+    ("first-line-of-ring-1", _OUT_F.replace("ring=2", "ring=1"), 1, ORA_F,
+     ("first_equals_oracle", "sum_is_n", "finding_count_ok")),
+    ("no-oracle", _OUT_F, 1, None, ("first_equals_oracle", "findings_equal_oracle", "exit_equals_oracle")),
+    ("empty-output", "", 1, ORA_F, ("first_equals_oracle", "findings_equal_oracle", "sum_is_n", "finding_count_ok")),
+]
+
+
+@pytest.mark.parametrize("name,out,rc,oracle,reads_false", _FIELD_CASES, ids=[c[0] for c in _FIELD_CASES])
+def test_the_five_fields_of_ring_2_each_turn_false_for_their_own_slip(name, out, rc, oracle, reads_false):
+    """@claim C-STAGE-35 row 35f's five fields: the first line, the finding lines (as a multiset) and the exit equal the second
+    oracle's; p + f + fp = n with blocked 0; the finding lines are as many as f + fp. A run with one slip turns exactly the
+    fields of that slip False, and a missing oracle turns the three fields that need it False."""
+    assert ring2_fields(out, rc, oracle) == f5(**{k: False for k in reads_false})
+
+
+def test_hl_line_makes_the_line_the_doc_defines(tmp_path):
+    """@claim C-STAGE-34 @claim C-STAGE-35 `hl_line` writes one MT line as the doc's HL says: the ten keys of d in sorted order, canonical
+    JSON plus one LF, the build id, CH(id), FH, DV of the adapters folder, session `s1`, 64 zeros for LH when no PREP ran
+    (the LH of PREP when one did), and `over` replaces only the keys it names."""
+    w = _mini(tmp_path, "hl")
+    body = _doc_line("- HL(id, answer, note, finding)").split("where d = {", 1)[1].rsplit("}", 1)[0]
+    keys = [piece.split(" ", 1)[0] for piece in body.split(", ")]
+    assert len(keys) == 10 and keys == sorted(keys)
+    assert "build_id `%s`" % K.BUILD_ID in body and "session `s1`" in body and "64 zeros" in body
+    line = hl_line(w, "QA-ACME-02", "fail", "wrong status", "false_positive")
+    d = json.loads(line)
+    assert list(d) == keys
+    assert line == json.dumps(d, sort_keys=True, separators=(",", ":")) + "\n" and line.count("\n") == 1
+    assert d == {"answer": "fail", "build_id": K.BUILD_ID, "check_sha256": K.PIN["CH2"], "checks_file_sha256": K.PIN["FH"],
+                 "driver_version": K.dv_of(w.adapters), "finding": "false_positive", "id": "QA-ACME-02",
+                 "list_sha256": "0" * 64, "note": "wrong status", "session": "s1"}
+    assert d["driver_version"] == K.PIN["DV"] and d["checks_file_sha256"] == K.fh(w.read(w.CF))
+    assert d["check_sha256"] == K.ch_map(w.read(w.CF).decode("utf-8"))["QA-ACME-02"]
+    w.lh = "ab" * 32
+    assert json.loads(hl_line(w, "QA-ACME-01", "pass"))["list_sha256"] == w.lh
+    over = json.loads(hl_line(w, "QA-ACME-01", "pass", over={"id": "QA-ACME-99"}))
+    assert over == dict(json.loads(hl_line(w, "QA-ACME-01", "pass")), id="QA-ACME-99")
+    assert _BASE_CHM == {"QA-ACME-01": K.PIN["CH1"], "QA-ACME-02": K.PIN["CH2"], "QA-ACME-03": K.PIN["CH3"]}
+
+
+def test_the_reword_of_this_file_is_the_docs_reword_with_the_docs_hashes():
+    """@claim C-STAGE-13 @claim C-STAGE-34 the reword that rows 13b, 34a, 34e and 34j use turns `says` into `reads` in QA-ACME-02 alone:
+    the new CF hashes to the doc's FH after the reword, only CH(QA-ACME-02) changes (to the doc's value), and the doc
+    holds both hashes and both phrases."""
+    base = K.checks_text()
+    new = P.apply_ops(base, REWORD)
+    assert new == K.checks_text(reword=True) != base
+    assert K.fh(base) == K.PIN["FH"] and K.fh(new) == K.PIN["FH_REWORD"]
+    old, nw = K.ch_map(base), K.ch_map(new)
+    assert nw["QA-ACME-01"] == old["QA-ACME-01"] == K.PIN["CH1"] and nw["QA-ACME-03"] == old["QA-ACME-03"] == K.PIN["CH3"]
+    assert old["QA-ACME-02"] == K.PIN["CH2"] and nw["QA-ACME-02"] == K.PIN["CH2_REWORD"] != old["QA-ACME-02"]
+    assert SHORT_FH == K.PIN["FH"][:12] and SHORT_FH_REWORD == K.PIN["FH_REWORD"][:12] != SHORT_FH
+    doc = _doc()
+    for h in (K.PIN["FH"], K.PIN["FH_REWORD"], K.PIN["CH2_REWORD"], K.PIN["CH2"]):
+        assert h in doc, h
+    assert "`%s` changed from `The status says Paid.` to `The status reads Paid.`" % "expect_text" in _doc_line("short(FH) = ")
+
+
 # <<GUARDS: more below>>
 
 
