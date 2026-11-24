@@ -1267,7 +1267,9 @@ def test_34c_decision_open(mk, bad):
     chk("no_finding", answer=a2, find="decision_open", names=[bad])
 
 
-@pytest.mark.parametrize("label", LABELS)
+@pytest.mark.parametrize("label", LABELS,
+                         ids=["cites", "intent", "decision", "why-this-one", "what-the-other-costs",
+                              "what-this-one-costs", "confirms-draft"])
 def test_34d_label_missing(mk, label):
     """@claim C-DDS-34 — row 34d: one label line removed gives label_missing naming that element and that label, never the intact neighbour."""
     bad = E1 if LABELS.index(label) % 2 == 0 else E2
@@ -1279,7 +1281,8 @@ def test_34d_label_missing(mk, label):
     chk("no_finding", answer=a, find=None, names=[OTHER[bad]])
 
 
-@pytest.mark.parametrize("label", ["Cites", "Why this one", "Confirms (draft)"])
+@pytest.mark.parametrize("label", ["Cites", "Why this one", "Confirms (draft)"],
+                         ids=["cites", "why-this-one", "confirms-draft"])
 def test_34d_label_must_start_the_line(mk, label):
     """@claim C-DDS-34 — row 34d: a label that sits inside a line (not at its start) still counts as missing."""
     r = build(mk, 3)
