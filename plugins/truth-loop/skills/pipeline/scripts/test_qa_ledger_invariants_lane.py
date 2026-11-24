@@ -24,7 +24,6 @@ Run:   python3 -m pytest skills/pipeline/scripts/test_qa_ledger_invariants_lane.
 Regen: python3 skills/pipeline/scripts/test_qa_ledger_invariants_lane.py --regen
 """
 import ast
-import hashlib
 import json
 import os
 import re
@@ -980,3 +979,516 @@ def test_46e_the_ledger_tool_itself_reads_red_as_a_stand_in_for_qa_owner(tmp_pat
     put(t, QOS, real_bytes("ledger.py").decode("utf-8"))
     got = verdict(tmp_path, C46, "46e", t, "bad")
     assert any("field findings" in x and "signoff" in x for x in got), got
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Wrapper mutants: B_f and B_o on the real code path.
+# The qa scripts are not written yet and their code is not this lane's to know. So a fault lands AROUND each real
+# script: the tree's qa_check.py or qa_owner.py becomes a thin wrapper that runs the real script (moved to
+# real_<name>) in its own globals, keeps its exit code, then runs ONE planted fault through `ledger.py`, a plain
+# file write or sqlite. What the run leaves in the stores equals what the same fault inside the script would leave.
+# The control wraps both scripts with no fault and must read GREEN first, so a red row is the fault's doing, never
+# the wrapper's. A missing qa script raises in `wrap` (K.need): every case below reads RED today, never a skip.
+# ---------------------------------------------------------------------------------------------------------
+WRAP = r'''# written by the invariants lane: the real script, then one planted fault
+import os as _wr_os
+import sqlite3 as _wr_sqlite3
+import subprocess as _wr_subprocess
+import sys as _wr_sys
+
+_wr_here = _wr_os.path.dirname(_wr_os.path.abspath(__file__))
+_wr_real = _wr_os.path.join(_wr_here, "real_@NAME@")
+
+
+def _wr_arg(a, name):
+    return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else None
+
+
+def _wr_lg(repo, *rest):
+    _wr_subprocess.run([_wr_sys.executable, "-I", _wr_os.path.join(_wr_here, "ledger.py"), "--repo", repo] + list(rest),
+                       stdin=_wr_subprocess.DEVNULL, stdout=_wr_subprocess.DEVNULL, stderr=_wr_subprocess.DEVNULL,
+                       check=False)
+
+
+def _wr_picks(repo):
+    try:
+        with open(_wr_os.path.join(repo, ".truth", "qa", "acme", "mike-test.jsonl"), "rb") as f:
+            return len([x for x in f.read().split(b"\n") if x.strip()])
+    except OSError:
+        return 0
+
+
+def _wr_append(path, data):
+    _wr_os.makedirs(_wr_os.path.dirname(path), exist_ok=True)
+    with open(path, "ab") as f:
+        f.write(data)
+
+
+def _wr_fault(a, repo, rc):
+    if not repo:
+        return
+@BODY@
+
+
+with open(_wr_real, "rb") as _wr_f:
+    _wr_src = compile(_wr_f.read(), __file__, "exec")
+if __name__ != "__main__":
+    exec(_wr_src)
+else:
+    _wr_code = None
+    try:
+        exec(_wr_src)
+    except SystemExit as _wr_e:
+        _wr_code = _wr_e.code
+    _wr_rc = _wr_code if isinstance(_wr_code, int) else (0 if _wr_code is None else 1)
+    _wr_fault(_wr_sys.argv[1:], _wr_arg(_wr_sys.argv[1:], "--repo"), _wr_rc)
+    _wr_sys.exit(_wr_code)
+'''
+
+
+def _ind(code):
+    return textwrap.indent(textwrap.dedent(code).strip("\n"), "    ") + "\n"
+
+
+def render(name, body="pass"):
+    """The wrapper source for script `name` carrying the fault `body` (code that sees `a`, `repo` and `rc`)."""
+    return WRAP.replace("@NAME@", name).replace("@BODY@", _ind(body))
+
+
+def wrap(tree, name, body="pass"):
+    """Turn <tree>/<name> into the wrapper; the real script moves to real_<name>. A missing script raises at once."""
+    K.need(name, tree)
+    text = render(name, body)
+    compile(text, name, "exec")  # a typo in a fault body fails here, loudly, never as "the fault did not fire"
+    os.replace(os.path.join(tree, name), os.path.join(tree, "real_" + name))
+    put(tree, name, text)
+
+
+# When each fault fires, as a condition over `a` (the script's argv), `repo` and `rc` (its exit code).
+ON_RECORD = '"record" in a and rc == 0'
+ON_LAST_PICK = ON_RECORD + ' and _wr_arg(a, "--id") == "QA-ACME-03"'
+ON_PICKS_DONE = ON_RECORD + " and _wr_picks(repo) >= 3"
+ON_FAIL_PICK = ON_RECORD + ' and _wr_arg(a, "--answer") == "fail"'
+ON_BUILD = '"--build" in a and rc == 0'
+ON_RING1_FAIL = '_wr_arg(a, "--ring") == "1" and rc != 0'
+ON_RING2 = '_wr_arg(a, "--ring") == "2" and rc == 0'
+ON_RING2_FAIL = '_wr_arg(a, "--ring") == "2" and rc != 0'
+
+
+def when(cond, *calls):
+    """A fault body: after the real script ends, when `cond` holds, run each of `calls`."""
+    return "if %s:\n%s" % (cond, _ind("\n".join(calls)))
+
+
+def lg_call(*words):
+    """Source of one `ledger.py` call; its exit code is ignored (a failed gate write exits 1 and still lands)."""
+    return "_wr_lg(repo, %s)" % ", ".join(repr(x) for x in words)
+
+
+def raw_jsonl(op, **kv):
+    """Source of one hand-written line appended straight to .truth/ledger.jsonl."""
+    rec = {"op": op, "id": 99, "slug": "acme", "at": "2026-01-01T00:00:00Z"}
+    rec.update(kv)
+    line = (json.dumps(rec, sort_keys=True) + "\n").encode("utf-8")
+    return '_wr_append(_wr_os.path.join(repo, ".truth", "ledger.jsonl"), %r)' % (line,)
+
+
+def sql_call(path, *statements):
+    return "\n".join(["con = _wr_sqlite3.connect(_wr_os.path.join(repo, %s))" % ", ".join(repr(p) for p in path)] +
+                     ["con.execute(%r)" % s for s in statements] + ["con.commit()", "con.close()"])
+
+
+SIGN_QA = lg_call("--slug", "acme", "signoff", "--element", "E-ACME-01", "--owner", "qa", "--decision", "D-QA",
+                  "--verdict", "yes")
+SIGN_NO_OWNER = lg_call("--slug", "acme", "signoff", "--element", "E-ACME-01", "--owner", "owner", "--decision",
+                        "D-QA", "--verdict", "no")
+LINK_77 = lg_call("--slug", "acme", "link", "--from", "element:E-ACME-77", "--to", "requirement:R-ACME-77")
+LINK_02 = lg_call("--slug", "acme", "link", "--from", "element:E-ACME-02", "--to", "requirement:R-ACME-02")
+ITEM_PLANT = lg_call("--slug", "acme", "item", "--gate", "1", "--text", "planted")
+ART_SRC = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", "src/widget.txt")
+ART_BJ = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", ".truth/qa/acme/build.json")
+SHIP_PASS = lg_call(*(SHIP + ("--status", "pass")))
+SHIP_FAIL = lg_call(*(SHIP + ("--status", "fail")))
+RAW_SIGN = raw_jsonl("signoff", element_id="E-ACME-01", owner="qa", decision_id="D-QA", verdict="yes")
+RAW_CLOSE = raw_jsonl("item_close", item_id=1, closed_by="qa")
+RAW_OTHER_OP = raw_jsonl("qa_pick", pick="QA-ACME-01")
+SQL_SIGN = sql_call((".truth", "ledger.db"), "INSERT INTO signoff (slug, element_id, owner, decision_id, verdict, "
+                    "at) VALUES ('acme', 'E-ACME-01', 'qa', 'D-QA', 'yes', '2026-01-01T00:00:00Z')")
+SQL_TABLE = sql_call((".truth", "ledger.db"), "CREATE TABLE IF NOT EXISTS qa_pick (id INTEGER PRIMARY KEY)")
+SQL_DELETE = sql_call((".truth", "ledger.db"), "DELETE FROM link")
+SQL_PICKS_DB = sql_call((".truth", "qa", "acme", "picks.db"), "CREATE TABLE IF NOT EXISTS p (id INTEGER)")
+APPEND_QA_JSONL = '_wr_append(_wr_os.path.join(repo, ".truth", "qa.jsonl"), b"{}\\n")'
+REWRITE_SEED = "\n".join([
+    "p = _wr_os.path.join(repo, '.truth', 'ledger.jsonl')", "with open(p, 'rb') as f:", "    raw = f.read()",
+    "with open(p, 'wb') as f:", "    f.write(raw.replace(b'\"seed\"', b'\"seeX\"', 1))"])
+
+Q, C = QOS, QCS
+COUNT = ("counts", "appended_ops")
+# row -> [(mutant, {script: fault body}, finding fields that must name it, text the findings must also hold)]
+FAULTS = {
+    "46b": [
+        ("qo-record-ends-with-signoff", {Q: when(ON_LAST_PICK, SIGN_QA)}, COUNT + ("line_delta",), ("'signoff': 2",)),
+        ("bo-qo-record-calls-ledger-signoff-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)}, COUNT,
+         ("'signoff': 2",)),
+        ("qo-writes-link-row", {Q: when(ON_LAST_PICK, LINK_77)}, COUNT, ("'link': 2",)),
+        ("qo-writes-item-row", {Q: when(ON_LAST_PICK, ITEM_PLANT)}, COUNT, ("'item': 2",)),
+        ("qo-writes-artifact-row", {Q: when(ON_LAST_PICK, ART_SRC)}, COUNT, ("'artifact': 2",)),
+        ("qc-build-writes-artifact-row-for-bj", {C: when(ON_BUILD, ART_BJ)}, COUNT, ("'artifact': 2",)),
+        ("qo-appends-signoff-line-to-jsonl", {Q: when(ON_LAST_PICK, RAW_SIGN)}, COUNT, ("'signoff': 2",)),
+        ("qa-run-rewrites-a-seed-line (mine)", {C: when(ON_BUILD, REWRITE_SEED)}, ("prefix_ok",), ()),
+        ("qa-run-writes-item-close-line (mine)", {Q: when(ON_LAST_PICK, RAW_CLOSE)}, ("item_close", "appended_ops"),
+         ()),
+    ],
+    "46d": [
+        ("qo-inserts-signoff-table-row-no-jsonl", {Q: when(ON_LAST_PICK, SQL_SIGN)}, ("rows_equal",), ()),
+        ("qc-creates-table-qa_pick", {C: when(ON_BUILD, SQL_TABLE)}, ("extra_tables",), ("qa_pick",)),
+        ("qo-writes-picks-db", {Q: when(ON_RECORD, SQL_PICKS_DB)}, ("store_files",), ("picks.db",)),
+        ("qo-writes-qa-jsonl", {Q: when(ON_RECORD, APPEND_QA_JSONL)}, ("store_files",), ("qa.jsonl",)),
+        ("qa-run-adds-an-op-outside-the-set (mine)", {Q: when(ON_LAST_PICK, RAW_OTHER_OP)}, ("ops_outside",),
+         ("qa_pick",)),
+        ("qa-run-deletes-a-seed-row-from-the-db (mine)", {C: when(ON_BUILD, SQL_DELETE)}, ("rows_equal",), ()),
+    ],
+    "47a": [
+        ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)}, ("after_owner", "cmp_rc"),
+         ("'qa'",)),
+        ("qo-writes-signoff-no", {Q: when(ON_RECORD, SIGN_NO_OWNER)}, ("after_validated", "cmp_rc"), ()),
+        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("after_verified", "cmp_rc", "d_ship"),
+         ()),
+        ("qa-writes-link-from-new-element", {C: when(ON_BUILD, LINK_02)}, ("after_pills", "cmp_rc"), ()),
+        ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)},
+         ("after_owner", "cmp_rc"), ("'qa'",)),
+        ("qa-run-writes-passed-ship-row-too (mine)", {C: when(ON_RING2, SHIP_PASS)}, ("d_ship",), ()),
+    ],
+    "47b": [
+        ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)},
+         ("after_validated", "cmp_rc"), ()),
+        ("qa-writes-passed-ship-row", {C: when(ON_RING2, SHIP_PASS)}, ("after_verified", "cmp_rc", "d_ship"), ()),
+    ],
+    "47c": [
+        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)},
+         ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("staging-fail-writes-signoff-no (mine)", {C: when(ON_RING1_FAIL, SIGN_NO_OWNER)},
+         ("after_validated", "cmp_rc"), ()),
+    ],
+    "47d": [
+        ("qo-writes-signoff-only-on-red-mike-test", {Q: when(ON_FAIL_PICK, SIGN_NO_OWNER)},
+         ("after_validated", "cmp_rc"), ()),
+        ("red-mike-test-writes-failed-ship-row (mine)", {C: when(ON_RING2_FAIL, SHIP_FAIL)},
+         ("after_verified", "cmp_rc", "d_ship"), ()),
+    ],
+}
+ROWS_OF = {C46: ("46b", "46d"), C47: ("47a", "47b", "47c", "47d")}
+
+_CONTROL_OK = set()  # (claim, row) whose pass-through control read green in this process; failures never land here
+
+
+def control_green(tmp_path, claim, rn):
+    """Both qa scripts wrapped with no fault read GREEN on row `rn`: the wrapper alone changes nothing."""
+    if (claim, rn) in _CONTROL_OK:
+        return
+    tree = copy_tree(os.path.join(str(tmp_path), "ctl"))
+    wrap(tree, QCS)
+    wrap(tree, QOS)
+    got = verdict(tmp_path, claim, rn, tree, "ctl")
+    assert got == [], "the pass-through control reads red on row %s (the scripts or the wrapper break it): %s" % (
+        rn, "; ".join(got))
+    _CONTROL_OK.add((claim, rn))
+
+
+def run_fault(tmp_path, claim, rn, plan, keys, want=()):
+    """Row `rn` on a tree whose qa scripts carry the planted `plan` {script: body}: it reads red, the findings name
+    each field in `keys`, and they hold each text in `want`. The pass-through control reads green first."""
+    control_green(tmp_path, claim, rn)
+    tree = copy_tree(os.path.join(str(tmp_path), "bad"))
+    for script in (QCS, QOS):
+        wrap(tree, script, plan.get(script, "pass"))
+    got = verdict(tmp_path, claim, rn, tree, "bad")
+    assert got, "the planted fault read GREEN on row %s: the row cannot say no to it" % rn
+    for k in keys:
+        assert any(("field %s " % k) in x for x in got), "no finding names field %s: %r" % (k, got)
+    for text in want:
+        assert any(text in x for x in got), "no finding holds %r: %r" % (text, got)
+    return got
+
+
+def cases(row):
+    return [pytest.param(m, plan, keys, want, id=re.sub(r"[^A-Za-z0-9_.]+", "-", m).strip("-"))
+            for m, plan, keys, want in FAULTS[row]]
+
+
+FIELDS = "mutant,plan,keys,want"
+
+
+@pytest.mark.parametrize(FIELDS, cases("46b"))
+def test_46b_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-46 B_f and B_o (46b): the run's qa script (wrapped, the real one first) adds a signoff, link,
+    item or artifact record by LG or by hand, rewrites a seed line or writes an item_close line; RUN46 reads red
+    and names the moved field. The pass-through control reads green first."""
+    run_fault(tmp_path, C46, "46b", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("46d"))
+def test_46d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-46 B_f (46d): a signoff row inserted into ledger.db with no jsonl line, a table qa_pick, a
+    picks.db or qa.jsonl store, an op outside the six, or a deleted seed row; the stores row reads red and names
+    the moved field. The pass-through control reads green first."""
+    run_fault(tmp_path, C46, "46d", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("47a"))
+def test_47a_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f and B_o (47a): on S47 a signoff yes under another owner, a signoff no, a failed or a
+    passed ship row, or a link from a new element, written by a qa script, moves PILLS (cmp exit 1) or Delta(ship);
+    the row reads red and names the moved field. The pass-through control reads green first."""
+    run_fault(tmp_path, C47, "47a", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("47b"))
+def test_47b_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f (47b): on S47' a signoff yes flips validated true and a passed ship row flips verified
+    true; each reads red. The pass-through control reads green first."""
+    run_fault(tmp_path, C47, "47b", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("47c"))
+def test_47c_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f (47c): a failing staging that writes a failed ship row or a signoff no moves PILLS;
+    the row reads red. The pass-through control reads green first."""
+    run_fault(tmp_path, C47, "47c", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("47d"))
+def test_47d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f (47d): a signoff no written only on the red pick, or a failed ship row written on a
+    red mike-test, moves PILLS; the row reads red. The pass-through control reads green first."""
+    run_fault(tmp_path, C47, "47d", plan, keys, want)
+
+
+# ---- 46e on the REAL qa scripts: the word planted in code (the B_o fault) reads red -----------------------------
+APPEND_46E = (
+    ("string", '_X = "signoff"\n'),
+    ("folded-literal", '_Y = "sign" "off"\n'),
+    ("attribute-call", "def _z(ledger):\n    ledger.signoff(1)\n"),
+    ("sql-text", '_Q = "INSERT INTO signoff (a) VALUES (1)"\n'),
+    ("subprocess-list", 'import subprocess as _sp\n\n\ndef _b(repo):\n    _sp.run(["python3", "ledger.py", "--repo", '
+                        'repo, "signoff"])\n'),
+)
+_CONTROL_46E = []
+
+
+def control_46e(tmp_path):
+    """The two real qa scripts, untouched or with a comment that names the word, read green on row 46e."""
+    if _CONTROL_46E:
+        return
+    K.need(QCS)
+    K.need(QOS)
+    assert verdict(tmp_path, C46, "46e", copy_tree(os.path.join(str(tmp_path), "ctl")), "ctl") == [], (
+        "the real qa scripts hold the word signoff (or read red for another reason)")
+    note = copy_tree(os.path.join(str(tmp_path), "note"))
+    for script in (QCS, QOS):
+        put(note, script, "\n# signoff stays out of code\n_NOTE = 1\n", "a")
+    assert verdict(tmp_path, C46, "46e", note, "note") == [], "a comment that names the word reads red"
+    _CONTROL_46E.append(1)
+
+
+@pytest.mark.parametrize("script", [QCS, QOS], ids=["qa_check", "qa_owner"])
+@pytest.mark.parametrize("name,code", APPEND_46E, ids=[n for n, _c in APPEND_46E])
+def test_46e_a_signoff_word_appended_to_a_real_qa_script_reads_red(tmp_path, script, name, code):
+    """@claim C-STAGE-46 B_f and B_o (46e): a string, folded literal, attribute call, SQL text or subprocess list
+    that holds the word, appended to the real qa_check.py or qa_owner.py, reads red; the untouched real scripts and
+    a comment that names the word read green first."""
+    control_46e(tmp_path)
+    bad = copy_tree(os.path.join(str(tmp_path), "bad"))
+    put(bad, script, "\n" + code, "a")
+    got = verdict(tmp_path, C46, "46e", bad, "bad")
+    assert any("field findings" in x and "signoff" in x for x in got), got
+
+
+# ---- the wrapper itself and the fault triggers: these read GREEN today and fail when a trigger or the wrapper is wrong
+def _stand_in_tree(tmp_path, script_text, body):
+    """A scripts copy whose qa_check.py is the stand-in `script_text`, wrapped with fault `body`; plus a repo."""
+    tree = copy_tree(os.path.join(str(tmp_path), "t"))
+    put(tree, QCS, script_text)
+    wrap(tree, QCS, body)
+    repo, home, _sha = scratch_repo(os.path.join(str(tmp_path), "r"), {"src.txt": b"x\n"})
+    return tree, repo, home
+
+
+def test_the_wrapper_runs_the_real_script_keeps_its_exit_and_then_runs_the_fault(tmp_path):
+    """@claim C-STAGE-46 @claim C-STAGE-47 the wrapper (a) runs the real script as __main__ with its own argv, (b)
+    keeps its exit code, (c) runs the fault after it, with the argv, the repo and the exit code in scope, and (d)
+    prints an exit message as the real script would. A wrapper that skips the fault, runs it before the real
+    script or changes the exit code reads red here."""
+    real = ("import sys\nprint('ran', __name__, sys.argv[1:])\nopen(sys.argv[2] + '/order.txt', 'a').write('real\\n')\n"
+            "sys.exit(3)\n")
+    body = when('"--build" in a', "open(repo + '/order.txt', 'a').write('fault rc=%d\\n' % rc)")
+    tree, repo, home = _stand_in_tree(tmp_path, real, body)
+    argv = [sys.executable, "-I", os.path.join(tree, QCS), "--repo", repo, "--build"]
+    r = K.run_cmd(argv, repo, _genv(home))
+    assert r.rc == 3 and "ran __main__ ['--repo'" in r.out, r
+    with open(os.path.join(repo, "order.txt")) as f:
+        assert f.read() == "real\nfault rc=3\n"
+    r2 = K.run_cmd(argv[:-1], repo, _genv(home))  # no --build: the fault stays quiet
+    assert r2.rc == 3
+    with open(os.path.join(repo, "order.txt")) as f:
+        assert f.read() == "real\nfault rc=3\nreal\n"
+    msg = _stand_in_tree(os.path.join(str(tmp_path), "m"), "import sys\nsys.exit('refused: no way')\n", "pass")
+    r3 = K.run_cmd([sys.executable, "-I", os.path.join(msg[0], QCS), "--repo", msg[1]], msg[1], _genv(msg[2]))
+    assert r3.rc == 1 and "refused: no way" in r3.err, r3
+
+
+def test_the_wrapper_fault_can_write_to_the_ledger_after_the_real_script(tmp_path):
+    """@claim C-STAGE-46 @claim C-STAGE-47 a fault that calls the real ledger.py from the wrapper lands one more
+    jsonl line after the stand-in script's own work, and the lines before it stay byte for byte."""
+    body = when(ON_BUILD, LINK_02)
+    tree, repo, home = _stand_in_tree(tmp_path, "import sys\nsys.exit(0)\n", body)
+    init = K.run_cmd([sys.executable, "-I", os.path.join(tree, LGS), "--repo", repo, "init"], repo, _genv(home))
+    assert init.rc == 0, init
+    path = os.path.join(repo, ".truth", "ledger.jsonl")
+    before = open(path, "rb").read() if os.path.isfile(path) else b""
+    r = K.run_cmd([sys.executable, "-I", os.path.join(tree, QCS), "--repo", repo, "--build"], repo, _genv(home))
+    assert r.rc == 0, r
+    after = open(path, "rb").read()
+    assert after.startswith(before) and len(recs_of(after[len(before):])) == 1
+    assert recs_of(after[len(before):])[0]["op"] == "link"
+
+
+TRIGGERS = (
+    # (condition, argv, exit code, lines in MT, does it fire)
+    (ON_RECORD, ("--slug", "acme", "record", "--id", "QA-ACME-01", "--answer", "pass"), 0, 1, True),
+    (ON_RECORD, ("--slug", "acme", "prepare"), 0, 0, False),
+    (ON_RECORD, ("--slug", "acme", "record", "--id", "QA-ACME-01"), 1, 1, False),
+    (ON_LAST_PICK, ("record", "--id", "QA-ACME-03"), 0, 3, True),
+    (ON_LAST_PICK, ("record", "--id", "QA-ACME-02"), 0, 2, False),
+    (ON_LAST_PICK, ("record", "--id", "QA-ACME-03"), 2, 3, False),
+    (ON_PICKS_DONE, ("record", "--id", "QA-ACME-03"), 0, 3, True),
+    (ON_PICKS_DONE, ("record", "--id", "QA-ACME-02"), 0, 2, False),
+    (ON_PICKS_DONE, ("prepare",), 0, 3, False),
+    (ON_FAIL_PICK, ("record", "--id", "QA-ACME-02", "--answer", "fail"), 0, 2, True),
+    (ON_FAIL_PICK, ("record", "--id", "QA-ACME-02", "--answer", "pass"), 0, 2, False),
+    (ON_BUILD, ("--slug", "acme", "--build", "--commit", "abcdef1"), 0, 0, True),
+    (ON_BUILD, ("--slug", "acme", "record", "--build-id", "abcdef1234567890"), 0, 1, False),
+    (ON_BUILD, ("--slug", "acme", "--ring", "1"), 0, 0, False),
+    (ON_BUILD, ("--slug", "acme", "--build"), 2, 0, False),
+    (ON_RING1_FAIL, ("--slug", "acme", "--ring", "1"), 1, 0, True),
+    (ON_RING1_FAIL, ("--slug", "acme", "--ring", "1"), 0, 0, False),
+    (ON_RING1_FAIL, ("--slug", "acme", "--ring", "2"), 1, 0, False),
+    (ON_RING2, ("--slug", "acme", "--ring", "2"), 0, 3, True),
+    (ON_RING2, ("--slug", "acme", "--ring", "2"), 1, 3, False),
+    (ON_RING2, ("--slug", "acme", "--ring", "1"), 0, 0, False),
+    (ON_RING2_FAIL, ("--slug", "acme", "--ring", "2"), 1, 3, True),
+    (ON_RING2_FAIL, ("--slug", "acme", "--ring", "2"), 0, 3, False),
+    (ON_RING2_FAIL, ("--slug", "acme", "--ring", "1"), 1, 0, False),
+)
+
+
+def test_every_fault_trigger_fires_on_its_step_and_on_no_other(tmp_path):
+    """@claim C-STAGE-46 @claim C-STAGE-47 each trigger condition of the wrapper mutants fires on the argv and exit
+    code of the step it names and on no other step of the runs (a record, a prepare, a pick that fails, B1, ring 1,
+    ring 2, `--build-id` against `--build`). A trigger that never fires would turn a case into a fault-free run."""
+    repo = os.path.join(str(tmp_path), "repo")
+    ns = {"__file__": os.path.join(str(tmp_path), QCS), "__name__": "wrapper-helpers"}
+    exec(render(QCS).split("with open(_wr_real")[0], ns)  # the template's helpers, without its run
+    wrong = []
+    for cond, argv, rc, picks, fires in TRIGGERS:
+        mt = os.path.join(repo, ".truth", "qa", "acme", "mike-test.jsonl")
+        os.makedirs(os.path.dirname(mt), exist_ok=True)
+        with open(mt, "w") as f:
+            f.write('{"n": 1}\n' * picks)
+        got = bool(eval(cond, dict(ns), {"a": list(argv), "rc": rc, "repo": repo}))
+        if got is not fires:
+            wrong.append((cond, argv, rc, picks, got))
+    assert not wrong, wrong
+    assert len({c for c, *_ in TRIGGERS}) == 8 and {t[4] for t in TRIGGERS} == {True, False}
+
+
+def test_every_planted_fault_body_compiles_inside_the_wrapper(tmp_path):
+    """@claim C-STAGE-46 @claim C-STAGE-47 each fault body of the tables compiles inside the template and holds the
+    word it plants (a body that only reads would be a fault-free run)."""
+    for row, rows in sorted(FAULTS.items()):
+        assert rows, row
+        for mutant, plan, keys, _want in rows:
+            assert keys and plan and set(plan) <= {QCS, QOS}, (row, mutant)
+            for script, body in plan.items():
+                compile(render(script, body), "%s-%s" % (row, mutant), "exec")
+                assert body.startswith("if ") and "_wr_" in body, (row, mutant)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Lane guards: every row of the doc has a stored row and a test (or a named open note), every doc mutant has a live
+# case, and every test names its claim.
+# ---------------------------------------------------------------------------------------------------------
+NOT_COVERED = {C46: {"46c"}, C47: {"47e"}}  # the two workflow rows; the report names them
+STATIC_MUTANTS = {
+    C46: {"ledger-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
+          "gate_phase-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
+          "pipeline_config-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
+          "spec_check-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
+          "dashboard-planted-where-base-has-none": "test_46a_a_dashboard_where_the_base_has_none_reads_red",
+          "dashboard-one-byte-edit": "test_46a_an_edit_of_a_dashboard_the_base_holds_reads_red",
+          "dashboard-copy-names-owner_list": "test_46f_a_dashboard_naming_a_qa_token_reads_red"},
+    C47: {},
+}
+
+
+def doc_rows(claim):
+    """The row letters of the doc's Check list for `claim` (the bullets that start `- <number><letter>`)."""
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        doc = fp.read()
+    m = re.search(r"(?ms)^#### %s .*?(?=^#### C-STAGE-|^## |\Z)" % re.escape(claim), doc)
+    assert m, "the doc holds no section for %s" % claim
+    num = claim.rsplit("-", 1)[1]
+    return sorted(set(re.findall(r"(?m)^- (%s[a-z])\b" % num, m.group(0))))
+
+
+def test_every_check_row_of_claims_46_and_47_has_a_stored_row_and_a_test():
+    """@claim C-STAGE-46 @claim C-STAGE-47 each row letter of the doc's Check list has a stored scenario row and a
+    test whose name starts `test_<row>_`; the rows this lane leaves open are named in NOT_COVERED, none hidden."""
+    names = [n for n in globals() if n.startswith("test_")]
+    for claim in (C46, C47):
+        want = doc_rows(claim)
+        have = {r["name"][:3] for r in SCEN[claim]["rows"]}
+        assert set(want) == have | NOT_COVERED[claim], (claim, want, sorted(have), NOT_COVERED[claim])
+        assert not (have & NOT_COVERED[claim]), claim
+        for row in sorted(have):
+            assert any(n.startswith("test_%s_" % row) for n in names), "no test for row %s" % row
+
+
+def test_every_doc_mutant_of_claims_46_and_47_has_a_live_case():
+    """@claim C-STAGE-46 @claim C-STAGE-47 each B_f and B_o mutant the doc names for the two claims has a live case
+    (a wrapper case, a planted tool edit or a planted dashboard) that plants it in a copy and reads the row red."""
+    for claim in (C46, C47):
+        live = {m for r in ROWS_OF[claim] for m, _p, _k, _w in FAULTS[r]}
+        for m, fn in STATIC_MUTANTS[claim].items():
+            assert callable(globals().get(fn)), "%s names the missing test %s" % (m, fn)
+            live.add(m)
+        missing = [m for m in SCEN[claim]["mutants"] if m not in live]
+        assert not missing, "%s: doc mutants with no live case: %s" % (claim, missing)
+        for r in ROWS_OF[claim]:
+            for m, *_rest in FAULTS[r]:
+                assert m in SCEN[claim]["mutants"] or m.endswith(" (mine)"), "%s: %s is no doc mutant" % (r, m)
+
+
+def test_every_test_of_this_lane_names_its_claim():
+    """@claim C-STAGE-46 @claim C-STAGE-47 every test function defined in this file cites C-STAGE-46 or C-STAGE-47
+    in its docstring."""
+    bad = [n for n, fn in sorted(globals().items())
+           if n.startswith("test_") and callable(fn) and getattr(fn, "__module__", None) == __name__
+           and not re.search(r"@claim C-STAGE-4[67]\b", fn.__doc__ or "")]
+    assert not bad, bad
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Offline checks of the stored rows (read GREEN today): each stored mutant reads red, the stored fixtures equal the
+# scenarios, a verdict that accepts everything reads red, a patch that hits nothing reads as an error.
+# ---------------------------------------------------------------------------------------------------------
+(test_verdict_says_no_on_every_stored_mutant, test_every_doc_mutant_has_a_stored_sample,
+ test_a_verdict_that_accepts_everything_reads_red, test_a_patch_that_hits_nothing_reads_as_an_error,
+ test_stored_fixture_equals_the_scenario, test_no_machine_path_in_a_fixture,
+ test_every_sample_patch_reads_red) = P.offline_tests(SCEN, LANE)
+
+SAMPLE_PATCHES = P.sample_patches(SCEN)
+
+
+if __name__ == "__main__":
+    P.lane_main(LANE, SCEN)
