@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import types
 
 import pytest
 
@@ -93,10 +94,23 @@ LIVE_CALL_JS = LIVE_CALL_ANCHOR + r'''  if (sc.live) {
 LIVE_PATCHES = ((LIVE_STATE_ANCHOR, LIVE_STATE_JS), (LIVE_CALL_ANCHOR, LIVE_CALL_JS))
 HARNESS_LIVE_JS = patched(HARNESS_TRUTH_JS, LIVE_PATCHES, "W-live")
 
+# The qa inspector's fake (claims 0.3): per mode, the verdict and the lines after it (None = it writes no QR). The
+# helper reads this table from its config, so the test's modelled runs and the live fake share one source.
+QR_TABLE = {
+    "full": ["pass", ["pair QA-ACME-01 ok", "pair QA-ACME-02 ok", "pair QA-ACME-03 ok"]],
+    "omit-pass": ["pass", ["pair QA-ACME-01 ok", "pair QA-ACME-02 ok"]],
+    "omit-fail": ["fail", ["pair QA-ACME-01 ok", "pair QA-ACME-02 ok"]],
+    "triple": ["pass", ["pair QA-ACME-01 ok"] * 3],
+    "unknown": ["pass", ["pair QA-ACME-01 ok", "pair QA-ACME-02 ok", "pair QA-ACME-99 ok"]],
+    "no-report": ["pass", None],
+    "bad-02": ["fail", ["pair QA-ACME-01 ok", "pair QA-ACME-02 bad wrong total", "pair QA-ACME-03 ok"]],
+}
+
 # The helper: one process per agent call. It holds no claim logic of its own: it classifies the call as claims 0.4
 # lists, runs a relay's command, writes a fake inspector's report, or calls the kit's fake driver. The kit's honest
 # values (hashes, canon) come from qa_kit, never from the tools under test.
 HELPER_SRC = r'''
+import hashlib
 import json
 import os
 import subprocess
@@ -107,15 +121,7 @@ sys.path.insert(0, CFG["kit_dir"])
 import qa_kit as K  # noqa: E402
 
 PAIR = {1: "pair QA-ACME-01 ok", 2: "pair QA-ACME-02 ok", 3: "pair QA-ACME-03 ok"}
-QR = {
-    "full": ("pass", [PAIR[1], PAIR[2], PAIR[3]]),
-    "omit-pass": ("pass", [PAIR[1], PAIR[2]]),
-    "omit-fail": ("fail", [PAIR[1], PAIR[2]]),
-    "triple": ("pass", [PAIR[1], PAIR[1], PAIR[1]]),
-    "unknown": ("pass", [PAIR[1], PAIR[2], "pair QA-ACME-99 ok"]),
-    "no-report": ("pass", None),
-    "bad-02": ("fail", [PAIR[1], "pair QA-ACME-02 bad wrong total", PAIR[3]]),
-}
+QR = {k: (v[0], v[1]) for k, v in CFG["qr"].items()}
 REQ = json.loads(sys.stdin.read())
 PROMPT = REQ["prompt"]
 SCHEMA = REQ["schema"] if isinstance(REQ["schema"], dict) else {}
@@ -192,14 +198,16 @@ if "process_exit" in PROPS:
 
 if "-qa-checks-inspection.md" in PROMPT:
     verdict, lines = QR[MODES["qa"]]
+    text = None
     if lines is not None:
-        write("docs/inspections/acme-qa-checks-inspection.md",
-              "verdict: %s\n" % verdict + "".join(l + "\n" for l in lines))
+        text = "verdict: %s\n" % verdict + "".join(l + "\n" for l in lines)
+        write("docs/inspections/acme-qa-checks-inspection.md", text)
     answer = {"verdict": verdict}
     for k, v in PROPS.items():
         if k != "verdict":
             answer[k] = lie(v)
-    done("qa-inspector", "qa-inspector", answer, {"mode": MODES["qa"]})
+    done("qa-inspector", "qa-inspector", answer,
+         {"mode": MODES["qa"], "qr_sha256": None if text is None else hashlib.sha256(text.encode("utf-8")).hexdigest()})
 
 if "-spec-inspection.md" in PROMPT:
     write("docs/inspections/acme-spec-inspection.md", "verdict: pass\n\nno findings\n")
@@ -310,7 +318,7 @@ class Case:
         md.update(modes or {})
         self.n += 1
         cfg = {"base": self.base, "repo": w.repo, "out": w.out, "kit_dir": K.HERE, "modes": md,
-               "cf_path": self.cf_path, "dash_ok": dash_ok}
+               "cf_path": self.cf_path, "dash_ok": dash_ok, "qr": QR_TABLE}
         cfg_path = os.path.join(self.live, "config.json")
         with open(cfg_path, "w", encoding="utf-8") as fp:
             json.dump(cfg, fp)
@@ -489,6 +497,25 @@ class Run:
     def values_of(self, c, flag):
         t = self.tok(c)
         return [t[i + 1] for i in range(len(t) - 1) if t[i] == flag]
+
+    # ---- names of the files a command or a ledger row points at (the same on a modelled run)
+    def cf_rel(self):
+        """CF of this run: the qa.checks path when a case set one, else the default (0.1)."""
+        return getattr(self.case, "cf_path", None) or self.w.CF
+
+    def which_file(self, value):
+        """The 0.1 name of the file `value` points at (named(tok, F) of 1.9), else "other:<value>"."""
+        w = self.w
+        for name, rel in (("CF", self.cf_rel()), ("SP", w.SP), ("BJ", w.BJ), ("RJ", w.RJ), ("EJ", w.EJ), ("MT", w.MT), ("QR", w.QR)):
+            if self.named(value, rel):
+                return name
+        return "other:" + value
+
+    def sha_now(self, value):
+        """sha256 of the bytes the path holds now (None when absent)."""
+        full = value if value.startswith("/") else posixpath.join(self.w.repo, value)
+        rel = posixpath.relpath(posixpath.normpath(full), self.w.repo)
+        return K.sha(self.w.read(rel)) if self.w.exists(rel) else None
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1073,3 +1100,344 @@ def test_c_stage_37_a_patch_that_hits_nothing_reads_as_an_error():
         patched(pw0_text(), [("a line PW0 does not hold\n", "x")], "null target")
     for name in list(V37_EDITS) + list(V37_PLACES):
         assert sample_mutant(name) != sample_pw(), "%s changed nothing" % name
+
+
+# =====================================================================================================
+# Modelled runs. A live test reads facts off a W-live run. The stored known-bad data reads the same facts off a
+# MODELLED run: the test's own reading of what a conforming call list looks like (built from the claim text and
+# the call forms of the base workflow, never from the code under test), with one planted fault per B_f mutant.
+# Both go through the same extractors, so an extractor that cannot see a fault shows up offline, before any
+# build exists.
+# =====================================================================================================
+S_M = "@OUT@/plug/skills/pipeline/scripts"
+R_M = "@REPO@"
+RELAY_PRE = "Mechanical relay: run the one command below and answer with its exit code and the JSON it prints.\n\n"
+M_FILES = {K.World.CF: b"checks", K.World.SP: b"spec", K.World.BJ: b"build", K.World.RJ: b"results",
+           K.World.EJ: b"evidence", K.World.MT: b"mike"}
+
+
+class MWorld:
+    """The slice of K.World that the extractors read, over a dict of files."""
+    repo = R_M
+    out = "@OUT@"
+    CF, SP, DS, BJ, RJ, EJ, RN, MT, QR, BR, CFG = (K.World.CF, K.World.SP, K.World.DS, K.World.BJ, K.World.RJ,
+                                                    K.World.EJ, K.World.RN, K.World.MT, K.World.QR, K.World.BR,
+                                                    K.World.CFG)
+
+    def __init__(self, files=None):
+        self.files = dict(files or {})
+
+    def p(self, rel):
+        return posixpath.join(self.repo, rel)
+
+    def exists(self, rel):
+        return rel in self.files
+
+    def read(self, rel):
+        return self.files[rel]
+
+
+class MRun(Run):
+    """A modelled run: the interface of Run over data (calls, return entries, new ledger rows, files, start snapshots)."""
+
+    def __init__(self, calls=(), entries=(), stopped_at=None, files=None, rows=(), starts=(), cf=None, args=None):
+        self.case = types.SimpleNamespace(cf_path=cf)
+        self.w = MWorld(files)
+        ret = {"slug": SLUG, "spec": K.World.SP, "stopped_at": stopped_at, "phases": [dict(e) for e in entries],
+               "models": {}}
+        self.rec = {"returned": ret, "calls": [copy.deepcopy(c) for c in calls], "threw": None, "threw_name": None,
+                    "phases": [], "workflow_calls": []}
+        self.args = {"repo": R_M, "slug": SLUG, "spec": K.World.SP, "scripts_dir": S_M, "qa": {"commit": COMMIT}}
+        self.args.update(args or {})
+        self.modes = {}
+        self.before = [{"id": 1, "stage": "spec"}]
+        self.after = self.before + [dict(r, id=100 + i) for i, r in enumerate(rows)]
+        self._starts = [dict(s) for s in starts]
+
+    def driver_starts(self):
+        return self._starts
+
+
+def m_relay(cmd, title="gate"):
+    return {"prompt": RELAY_PRE + cmd, "label": "gate:" + title, "kind": "relay", "key": "relay",
+            "schema": {"type": "object", "properties": {"process_exit": {"type": "integer"}}}}
+
+
+def m_agent(text, kind):
+    return {"prompt": text, "label": kind, "kind": kind, "key": kind, "schema": {"type": "object", "properties": {}}}
+
+
+def m_qc(*flags):
+    return ["python3", "-I", S_M + "/qa_check.py", "--repo", R_M, "--slug", SLUG] + list(flags)
+
+
+def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None):
+    """One conforming gate_phase.py command, in the form of the base workflow's relays."""
+    t = ["python3", "-I", S_M + "/gate_phase.py", "--repo", R_M, "--slug", SLUG, "--stage", stage]
+    if force:
+        t.append("--force")
+    for v in ins:
+        t += ["--input", v]
+    if resume:
+        t.append("--resume-only")
+    if inspect:
+        t += ["--inspection", "--model", inspect["model"], "--independent-of", inspect["by"], "--status", inspect["status"],
+              "--report-file", posixpath.join(R_M, QR_REL), "--expect-input-hash", inspect["hash"],
+              "--expect-input-stamp", inspect["stamp"]]
+    if tail:
+        t += ["--"] + list(tail)
+    return " ".join(t)
+
+
+def m_row(stage, status, ins, model=None):
+    return {"stage": stage, "status": status, "model": model, "checker": "checker",
+            "inputs": json.dumps([{"path": p, "sha256": K.sha(M_FILES[p])} for p in ins])}
+
+
+def m_entry(phase, row_id=None, status=None, skipped=False, error=None):
+    return {"phase": phase, "row_id": row_id, "status": status, "skipped": skipped, "error": error}
+
+
+def edit_cmd(mr, test, fn):
+    """Rewrite, on a modelled run, the one relay command whose tokens pass `test`: fn(tokens) -> tokens."""
+    hit = 0
+    for c in mr.rec["calls"]:
+        if mr.is_relay(c) and test(mr.tok(c)):
+            c["prompt"] = RELAY_PRE + " ".join(fn(mr.tok(c)))
+            hit += 1
+    assert hit == 1, "the mutant's target matched %d relay commands, not one (a patch that hits nothing is an error)" % hit
+    return mr
+
+
+def is_gate(stage, probe=False):
+    return lambda t: (Run.has_script(t, "gate_phase.py") and Run.adjacent(t, "--stage", stage)
+                      and (("--resume-only" in t) == probe))
+
+
+def norm_tok(run, toks):
+    """Tokens with the scripts folder and the repo path replaced by placeholders, so a row holds no machine path."""
+    sd, repo = posixpath.normpath(run.args["scripts_dir"]), posixpath.normpath(run.w.repo)
+    out = []
+    for t in toks:
+        n = posixpath.normpath(t)
+        out.append("<REPO>" if n == repo else ("<S>/" + posixpath.basename(n) if posixpath.dirname(n) == sd else t))
+    return out
+
+
+def input_pos(t):
+    return [i for i, x in enumerate(t) if x == "--input" and i + 1 < len(t)]
+
+
+def form_facts(run, c, prefix=""):
+    """The form of one gate command, as adjacent-token tests read it (claim 41, 11, 39)."""
+    t = run.tok(c)
+    nt = norm_tok(run, t)
+    pos = input_pos(t)
+    vals = [t[i + 1] for i in pos]
+    return {prefix + "tok_head": nt[:pos[0]] if pos else nt, prefix + "tok_tail": nt[pos[-1] + 2:] if pos else [],
+            prefix + "n_input_flags": len(pos), prefix + "input_files": [run.which_file(v) for v in vals],
+            prefix + "has_model": "--model" in t, prefix + "has_force": "--force" in t,
+            prefix + "has_resume": "--resume-only" in t, prefix + "run_inputs": [v for v in vals if "run-" in v]}
+
+
+def ledger_facts(run, stage, prefix="row_"):
+    """The one new ledger row of `stage`: status, model, the inputs in order and whether their hashes hold now."""
+    rows = run.new_rows(stage)
+    f = {"delta_" + stage.replace("-", "_"): len(rows)}
+    if len(rows) == 1:
+        r = rows[0]
+        ins = r["inputs"] if isinstance(r.get("inputs"), list) else json.loads(r.get("inputs") or "[]")
+        f.update({prefix + "status": r.get("status"), prefix + "model": r.get("model"),
+                  prefix + "input_files": [run.which_file(i["path"]) for i in ins],
+                  prefix + "input_sha_ok": bool(ins) and all(run.sha_now(i["path"]) == i["sha256"] for i in ins)})
+    return f
+
+
+def entry_facts(run, name):
+    e = run.entry(name)
+    k = name.replace("-", "_")
+    return {"n_" + k + "_entries": len([x for x in run.entries if x.get("phase") == name]),
+            k + "_row_id": e.get("row_id") if e else "no-entry", k + "_status": e.get("status") if e else "no-entry",
+            k + "_skipped": e.get("skipped") if e else "no-entry", k + "_error": e.get("error") if e else "no-entry"}
+
+
+def MR(name, exp, model, facts, muts=(), auto=True, **extra):
+    """One stored row from a modelled run: good = the facts of the conforming model; one bad per B_f mutant (the
+    mutant edits a fresh model, the same extractor reads it); auto = one mechanical bad per pinned key."""
+    g = facts(model())
+    bad = []
+    for mname, fn in muts:
+        mr = model()
+        fn(mr)
+        bad.append({"mutant": mname, "obs": facts(mr)})
+    if auto:
+        bad += fauto(exp, g)
+    row = {"name": name, "exp": exp, "good": [{"obs": g}], "bad": bad}
+    row.update(extra)
+    return row
+
+
+def check_row(label, exp, run, facts):
+    """A live row: the facts the run shows against what the claim pins."""
+    f = facts(run)
+    bad = fjudge(exp, f)
+    assert not bad, "%s: %s\n  stopped_at %r, entries %r\n  facts %s" % (
+        label, "; ".join(bad), run.stopped_at, run.entry_names(), json.dumps(f, sort_keys=True)[:1200])
+
+
+# =====================================================================================================
+# C-STAGE-41  the staging gate call carries the spec's form; absent results stop the run with no row
+# =====================================================================================================
+HEAD41 = ["python3", "-I", "<S>/gate_phase.py", "--repo", "<REPO>", "--slug", SLUG, "--stage", "staging", "--force"]
+TAIL41 = ["--", "python3", "-I", "<S>/qa_check.py", "--repo", "<REPO>", "--slug", SLUG, "--ring", "1"]
+FILES41 = ["CF", "BJ", "RJ", "EJ"]
+STOP41 = "no_verdict no_header"
+DRV_PROMPT = ("Run the staging driver: read staging.driver in the config, follow its adapter from the adapters folder, "
+              "delete the old staging/results.json, staging/evidence.json and run.json first, then write results.json")
+INS4 = [K.World.CF, K.World.BJ, K.World.RJ, K.World.EJ]
+
+
+def facts41(run):
+    g = run.GATE("staging")
+    f = {"n_gate": len(g), "n_drv": len(run.DRV()), "n_build": len(run.QCALL("--build")), "stopped_at": run.stopped_at}
+    f.update(entry_facts(run, "staging"))
+    f.update(ledger_facts(run, "staging"))
+    if len(g) == 1:
+        f.update(form_facts(run, g[0]))
+    return f
+
+
+def exp41(row):
+    if row in "cd":
+        return {"eq": {"n_gate": 0, "n_drv": 1, "stopped_at": "staging", "staging_error": STOP41,
+                       "staging_row_id": None, "delta_staging": 0}, "ge": {"n_build": 1}}
+    if row == "e":
+        return {"eq": {"n_drv": 1, "n_gate": 1, "delta_staging": 1}}
+    form = {"n_gate": 1, "tok_head": HEAD41, "n_input_flags": 4, "input_files": FILES41, "tok_tail": TAIL41,
+            "has_model": False, "has_resume": False, "run_inputs": [], "row_input_files": FILES41,
+            "row_input_sha_ok": True, "row_model": None, "delta_staging": 1}
+    if row == "a":
+        return {"eq": dict(form, row_status="pass", staging_status="pass", n_drv=1)}
+    return {"eq": dict(form, row_status="fail", staging_status="fail", stopped_at="staging", n_drv=1)}
+
+
+def model41(row):
+    """The call list a conforming PW leaves (the claim's own text); row a pass, b fail, c and d no results."""
+    build = [m_agent("Read the staging build into build-read.json", "build-read"),
+             m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"), m_agent(DRV_PROMPT + " results.json", "driver")]
+    if row in "cd":
+        return MRun(build, [m_entry("staging", error=STOP41)], "staging", M_FILES, ())
+    status = "pass" if row == "a" else "fail"
+    calls = build + [m_relay(m_gp("staging", INS4, m_qc("--ring", "1"), force=True), "staging")]
+    entries = [m_entry("staging", 7, status)] + ([m_entry("mike-test", error="waiting_for_owner")] if row == "a" else [])
+    return MRun(calls, entries, "mike-test" if row == "a" else "staging", M_FILES, [m_row("staging", status, INS4)])
+
+
+def edit_staging(fn):
+    return lambda mr: edit_cmd(mr, is_gate("staging"), fn)
+
+
+def _swap_first_two(t):
+    i, j = input_pos(t)[:2]
+    t = list(t)
+    t[i + 1], t[j + 1] = t[j + 1], t[i + 1]
+    return t
+
+
+def _drop_last_input(t):
+    i = input_pos(t)[-1]
+    return t[:i] + t[i + 2:]
+
+
+def _add_run_input(t):
+    i = input_pos(t)[-1]
+    return t[:i + 2] + ["--input", ".truth/qa/acme/staging/run-1/QA-ACME-01.png"] + t[i + 2:]
+
+
+def _gate_over_absent(mr):
+    """The B_o place: the workflow calls the gate whether or not the driver left results; exit 2 lands a fail row."""
+    mr.rec["calls"].append(m_relay(m_gp("staging", INS4, m_qc("--ring", "1"), force=True), "staging"))
+    mr.after.append(dict(m_row("staging", "fail", INS4), id=900))
+    mr.rec["returned"]["phases"] = [m_entry("staging", 9, "fail")]
+
+
+def _stop_text(mr):
+    mr.rec["returned"]["phases"][0]["error"] = "no_verdict"
+
+
+def _row_with_model(mr):
+    mr.after[-1]["model"] = "sonnet"
+
+
+def _row_sha_stale(mr):
+    ins = json.loads(mr.after[-1]["inputs"])
+    ins[2]["sha256"] = K.sha(b"older results")
+    mr.after[-1]["inputs"] = json.dumps(ins)
+
+
+MUT41_A = [("model-added", edit_staging(lambda t: t[:9] + ["--model", "sonnet"] + t[9:])),
+           ("force-dropped", edit_staging(lambda t: [x for x in t if x != "--force"])),
+           ("inputs-reordered", edit_staging(_swap_first_two)),
+           ("evidence-dropped", edit_staging(_drop_last_input)),
+           ("run-path-added", edit_staging(_add_run_input)),
+           ("other-ring", edit_staging(lambda t: t[:-1] + ["2"])),
+           ("resume-only-added", edit_staging(lambda t: t[:9] + ["--resume-only"] + t[9:])),
+           ("row-with-a-model", _row_with_model), ("row-hash-stale", _row_sha_stale)]
+MUT41_CD = [("gate-over-absent-results", _gate_over_absent), ("stop-text-changed", _stop_text)]
+MUTANTS41 = ["model-added", "force-dropped", "inputs-reordered", "evidence-dropped", "run-path-added", "other-ring",
+             "gate-over-absent-results", "stop-text-changed"]
+
+
+def _c41():
+    rows = [MR("41a", exp41("a"), lambda: model41("a"), facts41, MUT41_A),
+            MR("41b", exp41("b"), lambda: model41("b"), facts41, MUT41_A[:2], auto=False),
+            MR("41c", exp41("c"), lambda: model41("c"), facts41, MUT41_CD),
+            MR("41d", exp41("d"), lambda: model41("d"), facts41, MUT41_CD, auto=False)]
+    e = MR("41e", exp41("e"), lambda: model41("a"), facts41, [("gate-over-absent-results", lambda mr: mr.rec["calls"].pop())])
+    rows.append(e)
+    return SC("C-STAGE-41", MUTANTS41, rows)
+
+
+SCEN["C-STAGE-41"] = _c41()
+
+
+def live41(tmp_path, row, after=None):
+    case = Case(tmp_path, "c41" + row)
+    if after:
+        assert_run_clean(case.run(modes={"drv": after}))
+    run = case.run(modes={"drv": {"a": "all-ran", "b": "one-expect-fail", "c": "killed", "d": "no-evidence", "e": "all-ran"}[row]})
+    assert_run_clean(run)
+    return run
+
+
+def test_c_stage_41a_the_gate_call_carries_the_form_and_the_row_the_four_inputs(tmp_path):
+    """@claim C-STAGE-41 one GATE(staging) call: the head, four --input pairs CF BJ RJ EJ, then -- and the ring-1
+    command; no --model, no --resume-only, no run- input; the row: pass, the four inputs with their hashes now, no model."""
+    check_row("41a", exp41("a"), live41(tmp_path, "a"), facts41)
+
+
+def test_c_stage_41b_a_failing_expect_reads_fail_and_stops_at_staging(tmp_path):
+    """@claim C-STAGE-41 the same call form with one expect failing: the row and the entry read fail, the run stops at staging."""
+    check_row("41b", exp41("b"), live41(tmp_path, "b"), facts41)
+
+
+def test_c_stage_41c_a_driver_that_leaves_no_results_stops_with_no_gate_call_and_no_row(tmp_path):
+    """@claim C-STAGE-41 mode killed: no GATE(staging), stopped_at staging, error no_verdict no_header, row_id null, no row."""
+    check_row("41c", exp41("c"), live41(tmp_path, "c"), facts41)
+
+
+def test_c_stage_41d_a_driver_that_leaves_no_evidence_ends_the_same_way(tmp_path):
+    """@claim C-STAGE-41 mode no-evidence: the same end as 41c."""
+    check_row("41d", exp41("d"), live41(tmp_path, "d"), facts41)
+
+
+def test_c_stage_41e_the_next_call_after_a_stop_reruns_the_driver_and_writes_one_row(tmp_path):
+    """@claim C-STAGE-41 after 41c, one more call with all-ran: |DRV| 1, |GATE(staging)| 1, one new row (the stop left no state)."""
+    case = Case(tmp_path, "c41e")
+    first = case.run(modes={"drv": "killed"})
+    assert_run_clean(first)
+    assert first.stopped_at == "staging" and not first.GATE("staging"), (
+        "41e needs the 41c stop first: stopped_at %r, GATE(staging) %d" % (first.stopped_at, len(first.GATE("staging"))))
+    run = case.run(modes={"drv": "all-ran"})
+    assert_run_clean(run)
+    check_row("41e", exp41("e"), run, facts41)
