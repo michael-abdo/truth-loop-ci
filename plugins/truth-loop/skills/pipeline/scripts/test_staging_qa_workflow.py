@@ -489,3 +489,193 @@ class Run:
     def values_of(self, c, flag):
         t = self.tok(c)
         return [t[i + 1] for i in range(len(t) - 1) if t[i] == flag]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The facts verdict. A live test reads facts off a W-live run (extractors below), a row's `exp` says what the claim
+# pins about them, and `fjudge` returns the list of violations. The same verdict reads the stored known-bad data:
+# the modelled effect of each B_f mutant must read red, a verdict that accepts everything must read red, and so on.
+# exp kinds: eq {fact: value} | ge {fact: n} | has {fact: [items]} | lacks {fact: [items]} | prefix {fact: text}
+#            | nonblank [fact] | true [fact] | false [fact] | order {fact: [items]}
+# ---------------------------------------------------------------------------------------------------------
+FKINDS = {"eq", "ge", "has", "lacks", "prefix", "nonblank", "true", "false", "order"}
+MISSING = object()
+
+
+def _fget(obs, fact):
+    return obs.get(fact, MISSING)
+
+
+def fjudge(exp, obs):
+    unknown = sorted(set(exp) - FKINDS)
+    if unknown:
+        raise AssertionError("unknown expectation kinds %r (a typo would silently drop an assertion)" % (unknown,))
+    out = []
+    for fact, want in exp.get("eq", {}).items():
+        got = _fget(obs, fact)
+        if got is MISSING or got != want:
+            out.append("%s: %s != %r" % (fact, "missing" if got is MISSING else repr(got)[:300], want))
+    for fact, n in exp.get("ge", {}).items():
+        got = _fget(obs, fact)
+        if got is MISSING or not isinstance(got, (int, float)) or isinstance(got, bool) or got < n:
+            out.append("%s: %s is not at least %r" % (fact, "missing" if got is MISSING else repr(got)[:300], n))
+    for fact, items in exp.get("has", {}).items():
+        got = _fget(obs, fact)
+        for it in items:
+            if got is MISSING or not isinstance(got, (list, str)) or it not in got:
+                out.append("%s lacks %r (has %s)" % (fact, it, "missing" if got is MISSING else repr(got)[:300]))
+    for fact, items in exp.get("lacks", {}).items():
+        got = _fget(obs, fact)
+        if got is MISSING or not isinstance(got, (list, str)):
+            out.append("%s: missing or not a list" % fact)
+            continue
+        for it in items:
+            if it in got:
+                out.append("%s holds %r (%s)" % (fact, it, repr(got)[:300]))
+    for fact, text in exp.get("prefix", {}).items():
+        got = _fget(obs, fact)
+        if not isinstance(got, str) or not got.startswith(text):
+            out.append("%s: %s lacks prefix %r" % (fact, "missing" if got is MISSING else repr(got)[:300], text))
+    for fact in exp.get("nonblank", []):
+        got = _fget(obs, fact)
+        if not isinstance(got, str) or not got.strip():
+            out.append("%s: %s is blank" % (fact, "missing" if got is MISSING else repr(got)[:300]))
+    for fact in exp.get("true", []):
+        if not _fget(obs, fact) or _fget(obs, fact) is MISSING:
+            out.append("%s: %s is not true" % (fact, "missing" if _fget(obs, fact) is MISSING else repr(_fget(obs, fact))))
+    for fact in exp.get("false", []):
+        got = _fget(obs, fact)
+        if got is MISSING or got:
+            out.append("%s: %s is not false" % (fact, "missing" if got is MISSING else repr(got)[:300]))
+    for fact, items in exp.get("order", {}).items():
+        got = _fget(obs, fact)
+        pos, at = [], 0
+        if got is MISSING or not isinstance(got, list):
+            out.append("%s: missing or not a list" % fact)
+            continue
+        for it in items:
+            try:
+                at = got.index(it, at)
+            except ValueError:
+                pos = None
+                break
+            pos.append(at)
+            at += 1
+        if pos is None:
+            out.append("%s lacks %r in that order (has %s)" % (fact, items, repr(got)[:400]))
+    return out
+
+
+def fsynth(exp):
+    """The facts a conforming run shows, built from the row's expectation alone (doc literals)."""
+    o = {}
+    for fact, want in exp.get("eq", {}).items():
+        o[fact] = want
+    for fact, n in exp.get("ge", {}).items():
+        o[fact] = n
+    for fact, items in exp.get("has", {}).items():
+        base = o.get(fact, [] if not isinstance(items, str) else "")
+        o[fact] = list(base) + [x for x in items if x not in base]
+    for fact, items in exp.get("lacks", {}).items():
+        o.setdefault(fact, [])
+    for fact, text in exp.get("prefix", {}).items():
+        o[fact] = text + "x"
+    for fact in exp.get("nonblank", []):
+        o[fact] = "x"
+    for fact in exp.get("true", []):
+        o[fact] = True
+    for fact in exp.get("false", []):
+        o[fact] = False
+    for fact, items in exp.get("order", {}).items():
+        o[fact] = list(items)
+    return o
+
+
+def _dc(x):
+    return json.loads(json.dumps(x))
+
+
+def derive(good, ov):
+    o = _dc(good)
+    o.update(_dc(ov))
+    return o
+
+
+def _changed(v):
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, int):
+        return v + 1
+    if v is None:
+        return "x"
+    if isinstance(v, str):
+        return v + "x"
+    if isinstance(v, list):
+        return v + ["x"]
+    return "other"
+
+
+def fauto(exp, good):
+    """One mechanical mutant per pinned key, so every pinned key shows it can say NO."""
+    bad = []
+
+    def add(name, **ch):
+        bad.append({"mutant": "auto:" + name, "obs": derive(good, ch)})
+
+    for fact, want in exp.get("eq", {}).items():
+        add("eq-" + fact, **{fact: _changed(want)})
+    for fact, n in exp.get("ge", {}).items():
+        if n >= 1:
+            add("ge-" + fact, **{fact: n - 1})
+    for fact, items in exp.get("has", {}).items():
+        for i, it in enumerate(items):
+            have = good[fact]
+            add("has-%s-%d" % (fact, i), **{fact: ([x for x in have if x != it] if isinstance(have, list) else have.replace(it, ""))})
+    for fact, items in exp.get("lacks", {}).items():
+        add("lacks-" + fact, **{fact: list(good.get(fact, [])) + [items[0]]})
+    for fact, text in exp.get("prefix", {}).items():
+        add("prefix-" + fact, **{fact: "x" + good[fact]})
+    for fact in exp.get("nonblank", []):
+        add("nonblank-" + fact, **{fact: "  "})
+    for fact in exp.get("true", []):
+        add("true-" + fact, **{fact: False})
+    for fact in exp.get("false", []):
+        add("false-" + fact, **{fact: True})
+    for fact, items in exp.get("order", {}).items():
+        if len(items) >= 2:
+            sw = list(items)
+            sw[0], sw[1] = sw[1], sw[0]
+            add("order-swapped-" + fact, **{fact: sw})
+        add("order-dropped-" + fact, **{fact: list(items)[:-1]})
+    return bad
+
+
+def FR(name, exp, mut=(), good=None, **extra):
+    """One row. mut = [(mutant name, {fact overrides})] applied to the good facts."""
+    g = derive(fsynth(exp), good or {})
+    bad = [{"mutant": m, "obs": derive(g, ov)} for m, ov in mut] + fauto(exp, g)
+    row = {"name": name, "exp": exp, "good": [{"obs": g}], "bad": bad}
+    row.update(extra)
+    return row
+
+
+def SC(claim, mutants, rows, **extra):
+    d = P.scen(claim, LANE, mutants, rows)
+    d.update(extra)
+    return d
+
+
+def row_named(sc, name):
+    hit = [r for r in sc["rows"] if r["name"] == name]
+    assert len(hit) == 1, "row %s: %d matches" % (name, len(hit))
+    return hit[0]
+
+
+def assert_run_clean(run):
+    """Infra errors read apart from a missing feature: the stub answered every call by the doc's table, and no
+    workflow() call fired (claims 0.4: any other call reads red)."""
+    assert not run.unexpected(), "W-live met a call that the doc's answer table does not list: %r" % (
+        [(c["key"], (c.get("live") or {}).get("why")) for c in run.unexpected()],)
+    assert not run.workflow_calls, "a workflow() call fired, which the W-live table does not allow"
+    if run.threw is not None and not run.deliberate():
+        raise AssertionError("an engine fault, not a deliberate throw: %s: %s" % (run.threw_name, run.threw))
