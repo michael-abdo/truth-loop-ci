@@ -1,0 +1,7696 @@
+{
+ "claim": "C-STAGE-34",
+ "lane": "qa-ring2",
+ "mutants": [
+  "file-tests-before-staging-test",
+  "staging-test-on-row-status-alone",
+  "missing-id-read-as-id-set",
+  "stale-picks-skipped",
+  "only-present-lines-checked",
+  "ids-sorted",
+  "evidence-files-rehashed"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-test-on-row-status-alone",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34a1-rj-byte",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "rj_byte"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "file-tests-before-staging-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "check-test-before-staging-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "trusts-the-staging-row-status",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=ff2311dee706 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34a2-reword",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-test-on-row-existence-alone",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34b-staging-fail-row",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gs_fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "no-staging-row-read-as-green",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34c1-no-staging-row",
+   "setup": [
+    [
+     "build"
+    ],
+    [
+     "hl3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-test-on-row-status-alone",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34d-blocked-line",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "blocked-02"
+    ],
+    [
+     "hpr"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "file-hash-test-skipped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34e-new-check-file",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-names-the-first-id",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "check-hash-test-skipped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-02"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34f-check-hash-zeros",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "id-set-test-skipped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34g-id-outside-cf",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hl99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "stale-picks-skipped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01x\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict stale_picks QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34h-stale-picks",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-id-read-as-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "only-present-lines-checked",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=2 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-03\n",
+      "out_bytes": 35,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-03x\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict missing_pick QA-ACME-03"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-03\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34i1-picks-01-02",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-id-read-as-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "only-present-lines-checked",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=2 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01x\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict missing_pick QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34i2-picks-02-03",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-id-read-as-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "only-present-lines-checked",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=1 pass=1 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01x\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict missing_pick QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34i3-pick-02-alone",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-id-read-as-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "only-present-lines-checked",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01x\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict missing_pick QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34i4-mt-empty",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "mt_empty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "id-set-before-file-hash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34j2-file-hash-before-id-set",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "hl99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-before-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34j3-id-set-before-check-hash",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hl99"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "stale-picks-before-check-hash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-02"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34j4-check-hash-before-stale-picks",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-pick-before-stale-picks",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-03\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01x\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict stale_picks QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34j5-stale-picks-before-missing-pick",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "mt_drop3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gm"
+   ],
+   "bad": [
+    {
+     "mutant": "gp-error-omits-the-input-path",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "input_missingx"
+      },
+      "out": "{\"error\":\"input_missing\"}\n",
+      "out_bytes": 26,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:exit-zero",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "input_missingx"
+      },
+      "out": ".truth/qa/acme/mike-test.jsonl\n",
+      "out_bytes": 31,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "input_missingx"
+      },
+      "out": ".truth/qa/acme/mike-test.jsonl\n",
+      "out_bytes": 31,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-gp-error",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "other"
+      },
+      "out": ".truth/qa/acme/mike-test.jsonl\n",
+      "out_bytes": 31,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "contains": [
+     ".truth/qa/acme/mike-test.jsonl"
+    ],
+    "delta": 0,
+    "exit_nonzero": true,
+    "gp_error_prefix": "input_missing"
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "input_missingx"
+      },
+      "out": ".truth/qa/acme/mike-test.jsonl\n",
+      "out_bytes": 31,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "34c2-no-mike-test-file",
+   "setup": [
+    [
+     "build"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict staging_not_green",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-a1-rj-byte",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "rj_byte"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict staging_not_green",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-a2-reword",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict staging_not_green",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-b-staging-fail-row",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gs_fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict staging_not_green",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-c1-no-staging-row",
+   "setup": [
+    [
+     "build"
+    ],
+    [
+     "hl3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict staging_not_green",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict staging_not_green\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-d-blocked-line",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "blocked-02"
+    ],
+    [
+     "hpr"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict file_hash",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-e-new-check-file",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict check_hash QA-ACME-02",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-f-check-hash-zeros",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-g-id-outside-cf",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hl99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict stale_picks QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-h-stale-picks",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict missing_pick QA-ACME-03",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-i1-picks-01-02",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict missing_pick QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-i2-picks-02-03",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict missing_pick QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-i3-pick-02-alone",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict missing_pick QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict missing_pick QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-i4-mt-empty",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "mt_empty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict file_hash",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-j2-file-hash-before-id-set",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "hl99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-j3-id-set-before-check-hash",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hl99"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict check_hash QA-ACME-02",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-j4-check-hash-before-stale-picks",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "mt_zero_check2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmx"
+   ],
+   "bad": [
+    {
+     "mutant": "refusal-adds-no-row",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": null
+     }
+    },
+    {
+     "mutant": "refusal-row-reads-pass",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-direct_first_equals_report_first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "direct_first_equals_report_first": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict stale_picks QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "direct_first_equals_report_first": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict stale_picks QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "34k-j5-stale-picks-before-missing-pick",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "b2"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ],
+    [
+     "mt_drop3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "ring2s",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "evidence-files-rehashed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": false,
+       "finding_count_ok": false,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": false,
+       "sum_is_n": false
+      },
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0x\n",
+      "out_bytes": 79,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\nbad_check QA-ACME-99\n",
+      "out_bytes": 99,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-first_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": false,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-findings_equal_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": false,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exit_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": false,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-sum_is_n",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": false
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-finding_count_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": false,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "exit_equals_oracle": true,
+     "finding_count_ok": true,
+     "findings_equal_oracle": true,
+     "first_equals_oracle": true,
+     "sum_is_n": true
+    },
+    "findings_none": true,
+    "first": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "34l-evidence-file-rewritten",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "png_x"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "ids-sorted",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-01\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-02\n",
+      "out_bytes": 35,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-02x\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict missing_pick QA-ACME-02"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict missing_pick QA-ACME-02\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34m-cf-order-not-sorted",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ],
+   "world": {
+    "checks": {
+     "blocks": [
+      2,
+      1,
+      3
+     ]
+    }
+   }
+  }
+ ]
+}

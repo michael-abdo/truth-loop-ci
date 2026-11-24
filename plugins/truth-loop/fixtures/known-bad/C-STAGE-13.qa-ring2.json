@@ -1,0 +1,855 @@
+{
+ "claim": "C-STAGE-13",
+ "lane": "qa-ring2",
+ "mutants": [
+  "oldest-row-read",
+  "input-hash-compared",
+  "slug-ignored",
+  "replay-in-place-under-repo",
+  "temp-folder-left-in-tmpdir"
+ ],
+ "rows": [
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "input-hash-compared",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set differ staging_row=4 sha=dc5381ca0a05 mike_test_row=7 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "replay-in-place-under-repo",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/ledger.db"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "temp-folder-left-in-tmpdir",
+     "obs": {
+      "changed": [
+       [
+        "dir",
+        "tmp/qa-same-set"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05x\n",
+      "out_bytes": 30,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 50,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "stdout": "same-set ok sha=dc5381ca0a05\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "13a-ok",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm_ok"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "oldest-row-read",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "replay-in-place-under-repo",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/ledger.db"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "temp-folder-left-in-tmpdir",
+     "obs": {
+      "changed": [
+       [
+        "dir",
+        "tmp/qa-same-set"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 101,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "xsame-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 81,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "findings_none": true,
+    "first_re": "same-set differ staging_row=[0-9]+ sha=ff2311dee706 mike_test_row=[0-9]+ sha=dc5381ca0a05",
+    "first_sample": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "13b-differ",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm_ok"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs_ok"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row mike-test\n",
+      "out_bytes": 17,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row mike-testx\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row mike-test\nbad_check QA-ACME-99\n",
+      "out_bytes": 38,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row mike-test\n",
+      "out_bytes": 17,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "no_row mike-test\n",
+      "out_bytes": 17,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "stdout": "no_row mike-test\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row mike-test\n",
+      "out_bytes": 17,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "13c1-no-mike-test-row",
+   "setup": [
+    [
+     "g1"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row staging\n",
+      "out_bytes": 15,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row stagingx\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row staging\nbad_check QA-ACME-99\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row staging\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "no_row staging\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "stdout": "no_row staging\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "no_row staging\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "13c2-no-staging-row",
+   "setup": [],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_row\n",
+      "out_bytes": 7,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "xno_row\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_row\n",
+      "out_bytes": 7,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first_prefix": "no_row",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_row\n",
+      "out_bytes": 7,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "13c3-replay-fails",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm_ok"
+    ],
+    [
+     "ledger_junk"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "slug-ignored",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "no_row staging\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "slug-ignored",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set differ staging_row=4 sha=dc5381ca0a05 mike_test_row=7 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05x\n",
+      "out_bytes": 30,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 50,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "stdout": "same-set ok sha=dc5381ca0a05\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "13e-other-slug-rows-last",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm_ok"
+    ],
+    [
+     "widget_rows"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  }
+ ]
+}
