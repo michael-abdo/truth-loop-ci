@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests for the design-docs skill, lane "sources": claims C-DDS-11 to C-DDS-17.
 
-Claims doc:  docs/specs/design-docs-skill-claims.md  (section 1.2, the pin, the index, the source check,
+Claims doc:  docs/specs/design-docs-skill-claims.md  (section 1.3, the pin, the index, the source check,
              the check result file, the gate row, the class of a pin)
 Spec:        docs/specs/design-docs-skill-spec.md    (R-DDS-06 to R-DDS-10, with R-DDS-02 for the step gate)
 
@@ -259,16 +259,21 @@ def judge_next_id(o, want):
     return f
 
 
+class _Pairs(list):
+    """The (key, value) pairs of one JSON object, in raw text order. A JSON array is a plain list, never this."""
+
+
 def parse_index(text):
-    """[(ordered key list, dict)] for each line of an index text; a bad line gives (None, None)."""
+    """[(ordered key list, dict)] for each line of an index text; a line that is not one JSON object gives
+    (None, None). A top-level array of pairs is not an object, so it gives (None, None) too."""
     out = []
     for ln in split_lines(text):
         try:
-            pairs = json.loads(ln, object_pairs_hook=lambda p: p)
+            pairs = json.loads(ln, object_pairs_hook=_Pairs)
         except ValueError:
             out.append((None, None))
             continue
-        if not isinstance(pairs, list):
+        if not isinstance(pairs, _Pairs):
             out.append((None, None))
             continue
         out.append(([k for k, _ in pairs], dict(pairs)))
@@ -415,9 +420,15 @@ def judge_sources(o, spec):
         return f
     if ans.get("exit") != o["rc"] or ans.get("ok") is not (o["rc"] == 0):
         f.append("Answer ok and exit do not match the process exit")
+    for key in ("findings", "notes", "rows"):
+        if not isinstance(ans.get(key), list):
+            f.append(f"the Answer's {key} is missing or not a list")
     findings = ans.get("findings") if isinstance(ans.get("findings"), list) else []
     notes = ans.get("notes") if isinstance(ans.get("notes"), list) else []
     rows = ans.get("rows") if isinstance(ans.get("rows"), list) else []
+    for entry in findings + rows:
+        if not isinstance(entry, dict):
+            f.append(f"a findings or rows entry is {type(entry).__name__}, want an object")
     state = {r.get("id"): r.get("state") for r in rows if isinstance(r, dict)}
     for want in spec.get("findings", []):
         if not entries_with(ans, "findings", want[0], *want[1:]):
@@ -502,19 +513,27 @@ def judge_result_file(rec):
         if not (isinstance(g["fingerprint"], str) and HEX64.match(g["fingerprint"])):
             f.append(f"group {name} fingerprint is not 64 hex characters")
     for name, want in (rec.get("ok") or {}).items():
-        if isinstance(groups.get(name), dict) and groups[name].get("ok") is not want:
+        if not isinstance(groups.get(name), dict):
+            f.append(f"group {name} is absent or not an object, want ok {want!r}")
+        elif groups[name].get("ok") is not want:
             f.append(f"group {name} ok is {groups[name].get('ok')!r}, want {want!r}")
     return f
 
 
 def judge_same_value(rec):
-    """Rows 15b, 15c, 15d, 15f: two stored values must be equal (rec: a, b, what)."""
+    """Rows 15b, 15c, 15d, 15f: two stored values must be equal (rec: a, b, what). A missing value (None on
+    either side) is a fault, never a match."""
+    if rec["a"] is None or rec["b"] is None:
+        return [f"{rec['what']}: a value is missing"]
     return [] if rec["a"] == rec["b"] else [f"{rec['what']} changed: {rec['a']!r} became {rec['b']!r}"]
 
 
 def judge_moved(rec):
     """Rows 15e and 15f: a pair of stored values (a fingerprint, or a file's bytes and mtime); rec: a, b,
-    moved (bool), what. A value that must move and stays, or must stay and moves, is a fault."""
+    moved (bool), what. A value that must move and stays, or must stay and moves, is a fault. A missing value
+    (None on either side) is a fault, never a match."""
+    if rec["a"] is None or rec["b"] is None:
+        return [f"{rec['what']}: a value is missing"]
     same = rec["a"] == rec["b"]
     if rec["moved"] and same:
         return [f"{rec['what']}: the value did not move"]
@@ -686,16 +705,19 @@ def judge_count(rec):
 
 def judge_line_fields(rec):
     """Rows 11c, 12g and 17e: fields of one stored index line. rec: line (a dict, or empty when the index holds
-    none), want {key: value}, and optionally not_want {key: value} (values the line must not carry)."""
+    none), want {key: value}, and optionally not_want {key: value} (values the line must not carry). A key the
+    line lacks never matches a wanted value, not even null."""
     line = rec.get("line")
     if not isinstance(line, dict) or not line:
         return ["the index holds no such line"]
     f = []
     for key, value in rec["want"].items():
-        if line.get(key) != value:
-            f.append(f"{key} is {line.get(key)!r}, want {value!r}")
+        if key not in line:
+            f.append(f"{key} is absent, want {value!r}")
+        elif line[key] != value:
+            f.append(f"{key} is {line[key]!r}, want {value!r}")
     for key, value in (rec.get("not_want") or {}).items():
-        if line.get(key) == value:
+        if key in line and line[key] == value:
             f.append(f"{key} is {value!r}, which it must not be")
     return f
 
@@ -1798,25 +1820,10 @@ def test_row_13f_absent_file_reads_not_here(repo):
     verdict(tag("a deleted captured file", faults) + tag("twin with the file restored", f), o, twin, what="row 13f")
 
 
-def test_row_13g_superseded_pin_gives_one_note(repo):
-    """@claim C-DDS-13 — row 13g: on G3 a second pin of S-02's locator gives exit 0, exactly one note may_be_stale
-    naming S-02 and no finding; the same repo before the second pin gives no such note."""
-    repo.build(3)
-    before = sources_run(repo)
-    repo.pin("transcript", "notes:ann.txt", "txt", nonce_file_text(), model="m1", expect_id="S-05")
-    o = sources_run(repo)
-    faults = tag("before the second pin", judge_sources(before, {"rc": 0, "no_note_codes": ["may_be_stale"],
-                                                                 "no_findings_at_all": True}))
-    faults += tag("after the second pin", judge_sources(o, {"rc": 0, "notes": [["may_be_stale", "S-02"]],
-                                                            "note_codes_exact": {"may_be_stale": 1},
-                                                            "no_findings_at_all": True}))
-    verdict(faults, before, o, what="row 13g")
-
-
 def test_row_13g_one_cite_gives_one_note(repo):
     """@claim C-DDS-13 — row 13g (a repo with exactly one cite of S-02): after a second pin of S-02's locator the
-    check gives exit 0, exactly one note may_be_stale naming S-02 and no finding; the same repo before the second
-    pin gives no such note. This case holds whether a note counts per superseded id or per cite."""
+    check gives exit 0, exactly one note may_be_stale naming S-02 and no finding (one note per cite, R-DDS-08); the
+    same repo before the second pin gives no such note."""
     repo.init()
     repo.pins_g1()
     repo.put(DESIGN_REL, f"#### E-X-01 · t\nDecision: {phrase()} (S-02#L1-2)\n")
@@ -1829,6 +1836,25 @@ def test_row_13g_one_cite_gives_one_note(repo):
                                                             "note_codes_exact": {"may_be_stale": 1},
                                                             "no_findings_at_all": True}))
     verdict(faults, before, o, what="row 13g (one cite)")
+
+
+def test_row_13g_two_cites_give_two_notes(repo):
+    """@claim C-DDS-13 — row 13g (two cites of S-02, in elements E-X-01 and E-X-02 of one design doc): after a second
+    pin of S-02's locator the check gives exit 0, exactly two notes may_be_stale naming S-02 (one per cite, R-DDS-08)
+    and no finding; the same repo before the second pin gives no such note."""
+    repo.init()
+    repo.pins_g1()
+    repo.put(DESIGN_REL, f"#### E-X-01 · t\nDecision: {phrase()} (S-02#L1-2)\n"
+                         f"#### E-X-02 · t\nDecision: {phrase()} (S-02#L2-4)\n")
+    before = sources_run(repo)
+    repo.pin("transcript", "notes:ann.txt", "txt", nonce_file_text(), model="m1", expect_id="S-05")
+    o = sources_run(repo)
+    faults = tag("before the second pin", judge_sources(before, {"rc": 0, "no_note_codes": ["may_be_stale"],
+                                                                 "no_findings_at_all": True}))
+    faults += tag("after the second pin", judge_sources(o, {"rc": 0, "notes": [["may_be_stale", "S-02"]],
+                                                            "note_codes_exact": {"may_be_stale": 2},
+                                                            "no_findings_at_all": True}))
+    verdict(faults, before, o, what="row 13g (two cites)")
 
 
 def test_row_13h_inverted_range(repo):
@@ -2023,6 +2049,24 @@ def test_row_14e_grade_override_refuses_an_absent_captured_file(repo):
     twin = repo.ro(*args)
     faults += tag("twin with the file restored", judge_ok(twin))
     verdict(faults, o, twin, what="row 14e")
+
+
+def test_row_14f_concern_add_refuses_an_absent_captured_file(repo):
+    """@claim C-DDS-14 — row 14f (the claim's scope item CO concern add): after build(2), with S-01's captured file
+    deleted and DC --only sources rerun (exit 0), CO concern add (handle ann, value VAL-ann-01, a text, the cite
+    S-01#L7-8) gives the refusal triple naming source_not_here and S-01; with the file restored and DC rerun, the
+    same call exits 0."""
+    repo.build(2)
+    args = ["concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-01#L7-8",
+            "--text", "What if " + phrase()]
+    rel = ".truth/sources/S-01.md"
+    data = delete_capture_and_recheck(repo, rel)
+    o = repo.co(*args)
+    faults = tag("CO concern add with a cite", judge_refusal(o, ("source_not_here", "S-01")))
+    restore_capture_and_recheck(repo, rel, data)
+    twin = repo.co(*args)
+    faults += tag("twin with the file restored", judge_ok(twin))
+    verdict(faults, o, twin, what="row 14f")
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -2277,15 +2321,18 @@ def test_row_16b_a_repeat_on_the_same_bytes_writes_no_row(repo):
 
 def test_row_16c_a_drifted_captured_byte_writes_a_fail_row(repo):
     """@claim C-DDS-16 — row 16c: after one byte of S-02's captured file changes, the next DC --gate sources
-    call exits 1 and writes one new gate row with status fail and the new input hashes; the old row stays."""
+    call exits 1 and writes one new gate row with status fail and the new input hashes; the old row stays. The
+    first call must first write exactly one pass row, so the old-row check compares a real row, not an empty list."""
     repo.build(3, variant_l=True)
     first = repo.dc("--gate", "sources", snap=False)
     need(first, "DC --gate sources (first call)")
     rows_first = repo.ledger_rows()
+    first_faults = judge_gate_row(gate_expect(repo, 1, "pass"))
     flip_byte(repo.root / ".truth" / "sources" / "S-02.txt")
     second = repo.dc("--gate", "sources", snap=False)
     rows_second = repo.ledger_rows()
-    faults = judge_refusal(second, snapshot=False) + judge_gate_row(gate_expect(repo, 2, "fail"))
+    faults = tag("the first call", first_faults)
+    faults += judge_refusal(second, snapshot=False) + judge_gate_row(gate_expect(repo, 2, "fail"))
     faults += judge_same_value({"a": rows_first, "b": rows_second[:len(rows_first)],
                                 "what": "the earlier ledger rows"})
     verdict(faults, first, second, what="row 16c")
@@ -2528,6 +2575,28 @@ def test_row_17h_class_never_comes_from_a_flag_or_the_environment(repo):
     verdict(faults, o, twin, b, c, what="row 17h")
 
 
+def test_row_17i_a_session_add_needs_private_models(repo):
+    """@claim C-DDS-17 — row 17i: a session pin (session:own-01, model m1) with private_models = [] and with the key
+    absent gives the refusal triple with nothing written (a session source is always private); with
+    private_models = ["m1"] the same pin exits 0 with class private (the twin)."""
+    obs, faults = [], []
+    for label, cfg in (("private_models = []", {"private_models": ()}),
+                       ("private_models absent", {"private_models": None})):
+        with scratch_repo() as one:
+            one.init(**cfg)
+            rel = put_capture(one, "S-01", ext="md")
+            o, f = sp_refused(one, add_args("S-01", "session", "session:own-01", rel, "m1"))
+            obs.append(o)
+            faults += tag(f"{label}, a session pin", f)
+    with scratch_repo() as two:
+        two.init(private_models=("m1",))
+        t = add_one(two, "S-01", "session", "session:own-01", "m1", ext="md")
+        obs.append(t)
+        faults += tag("twin, private_models = [m1]", judge_ok(t) + judge_class(
+            {"line": stored_line(two, "S-01"), "want": "private"}))
+    verdict(faults, *obs, what="row 17i")
+
+
 # --------------------------------------------------------------------------------------------------------------
 # known-bad replays (B_f): every stored bad record must read red, every stored good record green
 # --------------------------------------------------------------------------------------------------------------
@@ -2558,8 +2627,8 @@ JUDGES = {
     "driver_skip": lambda rec, kw: judge_driver_skip({**kw, **rec}),
 }
 
-ROW_LETTERS = {11: "abcdefghij", 12: "abcdefgh", 13: "abcdefgh", 14: "abcde", 15: "abcdef", 16: "abcde",
-               17: "abcdefgh"}
+ROW_LETTERS = {11: "abcdefghij", 12: "abcdefgh", 13: "abcdefgh", 14: "abcdef", 15: "abcdef", 16: "abcde",
+               17: "abcdefghi"}
 MIN_PLANTED = {11: 4, 12: 9, 13: 5, 14: 3, 15: 5, 16: 5, 17: 5}
 FIXTURE_KEYS = ["cases", "claim", "doc", "lane", "mutants", "why"]
 ABS_PATH_RE = re.compile(r"(?<![\w.<>-])/(?:Users|home|private|var|tmp|opt|Volumes|etc|usr)/")
@@ -2708,7 +2777,7 @@ def test_dds_13_known_bad_reads_red():
 
 
 def test_dds_14_known_bad_reads_red():
-    """@claim C-DDS-14 — B_f for rows 14a to 14e: every stored known-bad record reads red, every stored good record
+    """@claim C-DDS-14 — B_f for rows 14a to 14f: every stored known-bad record reads red, every stored good record
     reads green, and every planted fault of the claim's Violation line (with the null-target and null-oracle
     mutants) turns its row red."""
     replay(14)
@@ -2729,7 +2798,7 @@ def test_dds_16_known_bad_reads_red():
 
 
 def test_dds_17_known_bad_reads_red():
-    """@claim C-DDS-17 — B_f for rows 17a to 17h: every stored known-bad record reads red, every stored good record
+    """@claim C-DDS-17 — B_f for rows 17a to 17i: every stored known-bad record reads red, every stored good record
     reads green, and every planted fault of the claim's Violation line (with the null-target and null-oracle
     mutants) turns its row red."""
     replay(17)
