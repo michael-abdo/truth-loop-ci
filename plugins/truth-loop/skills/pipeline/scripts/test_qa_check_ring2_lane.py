@@ -1590,6 +1590,387 @@ def test_step_png_x_rewrites_only_the_png_of_check_02_in_run_1_and_needs_that_fi
         st_png_x(bare)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Guards, part 4: the four acts of this file (`same`, `ring2s`, `gm35`, `gmx`) run against stand-ins at the tool
+# boundary, through the engine's own act_obs, and the stored expectations then judge what the act gave back. An act
+# works out its oracle BEFORE it calls the tool, hands the tool the argv of its row, and reads its field False for each
+# slip of the tool. No QC and no QO runs: they read GREEN today.
+# ---------------------------------------------------------------------------------------------------------
+_DIFF_RE = re.compile(r"same-set differ staging_row=(\d+) sha=([0-9a-f]{12}) mike_test_row=(\d+) sha=([0-9a-f]{12})\n")
+
+
+def _differ_line(s_id, s_sha, m_id, m_sha):
+    return "same-set differ staging_row=%s sha=%s mike_test_row=%s sha=%s\n" % (s_id, s_sha, m_id, m_sha)
+
+
+def _swap_ids(line):
+    a, sa, b, sb = _DIFF_RE.fullmatch(line).groups()
+    return _differ_line(b, sa, a, sb)
+
+
+def _swap_hashes(line):
+    a, sa, b, sb = _DIFF_RE.fullmatch(line).groups()
+    return _differ_line(a, sb, b, sa)
+
+
+def _same_world(tmp_path, name, differ=False):
+    """A mini world with one staging row and one mike-test row written by the ledger tool: both over the same CF, or
+    (differ) the latest staging row over the reworded CF. Returns (world, the stdout and the exit `--same-set` owes)."""
+    w = _mini(tmp_path, name)
+    st_hpr(w)
+    _mtr(w)
+    if not differ:
+        return w, OK13, 0
+    _reworded(w)
+    st_hpr(w)
+    s_id, m_id = w.ledger_rows("staging")[-1]["id"], w.ledger_rows("mike-test")[-1]["id"]
+    return w, _differ_line(s_id, SHORT_FH_REWORD, m_id, SHORT_FH), 1
+
+
+def test_act_same_calls_qc_once_with_the_argv_of_its_row_and_reads_true_on_the_line_the_ledger_implies(tmp_path):
+    """@claim C-STAGE-13 the act of rows 13a-13e hands QC the argv of its row (`--slug acme --same-set`) once, and sets
+    `stdout_equals_ledger` True when the exit and the whole stdout equal what the ledger lines alone imply: `same-set ok`
+    over equal CF hashes, `same-set differ` with both row ids and both short hashes, and the `no_row` line of the stage
+    that has no row; the stored expectations of rows 13a, 13b, 13c1 and 13c2 then read clean on what the act gave."""
+    only_staging = _mini(tmp_path, "no-mike-test")
+    st_hpr(only_staging)
+    cases = [("13a-ok",) + _same_world(tmp_path, "ok"),
+             ("13b-differ",) + _same_world(tmp_path, "differ", differ=True),
+             ("13c1-no-mike-test-row", only_staging, "no_row mike-test\n", 2),
+             ("13c2-no-staging-row", _mini(tmp_path, "no-staging"), "no_row staging\n", 2)]
+    for row, w, line, rc in cases:
+        w.qc = Rec(w, _res(rc, line))
+        obs = P.act_obs(w, ["same"] + SAME, extra=XACTS)
+        assert w.qc.calls == [SAME], row
+        assert (obs["rc"], obs["out"]) == (rc, line), row
+        assert obs["fields"] == {"stdout_equals_ledger": True}, row
+        assert P.judge_text(P.fill_exp(_row("C-STAGE-13", row)["exp"], w), obs) == [], row
+
+
+_SAME_RED = [
+    # (name, the ledger holds a differ pair, exit, what the stand-in prints given the line the ledger implies)
+    ("another-sha", False, 0, lambda ok: "same-set ok sha=" + SHORT_FH_REWORD + "\n"),
+    ("another-exit", False, 1, lambda ok: ok),
+    ("one-more-line", False, 0, lambda ok: ok + ok),
+    ("no-final-lf", False, 0, lambda ok: ok[:-1]),
+    ("no-row-line-over-two-rows", False, 2, lambda ok: "no_row mike-test\n"),
+    ("ok-line-over-a-differ-ledger", True, 0, lambda dl: OK13),
+    ("differ-line-with-exit-0", True, 0, lambda dl: dl),
+    ("swapped-row-ids", True, 1, _swap_ids),
+    ("swapped-hashes", True, 1, _swap_hashes),
+    ("empty-stdout", True, 1, lambda dl: ""),
+]
+
+
+@pytest.mark.parametrize("name,differ,rc,make", _SAME_RED, ids=[c[0] for c in _SAME_RED])
+def test_act_same_reads_false_for_each_slip_of_the_tool(tmp_path, name, differ, rc, make):
+    """@claim C-STAGE-13 `stdout_equals_ledger` reads False for another sha, another exit, a second line, a missing LF, a
+    `no_row` line over two rows, the ok line over a differ ledger, the differ line with exit 0, swapped row ids, swapped
+    hashes and an empty stdout; each of them also reads red against the stored expectation of its row."""
+    w, line, right_rc = _same_world(tmp_path, name, differ)
+    out = make(line)
+    assert (rc, out) != (right_rc, line)
+    w.qc = Rec(w, _res(rc, out))
+    obs = P.act_obs(w, ["same"] + SAME, extra=XACTS)
+    assert w.qc.calls == [SAME]
+    assert obs["fields"] == {"stdout_equals_ledger": False}
+    assert P.judge_text(P.fill_exp(_row("C-STAGE-13", "13b-differ" if differ else "13a-ok")["exp"], w), obs) != []
+
+
+def test_act_same_never_reads_true_on_a_ledger_it_cannot_read_and_raises_without_one(tmp_path):
+    """@claim C-STAGE-13 one ledger line that is no JSON leaves the oracle without an answer, so the field reads False
+    whatever the tool printed (the claim pins only exit 2 and a `no_row` first line there, which row 13c3 judges); a ledger
+    file that is gone makes the act raise before QC runs (a row that cannot run FAILS, never reads green)."""
+    for name, differ, rc, out in (("no-row-line", False, 2, "no_row staging\n"), ("ok-line", False, 0, OK13),
+                                  ("differ-line", True, 1, None)):
+        w, line, _rc = _same_world(tmp_path, "junk-" + name, differ)
+        st_ledger_junk(w)
+        w.qc = Rec(w, _res(rc, line if out is None else out))
+        assert act_same(w, *SAME).obs_extra == {"fields": {"stdout_equals_ledger": False}}, name
+        assert w.qc.calls == [SAME], name
+    gone = _same_world(tmp_path, "no-ledger-file")[0]
+    os.remove(gone.p(LEDGER))
+    gone.qc = Rec(gone, _res(2, "no_row staging\n"))
+    with pytest.raises(OSError):
+        act_same(gone, *SAME)
+    assert gone.qc.calls == []
+
+
+def test_act_same_works_out_its_oracle_before_it_calls_qc(tmp_path):
+    """@claim C-STAGE-13 the oracle reads the ledger BEFORE the call: a tool that changes the ledger while it runs (a junk
+    line, or a new staging row over the reworded CF) cannot make its own output read wrong or right by that change; the
+    field answers for the ledger the tool met."""
+    def junk(w, *args):
+        st_ledger_junk(w)
+
+    def reword(w, *args):
+        _reworded(w)
+        st_hpr(w)
+
+    for name, hook in (("junk-line", junk), ("new-staging-row-over-the-reword", reword)):
+        w, line, rc = _same_world(tmp_path, name)
+        w.qc = Rec(w, _res(rc, line), on_call=hook)
+        assert act_same(w, *SAME).obs_extra == {"fields": {"stdout_equals_ledger": True}}, name
+        assert same_oracle(w) != (rc, line), name         # the hook did change what the ledger implies afterwards
+
+
+def test_the_stored_snapshot_mutants_of_row_13a_equal_what_the_engine_sees_when_a_tool_leaves_those_traces(tmp_path):
+    """@claim C-STAGE-13 row 13d: the two stored snapshot mutants of row 13a (a `ledger.db` left under REPO, a
+    `qa-same-set` folder left in TMPDIR) equal what the engine's own snapshot diff shows when a stand-in tool leaves that
+    trace; a tool that leaves nothing shows nothing; the judge reads the two traces red and the clean run clean."""
+    row = _row("C-STAGE-13", "13a-ok")
+    names = ("replay-in-place-under-repo", "temp-folder-left-in-tmpdir")
+    stored = {m["mutant"]: m["obs"]["changed"] for m in row["bad"] if m["mutant"] in names}
+    assert stored == {names[0]: [["file", "repo/.truth/ledger.db"]], names[1]: [["dir", "tmp/qa-same-set"]]}
+    assert row["snap"] == SNAP13 == ["repo", "tmp"]
+    traces = (("clean", None),
+              (names[0], lambda w, *a: w.write(".truth/ledger.db", b"x")),
+              (names[1], lambda w, *a: os.makedirs(os.path.join(w.tmp, "qa-same-set"))))
+    for mutant, hook in traces:
+        w, line, rc = _same_world(tmp_path, "snap-" + mutant)
+        w.qc = Rec(w, _res(rc, line), on_call=hook)
+        obs = P.act_obs(w, ["same"] + SAME, snap=[getattr(w, n) for n in row["snap"]], extra=XACTS)
+        assert [list(x) for x in obs["changed"]] == stored.get(mutant, []), mutant
+        assert bool(P.judge_text(P.fill_exp(row["exp"], w), obs)) == (mutant != "clean"), mutant
+
+
+def _ring2_world(tmp_path, name, lines):
+    """A mini world whose MT holds the lines `st_hl` makes from `lines` (tuples of the arguments after the world)."""
+    w = _mini(tmp_path, name)
+    for ln in lines:
+        st_hl(w, *ln)
+    return w
+
+
+def _ring2_out(oracle):
+    """The stdout of ring 2 for (exit, first line, finding lines): the first line, then one finding per line, each LF-ended."""
+    return oracle[1] + "\n" + "".join(x + "\n" for x in oracle[2])
+
+
+_RING2_ROWS = {"35a-three-pass": "35a-direct"}      # the case of _MT_CASES -> the stored row that judges it
+_MT_LINES = {c[0]: c[1] for c in _MT_CASES}
+
+
+@pytest.mark.parametrize("name,lines,want", _MT_CASES, ids=[c[0] for c in _MT_CASES])
+def test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output(tmp_path, name, lines, want):
+    """@claim C-STAGE-35 for each MT of rows 35a-35f the act calls QC once with `--slug acme --ring 2`, and a QC that prints
+    exactly the first line, the finding lines and the exit the doc's literals give turns all five fields True and reads clean
+    against the stored expectation of its row."""
+    w = _ring2_world(tmp_path, name, lines)
+    w.qc = Rec(w, _res(want[0], _ring2_out(want)))
+    obs = P.act_obs(w, ["ring2s"] + RING2, extra=XACTS)
+    assert w.qc.calls == [RING2]
+    assert (obs["rc"], obs["out"]) == (want[0], _ring2_out(want))
+    assert obs["fields"] == F5
+    assert P.judge_text(P.fill_exp(_row("C-STAGE-35", _RING2_ROWS.get(name, name))["exp"], w), obs) == []
+
+
+_RING2_SLIPS = [
+    # (name, what the stand-in prints given the right stdout of row 35f, the exit it answers)
+    ("another-sha", lambda o: o.replace(SHORT_FH, SHORT_FH_REWORD), 1),
+    ("finding-line-dropped", lambda o: o.rsplit("\n", 2)[0] + "\n", 1),
+    ("finding-line-twice", lambda o: o + "owner_fail QA-ACME-03\n", 1),
+    ("exit-zero", lambda o: o, 0),
+    ("blocked-one", lambda o: o.replace("blocked=0", "blocked=1"), 1),
+    ("a-count-misses-n", lambda o: o.replace("checks=3", "checks=4"), 1),
+    ("first-line-of-ring-1", lambda o: o.replace("ring=2", "ring=1"), 1),
+    ("empty-stdout", lambda o: "", 1),
+]
+
+
+@pytest.mark.parametrize("name,make,rc", _RING2_SLIPS, ids=[c[0] for c in _RING2_SLIPS])
+def test_act_ring2s_and_the_stored_expectation_read_red_for_a_tool_that_slips(tmp_path, name, make, rc):
+    """@claim C-STAGE-35 on the mixed MT of row 35f (a false positive and an owner fail), a QC that prints another sha, drops
+    or repeats a finding line, exits 0, counts a blocked check, misses n, prints the ring-1 line or prints nothing turns at
+    least one of the five fields False, and the stored expectation of the row reads red on what the act gave."""
+    right = _ring2_out(ORA_F)
+    w = _ring2_world(tmp_path, name, _MT_LINES["35f-mixed-kinds"])
+    w.qc = Rec(w, _res(rc, make(right)))
+    obs = P.act_obs(w, ["ring2s"] + RING2, extra=XACTS)
+    assert (rc, make(right)) != (ORA_F[0], right)
+    assert w.qc.calls == [RING2]
+    assert obs["fields"] != F5
+    assert P.judge_text(P.fill_exp(_row("C-STAGE-35", "35f-mixed-kinds")["exp"], w), obs) != []
+
+
+def test_act_ring2s_works_out_its_oracle_before_it_calls_qc_and_names_what_it_cannot_answer(tmp_path):
+    """@claim C-STAGE-35 the oracle reads CF and MT BEFORE the call (a QC that appends a line to MT cannot make its own output
+    read wrong); with no line for an id, no MT file or an MT line that is no JSON the act still calls QC once and turns the
+    three fields that need the oracle False, while the two count fields keep judging the printed line."""
+    pass3 = _MT_LINES["35a-three-pass"]
+    w = _ring2_world(tmp_path, "mt-grows", pass3)
+    w.qc = Rec(w, _res(0, _ring2_out(ORA_A)), on_call=lambda w, *a: st_hl(w, "QA-ACME-02", "fail", "x", _FP))
+    assert act_ring2s(w, *RING2).obs_extra == {"fields": F5}
+    assert mt_oracle(w) == ORA_D2                      # the hook did change what MT implies afterwards
+    blind = f5(first_equals_oracle=False, findings_equal_oracle=False, exit_equals_oracle=False)
+    missing = _ring2_world(tmp_path, "no-line-for-03", pass3[:2])
+    nofile = _ring2_world(tmp_path, "no-mt-file", pass3)
+    os.remove(nofile.p(nofile.MT))
+    badjson = _ring2_world(tmp_path, "mt-line-no-json", pass3)
+    badjson.write(badjson.MT, b"not json\n")
+    for name, world in (("missing-id", missing), ("no-file", nofile), ("bad-json", badjson)):
+        world.qc = Rec(world, _res(0, _ring2_out(ORA_A)))
+        assert act_ring2s(world, *RING2).obs_extra == {"fields": blind}, name
+        assert world.qc.calls == [RING2], name
+
+
+def _gp(rc, checker_rc=None):
+    """What GP prints for one gate run: the JSON the engine reads into `obs['gp']`."""
+    return json.dumps({"ok": rc == 0, "status": "pass" if rc == 0 else "fail", "exit": rc,
+                       "checker": {"exit": rc if checker_rc is None else checker_rc}}) + "\n"
+
+
+def _gm_row_with(status="pass", report=L35A, model=None, names=("CF", "BJ", "MT")):
+    """`on_call` of a stand-in for GM: one mike-test row written by the ledger tool with the report, the model and the
+    inputs (names of the world's path attributes) the test names; the doc's three inputs by default."""
+    def hook(w, *args):
+        argv = ["--slug", "acme", "gate", "--stage", "mike-test", "--checker", QCS, "--status", status]
+        for n in names:
+            argv += ["--input", getattr(w, n)]
+        argv += ["--report", report] + (["--model", model] if model else [])
+        got = w.lg(*argv)
+        assert got.rc == (0 if status == "pass" else 1), got.out[:300]
+    return hook
+
+
+def _then(first, change):
+    """`on_call` that runs `first` and then `change(w)`: a world the tool changed once more after its row."""
+    def hook(w, *args):
+        first(w, *args)
+        change(w)
+    return hook
+
+
+def _grow_mt(w):
+    st_hl(w, "QA-ACME-01", "pass")
+
+
+def _gm35_run(tmp_path, name, hook, result=None, old=False):
+    """A mini world (with an old mike-test row when `old`) and a stand-in GM; returns the world and what the engine's act
+    runner gives for the act `gm35`."""
+    w = _mini(tmp_path, name)
+    if old:
+        _mtr(w)
+    w.GM = Rec(w, result or _res(0, _gp(0)), on_call=hook)
+    return w, P.act_obs(w, ["gm35"], extra=XACTS)
+
+
+def _judge35(w, obs, row="35a-gm-row"):
+    return P.judge_text(P.fill_exp(_row("C-STAGE-35", row)["exp"], w), obs)
+
+
+def test_act_gm35_reads_inputs_exact_true_only_for_one_new_row_over_cf_bj_and_mt_with_their_sha256_now(tmp_path):
+    """@claim C-STAGE-35 the field of row 35a reads True for exactly one NEW mike-test row whose inputs are CF, BJ and MT
+    with the sha256 of the bytes now on disk, and False for four inputs, two inputs, RJ in place of MT, an MT or a CF that
+    changed after the row, no new row (an old row does not stand in) and two new rows; the act calls GM once, bare."""
+    cases = [
+        # (name, a mike-test row stood before the call, what GM leaves in the world, the field)
+        ("right", False, _gm_row_with(), True),
+        ("right-after-an-old-row", True, _gm_row_with(), True),
+        ("four-inputs", False, _gm_row_with(names=("CF", "BJ", "MT", "RJ")), False),
+        ("two-inputs", False, _gm_row_with(names=("CF", "BJ")), False),
+        ("rj-in-place-of-mt", False, _gm_row_with(names=("CF", "BJ", "RJ")), False),
+        ("mt-changed-after-the-row", False, _then(_gm_row_with(), _grow_mt), False),
+        ("cf-changed-after-the-row", False, _then(_gm_row_with(), _reworded), False),
+        ("no-new-row", False, None, False),
+        ("only-an-old-row", True, None, False),
+        ("two-new-rows", False, _gate_rows("mike-test", "pass", "pass"), False),
+    ]
+    for name, old, hook, want in cases:
+        w = _mini(tmp_path, name)
+        if old:
+            _mtr(w)
+        w.GM = Rec(w, _res(0, _gp(0)), on_call=hook)
+        assert act_gm35(w).obs_extra == {"fields": {"inputs_exact": want}}, name
+        assert w.GM.calls == [[]], name
+
+
+def test_act_gm35_and_the_stored_expectation_of_row_35a_read_clean_on_the_right_row_and_red_on_each_slip(tmp_path):
+    """@claim C-STAGE-35 row 35a-gm-row through the engine's act runner: a GM that exits 0, prints a GP line `ok` and adds one
+    pass row (no model, the ring-2 line of three passes as the report, CF + BJ + MT as inputs) reads clean; a model name, another
+    report line, a fourth input, GM exit 1 over a pass row, no row and a GP line that says `not ok` each read red with the
+    message of that slip."""
+    w, obs = _gm35_run(tmp_path, "right", _gm_row_with())
+    assert (obs["rc"], obs["delta"], obs["fields"]) == (0, 1, {"inputs_exact": True})
+    assert (obs["row"]["status"], obs["row"]["model"], obs["row"]["report"]) == ("pass", None, L35A)
+    assert _judge35(w, obs) == []
+    slips = [
+        ("model-named", _gm_row_with(model="sonnet-5"), _res(0, _gp(0)), "row[model] 'sonnet-5' != None"),
+        ("another-report-line", _gm_row_with(report=L35B), _res(0, _gp(0)), "row report first line"),
+        ("fourth-input", _gm_row_with(names=("CF", "BJ", "MT", "RJ")), _res(0, _gp(0)), "field inputs_exact False != True"),
+        ("exit-1-over-a-pass-row", _gm_row_with(), _res(1, _gp(0)), "exit 1 != 0"),
+        ("no-row", None, _res(0, _gp(0)), "ledger delta 0 != 1"),
+        ("gp-says-not-ok", _gm_row_with(), _res(0, _gp(1)), "gp[ok] False != True"),
+    ]
+    for name, hook, result, msg in slips:
+        w, obs = _gm35_run(tmp_path, name, hook, result)
+        got = _judge35(w, obs)
+        assert any(m.startswith(msg) for m in got), (name, got)
+
+
+def _gmx_run(w, direct_out, rows, gm_result=None, direct_rc=2):
+    """Stand-ins for the direct ring-2 call and for GM (it adds one mike-test row per (status, report) pair of `rows`, written
+    by the ledger tool); returns what the engine's act runner gives for the act `gmx`."""
+    def hook(w, *args):
+        for status, report in rows:
+            _lg_gate(w, "mike-test", status, [w.CF, w.BJ, w.MT], report=report)
+    w.qc = Rec(w, _res(direct_rc, direct_out))
+    w.GM = Rec(w, gm_result or _res(1, _gp(1, 2)), on_call=hook)
+    return P.act_obs(w, ["gmx"], extra=XACTS)
+
+
+def _gmx_rows():
+    rows = [r for r in _rows("C-STAGE-34") if r["name"].startswith("34k-")]
+    assert len(rows) == 17, [r["name"] for r in rows]
+    return rows
+
+
+def test_act_gmx_calls_qc_ring_2_and_gm_once_and_reads_true_when_the_one_new_row_opens_with_the_direct_first_line(tmp_path):
+    """@claim C-STAGE-34 row 34k: the act calls QC once with `--slug acme --ring 2` and GM once, bare; the field reads True when
+    the one new mike-test row carries a report whose first line equals the first line of the direct output, and each of the 17
+    stored rows `34k-*` reads clean on a run where its own refusal line stands in both places."""
+    w = _mini(tmp_path, "gmx")
+    for row in _gmx_rows():
+        first = row["exp"]["report_first"]
+        obs = _gmx_run(w, first + "\n", [("fail", first + "\n")])
+        assert w.qc.calls == [RING2] and w.GM.calls == [[]], row["name"]
+        assert (obs["rc"], obs["delta"], obs["fields"]) == (1, 1, {"direct_first_equals_report_first": True}), row["name"]
+        assert P.judge_text(P.fill_exp(row["exp"], w), obs) == [], row["name"]
+
+
+def test_act_gmx_reads_false_when_the_report_does_not_open_with_the_direct_first_line_or_the_row_count_is_not_one(tmp_path):
+    """@claim C-STAGE-34 row 34k: another first line in the report, a report that starts with an empty line, no row, two rows and a
+    row with no report all turn the field False (or the delta wrong) and read red against the stored expectation."""
+    first = NV("staging_not_green")
+    other = NV("file_hash")
+    cases = [
+        ("another-first-line", [("fail", other + "\n")], "row report first line"),
+        ("blank-line-first", [("fail", "\n" + first + "\n")], "row report first line"),
+        ("no-report", [("fail", None)], "row report first line"),
+        ("no-row", [], "ledger delta 0 != 1"),
+        ("two-rows", [("fail", first + "\n"), ("fail", first + "\n")], "ledger delta 2 != 1"),
+    ]
+    for name, rows, msg in cases:
+        w = _mini(tmp_path, "gmx-" + name)
+        obs = _gmx_run(w, first + "\n", rows)
+        assert obs["fields"] == {"direct_first_equals_report_first": False}, name
+        got = P.judge_text(P.fill_exp(_gm_refusal(first), w), obs)
+        assert any(m.startswith(msg) for m in got), (name, got)
+        assert any(m.startswith("field direct_first_equals_report_first False != True") for m in got), (name, got)
+
+
+def test_act_gmx_reads_true_on_two_empty_first_lines_so_the_stored_report_first_line_must_say_no(tmp_path):
+    """@claim C-STAGE-34 row 34k: a direct run that prints nothing and a row with no report equal each other, so the field alone
+    reads True; the stored `report_first` literal of the row reads that run red, which is why each 34k row pins it."""
+    first = NV("staging_not_green")
+    w = _mini(tmp_path, "gmx-vacuous")
+    obs = _gmx_run(w, "", [("fail", None)])
+    assert obs["fields"] == {"direct_first_equals_report_first": True}
+    got = P.judge_text(P.fill_exp(_gm_refusal(first), w), obs)
+    assert any(m.startswith("row report first line ''") for m in got), got
+    assert all(r["exp"].get("report_first") for r in _gmx_rows())
+
+
 # <<GUARDS: more below>>
 
 
