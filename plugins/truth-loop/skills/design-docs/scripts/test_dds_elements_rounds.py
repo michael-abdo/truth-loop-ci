@@ -12,17 +12,15 @@ How a test runs
 - Nonce text comes from the system random source and differs on every run, so a
   constant answer cannot pass.
 - Every oracle sits in ORACLES. The known-bad fixtures in fixtures/known-bad/
-  hold good and bad inputs for the oracles; test_oracle_selftest feeds them in
-  and needs every bad input to read red.
+  hold good and bad inputs for the oracles; test_selftest_34 to test_selftest_43
+  feed them in and need every bad input to read red.
 
 Assumptions (also in the report)
 - Block hash of a register, reasons or answers block: sha256 of the block's
   lines joined by newline, the block running from its `### ` line to the line
-  before the next heading of level 1 to 3. The spec leaves trailing blank
-  lines open for these blocks, so a row that only reads a stored hash accepts
-  both readings; a row that writes a reference into a design doc uses the
-  reading the skill itself used in its own reference to that block (lines as
-  they stand when it wrote none).
+  before the next heading of level 1 to 3, trailing blank lines dropped. The
+  spec leaves trailing blank lines open for these blocks; this lane pins the
+  dropped reading for reads and writes alike (report item P18).
 - `none:` is a bare line inside the element block that replaces the
   `Confirms (draft):` line.
 - Rows 36b and 36c add `dim_trigger = 9` so four concerns need no dimension.
@@ -157,16 +155,6 @@ def dropped(blk):
     return blk
 
 
-def hash_forms(blk):
-    """Both readings of the block hash for a block the spec leaves open on trailing blank lines:
-    lines as they stand, and trailing blank lines dropped (one value when they agree)."""
-    out = []
-    for h in (block_hash(blk), block_hash(dropped(blk))):
-        if h not in out:
-            out.append(h)
-    return out
-
-
 def has_tok(text, x):
     return re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % re.escape(x), text) is not None
 
@@ -219,41 +207,19 @@ def reg_block(text, ident):
     return block_of(text, ident, 3, 3, False)
 
 
-def tool_digests(r, loc):
-    """Digests the skill wrote in front of `loc` in any committed file of the repo (never read as truth:
-    they only pick which reading of the block hash this run uses)."""
-    out = set()
-    for f in sorted(r.root.rglob("*")):
-        if f.is_file() and ".git" not in f.relative_to(r.root).parts and f.stat().st_size < 400000:
-            try:
-                t = f.read_text()
-            except (UnicodeDecodeError, OSError):
-                continue
-            out.update(re.findall(r"([0-9a-f]{64}) %s(?![0-9])" % re.escape(loc), t))
-    return out
-
-
-def ref_forms(r, n):
-    """Every reading of the reference to block RSN-n: the test's own hash(es) of the block bytes, one space, the location."""
+def reason_hash(r, n):
+    """Pinned block hash of reasons block RSN-n: sha256 of its lines, trailing blank lines dropped (C-DDS-32)."""
+    if not r.exists(REASONS):
+        raise SetupFailed("the reasons file does not exist")
     blk = reg_block(r.r(REASONS), "RSN-%02d" % n)
     if blk is None:
         raise SetupFailed("no RSN-%02d block in the reasons file" % n)
-    loc = ".truth/design-cos/acme-reasons.md#RSN-%02d" % n
-    return ["%s %s" % (h, loc) for h in hash_forms(blk)]
+    return block_hash(dropped(blk))
 
 
 def reason_ref(r, n):
-    """The test's reference to block RSN-n. The hash comes from the bytes on disk. Where the spec leaves
-    two readings (trailing blank lines), the reading the skill itself used in its own reference to that
-    block decides; with none written yet the lines as they stand decide."""
-    forms = ref_forms(r, n)
-    if len(forms) == 2:
-        loc = forms[0].split(" ", 1)[1]
-        seen = tool_digests(r, loc)
-        for f in forms:
-            if f.split(" ", 1)[0] in seen:
-                return f
-    return forms[0]
+    """The reference to block RSN-n: its pinned hash, one space, the location."""
+    return "%s .truth/design-cos/acme-reasons.md#RSN-%02d" % (reason_hash(r, n), n)
 
 
 def newest_rsn(r):
@@ -554,7 +520,7 @@ def mk():
 
 # ---------------------------------------------------------------- oracles
 # Each oracle takes one dict and returns None (pass) or a reason (fail). The
-# known-bad fixtures feed them good and bad dicts (test_oracle_selftest).
+# known-bad fixtures feed them good and bad dicts (the test_selftest_NN tests).
 ORACLES = {}
 
 
@@ -652,6 +618,24 @@ def refusal(i):
         return str(e)
     if a["ok"] is not False or a["exit"] != 1:
         return "Answer says ok %r exit %r" % (a["ok"], a["exit"])
+    if "before" not in i or "after" not in i:
+        return "no snapshots given"
+    return None if i["before"] == i["after"] else "the repo changed"
+
+
+@oracle
+def usage(i):
+    """Usage triple: exit 2, empty stdout, one stderr reason line (no Traceback, no "can't open file"), snapshot unchanged."""
+    res = i.get("res") or {}
+    if res.get("code") != 2:
+        return "exit %r, wanted 2" % res.get("code")
+    if res.get("out"):
+        return "stdout is not empty: %s" % short(res["out"])
+    err = (res.get("err") or "").strip()
+    if len(err.splitlines()) != 1:
+        return "stderr has %d lines, wanted one reason line" % len(err.splitlines())
+    if "Traceback" in err or "can't open file" in err:
+        return "python failed to run the script: %s" % short(err)
     if "before" not in i or "after" not in i:
         return "no snapshots given"
     return None if i["before"] == i["after"] else "the repo changed"
@@ -1120,10 +1104,10 @@ def refuse(r, name, *args):
     return res
 
 
-def reject(r, name, *args):
+def usage_call(r, name, *args):
     before = r.snap()
     res = r.run(name, *args)
-    chk("rejected", res=res.d(), before=before, after=r.snap())
+    chk("usage", res=res.d(), before=before, after=r.snap())
     return res
 
 
@@ -1311,6 +1295,15 @@ def test_34f_other_files_are_not_read(mk):
     chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
 
 
+def test_34f_fenced_element_heading_is_not_read(mk):
+    """@claim C-DDS-34 — row 34f: an element heading with no labels inside a code fence in the design doc is not read as an element."""
+    r = build(mk, 3)
+    append_text(r, DOC, "\n```\n#### E-X-03 · t\n```\n")
+    res, a = elements(r)
+    chk("exit_is", code=res.code, want=0)
+    chk("no_finding", answer=a, find=None, names=["E-X-03"])
+
+
 def test_34_bo_signed_design_doc_reads_red(mk):
     """@claim C-DDS-34 — B_o: the plugin's signed design doc as the design doc names all 20 element ids."""
     r = build(mk, 2)
@@ -1319,7 +1312,7 @@ def test_34_bo_signed_design_doc_reads_red(mk):
     chk("eq", a=ids, b=["E-DDS-%02d" % n for n in range(1, 21)])
     res, a = elements(r)
     for eid in ids:
-        chk("finding", code=res.code, answer=a, find=None, names=[eid])
+        chk("finding", code=res.code, answer=a, find="label_missing", names=[eid, "Cites"])
 
 
 # ---------------------------------------------------------------- C-DDS-35
@@ -1421,6 +1414,15 @@ def test_35e_bad_excuse_keeps_omission(mk, kind):
     chk("finding", code=res.code, answer=a, find="confirms_omits_person", names=["bob"])
 
 
+def test_35f_none_reference_to_a_missing_block(mk):
+    """@claim C-DDS-35 — row 35f: a none line whose reference names RSN-99 (no such block) keeps confirms_missing naming E-X-01."""
+    r = build(mk, 3, park=True)
+    set_label(r, E1, "Confirms (draft)", None)
+    add_line_after(r, E1, "What this one costs", "none: %s .truth/design-cos/acme-reasons.md#RSN-99" % ("0" * 64))
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="confirms_missing", names=[E1])
+
+
 # ---------------------------------------------------------------- C-DDS-36
 @pytest.mark.parametrize("step", ["ready", "release", "signoff", "handoff"])
 def test_36a_no_elements_blocks_every_gate(mk, step):
@@ -1431,19 +1433,22 @@ def test_36a_no_elements_blocks_every_gate(mk, step):
         r.full_dc()
         r.must(r.ro("start", "--drafter-model", "m1", "--cause", "S-04#L1-2"), "RO start")
         r.full_dc()
+        before = r.snap()
         res, absent = r.ro("ready", "--round", 1), [READY]
     elif step == "release":
         r = build(mk, 4)
         r.w(DOC, "# acme design\n")
         r.full_dc()
+        before = r.snap()
         res, absent = r.rv("release"), [packet(1)]
     else:
         r = build(mk, 5)
         r.w(DOC, "# acme design\n")
         r.full_dc()
+        before = r.snap()
         res, absent = r.dc("--" + step), [MANIFEST, packet(2)]
     a = answer(res)
-    chk("exit_is", code=res.code, want=1)
+    chk("refusal", res=res.d(), before=before, after=r.snap())
     chk("names_ans", answer=a, x="no_elements")
     for rel in absent:
         chk("path_is", path=rel, found=r.exists(rel), want=False)
@@ -1613,20 +1618,53 @@ def hand_status(r, new):
         raise SetupFailed("no open status word in the CFL-01 block")
 
 
+def real_route(r, status):
+    """Reach `status` on a CFL-01 block through the owner's real commands (37f's twin)."""
+    cite = ["--cite", "S-01#L7-8"]
+    if status == "owner-decided":
+        run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", nwords(3), *cite)
+    else:
+        run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3), *cite)
+        if status == "stakeholders-agreed":
+            run_ok(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+
+
 @pytest.mark.parametrize("new", ["for-review", "owner-decided", "stakeholders-agreed"])
 def test_37f_hand_set_status_reads_red(mk, new):
-    """@claim C-DDS-37 — row 37f: a status set by hand gives status_no_act; the same move through an owner act reads clean."""
+    """@claim C-DDS-37 — row 37f: a status set by hand gives status_no_act; the same status reached by its real command reads clean."""
     r = build(mk, 2)
     open_cfl(r)
     twin = r.clone()
     hand_status(r, new)
     res, a = dc(r, "--only", "register")
     chk("finding", code=res.code, answer=a, find="status_no_act", names=["CFL-01"])
-    run_ok(twin, "CO", "conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", nwords(3),
-           "--cite", "S-01#L7-8")
+    real_route(twin, new)
     res2, a2 = dc(twin, "--only", "register")
     chk("exit_is", code=res2.code, want=0)
     chk("no_finding", answer=a2, find="status_no_act", names=["CFL-01"])
+
+
+@pytest.mark.parametrize("route", ["act", "agree"])
+def test_37g_missing_cite_file_refuses_the_owner_act(mk, route):
+    """@claim C-DDS-37 — row 37g: an act or agree whose cite names a deleted captured file gives the refusal triple and a source_not_here finding naming that source."""
+    r = build(mk, 2)
+    open_cfl(r)
+    if route == "act":
+        os.remove(r.p(".truth/sources/S-01.md"))
+        src = "S-01"
+        argv = ["CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
+                "--cite", "S-01#L7-8"]
+    else:
+        run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
+               "--cite", "S-01#L7-8")
+        os.remove(r.p(".truth/sources/S-02.txt"))
+        src = "S-02"
+        argv = ["CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6"]
+    before = r.snap()
+    res = r.run(*argv)
+    a = answer(res)
+    chk("refusal", res=res.d(), before=before, after=r.snap())
+    chk("finding", code=res.code, answer=a, find="source_not_here", names=[src])
 
 
 # ---------------------------------------------------------------- C-DDS-38
@@ -1701,8 +1739,10 @@ def test_38f_decided_against_person_needs_the_item(mk):
     r.must(owner_act(r, "value-wins"), "CO conflict act value-wins")
     g4(r)
     res = r.rv("release")
-    answer(res)
+    a = answer(res)
     chk("exit_is", code=res.code, want=1)
+    chk("names_ans", answer=a, x="CFL-01")
+    chk("has_text", text=json.dumps(a, sort_keys=True), tok=["ann"])
     chk("path_is", path=packet(1), found=r.exists(packet(1)), want=False)
     t = build(mk, 3, park=True)
     open_cfl(t)
@@ -1724,6 +1764,10 @@ def prefix(i):
 
 def rect(eid):
     return '<rect data-element="%s"/>' % eid
+
+
+def ring(name):
+    return '<rect data-ring="%s"/>' % name
 
 
 def page_html(*rects, extra=""):
@@ -1850,7 +1894,8 @@ def test_40a_change_without_cause_reads_red(mk):
     r = build(mk, 4)
     tweak(r, E1, "Why this one")
     r.full_dc()
-    r.ro("start", "--drafter-model", "m1")
+    run_ok(r, "RO", "start", "--drafter-model", "m1")
+    chk("path_is", path=rfile(2), found=r.exists(rfile(2)), want=True)
     res, a = dc(r, "--only", "rounds")
     chk("finding", code=res.code, answer=a, find="change_no_cause", names=[E1])
 
@@ -1908,7 +1953,7 @@ def test_40e_open_items_by_id(mk):
 
 
 def test_40f_picture_tags_added_and_moved(mk):
-    """@claim C-DDS-40 — row 40f: part (3) lists two swapped data-element tags as moved and a new one as added."""
+    """@claim C-DDS-40 — row 40f: part (3) lists two swapped data-element tags as moved and a new one as added; two data-ring tags added before round 5 and swapped before round 6 are listed as moved (no cause: no element changes)."""
     r = build(mk, 4)
     r.w(PAGE, page_html(rect(E1), rect(E2)))
     r.must(next_round(r), "RO start round 2")
@@ -1920,6 +1965,13 @@ def test_40f_picture_tags_added_and_moved(mk):
     r.w(PAGE, page_html(rect(E2), rect(E1), rect("E-X-03")))
     r.must(next_round(r), "RO start round 4")
     chk("part_line", page=r.r(rpage(4)), part=3, ids=["E-X-03"], state="added", others=["moved", "removed"])
+    r.w(PAGE, page_html(rect(E2), rect(E1), rect("E-X-03"), ring("R1"), ring("R2")))
+    r.must(next_round(r, cause=None), "RO start round 5")
+    r.w(PAGE, page_html(rect(E2), rect(E1), rect("E-X-03"), ring("R2"), ring("R1")))
+    r.must(next_round(r, cause=None), "RO start round 6")
+    page = r.r(rpage(6))
+    chk("part_line", page=page, part=3, ids=["R1"], state="moved", others=["added", "removed"])
+    chk("part_line", page=page, part=3, ids=["R2"], state="moved", others=["added", "removed"])
 
 
 def test_40g_cause_must_be_a_known_source(mk):
@@ -1943,6 +1995,21 @@ def test_40g_block_cause_names_the_answer(mk):
     chk("item_has", obj=r.jr(rfile(2)), item=E1, text=["A-r01-01"])
 
 
+def test_40h_cause_file_deleted_refuses_the_round_start(mk):
+    """@claim C-DDS-40 — row 40h: a round start whose cause reads a deleted captured file gives the refusal triple and a source_not_here finding naming S-04; the twin that keeps the file starts round 2."""
+    r = build(mk, 4)
+    r.full_dc()
+    t = r.clone()
+    os.remove(r.p(".truth/sources/S-04.txt"))
+    before = r.snap()
+    res = r.ro("start", "--drafter-model", "m1", "--cause", "S-04#L1-2")
+    a = answer(res)
+    chk("refusal", res=res.d(), before=before, after=r.snap())
+    chk("finding", code=res.code, answer=a, find="source_not_here", names=["S-04"])
+    run_ok(t, "RO", "start", "--drafter-model", "m1", "--cause", "S-04#L1-2")
+    chk("path_is", path=rfile(2), found=t.exists(rfile(2)), want=True)
+
+
 # ---------------------------------------------------------------- C-DDS-41
 def test_41a_answer_block_hash_and_no_text(mk):
     """@claim C-DDS-41 — row 41a: the answers file holds the block, the Answer holds the id and no word, the round file holds the id and the block hash and no word."""
@@ -1954,7 +2021,7 @@ def test_41a_answer_block_hash_and_no_text(mk):
     chk("has_text", text="\n".join(blk), holds=[a["text"]])
     chk("names_ans", answer=a["answer"], x="A-r01-01")
     chk("json_has", obj=a["answer"], no_words=words(a["text"]))
-    chk("json_has", obj=r.jr(rfile(1)), text=["A-r01-01"], any=[[h] for h in hash_forms(blk)],
+    chk("json_has", obj=r.jr(rfile(1)), text=["A-r01-01", block_hash(dropped(blk))],
         no_words=words(a["text"]))
     res, pa = dc(r, "--only", "privacy")
     chk("exit_is", code=res.code, want=0)
@@ -1962,7 +2029,7 @@ def test_41a_answer_block_hash_and_no_text(mk):
 
 def test_41b_second_answer_leaves_the_first_alone(mk):
     """@claim C-DDS-41 — row 41b: a second answer to the same question prints A-r01-02 and the first answer block stays as it was."""
-    r = build(mk, 3, g4kw={"upto": "answer"})
+    r = build(mk, 4, g4kw={"upto": "answer"})
     old = r.r(ranswers(1))
     first = reg_block(old, "A-r01-01")
     assert first, "the answers file holds no block A-r01-01"
@@ -1977,10 +2044,10 @@ def test_41b_second_answer_leaves_the_first_alone(mk):
 
 
 def test_41c_redirect_names_its_element(mk):
-    """@claim C-DDS-41 — row 41c: a redirect with no element is rejected and writes nothing; with an element it exits 0 and the round entry holds the element."""
-    r = build(mk, 3, g4kw={"upto": "question"})
+    """@claim C-DDS-41 — row 41c: a redirect with no element gives the usage triple and writes nothing; with an element it exits 0 and the round entry holds the element."""
+    r = build(mk, 4, g4kw={"upto": "question"})
     q = r.log["q"][E1]["id"]
-    reject(r, "RO", "answer", "--round", 1, "--question", q, "--kind", "redirect", "--text", nwords(8))
+    usage_call(r, "RO", "answer", "--round", 1, "--question", q, "--kind", "redirect", "--text", nwords(8))
     res, a = run_ok(r, "RO", "answer", "--round", 1, "--question", q, "--kind", "redirect", "--element", E1,
                     "--text", nwords(8))
     chk("names_ans", answer=a, x="A-r01-01")
@@ -1997,7 +2064,7 @@ def test_41d_answers_file_is_ignored(mk):
 # ---------------------------------------------------------------- C-DDS-42
 def test_42a_predict_stays_public(mk):
     """@claim C-DDS-42 — row 42a: a predict question that reads a private source gives the refusal triple; a public source or a fixture phrase passes."""
-    r = build(mk, 3, g4kw={"upto": "start"})
+    r = build(mk, 4, g4kw={"upto": "start"})
     base = ("RO", "question", "add", "--round", 1, "--element", E1, "--kind", "predict")
     refuse(r, *base, "--input-source", "S-03", "--text", nwords(3))
     run_ok(r, *base, "--input-source", "S-04", "--text", nwords(3))
@@ -2008,7 +2075,7 @@ def test_42a_predict_stays_public(mk):
 
 def test_42b_hand_edited_private_predict_reads_red(mk):
     """@claim C-DDS-42 — row 42b: a stored predict entry edited to name a private source fails the rounds group with predict_private."""
-    r = build(mk, 3, g4kw={"upto": "start"})
+    r = build(mk, 4, g4kw={"upto": "start"})
     run_ok(r, "RO", "question", "add", "--round", 1, "--element", E1, "--kind", "predict",
            "--input-source", "S-04", "--text", nwords(3))
     res, a = dc(r, "--only", "rounds")
@@ -2019,12 +2086,13 @@ def test_42b_hand_edited_private_predict_reads_red(mk):
 
 
 def test_42c_edited_element_needs_a_question(mk):
-    """@claim C-DDS-42 — row 42c: an edited element and a round with no question gives coverage_gap naming it; a question closes it."""
-    r = build(mk, 4)
+    """@claim C-DDS-42 — row 42c: an edited element and a round with no question gives coverage_gap naming it and not the unedited control E-X-02; a question closes it."""
+    r = build(mk, 4, two=True)
     tweak(r, E1, "Why this one")
     r.must(next_round(r), "RO start round 2")
     res, a = dc(r, "--only", "rounds")
     chk("finding", code=res.code, answer=a, find="coverage_gap", names=[E1])
+    chk("no_finding", answer=a, find="coverage_gap", names=[E2])
     ask(r, 2, E1)
     res, a = dc(r, "--only", "rounds")
     chk("no_finding", answer=a, find="coverage_gap", names=[E1])
@@ -2067,9 +2135,9 @@ def test_42f_question_entry_holds_a_hash_not_the_text(mk):
 
 
 def test_42g_question_needs_a_round_that_exists(mk):
-    """@claim C-DDS-42 — row 42g: a question for round 9 is rejected and writes nothing; the same call for round 1 passes."""
-    r = build(mk, 3, g4kw={"upto": "start"})
-    reject(r, "RO", "question", "add", "--round", 9, "--element", E1, "--kind", "restate", "--text", nwords(3))
+    """@claim C-DDS-42 — row 42g: a question for round 9 gives the usage triple and writes nothing; the same call for round 1 passes."""
+    r = build(mk, 4, g4kw={"upto": "start"})
+    usage_call(r, "RO", "question", "add", "--round", 9, "--element", E1, "--kind", "restate", "--text", nwords(3))
     chk("path_is", path=rfile(9), found=r.exists(rfile(9)), want=False)
     run_ok(r, "RO", "question", "add", "--round", 1, "--element", E1, "--kind", "restate", "--text", nwords(3))
 
@@ -2083,7 +2151,7 @@ def grade_args(r, support="L1-2", grade="match", call="1:1", eid=E1):
 
 def test_43a_grader_cannot_be_the_drafter(mk):
     """@claim C-DDS-43 — row 43a: a grader call on the drafter's model gives the refusal triple; another model records call 1:1."""
-    r = build(mk, 3, g4kw={"upto": "answer"})
+    r = build(mk, 4, g4kw={"upto": "answer"})
     a = r.log["a"][E1]["id"]
     refuse(r, "RO", "call", "--round", 1, "--role", "grader", "--model", "m1", "--input", a, "--input", E1)
     res, ans = run_ok(r, "RO", "call", "--round", 1, "--role", "grader", "--model", "m3", "--input", a,
@@ -2093,7 +2161,7 @@ def test_43a_grader_cannot_be_the_drafter(mk):
 
 def test_43b_match_needs_support_lines(mk):
     """@claim C-DDS-43 — row 43b: a match grade with no --support gives the refusal triple; with support it records match."""
-    r = build(mk, 3, g4kw={"upto": "call"})
+    r = build(mk, 4, g4kw={"upto": "call"})
     refuse(r, *grade_args(r, support=None))
     run_ok(r, *grade_args(r))
     chk("item_has", obj=r.jr(rfile(1)), item=r.log["a"][E1]["id"], text=["match"])
@@ -2157,19 +2225,18 @@ def test_43d_match_does_not_survive_an_edit(mk):
 
 def test_43e_override_keeps_the_reason_out_of_the_round_file(mk):
     """@claim C-DDS-43 — row 43e: an override grade names the override and a reason reference in the round file and none of the reason words."""
-    r = build(mk, 3, g4kw={"upto": "call"})
+    r = build(mk, 4, g4kw={"upto": "call"})
     run_ok(r, *grade_args(r, support=None, grade="miss"))
     reason = nwords(3)
     run_ok(r, *grade_args(r), "--override", "--reason-text", reason, "--cite", "S-01#L7-8")
     chk("has_text", text=r.r(REASONS) if r.exists(REASONS) else "", holds=[reason])
-    forms = ref_forms(r, rsn_of(r, reason))
-    chk("json_has", obj=r.jr(rfile(1)), text=["override"], any=[[f] for f in forms] + [f.split(" ") for f in forms],
+    chk("json_has", obj=r.jr(rfile(1)), text=["override", reason_ref(r, rsn_of(r, reason))],
         no_words=words(reason))
 
 
 def test_43f_owner_graded_call(mk):
     """@claim C-DDS-43 — row 43f: with only m1 private, a grader call on m3 or m1 is refused; an owner-graded call is call 1:1 and the privacy group notes it."""
-    r = build(mk, 3, private=("m1",), g4kw={"upto": "answer"})
+    r = build(mk, 4, private=("m1",), g4kw={"upto": "answer"})
     a = r.log["a"][E1]["id"]
     refuse(r, "RO", "call", "--round", 1, "--role", "grader", "--model", "m3", "--input", a, "--input", E1)
     refuse(r, "RO", "call", "--round", 1, "--role", "grader", "--model", "m1", "--input", a, "--input", E1)
@@ -2186,7 +2253,7 @@ def test_43f_owner_graded_call(mk):
 
 def test_43g_grade_needs_a_recorded_call(mk):
     """@claim C-DDS-43 — row 43g: a grade that names call 1:99 gives the refusal triple; the recorded call 1:1 passes."""
-    r = build(mk, 3, g4kw={"upto": "call"})
+    r = build(mk, 4, g4kw={"upto": "call"})
     refuse(r, *grade_args(r, call="1:99"))
     run_ok(r, *grade_args(r))
 
