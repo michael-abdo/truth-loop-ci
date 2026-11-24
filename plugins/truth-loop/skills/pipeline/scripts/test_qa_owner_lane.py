@@ -2743,6 +2743,254 @@ def test_claim_29_the_list_reading_flags_each_defect_and_keeps_the_free_layout_g
     assert seen == {True, False}, "grep must say both yes and no on the samples: %r" % seen
 
 
+def _runlike(out, err="", out_b=None):
+    """A stand-in for one PREP run: the three attributes `fields29` reads."""
+    return types.SimpleNamespace(out=out, err=err, out_b=out.encode("utf-8") if out_b is None else out_b)
+
+
+def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says():
+    """@claim C-STAGE-29
+    the lane's reading of the rows that change the check file (29e, 29f, 29g) and of the rows that compare two lists
+    (29c, 29e, 29g) agrees with the Predicate on literal stdout text: a human_only note that went missing, sits in
+    another block or lost words reads red; an exempt whose requirement or reason went missing, or that comes before
+    the last marker, reads red; an insertion that is not one contiguous run inside the block of QA-ACME-03 that holds
+    the note reads red; a stdout with ZQXJ7 or other bytes than 29a's, a list that kept the old text after the reword,
+    a third span after the exempt and a list with no note each flip exactly the fields their row names."""
+    cha = {i: K.PIN[k] for i, k in zip(IDS, ("CH1", "CH2", "CH3"))}
+    link = K.STAGE_URL + "/orders/1"
+    base = model29(CHECKS_A)
+    assert base == _relist(_text29(_blocks29(cha))), "29a's list is not the one the literal blocks give"
+    assert K.fh(CHECKS_A) == K.PIN["FH"], "the oracle's file hash is not the pinned one"
+
+    # ---- the human_only note of QA-ACME-03 (the check file of 29g)
+    cf_g = P.apply_ops(CHECKS_A, HUMAN_ONLY)
+    chg = K.ch_map(cf_g)
+    assert chg[IDS[0]] == cha[IDS[0]] and chg[IDS[1]] == cha[IDS[1]] and chg[IDS[2]] != cha[IDS[2]], chg
+    assert K.fh(cf_g) != K.PIN["FH"], "a new note must change the file hash"
+    note = "  note: " + HUMAN_NOTE
+
+    def with_note(edit=None, head=(), has_note=True):
+        bl = _blocks29(chg, HUMAN_NOTE if has_note else None)
+        if edit is not None:
+            edit(bl)
+        return _relist(_text29(bl, head))
+
+    good_g = with_note()
+    assert good_g == model29(cf_g) and _false29(good_g, cf_g) == [], _false29(good_g, cf_g)
+    cut_note = "  note: " + HUMAN_NOTE.rsplit(" ", 1)[0]
+    assert cut_note != note and HUMAN_NOTE not in cut_note
+    note_defects = [
+        ("no note line", with_note(has_note=False), ["notes_ok"]),
+        ("the note in the block of QA-ACME-02", with_note(lambda bl: bl[1].append(note), has_note=False), ["notes_ok"]),
+        ("the note ahead of the id line of QA-ACME-03", with_note(lambda bl: bl[2].insert(0, note), has_note=False),
+         ["notes_ok"]),
+        ("the note cut short", with_note(lambda bl: bl[2].append(cut_note), has_note=False), ["notes_ok"]),
+        ("the note in capitals", with_note(lambda bl: bl[2].append(note.upper()), has_note=False), ["notes_ok"]),
+    ]
+    note_free = [
+        ("the note right after the id line", with_note(lambda bl: bl[2].insert(1, bl[2].pop()))),
+        ("the note between the steps and the link", with_note(lambda bl: bl[2].insert(4, bl[2].pop()))),
+        ("the note twice", with_note(lambda bl: bl[2].append(note))),
+        ("the note without its label", with_note(lambda bl: bl[2].__setitem__(-1, "  " + HUMAN_NOTE))),
+        ("a header line", with_note(head=["Checks for the owner:"])),
+    ]
+
+    # ---- the exempt of 29f (the check file minus QA-ACME-03 plus an [[exempt]]), and a second exempt
+    che = K.ch_map(EXEMPT_CF)
+    assert che[IDS[0]] == cha[IDS[0]] and che[IDS[1]] == cha[IDS[1]] and IDS[2] not in che, che
+    chs_e = dict(cha, **che)  # the list of 29f prints no block for QA-ACME-03; the kit's block helper wants all three
+    ex_line = "exempt R-ACME-03: Counted by the Demo phase."
+    assert "R-ACME-03" in EXEMPT_CF and "Counted by the Demo phase." in EXEMPT_CF
+
+    def with_exempt(tail=(ex_line,), edit=None):
+        bl = _blocks29(chs_e)[:2]
+        if edit is not None:
+            edit(bl)
+        return _relist(_text29(bl, tail=tail))
+
+    good_e = with_exempt()
+    assert good_e == model29(EXEMPT_CF) and _false29(good_e, EXEMPT_CF) == [], _false29(good_e, EXEMPT_CF)
+    cf_two = EXEMPT_CF + '\n[[exempt]]\nrequirement = "R-ACME-04"\nreason = "Counted by the Pilot phase."\n'
+    ex_two = "exempt R-ACME-04: Counted by the Pilot phase."
+    assert K.ch_map(cf_two) == che and [e["requirement"] for e in K.parse_checks(cf_two)["exempt"]] == ["R-ACME-03", "R-ACME-04"]
+    repeat = "  again: The status says Paid."
+    # a reason that the last expect line holds, too: only a copy after that line counts as "after the last marker"
+    cf_ov = EXEMPT_CF.replace('reason = "Counted by the Demo phase."', 'reason = "Paid."')
+    assert cf_ov != EXEMPT_CF and K.ch_map(cf_ov) == che, "the reworded exempt must leave the hashes of the checks alone"
+    assert K.parse_checks(cf_ov)["exempt"][0]["reason"] == "Paid."
+    assert K.parse_checks(cf_ov)["check"][-1]["expect_text"].endswith("Paid."), "the last expect text holds the reason"
+    exempt_defects = [
+        ("the exempt left out", EXEMPT_CF, with_exempt(tail=()), ["exempts_ok"]),
+        ("the reason left out", EXEMPT_CF, with_exempt(tail=("exempt R-ACME-03",)), ["exempts_ok"]),
+        ("the requirement left out", EXEMPT_CF, with_exempt(tail=("exempt: Counted by the Demo phase.",)),
+         ["exempts_ok"]),
+        ("the exempt inside the block of QA-ACME-01", EXEMPT_CF,
+         with_exempt(tail=(), edit=lambda bl: bl[0].append(ex_line)), ["exempts_ok"]),
+        ("the exempt ahead of the last expect line", EXEMPT_CF,
+         with_exempt(tail=(), edit=lambda bl: bl[1].insert(2, ex_line)),
+         ["exempts_ok", "markers_in_spans", "one_link_each", "steps_numbered"]),
+        ("the exempt between the expect line and a repeat of it", EXEMPT_CF,
+         with_exempt(tail=(), edit=lambda bl: bl[1].extend([ex_line, repeat])), ["exempts_ok", "markers_in_spans"]),
+        ("the requirement only inside the block of QA-ACME-01, the reason after the last marker", EXEMPT_CF,
+         with_exempt(tail=("Counted by the Demo phase.",), edit=lambda bl: bl[0].append("exempt R-ACME-03")),
+         ["exempts_ok"]),
+        ("the reason only inside the block of QA-ACME-01, the requirement after the last marker", EXEMPT_CF,
+         with_exempt(tail=("exempt R-ACME-03",), edit=lambda bl: bl[0].append("Counted by the Demo phase.")),
+         ["exempts_ok"]),
+        ("the reason named only inside the last expect line", cf_ov, with_exempt(tail=("exempt R-ACME-03",)),
+         ["exempts_ok"]),
+        ("the second exempt left out", cf_two, with_exempt(tail=(ex_line,)), ["exempts_ok"]),
+        ("the first exempt left out", cf_two, with_exempt(tail=(ex_two,)), ["exempts_ok"]),
+    ]
+    exempt_free = [
+        ("the exempt twice", EXEMPT_CF, with_exempt(tail=(ex_line, ex_line))),
+        ("the exempt without its label", EXEMPT_CF, with_exempt(tail=("R-ACME-03 - Counted by the Demo phase.",))),
+        ("the exempts in the other order", cf_two, with_exempt(tail=(ex_two, ex_line))),
+        ("the exempt after a blank line", EXEMPT_CF, with_exempt(tail=("", ex_line))),
+    ]
+    names = ([n for n, _o, _w in note_defects] + [n for n, _o in note_free] + [n for n, _c, _o, _w in exempt_defects]
+             + [n for n, _c, _o in exempt_free])
+    assert len(set(names)) == len(names), "two cases share a name"
+    bad = []
+    for name, out, want in note_defects:
+        got = _false29(out, cf_g)
+        if out == good_g or got != want:
+            bad.append((name, got, want))
+    for name, out in note_free:
+        got = _false29(out, cf_g)
+        if out == good_g or got != []:
+            bad.append((name, got, []))
+    for name, cf, out, want in exempt_defects:
+        got = _false29(out, cf)
+        if out == model29(cf) or got != want:
+            bad.append((name, got, want))
+    for name, cf, out in exempt_free:
+        got = _false29(out, cf)
+        if out == model29(cf) or got != []:
+            bad.append((name, got, []))
+    assert not bad, bad
+    assert model29(cf_two) == with_exempt(tail=(ex_line, ex_two)), "the model prints both exempts in the file's order"
+    assert _false29(model29(cf_two), cf_two) == [], "the model's list for two exempts must read green"
+    assert model29(cf_ov) == with_exempt(tail=("exempt R-ACME-03: Paid.",)), "the model prints the reason after the marker"
+    assert _false29(model29(cf_ov), cf_ov) == [], "the model's list for the short reason must read green"
+
+    # ---- 29g's own diff: the new FH and CH(QA-ACME-03) put back, L dropped, then 29a's lines plus one contiguous run
+    def run_after_id(bl):
+        bl[2].insert(1, bl[2].pop())
+        bl[2][5] = "  link: " + link
+
+    header_old = _relist(_text29(_blocks29(cha), head=["fh " + K.PIN["FH"]]))
+    diff_cases = [
+        ("the note closes the block of QA-ACME-03", good_g, base, True),
+        ("the note right after the id line", with_note(lambda bl: bl[2].insert(1, bl[2].pop())), base, True),
+        ("the note between the steps and the link", with_note(lambda bl: bl[2].insert(4, bl[2].pop())), base, True),
+        ("two inserted lines, the note first", with_note(lambda bl: bl[2].append("  (ask the owner)")), base, True),
+        ("two inserted lines, the note second",
+         with_note(lambda bl: bl[2].insert(len(bl[2]) - 1, "  (ask the owner)")), base, True),
+        ("the new hash of QA-ACME-03 on a line of its own beside the note",
+         with_note(lambda bl: bl[2].append("  hash " + chg[IDS[2]])), base, True),
+        ("a header line with the file hash in both lists", with_note(head=["fh " + K.fh(cf_g)]), header_old, True),
+        ("the note in the block of QA-ACME-02", with_note(lambda bl: bl[1].append(bl[2].pop())), base, False),
+        ("the note ahead of the id line of QA-ACME-03", with_note(lambda bl: bl[2].insert(0, bl[2].pop())), base, False),
+        ("an extra line in the block of QA-ACME-01 beside the note", with_note(lambda bl: bl[0].append("  (extra)")),
+         base, False),
+        ("no note", with_note(has_note=False), base, False),
+        ("one inserted line that is not the note",
+         with_note(lambda bl: (bl[2].pop(), bl[2].append("  (ask the owner)"))), base, False),
+        ("a line before the note changed", with_note(lambda bl: bl[1].__setitem__(1, "  1. Open the order.")), base, False),
+        ("a line in the same block before the note changed", with_note(lambda bl: bl[2].__setitem__(4, "  link: " + link)),
+         base, False),
+        ("a line after the note changed", with_note(run_after_id), base, False),
+        ("a line dropped beside the note", with_note(lambda bl: bl[1].pop(4)), base, False),
+        ("a header line with the file hash only in the new list", with_note(head=["fh " + K.fh(cf_g)]), base, False),
+    ]
+    names = [n for n, _o, _b, _w in diff_cases]
+    assert len(set(names)) == len(names), "two diff cases share a name"
+    bad = [(n, g_diff_ok(o, cf_g, b), w) for n, o, b, w in diff_cases if g_diff_ok(o, cf_g, b) is not w]
+    assert not bad, bad
+    assert {w for _n, _o, _b, w in diff_cases} == {True, False}
+    for n, o, _b, w in diff_cases:
+        if w:  # a run that the reading accepts keeps the facts of the Predicate green, too
+            assert _false29(o, cf_g) == [], (n, _false29(o, cf_g))
+
+    # ---- the fields each row pins, read from literal stdout (29c, 29e, 29f, 29g)
+    cf_e = P.apply_ops(CHECKS_A, REWORD)
+    che2 = dict(cha, **{IDS[1]: K.PIN["CH2_REWORD"]})
+    assert K.ch_map(cf_e) == che2, "the oracle's hashes after the reword"
+    reword = "The status reads Paid."
+
+    def reworded(edit=None, chs_=None):
+        bl = _blocks29(chs_ or che2, expect02=reword)
+        if edit is not None:
+            edit(bl)
+        return _relist(_text29(bl))
+
+    good_r = reworded()
+    assert good_r == model29(cf_e) and _false29(good_r, cf_e) == []
+    old_text = "The status says Paid."
+    paid = old_text + " Paid in full (ref " + PAID_REF + ")"
+    ex_third = ["QA-ACME-03 " + cha[IDS[2]], "  1. Open order 1."]
+    extra = {"a": set(), "c": {"no_zqxj7", "same_as_29a"},
+             "e": {"span02_has_new_hash", "span02_has_new_text", "old_text_absent", "l_differs_from_29a"},
+             "f": {"no_third_span"}, "g": {"diff_ok"}}
+    cases = [
+        # (name, variant, run, check file, 29a's run, flipped fields)
+        ("29c: 29a's list again", "c", _runlike(base), CHECKS_A, _runlike(base), []),
+        ("29c: ZQXJ7 only on stderr", "c", _runlike(base, err=paid), CHECKS_A, _runlike(base), []),
+        ("29c: ZQXJ7 in the expect line", "c",
+         _runlike(_relist(_text29(_blocks29(cha, expect02=paid)))), CHECKS_A, _runlike(base),
+         ["no_zqxj7", "same_as_29a"]),
+        ("29c: a header line, no ZQXJ7", "c", _runlike(_relist(_text29(_blocks29(cha), ["Checks:"]))), CHECKS_A,
+         _runlike(base), ["same_as_29a"]),
+        ("29c: the same text, one other byte", "c", _runlike(base, out_b=base.encode("utf-8")[:-1] + b"\xff"), CHECKS_A,
+         _runlike(base), ["same_as_29a"]),
+        ("29e: the list after the reword", "e", _runlike(good_r), cf_e, _runlike(base), []),
+        ("29e: 29a's list again", "e", _runlike(base), cf_e, _runlike(base),
+         ["exempts_ok", "l_differs_from_29a", "markers_in_spans", "notes_ok", "old_text_absent", "one_link_each",
+          "span02_has_new_hash", "span02_has_new_text", "spans_ok", "steps_numbered"]),
+        ("29e: the old text kept beside the new", "e",
+         _runlike(reworded(lambda bl: bl[1].append("  was: " + old_text))), cf_e, _runlike(base), ["old_text_absent"]),
+        ("29e: the old text in the block of QA-ACME-03", "e",
+         _runlike(reworded(lambda bl: bl[2].append("  was: " + old_text))), cf_e, _runlike(base), ["old_text_absent"]),
+        ("29e: the old hash with the new text", "e", _runlike(reworded(chs_=cha)), cf_e, _runlike(base),
+         ["exempts_ok", "markers_in_spans", "notes_ok", "one_link_each", "span02_has_new_hash", "span02_has_new_text",
+          "spans_ok", "steps_numbered"]),
+        ("29e: the new hash and text named in the block of QA-ACME-03 only", "e",
+         _runlike(_relist(_text29([b if i != 2 else b + ["  hash " + K.PIN["CH2_REWORD"], "  " + reword]
+                                   for i, b in enumerate(_blocks29(cha))]))), cf_e, _runlike(base),
+         ["markers_in_spans", "old_text_absent", "span02_has_new_hash", "span02_has_new_text"]),
+        ("29e: the new list with 29a's L line", "e",
+         _runlike(good_r[:good_r.rindex(LIST_LABEL)] + base[base.rindex(LIST_LABEL):]), cf_e, _runlike(base),
+         ["l_differs_from_29a", "l_ok"]),
+        ("29f: the list with the exempt", "f", _runlike(good_e), EXEMPT_CF, None, []),
+        ("29f: a third block inside the list", "f",
+         _runlike(_relist(_text29(_blocks29(chs_e)[:2] + [ex_third], tail=[ex_line]))), EXEMPT_CF, None,
+         ["no_third_span"]),
+        ("29f: only the block of QA-ACME-01", "f",
+         _runlike(_relist(_text29(_blocks29(chs_e)[:1], tail=[ex_line]))), EXEMPT_CF, None,
+         ["exempts_ok", "markers_in_spans", "no_third_span", "notes_ok", "one_link_each", "spans_ok", "steps_numbered"]),
+        ("29g: the list with the note", "g", _runlike(good_g), cf_g, _runlike(base), []),
+        ("29g: no note", "g", _runlike(with_note(has_note=False)), cf_g, _runlike(base), ["diff_ok", "notes_ok"]),
+        ("29g: the note in the block of QA-ACME-02", "g",
+         _runlike(with_note(lambda bl: bl[1].append(bl[2].pop()))), cf_g, _runlike(base), ["diff_ok", "notes_ok"]),
+        ("29g: the note and a changed link line", "g",
+         _runlike(with_note(lambda bl: bl[2].__setitem__(4, "  link: " + link))), cf_g, _runlike(base), ["diff_ok"]),
+    ]
+    names = [c[0] for c in cases]
+    assert len(set(names)) == len(names), "two field cases share a name"
+    bad = []
+    for name, variant, r, cf, b, want in cases:
+        got = fields29(variant, r, cf, b)
+        if set(got) != set(FACT_KEYS) | extra[variant]:
+            bad.append((name, "keys", sorted(set(got) ^ (set(FACT_KEYS) | extra[variant]))))
+            continue
+        flipped = sorted(k for k, v in got.items() if not v)
+        if flipped != want:
+            bad.append((name, flipped, want))
+    assert not bad, bad
+    assert {c[1] for c in cases} == {"c", "e", "f", "g"}
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
