@@ -17,6 +17,7 @@ Run:   nice -n 19 python3 -m pytest -q test_qa_owner_lane.py -p no:cacheprovider
 Regen: python3 test_qa_owner_lane.py --regen
 """
 import datetime
+import hashlib
 import inspect
 import json
 import os
@@ -1450,6 +1451,201 @@ def test_the_lanes_line_oracle_recomputes_the_claims_docs_line(tmp_path):
                                               ("QA-ACME-02", 2, "fail", "wrong status", "false_positive")):
             want = want_line(pick(cid, answer, note=note or None, fh=K.PIN["FH"], chs=K.PIN["CH%d" % n], lh=lh or ZEROS))
             assert hl_bytes(ns, cid, answer, note, finding) == want, (cid, lh)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The pins. Each hash the rows and the line oracle stand on equals the doc's table and recomputes from the doc's own
+# files (SPEC_A and CHECKS_A as the doc prints them, the fake adapters as 0.3 words them), never from the kit's copy.
+# ---------------------------------------------------------------------------------------------------------
+PIN_LINES = (  # (the kit's pin, the doc line that prints it)
+    ("SL1", "| SL1 | "), ("SL2", "| SL2 | "), ("SL3", "| SL3 | "), ("FH", "| FH (CHECKS_A filled"),
+    ("CH1", "| CH(QA-ACME-01) | "), ("CH2", "| CH(QA-ACME-02) | "), ("CH3", "| CH(QA-ACME-03) | "),
+    ("FH_REWORD", "| FH after the reword | "), ("CH2_REWORD", "| CH(QA-ACME-02) after the reword | "),
+    ("DV", "- DV(`@OUT@/adapters`) = "), ("DV_BANG", "- With one byte `!` appended to `fake.md`: "),
+    ("DV_NOLF", "- The join with no trailing LF (a mutant): "),
+)
+
+
+def _sha(data):
+    return hashlib.sha256(data if isinstance(data, bytes) else data.encode("utf-8")).hexdigest()
+
+
+def _canon(t):
+    return json.dumps(t, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _doc_hex(line):
+    got = re.findall(r"`([0-9a-f]{64})`", line)
+    assert len(got) == 1, "the doc line %r holds %d hash literals" % (line[:50], len(got))
+    return got[0]
+
+
+def test_the_pins_the_lane_stands_on_equal_the_claims_docs_table_and_recompute_from_its_files(tmp_path):
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    each hash the rows and the line oracle stand on (SL1-3, FH, CH of the three checks, FH and CH(02) after the
+    reword, DV plain, with the stray byte and with the join cut short) is the one the doc's table prints, and it
+    recomputes from the doc's own files: SPEC_A, CHECKS_A and the fake adapters as 0.3 words them."""
+    doc = _doc()
+    printed = {key: _doc_hex(_doc_line(prefix, doc)) for key, prefix in PIN_LINES}
+    assert len(set(printed.values())) == len(PIN_LINES), "two pins of the doc print one hash"
+    for key, lit in printed.items():
+        assert K.PIN[key] == lit, "the kit's pin %s differs from the doc's table" % key
+    # the doc's formulas read as the lane writes them
+    formula = re.search(r"`(json\.dumps\(.*\)\.encode\(\"utf-8\"\))`", _doc_line("| canon(t) | ", doc))
+    assert formula, "the doc's canon formula is gone"
+    assert "".join(formula.group(1).split()) in "".join(inspect.getsource(_canon).split())
+    assert "sha256 of CF's bytes" in _doc_line("| FH | ", doc)
+    assert "sha256 of canon(the parsed TOML table of that one check)" in _doc_line("| CH(id) | ", doc)
+    assert "the first 12 hex digits" in _doc_line("| short(h) | ", doc)
+    dv_row = _doc_line("| DV(a) | ", doc)
+    for words in ("`<relpath> <sha256 of the file>`", "each ending in LF", "sorted by relpath bytes"):
+        assert words in dv_row, dv_row
+    # SL1-3 from SPEC_A, FH and CH from CHECKS_A as the doc prints it
+    pf = [ln for ln in K.doc_fence("SPEC_A (each line ends in LF):").split("\n") if ln.startswith("Pass/fail:")]
+    assert len(pf) == 3, pf
+    sls = [_sha(ln) for ln in pf]
+    assert sls == [printed["SL1"], printed["SL2"], printed["SL3"]]
+    head = "CHECKS_A (each line ends in LF; "
+    sizes = re.search(r"(\d+) bytes before the fill, (\d+) after", _doc_line(head, doc))
+    assert sizes, "the doc's CHECKS_A line names no sizes"
+    cks = K.doc_fence(head)
+    assert len(cks.encode("utf-8")) == int(sizes.group(1))
+    for n in (1, 2, 3):
+        assert cks.count("@SL%d@" % n) == 1
+        cks = cks.replace("@SL%d@" % n, sls[n - 1])
+    assert len(cks.encode("utf-8")) == int(sizes.group(2)) and _sha(cks) == printed["FH"]
+    assert printed["FH"][:12] == K.SHORT_FH and "short(FH) = `%s`" % K.SHORT_FH in doc
+    chs = {t["id"]: _sha(_canon(t)) for t in K.parse_checks(cks)["check"]}
+    assert [chs["QA-ACME-0%d" % n] for n in (1, 2, 3)] == [printed["CH1"], printed["CH2"], printed["CH3"]]
+    # the reword: the lane's edit equals the doc's words; only check 2 moves
+    old, new = "The status says Paid.", "The status reads Paid."
+    assert "changed from `%s` to `%s`" % (old, new) in doc and REWORD == [["replace", old, new]]
+    assert cks.count(old) == 1
+    rew = cks.replace(old, new)
+    rchs = {t["id"]: _sha(_canon(t)) for t in K.parse_checks(rew)["check"]}
+    assert _sha(rew) == printed["FH_REWORD"] and rchs["QA-ACME-02"] == printed["CH2_REWORD"]
+    assert (rchs["QA-ACME-01"], rchs["QA-ACME-03"]) == (chs["QA-ACME-01"], chs["QA-ACME-03"])
+    # DV from the two files 0.3 words, with the stray byte, with the join cut short, and from the folder the kit writes
+    sent = _doc_line("The fake adapters folder `@OUT@/adapters/` holds", doc)
+    m = re.search(r"`README\.md` = `([^`]*)` plus LF and `fake\.md` = `([^`]*)` plus LF", sent)
+    assert m, sent
+    files = {"README.md": m.group(1) + "\n", "fake.md": m.group(2) + "\n"}
+
+    def rows(fs):
+        return ["%s %s" % (rel, _sha(fs[rel])) for rel in sorted(fs, key=lambda r: r.encode("utf-8"))]
+
+    bang = dict(files, **{"fake.md": files["fake.md"] + "!"})
+    assert _sha("".join(r + "\n" for r in rows(files))) == printed["DV"]
+    assert _sha("".join(r + "\n" for r in rows(bang))) == printed["DV_BANG"]
+    assert _sha("\n".join(rows(files))) == printed["DV_NOLF"]
+    for stray, key in ((False, "DV"), (True, "DV_BANG")):
+        assert K.dv_of(K.write_fake_adapters(str(tmp_path / key), bang=stray)) == printed[key], key
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The order of the reasons: claim 28's list and claim 31's K31 read as the doc writes them, each row expects the word
+# the doc's Check line names for it, and an order mutant swaps two words the right way round.
+# ---------------------------------------------------------------------------------------------------------
+def _doc_list(n, text=None):
+    """The first bracketed list of claim n's Formal paragraph, as words."""
+    m = re.search(r"\[([^\]]*)\]", _doc_para(n, "Formal", text))
+    assert m, "claim %d: the Formal paragraph holds no list" % n
+    return tuple(w.strip() for w in m.group(1).split(","))
+
+
+def _doc_codes(n, text=None):
+    """The reasons of claim n's Predicate in its order: each backticked word that opens a parenthesis."""
+    return tuple(re.findall(r"`(\w+)` \(", _doc_para(n, "Predicate", text)))
+
+
+def _doc_results(bullet):
+    """What a Check line says each case prints: the word after every arrow, `ok` for a case that exits 0."""
+    out = []
+    for part in bullet.split("→")[1:]:
+        m = re.match(r"\s*(?:both\s+)?(?:`(?:staging_not_green\s+)?(\w+)`|(exit 0))", part)
+        assert m, "no result after the arrow in %r" % part[:60]
+        out.append(m.group(1) or "ok")
+    return out
+
+
+def _rows_of(n, letter):
+    return [r for r in SCEN[_claim(n)]["rows"] if r["name"][:3] == "%d%s" % (n, letter)]
+
+
+def _row28_result(row):
+    exp = row["exp"]
+    if exp["exit"] == 0:
+        return "ok"
+    m = re.fullmatch(r"staging_not_green (\w+)\n", exp["stdout"])
+    assert m and exp["exit"] == 2 and exp["stderr_empty"] is True, (row["name"], exp)
+    return m.group(1)
+
+
+def _row31_code(row):
+    exp = row["exp"]
+    assert exp["exit"] == 2 and exp["no_text"] == "recorded" and exp.get("unchanged") is True, (row["name"], exp)
+    return exp["fields"]["code"]
+
+
+def test_claim_28_reasons_stand_in_the_docs_order_and_each_row_expects_the_reason_the_doc_names():
+    """@claim C-STAGE-28
+    the reasons of the Formal list and of the Predicate agree in the doc; every Check line's arrows name the reason,
+    or the exit 0, of the lane's rows of that letter in the same order; every row leaves the snapshot unchanged
+    (28i); each order mutant prints a later reason of the doc's order where the row expects an earlier one."""
+    order = _doc_list(28)
+    assert order == _doc_codes(28) and len(set(order)) == len(order) == 4, (order, _doc_codes(28))
+    for letter in DOC_ROWS[28]:
+        bullet = _doc_bullet(28, letter)
+        have = [_row28_result(r) for r in _rows_of(28, letter)]
+        assert have, "claim 28 has no stored row for %s" % letter
+        assert all(w == "ok" or w in order for w in have), have
+        if "→" in bullet:  # 28i names no case of its own: it says every row above
+            assert have == _doc_results(bullet), (letter, have, _doc_results(bullet))
+    for r in SCEN[_claim(28)]["rows"]:
+        assert r["exp"].get("unchanged") is True, r["name"]
+    seen = 0
+    for mut in SCEN[_claim(28)]["mutants"]:
+        m = re.fullmatch(r"(\w+?)_before_(\w+)", mut)
+        if not m:
+            continue
+        late, early = m.groups()
+        assert order.index(early) < order.index(late), "the doc's order does not put %s before %s" % (early, late)
+        hits = [b for r in SCEN[_claim(28)]["rows"] if _row28_result(r) == early for b in r["bad"] if b["mutant"] == mut]
+        assert hits and all(b["obs"]["rc"] == 2 and b["obs"]["out"] == "staging_not_green %s\n" % late for b in hits), mut
+        seen += 1
+    assert seen == 2, "claim 28 has %d order mutants" % seen
+
+
+def test_claim_31_codes_stand_in_the_docs_order_and_each_row_expects_the_code_the_doc_names():
+    """@claim C-STAGE-31
+    K31 of the lane equals the doc's list and the order of its Predicate; every Check line's arrows name the code of
+    the lane's rows of that letter in the same order (`each` stands for every value of 31a and 31b); the eight
+    pairs of 31j print the earlier code, which reads K31 without its last word; 31k repeats 31a, 31f and 31h."""
+    assert _doc_list(31) == K31 == _doc_codes(31) and len(set(K31)) == len(K31) == 9, (_doc_list(31), K31)
+    for letter in "abcdefghij":
+        bullet = _doc_bullet(31, letter)
+        want = _doc_results(bullet)
+        have = [_row31_code(r) for r in _rows_of(31, letter)]
+        if bullet.rstrip(".").endswith(" each"):
+            assert len(want) == 1, bullet
+            want = want * len(have)
+        assert have == want and have, (letter, have, want)
+    assert [_row31_code(r) for r in _rows_of(31, "j")] == list(K31[:8])
+    again = sorted(r["name"] for r in SCEN[_claim(31)]["rows"] if r["name"].startswith("31k-"))
+    assert again == sorted("31k-" + r["name"] for letter in "afh" for r in _rows_of(31, letter)), again
+    k31 = _doc_bullet(31, "k")
+    assert "Rows 31a, 31f and 31h again after one PICK(QA-ACME-03, pass)" in k31 and "st_mtime_ns" in k31, k31
+    for r in SCEN[_claim(31)]["rows"]:
+        _row31_code(r)  # every row: exit 2, no `recorded` on stdout, the snapshot unchanged
+        once = r["name"].startswith("31k-")
+        assert r["exp"]["fields"]["mt_present"] is once, r["name"]
+    # a pair swapped in K31 prints the pair's later code; bad_answer and no_note never hold together, so no pair joins them
+    assert "`bad_answer` and `no_note` never hold together, so no pair joins them" in _doc_para(31, "Tautology notes")
+    swapped = [(r, b) for r in _rows_of(31, "j") for b in r["bad"] if b["mutant"] == "k31_neighbours_swapped"]
+    assert swapped, "no 31j row holds the swapped-neighbours mutant"
+    for r, b in swapped:
+        later = K31[max(K31.index(_row31_code(r)) + 1, K31.index("unknown_id"))]
+        assert b["obs"]["rc"] == 2 and b["obs"]["out"].split()[0] == later, (r["name"], b["obs"]["out"])
 
 
 # @@PART8@@
