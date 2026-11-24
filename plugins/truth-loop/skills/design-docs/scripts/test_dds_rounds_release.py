@@ -1,0 +1,1017 @@
+"""PLACEHOLDER DOCSTRING (replaced before the commit that finishes this file)."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import string
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+PLUGIN = HERE.parents[2]
+# Test-only hooks: point the suite at another scripts folder or pipeline folder (a throwaway
+# fake skill for the mutation proof). Default: the real skill beside this file and the real pipeline skill.
+SCRIPTS = Path(os.environ.get("DDS_SCRIPTS_DIR") or HERE)
+PIPE_SRC = Path(os.environ.get("DDS_PIPE_SRC") or (PLUGIN / "skills" / "pipeline"))
+FIXTURES = PLUGIN / "fixtures" / "known-bad"
+
+NAMES = {"sp": "source_pin.py", "co": "design_cos.py", "dc": "design_check.py",
+         "ro": "design_round.py", "rv": "design_review.py"}
+SLUG = "acme"
+DOC_REL = "docs/design/acme-design.md"
+IDX_REL = "docs/design/sources/index.jsonl"
+MARK_REL = "docs/design/rounds/acme-ready.json"
+PAGE_REL = "docs/design/build-dashboard.html"
+RESULT_REL = ".truth/design-checks/acme.json"
+REVIEW_REL = "docs/design/review"
+STAKE_REL = ".truth/design-review"
+BEGIN = b"<!-- build-dashboard:data:begin -->"
+END = b"<!-- build-dashboard:data:end -->"
+
+
+# ----------------------------------------------------------------------------- small utilities
+def put(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
+
+
+def sha_b(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha_f(path):
+    return sha_b(Path(path).read_bytes())
+
+
+def jread(path):
+    return json.loads(Path(path).read_text("utf-8"))
+
+
+def words_of(text):
+    return re.findall(r"[^\W_]+", text.casefold())
+
+
+class Nonce:
+    """Words of 10 random lowercase letters, fresh for every test run and never repeated."""
+    _used: set = set()
+
+    def __init__(self):
+        self.rng = random.SystemRandom()
+
+    def word(self):
+        while True:
+            w = "".join(self.rng.choice(string.ascii_lowercase) for _ in range(10))
+            if w not in Nonce._used:
+                Nonce._used.add(w)
+                return w
+
+    def words(self, k):
+        return " ".join(self.word() for _ in range(k))
+
+    def phrase(self):
+        return self.words(4)
+
+    def file(self):
+        return "\n".join(self.words(12) for _ in range(10)) + "\n"
+
+
+# ----------------------------------------------------------------------------- JSON readers (spec words)
+def walk(o):
+    yield o
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from walk(v)
+
+
+def names(o, y):
+    """The Answer names y: y is a substring of some string value at any depth."""
+    return any(isinstance(x, str) and y in x for x in walk(o))
+
+
+def holds_text(o, y):
+    """Holds a text: some key or string value at any depth contains y."""
+    for x in walk(o):
+        if isinstance(x, dict) and any(y in k for k in x):
+            return True
+        if isinstance(x, str) and y in x:
+            return True
+    return False
+
+
+def holds_num(o, n):
+    """Holds a number: a number value equals n (bool is no number) or a string equals n's text or L<n>."""
+    for x in walk(o):
+        if isinstance(x, bool):
+            continue
+        if isinstance(x, (int, float)) and x == n:
+            return True
+        if isinstance(x, str) and x in (str(n), "L%d" % n):
+            return True
+    return False
+
+
+def items_of(o, ident):
+    """Items of an id: an object with a member whose value is the id, or the value of a member keyed by it."""
+    out = []
+    for x in walk(o):
+        if isinstance(x, dict):
+            if any(v == ident for v in x.values()):
+                out.append(x)
+            if ident in x:
+                out.append(x[ident])
+    return out
+
+
+def has_str(o, s):
+    return any(isinstance(x, str) and x == s for x in walk(o))
+
+
+def finding(ans, code, y):
+    for f in (ans or {}).get("findings", []) or []:
+        if f.get("code") == code and any(y in str(f.get(k, "")) for k in ("file", "id", "detail")):
+            return True
+    return False
+
+
+# ----------------------------------------------------------------------------- running the scripts
+class Res:
+    def __init__(self, cp, argv):
+        self.rc, self.out, self.err, self.argv = cp.returncode, cp.stdout, cp.stderr, argv
+        self.answer = None
+        lines = [x for x in self.out.splitlines() if x.strip()]
+        if len(lines) == 1:
+            try:
+                self.answer = json.loads(lines[0])
+            except ValueError:
+                self.answer = None
+
+    def brief(self):
+        return "rc %s out %r err %r" % (self.rc, self.out[:240], self.err[:400])
+
+
+def run(who, repo, *args, slug=SLUG, scripts=None, wrapper=None, timeout=120, cwd=None):
+    script = Path(scripts or SCRIPTS) / NAMES[who]
+    argv = [sys.executable, "-I"]
+    if wrapper:
+        argv.append(str(wrapper))
+    argv += [str(script), "--repo", str(repo)]
+    if who != "sp" and slug:
+        argv += ["--slug", slug]
+    argv += [str(a) for a in args]
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    cp = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout, env=env)
+    return Res(cp, argv)
+
+
+def snap(root):
+    """Snapshot: sha256 of every file under root outside .git/ (and interpreter caches), plus the folders."""
+    files, dirs = {}, set()
+    for dp, dn, fn in os.walk(root):
+        dn[:] = [d for d in dn if d not in (".git", "__pycache__")]
+        for d in dn:
+            dirs.add(os.path.relpath(os.path.join(dp, d), root))
+        for f in fn:
+            if f.endswith(".pyc"):
+                continue
+            p = os.path.join(dp, f)
+            files[os.path.relpath(p, root)] = sha_f(p)
+    return files, dirs
+
+
+class P(str):
+    """Marks an argv item that is R or a path under R (compared by realpath)."""
+
+
+class ENDS(str):
+    """Marks an argv item the row words as 'a path ending X': the logged item only has to end with X."""
+
+
+class PY(str):
+    """Marks the item the row words as 'a Python executable': its file name starts with python."""
+
+
+def argv_equal(got, want, root):
+    if len(got) != len(want):
+        return False
+    for g, w in zip(got, want):
+        if isinstance(w, PY):
+            ok = os.path.basename(g).lower().startswith("python")
+        elif isinstance(w, ENDS):
+            ok = g.endswith(str(w))
+        elif isinstance(w, P):
+            gp = g if os.path.isabs(g) else os.path.join(root, g)
+            wp = w if os.path.isabs(w) else os.path.join(root, w)
+            ok = g == w or os.path.realpath(gp) == os.path.realpath(wp)
+        else:
+            ok = g == w
+        if not ok:
+            return False
+    return True
+
+
+def after_script(entry):
+    """A spy log entry's argv holds what follows the script path already (the spy logs sys.argv[1:])."""
+    return entry["argv"]
+
+
+def block_lines(text, bid):
+    """Element block: the heading line up to the line before the next heading (level 1 to 4), trailing blanks dropped."""
+    lines, out, on, fence = text.split("\n"), [], False, False
+    for ln in lines:
+        if ln.startswith("```"):
+            fence = not fence
+        if on and not fence and re.match(r"^#{1,4}\s", ln):
+            break
+        if not on and re.match(r"^####\s+" + re.escape(bid) + r"\b", ln):
+            on = True
+        if on:
+            out.append(ln)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def block_hash(path, bid):
+    return sha_b("\n".join(block_lines(Path(path).read_text("utf-8"), bid)).encode("utf-8"))
+
+
+def strip_page(b):
+    assert b.count(BEGIN) == 1 and b.count(END) == 1, "page needs exactly one marker pair"
+    i = b.index(BEGIN) + len(BEGIN)
+    return b[:i] + b"\n" + b[b.index(END):]
+
+
+def page_hash(path):
+    p = Path(path)
+    return sha_b(strip_page(p.read_bytes())) if p.exists() else None
+
+
+def region(b):
+    return b[b.index(BEGIN) + len(BEGIN): b.index(END)]
+
+
+def starter_bytes(label=False):
+    rect = '<rect data-element="E-X-01" data-phase="design-signoff"%s/>' % (' data-label="a"' if label else "")
+    return ("<!doctype html>\n<html><body>\n" + BEGIN.decode() + "\n"
+            '<script type="application/json" id="build-data">{}</script>\n' + END.decode() + "\n"
+            '<svg id="p1">' + rect + "</svg>\n</body></html>\n").encode()
+
+
+def make_layout(base, name, starter):
+    """Layout copy: byte copies of the five scripts, SKILL.md one level up, an invented starter page."""
+    lay = Path(base) / name
+    sd = lay / "skills" / "design-docs" / "scripts"
+    sd.mkdir(parents=True)
+    for fn in NAMES.values():
+        src = SCRIPTS / fn
+        assert src.is_file(), "script %s does not exist yet" % fn
+        shutil.copyfile(src, sd / fn)
+    md = SCRIPTS.parent / "SKILL.md"
+    if md.is_file():
+        shutil.copyfile(md, sd.parent / "SKILL.md")
+    if starter is not None:
+        put(lay / "skills" / "pipeline" / "templates" / "build-dashboard.html", starter)
+    return sd
+
+
+# ----------------------------------------------------------------------------- spies, stubs, wrapper (spec section 0.3)
+SPY_SRC = '''import importlib.util, json, os, subprocess, sys
+REAL = @REAL@
+LOG = @LOG@
+STUB = @STUB@
+if __name__ != "__main__":
+    _s = importlib.util.spec_from_file_location("_real_" + os.path.basename(REAL)[:-3], REAL)
+    _m = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(_m)
+    globals().update({k: v for k, v in vars(_m).items() if not k.startswith("__")})
+else:
+    a = sys.argv[1:]
+    rec = {"argv": a, "cwd": os.getcwd(), "isolated": sys.flags.isolated}
+    if "--repo" in a:
+        r = a[a.index("--repo") + 1]
+        def ls(p):
+            return sorted(os.listdir(os.path.join(r, p))) if os.path.isdir(os.path.join(r, p)) else []
+        rec["review"] = ls("docs/design/review")
+        rec["stake"] = ls(".truth/design-review")
+    with open(LOG, "a") as f:
+        f.write(json.dumps(rec) + "\\n")
+    if STUB and STUB["when"] in a:
+        sys.exit(STUB["exit"])
+    sys.exit(subprocess.run([sys.executable, REAL] + a).returncode)
+'''
+
+GATE_STUB_SRC = "import sys\nsys.exit(@CODE@)\n"
+
+DASH_SPY_SRC = '''import json, sys
+SET = @SET@
+LOG = @LOG@
+a = sys.argv[1:]
+with open(LOG, "a") as f:
+    f.write(json.dumps({"argv": a}) + "\\n")
+s = json.load(open(SET))
+page = a[a.index("--page") + 1] if "--page" in a else ""
+if "--lint" in a:
+    code = s.get("lint_exit", 0)
+    n = s.get("faults", code)
+    print(json.dumps({"ok": code == 0, "page": page, "faults": n}))
+    for i in range(n):
+        sys.stderr.write("fault %d\\n" % i)
+else:
+    code = s.get("check_exit" if "--check" in a else "slug_exit", 0)
+    print(json.dumps({"ok": code == 0, "out": page, "changed": False}))
+sys.exit(code)
+'''
+
+WRAPPER_SRC = '''import json, runpy, sys
+fh = open(@LOG@, "a", buffering=1)
+def hook(ev, args):
+    if ev in ("open", "import", "subprocess.Popen") or ev.startswith("socket."):
+        fh.write(json.dumps([ev, repr(args)[:300]]) + "\\n")
+sys.addaudithook(hook)
+script = sys.argv[1]
+sys.argv = [script] + sys.argv[2:]
+runpy.run_path(script, run_name="__main__")
+'''
+
+
+def fill(src, **kw):
+    for k, v in kw.items():
+        src = src.replace("@%s@" % k, v if isinstance(v, str) and k == "CODE" else repr(v))
+    return src
+
+
+def read_log(path):
+    p = Path(path)
+    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+# ----------------------------------------------------------------------------- the scratch repo (spec section 0.2)
+class Rig:
+    def __init__(self, tmp, *, ledger=False, top=(), bob_signs=(), layout=None):
+        self.base = Path(tmp)
+        self.R = self.base / "r"
+        self.work = self.base / "work"
+        self.logs = self.base / "logs"
+        self.work.mkdir(parents=True, exist_ok=True)
+        self.logs.mkdir(parents=True, exist_ok=True)
+        self.n = Nonce()
+        self.ledger = ledger
+        self.top = list(top) + (["ledger = true", 'pipeline_scripts = "pipe"'] if ledger else [])
+        self.bob_signs = list(bob_signs)
+        self.scripts = SCRIPTS
+        self.layout = layout
+        self.starter = None
+        if layout:
+            if layout == "real":
+                src = PIPE_SRC / "templates" / "build-dashboard.html"
+                assert src.is_file(), "the plugin starter page does not exist yet"
+                self.starter = src.read_bytes()
+            else:
+                self.starter = starter_bytes(layout == "label")
+            self.scripts = make_layout(self.base, "lay", self.starter)
+        self.qi, self.ci, self.el, self.t = {}, {}, {}, {}
+        self.pics = ["p1"]
+        self.realpipe = self.base / "realpipe"
+        self.g0()
+
+    # ---- running
+    def r(self, who, *args, **kw):
+        kw.setdefault("scripts", self.scripts)
+        kw.setdefault("cwd", self.work)
+        return run(who, self.R, *args, **kw)
+
+    def ok(self, who, *args, **kw):
+        res = self.r(who, *args, **kw)
+        assert res.rc == 0, "%s %s: %s" % (who, " ".join(map(str, args)), res.brief())
+        return res
+
+    def dc(self, *args, expect=None):
+        res = self.r("dc", *args)
+        if expect is not None:
+            assert res.rc == expect, "dc %s: %s" % (" ".join(args), res.brief())
+        return res
+
+    def snap(self):
+        return snap(self.R)
+
+    def p(self, rel):
+        return self.R / rel
+
+    def rf(self, n):
+        return self.R / ("docs/design/rounds/acme-r%02d.json" % n)
+
+    # ---- G0
+    def cfg_text(self):
+        top = ['schema = "truth-design-docs/1"', 'read_tools = ["reader-a"]', 'public_locators = ["pub:*"]',
+               'private_models = ["m1", "m3"]'] + self.top
+        body = '[roots]\npub = "public"\nnotes = "notes"\n[owner]\nhandle = "own"\n'
+        for h, signs in (("ann", []), ("bob", self.bob_signs)):
+            body += '[[stakeholders]]\nhandle = "%s"\nrole = "lead"\nsigns = %s\nchannel = "desk"\n' % (h, json.dumps(signs))
+        return "\n".join(top) + "\n" + body
+
+    def g0(self):
+        R = self.R
+        R.mkdir(parents=True)
+        for c in (["git", "init", "-q"], ["git", "config", "user.name", "Tester"], ["git", "config", "user.email", "t@example.invalid"]):
+            subprocess.run(c, cwd=R, check=True, capture_output=True)
+        for rel in ("notes/ann.txt", "notes/bob.txt", "public/a.txt"):
+            put(R / rel, self.n.file())
+        put(R / ".truth/design-docs.toml", self.cfg_text())
+        if self.ledger:
+            self.realpipe.mkdir()
+            (R / "pipe").mkdir()
+            for f in sorted((PIPE_SRC / "scripts").glob("*.py")):
+                if f.name.startswith("test_"):
+                    continue
+                shutil.copyfile(f, self.realpipe / f.name)
+                if f.name != "dashboard.py" or self.layout == "real":
+                    shutil.copyfile(f, R / "pipe" / f.name)
+
+    # ---- G1
+    def pin(self, kind, locator, content, ext, model, tool=None):
+        res = self.ok("sp", "next-id")
+        assert res.answer and "id" in res.answer, "next-id answer: %s" % res.brief()
+        sid = res.answer["id"]
+        rel = ".truth/sources/%s.%s" % (sid, ext)
+        put(self.R / rel, content)
+        args = ["add", "--id", sid, "--kind", kind, "--locator", locator, "--file", rel, "--model", model]
+        if tool:
+            args += ["--tool", tool]
+        self.ok("sp", *args)
+        return sid
+
+    def g1(self, s05=False):
+        R = self.R
+        assert self.pin("session", "session:own-01", self.n.file(), "md", "m1") == "S-01"
+        assert self.pin("transcript", "notes:ann.txt", (R / "notes/ann.txt").read_bytes(), "txt", "m1") == "S-02"
+        assert self.pin("transcript", "notes:bob.txt", (R / "notes/bob.txt").read_bytes(), "txt", "m1") == "S-03"
+        assert self.pin("system", "pub:a.txt", (R / "public/a.txt").read_bytes(), "txt", "m2", tool="reader-a") == "S-04"
+        if s05:
+            assert self.pin("session", "session:ann-01", self.n.file(), "md", "m1") == "S-05"
+        self.dc("--only", "sources", expect=0)
+
+    # ---- G2
+    def g2(self):
+        n, t = self.n, self.t
+        self.ok("co", "open")
+        for h, cite, status in (("own", "S-01#L1-2", "confirmed"), ("ann", "S-02#L1-2", None), ("bob", "S-03#L1-2", None)):
+            t["VAL-%s-01" % h] = n.phrase()
+            a = ["value", "add", "--handle", h, "--text", t["VAL-%s-01" % h], "--cite", cite]
+            self.ok("co", *(a + ["--status", status] if status else a))
+        for h, s in (("ann", "S-02"), ("bob", "S-03")):
+            t["CON-%s-01" % h] = "What if " + n.phrase()
+            self.ok("co", "concern", "add", "--handle", h, "--value", "VAL-%s-01" % h, "--cite", s + "#L3-4",
+                    "--text", t["CON-%s-01" % h])
+        t["D-X-01"] = "every " + n.phrase()
+        self.ok("co", "decision", "add", "--area", "X", "--title", "t", "--intent", t["D-X-01"],
+                "--concern", "CON-ann-01", "--concern", "CON-bob-01")
+        self.ok("co", "decision", "confirm", "--id", "D-X-01", "--cite", "S-01#L5-6")
+        self.dc("--only", "sources", expect=0)
+        self.dc("--only", "register", expect=0)
+
+    # ---- G3
+    def element_text(self, eid, title, cites="D-X-01", confirms="ann, bob"):
+        t = {k: self.n.phrase() for k in ("intent", "dec", "why", "other", "this")}
+        self.el[eid] = t
+        return "\n".join(["#### %s · %s" % (eid, title), "Cites: " + cites, "Intent: every " + t["intent"],
+                          "Decision: %s (S-04#L1-2)" % t["dec"], "Why this one: " + t["why"],
+                          "What the other costs: " + t["other"], "What this one costs: " + t["this"],
+                          "Confirms (draft): " + confirms])
+
+    def write_doc(self, blocks):
+        put(self.R / DOC_REL, "\n\n".join(blocks) + "\n")
+
+    def g3(self, two=False):
+        blocks = [self.element_text("E-X-01", "t")] + ([self.element_text("E-X-02", "u")] if two else [])
+        self.write_doc(blocks)
+        for grp in ("sources", "register", "elements"):
+            self.dc("--only", grp, expect=0)
+
+    def edit_why(self, eid="E-X-01"):
+        """Change one nonce word of the element's `Why this one:` line (the stall twin, edits for next rounds)."""
+        doc = self.R / DOC_REL
+        old = self.el[eid]["why"]
+        ws = old.split()
+        ws[0] = self.n.word()
+        self.el[eid]["why"] = " ".join(ws)
+        put(doc, doc.read_text("utf-8").replace("Why this one: " + old, "Why this one: " + self.el[eid]["why"], 1))
+
+    # ---- rounds
+    def start(self, cause=True, drafter="m1"):
+        a = ["start", "--drafter-model", drafter] + (["--cause", "S-04#L1-2"] if cause else [])
+        return self.ok("ro", *a)
+
+    def qa(self, rnd, element=None, picture=None, grade="match", upto="grade"):
+        i = self.qi[rnd] = self.qi.get(rnd, 0) + 1
+        q, a = "Q-r%02d-%02d" % (rnd, i), "A-r%02d-%02d" % (rnd, i)
+        tgt = ["--element", element] if element else ["--picture", picture]
+        self.ok("ro", "question", "add", "--round", str(rnd), *tgt, "--kind", "restate", "--text", self.n.phrase())
+        if upto == "question":
+            return q, a, None
+        self.ok("ro", "answer", "--round", str(rnd), "--question", q, "--kind", "answer", "--text", self.n.words(9))
+        if upto == "answer":
+            return q, a, None
+        k = self.ci[rnd] = self.ci.get(rnd, 0) + 1
+        c = "%d:%d" % (rnd, k)
+        res = self.ok("ro", "call", "--round", str(rnd), "--role", "grader", "--model", "m3",
+                      "--input", a, "--input", element or q)
+        assert res.answer and res.answer.get("call") == c, "call id %r, wanted %s" % (res.answer, c)
+        if upto == "call":
+            return q, a, c
+        g = ["grade", "--round", str(rnd), "--question", q, "--answer", a, "--grade", grade, "--call", c]
+        self.ok("ro", *(g + ["--support", "L1-2"] if grade == "match" else g))
+        return q, a, c
+
+    def ready(self, rnd=1):
+        return self.r("ro", "ready", "--round", str(rnd))
+
+    def finish(self, rnd=1):
+        self.dc(expect=0)
+        self.ok("ro", "ready", "--round", str(rnd))
+        self.dc(expect=0)
+
+    def page_init(self):
+        self.ok("ro", "page", "init")
+        if self.layout == "real":
+            self.dc("--gate", "sources", expect=0)
+            self.dash_run()
+            self.page_set_pe()
+
+    def dash_run(self):
+        res = subprocess.run([sys.executable, str(self.R / "pipe" / "dashboard.py"), "--repo", str(self.R), "--page",
+                              PAGE_REL, "--slug", SLUG], capture_output=True, text=True, cwd=self.work)
+        assert res.returncode == 0, "real dashboard.py: rc %s %r" % (res.returncode, res.stderr[:300])
+
+    def page_set_pe(self):
+        docs = "".join(f.read_text("utf-8") for f in sorted((self.R / "docs/design").glob("*.md")))
+        ids = sorted(set(re.findall(r"^####\s+(E-[A-Z0-9]+-\d+)", docs, re.M)))
+        svg = '<svg id="pe">' + "".join('<rect data-element="%s" data-phase="design-signoff"/>' % i for i in ids) + "</svg>\n"
+        page = (self.R / PAGE_REL).read_bytes()
+        f = self.work / "F-pe.html"
+        put(f, page.replace(BEGIN, svg.encode() + BEGIN, 1))
+        self.ok("ro", "page", "set", "--from", str(f))
+        self.pics = ["pe"]
+
+    def round1(self, elements=("E-X-01",), *, page=False, grade="match"):
+        self.start(1)
+        if page:
+            self.page_init()
+        for e in elements:
+            self.qa(1, e, grade=grade)
+        if page:
+            for pic in self.pics:
+                self.qa(1, picture=pic)
+
+    def g4(self, *, two=False, page=False):
+        self.round1(("E-X-01", "E-X-02") if two else ("E-X-01",), page=page)
+        self.finish(1)
+
+    def next_round(self, rnd, regrade=()):
+        """Next round (spec 0.1): full DC, start with a cause, questions for items with no match, DC, ready, DC."""
+        self.dc()
+        self.start(True)
+        for e in regrade:
+            self.qa(rnd, e)
+        self.finish(rnd)
+
+    def page_flow(self, rounds=2):
+        self.g1(); self.g2(); self.g3()
+        self.round1(page=True)
+        self.finish(1)
+        for r in range(2, rounds + 1):
+            self.next_round(r)
+
+    # ---- G5 and G6
+    def release(self):
+        return self.r("rv", "release")
+
+    def g5(self):
+        res = self.ok("rv", "release")
+        return res
+
+    def g6(self, els=("E-X-01",)):
+        for e in els:
+            for h, s in (("ann", "S-02"), ("bob", "S-03")):
+                self.ok("rv", "record", "--packet", "P-acme-01", "--element", e, "--handle", h, "--verdict", "yes",
+                        "--cite", s + "#L5-6")
+        self.dc("--signoff", expect=0)
+
+    # ---- variants: conflicts, stubs, spies
+    def conflict(self):
+        n = self.n
+        self.ok("co", "conflict", "add", "--kind", "value", "--entries", "VAL-ann-01,VAL-bob-01", "--protects",
+                "VAL-ann-01=%s;VAL-bob-01=%s" % (n.phrase(), n.phrase()), "--title", "t")
+
+    def spy(self, name, stub=None):
+        assert self.ledger, "spies need the L variant"
+        log = self.logs / (name + ".jsonl")
+        put(self.R / "pipe" / name, fill(SPY_SRC, REAL=str(self.realpipe / name), LOG=str(log), STUB=stub))
+        return log
+
+    def gate_stub(self, code):
+        put(self.R / "pipe" / "gate_phase.py", fill(GATE_STUB_SRC, CODE=str(code)))
+
+    def dash_spy(self, lint_exit, faults=None):
+        self.dset = self.logs / "dash-settings.json"
+        self.dlog = self.logs / "dashboard.jsonl"
+        put(self.dset, json.dumps({}))
+        put(self.R / "pipe" / "dashboard.py", fill(DASH_SPY_SRC, SET=str(self.dset), LOG=str(self.dlog)))
+        self.dash_set(lint_exit=lint_exit, faults=lint_exit if faults is None else faults)
+
+    def dash_set(self, **kw):
+        s = json.loads(self.dset.read_text())
+        s.update(kw)
+        put(self.dset, json.dumps(s))
+
+    def wrapper(self):
+        w = self.base / "audit_wrap.py"
+        self.audit = self.logs / "audit.jsonl"
+        put(w, fill(WRAPPER_SRC, LOG=str(self.audit)))
+        return w
+
+    # ---- read backs
+    def rows(self):
+        return read_log(self.R / ".truth/ledger.jsonl")
+
+    def gate_rows(self, stage):
+        return [x for x in self.rows() if x.get("op") == "gate" and x.get("stage") == stage]
+
+    def ledger_cli(self, *args):
+        res = subprocess.run([sys.executable, str(self.realpipe / "ledger.py"), "--repo", str(self.R), "--slug", SLUG, *args],
+                             capture_output=True, text=True, cwd=self.work)
+        try:
+            ans = json.loads(res.stdout.strip().splitlines()[-1])
+        except Exception:
+            ans = None
+        return res.returncode, ans
+
+    def mark(self):
+        p = self.R / MARK_REL
+        return jread(p) if p.exists() else None
+
+    def review_files(self):
+        d = self.R / REVIEW_REL
+        return sorted(str(p.relative_to(self.R)) for p in d.rglob("*") if p.is_file()) if d.exists() else []
+
+
+# ----------------------------------------------------------------------------- judges
+# A judge reads recorded observations and returns a list of problems; empty means the row holds.
+# The B_f self-checks feed the same judges the known-bad observations stored in the fixtures.
+def j_usage(o):
+    p = []
+    if o["rc"] != 2:
+        p.append("exit %s, wanted 2" % o["rc"])
+    if o["out"] != "":
+        p.append("stdout not empty")
+    lines = [x for x in o["err"].split("\n") if x.strip()]
+    if len(lines) != 1 or o["err"].count("\n") > 1:
+        p.append("stderr is not exactly one line")
+    if "Traceback" in o["err"] or "can't open file" in o["err"]:
+        p.append("stderr holds Traceback or can't open file")
+    if not o["same"]:
+        p.append("snapshot changed")
+    return p
+
+
+def j_refusal(o, *, must_name=(), no_file=(), exit_code=1):
+    p = []
+    a = o.get("answer")
+    if o["rc"] != exit_code:
+        p.append("exit %s, wanted %s" % (o["rc"], exit_code))
+    if not isinstance(a, dict) or a.get("ok") is not False or a.get("exit") != exit_code:
+        p.append("answer lacks ok false and exit %s" % exit_code)
+    for y in must_name:
+        if not names(a, y):
+            p.append("answer does not name %s" % y)
+    if not o.get("same", True):
+        p.append("snapshot changed")
+    for f in no_file:
+        if o.get("exists", {}).get(f):
+            p.append("file exists: %s" % f)
+    return p
+
+
+def obs(res, before=None, after=None, **extra):
+    o = {"rc": res.rc, "out": res.out, "err": res.err, "answer": res.answer}
+    if before is not None:
+        o["same"] = before == after
+    o.update(extra)
+    return o
+
+
+def load_fixture(claim, lane):
+    p = FIXTURES / ("%s.%s.json" % (claim, lane))
+    assert p.is_file(), "known-bad fixture %s is missing" % p.name
+    return json.loads(p.read_text("utf-8"))
+
+
+def check_bf(claim, lane, judges):
+    """B_f self-check: the judge of every fixture case reads its known-bad observations as RED and its good one as green."""
+    fx = load_fixture(claim, lane)
+    assert fx["claim"] == claim and fx["lane"] == lane and fx["cases"], "fixture shape"
+    for row, case in sorted(fx["cases"].items()):
+        judge = judges[case["judge"]]
+        kw = case.get("kw", {})
+        good = judge(case["good"], **kw)
+        assert good == [], "%s: the judge flags its own good observation: %s" % (row, good)
+        assert case["red_answers"], "%s: no red answers recorded" % row
+        for i, bad in enumerate(case["red_answers"]):
+            assert judge(bad, **kw), "%s: the judge reads known-bad observation %d as green" % (row, i)
+
+
+# ----------------------------------------------------------------------------- more readers and row helpers
+HANDLES = ("own", "ann", "bob", "zed")
+JUDGES = {"j_usage": j_usage, "j_refusal": j_refusal}
+
+
+def judge(fn):
+    JUDGES[fn.__name__] = fn
+    return fn
+
+
+def handles_in(o):
+    """Handles an item names: string values or keys equal to a handle, also inside comma or space separated text."""
+    out = set()
+    for x in walk(o):
+        cands = list(x.keys()) if isinstance(x, dict) else ([x] if isinstance(x, str) else [])
+        for c in cands:
+            out.update(t for t in re.split(r"[,\s;]+", c) if t in HANDLES)
+    return out
+
+
+def member_nums(o, key):
+    """Numbers (never bool) held by members whose key is exactly `key`, at any depth."""
+    out = []
+    for x in walk(o):
+        if isinstance(x, dict) and key in x and isinstance(x[key], (int, float)) and not isinstance(x[key], bool):
+            out.append(x[key])
+    return out
+
+
+def null_page_hash(o):
+    """A member whose key names the page (never page_linted) holds JSON null."""
+    for x in walk(o):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if "page" in k and k != "page_linted" and v is None:
+                    return True
+    return False
+
+
+def linted(o, val):
+    return any(isinstance(x, dict) and x.get("page_linted") is val for x in walk(o))
+
+
+def eight_words(path, k=8):
+    return " ".join(words_of(Path(path).read_text("utf-8"))[:k])
+
+
+def flip_byte(path):
+    """Change one byte of a text file: the first letter of its first nonce word moves to another letter."""
+    p = Path(path)
+    b = bytearray(p.read_bytes())
+    m = re.search(rb"[a-z]{10}", bytes(b))
+    assert m, "no nonce word to change in %s" % p.name
+    i = m.start()
+    b[i] = ord("b") if b[i] == ord("a") else ord("a")
+    p.write_bytes(bytes(b))
+
+
+def groups_of(rig):
+    return jread(rig.p(RESULT_REL)).get("groups", {})
+
+
+def exists_map(rig, **rels):
+    return {k: rig.p(v).exists() for k, v in rels.items()}
+
+
+def stages(rig, stage):
+    return [x.get("status") for x in rig.gate_rows(stage)]
+
+
+def link_rows(rig):
+    return [x for x in rig.rows() if x.get("op") == "link"]
+
+
+def refusal_obs(rig, before, res, **rels):
+    return obs(res, before, rig.snap(), exists=exists_map(rig, **rels))
+
+
+def fresh(tmp, name, **kw):
+    """G0 to G3 on a new scratch repo under tmp/name."""
+    two = kw.pop("two", False)
+    rig = Rig(Path(tmp) / name, **kw)
+    rig.g1()
+    rig.g2()
+    rig.g3(two=two)
+    return rig
+
+
+def explain(rows, problems):
+    return "row %s read red: %s" % (rows, "; ".join(problems))
+
+
+# ============================================================================= C-DDS-44 · ready
+@judge
+def j44b(o):
+    """A mark held at the test's own hashes (page hash null: no page file)."""
+    p = []
+    m, e = o.get("mark"), o["exp"]
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    if not isinstance(m, dict):
+        return p + ["no mark file"]
+    if m.get("schema") != "truth-design-ready/1":
+        p.append("schema is %r" % (m.get("schema"),))
+    if not holds_num(m, 1):
+        p.append("mark does not hold round 1")
+    if not any(holds_text(i, e["doc"]) for i in items_of(m, DOC_REL)):
+        p.append("no item of the design doc holds its sha256")
+    if not null_page_hash(m):
+        p.append("page hash is not JSON null")
+    if not holds_text(m, e["index"]):
+        p.append("mark does not hold the sha256 of the index")
+    if not holds_text(m, e["round"]):
+        p.append("mark does not hold the sha256 of the round file")
+    return p
+
+
+@judge
+def j44c(o):
+    """One gate call with the exact argv, one pass row naming design_check.py."""
+    p, root = [], o["R"]
+    calls = o["calls"]
+    want = ["--repo", P(root), "--slug", "acme", "--stage", "design-ready",
+            "--input", P("docs/design/acme-design.md"), "--input", P("docs/design/sources/index.jsonl"),
+            "--input", P("docs/design/rounds/acme-r01.json"), "--",
+            PY("python3"), "-I", ENDS("design_check.py"), "--repo", P(root), "--slug", "acme"]
+    if len(calls) != 1:
+        p.append("%d gate calls, wanted 1" % len(calls))
+    elif not argv_equal(calls[0], want, root):
+        p.append("gate argv differs: %r" % (calls[0],))
+    rows = [x for x in o["rows"] if x.get("op") == "gate" and x.get("stage") == "design-ready"]
+    if len(rows) != 1:
+        p.append("%d design-ready rows, wanted 1" % len(rows))
+    elif rows[0].get("status") != "pass" or "design_check.py" not in str(rows[0].get("checker")):
+        p.append("the row is %r by %r" % (rows[0].get("status"), rows[0].get("checker")))
+    return p
+
+
+@judge
+def j44d(o):
+    p = j_refusal(o, no_file=("mark",))
+    st = o["statuses"]
+    if not st or st[-1] != "fail":
+        p.append("latest design-ready row is %r, wanted fail" % (st[-1] if st else None))
+    return p
+
+
+@judge
+def j44e(o):
+    p = []
+    if o["rc"] != 2:
+        p.append("exit %s, wanted 2 (the driver's exit)" % o["rc"])
+    if o["out"] != "":
+        p.append("stdout holds %d bytes" % len(o["out"].encode()))
+    if o["exists"]["mark"]:
+        p.append("a mark exists")
+    return p
+
+
+@judge
+def j44f(o):
+    p = []
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    if not o["exists"]["mark"]:
+        p.append("no mark")
+    if not holds_text(o["roundfile"], "override"):
+        p.append("round file does not name the override")
+    if not o["statuses"] or o["statuses"][-1] != "pass":
+        p.append("no passing design-ready row")
+    return p
+
+
+JUDGES["j44a"] = lambda o: j_refusal(o, must_name=("E-X-02",), no_file=("mark",))
+JUDGES["j44g"] = lambda o: j_refusal(o, no_file=("mark",))
+
+
+def rel_hashes(rig):
+    return {"doc": sha_f(rig.p(DOC_REL)), "index": sha_f(rig.p(IDX_REL)), "round": sha_f(rig.rf(1))}
+
+
+def mark_obs(rig, res):
+    return {"rc": res.rc, "mark": rig.mark(), "exp": rel_hashes(rig)}
+
+
+def test_44a_ready_names_the_first_ungraded_element(tmp_path):
+    """@claim C-DDS-44 row 44a: E-X-02 holds a question nobody answered, so ready exits 1 naming it and writes no mark."""
+    rig = fresh(tmp_path, "bad", two=True)
+    rig.start(1)
+    rig.qa(1, "E-X-01")
+    rig.qa(1, "E-X-02", upto="question")
+    rig.dc()                                   # full DC: the exit stays unread
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
+    bad = JUDGES["j44a"](o)
+    assert not bad, explain("44a", bad)
+    twin = fresh(tmp_path, "twin", two=True)   # twin: the second element holds a match too
+    twin.start(1)
+    twin.qa(1, "E-X-01")
+    twin.qa(1, "E-X-02")
+    twin.finish(1)
+    assert twin.mark() is not None, "the twin with both elements graded writes a mark"
+
+
+def test_44b_the_mark_holds_the_hashes_on_disk(tmp_path):
+    """@claim C-DDS-44 row 44b: G4 then ready: the mark holds the schema, round 1 and the test's own sha256 values."""
+    rig = fresh(tmp_path, "g4")
+    rig.round1()
+    rig.dc(expect=0)
+    res = rig.ready(1)
+    bad = JUDGES["j44b"](mark_obs(rig, res))
+    assert not bad, explain("44b", bad)
+
+
+def test_44c_ready_runs_the_gate_driver_with_the_exact_argv(tmp_path):
+    """@claim C-DDS-44 row 44c: in L ready makes one gate call, exact argv; one pass row naming design_check.py."""
+    rig = Rig(tmp_path, ledger=True)
+    log = rig.spy("gate_phase.py")
+    rig.g1(); rig.g2(); rig.g3()
+    rig.round1()
+    rig.dc(expect=0)
+    n0 = len(read_log(log))
+    res = rig.ready(1)
+    assert res.rc == 0, "ready: " + res.brief()
+    o = {"R": str(rig.R), "calls": [c["argv"] for c in read_log(log)[n0:]], "rows": rig.rows()}
+    bad = JUDGES["j44c"](o)
+    assert not bad, explain("44c", bad)
+
+
+def test_44d_a_failed_gate_row_stops_the_mark(tmp_path):
+    """@claim C-DDS-44 row 44d: in L, 8 private words in notes.md: the real checker fails, ready exits 1, no mark."""
+    rig = Rig(tmp_path, ledger=True)
+    rig.g1(); rig.g2(); rig.g3()
+    rig.round1()
+    put(rig.p("docs/design/notes.md"), eight_words(rig.p(".truth/sources/S-02.txt")) + "\n")
+    full = rig.dc()
+    g = groups_of(rig)
+    assert full.rc == 1 and g["privacy"]["ok"] is False and g["register"]["ok"] and g["sources"]["ok"], \
+        "setup: full DC rc %s groups %r" % (full.rc, {k: v.get("ok") for k, v in g.items()})
+    res = rig.ready(1)
+    o = obs(res, exists=exists_map(rig, mark=MARK_REL), statuses=stages(rig, "design-ready"))
+    bad = JUDGES["j44d"](o)
+    assert not bad, explain("44d", bad)
+
+
+def test_44e_driver_exit_2_comes_back_as_ready_exit_2(tmp_path):
+    """@claim C-DDS-44 row 44e: in L a gate stub exits 2: ready exits 2, prints nothing, writes no mark."""
+    rig = Rig(tmp_path, ledger=True)
+    rig.g1(); rig.g2(); rig.g3()
+    rig.round1()
+    rig.dc(expect=0)
+    rig.gate_stub(2)
+    o = obs(rig.ready(1), exists=exists_map(rig, mark=MARK_REL))
+    bad = JUDGES["j44e"](o)
+    assert not bad, explain("44e", bad)
+
+
+def test_44f_an_owner_override_counts_as_coverage(tmp_path):
+    """@claim C-DDS-44 row 44f: in L the override flow of row 43e, a full DC and ready: a mark and a design-ready row."""
+    rig = Rig(tmp_path, ledger=True)
+    rig.g1(); rig.g2(); rig.g3()
+    rig.start(1)
+    q, a, c = rig.qa(1, "E-X-01", grade="miss")
+    rig.ok("ro", "grade", "--round", "1", "--question", q, "--answer", a, "--grade", "match", "--call", c,
+           "--support", "L1-2", "--override", "--reason-text", rig.n.phrase(), "--cite", "S-01#L7-8")
+    rig.dc()
+    res = rig.ready(1)
+    o = obs(res, exists=exists_map(rig, mark=MARK_REL), statuses=stages(rig, "design-ready"),
+            roundfile=jread(rig.rf(1)) if rig.rf(1).exists() else {})
+    bad = JUDGES["j44f"](o)
+    assert not bad, explain("44f", bad)
+
+
+def test_44g_a_missing_group_reads_not_ok(tmp_path):
+    """@claim C-DDS-44 row 44g: the result file holds only sources: ready exits 1 (not 2) and writes no mark."""
+    rig = fresh(tmp_path, "g")
+    rig.round1()
+    rig.p(RESULT_REL).unlink()
+    rig.dc("--only", "sources", expect=0)
+    assert list(groups_of(rig)) == ["sources"], "setup: the file holds %r" % list(groups_of(rig))
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
+    bad = JUDGES["j44g"](o)
+    assert not bad, explain("44g", bad)
