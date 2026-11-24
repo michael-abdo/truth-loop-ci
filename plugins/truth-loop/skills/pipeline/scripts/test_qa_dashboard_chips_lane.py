@@ -18,6 +18,7 @@ Run:   nice -n 19 python3 -m pytest -q test_qa_dashboard_chips_lane.py -p no:cac
 Regen: python3 test_qa_dashboard_chips_lane.py --regen
 """
 import copy
+import inspect
 import json
 import os
 import re
@@ -119,7 +120,7 @@ const vm = require("vm");
 const errors = [];
 const note = (e) => { errors.push(String(e && typeof e.message === "string" ? (e.name || "Error") + ": " + e.message : e)); };
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
+const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0" };
 function unent(s) {
   return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, e) => {
     if (e[0] === "#") {
@@ -1087,7 +1088,11 @@ def _c48():
             ("b_o-count-12", edit(g, set_text("staging", "passed 12"))),
             ("span-only-count", edit(g, set_text("staging", "passed 12/12", block=False))),
             ("mech-mike-test-colored", mk_obs(mt=("green", None))),
-            ("mech-empty-text", edit(g, set_text("staging", "")))]),
+            ("mech-empty-text", edit(g, set_text("staging", ""))),
+            ("mech-span-color-differs", edit(g, lambda o: o["spans"].update(staging=[["amber", "passed"]]))),
+            ("mech-no-span", edit(g, lambda o: o["spans"].update(staging=[]))),
+            ("mech-block-entry-missing", edit(g, lambda o: o["block"].update(staging=None))),
+            ("mech-block-key-missing", edit(g, lambda o: o["block"]["staging"].pop("reason")))]),
         row("48a-grey", {"chips": {"staging": {"color": "grey"}, "mike-test": {"color": "grey"}}}, mk_obs(stg=("grey", None)), [
             ("mech-fresh-reads-green", g),
             ("mech-fresh-text-empty", edit(mk_obs(stg=("grey", None)), set_text("staging", "")))]),
@@ -1101,7 +1106,9 @@ def _c48():
             ("mech-amber-on-same-bytes", amber(chg(BJ_PATH)))]),
         row("48c", A("staging", reason_has=BJ_PATH), amber(chg(BJ_PATH)), [
             skip, ("mech-reason-names-other-path", amber(chg(CF_PATH))),
-            ("mech-reason-empty", edit(amber(chg(BJ_PATH)), lambda o: o["block"]["staging"].update(reason=None, text="stale")))]),
+            ("mech-reason-empty", edit(amber(chg(BJ_PATH)), lambda o: o["block"]["staging"].update(reason=None, text="stale"))),
+            ("mech-amber-text-not-stale", edit(amber(chg(BJ_PATH)), lambda o: o["block"]["staging"].update(text="failed: " + chg(BJ_PATH)))),
+            ("mech-amber-state-passed", edit(amber(chg(BJ_PATH)), lambda o: o["block"]["staging"].update(state="passed")))]),
         row("48d-i", A("staging", reason_has=CF_PATH), amber(chg(CF_PATH)), [skip, parse]),
         row("48d-ii", A("staging", reason_has=RJ_PATH), amber(chg(RJ_PATH)), [skip, parse]),
         row("48d-iii", A("staging", reason_has=EJ_PATH), amber(chg(EJ_PATH)), [
@@ -1125,7 +1132,9 @@ def _c48():
             ("qa-checks-chip", mk_obs(other=OTHER, words=OTHER, extra=("qa-checks",))),
             ("qa-checks-row-hidden", mk_obs(other=("qa-checks-inspection",), words=("qa-checks-inspection",))),
             ("mech-qa-checks-inspection-chip", mk_obs(other=OTHER, words=OTHER, extra=("qa-checks-inspection",))),
-            ("mech-staging-in-other-rows", mk_obs(other=OTHER + ("staging",), words=OTHER))]),
+            ("mech-staging-in-other-rows", mk_obs(other=OTHER + ("staging",), words=OTHER)),
+            ("mech-words-missing-from-page", mk_obs(other=OTHER)),
+            ("mech-other-rows-missing", edit(mk_obs(other=OTHER, words=OTHER), lambda o: o.update(other_rows=None)))]),
         row("48f-d12", {"other_lacks": list(OTHER), "words_lacks": list(OTHER)}, mk_obs(), [
             ("mech-phantom-qa-row", mk_obs(other=("qa-checks",), words=("qa-checks",))),
             ("mech-phantom-qa-inspection-word", mk_obs(words=("qa-checks-inspection",)))]),
@@ -2001,3 +2010,590 @@ def test_selftest_dom_double_with_one_planted_fault_reads_no(domw, name):
     shim = P.edit_once(SHIM_JS, old, new)  # NullTarget (an AssertionError) when the target does not occur once
     assert shim != SHIM_JS
     assert not check(domw, ref, shim), "the double with the fault %r still reads as a browser does on %s" % (name, ref)
+
+
+# =========================================================================================================
+# Offline checks of the stored rows (read GREEN today, no dashboard needed): the doc guards, the seven offline properties over the stored
+# fixture, the reason each stored bad reads red, and the verdict's own table with planted faults of the verdict.
+# =========================================================================================================
+# ---------------------------------------------------------------------------------------------------------
+# Doc guards. Every literal this lane pins sits in claim 48 of the claims doc. A doc that drops or rewords one makes the lane
+# stale, and the guard below reads red until the lane follows the doc (a stale oracle never reads green).
+# ---------------------------------------------------------------------------------------------------------
+CLAIMS = sorted(SCEN)
+ROW_LETTERS = ["48a", "48b", "48c", "48d", "48e", "48f", "48g"]
+DOC_LITERALS = [
+    "`green` with state `passed` when the latest row of the stage passed on the inputs now on disk",
+    "`amber` with state `stale` when a stored input changed or went missing",
+    "`red` with state `failed` when the latest row failed",
+    "`grey` with state `not run` when no row exists",
+    "A chip's `text` holds the state word, plus `: <reason>` for `stale` only, and never a count: no digit, no word `blocked`, "
+    "`false_positive` or `same-set`, no `=`.",
+    "The `mike-test` chip reads `grey` while no `mike-test` row exists, so a red `staging` leaves it grey and nothing on the page "
+    "names a check.",
+    "The data block and the page markup agree on both chips.",
+    "The stages `qa-checks` and `qa-checks-inspection` color no chip: their names appear in `other_rows` and in the page text "
+    "outside the data block while a row of that stage exists, and nowhere while none exists.",
+    "text(chip) ∈ {`passed`, `failed`, `not run`} ∪ {`stale`, `stale: ` + a reason}; no digit in text.",
+    "With either absent each row reads red with `no_dashboard`, never a skip;",
+    "run `python3 -I <S>/dashboard.py --repo R --page docs/design/build-dashboard.html --slug acme` (60 s); it exits 0 and prints "
+    "JSON with `\"ok\": true`.",
+    "<script type=\"application/json\" id=\"build-data\">",
+    "<!-- build-dashboard:data:begin -->",
+    "<!-- build-dashboard:data:end -->",
+    "the entry `phases[p]` (keys `color`, `state`, `reason`, `text`) of slug `acme` in `slugs`",
+    "<span class=\"chip\" data-status=\"<color>\" data-chip-phase=\"<p>\">",
+    "the span's text content (tags removed, whitespace collapsed) must equal `text`.",
+    "The BR mode `redeploy` (§0.3) reads `abcdef1999999999` and pairs with `--commit abcdef1`.",
+    "D12 = G1 with CF = CHECKS_12 (spec lines filled): twelve checks, all passing at staging.",
+    "- 48a D12 → `staging`: `green`, `passed`, `text` exactly `passed`; `mike-test`: `grey`, `not run`, `text` exactly `not run`; "
+    "both spans agree with the data block.",
+    "The REPO recipe before any qa call → `staging` `grey`, `not run`.",
+    "the string `QA-ACME-` stands nowhere in the page, data block included",
+    "then `QC --build --commit abcdef1` with BR mode redeploy (BJ's build_id becomes `abcdef1999999999`; FH and DV stay)",
+    "its `reason` names `.truth/qa/acme/build.json`. Control: the same build with BR mode ok (same bytes, C-STAGE-15) leaves "
+    "`staging` `green`.",
+    "(i) CF's one-line reword (§0.2) → `amber`, `reason` names `docs/qa/acme-checks.toml`",
+    "(ii) one byte appended to RJ → `amber`, names `.truth/qa/acme/staging/results.json`",
+    "(iii) one byte appended to EJ → `amber`, names `.truth/qa/acme/staging/evidence.json`",
+    "(iv) the folder `D/staging/` removed (a clone with no evidence) → `amber`, `reason` names the first missing path in S4 order, "
+    "`.truth/qa/acme/staging/results.json`. Every `text` starts with `stale`.",
+    "One byte appended to MT → `mike-test`: `amber`, `reason` names `.truth/qa/acme/mike-test.jsonl`; `staging` stays `green`.",
+    "PICK(QA-ACME-02, fail)",
+    "(a red `mike-test` row) → `mike-test`: `red`, `failed`, `text` `failed`.",
+    "no span bears `data-chip-phase` `qa-checks` or `qa-checks-inspection`.",
+    "D12 (no qa-checks rows) → `other_rows` holds neither word and the page text outside the data region names neither.",
+    "fake driver blocked-02 (ring 1 prints `blocked QA-ACME-02`; `staging` `red`, `text` `failed`)",
+    "FP then the fake driver all-ran and GM (a false positive; `mike-test` `red`, `text` `failed`)",
+    "matches `^stale(: .+)?$`; it holds no digit, no `blocked`, `false_positive` or `same-set`, and no `=`.",
+    "include all four: green/passed, amber/stale, red/failed, grey/not run.",
+    "Red-today pair: 48a.",
+]
+S4_LINE = "the staging inputs in spec order: CF, BJ, RJ, EJ"
+MUTANT_PHRASE = {
+    "text-count-passed": "`passed 12/12`", "text-count-failed": "`failed 1`", "text-blocked-count": "`blocked 1`",
+    "text-false-positive": "`false_positive 1`", "skip-rehash": "skips the input re-hash",
+    "mike-test-from-staging": "colors `mike-test` from `staging`", "span-only-count": "only in the markup, not in the data block",
+    "qa-checks-chip": "lists `qa-checks` as a chip", "qa-checks-row-hidden": "hides a `qa-checks` row",
+    "report-false-positive": "prints `false_positive`", "pw-staging-without-ej": "leaves out `--input EJ`",
+    "pw-inputs-other-order": "lists the inputs in another order", "pw-mike-test-without-mt": "without `--input MT`",
+    "b_o-count-12": "(`passed 12`)",
+}
+
+
+def doc_text():
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        return fp.read()
+
+
+def c48_section(text=None):
+    """Claim 48 of the doc: from its heading to the closing rule."""
+    text = doc_text() if text is None else text
+    head = "#### C-STAGE-48 · "
+    assert text.count(head) == 1, "the doc holds %d headings that start %r" % (text.count(head), head)
+    i = text.index(head)
+    j = text.find("\n---\n", i)
+    assert j > i, "claim 48 has no closing rule in the doc"
+    return text[i:j]
+
+
+def s4_present(text):
+    """The doc defines the staging input order S4 (spec order: CF, BJ, RJ, EJ) in the line the 48d(iv) conflict cites."""
+    return S4_LINE in text
+
+
+def doc_missing(section, literals=None):
+    return [lit for lit in (DOC_LITERALS if literals is None else literals) if lit not in section]
+
+
+def test_the_claims_doc_holds_every_literal_the_lane_pins_for_claim_48():
+    """@claim C-STAGE-48 the states, the text rule, DASHRUN, the data markers, the span markup, rows 48a-48g, the B_f and B_o
+    phrases and the S4 order the lane's oracle copies all stand in the doc, so a reworded doc reads red here."""
+    sec = c48_section()
+    assert doc_missing(sec) == []
+    assert s4_present(doc_text()), "the doc no longer defines S4 as CF, BJ, RJ, EJ"
+
+
+def test_the_doc_guard_reads_red_when_a_pinned_literal_is_cut_out_or_reworded():
+    """@claim C-STAGE-48 the guard can say NO: claim 48 with any one pinned literal removed, or with its last character
+    changed, reads as missing that literal."""
+    sec = c48_section()
+    for lit in DOC_LITERALS:
+        assert lit in sec
+        assert lit in doc_missing(sec.replace(lit, ""))
+        assert lit in doc_missing(sec.replace(lit, lit[:-1] + "#"))
+    assert not s4_present(doc_text().replace(S4_LINE, ""))
+    assert not s4_present(doc_text().replace(S4_LINE, S4_LINE[:-1] + "#"))
+
+
+def test_the_doc_lists_rows_48a_to_48g_and_the_lane_stores_every_one():
+    """@claim C-STAGE-48 the doc's check list names rows 48a-48g, and the stored rows cover each letter."""
+    assert re.findall(r"^- (48[a-z]) ", c48_section(), re.M) == ROW_LETTERS
+    have = {r["name"][:3] for r in P.load(CLAIM, LANE)["rows"]}
+    assert have == set(ROW_LETTERS), "stored row letters %r, doc letters %r" % (sorted(have), ROW_LETTERS)
+
+
+def test_the_doc_names_the_fourteen_mutants_the_lane_stores():
+    """@claim C-STAGE-48 the B_f and B_o paragraphs of the doc name the fourteen mutants the lane keeps (11 dashboard faults,
+    3 qa-side worlds), each by a phrase of the doc."""
+    sec = c48_section()
+    i, j = sec.index("**B_f.**"), sec.index("**Tautology notes.**")
+    mutant_text = sec[i:j]
+    assert len(MUTANTS) == 14 and len(set(MUTANTS)) == 14
+    assert sorted(MUTANT_PHRASE) == sorted(MUTANTS)
+    for name, phrase in sorted(MUTANT_PHRASE.items()):
+        assert phrase in mutant_text, "the doc no longer names %s by %r" % (name, phrase)
+
+
+def test_the_state_table_and_the_chip_names_equal_the_doc_literals():
+    """@claim C-STAGE-48 STATE_OF, CHIPS and OTHER of the lane hold the doc's pairs (green/passed, amber/stale, red/failed,
+    grey/not run), the two chip phases and the two qa stages."""
+    assert STATE_OF == {"green": "passed", "amber": "stale", "red": "failed", "grey": "not run"}
+    assert CHIPS == ("staging", "mike-test") and OTHER == ("qa-checks", "qa-checks-inspection")
+    assert FORBIDDEN == ("blocked", "false_positive", "same-set", "=") and FIELDS == ("color", "state", "reason", "text")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The seven offline properties over the stored fixture (the mirror of `qa_proof.offline_tests` with the lane's own verdict,
+# since the shared one reads only the shared expectation keys).
+# ---------------------------------------------------------------------------------------------------------
+claim_par = pytest.mark.parametrize("claim", CLAIMS)
+
+
+@claim_par
+def test_the_verdict_says_no_on_every_stored_mutant_of_claim_48(claim):
+    """@claim C-STAGE-48 offline: every stored good observation reads clean and every stored bad one (the modelled effect of
+    a mutant) reads red, with a good one per row and a bad one per doc mutant at least."""
+    scen = P.load(claim, LANE)
+    gs, bs = P.can_say_no(scen, judge_chips)
+    assert gs >= len(scen["rows"]) and bs >= len(MUTANTS), (gs, bs)
+
+
+@claim_par
+def test_a_verdict_that_refuses_everything_reads_red_on_the_goods_of_claim_48(claim):
+    """@claim C-STAGE-48 the YES side can fail too: a verdict that finds a problem in every observation reads red on the
+    stored good ones."""
+    with pytest.raises(AssertionError) as ei:
+        P.can_say_no(P.load(claim, LANE), lambda exp, obs: ["refuses"])
+    assert "good observation refused" in str(ei.value)
+
+
+@claim_par
+def test_every_mutant_the_doc_names_has_a_stored_sample_for_claim_48(claim):
+    """@claim C-STAGE-48 each of the fourteen doc mutants has a stored bad observation, and the file lists exactly those."""
+    scen = P.load(claim, LANE)
+    P.mutants_covered(scen)
+    assert scen["mutants"] == MUTANTS
+
+
+@claim_par
+def test_a_verdict_that_accepts_everything_reads_red_for_claim_48(claim):
+    """@claim C-STAGE-48 the null oracle: a verdict swapped for an accept-all reads red on the stored bad observations."""
+    assert P.null_oracle_red(P.load(claim, LANE)), "a verdict that accepts everything read green for " + claim
+
+
+@claim_par
+def test_a_patch_that_hits_nothing_reads_as_an_error_for_claim_48(claim):
+    """@claim C-STAGE-48 the null target: the shared patch engine raises on a patch that hits nothing, and every stored edit
+    of this lane hits once (this lane stores no check-file or spec edit: its planted faults sit in the MODEL tests below)."""
+    assert P.null_target_reads_error()
+    assert P.ops_hit_once(P.load(claim, LANE), {"cf": K.checks_text(), "sp": K.SPEC_A}) == 0
+
+
+@claim_par
+def test_the_stored_fixture_equals_the_scenario_for_claim_48(claim):
+    """@claim C-STAGE-48 the stored file equals the bytes the lane's scenario generates now (run the lane with --regen)."""
+    P.fx_current(claim, LANE, SCEN[claim])
+
+
+@claim_par
+def test_no_machine_path_stands_in_the_fixture_or_the_lane_file_for_claim_48(claim):
+    """@claim C-STAGE-48 no string of the fixture, and no line of this file, names a path of the machine it runs on."""
+    assert P.no_abs_path(P.load(claim, LANE)) == []
+    starts, inside = P.machine_prefixes()
+    with open(__file__, encoding="utf-8") as fp:
+        src = fp.read()
+    assert [p for p in starts + inside if p in src] == []
+
+
+def test_every_sample_patch_reads_red_for_claim_48():
+    """@claim C-STAGE-48 SAMPLE_PATCHES (one per stored bad observation) equals the stored one, covers the claim, and reads red."""
+    sp = P.sample_patches({c: P.load(c, LANE) for c in CLAIMS})
+    assert sp and len({x["claim"] for x in sp}) == len(CLAIMS) and SAMPLE_PATCHES == sp
+    for x in sp:
+        assert judge_chips(x["exp"], x["obs"]), "sample patch %s/%s/%s reads green" % (x["claim"], x["row"], x["mutant"])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The reason each stored bad reads red (R17: the needles are the claim's own wording; none comes from the code under test).
+# ---------------------------------------------------------------------------------------------------------
+_ENTRY = "the data-block entry is missing or lacks one of"
+_NO_STATE = "is no state word and not the stale form"
+WHY = {
+    ("48a", "text-count-passed"): "staging: text 'passed 12/12' holds a digit",
+    ("48a", "b_o-count-12"): "staging: text 'passed 12' holds a digit",
+    ("48a", "span-only-count"): "staging: span text 'passed 12/12', block text 'passed'",
+    ("48a", "mech-mike-test-colored"): "mike-test: color 'green', want 'grey'",
+    ("48a", "mech-empty-text"): "staging: the chip text is missing or empty",
+    ("48a", "mech-span-color-differs"): "staging: span data-status 'amber', block color 'green'",
+    ("48a", "mech-no-span"): "staging: the page paints no chip span",
+    ("48a", "mech-block-entry-missing"): "staging: " + _ENTRY,
+    ("48a", "mech-block-key-missing"): "staging: " + _ENTRY,
+    ("48a-grey", "mech-fresh-reads-green"): "staging: color 'green', want 'grey'",
+    ("48a-grey", "mech-fresh-text-empty"): "staging: the chip text is missing or empty",
+    ("48b", "text-count-failed"): "staging: text 'failed 1' holds a digit",
+    ("48b", "text-blocked-count"): "staging: text 'blocked 1' holds 'blocked'",
+    ("48b", "mike-test-from-staging"): "mike-test: color 'red', want 'grey'",
+    ("48b", "mech-names-a-check"): "the page names a check (the string QA-ACME-)",
+    ("48c-control", "mech-amber-on-same-bytes"): "staging: color 'amber', want 'green'",
+    ("48c", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48c", "mech-reason-names-other-path"): "does not name " + BJ_PATH,
+    ("48c", "mech-reason-empty"): "staging: reason None does not name " + BJ_PATH,
+    ("48c", "mech-amber-text-not-stale"): "amber text 'failed: input changed " + BJ_PATH + "' does not start with 'stale'",
+    ("48c", "mech-amber-state-passed"): "staging: state 'passed', want 'stale'",
+    ("48d-i", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48d-i", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' does not name " + CF_PATH,
+    ("48d-ii", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48d-ii", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' does not name " + RJ_PATH,
+    ("48d-iii", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48d-iii", "pw-staging-without-ej"): "staging: color 'green', want 'amber'",
+    ("48d-iii", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' does not name " + EJ_PATH,
+    ("48d-iv", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48d-iv", "pw-inputs-other-order"): "reason 'input missing " + EJ_PATH + "' does not name " + RJ_PATH,
+    ("48d-iv-weak", "skip-rehash"): "staging: color 'green', want 'amber'",
+    ("48d-iv-weak", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' names no path under " + STAGING_DIR + "/",
+    ("48e-green", "mech-mike-test-not-run"): "mike-test: color 'grey', want 'green'",
+    ("48e-green", "mech-staging-grey"): "staging: color 'grey', want 'green'",
+    ("48e-mt", "pw-mike-test-without-mt"): "mike-test: color 'green', want 'amber'",
+    ("48e-mt", "mech-staging-follows-mt"): "staging: color 'amber', want 'green'",
+    ("48e-red", "mech-fail-reads-green"): "mike-test: color 'green', want 'red'",
+    ("48e-red", "text-count-failed"): "mike-test: text 'failed 1' holds a digit",
+    ("48f-dw", "qa-checks-chip"): "a span bears data-chip-phase 'qa-checks'",
+    ("48f-dw", "qa-checks-row-hidden"): "other_rows lacks 'qa-checks'",
+    ("48f-dw", "mech-qa-checks-inspection-chip"): "a span bears data-chip-phase 'qa-checks-inspection'",
+    ("48f-dw", "mech-staging-in-other-rows"): "other_rows holds 'staging'",
+    ("48f-dw", "mech-words-missing-from-page"): "the page text outside the data block lacks 'qa-checks'",
+    ("48f-dw", "mech-other-rows-missing"): "other_rows is not a list: None",
+    ("48f-d12", "mech-phantom-qa-row"): "other_rows holds 'qa-checks'",
+    ("48f-d12", "mech-phantom-qa-inspection-word"): "the page text outside the data block names 'qa-checks-inspection'",
+    ("48g-blocked", "text-blocked-count"): "staging: text 'blocked 1' holds 'blocked'",
+    ("48g-blocked", "text-blocked-line"): "staging: text 'failed: blocked QA-ACME-02' holds 'blocked'",
+    ("48g-fp", "report-false-positive"): "mike-test: text 'false_positive 1' holds 'false_positive'",
+    ("48g-fp", "text-false-positive"): "mike-test: text 'failed false_positive' holds 'false_positive'",
+    ("48g", "text-count-passed"): "green/staging: text 'passed 12/12' holds a digit",
+    ("48g", "text-count-failed"): "red/staging: text 'failed 1' holds a digit",
+    ("48g", "text-blocked-count"): "blocked/staging: text 'blocked 1' holds 'blocked'",
+    ("48g", "text-false-positive"): "fp/mike-test: text 'false_positive 1' holds 'false_positive'",
+    ("48g", "span-only-count"): "green/staging: span text 'passed 12/12', block text 'passed'",
+    ("48g", "mech-text-same-set"): "red/staging: text 'failed same-set' holds 'same-set'",
+    ("48g", "mech-text-equals"): "green/staging: text 'passed=ok' holds '='",
+    ("48g", "mech-constant-staging"): "staging never reads amber/stale over the run",
+    ("48g", "mech-no-grey-staging"): "staging never reads grey/not run over the run",
+}
+
+
+def test_every_stored_bad_reads_red_for_its_own_reason_for_claim_48():
+    """@claim C-STAGE-48 offline: each stored bad observation reads red for the reason its mutant names (the needle of WHY),
+    never by accident, and WHY lists exactly the stored bad observations."""
+    pairs = {}
+    for r in P.load(CLAIM, LANE)["rows"]:
+        for b in r["bad"]:
+            key = (r["name"], b["mutant"])
+            assert key not in pairs, "stored bad %r appears twice" % (key,)
+            pairs[key] = (r["exp"], b["obs"])
+    assert not (set(pairs) - set(WHY)), "stored bad observations with no reason: %r" % sorted(set(pairs) - set(WHY))
+    assert not (set(WHY) - set(pairs)), "reasons with no stored bad observation: %r" % sorted(set(WHY) - set(pairs))
+    for key, (exp, obs) in sorted(pairs.items()):
+        got = judge_chips(exp, obs)
+        assert len(WHY[key]) > 12
+        assert any(WHY[key] in p for p in got), "row %s, mutant %s reads red for another reason: %r (want %r)" % (
+            key[0], key[1], got, WHY[key])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The verdict's own branches. The stored rows leave some branches of `judge_chips` and `text_problems` untouched, so a table of
+# NO and YES cases (each with the problem text it must name) covers the rest. A planted fault in each guard of the verdict must turn
+# at least one stored row or table case red (R18 applied to the verdict itself, run in memory: no dashboard needed).
+# ---------------------------------------------------------------------------------------------------------
+EXP_RED = {"chips": {"staging": {"color": "red"}}}
+EXP_AMB = {"chips": {"staging": {"color": "amber"}}}
+EXP_AMB_BJ = {"chips": {"staging": {"color": "amber", "reason_has": BJ_PATH}}}
+EXP_AMB_DIR = {"chips": {"staging": {"color": "amber", "reason_under": STAGING_DIR + "/"}}}
+EXP_PAIR = {"chips": {"staging": {"color": "green"}, "mike-test": {"color": "grey"}}}
+ENTRY_PROBLEM = "staging: the data-block entry is missing or lacks one of"
+NO_SPAN = "staging: the page paints no chip span"
+
+
+def amber_obs(reason, **kw):
+    return mk_obs(stg=("amber", reason), **kw)
+
+
+def x_chip(phase, color, text=None, state=None, spans=None, case="x"):
+    """One entry of the chip list the 48g row reads (the keys of the cross-case observation)."""
+    t = STATE_OF.get(color, "") if text is None else text
+    return {"case": case, "phase": phase, "color": color, "state": STATE_OF.get(color) if state is None else state,
+            "text": t, "spans": [t] if spans is None else spans}
+
+
+def _branch_cases():
+    green, red = mk_obs(), mk_obs(stg=("red", None))
+    chg, mis = (lambda p: "input changed " + p), (lambda p: "input missing " + p)
+    txt = lambda ph, text, base: edit(base, set_text(ph, text))
+    no_key = lambda ob, key: {k: v for k, v in ob.items() if k != key}
+    cases = []
+
+    def case(label, exp, obs, needle=None):
+        cases.append((label, exp, obs, needle))
+
+    # the entry of the data block
+    case("entry-whole", EXP_PAIR, green)
+    case("entry-not-a-dict", EXP_PAIR, edit(green, lambda o: o["block"].update(staging="passed")), ENTRY_PROBLEM)
+    case("entry-lacks-text", EXP_PAIR, edit(green, lambda o: o["block"]["staging"].pop("text")), ENTRY_PROBLEM)
+    case("entry-lacks-color", EXP_PAIR, edit(green, lambda o: o["block"]["staging"].pop("color")), ENTRY_PROBLEM)
+    case("block-absent", EXP_PAIR, no_key(green, "block"), ENTRY_PROBLEM)
+    # color and state
+    case("color-got-green-want-red", EXP_RED, green, "staging: color 'green', want 'red'")
+    case("state-off-alone", EXP_PAIR, edit(green, lambda o: o["block"]["staging"].update(state="failed")),
+         "staging: state 'failed', want 'passed'")
+    # the text rule
+    case("text-none", EXP_PAIR, edit(green, lambda o: o["block"]["staging"].update(text=None)),
+         "staging: the chip text is missing or empty")
+    case("text-int", EXP_PAIR, edit(green, lambda o: o["block"]["staging"].update(text=7)),
+         "staging: the chip text is missing or empty")
+    case("text-unknown-word", EXP_RED, txt("staging", "done", red), "staging: text 'done' is no state word and not the stale form")
+    case("text-capitalized", EXP_PAIR, txt("staging", "Passed", green),
+         "staging: text 'Passed' is no state word and not the stale form")
+    case("text-stale-colon-only", EXP_AMB, txt("staging", "stale:", amber_obs("x")),
+         "staging: text 'stale:' is no state word and not the stale form")
+    case("text-stale-colon-space-only", EXP_AMB, txt("staging", "stale: ", amber_obs("x")),
+         "staging: text 'stale: ' is no state word and not the stale form")
+    case("text-stale-prefix-word", EXP_AMB, txt("staging", "staleness", amber_obs("x")),
+         "staging: text 'staleness' is no state word and not the stale form")
+    case("text-wrong-state-word", EXP_RED, txt("staging", "passed", red), "staging: text 'passed', want exactly 'failed'")
+    case("text-digit-nine-and-zero", EXP_RED, txt("staging", "failed 09", red), "staging: text 'failed 09' holds a digit")
+    case("stale-reason-holds-a-digit", EXP_AMB, txt("staging", "stale: 3 inputs changed", amber_obs("3 inputs changed")),
+         "staging: text 'stale: 3 inputs changed' holds a digit")
+    case("stale-with-a-reason-yes", EXP_AMB_BJ, amber_obs(chg(BJ_PATH)))
+    case("stale-bare-yes", EXP_AMB, amber_obs(None))
+    # the reason of an amber chip
+    case("reason-names-another-path", EXP_AMB_BJ, amber_obs(chg(CF_PATH)),
+         "staging: reason %r does not name %s" % (chg(CF_PATH), BJ_PATH))
+    case("reason-under-another-folder", EXP_AMB_DIR, amber_obs(chg(CF_PATH)),
+         "staging: reason %r names no path under %s/" % (chg(CF_PATH), STAGING_DIR))
+    case("reason-under-folder-alone", EXP_AMB_DIR, amber_obs(mis(STAGING_DIR + "/")), "names no path under " + STAGING_DIR + "/")
+    case("reason-under-a-file-yes", EXP_AMB_DIR, amber_obs(mis(EJ_PATH)))
+    case("reason-under-two-files-yes", EXP_AMB_DIR, amber_obs(mis(EJ_PATH) + ", " + mis(RJ_PATH)))
+    # the span of the page
+    case("spans-key-absent", EXP_PAIR, edit(green, lambda o: o["spans"].pop("staging")), NO_SPAN)
+    case("spans-absent", EXP_PAIR, no_key(green, "spans"), NO_SPAN)
+    case("second-span-wrong-color", EXP_PAIR,
+         edit(green, lambda o: o["spans"].update(staging=[["green", "passed"], ["red", "passed"]])),
+         "staging: span data-status 'red', block color 'green'")
+    case("second-span-wrong-text", EXP_PAIR,
+         edit(green, lambda o: o["spans"].update(staging=[["green", "passed"], ["green", "passed 2"]])),
+         "staging: span text 'passed 2', block text 'passed'")
+    case("two-agreeing-spans-yes", EXP_PAIR,
+         edit(green, lambda o: o["spans"].update(staging=[["green", "passed"], ["green", "passed"]])))
+    # no check id on the page
+    case("qa-id-seen-and-forbidden", {"no_qa_id": True}, mk_obs(qa_id=True), "the page names a check (the string QA-ACME-)")
+    case("qa-id-absent-yes", {"no_qa_id": True}, green)
+    case("qa-id-seen-but-unasked-yes", EXP_PAIR, mk_obs(qa_id=True))
+    # other_rows and the page words
+    case("rows-none-and-lacks-asked", {"other_lacks": ["qa-checks"]}, edit(green, lambda o: o.update(other_rows=None)),
+         "other_rows is not a list: None")
+    case("rows-a-string", {"other_has": ["qa-checks"]}, edit(green, lambda o: o.update(other_rows="qa-checks")),
+         "other_rows is not a list: 'qa-checks'")
+    case("rows-none-and-unasked-yes", EXP_PAIR, edit(green, lambda o: o.update(other_rows=None)))
+    case("rows-whole-yes", {"other_has": list(OTHER), "other_lacks": list(CHIPS)}, mk_obs(other=OTHER))
+    case("words-absent-and-asked", {"words_has": ["qa-checks"]}, no_key(green, "words"),
+         "the page text outside the data block lacks 'qa-checks'")
+    case("words-absent-and-lacks-yes", {"words_lacks": list(OTHER)}, no_key(green, "words"))
+    case("chip-phases-absent-yes", {"no_chip_for": list(OTHER)}, no_key(green, "chip_phases"))
+    # the cross-case list (rows 48g)
+    case("form-no-chips", {"form_all": True}, {"chips": []}, "no chip observed")
+    case("form-chips-key-absent", {"all_four": ["staging"]}, {}, "no chip observed")
+    case("chip-state-off-color", {"form_all": True}, {"chips": [x_chip("staging", "green", state="failed")]},
+         "x/staging: state 'failed' does not match color 'green'")
+    case("chip-color-unknown", {"form_all": True}, {"chips": [x_chip("staging", "pink", text="passed", state="passed")]},
+         "x/staging: state 'passed' does not match color 'pink'")
+    case("chip-text-holds-a-digit", {"form_all": True}, {"chips": [x_chip("staging", "green", text="passed 12")]},
+         "x/staging: text 'passed 12' holds a digit")
+    case("chip-span-holds-a-digit", {"form_all": True}, {"chips": [x_chip("staging", "green", text="passed 12")]},
+         "x/staging span: text 'passed 12' holds a digit")
+    case("chip-second-span-differs", {"form_all": True}, {"chips": [x_chip("staging", "green", spans=["passed", "failed"])]},
+         "x/staging: span text 'failed', block text 'passed'")
+    case("chip-whole-yes", {"form_all": True}, {"chips": [x_chip("staging", "green"), x_chip("mike-test", "grey")]})
+    case("all-four-wrong-phase", {"all_four": ["staging"]}, {"chips": [x_chip("mike-test", c) for c in STATE_OF]},
+         "staging never reads green/passed over the run")
+    case("all-four-whole-yes", {"all_four": ["staging"]}, {"chips": [x_chip("staging", c) for c in STATE_OF]})
+    return cases
+
+
+BRANCH = _branch_cases()
+
+
+def judged_wrong(judge, cases):
+    """Labels of the cases a verdict reads wrong: a NO case it accepts or answers for another reason, a YES case it refuses, and
+    any case it crashes on."""
+    wrong = []
+    for label, exp, obs, needle in cases:
+        try:
+            got = judge(exp, obs)
+        except Exception as e:
+            wrong.append("%s (raised %s)" % (label, type(e).__name__))
+            continue
+        if needle is None and got:
+            wrong.append("%s (refused: %s)" % (label, got[0]))
+        elif needle is not None and not any(needle in p for p in got):
+            wrong.append("%s (no problem holds %r)" % (label, needle))
+    return wrong
+
+
+def stored_cases():
+    """Every stored row as cases: its good observations read clean, each bad one reads red for the reason WHY names."""
+    out = []
+    for r in SCEN[CLAIM]["rows"]:
+        for i, g in enumerate(r["good"]):
+            out.append(("%s/good-%d" % (r["name"], i), r["exp"], g["obs"], None))
+        for b in r["bad"]:
+            out.append(("%s/%s" % (r["name"], b["mutant"]), r["exp"], b["obs"], WHY[(r["name"], b["mutant"])]))
+    return out
+
+
+def planted_ns(*edits):
+    """A copy of this module's names where each listed function holds its source with one planted edit (old None keeps the source
+    as written), so the copies call each other and not the originals. A target found other than once raises NullTarget."""
+    ns = dict(globals())
+    for fn, old, new in edits:
+        src = inspect.getsource(fn)
+        if old is not None:
+            src = P.edit_once(src, old, new)
+        exec(compile(src, "<planted %s>" % fn.__name__, "exec"), ns)
+    return ns
+
+
+def test_the_verdict_reads_every_branch_case_right_for_claim_48():
+    """@claim C-STAGE-48 offline: the verdict names the right problem on every NO case of the table and reads every YES case
+    clean, on the table and on the stored rows (the table holds one case per branch the stored rows leave out)."""
+    labels = [c[0] for c in BRANCH]
+    assert len(labels) == len(set(labels))
+    assert sum(1 for c in BRANCH if c[3] is None) >= 12 and sum(1 for c in BRANCH if c[3] is not None) >= 30
+    assert judged_wrong(judge_chips, BRANCH) == []
+    assert judged_wrong(judge_chips, stored_cases()) == []
+
+
+def test_the_branch_table_reads_red_for_a_verdict_that_accepts_or_refuses_everything_for_claim_48():
+    """@claim C-STAGE-48 the table can say NO and YES: an accept-all verdict fails each NO case, a refuse-all verdict each case."""
+    no_cases = sum(1 for c in BRANCH if c[3] is not None)
+    assert len(judged_wrong(lambda exp, obs: [], BRANCH)) == no_cases
+    assert len(judged_wrong(lambda exp, obs: ["refuses"], BRANCH)) == len(BRANCH)
+
+
+JUDGE_PLANTS = [
+    # (label, function, old source text found once, its replacement)
+    ("block-read-needs-the-key", judge_chips, '(obs.get("block") or {}).get(ph)', 'obs["block"].get(ph)'),
+    ("entry-check-gone", judge_chips, "if not isinstance(e, dict) or any(k not in e for k in FIELDS):", "if False:"),
+    ("entry-keys-unchecked", judge_chips, "if not isinstance(e, dict) or any(k not in e for k in FIELDS):",
+     "if not isinstance(e, dict):"),
+    ("color-check-gone", judge_chips, 'if e["color"] != c:', "if False:"),
+    ("state-check-gone", judge_chips, 'if e["state"] != STATE_OF[c]:', "if False:"),
+    ("text-rules-gone", judge_chips, 'out += text_problems(ph, e["text"])', "pass"),
+    ("exact-word-check-gone", judge_chips, "if t != STATE_OF[c]:", "if False:"),
+    ("amber-text-start-gone", judge_chips, 'if not t.startswith("stale"):', "if False:"),
+    ("reason-has-check-gone", judge_chips, 'if "reason_has" in want and want["reason_has"] not in reason:', "if False:"),
+    ("reason-under-check-gone", judge_chips,
+     'if "reason_under" in want and not re.search(re.escape(want["reason_under"]) + r"[^\\s/]+", reason):', "if False:"),
+    ("reason-under-takes-a-folder", judge_chips, r'r"[^\s/]+"', r'r"[^\s/]*"'),
+    ("span-required-gone", judge_chips, "if not spans:", "if False:"),
+    ("span-color-check-gone", judge_chips, 'if status != e["color"]:', "if False:"),
+    ("span-text-check-gone", judge_chips, 'if text != e["text"]:', "if False:"),
+    ("spans-read-needs-the-key", judge_chips, '(obs.get("spans") or {}).get(ph) or []', 'obs["spans"].get(ph) or []'),
+    ("qa-id-check-gone", judge_chips, 'if exp.get("no_qa_id") and obs.get("qa_id"):', "if False:"),
+    ("qa-id-check-unasked", judge_chips, 'if exp.get("no_qa_id") and obs.get("qa_id"):', 'if obs.get("qa_id"):'),
+    ("rows-list-check-gone", judge_chips,
+     'if (exp.get("other_has") or exp.get("other_lacks")) and not isinstance(rows, list):', "if False:"),
+    ("rows-list-check-unasked", judge_chips,
+     'if (exp.get("other_has") or exp.get("other_lacks")) and not isinstance(rows, list):', "if not isinstance(rows, list):"),
+    ("other-has-check-gone", judge_chips, "if n not in rows:", "if False:"),
+    ("other-lacks-check-gone", judge_chips, "if n in rows:", "if False:"),
+    ("words-read-needs-the-key", judge_chips, 'words = obs.get("words") or {}', 'words = obs["words"]'),
+    ("words-has-check-gone", judge_chips, "if not words.get(n):", "if False:"),
+    ("words-lacks-check-gone", judge_chips, "if words.get(n):", "if False:"),
+    ("no-chip-for-check-gone", judge_chips, 'if n in (obs.get("chip_phases") or []):', "if False:"),
+    ("chip-phases-read-needs-the-key", judge_chips, '(obs.get("chip_phases") or [])', 'obs["chip_phases"]'),
+    ("no-chips-check-gone", judge_chips, "if not chips:", "if False:"),
+    ("cross-guard-gone", judge_chips, 'if exp.get("form_all") or exp.get("all_four"):', "if False:"),
+    ("cross-form-all-gone", judge_chips, 'if exp.get("form_all"):', "if False:"),
+    ("cross-state-check-gone", judge_chips, 'if ch.get("state") != STATE_OF.get(ch.get("color")):', "if False:"),
+    ("cross-text-rules-gone", judge_chips, 'out += text_problems(tag, ch.get("text"))', "pass"),
+    ("cross-span-rules-gone", judge_chips, 'out += text_problems(tag + " span", st)', "pass"),
+    ("cross-span-check-gone", judge_chips, 'if st != ch.get("text"):', "if False:"),
+    ("all-four-loop-gone", judge_chips, 'for ph in exp.get("all_four", []):', "for ph in []:"),
+    ("all-four-ignores-the-phase", judge_chips, ' if ch.get("phase") == ph}', "}"),
+    ("all-four-pair-check-gone", judge_chips, "if pair not in have:", "if False:"),
+    ("text-check-gone", text_problems, 'if not isinstance(text, str) or text == "":', "if False:"),
+    ("text-type-unchecked", text_problems, 'if not isinstance(text, str) or text == "":', 'if text == "":'),
+    ("text-empty-unchecked", text_problems, 'if not isinstance(text, str) or text == "":', "if not isinstance(text, str):"),
+    ("state-word-check-gone", text_problems,
+     'if not (text in ("passed", "failed", "not run") or re.fullmatch(r"stale(: .+)?", text)):', "if False:"),
+    ("stale-takes-any-tail", text_problems, 'r"stale(: .+)?"', 'r"stale.*"'),
+    ("stale-takes-an-empty-reason", text_problems, 'r"stale(: .+)?"', 'r"stale(: .*)?"'),
+    ("stale-takes-a-prefix", text_problems, 're.fullmatch(r"stale(: .+)?", text)', 're.match(r"stale(: .+)?", text)'),
+    ("state-words-take-done", text_problems, '("passed", "failed", "not run")', '("passed", "failed", "not run", "done")'),
+    ("state-words-lose-not-run", text_problems, '("passed", "failed", "not run")', '("passed", "failed")'),
+    ("digit-check-gone", text_problems, r'if re.search(r"\d", text):', "if False:"),
+    ("digit-class-narrowed", text_problems, r'r"\d"', r'r"[1-8]"'),
+    ("forbidden-loop-gone", text_problems, "for bad in FORBIDDEN:", "for bad in ():"),
+]
+
+
+def plant_judge(fn, old, new):
+    """The verdict with one edit planted in `fn` (judge_chips or text_problems), both functions re-executed in a copy."""
+    assert fn in (judge_chips, text_problems) and old != new
+    return planted_ns((text_problems, old if fn is text_problems else None, new),
+                      (judge_chips, old if fn is judge_chips else None, new))["judge_chips"]
+
+
+@pytest.mark.parametrize("label,fn,old,new", JUDGE_PLANTS, ids=[p[0] for p in JUDGE_PLANTS])
+def test_a_planted_fault_in_the_verdict_reads_red_for_claim_48(label, fn, old, new):
+    """@claim C-STAGE-48 the verdict can be wrong: with this one guard of it planted away or loosened, at least one stored row or
+    table case reads wrong (a target found other than once raises NullTarget and fails the test)."""
+    wrong = judged_wrong(plant_judge(fn, old, new), stored_cases() + BRANCH)
+    assert wrong, "the verdict with %s planted still reads every stored row and table case right" % label
+
+
+def test_the_plant_list_has_unique_labels_and_both_functions_for_claim_48():
+    """@claim C-STAGE-48 the plant list names each plant once and plants both the judge and its text rule."""
+    labels = [p[0] for p in JUDGE_PLANTS]
+    assert len(labels) == len(set(labels)) and len(labels) >= 45
+    assert {p[1].__name__ for p in JUDGE_PLANTS} == {"judge_chips", "text_problems"}
+
+
+@pytest.mark.parametrize("word", FORBIDDEN)
+def test_a_verdict_that_stops_flagging_one_forbidden_word_reads_red_for_claim_48(word):
+    """@claim C-STAGE-48 each of `blocked`, `false_positive`, `same-set` and `=` has a case that only that word decides."""
+    ns = planted_ns((text_problems, None, None), (judge_chips, None, None))
+    ns["FORBIDDEN"] = tuple(w for w in FORBIDDEN if w != word)
+    wrong = judged_wrong(ns["judge_chips"], stored_cases() + BRANCH)
+    assert wrong and any(("holds %r" % word) in w for w in wrong), (word, wrong)
+
+
+def test_the_plant_harness_reads_clean_when_nothing_is_planted_for_claim_48():
+    """@claim C-STAGE-48 the control of the plant tests: both functions re-executed as written read every case right."""
+    ns = planted_ns((text_problems, None, None), (judge_chips, None, None))
+    assert ns["judge_chips"] is not judge_chips and ns["text_problems"] is not text_problems
+    assert judged_wrong(ns["judge_chips"], stored_cases() + BRANCH) == []
+
+
+def test_a_planted_edit_that_hits_nothing_or_twice_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the verdict plants: a target absent from the source, or found twice, raises."""
+    with pytest.raises(P.NullTarget):
+        planted_ns((judge_chips, "no such line in the verdict", "pass"))
+    with pytest.raises(P.NullTarget):
+        planted_ns((text_problems, "return", "pass"))
+
+
+SAMPLE_PATCHES = P.sample_patches(SCEN)
+
+if __name__ == "__main__":
+    P.lane_main(LANE, SCEN)
