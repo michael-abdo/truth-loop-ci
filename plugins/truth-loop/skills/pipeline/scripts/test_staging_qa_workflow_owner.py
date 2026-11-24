@@ -1900,7 +1900,7 @@ SAMPLE_OPS = [
     ["insert_before", "phase('Dashboard match')", QA_BLOCK],
 ]
 ALL_ROWS_45 = tuple("45" + c for c in "abcdefghijk")
-# name -> (ops on the sample, the rows that must read red). `45a`.. stand for the letters; 45a-45g and 45h share one list.
+# name -> (ops on the sample, rows that must read red; measured on this sample: a row that stops before the Dashboard match phase never reaches an added block)
 REC_ROWS = ("45a", "45b", "45c", "45d", "45e", "45f", "45g", "45h")
 PW_MUTANTS = {
     # doc-named mutants (B_f of C-STAGE-45)
@@ -1910,8 +1910,8 @@ PW_MUTANTS = {
     "effort_changed": ([["replace", "effort: 'max', schema: VERDICT_SCHEMA", "effort: 'high', schema: VERDICT_SCHEMA"]], ("45a", "45d", "45f", "45g", "45h")),
     "log_line_qa_off": ([["insert_after", "phase('Spec')", "log('qa: off')"]], REC_ROWS),
     "validation_runs_on_absent": ([["replace", "if (HAS_QA && (A.qa === null", "if ((A.qa === null"]], REC_ROWS),
-    "not_run_entries_when_absent": ([["replace", "if (HAS_QA) {", "if (true) {"]], ("45a", "45c", "45d", "45f", "45g", "45h")),
-    "qa_relay_before_guard": ([["insert_before", "if (HAS_QA) {", "await relay('qa-probe', 'true')"]], ("45a", "45c", "45d", "45f", "45g", "45h")),
+    "not_run_entries_when_absent": ([["replace", "if (HAS_QA) {", "if (true) {"]], ("45a", "45c", "45d", "45g", "45h")),
+    "qa_relay_before_guard": ([["insert_before", "if (HAS_QA) {", "await relay('qa-probe', 'true')"]], ("45a", "45c", "45d", "45g", "45h")),
     "meta_phases_from_args": ([["replace", META_CLOSE, "  ].concat(args && args.qa ? [{ title: 'Extra', detail: 'x' }] : []),\n}\n\n// ---- inputs"]], ("45i",)),
     "meta_without_new_titles": ([["replace", QA_META_ENTRIES, ""]], ("45i",)),
     "base_title_edited": ([["replace", "{ title: 'Spec inspection', detail:", "{ title: 'Spec inspections', detail:"]], ("45i",)),
