@@ -2235,14 +2235,22 @@ def test_43d_match_does_not_survive_an_edit(mk):
 
 
 def test_43e_override_keeps_the_reason_out_of_the_round_file(mk):
-    """@claim C-DDS-43 — row 43e: an override grade names the override and a reason reference in the round file and none of the reason words."""
+    """@claim C-DDS-43 — row 43e: a miss grade blocks ready naming the element and writes no mark; an override grade names the override and a reason reference in the round file and none of the reason words, and ready then passes."""
     r = build(mk, 4, g4kw={"upto": "call"})
     run_ok(r, *grade_args(r, support=None, grade="miss"))
+    r.full_dc()
+    res = r.ro("ready", "--round", 1)
+    a = answer(res)
+    not_ready(r, res, a)
+    chk("names_ans", answer=a, x=E1)
     reason = nwords(3)
     run_ok(r, *grade_args(r), "--override", "--reason-text", reason, "--cite", "S-01#L7-8")
     chk("has_text", text=r.r(REASONS) if r.exists(REASONS) else "", holds=[reason])
     chk("json_has", obj=r.jr(rfile(1)), text=["override", reason_ref(r, rsn_of(r, reason))],
         no_words=words(reason))
+    r.full_dc()
+    run_ok(r, "RO", "ready", "--round", 1)
+    chk("path_is", path=READY, found=r.exists(READY), want=True)
 
 
 def test_43f_owner_graded_call(mk):
