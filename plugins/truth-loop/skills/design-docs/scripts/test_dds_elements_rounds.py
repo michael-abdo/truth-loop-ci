@@ -642,6 +642,19 @@ def usage(i):
 
 
 @oracle
+def step_gate(i):
+    """Step gate (R-DDS-02): the usage triple's shape (exit 2, empty stdout, one stderr line, no traceback, snapshot unchanged) and a stderr line that names the open step."""
+    why = usage(i)
+    if why is not None:
+        return why
+    step = i.get("step") or ""
+    err = i["res"].get("err") or ""
+    if not step or step not in err:
+        return "stderr does not name the open step %r: %s" % (step, short(err))
+    return None
+
+
+@oracle
 def names_ans(i):
     a = _ans(i)
     if a is None:
@@ -1415,7 +1428,7 @@ def test_35f_none_reference_to_a_missing_block(mk):
 # ---------------------------------------------------------------- C-DDS-36
 @pytest.mark.parametrize("step", ["ready", "release", "signoff", "handoff"])
 def test_36a_no_elements_blocks_every_gate(mk, step):
-    """@claim C-DDS-36 — row 36a: with no element, ready, release, signoff and handoff exit 1 naming no_elements and write nothing."""
+    """@claim C-DDS-36 — row 36a: with no element, ready, signoff and handoff exit 1 naming no_elements; release stops at the step gate (exit 2, naming ready); each writes nothing."""
     if step == "ready":
         r = build(mk, 2)
         r.w(DOC, "# acme design\n")
@@ -1436,9 +1449,14 @@ def test_36a_no_elements_blocks_every_gate(mk, step):
         r.full_dc()
         before = r.snap()
         res, absent = r.dc("--" + step), [MANIFEST, packet(2)]
-    a = answer(res)
-    chk("refusal", res=res.d(), before=before, after=r.snap())
-    chk("names_ans", answer=a, x="no_elements")
+    if step == "release":
+        # The design doc changed, so the ready mark is stale and step 4 is open. The step gate
+        # (R-DDS-02) refuses with exit 2 before any exit-1 check runs (spec section 4, Q4).
+        chk("step_gate", res=res.d(), before=before, after=r.snap(), step="ready")
+    else:
+        a = answer(res)
+        chk("refusal", res=res.d(), before=before, after=r.snap())
+        chk("names_ans", answer=a, x="no_elements")
     for rel in absent:
         chk("path_is", path=rel, found=r.exists(rel), want=False)
 

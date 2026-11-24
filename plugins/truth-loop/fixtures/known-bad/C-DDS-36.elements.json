@@ -6,11 +6,11 @@
   "cases": {
     "36a": {
       "setup": "Four repos with a design doc that holds no element block: after a full DC, `RO ready --round 1`; `RV release`; `DC --signoff`; `DC --handoff`.",
-      "expect": "each exits 1, the Answer names no_elements, and no mark, new packet or manifest exists",
+      "expect": "ready, signoff and handoff each exit 1 and the Answer names no_elements; release gives the step-gate triple (exit 2, empty stdout, one stderr line naming ready); no mark, new packet or manifest exists",
       "checks": [
         {
           "oracle": "exit_is",
-          "use": "36a",
+          "use": "36a ready signoff handoff",
           "good": {
             "code": 1,
             "want": 1
@@ -47,7 +47,7 @@
         },
         {
           "oracle": "names_ans",
-          "use": "36a",
+          "use": "36a ready signoff handoff",
           "good": {
             "answer": {
               "ok": false,
@@ -244,6 +244,220 @@
               "why": "nothing given",
               "input": {
                 "path": "docs/design/review/acme-p02.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "step_gate",
+          "use": "36a release",
+          "good": {
+            "res": {
+              "code": 2,
+              "out": "",
+              "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "x"
+              },
+              "dirs": []
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "x"
+              },
+              "dirs": []
+            },
+            "step": "ready"
+          },
+          "bad": [
+            {
+              "why": "exit 1 (the exit-1 check) instead of the step gate's 2",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}\n",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "exit 0 instead of 2",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"ok\": true, \"exit\": 0}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stdout is not empty",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "{}\n",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stderr has two lines",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\nsecond line\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stderr names another step, not ready",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 3 revision rounds is open\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "a traceback instead of the reason line",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "Traceback (most recent call last):\n  ready\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "the repo changed during the refusal",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {},
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "res": {
+                  "code": null,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "step": "ready"
               }
             }
           ]
