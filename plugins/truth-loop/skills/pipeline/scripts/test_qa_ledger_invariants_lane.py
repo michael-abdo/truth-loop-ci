@@ -31,6 +31,7 @@ import re
 import shutil
 import sqlite3
 import sys
+import textwrap
 import urllib.parse
 
 import pytest
@@ -693,3 +694,289 @@ def _c47():
 
 
 SCEN["C-STAGE-47"] = _c47()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Live tests (the claim rows on the real code) and planted-fault tests (a faulty copy must read red, a clean copy
+# green). A planted-fault test runs its clean copy FIRST and asserts it green: a missing tool makes that step fail,
+# so a fault can never "read red" only because the script is absent.
+# ---------------------------------------------------------------------------------------------------------
+C46, C47 = "C-STAGE-46", "C-STAGE-47"
+SIGNED4 = ("ledger.py", "gate_phase.py", "pipeline_config.py", "spec_check.py")
+
+
+def _live(claim, tmp_path, only=None, script=QCS, tree=None):
+    P.run_live(tmp_path, SCEN[claim], script, extra_steps=XSTEPS, extra_acts=XACTS, only=only, tree=tree)
+
+
+def copy_tree(base):
+    """This tree's scripts (no tests, no caches) copied to <base>/tree: the code a planted fault edits."""
+    dst = os.path.join(str(base), "tree")
+    shutil.copytree(K.SCRIPTS, dst, ignore=shutil.ignore_patterns("__pycache__", "test_*", "*.pyc"))
+    return dst
+
+
+def put(tree, name, text, mode="w"):
+    with open(os.path.join(tree, name), mode) as f:
+        f.write(text)
+
+
+def verdict(tmp_path, claim, rn, tree, label):
+    """The findings of one scenario row run on `tree` as the code under test; [] = the row reads green."""
+    row = next(r for r in SCEN[claim]["rows"] if r["name"] == rn)
+    w, obs = P.exec_row(tmp_path, dict(row, name=label + "-" + rn), XSTEPS, XACTS, tree=tree)
+    return P.judge_text(P.fill_exp(row["exp"], w), obs)
+
+
+def scratch_repo(base, files):
+    """A git repo under <base> whose first commit holds `files` {name: bytes}. Returns (repo, home, first sha)."""
+    repo, home = os.path.join(str(base), "repo"), os.path.join(str(base), "home")
+    os.makedirs(repo)
+    os.makedirs(home)
+    assert _git(["init", "-q"], repo, home).rc == 0
+    for n, b in files.items():
+        with open(os.path.join(repo, n), "wb") as f:
+            f.write(b)
+    return repo, home, commit_all(repo, home, "base")
+
+
+def commit_all(repo, home, msg):
+    for a in (["add", "-A"], ["-c", "user.name=acme", "-c", "user.email=acme@example.invalid", "commit", "-q",
+                              "--allow-empty", "-m", msg]):
+        r = _git(a, repo, home)
+        assert r.rc == 0, r
+    return _git(["rev-parse", "HEAD"], repo, home).out.strip()
+
+
+def real_bytes(name):
+    with open(os.path.join(K.SCRIPTS, name), "rb") as f:
+        return f.read()
+
+
+def test_46a_the_five_tools_hold_their_base_bytes(tmp_path):
+    """@claim C-STAGE-46 46a: ledger.py, gate_phase.py, pipeline_config.py, spec_check.py and dashboard.py hold at
+    HEAD and on disk the bytes of BASE_REF (no diff, no uncommitted edit, equal sha256); a file absent at the base
+    stays absent; the four digests at the default ref equal the base-digest table. Holds at base (LG alone)."""
+    _live(C46, tmp_path, only={"46a"}, script=LGS)
+
+
+def test_46b_a_full_scratch_run_appends_gate_lines_only(tmp_path):
+    """@claim C-STAGE-46 46b (RUN46, the red-today pair): on S46 the run (GL, B1, driver, GS, PREP, three picks, GM)
+    leaves the ledger bytes as a prefix, appends gate lines only (qa-checks, staging, mike-test: one each, pass),
+    MT holds three lines, the artifact/link/item/signoff counts read 1, no item_close."""
+    _live(C46, tmp_path, only={"46b"})
+
+
+def test_46d_the_stores_stay_the_stores_of_init(tmp_path):
+    """@claim C-STAGE-46 46d: after RUN46 the tables of ledger.db equal those of `LG init` on an empty repo, the row
+    counts of its four tables equal their counts after S46, the ops inside the six kinds, and the store files under
+    .truth/ equal {ledger.db, ledger.jsonl, MT}."""
+    _live(C46, tmp_path, only={"46d"})
+
+
+def test_46e_neither_qa_script_holds_the_word_signoff(tmp_path):
+    """@claim C-STAGE-46 46e: parsed with ast, qa_check.py and qa_owner.py hold no identifier, attribute or string
+    constant outside docstrings with a part equal to `signoff`; each file exists, parses and holds code; the five
+    control samples count 0, 1, 1, 1, 1."""
+    _live(C46, tmp_path, only={"46e"})
+
+
+def test_46f_dashboard_names_no_qa_file_key_or_script(tmp_path):
+    """@claim C-STAGE-46 46f: the lines of dashboard.py that match the doc's regex number 0 (an absent file has
+    none). Holds at base."""
+    _live(C46, tmp_path, only={"46f"}, script=LGS)
+
+
+def test_47a_pills_after_a_passing_run_equal_the_saved_pills(tmp_path):
+    """@claim C-STAGE-47 47a (red-today pair): S47 holds one pill (E-ACME-01, acme, verified, validated, owner);
+    after P47 (every step exits 0) PILLS equals before.json (cmp 0) and no ship row appeared."""
+    _live(C47, tmp_path, only={"47a"})
+
+
+def test_47b_pills_of_an_unverified_unvalidated_element_stay(tmp_path):
+    """@claim C-STAGE-47 47b: S47' (failed ship row, no signoff) holds one pill with verified false and validated
+    false; after P47 PILLS equals the saved bytes and no ship row appeared."""
+    _live(C47, tmp_path, only={"47b"})
+
+
+def test_47c_pills_after_a_failing_staging_equal_the_saved_pills(tmp_path):
+    """@claim C-STAGE-47 47c: on S47 after F47 (GS exits 1, one failed staging row) PILLS equals before.json."""
+    _live(C47, tmp_path, only={"47c"})
+
+
+def test_47d_pills_after_a_failing_mike_test_equal_the_saved_pills(tmp_path):
+    """@claim C-STAGE-47 47d: on S47 after O47 (GM exits 1, one failed mike-test row) PILLS equals before.json."""
+    _live(C47, tmp_path, only={"47d"})
+
+
+def test_47f_the_compare_notices_a_flipped_validated_and_a_flipped_verified(tmp_path):
+    """@claim C-STAGE-47 47f: on LG alone, a signoff `no` flips validated and a failed ship row flips verified; in
+    both cases `cmp` exits 1 against the saved bytes. Holds at base."""
+    _live(C47, tmp_path, only={"47f1", "47f2"}, script=LGS)
+
+
+# ---- planted faults that run today: the static rows can say NO on the real code path --------------------------
+@pytest.mark.parametrize("tool", SIGNED4)
+def test_46a_one_byte_added_to_a_signed_tool_reads_red(tmp_path, tool):
+    """@claim C-STAGE-46 B_f (46a): one byte appended to each of LG, GP, PC and SC in turn reads red; an untouched
+    copy of the tools reads green."""
+    assert verdict(tmp_path, C46, "46a", copy_tree(tmp_path / "ctl"), "ctl") == []
+    bad = copy_tree(tmp_path / "bad")
+    put(bad, tool, "\n", "a")
+    got = verdict(tmp_path, C46, "46a", bad, "bad")
+    assert any(tool + ": disk bytes differ" in x for x in got), got
+
+
+def test_46a_a_dashboard_where_the_base_has_none_reads_red(tmp_path):
+    """@claim C-STAGE-46 B_f (46a): a dashboard.py planted in a tree whose base has none reads red."""
+    assert verdict(tmp_path, C46, "46a", copy_tree(tmp_path / "ctl"), "ctl") == []
+    bad = copy_tree(tmp_path / "bad")
+    put(bad, "dashboard.py", "X = 1\n")
+    got = verdict(tmp_path, C46, "46a", bad, "bad")
+    assert any("dashboard.py: absent at" in x and "present on disk" in x for x in got), got
+
+
+def test_46a_an_edit_of_a_dashboard_the_base_holds_reads_red(tmp_path):
+    """@claim C-STAGE-46 B_f (46a): a one-byte edit of a dashboard.py that exists at the base reads red, whether the
+    edit stays uncommitted, lands in a commit, or the file goes missing; the untouched repo reads green."""
+    files = {n: real_bytes(n) for n in SIGNED4}
+    files["dashboard.py"] = b"X = 1\n"
+    repo, home, base = scratch_repo(tmp_path / "s", files)
+    ok, facts = static_findings(base, repo, repo, home)
+    assert ok == [] and sorted(facts["present"]) == sorted(TOOLS), (ok, facts)
+    dash = os.path.join(repo, "dashboard.py")
+    with open(dash, "ab") as f:
+        f.write(b"\n")
+    got, _ = static_findings(base, repo, repo, home)
+    assert any("dashboard.py: the working tree differs" in x for x in got) and any("disk bytes differ" in x for x in got), got
+    commit_all(repo, home, "edit")
+    got, _ = static_findings(base, repo, repo, home)
+    assert any("dashboard.py: HEAD differs from" in x for x in got), got
+    os.remove(dash)
+    got, _ = static_findings(base, repo, repo, home)
+    assert any("dashboard.py: missing on disk" in x for x in got), got
+
+
+@pytest.mark.parametrize("tool", SIGNED4)
+def test_46a_a_committed_edit_of_a_signed_tool_reads_red(tmp_path, tool):
+    """@claim C-STAGE-46 46a: a commit that edits one of the four present tools after the base reads red."""
+    repo, home, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in SIGNED4})
+    assert static_findings(base, repo, repo, home, SIGNED4)[0] == []
+    with open(os.path.join(repo, tool), "ab") as f:
+        f.write(b"\n")
+    commit_all(repo, home, "edit")
+    got, _ = static_findings(base, repo, repo, home, SIGNED4)
+    assert any(x.startswith(tool + ": HEAD differs from") for x in got), got
+
+
+@pytest.mark.parametrize("ref", ["", "--output=x", "0123456789abcdef0123456789abcdef01234567", "no-such-ref"])
+def test_46a_an_empty_unknown_or_option_like_base_ref_reads_red(tmp_path, ref):
+    """@claim C-STAGE-46 Scope: a failed `git show` or an unknown commit reads red; so does an empty or option-like
+    ref value (an env value of `QA_BUILD_BASE` can hold anything)."""
+    repo, home, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in SIGNED4})
+    assert static_findings(base, repo, repo, home, SIGNED4)[0] == []
+    got, _ = static_findings(ref, repo, repo, home, SIGNED4)
+    assert got, "ref %r read green" % (ref,)
+
+
+def test_46a_a_wrong_ref_reads_red_on_the_digest_table(tmp_path):
+    """@claim C-STAGE-46 46a: the four digests at the default ref equal the base-digest table; a changed table or a
+    ref that holds other bytes reads red. The table also equals the doc's own table."""
+    home = os.path.join(str(tmp_path), "home")
+    os.makedirs(home)
+    assert digest_findings(DEFAULT_BASE, K.HERE, home) == []
+    first = sorted(BASE_DIGESTS)[0]
+    got = digest_findings(DEFAULT_BASE, K.HERE, home, table=dict(BASE_DIGESTS, **{first: "0" * 64}))
+    assert any(first in x for x in got), got
+    repo, home2, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in SIGNED4})
+    assert digest_findings(base, repo, home2) == []
+    with open(os.path.join(repo, "ledger.py"), "ab") as f:
+        f.write(b"\n")
+    commit_all(repo, home2, "edit")
+    got = digest_findings("HEAD", repo, home2)
+    assert any(x.startswith("digest: ledger.py at HEAD holds") for x in got), got
+    assert digest_findings("HEAD~1", repo, home2) == []
+    assert digest_findings("", repo, home2) and digest_findings("--x", repo, home2)
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        doc = fp.read()
+    for name, dg in BASE_DIGESTS.items():
+        assert "`%s` | " % name in doc and dg in doc, "the doc's base-digest table lacks %s" % name
+
+
+@pytest.mark.parametrize("token", DASH_TOKENS)
+def test_46f_a_dashboard_naming_a_qa_token_reads_red(tmp_path, token):
+    """@claim C-STAGE-46 B_f (46f): a dashboard copy that names `owner_list`, or any other token of the doc's regex,
+    reads red; a clean dashboard copy reads green."""
+    ctl = copy_tree(tmp_path / "ctl")
+    put(ctl, "dashboard.py", "X = 1\n")
+    assert verdict(tmp_path, C46, "46f", ctl, "ctl") == []
+    bad = copy_tree(tmp_path / "bad")
+    put(bad, "dashboard.py", "X = 1\nY = %r\n" % ("see " + token))
+    got = verdict(tmp_path, C46, "46f", bad, "bad")
+    assert any("field matches 1 != 0" in x for x in got), got
+
+
+def test_46f_the_regex_equals_the_docs_regex():
+    """@claim C-STAGE-46 46f: the oracle's regex equals the doc's literal, character for character."""
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        assert "`%s`" % DASH_REGEX in fp.read()
+    assert [dashboard_name_lines(t) for t in ("a\nb\n", "qa_check\nx\nqa_owner y\n", b"mike-test.jsonl\n")] == [0, 2, 1]
+
+
+def test_46e_the_five_control_samples_count_0_1_1_1_1():
+    """@claim C-STAGE-46 46e: (i) a comment and a docstring that name signoff count 0; (ii) a planted subprocess
+    call, (iii) a planted attribute call, (iv) a planted SQL string and (v) the folded literal "sign" "off" count 1
+    each. A scan that fires on any text, or on none, reads red here."""
+    assert control_counts() == CTRL_WANT == {"docstring_only": 0, "planted_subprocess": 1, "planted_attr": 1,
+                                             "planted_sql": 1, "planted_adjacent": 1}
+    for words in ("signoff_x", "XsignoffX", "sign off", "sign_off"):
+        assert scan_source("def f():\n    return %r\n" % words)[0] == [], words
+    for words in ("SignOff", "a signoff b", "x.signoff.y", "(signoff)"):
+        assert len(scan_source("def f():\n    return %r\n" % words)[0]) == 1, words
+
+
+@pytest.mark.parametrize("case,text,why", [
+    ("missing", None, "missing"), ("empty", "", "holds no code"), ("comment-only", "# signoff\n", "holds no code"),
+    ("unparsable", "def (:\n", "does not parse"), ("no-string", "def f():\n    return 1\n", "holds no code"),
+    ("no-function", 'X = "a"\n', "holds no code")],
+    ids=["missing", "empty", "comment-only", "unparsable", "no-string", "no-function"])
+def test_46e_a_file_that_is_missing_empty_or_unparsable_reads_red(tmp_path, case, text, why):
+    """@claim C-STAGE-46 46e: a scan of an empty or missing file finds nothing, so each file must exist, parse and
+    hold a function and a string constant; anything else reads red."""
+    path = os.path.join(str(tmp_path), "f.py")
+    if text is not None:
+        put(str(tmp_path), "f.py", text)
+    ok, found, got = scan_file(path)
+    assert ok is False and why in got, (ok, found, got)
+    put(str(tmp_path), "g.py", "def f():\n    return 'a'\n")
+    assert scan_file(os.path.join(str(tmp_path), "g.py")) == (True, [], "")
+
+
+@pytest.mark.parametrize("fault", [
+    '_X = "signoff"\n', '_Y = "sign" "off"\n', "def _z(ledger):\n    ledger.signoff(1)\n",
+    '_Q = "INSERT INTO signoff (a) VALUES (1)"\n', "def _w(signoff):\n    return signoff\n"],
+    ids=["string", "folded-literal", "attribute-call", "sql-text", "identifier"])
+def test_46e_a_signoff_word_planted_in_real_code_reads_red(tmp_path, fault):
+    """@claim C-STAGE-46 46e: on two real tool files standing in for the qa scripts, a clean copy reads green; a
+    planted string, folded literal, attribute call, SQL text or identifier with the word in qa_owner.py reads red,
+    and a comment or docstring that names it stays green."""
+    def tree(tag, extra=""):
+        t = copy_tree(tmp_path / tag)
+        put(t, QCS, real_bytes("spec_check.py").decode("utf-8"))
+        put(t, QOS, real_bytes("pipeline_config.py").decode("utf-8") + extra)
+        return t
+    assert verdict(tmp_path, C46, "46e", tree("ctl"), "ctl") == []
+    note = '\n# signoff stays out of code\n_D = 1\n'
+    assert verdict(tmp_path, C46, "46e", tree("note", note), "note") == []
+    got = verdict(tmp_path, C46, "46e", tree("bad", "\n" + fault), "bad")
+    assert any("field findings" in x for x in got), got
+
+
+def test_46e_the_ledger_tool_itself_reads_red_as_a_stand_in_for_qa_owner(tmp_path):
+    """@claim C-STAGE-46 46e: the real ledger.py writes signoff records, so used in place of qa_owner.py the scan
+    reads red (the scan reads real code, not only samples)."""
+    t = copy_tree(tmp_path / "bad")
+    put(t, QCS, real_bytes("spec_check.py").decode("utf-8"))
+    put(t, QOS, real_bytes("ledger.py").decode("utf-8"))
+    got = verdict(tmp_path, C46, "46e", t, "bad")
+    assert any("field findings" in x and "signoff" in x for x in got), got
