@@ -14,7 +14,7 @@ forms of R-DDS-06 to R-DDS-44). Fixtures: fixtures/known-bad/<claim id>.cli.json
   C-DDS-61  ten closed lists (kind, role, status, conflict kind, conflict act, answer kind, grade, verdict, decide act,
             question kind).
 
-Rows: one test function per row of the claims (01a..01h, 02a..02j, 03a..03f, 04a..04r, 61a..61j). The function name
+Rows: one test function per row of the claims (01a..01i, 02a..02j, 03a..03f, 04a..04r, 61a..61k). The function name
 carries the claim and the row, and its docstring carries an `@claim` tag. Five more tests hold the planted faults of
 the fixtures (the oracle self-tests: they run the judges of this file on known-bad outcomes, they stand in for no
 row), and one test checks that every row has its function.
@@ -58,7 +58,7 @@ kept as a template folder; each test restores a fresh copy of the template into 
 test sees a byte another test wrote. A state that cannot be built (a script is missing, a call exits differently)
 fails every row that needs it, with the call that broke.
 
-Colour today (the skill does not exist): every row of the five claims is red. 01f and 01h fail for the missing SKILL.md;
+Colour today (the skill does not exist): every row of the five claims is red. 01f, 01h and 01i fail for the missing SKILL.md;
 01g passes its first half (the plugin is clean) and fails its second half (no SKILL.md to append to). 03d, 03e and 03f
 fail on the G0 to G7 flow, which cannot be built (the state fault names the call that broke). 04n to 04r fail on the
 states they build from G2, G3 and G4pre. The rest fail because the scripts do not exist: "can't open file" on stderr
@@ -92,8 +92,8 @@ SLUG = "acme"
 OTHER = "beta"
 CLAIM_IDS = ("C-DDS-01", "C-DDS-02", "C-DDS-03", "C-DDS-04", "C-DDS-61")
 ROWS = {
-    "01": list("abcdefgh"), "02": list("abcdefghij"), "03": list("abcdef"), "04": list("abcdefghijklmnopqr"),
-    "61": list("abcdefghij"),
+    "01": list("abcdefghi"), "02": list("abcdefghij"), "03": list("abcdef"), "04": list("abcdefghijklmnopqr"),
+    "61": list("abcdefghijk"),
 }
 DOC = "docs/specs/design-docs-skill-claims.md"
 
@@ -1145,6 +1145,41 @@ def judge_01h(text):
     return [f"SKILL.md names the model {h!r}; the skill names no model family or model id" for h in hits]
 
 
+# Spellings the 01h definition covers: a model family name (opus, sonnet, haiku, fable) in any letter case, bare or inside
+# markup, and a `claude-` word that holds a digit. Each line must read red under judge_01h; the plain lines must read green
+# (a `claude-` word with no digit is no model id).
+SPELL_RED = (
+    [(f"Use {w} for the drafter.", w) for fam in ("opus", "sonnet", "haiku", "fable")
+     for w in (fam, fam.title(), fam.upper())]
+    + [("Run it on `sonnet` only.", "sonnet"), ("The **Opus** model drafts.", "opus"), ("(haiku) grades.", "haiku"),
+       ("A fable, in the older sense.", "fable")]
+    + [(f"Call {w} here.", w) for w in ("claude-opus-5-5", "claude-3-5-sonnet-20241022", "claude-sonnet-4.5",
+                                         "Claude-Haiku-4", "CLAUDE-3", "claude-3", "claude-fable-1")]
+)
+SPELL_GREEN = (
+    "Take one design from the first source to a signed-off handoff.",
+    "The claude-session word names no model id.",
+    "Ask Claude to read the page, then run the check again.",
+)
+
+
+def judge_01i(text):
+    """Row 01i: judge_01h reads every spelling of the definition red, reads the plain lines green, and SKILL.md holds none."""
+    f = []
+    for line, want in SPELL_RED:
+        got = judge_01h(line)
+        if not got:
+            f.append(f"the model judge misses the spelling {want!r} in {line!r}")
+        elif not any(repr(want.lower()) in g for g in got):
+            f.append(f"the model judge reads {line!r} red, but not for {want.lower()!r}: {got[0]}")
+    for line in SPELL_GREEN:
+        got = judge_01h(line)
+        if got:
+            f.append(f"the model judge flags the plain line {line!r}: {got[0]}")
+    f += [x for x in judge_01h(text)]
+    return f
+
+
 def judge_01e_files(names):
     miss = sorted(set(SCRIPT.values()) - set(names))
     return [f"skills/design-docs/scripts/ lacks {', '.join(miss)}"] if miss else []
@@ -1275,6 +1310,14 @@ def test_C_DDS_01_01h_no_real_model_name():
     assert not f, "01h: " + "; ".join(f)
 
 
+def test_C_DDS_01_01i_model_judge_reads_every_spelling():
+    """@claim C-DDS-01 row 01i: the pure model judge of row 01h flags each family name (opus, sonnet, haiku, fable) in lower,
+    title and upper case, bare or inside markup, and each `claude-` word that holds a digit; it flags no plain line (a
+    `claude-` word with no digit names no model id); and SKILL.md holds none of those spellings."""
+    f = judge_01i(skill_text())
+    assert not f, "01i: " + "; ".join(f[:8])
+
+
 # ---- a plausible SKILL.md built from the constants, and the planted faults the self-tests apply to it -----------------
 def gen_skill_md():
     return "\n".join([
@@ -1382,7 +1425,7 @@ def apply_op(text, name):
 def judge_text_rows(text):
     """Every row of claim 01 that reads SKILL.md text, as {row: faults}."""
     return {"01a": judge_01a(text), "01b": judge_01b(text), "01c": judge_01c(text), "01d": judge_01d(text),
-            "01e": judge_01e_text(text), "01h": judge_01h(text)}
+            "01e": judge_01e_text(text), "01h": judge_01h(text), "01i": judge_01i(text)}
 
 
 # ---- row 02: the shared command line of the five scripts ---------------------------------------------------------
@@ -2433,6 +2476,51 @@ def test_C_DDS_61_61j_question_kind(F):
                                                  "--text", N("61j")])
 
 
+# The call of each of the ten flags again, one word `v` at a time: (script, state, the tail for the word v). The words
+# of row 61k come from CLOSED; the shapes repeat those of rows 61a to 61j.
+CLOSED_CALL = {
+    "61a": ("SP", "G1f5", lambda v: ["add", "--id", "S-05", "--kind", v, "--locator", "session:ann-01",
+                                     "--file", ".truth/sources/S-05.md", "--model", "m1"]),
+    "61b": ("RO", "G3s", lambda v: ["call", "--round", "1", "--role", v, "--model", "m3", "--input", "E-X-01"]),
+    "61c": ("CO", "G2", lambda v: ["value", "add", "--handle", "bob", "--text", N("61k-c"), "--cite", "S-03#L1-2",
+                                   "--status", v]),
+    "61d": ("CO", "G2", lambda v: conflict_add_tail(kind=v)),
+    "61e": ("CO", "G2cf", lambda v: ["conflict", "act", "--id", "CFL-01", "--act", v, "--reason-text", N("61k-e"),
+                                     "--cite", "S-01#L7-8"]),
+    "61f": ("RO", "G3q", lambda v: ["answer", "--round", "1", "--question", "Q-r01-01", "--kind", v,
+                                    "--text", N("61k-f", 14)]),
+    "61g": ("RO", "G3c", lambda v: ["grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01",
+                                    "--grade", v, "--call", "1:1", "--support", "L1-2"]),
+    "61h": ("RV", "G5", lambda v: ["record", "--packet", "P-acme-01", "--element", "E-X-01", "--handle", "ann",
+                                   "--verdict", v, "--cite", "S-02#L5-6"]),
+    "61i": ("RV", "G5n", lambda v: ["decide", "--element", "E-X-01", "--act", v, "--reason-text", N("61k-i"),
+                                    "--cite", "S-01#L9-10"]),
+    "61j": ("RO", "G3s", lambda v: ["question", "add", "--round", "1", "--element", "E-X-01", "--kind", v,
+                                    "--text", N("61k-j")]),
+}
+
+
+def padded_words(good):
+    """The listed word with one space before it and with one space after it: neither is a listed word (exact match)."""
+    return [" " + good, good + " "]
+
+
+@row("C-DDS-61 row 61k")
+def test_C_DDS_61_61k_padded_listed_word_is_off_list(F):
+    """@claim C-DDS-61 row 61k: for each of the ten closed-list flags, the twin's listed word with one leading space and,
+    separately, with one trailing space gives the usage triple and writes nothing, each from a freshly restored state;
+    the same call with the bare listed word exits other than 2 with one JSON line."""
+    for rid, (key, state_name, make) in CLOSED_CALL.items():
+        flag, _words, _bad, good = CLOSED[rid]
+        for padded in padded_words(good):
+            restore(state_name)
+            _o, changed = run_bad(F, f"{rid} {flag} {padded!r}", key, pre(key) + make(padded))
+            if changed:
+                restore(state_name)
+        restore(state_name)
+        run_twin(F, f"{rid} {flag} {good}", key, pre(key) + make(good))
+
+
 # ---- the oracle self-tests: the judges of this file read the planted faults of the fixtures red --------------------
 # Each fixture (fixtures/known-bad/<claim id>.cli.json) holds, per row, a green outcome that must read green and planted
 # outcomes that must read red for the named reason, plus one planted outcome per clause of the claim's Violation line.
@@ -2647,7 +2735,7 @@ def fx_test(cid):
 
 def test_C_DDS_01_fixture_bf_planted_faults_read_red():
     """@claim C-DDS-01 oracle self-test, stands in for no row: the fixture's SKILL.md edits, a real model name, stray
-    root entries, missing scripts and deny-word run read red for the named reason under the judges of rows 01a to 01h,
+    root entries, missing scripts and deny-word run read red for the named reason under the judges of rows 01a to 01i,
     and the plausible text reads green."""
     fx_test("C-DDS-01")
 

@@ -22,7 +22,8 @@
     "01e",
     "01f",
     "01g",
-    "01h"
+    "01h",
+    "01i"
   ],
   "cases": {
     "01a": {
@@ -598,6 +599,56 @@
           "fault": "claude-opus-5-5"
         }
       ]
+    },
+    "01i": {
+      "setup": "the SKILL.md the generator writes with no edit (the plausible layout), and the same text with one spelling of a model name appended as its last line (the planted layout)",
+      "call": "read SKILL.md through the spelling judge of row 01i: the model judge of row 01h on every spelling of the claim's definition, on the plain lines, and on the file",
+      "twin": "the plausible text reads green: no family name, no claude- word with a digit; a claude- word with no digit and a plain sentence read green too",
+      "expected": "each family name (opus, sonnet, haiku, fable) in lower, title or upper case and each claude- word that holds a digit reads red for that word; the plain lines read green",
+      "green": [
+        {
+          "name": "SKILL.md as the generator writes it",
+          "judge": "text",
+          "row": "01i"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a family name in upper case appended",
+          "judge": "text",
+          "row": "01i",
+          "op": "append:Use OPUS for the drafter.",
+          "fault": "'opus'"
+        },
+        {
+          "name": "a family name in title case appended",
+          "judge": "text",
+          "row": "01i",
+          "op": "append:Use Haiku for the grader.",
+          "fault": "'haiku'"
+        },
+        {
+          "name": "a family name inside bold markup appended",
+          "judge": "text",
+          "row": "01i",
+          "op": "append:The **Fable** model reviews.",
+          "fault": "'fable'"
+        },
+        {
+          "name": "a model id with a version and a date appended",
+          "judge": "text",
+          "row": "01i",
+          "op": "append:Call claude-3-5-sonnet-20241022 here.",
+          "fault": "claude-3-5-sonnet-20241022"
+        },
+        {
+          "name": "a model id in upper case appended",
+          "judge": "text",
+          "row": "01i",
+          "op": "append:Call CLAUDE-3 here.",
+          "fault": "'claude-3'"
+        }
+      ]
     }
   },
   "mutants": [
@@ -905,6 +956,36 @@
         "row": "01h",
         "op": "append:Use sonnet for the drafter.",
         "fault": "'sonnet'"
+      }
+    },
+    {
+      "id": "m01-model-family-upper-case",
+      "violation": "a real model family or model id in the skill",
+      "plant": "a model family name written in capitals into SKILL.md",
+      "rows": [
+        "01i"
+      ],
+      "outcome": {
+        "name": "a model family name in upper case",
+        "judge": "text",
+        "row": "01i",
+        "op": "append:Use OPUS for the drafter.",
+        "fault": "'opus'"
+      }
+    },
+    {
+      "id": "m01-model-id-with-date",
+      "violation": "a real model family or model id in the skill",
+      "plant": "a model id with a version and a date written into SKILL.md",
+      "rows": [
+        "01i"
+      ],
+      "outcome": {
+        "name": "a model id with a version and a date",
+        "judge": "text",
+        "row": "01i",
+        "op": "append:Call claude-3-5-sonnet-20241022 here.",
+        "fault": "claude-3-5-sonnet-20241022"
       }
     }
   ]

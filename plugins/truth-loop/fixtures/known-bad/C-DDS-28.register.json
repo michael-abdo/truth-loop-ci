@@ -128,6 +128,17 @@
       "must_read_red": [
         "a waive accepted on any cite"
       ]
+    },
+    "28l": {
+      "tests": [
+        "test_c_dds_28l_a_case_writer_call_on_a_model_off_private_models_is_refused_at_the_call"
+      ],
+      "setup": "round 1 open on drafter model m1 (private_models = m1, m3); `RO call --round 1 --role case-writer --model m2 --input REGISTER`, then `--model m9`, each against the same round file; then the twin `--model m3`.",
+      "expected": "for m2 and m9: the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged), the round file byte for byte the same, no case-writer entry in it; the twin with m3 exits 0 and the round file holds exactly one case-writer call.",
+      "must_read_red": [
+        "a case-writer call on a model off private_models accepted at the call",
+        "a refused call that still wrote an entry"
+      ]
     }
   },
   "mutants": [
@@ -147,7 +158,8 @@
         "28g",
         "28h",
         "28i",
-        "28j"
+        "28j",
+        "28l"
       ]
     },
     {
@@ -242,6 +254,24 @@
       "violation_item": "case writer on the drafter model accepted",
       "rows_red": [
         "28f"
+      ]
+    },
+    {
+      "name": "m28_call_offprivate_model_ok",
+      "kind": "violation",
+      "fault": "RO call accepts a case-writer model off private_models and writes the entry",
+      "violation_item": "case-writer call on an off-list model accepted",
+      "rows_red": [
+        "28l"
+      ]
+    },
+    {
+      "name": "m28_call_offprivate_refused_but_written",
+      "kind": "violation",
+      "fault": "RO call exits 1 on an off-list case-writer model but still writes the entry",
+      "violation_item": "refused call wrote an entry",
+      "rows_red": [
+        "28l"
       ]
     },
     {

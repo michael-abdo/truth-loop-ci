@@ -7,7 +7,8 @@
     "writes a line, a row or a file",
     "prints a traceback",
     "a listed value refused",
-    "a capitalized or empty listed value accepted, though the lists are exact"
+    "a capitalized or empty listed value accepted, though the lists are exact",
+    "a padded listed word accepted, though matching is exact"
   ],
   "why": "Each of the ten closed lists has one oracle, the usage triple for an off-list word plus a twin with a listed word, so a planted word that runs, exits 1, writes first, raises, or a listed word that gets refused must read red.",
   "rows": [
@@ -20,7 +21,8 @@
     "61g",
     "61h",
     "61i",
-    "61j"
+    "61j",
+    "61k"
   ],
   "cases": {
     "61a": {
@@ -1910,6 +1912,72 @@
           "fault": "exit 0, wanted 2"
         }
       ]
+    },
+    "61k": {
+      "setup": "for each of the ten flags, the state of its row (61a to 61j), restored fresh before every call",
+      "call": "the call of the row with the listed word of its twin padded by one space before it, and again with one space after it; then read the exit, the streams and the snapshot",
+      "twin": "the same call with the bare listed word exits other than 2 with one JSON line",
+      "expected": "a padded listed word gives the usage triple and leaves the snapshot unchanged, for each of the ten flags and each of the two paddings; the bare word answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple for a padded word: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: a flag value is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with the bare word exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a word with a leading space is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "a word with a trailing space is accepted and a row written",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "a padded word is refused as a domain fault: exit 1",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "the padded word is stripped, the call runs, and the usage line follows after a write",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: a flag value is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the bare word is refused with the usage triple as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: a flag value is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        }
+      ]
     }
   },
   "mutants": [
@@ -2302,6 +2370,39 @@
         "out": "{\"ok\": true, \"exit\": 0}\n",
         "err": "",
         "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-padded-leading-space-accepted",
+      "violation": "a padded listed word accepted, though matching is exact",
+      "plant": "the parser strips the value before it matches the list, so ' session' passes",
+      "rows": [
+        "61k"
+      ],
+      "outcome": {
+        "name": "a word with a leading space is accepted and a source line written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-padded-trailing-space-accepted",
+      "violation": "a padded listed word accepted, though matching is exact",
+      "plant": "the parser strips the value before it matches the list, so 'yes ' passes",
+      "rows": [
+        "61k"
+      ],
+      "outcome": {
+        "name": "a word with a trailing space is accepted",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
         "fault": "exit 0, wanted 2"
       }
     }

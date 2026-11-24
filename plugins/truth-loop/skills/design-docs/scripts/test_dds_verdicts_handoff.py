@@ -1847,6 +1847,30 @@ def test_c_dds_57m_one_flipped_verdict_names_only_that_handle(world):
     w.ok(signoff_untouched(w), "57m twin DC --signoff after ann's yes")
 
 
+def test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate(world):
+    """@claim C-DDS-57  row 57n (new): (empty set) G5, then the design doc replaced by one heading line with no element block and a full DC: DC --signoff exits 1 with
+    Answer ok false, names no_elements, writes no handoff file and no second packet, and leaves the result file's bytes and mtime; twin: a fresh G6 exits 0.
+    (absent packet) G4, no RV release: DC --signoff gives the usage triple (exit 2, empty stdout, one stderr line, snapshot unchanged), never exit 0; twin: the same world
+    released, both yes replies recorded: the call exits 0."""
+    w = world().build("g5")
+    w.write("docs/design/%s-design.md" % w.slug, "# %s design\n" % w.slug)
+    w.dc()  # a full DC; its exit stays unread
+    r = signoff_untouched(w)
+    assert r.rc == 1, "57n (empty set): DC --signoff with no element block wanted exit 1: %s" % r.brief()
+    assert r.ans is not None and r.ans.get("ok") is False and r.ans.get("exit") == 1, "57n (empty set): exit 1 without an ok:false Answer: %s" % r.brief()
+    assert names(r.ans, "no_elements"), "57n (empty set): the Answer does not name no_elements: %s" % r.brief()
+    assert not w.exists(MANIFEST_REL % w.slug), "57n (empty set): the refused call wrote a handoff file"
+    assert not w.packet_path(2).exists(), "57n (empty set): the refused call wrote a second packet"
+    t = world().build("g6")
+    t.ok(signoff_untouched(t), "57n (empty set) twin: DC --signoff on a fresh G6")
+    u = world().build("g4")
+    assert not u.packet_path(1).exists(), "57n: test bug: a packet exists before release"
+    before = u.snap()
+    u.usage_triple(u.dc("--signoff"), before, "57n (absent packet): DC --signoff with no packet released")
+    u.g5()
+    u.g6()  # records both yes replies, then runs DC --signoff and reads exit 0
+
+
 # =============================================================================================
 # C-DDS-58  --handoff-dashboard: sign-off, lint, one write, one check, and nothing else
 # =============================================================================================
@@ -2288,6 +2312,79 @@ def test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_a
     w.ok(w.dc("--handoff", "--check"), "59i DC --handoff --check")
 
 
+def confirm_members(v):
+    """The value of every member, at any depth, whose key holds `confirm` (any case)."""
+    return [x for n in iter_nodes(v) if isinstance(n, dict) for k, x in n.items() if isinstance(k, str) and "confirm" in k.lower()]
+
+
+def without_confirm_members(v):
+    """A deep copy of v with every member whose key holds `confirm` (any case) removed."""
+    if isinstance(v, dict):
+        return {k: without_confirm_members(x) for k, x in v.items() if not (isinstance(k, str) and "confirm" in k.lower())}
+    if isinstance(v, list):
+        return [without_confirm_members(x) for x in v]
+    return v
+
+
+def confirm_world(world):
+    """Plain G with two elements whose Confirms lines differ: E-X-01 cites D-X-01 (ann and bob) with `Confirms (draft): ann, bob`;
+    E-X-02 cites D-X-02 (ann only) with `Confirms (draft): ann`, and bob signs for E-X-02 (`signs = ["E-X-02"]`), so bob holds a sign-off
+    state on E-X-02 and no Confirms entry there.  Every required yes recorded on P-acme-01, then DC --signoff and DC --handoff."""
+    w = world()
+    w.g0()
+    cfg = w.text(".truth/design-docs.toml")
+    old = 'handle = "bob"\nrole = "lead"\nsigns = []'
+    assert old in cfg, "test bug: the config holds no bob stakeholder block"
+    w.write(".truth/design-docs.toml", cfg.replace(old, 'handle = "bob"\nrole = "lead"\nsigns = ["E-X-02"]'))
+    w.g1()
+    w.g2(d2=True)
+    doc = w.element_block("E-X-01", "t", "D-X-01", "ann, bob") + "\n" + w.element_block("E-X-02", "u", "D-X-02", "ann")
+    w.write("docs/design/%s-design.md" % w.slug, doc)
+    w.elements = ["E-X-01", "E-X-02"]
+    for mode in ("sources", "register", "elements"):
+        w.ok(w.dc("--only", mode), "DC --only %s (confirm world)" % mode)
+    w.g4()
+    w.g5()
+    pid = "P-%s-01" % w.slug
+    for el in w.elements:
+        for h in ("ann", "bob"):
+            w.ok(w.rec(h, "yes", element=el, packet=pid), "RV record %s %s (confirm world)" % (h, el))
+    w.ok(w.dc("--signoff"), "DC --signoff (confirm world)")
+    w.ok(w.dc("--handoff"), "DC --handoff (confirm world)")
+    return w
+
+
+def test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key(world):
+    """@claim C-DDS-59  row 59j (new; plain G, two elements, bob signs for E-X-02 only through `signs`): in the item of each element the members whose key holds `confirm`
+    name exactly the handles of that element's draft Confirms line (E-X-01: ann and bob; E-X-02: ann and not bob), and outside those members the item holds, for each
+    stakeholder that said yes, one state holding P-acme-01, yes and that reply's LOG line number and not the other handle's line number (E-X-02 holds a state for bob,
+    who has no Confirms entry there).  A manifest with no Confirms member, or with a Confirms member that copies the sign-off list, fails."""
+    w = confirm_world(world)
+    m = manifest_of(w)
+    pid = "P-%s-01" % w.slug
+    want_confirms = {"E-X-01": {"ann", "bob"}, "E-X-02": {"ann"}}
+    for el, want in want_confirms.items():
+        item = element_item(m, el, w.doc_hash(el))
+        members = confirm_members(item)
+        assert members, "59j: the item of %s holds no member whose key holds confirm: %r" % (el, item)
+        got = {h for h in ("ann", "bob", "own") if any(names_word(x, h) for x in members)}
+        assert got == want, "59j: the Confirms members of %s name %s, the doc's Confirms line names %s: %r" % (el, sorted(got), sorted(want), members)
+        pruned = without_confirm_members(item)
+        lines = {}
+        for h in ("ann", "bob"):
+            hits = log_reply(w, h, "yes", pid, element=el)
+            assert len(hits) == 1, "59j: test bug: LOG holds %d %s-yes reply lines for %s on %s" % (len(hits), h, el, pid)
+            lines[h] = hits[0][0]
+        assert lines["ann"] != lines["bob"], "59j: test bug: both replies sit at LOG line %d" % lines["ann"]
+        for h, other in (("ann", "bob"), ("bob", "ann")):
+            states = states_of(pruned, h, pid)
+            assert states, "59j: outside its Confirms members the item of %s holds no state of %s with the packet id %s: %r" % (el, h, pid, pruned)
+            for st in states:
+                assert holds(st, "yes"), "59j: %s's state on %s does not hold yes: %r" % (h, el, st)
+                assert holds(st, lines[h]), "59j: %s's state on %s does not hold its LOG line number %d: %r" % (h, el, lines[h], st)
+                assert not holds(st, lines[other]), "59j: %s's state on %s holds %d, the other handle's LOG line: %r" % (h, el, lines[other], st)
+
+
 # =============================================================================================
 # C-DDS-60  --handoff --check compares entry by entry and writes nothing; a second --handoff changes nothing
 # =============================================================================================
@@ -2479,3 +2576,33 @@ def test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index(worl
     failing_check(w, "60j (a space before the first newline of the source index)", "field_differs", INDEX_REL)
     w.write(INDEX_REL, good)
     w.ok(w.dc("--handoff", "--check"), "60j twin (the index restored)")
+
+
+def test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs(world):
+    """@claim C-DDS-60  row 60k (new; plain G6 plus `CO dim require` and one `CO dim add`, a full DC, then DC --handoff): the manifest holds the dimensions file's path and
+    its sha256; the sha256 in the manifest replaced by 64 zeros gives exit 1 with field_differs naming docs/decisions/acme-dimensions.jsonl and the snapshot unchanged,
+    and the manifest restored is the twin and exits 0; then the dimension file's path in the manifest changed (a suffix appended) gives the same, and restoring is the twin.
+    The slug part of the claim is not tested here."""
+    w = world().build("g6")
+    w.ok(w.co("dim", "require"), "60k CO dim require")
+    w.ok(w.co("dim", "add", "--object", w.nonce.word(), "--property", w.nonce.word()), "60k CO dim add")
+    w.dc()  # a full DC; its exit stays unread
+    w.ok(w.dc("--handoff"), "60k DC --handoff")
+    rel = MANIFEST_REL % w.slug
+    dims = "docs/decisions/%s-dimensions.jsonl" % w.slug
+    assert w.exists(dims), "60k: test bug: no dimensions file after CO dim add"
+    dh = shaf(w.path(dims))
+    good = w.read(rel)
+    m = json.loads(good)
+    assert holds(m, dims) and holds(m, dh), "60k: the manifest does not hold the dimension file %s with its sha256 %s" % (dims, dh)
+    w.ok(w.dc("--handoff", "--check"), "60k twin (the untouched manifest)")
+    put_manifest(w, swap_text(m, dh, "0" * 64))
+    assert not holds(json.loads(w.read(rel)), dh), "60k: test bug: the sha256 was not replaced"
+    failing_check(w, "60k (dimension record sha256 zeroed)", "field_differs", dims)
+    w.write(rel, good)
+    w.ok(w.dc("--handoff", "--check"), "60k twin (the manifest restored after the sha256 edit)")
+    put_manifest(w, swap_text(m, dims, dims + ".x"))
+    assert holds(json.loads(w.read(rel)), dims + ".x"), "60k: test bug: the file path was not changed"
+    failing_check(w, "60k (dimension record file path changed)", "field_differs", dims)
+    w.write(rel, good)
+    w.ok(w.dc("--handoff", "--check"), "60k twin (the manifest restored after the file edit)")

@@ -6,7 +6,7 @@
  "doc": "docs/specs/design-docs-skill-claims.md",
  "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
  "paths_relative_to": "plugins/truth-loop",
- "why": "Rows 60a to 60j. DC --handoff --check recomputes the manifest in memory and compares it entry by entry with the file: exit 0 when equal, else exit 1 with doc_changed, element_unknown, element_missing or field_differs naming the doc, the element or that path; it writes nothing; an absent manifest or one whose version is not 1 gives the usage triple; a second --handoff on unchanged inputs exits 0 and leaves the file byte-equal.",
+ "why": "Rows 60a to 60k. DC --handoff --check recomputes the manifest in memory and compares it entry by entry with the file: exit 0 when equal, else exit 1 with doc_changed, element_unknown, element_missing or field_differs naming the doc, the element or that path; it writes nothing; an absent manifest or one whose version is not 1 gives the usage triple; a second --handoff on unchanged inputs exits 0 and leaves the file byte-equal.",
  "violation": "A check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field; a failing check without its finding or without the name; a check that writes or recomputes the file it compares; an absent or version-2 manifest that exits 0 or 1; a second `--handoff` that changes a byte.",
  "placeholders": {
   "S": "the slug acme (T = beta)",
@@ -22,9 +22,9 @@
   "G7": "G6 plus DC --handoff (the manifest) and DC --handoff --check, both exit 0"
  },
  "today": {
-  "rows_with_tests": 10,
-  "tests_red_against_real_scripts": 9,
-  "tests_total": 9,
+  "rows_with_tests": 11,
+  "tests_red_against_real_scripts": 10,
+  "tests_total": 10,
   "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
  },
  "cases": {
@@ -163,6 +163,19 @@
    ],
    "killed_by": [],
    "today": "red against the real scripts"
+  },
+  "60k": {
+   "setup": "G7 with a dimension record (`CO dim require`, `CO dim add`); replace the dimension record's sha256 in the manifest with 64 zeros, `DC --handoff --check`; restore; then replace the record's file path with `<path>.x`, check; restore",
+   "expect": "each edit: exit 1 with `field_differs` naming the dimension record's path; each restore: exit 0",
+   "must_read_red": "a check that ignores the dimension record's sha256 or file",
+   "tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ],
+   "killed_by": [
+    "f60_ok_dim_sha",
+    "f60_ok_dim_file"
+   ],
+   "today": "red against the real scripts"
   }
  },
  "mutants": [
@@ -217,11 +230,11 @@
   {
    "name": "f60_ok_top",
    "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
-   "fault": "a changed dimension record or slug passes the check",
+   "fault": "a changed slug passes the check",
    "status": "survivor",
    "rows": [],
    "red_tests": [],
-   "survivor_reason": "the claim names a finding only for a doc (doc_changed) and for an element or an element's field (element_unknown, element_missing, field_differs); field_differs also covers the page's path or stripped-page hash and the index's path or sha256, now named by rows 60i and 60j (not swept: see f60_page_outside_ok and f60_index_ok); the claim names no finding or field for the dimension record or the slug, so a row for either would invent a finding the claim does not state."
+   "survivor_reason": "the claim names no finding or field for the slug, so a row for it would invent a finding the claim does not state. The dimension record half is now killed by row 60k (f60_ok_dim_sha, f60_ok_dim_file)."
   },
   {
    "name": "f60_no_finding",
@@ -358,6 +371,30 @@
     "60j"
    ],
    "red_tests": []
+  },
+  {
+   "name": "f60_ok_dim_sha",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed dimension record sha256 passes the check",
+   "status": "killed",
+   "rows": [
+    "60k"
+   ],
+   "red_tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_ok_dim_file",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed dimension record file path passes the check",
+   "status": "killed",
+   "rows": [
+    "60k"
+   ],
+   "red_tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ]
   }
  ],
  "survivors": [
@@ -366,27 +403,29 @@
  "lane_faults": {
   "stub_ok": {
    "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
-   "tests_red": 9,
-   "tests_total": 9
+   "tests_red": 10,
+   "tests_total": 10
   },
   "stub_refuse": {
    "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
-   "tests_red": 9,
-   "tests_total": 9
+   "tests_red": 10,
+   "tests_total": 10
   },
   "stub_usage": {
    "fault": "each script replaced by a stub that exits 2 with one stderr line",
-   "tests_red": 9,
-   "tests_total": 9
+   "tests_red": 10,
+   "tests_total": 10
   },
   "null_oracle": {
-   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 9 of 9 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 10 of 10 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f60_no_finding",
-    "f60_no_name"
+    "f60_no_name",
+    "f60_ok_dim_sha",
+    "f60_ok_dim_file"
    ],
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 60a pins the manifest's modification time three seconds into the past before the call, so a check that rewrites even identical bytes turns the row red. One survivor reads UNKNOWN until the claim names a finding for the dimension record or the slug (survivors below). Mutants f60_page_outside_ok and f60_index_ok belong to rows 60i and 60j, which have no sweep: they are not swept and no kill is claimed for them."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 60a pins the manifest's modification time three seconds into the past before the call, so a check that rewrites even identical bytes turns the row red. One survivor reads UNKNOWN until the claim names a finding for the dimension record or the slug (survivors below). Mutants f60_page_outside_ok and f60_index_ok belong to rows 60i and 60j, which have no sweep: they are not swept and no kill is claimed for them. Row 60k kills f60_ok_dim_sha and f60_ok_dim_file (pure-oracle proof, not a stand-in sweep); f60_ok_top stays a survivor for the slug only."
 }

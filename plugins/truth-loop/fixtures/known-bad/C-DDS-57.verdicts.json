@@ -6,7 +6,7 @@
  "doc": "docs/specs/design-docs-skill-claims.md",
  "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
  "paths_relative_to": "plugins/truth-loop",
- "why": "Rows 57a to 57m. DC --signoff exits 0 only when every condition holds (an element, a required signer, a yes from each required stakeholder on the current hash, no open conflict, no unplaced concern, no Open decision, the sources group passing, no unwithdrawn reopen row, every LOG ledger_row naming a ledger line of the same element, owner and verdict) and prints {ok, exit, missing, findings}; it never writes or touches the result file (row 57k).",
+ "why": "Rows 57a to 57n. DC --signoff exits 0 only when every condition holds (an element, a required signer, a yes from each required stakeholder on the current hash, no open conflict, no unplaced concern, no Open decision, the sources group passing, no unwithdrawn reopen row, every LOG ledger_row naming a ledger line of the same element, owner and verdict) and prints {ok, exit, missing, findings}; it never writes or touches the result file (row 57k).",
  "violation": "Exit 0 with any condition unmet; exit 1 with every condition met; a `missing` list that omits or invents an element or handle; a ledger line that does not match its LOG line yet passes or goes unnamed; a result file touched.",
  "placeholders": {
   "S": "the slug acme (T = beta)",
@@ -22,9 +22,9 @@
   "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
  },
  "today": {
-  "rows_with_tests": 12,
-  "tests_red_against_real_scripts": 13,
-  "tests_total": 13,
+  "rows_with_tests": 13,
+  "tests_red_against_real_scripts": 14,
+  "tests_total": 14,
   "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
  },
  "cases": {
@@ -235,6 +235,21 @@
     "f57_signoff_touch",
     "f57_signoff_writes",
     "f57_skip_missing"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57n": {
+   "setup": "G5 with the design doc replaced by a title line and no `####` element, a full DC call, then `DC --signoff`; twin: a fresh G6 `DC --signoff`. Second half: G4 (no packet released) then `DC --signoff` against a snapshot; twin: G5 then G6, `--signoff` as the step gate allows",
+   "expect": "empty set: exit 1, an ok:false Answer with exit 1, a finding `no_elements`, no manifest, no packet 2; the twin exits 0. Absent packet: the usage triple (exit 2, empty stdout, one stderr line, snapshot unchanged); the twin does not give the usage triple",
+   "must_read_red": "an empty element set that exits 0 or names no `no_elements`; an absent packet that exits 0 or 1",
+   "tests": [
+    "test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate"
+   ],
+   "killed_by": [
+    "f57_empty_ok",
+    "f57_empty_unnamed",
+    "f57_nopacket_ok",
+    "f57_nopacket_refuse"
    ],
    "today": "red against the real scripts"
   }
@@ -562,6 +577,54 @@
     "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
     "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles"
    ]
+  },
+  {
+   "name": "f57_empty_ok",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "an empty element set passes --signoff with exit 0",
+   "status": "killed",
+   "rows": [
+    "57n"
+   ],
+   "red_tests": [
+    "test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate"
+   ]
+  },
+  {
+   "name": "f57_empty_unnamed",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "an empty element set exits 1 but the finding `no_elements` is missing",
+   "status": "killed",
+   "rows": [
+    "57n"
+   ],
+   "red_tests": [
+    "test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate"
+   ]
+  },
+  {
+   "name": "f57_nopacket_ok",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "--signoff with no packet released exits 0",
+   "status": "killed",
+   "rows": [
+    "57n"
+   ],
+   "red_tests": [
+    "test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate"
+   ]
+  },
+  {
+   "name": "f57_nopacket_refuse",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "--signoff with no packet released exits 1 instead of the usage triple",
+   "status": "killed",
+   "rows": [
+    "57n"
+   ],
+   "red_tests": [
+    "test_c_dds_57n_an_empty_element_set_gives_no_elements_and_an_absent_packet_gives_the_step_gate"
+   ]
   }
  ],
  "survivors": [],
@@ -571,29 +634,30 @@
  "lane_faults": {
   "stub_ok": {
    "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
-   "tests_red": 13,
-   "tests_total": 13
+   "tests_red": 14,
+   "tests_total": 14
   },
   "stub_refuse": {
    "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
-   "tests_red": 13,
-   "tests_total": 13
+   "tests_red": 14,
+   "tests_total": 14
   },
   "stub_usage": {
    "fault": "each script replaced by a stub that exits 2 with one stderr line",
-   "tests_red": 13,
-   "tests_total": 13
+   "tests_red": 14,
+   "tests_total": 14
   },
   "null_oracle": {
-   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 13 of 13 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 14 of 14 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f57_mm_unnamed",
     "f57_missing_omit",
     "f57_invent_elem",
-    "f57_invent_handle"
+    "f57_invent_handle",
+    "f57_empty_unnamed"
    ],
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 57k is a helper check inside rows 57a to 57m: every DC --signoff call reads the result file's bytes and modification time before and after (row 15f of C-DDS-15 names the same rule). The kills above come from an earlier sweep and were not re-run after the test edits of this lane (57l and 57m among them)."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 57k is a helper check inside rows 57a to 57m: every DC --signoff call reads the result file's bytes and modification time before and after (row 15f of C-DDS-15 names the same rule). The kills above come from an earlier sweep and were not re-run after the test edits of this lane (57l and 57m among them). Row 57n and its four mutants (f57_empty_ok, f57_empty_unnamed, f57_nopacket_ok, f57_nopacket_refuse) come from a later pass: their kill shows the row says no to a pure oracle fed that fault, not a sweep on a stand-in. The empty-set half overlaps rows 36a and 36b of C-DDS-36."
 }

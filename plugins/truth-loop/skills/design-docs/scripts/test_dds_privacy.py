@@ -1911,6 +1911,38 @@ def test_22c_usage_error_prints_no_drawn_word(tmp_path):
     assert not leaked_words(lab, [twin]), "the twin printed private words"
 
 
+def _state_for_22d(base, key):
+    """The lightest state in which each script has a call that exits other than 2 (the twin)."""
+    if key == "SP":
+        lab = Lab(base)
+        g0(lab)
+        return lab
+    return built(base, {"DC": "g1", "RO": "g3", "RV": "g4"}[key])
+
+
+@pytest.mark.parametrize("key,args", [
+    ("DC", ("--only", "sources")),
+    ("RO", ("start", "--drafter-model", "m1", "--cause", "S-04#L1-2")),
+    ("RV", ("release",)),
+    ("SP", ("next-id",))], ids=["DC", "RO", "RV", "SP"])
+def test_22d_usage_error_on_every_script_prints_no_drawn_word(tmp_path, key, args):
+    """@claim C-DDS-22 row 22d: on each of DC, RO, RV and SP, an unknown flag whose value is a nonce word gives
+    the usage triple, and no stdout or stderr holds the nonce. Twin: the same call without the bogus flag
+    exits other than 2 and prints none of the drawn words."""
+    selftest_leak_finder(tmp_path)
+    lab = _state_for_22d(tmp_path / "run", key)
+    word = lab.nonce.word()
+    before = lab.snap()
+    res = lab.run(key, *args, "--bogus", word)
+    usage_triple(lab, res, before)
+    hits = leaked_words(lab, [res])
+    assert not hits, "usage error on %s printed private words:\n  %s" % (key, "\n  ".join(hits))
+    twin = lab.run(key, *args)
+    usage_twin(twin)
+    ok_run(twin)
+    assert not leaked_words(lab, [twin]), "the twin printed private words"
+
+
 # ================================================================================================
 # C-DDS-23  `.truth/.gitignore`: six lines, only the missing ones added, never clobbered
 # ================================================================================================

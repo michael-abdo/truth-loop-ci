@@ -1246,6 +1246,24 @@ def test_c_dds_28f_the_case_writer_call_needs_another_model_and_a_known_call(w):
     w.must("CO", *dim_round(1, 20, 0, ref))
 
 
+def test_c_dds_28l_a_case_writer_call_on_a_model_off_private_models_is_refused_at_the_call(w):
+    """@claim C-DDS-28 -- 28l: `RO call --round 1 --role case-writer --model <M> --input REGISTER` with M off
+    `private_models` (m2 and m9; the list holds m1 and m3) gives the refusal triple and writes no entry: the round
+    file holds no case-writer call and no byte of R changes. Twin: `--model m3` (on the list) exits 0 and the round
+    file then holds exactly one case-writer call."""
+    dim_ready(w)
+    path = w.R / ROUND1
+    assert not case_writer_entries(json.loads(path.read_bytes())), "setup: the round holds a case-writer call already"
+    for off in ("m2", "m9"):
+        before = path.read_bytes()
+        w.refused("RO", "call", "--round", "1", "--role", "case-writer", "--model", off, "--input", "REGISTER")
+        assert path.read_bytes() == before, "the refused call (model %s) changed the round file" % off
+        assert not case_writer_entries(json.loads(path.read_bytes())), "the refused call (model %s) wrote an entry" % off
+    ref = cw_call(w, "m3")
+    entries = case_writer_entries(json.loads(path.read_bytes()))
+    assert len(entries) == 1, "the twin must leave exactly one case-writer call, found %d (reference %s)" % (len(entries), ref)
+
+
 @pytest.mark.parametrize("record", ["dim", "con-adv"])
 def test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded(w, record):
     """@claim C-DDS-28 -- 28g (per kind, dim and con-adv): after round 1 with 0 escapes, one new record of the kind
