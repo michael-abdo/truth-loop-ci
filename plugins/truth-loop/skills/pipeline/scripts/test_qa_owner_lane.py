@@ -1814,6 +1814,204 @@ def test_the_past_time_the_lane_gives_mt_and_the_ledger_reads_as_the_year_2001()
     assert stamp.isoformat() == "2001-01-01T00:00:00+00:00", stamp.isoformat()
 
 
+# ---------------------------------------------------------------------------------------------------------
+# G7: each row of a claim pins what the doc's Check bullets print, in the doc's own words (a literal the doc prints
+# in backticks), and wherever the doc's Predicate fixes a rule (audit's header, counts and lines, its bad-line rule)
+# the pins equal that rule applied to the row's own setup words. A wrong pin would read as a false red once QO
+# exists; these guards read it red today.
+# ---------------------------------------------------------------------------------------------------------
+def _ticks(text):
+    """The backticked words of a doc line, in order."""
+    return re.findall(r"`([^`]*)`", text)
+
+
+def _row(n, name):
+    hits = [r for r in SCEN[_claim(n)]["rows"] if r["name"] == name]
+    assert len(hits) == 1, "claim %d has %d rows named %r" % (n, len(hits), name)
+    return hits[0]
+
+
+class _MemMT:
+    """Just enough of a world for st_mtedit and hl_bytes: MT's bytes in memory, CF, and the hash of the latest PREP."""
+    CF = K.World.CF
+
+    def __init__(self):
+        self.mt, self.lh = None, LH_T
+
+    def read(self, rel):
+        return CHECKS_A.encode("utf-8") if rel == self.CF else self.mt
+
+    def write(self, rel, data):
+        assert rel == MT_REL, rel
+        self.mt = data
+
+
+def _mt_of(setup):
+    """MT's bytes after a setup list: the line of each pick from the lane's formula, each hl line, each edit (None: no MT)."""
+    w = _MemMT()
+    for st in setup:
+        kind = st[0]
+        if kind in ("g1", "prep"):
+            continue
+        if kind == "mtedit":
+            st_mtedit(w, st[1])
+        elif kind == "hl":
+            w.mt = (w.mt or b"") + hl_bytes(w, *st[1:])
+        elif kind in ("p3", "pick"):
+            picks = [(cid, "pass", None, "s1") for cid in IDS] if kind == "p3" else [
+                (st[1], st[2], st[3] if len(st) > 3 else None, st[4] if len(st) > 4 else "s1")]
+            for cid, answer, note, session in picks:
+                n = IDS.index(cid) + 1
+                line = pick(cid, answer, note=note, fh=K.PIN["FH"], chs=K.PIN["CH%d" % n], lh=LH_T, session=session)
+                w.mt = (w.mt or b"") + want_line(line)
+        else:
+            raise AssertionError("the model of MT has no word for the step %r" % (kind,))
+    return w.mt
+
+
+def _doc_bad_lines(mt):
+    """The doc's rule for a bad MT line (claim 33's Predicate): a line that does not parse as a JSON object, repeats a
+    key or holds an answer other than `pass` or `fail`; k counts from 1 and the empty piece after the final LF counts
+    as no line."""
+    def pairs(items):
+        keys = [k for k, _ in items]
+        if len(set(keys)) != len(keys):
+            raise ValueError("repeated key")
+        return dict(items)
+
+    pieces = (mt or b"").decode("utf-8").split("\n")
+    if pieces and pieces[-1] == "":
+        pieces.pop()
+    bad = []
+    for k, piece in enumerate(pieces, 1):
+        try:
+            d = json.loads(piece, object_pairs_hook=pairs)
+        except ValueError:
+            d = None
+        if not isinstance(d, dict) or d.get("answer") not in ("pass", "fail"):
+            bad.append("bad_line %d" % k)
+    return bad
+
+
+def _doc_audit(mt):
+    """What claim 33's Predicate says audit prints over the checks of CHECKS_A for MT's bytes (no bad line in them):
+    the first line, then one line per check in CF order from the latest line per id."""
+    latest = {}
+    for piece in (mt or b"").decode("utf-8").split("\n"):
+        if piece:
+            d = json.loads(piece)
+            latest[d["id"]] = d
+    got = [(c["id"], latest.get(c["id"])) for c in K.parse_checks(CHECKS_A)["check"]]
+    done = [d for _, d in got if d]
+    p = sum(d["answer"] == "pass" for d in done)
+    f = sum(d["answer"] == "fail" and d["finding"] == "" for d in done)
+    fp = sum(d["finding"] == "false_positive" for d in done)
+    assert p + f + fp == len(done), (p, f, fp, len(done))  # the doc: p + f + fp = a
+    lines = [" ".join([cid] + ([d["answer"], d["finding"] or "-", d["session"] or "-", d["note"] or "-"]
+                               if d else ["none", "-", "-", "-"])) for cid, d in got]
+    return hdr(len(done), p, f, fp, n=len(got)), lines
+
+
+def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_write_snapshot():
+    """@claim C-STAGE-33
+    the header template and the line template of the Predicate rebuild the lane's hdr and its line shape; every Check
+    bullet's literals sit in the rows of that letter at the place the bullet gives (first line, line 3, lines 3 and
+    4, three `none` lines, `--session s2`, the four `bad_line` sets with their edits and `exit 1`, the moved files of
+    33i); each row's header and lines also equal the Predicate's rule applied to the MT its own setup builds, and each
+    row's `bad_lines` equals the doc's bad-line rule applied to that MT; every row pins 33h's no-write snapshot."""
+    pred = _doc_para(33, "Predicate")
+    template = "audit checks=<n> answered=<a> pass=<p> fail=<f> false_positive=<fp>"
+    assert "`%s`" % template in pred and "`<id> <answer|none> <finding|-> <session|-> <note|->`" in pred, pred
+    shaped = template
+    for ph, val in (("<n>", 5), ("<a>", 1), ("<p>", 2), ("<f>", 3), ("<fp>", 4)):
+        shaped = shaped.replace(ph, str(val))
+    assert hdr(1, 2, 3, 4, n=5) == shaped, (hdr(1, 2, 3, 4, n=5), shaped)
+    assert "prints a line exactly `bad_line <k>` (k counts from 1;" in pred, pred
+    assert "the run exits 1; otherwise exit 0. It never writes." in pred and "does not parse as a JSON object" in pred
+    assert _cmd("QO", S + ["audit"]) in _doc_para(33, "Scope")
+    rows = {r["name"]: r for r in SCEN[_claim(33)]["rows"]}
+    bul = {x: _doc_bullet(33, x) for x in "abcdefghi"}
+    tk = {x: _ticks(b) for x, b in bul.items()}
+    ra, rb, rc, rd, re_, rf = (_row(33, n) for n in ("33a-p3", "33b-fp", "33c-hand-line", "33d-one-pick", "33e-no-mt",
+                                                      "33f-latest-line"))
+    # the setups, in the doc's words
+    assert bul["a"].startswith("- 33a P3 → exit 0; ") and ra["setup"] == [["g1"], ["p3"]], ra["setup"]
+    assert bul["b"].startswith("- 33b FP → ") and rb["setup"] == FP_SETUP, rb["setup"]
+    assert bul["e"].startswith("- 33e no MT → exit 0, ") and re_["setup"] == [["g1"], ["prep"]], re_["setup"]
+    assert bul["i"].startswith("- 33i after FP, BJ, RJ, EJ, RUN(1), CFG, ") and _row(33, "33i-moved-out")["setup"] == FP_SETUP
+
+    def said(setup):
+        """The doc's words for the steps after G1 and PREP: PICK(id, answer), ..., then HL(id, answer, `note`, "finding")."""
+        assert setup[:2] == [["g1"], ["prep"]], setup
+        return ", ".join("PICK(%s, %s)" % (st[1], st[2]) if st[0] == "pick" else
+                         'then HL(%s, %s, `%s`, "%s")' % (st[1], st[2], st[3], st[4]) for st in setup[2:])
+
+    assert bul["c"].startswith("- 33c %s → " % said(rc["setup"])), (said(rc["setup"]), bul["c"])
+    assert bul["d"].startswith("- 33d %s only → " % said(rd["setup"])), (said(rd["setup"]), bul["d"])
+    assert rf["setup"][:len(FP_SETUP)] == FP_SETUP and len(rf["setup"]) == len(FP_SETUP) + 1, rf["setup"]
+    tail = rf["setup"][-1]
+    assert bul["f"].startswith("- 33f FP, then PICK(%s, %s) with `--session %s` → " % (tail[1], tail[2], tail[4])), bul["f"]
+    # the literals of each bullet, at the places it gives
+    assert "stdout exactly 4 lines: " in bul["a"] and len(tk["a"]) == 4, tk["a"]
+    assert (ra["exp"]["first"], ra["exp"]["findings_exact"]) == (tk["a"][0], tk["a"][1:])
+    assert "line 3 exactly" in bul["b"] and len(tk["b"]) == 2, tk["b"]
+    assert (rb["exp"]["first"], rb["exp"]["findings_exact"][3 - 2]) == tuple(tk["b"])  # line 1 = the header, so line 3 = the 2nd check
+    assert tk["c"][0] == rc["setup"][-1][3] and len(tk["c"]) == 3, tk["c"]
+    assert (rc["exp"]["first"], rc["exp"]["findings_exact"][2]) == (tk["c"][1], tk["c"][2])
+    assert "as lines 3 and 4" in bul["d"] and len(tk["d"]) == 3, tk["d"]
+    assert (rd["exp"]["first"], rd["exp"]["findings_exact"][1:]) == (tk["d"][0], tk["d"][1:])
+    assert "three `none - - -` lines" in bul["e"] and len(tk["e"]) == 2, tk["e"]
+    assert (re_["exp"]["first"], re_["exp"]["findings_exact"]) == (tk["e"][0], ["%s %s" % (i, tk["e"][1]) for i in IDS])
+    assert re_["exp"]["fields"]["mt_present"] is False
+    assert tk["f"][0] == "--session s2" and len(tk["f"]) == 3, tk["f"]
+    assert (rf["exp"]["first"], rf["exp"]["findings_exact"][1]) == (tk["f"][1], tk["f"][2])
+    # the rule of the Predicate, applied to the MT each row's setup builds
+    for r in rows.values():
+        mt = _mt_of(r["setup"])
+        want_bad = _doc_bad_lines(mt)
+        assert want_bad == r["exp"]["fields"].get("bad_lines", []), (r["name"], want_bad, r["exp"]["fields"])
+        assert r["exp"]["exit"] == (1 if want_bad else 0), (r["name"], r["exp"]["exit"], want_bad)
+        if want_bad or r["name"] == "33h-ok":  # 33h's own rows pin the exit and the no-write snapshot, nothing printed
+            assert "first" not in r["exp"] and "findings_exact" not in r["exp"], r["name"]  # the claim leaves the rest open
+            continue
+        first, lines = _doc_audit(mt)
+        assert (r["exp"]["first"], r["exp"]["findings_exact"], r["exp"]["in_order"]) == (first, lines, lines), r["name"]
+        assert r["act"] == ["qox"] + S + ["audit"] or r["name"] == "33i-moved-out", (r["name"], r["act"])
+    # 33g: the four edits, each with its `bad_line` lines, from the doc's own words
+    parts = re.split(r"; (?=\((?:ii|iii|iv)\) )", bul["g"])
+    assert len(parts) == 4 and parts[0].startswith("- 33g P3, then (i) ") and all("exit 1" in x for x in parts), parts
+    ti, tii, tiii, tiv = (_ticks(x) for x in parts)
+    k1, k2, k3 = (int(re.search(pat, x).group(1)) for pat, x in ((r"line (\d+)'s", parts[0]),
+                                                                  (r"appended as line (\d+)", parts[1]),
+                                                                  (r"line (\d+) with", parts[2])))
+    assert len(ti) == 3 and len(tii) == 2 and len(tiii) == 3 and tiii[1] == "{" and "after its `{`" in parts[2]
+    assert "(i) and (ii) at once" in parts[3] and "both `bad_line %d` and `bad_line %d`" % (k1, k2) in parts[3]
+    op_i, op_ii, op_iii = ["replace", k1, ti[0], ti[1]], ["append", tii[0]], ["brace", k3, tiii[0]]
+    for name, ops, shown in (("33g-i-answer-ok", [op_i], ["bad_line %d" % k1]),
+                             ("33g-ii-not-json", [op_ii], ["bad_line %d" % k2]),
+                             ("33g-iii-two-answers", [op_iii], ["bad_line %d" % k3]),
+                             ("33g-iv-both", [op_i, op_ii], ["bad_line %d" % k1, "bad_line %d" % k2])):
+        r = _row(33, name)
+        assert r["setup"] == [["g1"], ["p3"], ["mtedit", ops]], (name, r["setup"])
+        assert r["exp"]["exit"] == 1 and r["exp"]["fields"]["bad_lines"] == shown, (name, r["exp"])
+    assert [ti[2], tii[1], tiii[2]] == ["bad_line %d" % k for k in (k1, k2, k3)] and tiv == ["bad_line %d" % k1, "bad_line %d" % k2]
+    # 33h: every row pins the no-write snapshot and MT's sha256 (and, beside them, its mtime and the ledger's ops)
+    assert "every row: QO's no-write snapshot unchanged and MT's sha256 unchanged" in bul["h"], bul["h"]
+    for r in rows.values():
+        assert r["exp"]["unchanged"] is True, r["name"]  # QO's no-write snapshot
+        for key in ("mt_sha_unchanged", "mt_mtime_unchanged", "ledger_ops_unchanged"):  # MT's sha256, then two lane extras
+            assert r["exp"]["fields"].get(key) is True, (r["name"], key, r["exp"]["fields"])
+    # 33i: the files moved out, and the second audit equals the first (33b's)
+    assert tk["i"] == [LG_REL, ".truth/ledger.db"], tk["i"]
+    assert "BJ, RJ, EJ, RUN(1), CFG, `%s` and `%s` moved out of REPO → stdout byte-equal to 33b's, exit 0." % tuple(tk["i"]) in bul["i"]
+    ri = _row(33, "33i-moved-out")
+    assert ri["act"] == ["a33i"] and ri["exp"]["exit"] == 0, ri
+    assert (ri["exp"]["first"], ri["exp"]["findings_exact"]) == (rb["exp"]["first"], rb["exp"]["findings_exact"])
+    assert ri["exp"]["fields"]["same_as_33b"] is True and ri["exp"]["fields"]["first_exit_0"] is True
+    src = inspect.getsource(st_moveout)
+    assert all(tok in src for tok in ("w.BJ", "w.RJ", "w.EJ", "w.CFG", "LG_REL", tk["i"][1], RUN1)), src
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
