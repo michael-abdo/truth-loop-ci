@@ -188,8 +188,8 @@
     "61b": {
       "setup": "state G3s: revision rounds begun, RO start run with drafter model m1",
       "call": "`RO call --role judge` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `other` exits other than 2 with one JSON line",
-      "expected": "`judge` gives the usage triple and leaves the snapshot unchanged; `other` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `other` exits other than 2 with one JSON line, and so does each other listed word (reader, drafter, grader, conflict-reader, case-writer)",
+      "expected": "`judge` gives the usage triple and leaves the snapshot unchanged; `other` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -210,6 +210,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word reader exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -314,6 +321,14 @@
           "fault": "the twin exits 2 as well"
         },
         {
+          "name": "the other listed word case-writer is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
           "name": "the unlisted role judge is read as a reader and the call runs",
           "judge": "usage",
           "code": 0,
@@ -359,8 +374,8 @@
     "61c": {
       "setup": "state G2: the people step closed with decision D-X-01",
       "call": "`CO value add --status maybe` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `proposed` exits other than 2 with one JSON line",
-      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `proposed` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `proposed` exits other than 2 with one JSON line, and so does each other listed word (confirmed)",
+      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `proposed` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -381,6 +396,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word confirmed exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -478,6 +500,14 @@
         },
         {
           "name": "the listed word proposed is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the other listed word confirmed is refused with the usage triple",
           "judge": "twin_usage",
           "code": 2,
           "out": "",
@@ -685,8 +715,8 @@
     "61e": {
       "setup": "state G2cf: state G2 plus an open conflict CFL-01",
       "call": "`CO conflict act --act drop` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `send` exits other than 2 with one JSON line",
-      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `send` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `send` exits other than 2 with one JSON line, and so does each other listed word (value-wins, new-intent, park)",
+      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `send` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -707,6 +737,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word value-wins exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -804,6 +841,14 @@
         },
         {
           "name": "the listed word send is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the other listed word park is refused with the usage triple",
           "judge": "twin_usage",
           "code": 2,
           "out": "",
@@ -1011,8 +1056,8 @@
     "61g": {
       "setup": "state G3c: a round with the answer A-r01-01 and the grader call 1:1",
       "call": "`RO grade --grade good` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `match` exits other than 2 with one JSON line",
-      "expected": "`good` gives the usage triple and leaves the snapshot unchanged; `match` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `match` exits other than 2 with one JSON line, and so does each other listed word (partial, miss)",
+      "expected": "`good` gives the usage triple and leaves the snapshot unchanged; `match` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -1033,6 +1078,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word partial exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -1137,6 +1189,14 @@
           "fault": "the twin exits 2 as well"
         },
         {
+          "name": "the other listed word miss is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
           "name": "the grade good is stored on the question",
           "judge": "usage",
           "code": 0,
@@ -1174,8 +1234,8 @@
     "61h": {
       "setup": "state G5: the packet P-acme-01 released to the reviewers",
       "call": "`RV record --verdict maybe` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `yes` exits other than 2 with one JSON line",
-      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `yes` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `yes` exits other than 2 with one JSON line, and so does each other listed word (no)",
+      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `yes` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -1196,6 +1256,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word no exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -1300,6 +1367,14 @@
           "fault": "the twin exits 2 as well"
         },
         {
+          "name": "the other listed word no is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
           "name": "the verdict maybe is written to the review log",
           "judge": "usage",
           "code": 0,
@@ -1337,8 +1412,8 @@
     "61i": {
       "setup": "state G5n: state G5 plus the no verdict of ann",
       "call": "`RV decide --act drop` with the rest of the call valid, then read the exit, the streams and the snapshot",
-      "twin": "the same call with `defend` exits other than 2 with one JSON line",
-      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `defend` answers with one JSON line and an exit of 0 or 1",
+      "twin": "the same call with `defend` exits other than 2 with one JSON line, and so does each other listed word (revise, withdraw)",
+      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `defend` answers with one JSON line and an exit of 0 or 1; each other listed word answers with one JSON line and an exit of 0 or 1",
       "green": [
         {
           "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
@@ -1359,6 +1434,13 @@
           "judge": "twin_usage",
           "code": 1,
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the other listed word revise exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
         }
       ],
@@ -1456,6 +1538,14 @@
         },
         {
           "name": "the listed word defend is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the other listed word withdraw is refused with the usage triple",
           "judge": "twin_usage",
           "code": 2,
           "out": "",
@@ -1955,7 +2045,8 @@
       "id": "m61-listed-verdict-no-refused",
       "violation": "a listed value refused",
       "rows": [
-        "61h"
+        "61h",
+        "61i"
       ],
       "plant": "the verdict list the script holds leaves out one of its two words",
       "outcome": {
@@ -2005,7 +2096,9 @@
       "violation": "a listed value refused",
       "rows": [
         "61f",
-        "61g"
+        "61g",
+        "61h",
+        "61i"
       ],
       "plant": "the listed word prints its Answer twice",
       "outcome": {

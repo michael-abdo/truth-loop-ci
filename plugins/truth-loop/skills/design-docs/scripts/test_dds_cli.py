@@ -28,6 +28,10 @@ What a case asserts:
 - Refusal triple: exit 1, one JSON line with ok false and exit 1, and an equal snapshot.
 - Twin: the same call with the one bad part made valid. A usage twin exits other than 2 and prints one JSON line; a
   refusal twin exits 0. No exit-2 row passes without its twin.
+- Closed lists (row 61): the off-list word gets the usage triple and the row's twin word exits other than 2. For the
+  six lists whose call has one documented shape for every word (61b, 61c, 61e, 61g, 61h, 61i), each other listed word
+  runs as a twin too, from a freshly restored state. The call of 61a, 61d, 61f and 61j changes shape with the word,
+  so those four rows keep the one twin word the claim names.
 - Step gates: the open step is named on the stderr line (intake, people, revision rounds, ready, stakeholder review);
   a line that names all six steps names none. The gate reads the result file (.truth/design-checks/acme.json) and
   the bytes on disk: a changed byte, a forged fingerprint and a forged ok each close the gate again.
@@ -2161,14 +2165,21 @@ CLOSED = {
 }
 
 
-def closed_row(F, rid, key, state_name, make):
-    """The off-list call gets the usage triple; the same call with the listed word exits other than 2."""
-    flag, _words, bad, good = CLOSED[rid]
+def closed_row(F, rid, key, state_name, make, every_word=False):
+    """The off-list call gets the usage triple; the same call with the listed word exits other than 2.
+    every_word: the twin also runs once for each other listed word, each from a freshly restored state (the claim's
+    predicate says the flag accepts those words, and a listed value refused breaks it)."""
+    flag, words, bad, good = CLOSED[rid]
     restore(state_name)
     _o, changed = run_bad(F, f"{flag} {bad}", key, pre(key) + make(bad))
     if changed:
         restore(state_name)
     run_twin(F, f"{flag} {good}", key, pre(key) + make(good))
+    if every_word:
+        for w in words:
+            if w != good:
+                restore(state_name)
+                run_twin(F, f"{flag} {w}", key, pre(key) + make(w))
 
 
 @row("C-DDS-61 row 61a")
@@ -2182,16 +2193,18 @@ def test_C_DDS_61_61a_source_kind(F):
 @row("C-DDS-61 row 61b")
 def test_C_DDS_61_61b_call_role(F):
     """@claim C-DDS-61 row 61b: at G3 and `RO start`, `RO call --round 1 --role judge --model m3 --input E-X-01` gives the
-    usage triple; the twin has `--role other`."""
-    closed_row(F, "61b", "RO", "G3s", lambda v: ["call", "--round", "1", "--role", v, "--model", "m3", "--input", "E-X-01"])
+    usage triple; the twin has `--role other`, and each other listed word exits other than 2 too."""
+    closed_row(F, "61b", "RO", "G3s",
+               lambda v: ["call", "--round", "1", "--role", v, "--model", "m3", "--input", "E-X-01"], every_word=True)
 
 
 @row("C-DDS-61 row 61c")
 def test_C_DDS_61_61c_value_status(F):
     """@claim C-DDS-61 row 61c: at G2, `CO value add --handle bob --text <nonce> --cite S-03#L1-2 --status maybe` gives
-    the usage triple; the twin has `--status proposed`."""
-    closed_row(F, "61c", "CO", "G2", lambda v: ["value", "add", "--handle", "bob", "--text", N("61c"), "--cite", "S-03#L1-2",
-                                                "--status", v])
+    the usage triple; the twin has `--status proposed`, and each other listed word exits other than 2 too."""
+    closed_row(F, "61c", "CO", "G2",
+               lambda v: ["value", "add", "--handle", "bob", "--text", N("61c"), "--cite", "S-03#L1-2", "--status", v],
+               every_word=True)
 
 
 @row("C-DDS-61 row 61d")
@@ -2204,9 +2217,11 @@ def test_C_DDS_61_61d_conflict_kind(F):
 @row("C-DDS-61 row 61e")
 def test_C_DDS_61_61e_conflict_act(F):
     """@claim C-DDS-61 row 61e: at G2 with an open CFL-01 (the twin of row 61d), `CO conflict act --id CFL-01 --act drop
-    --reason-text <nonce> --cite S-01#L7-8` gives the usage triple; the twin has `--act send`."""
-    closed_row(F, "61e", "CO", "G2cf", lambda v: ["conflict", "act", "--id", "CFL-01", "--act", v, "--reason-text", N("61e"),
-                                                  "--cite", "S-01#L7-8"])
+    --reason-text <nonce> --cite S-01#L7-8` gives the usage triple; the twin has `--act send`, and each other listed
+    word exits other than 2 too."""
+    closed_row(F, "61e", "CO", "G2cf",
+               lambda v: ["conflict", "act", "--id", "CFL-01", "--act", v, "--reason-text", N("61e"), "--cite", "S-01#L7-8"],
+               every_word=True)
 
 
 @row("C-DDS-61 row 61f")
@@ -2221,25 +2236,28 @@ def test_C_DDS_61_61f_answer_kind(F):
 def test_C_DDS_61_61g_grade(F):
     """@claim C-DDS-61 row 61g: at the state of row 61f plus the answer (A-r01-01) and the grader call `1:1`, `RO grade
     --round 1 --question Q-r01-01 --answer A-r01-01 --grade good --call 1:1 --support L1-2` gives the usage triple; the
-    twin has `--grade match`."""
-    closed_row(F, "61g", "RO", "G3c", lambda v: ["grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01",
-                                                 "--grade", v, "--call", "1:1", "--support", "L1-2"])
+    twin has `--grade match`, and each other listed word exits other than 2 too."""
+    closed_row(F, "61g", "RO", "G3c",
+               lambda v: ["grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01", "--grade", v,
+                          "--call", "1:1", "--support", "L1-2"], every_word=True)
 
 
 @row("C-DDS-61 row 61h")
 def test_C_DDS_61_61h_verdict(F):
     """@claim C-DDS-61 row 61h: at G5, `RV record --packet P-acme-01 --element E-X-01 --handle ann --verdict maybe --cite
-    S-02#L5-6` gives the usage triple; the twin has `--verdict yes`."""
-    closed_row(F, "61h", "RV", "G5", lambda v: ["record", "--packet", "P-acme-01", "--element", "E-X-01", "--handle", "ann",
-                                                "--verdict", v, "--cite", "S-02#L5-6"])
+    S-02#L5-6` gives the usage triple; the twin has `--verdict yes`, and each other listed word exits other than 2 too."""
+    closed_row(F, "61h", "RV", "G5",
+               lambda v: ["record", "--packet", "P-acme-01", "--element", "E-X-01", "--handle", "ann", "--verdict", v,
+                          "--cite", "S-02#L5-6"], every_word=True)
 
 
 @row("C-DDS-61 row 61i")
 def test_C_DDS_61_61i_decide_act(F):
     """@claim C-DDS-61 row 61i: at G5 and ann's `no`, `RV decide --element E-X-01 --act drop --reason-text <nonce> --cite
-    S-01#L9-10` gives the usage triple; the twin has `--act defend`."""
-    closed_row(F, "61i", "RV", "G5n", lambda v: ["decide", "--element", "E-X-01", "--act", v, "--reason-text", N("61i"),
-                                                 "--cite", "S-01#L9-10"])
+    S-01#L9-10` gives the usage triple; the twin has `--act defend`, and each other listed word exits other than 2 too."""
+    closed_row(F, "61i", "RV", "G5n",
+               lambda v: ["decide", "--element", "E-X-01", "--act", v, "--reason-text", N("61i"), "--cite", "S-01#L9-10"],
+               every_word=True)
 
 
 @row("C-DDS-61 row 61j")

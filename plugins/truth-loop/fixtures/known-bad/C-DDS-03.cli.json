@@ -629,7 +629,10 @@
       "violation": "Two stdout lines",
       "rows": [
         "03a",
-        "03b"
+        "03b",
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "a command prints a second line, a progress note, after its Answer",
       "outcome": {
@@ -649,7 +652,10 @@
       "violation": "non-JSON",
       "rows": [
         "03a",
-        "03b"
+        "03b",
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "a command prints a plain word in place of the Answer",
       "outcome": {
@@ -665,7 +671,11 @@
       "id": "m03-answer-array",
       "violation": "non-JSON",
       "rows": [
-        "03a"
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "a command prints a JSON array in place of an object",
       "outcome": {
@@ -685,7 +695,10 @@
       "violation": "a missing key",
       "rows": [
         "03a",
-        "03b"
+        "03b",
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "the Answer holds ok but never exit",
       "outcome": {
@@ -702,7 +715,10 @@
       "violation": "a missing key",
       "rows": [
         "03a",
-        "03b"
+        "03b",
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "the Answer holds exit but never ok",
       "outcome": {
@@ -721,8 +737,8 @@
       "id": "m03-ok-true-on-exit-1",
       "violation": "`ok` true with exit 1",
       "rows": [
-        "03a",
-        "03b"
+        "03b",
+        "03c"
       ],
       "plant": "a refusal prints ok true with exit 1",
       "outcome": {
@@ -738,8 +754,11 @@
       "id": "m03-constant-ok-true",
       "violation": "`ok` true with exit 1",
       "rows": [
+        "03a",
         "03b",
-        "03c"
+        "03c",
+        "03d",
+        "03e"
       ],
       "plant": "every command prints the constant line {\"ok\": true}",
       "outcome": {
@@ -755,8 +774,8 @@
       "id": "m03-exit-0-in-answer",
       "violation": "`exit` 0 on a process exit 1",
       "rows": [
-        "03a",
-        "03b"
+        "03b",
+        "03c"
       ],
       "plant": "a refusal prints exit 0 in its Answer while the process exits 1",
       "outcome": {
@@ -772,7 +791,9 @@
       "id": "m03-refusal-exits-0",
       "violation": "`exit` 0 on a process exit 1",
       "rows": [
-        "03b"
+        "03b",
+        "03c",
+        "03d"
       ],
       "plant": "the refused call exits 0 with a refusal-looking Answer",
       "outcome": {
@@ -788,8 +809,9 @@
       "id": "m03-exit-3",
       "violation": "an exit code of 3 or more",
       "rows": [
+        "03a",
         "03d",
-        "03a"
+        "03e"
       ],
       "plant": "an internal fault ends the process with exit 3",
       "outcome": {
@@ -809,7 +831,9 @@
       "id": "m03-exit-255",
       "violation": "an exit code of 3 or more",
       "rows": [
-        "03d"
+        "03a",
+        "03d",
+        "03e"
       ],
       "plant": "an uncaught signal ends the process with exit 255",
       "outcome": {
@@ -829,8 +853,10 @@
       "id": "m03-traceback",
       "violation": "a Traceback",
       "rows": [
-        "03e",
-        "03a"
+        "03a",
+        "03b",
+        "03d",
+        "03e"
       ],
       "plant": "an uncaught exception prints a Traceback on stderr",
       "outcome": {
@@ -850,6 +876,8 @@
       "id": "m03-traceback-beside-answer",
       "violation": "a Traceback",
       "rows": [
+        "03a",
+        "03d",
         "03e"
       ],
       "plant": "a command prints a good Answer and then a Traceback on stderr",
@@ -909,6 +937,7 @@
       "id": "m03-one-script-never-runs",
       "violation": "an exit code of 3 or more",
       "rows": [
+        "03a",
         "03d",
         "03e"
       ],

@@ -581,7 +581,8 @@
       "id": "m01-step-missing",
       "violation": "A step missing",
       "rows": [
-        "01a"
+        "01a",
+        "01b"
       ],
       "plant": "SKILL.md drops the people heading, so six steps remain",
       "outcome": {
@@ -596,7 +597,8 @@
       "id": "m01-step-doubled",
       "violation": "doubled",
       "rows": [
-        "01a"
+        "01a",
+        "01b"
       ],
       "plant": "SKILL.md repeats the ready heading",
       "outcome": {
@@ -611,7 +613,8 @@
       "id": "m01-step-out-of-order",
       "violation": "out of order",
       "rows": [
-        "01a"
+        "01a",
+        "01b"
       ],
       "plant": "SKILL.md puts the people heading before the intake heading",
       "outcome": {
@@ -701,7 +704,8 @@
       "id": "m01-script-file-missing",
       "violation": "a script file missing",
       "rows": [
-        "01e"
+        "01e",
+        "01g"
       ],
       "plant": "design_review.py does not exist in skills/design-docs/scripts/",
       "outcome": {

@@ -2285,7 +2285,8 @@
       "violation": "A gated command that runs on a missing result",
       "rows": [
         "04a",
-        "04d"
+        "04f",
+        "04m"
       ],
       "plant": "a gated command opens with no result file at all and runs",
       "outcome": {
@@ -2325,8 +2326,9 @@
       "id": "m04-runs-on-stale-result",
       "violation": "A gated command that runs on a stale result",
       "rows": [
-        "04g",
-        "04d"
+        "04d",
+        "04e",
+        "04g"
       ],
       "plant": "the gate compares ok but not the recomputed fingerprint, so an edited file leaves the gate open",
       "outcome": {
@@ -2365,7 +2367,9 @@
       "id": "m04-runs-on-forged-fingerprint",
       "violation": "A gated command that runs on a forged result",
       "rows": [
-        "04e"
+        "04d",
+        "04e",
+        "04g"
       ],
       "plant": "the gate reads ok only and never recomputes the fingerprint, so 64 zeros pass",
       "outcome": {
@@ -2385,7 +2389,6 @@
       "id": "m04-runs-on-not-ok-result",
       "violation": "A gated command that runs on a not-ok result",
       "rows": [
-        "04d",
         "04e",
         "04l"
       ],
@@ -2435,10 +2438,16 @@
       "violation": "a gate that refuses with exit 1",
       "rows": [
         "04a",
+        "04b",
+        "04d",
+        "04e",
         "04f",
+        "04g",
         "04h",
         "04i",
-        "04j"
+        "04j",
+        "04l",
+        "04m"
       ],
       "plant": "the gate answers with a refusal Answer and exit 1 in place of the usage triple",
       "outcome": {
@@ -2458,7 +2467,16 @@
       "violation": "a gate that refuses with exit 1",
       "rows": [
         "04a",
-        "04h"
+        "04b",
+        "04d",
+        "04e",
+        "04f",
+        "04g",
+        "04h",
+        "04i",
+        "04j",
+        "04l",
+        "04m"
       ],
       "plant": "the gate prints a JSON Answer on stdout beside exit 2",
       "outcome": {
@@ -2478,6 +2496,7 @@
       "violation": "a gate that writes",
       "rows": [
         "04a",
+        "04b",
         "04i",
         "04j"
       ],
@@ -2520,8 +2539,16 @@
       "violation": "an exit-1 check that fires before an open gate",
       "rows": [
         "04a",
+        "04b",
+        "04d",
+        "04e",
         "04f",
-        "04i"
+        "04g",
+        "04h",
+        "04i",
+        "04j",
+        "04l",
+        "04m"
       ],
       "plant": "the usage line holds only the words the call is refused",
       "outcome": {
@@ -2541,9 +2568,16 @@
       "violation": "an exit-1 check that fires before an open gate",
       "rows": [
         "04a",
+        "04b",
+        "04d",
+        "04e",
         "04f",
+        "04g",
+        "04h",
         "04i",
-        "04j"
+        "04j",
+        "04l",
+        "04m"
       ],
       "plant": "every gate prints the same line that lists all six steps, so it names none",
       "outcome": {
@@ -2733,8 +2767,18 @@
       "violation": "A gated command that runs on a missing result",
       "rows": [
         "04a",
+        "04b",
         "04c",
-        "04i"
+        "04d",
+        "04e",
+        "04f",
+        "04g",
+        "04h",
+        "04i",
+        "04j",
+        "04k",
+        "04l",
+        "04m"
       ],
       "plant": "the twin state also gets the usage triple, so a constant refusal passes every bad half",
       "outcome": {
