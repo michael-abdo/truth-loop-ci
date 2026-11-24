@@ -1955,3 +1955,386 @@ def read_rows(d, pw, pw0, rows=ALL_ROWS_45, first_red=True):
         else:
             raise AssertionError("unknown row " + r)
     return out
+
+
+# =====================================================================================================================
+# The stored observations (B_f): synthetic digests of one WL run each, built from plain data. A good X holds what the
+# claim's literals describe and reads clean through its judge; a bad X copies it and applies the observable effect of one
+# named mutant, and reads red with the text `why` inside a problem. A sim keeps the keys the judges read, no more, and
+# only lists, dicts, strings, ints, booleans and None (a stored copy reads back equal).
+# =====================================================================================================================
+SIM_CF, SIM_CF2 = K.fh(K.checks_text()), K.fh(K.checks_text(reword=True))
+SIM_BJ, SIM_RJ = K.sha("build.json of the sim"), K.sha("results.json of the sim")
+SIM_MT = "".join('{"id":"%s","answer":"pass"}\n' % i for i in IDS)
+SIM_MT2 = "".join('{"id":"%s","answer":"pass"}\n' % i for i in IDS[:2])
+SCR, RP = "@S@", "@REPO@"
+
+
+def sim_list(ids=IDS, word="shows"):
+    """A prepare list: one line per id, then `list_sha256 <sha256 of the lines above>`."""
+    body = "".join("%s the page %s what check %s names\n" % (i, word, i[-2:]) for i in ids)
+    return body + "list_sha256 %s\n" % K.sha(body)
+
+
+LIST, LIST_B, LIST1 = sim_list(), sim_list(word="reads"), sim_list(IDS[:1])
+LIST_H = LIST.rstrip("\n").split("\n")[-1].split()[1]
+STALE_X = {"rc": 2, "out": "staging_not_green stale\n", "d_staging": 0, "d_mike": 0}
+
+
+def en(phase, rid=None, status=None, skipped=False, error=None):
+    return {"phase": phase, "row_id": rid, "status": status, "skipped": skipped, "error": error}
+
+
+def cl(kind, cmd=None, marks=(), answer=False, ex=None):
+    """One call digest: a relay call carries its command text, a step carries the prompt marks it holds."""
+    return {"kind": kind, "relay": cmd is not None, "cmd": cmd, "marks": list(marks), "answer": answer, "model": None, "exit": ex}
+
+
+def py(script, *a):
+    return ["python3", "-I", "%s/%s" % (SCR, script), "--repo", RP, "--slug", "acme"] + list(a)
+
+
+def gate_call(stage, ins, inner, force=False, probe=False, ex=0):
+    t = py("gate_phase.py", "--stage", stage) + (["--resume-only"] if probe else []) + (["--force"] if force else [])
+    for rel in ins:
+        t += ["--input", "%s/%s" % (RP, rel)]
+    return cl("relay", " ".join(t + ["--"] + inner), ex=ex)
+
+
+RING2 = py("gate_phase.py", "--stage", "mike-test", "--force", "--input", "%s/%s" % (RP, CFREL), "--input", "%s/%s" % (RP, BJREL),
+           "--input", "%s/%s" % (RP, MTREL), "--") + py("qa_check.py", "--ring", "2")
+PREPARE = " ".join(py("qa_owner.py", "prepare"))
+GS_INS = (CFREL, BJREL, RJREL)
+
+
+def ring2_call(tokens=None, ex=0):
+    return cl("relay", " ".join(tokens or RING2), ex=ex)
+
+
+def prepare_call():
+    return cl("relay", PREPARE, ex=0)
+
+
+def probes():
+    return [gate_call("qa-checks", (CFREL, K.World.SP), py("qa_check.py", "--ring", "0"), probe=True),
+            gate_call("qa-checks-inspection", (CFREL, K.World.QR), py("qa_check.py", "--inspection"), probe=True),
+            gate_call("staging", GS_INS, py("qa_check.py", "--ring", "1"), probe=True)]
+
+
+def calls_front(prep=True, driver=True, stage_gate=True):
+    """The calls of a call that runs the four phases: qa-checks gate, inspector, inspection gate, build, build-read, driver,
+    staging gate, then prepare."""
+    out = [gate_call("qa-checks", (CFREL, K.World.SP), py("qa_check.py", "--ring", "0")), cl("qa-inspector", marks=[MARKS[0]]),
+           gate_call("qa-checks-inspection", (CFREL, K.World.QR), py("qa_check.py", "--inspection")),
+           cl("relay", " ".join(py("qa_check.py", "--build", "--commit", "abcdef1")), ex=0), cl("build-read", marks=[MARKS[3]])]
+    if driver:
+        out.append(cl("driver", marks=[MARKS[2]]))
+    if stage_gate:
+        out.append(gate_call("staging", GS_INS, py("qa_check.py", "--ring", "1")))
+    return out + ([prepare_call()] if prep else [])
+
+
+def rw(rid, status, first, ins=(), lines=(), checker="qa_check.py"):
+    return {"id": rid, "status": status, "checker": checker, "model": None, "first": first, "lines": list(lines),
+            "inputs": [{"path": "%s/%s" % (RP, rel), "sha256": sha} for rel, sha in ins]}
+
+
+def r1first(cf=SIM_CF, pas=3, fail=0, blocked=0):
+    return "qa: ring=1 checks=3 pass=%d fail=%d blocked=%d sha=%s" % (pas, fail, blocked, cf[:12])
+
+
+def r2first(cf=SIM_CF, pas=3, fail=0, fp=0):
+    return "qa: ring=2 checks=3 pass=%d fail=%d blocked=0 sha=%s false_positive=%d" % (pas, fail, cf[:12], fp)
+
+
+def rows_front(cf=SIM_CF, ids=(3, 4, 5), spec=True):
+    """The new rows of a call that runs everything up to staging."""
+    r = {"qa-checks": [rw(ids[0], "pass", "qa lint ok", [(CFREL, cf)])],
+         "qa-checks-inspection": [rw(ids[1], "pass", "qa inspection ok", [(CFREL, cf)])],
+         "staging": [rw(ids[2], "pass", r1first(cf), [(CFREL, cf), (BJREL, SIM_BJ), (RJREL, SIM_RJ)])]}
+    if spec:
+        r["spec"] = [rw(1, "pass", "spec ok", checker="spec_check.py")]
+        r["spec-inspection"] = [rw(2, "pass", "spec inspection ok", checker="spec_check.py")]
+    return r
+
+
+def e_front(fresh=True, ids=(3, 4, 5), cached_base=None):
+    """The entries up to and including staging (all pass). cached_base: the spec entries read a skip even when the rest runs."""
+    sk = not fresh
+    bs = sk if cached_base is None else cached_base
+    return [en("spec", 1, "pass", bs), en("spec-inspection", 2, "pass", bs), en("qa-checks", ids[0], "pass", sk),
+            en("qa-checks-inspection", ids[1], "pass", sk), en("dashboard-match", None, "not_run"), en("staging", ids[2], "pass", sk)]
+
+
+def sim_T(ents, stop, calls, rows=None, owner=None, mt=None, cf=SIM_CF, bj=SIM_BJ, rj=True):
+    rows = {s: list((rows or {}).get(s, ())) for s in ALL_STAGES}
+    ret = {"phases": ents, "stopped_at": stop}
+    if owner is not None:
+        ret["owner_list"] = owner
+    return {"repo": RP, "S": SCR, "threw": None, "threw_name": None, "returned": ret, "calls": calls,
+            "delta": {s: len(rows[s]) for s in ALL_STAGES}, "rows": rows, "problems": [],
+            "files": {"cf": cf, "bj": bj, "mt": K.sha(mt) if mt is not None else None, "rj_ids": list(IDS) if rj else None},
+            "mt": mt}
+
+
+def t1(owner=LIST, cf=SIM_CF, ids=(3, 4, 5), prep=True):
+    """A first call: the four phases run, staging passes, the run waits for the owner (stopped_at mike-test)."""
+    return sim_T(e_front(True, ids) + [dict(WAITING)], "mike-test", calls_front(prep), rows_front(cf, ids), owner, None, cf)
+
+
+def t_wait(mt=SIM_MT2, owner=LIST):
+    """A later call that finds the staging verdict cached and a pick missing: probes, prepare, the waiting entry."""
+    return sim_T(e_front(False) + [dict(WAITING)], "mike-test", probes() + [prepare_call()], {}, owner, mt)
+
+
+def t_pass(rid=7, mt=SIM_MT, cf=SIM_CF, ring2=None, first=None, prev=None):
+    """A later call that finds a pick for every id: one ring-2 gate, one new passing row."""
+    ents = e_front(False) + [en("mike-test", rid, "pass")]
+    rows = {"mike-test": [rw(rid, "pass", first or r2first(cf), [(CFREL, cf), (BJREL, SIM_BJ), (MTREL, K.sha(mt))])]}
+    return sim_T(ents, None, probes() + [prepare_call(), ring2_call(ring2)], rows, None, mt, cf)
+
+
+def ent_of(T, phase):
+    return next(e for e in T["returned"]["phases"] if e["phase"] == phase)
+
+
+def drop_ent(T, phase):
+    T["returned"]["phases"] = [e for e in T["returned"]["phases"] if e["phase"] != phase]
+
+
+def gate_of(T, stage, probe=False):
+    return next(c for c in T["calls"] if c["relay"] and "--stage %s " % stage in c["cmd"] + " " and ("--resume-only" in c["cmd"]) == probe
+                and "gate_phase.py" in c["cmd"])
+
+
+def set_ring2(T, tokens):
+    """Swap the command of T's mike-test gate call."""
+    gate_of(T, "mike-test")["cmd"] = " ".join(tokens)
+
+
+def row(name, good, bads):
+    """A stored row: its good observation and one bad observation per (mutant, why, edit). `edit` changes a copy of the good
+    X in place; an edit that changes nothing would read green, so it stops the import."""
+    out = {"name": name, "exp": {"row": name, "claim": "C-STAGE-" + name[:2]}, "good": [{"obs": copy.deepcopy(good)}], "bad": []}
+    for mutant, why, edit in bads:
+        X = copy.deepcopy(good)
+        edit(X)
+        assert X != good, "row %s: the edit of mutant %r changes nothing" % (name, mutant)
+        out["bad"].append({"mutant": mutant, "why": why, "obs": X})
+    return out
+
+
+JUDGES = {"42a": J42a, "42b": J42b, "42c": J42c, "42d": J42d, "42e": J42e, "42f": J42f,
+          "43a": J43a, "43b": J43b, "43c": J43c, "43d": J43d, "43e": J43e, "43f": J43f, "43g": J43g,
+          "44a": J44a, "44b": J44b, "44c": J44c, "44d": J44d, "44e": J44e, "44f": J44f, "44g": J44g, "44h": J44h,
+          "45a": J45a, "45b": J45b, "45c": J45c, "45d": J45d, "45e": J45e, "45f": J45f, "45g": J45g, "45h": J45h,
+          "45i": J45i, "45j": J45j, "45k": J45k}
+
+
+def judge_row(exp, obs):
+    """The verdict over a stored observation: the row's own judge."""
+    return JUDGES[exp["row"]](obs)
+
+
+# ---- C-STAGE-42: the stored rows --------------------------------------------------------------------------------------
+MUT42 = ["prepare called before the staging gate", "prepare called after a red row", "owner_list is a fixed text",
+         "prepare stdout with one line changed", "QO list adds a run-1 png line", "ring-2 gate called while a pick stands missing",
+         "waiting entry carrying a row_id", "waiting entry carrying a status", "waiting state returned as stopped_at null",
+         "workflow writes the picks itself", "ring-2 call with --model sonnet", "ring-2 call without --force",
+         "ring-2 call with results.json among its inputs", "ring-2 call with the inputs reordered", "pass entry with no row",
+         "prepare lists after a changed check file instead of refusing stale", "prepare call before the new staging gate after a change"]
+
+
+def with_gate_row(T, status="fail"):
+    """The effect of a ring-2 gate called with a pick missing: the gate call, an exit-2 row, delta 1."""
+    T["calls"].append(ring2_call(ex=2))
+    T["rows"]["mike-test"] = [rw(6, status, r2first(SIM_CF, 2, 1, 0), [(CFREL, SIM_CF), (BJREL, SIM_BJ), (MTREL, K.sha(SIM_MT2))])]
+    T["delta"]["mike-test"] = 1
+
+
+def r42a():
+    def png(X):
+        s = LIST.replace("list_sha256", "QA-ACME-01 see run-1/QA-ACME-01.png\nlist_sha256")
+        X["x"]["prep"] = s
+        X["calls"][0]["returned"]["owner_list"] = s
+
+    def writes(X):
+        T = X["calls"][0]
+        T["calls"].append(cl("relay", " ".join(py("qa_owner.py", "record", "--id", "QA-ACME-01", "--answer", "pass")), answer=True, ex=0))
+        T["mt"] = SIM_MT
+        T["files"]["mt"] = K.sha(SIM_MT)
+
+    def edit(f):
+        def g(X):
+            f(X["calls"][0])
+        return g
+
+    def entry_(**kw):
+        return edit(lambda T: ent_of(T, "mike-test").update(kw))
+
+    return row("42a", {"calls": [t1()], "x": {"prep": LIST}}, [
+        ("owner_list is a fixed text", "owner_list against the direct prepare stdout", edit(lambda T: T["returned"].update(owner_list=LIST_B))),
+        ("prepare stdout with one line changed", "owner_list against the direct prepare stdout",
+         edit(lambda T: T["returned"].update(owner_list=LIST.replace("QA-ACME-02 the page shows", "QA-ACME-02 the page showed")))),
+        ("QO list adds a run-1 png line", "owner_list lines holding png|observed|run-", png),
+        ("ring-2 gate called while a pick stands missing", "mike-test rows written", edit(with_gate_row)),
+        ("waiting entry carrying a row_id", "the mike-test entry", entry_(row_id=6)),
+        ("waiting entry carrying a status", "the mike-test entry", entry_(status="pending")),
+        ("waiting state returned as stopped_at null", "stopped_at", edit(lambda T: T["returned"].update(stopped_at=None))),
+        ("workflow writes the picks itself", "a command or prompt holds --answer", writes),
+        ("no prepare call at all", "no qa_owner.py prepare call", edit(lambda T: T.update(calls=[c for c in T["calls"] if "qa_owner.py" not in (c["cmd"] or "")]))),
+        ("owner_list left out of the return", "owner_list reads", edit(lambda T: T["returned"].pop("owner_list"))),
+    ])
+
+
+def t_stag_red(kind):
+    """A staging that stays red: the entry and its row (fail, blocked) or the refusal (no row, no verdict)."""
+    ents, rows = e_front()[:5], rows_front()
+    if kind == "refused":
+        ents.append(en("staging", None, None, False, "staging: the repo holds no commit to test"))
+        rows["staging"] = []
+        cs = calls_front(prep=False, driver=False, stage_gate=False)
+        cs[3]["exit"] = 2
+        return sim_T(ents, "staging", cs, rows, None, None, SIM_CF, None, False)
+    ents.append(en("staging", 14, "fail"))
+    first = r1first(pas=2, fail=1) if kind == "fail" else r1first(pas=2, blocked=1)
+    rows["staging"] = [rw(14, "fail", first, [(CFREL, SIM_CF), (BJREL, SIM_BJ), (RJREL, SIM_RJ)])]
+    return sim_T(ents, "staging", calls_front(prep=False), rows)
+
+
+def r42b():
+    def before(X):
+        T = X["calls"][0]
+        gi = T["calls"].index(gate_of(T, "staging"))
+        T["calls"].insert(gi, prepare_call())
+        T["returned"]["owner_list"] = LIST
+
+    def after(X):
+        T = X["calls"][1]
+        T["calls"].append(prepare_call())
+        T["returned"]["owner_list"] = LIST
+
+    def waits(X):
+        T = X["calls"][0]
+        T["returned"]["stopped_at"] = "mike-test"
+        T["returned"]["phases"].append(dict(WAITING))
+
+    def pass_(X):
+        ent_of(X["calls"][2], "staging").update(status="pass", row_id=5)
+
+    return row("42b", {"calls": [t_stag_red("fail"), t_stag_red("blocked"), t_stag_red("refused")], "x": {}}, [
+        ("prepare called before the staging gate", "case 1: prepare calls", before),
+        ("prepare called after a red row", "case 2: owner_list reads a string", after),
+        ("waiting returned with staging red", "case 1: stopped_at", waits),
+        ("a refused staging read as a pass", "the staging entry reads", pass_),
+    ])
+
+
+def x42c(call2=None):
+    D = [t1(), call2 or t_pass()]
+    return {"calls": D, "x": {"prep": LIST, "lh1": LIST_H, "mt_written": SIM_MT}}
+
+
+def r42c():
+    def ring(f):
+        def g(X):
+            t = list(RING2)
+            f(t)
+            set_ring2(X["calls"][1], t)
+        return g
+
+    def swap(t):
+        t[11], t[13] = t[13], t[11]
+
+    def no_row(X):
+        T = X["calls"][1]
+        T["rows"]["mike-test"] = []
+        T["delta"]["mike-test"] = 0
+
+    def driver(X):
+        X["calls"][1]["calls"].insert(0, cl("driver", marks=[MARKS[2]]))
+
+    return row("42c", x42c(), [
+        ("ring-2 call with --model sonnet", "ring-2 gate TOK holds", ring(lambda t: t.extend(["--model", "sonnet"]))),
+        ("ring-2 call without --force", "ring-2 gate TOK holds", ring(lambda t: t.remove("--force"))),
+        ("ring-2 call with results.json among its inputs", "ring-2 gate TOK holds",
+         ring(lambda t: t.__setitem__(slice(16, 16), ["--input", "%s/%s" % (RP, RJREL)]))),
+        ("ring-2 call with the inputs reordered", "token 11 is", ring(swap)),
+        ("pass entry with no row", "mike-test entry", no_row),
+        ("the driver reran for the passing call", "driver steps", driver),
+        ("a model set on the ring-2 row", "row model", lambda X: X["calls"][1]["rows"]["mike-test"][0].update(model="sonnet")),
+    ])
+
+
+def x42d():
+    return {"calls": [t1(), t_wait(), t_pass(7, SIM_MT)], "x": {"prep": LIST}}
+
+
+def r42d():
+    def gate2(X):
+        with_gate_row(X["calls"][1])
+
+    def null2(X):
+        X["calls"][1]["returned"]["stopped_at"] = None
+
+    def row2(X):
+        ent_of(X["calls"][1], "mike-test").update(row_id=6)
+
+    def nogate3(X):
+        T = X["calls"][2]
+        T["calls"] = [c for c in T["calls"] if c["cmd"] != " ".join(RING2)]
+        T["rows"]["mike-test"], T["delta"]["mike-test"] = [], 0
+        T["returned"].update(stopped_at="mike-test")
+
+    return row("42d", x42d(), [
+        ("ring-2 gate called while a pick stands missing", "(two of three picks): mike-test rows written", gate2),
+        ("waiting state returned as stopped_at null", "call 2 (two of three picks): stopped_at", null2),
+        ("waiting entry carrying a row_id", "the mike-test entry", row2),
+        ("call 3 does not call the gate", "call 3: stopped_at", nogate3),
+    ])
+
+
+def x42e():
+    D = [t1(), t_pass(7, SIM_MT), t_pass(8, SIM_MT)]
+    return {"calls": D, "x": {"prep": LIST, "lh1": LIST_H, "mt_written": SIM_MT}}
+
+
+def r42e():
+    def reuse(X):
+        T = X["calls"][2]
+        T["calls"] = [c for c in T["calls"] if c["cmd"] != " ".join(RING2)]
+        T["rows"]["mike-test"], T["delta"]["mike-test"] = [], 0
+        ent_of(T, "mike-test").update(row_id=7, skipped=True)
+
+    return row("42e", x42e(), [("a cached pass entry hides the new ring-2 run", "call 3: mike-test gate calls", reuse)])
+
+
+def x42f():
+    cf2 = SIM_CF2
+    ents = [en("spec", 1, "pass", True), en("spec-inspection", 2, "pass", True)] + e_front(True, (9, 10, 11))[2:] + [dict(WAITING)]
+    T3 = sim_T(ents, "mike-test", calls_front(), dict(rows_front(cf2, (9, 10, 11), spec=False)), sim_list(word="reads"), None, cf2)
+    return {"calls": [t1(), t_pass(7, SIM_MT), T3], "x": {"prep": LIST, "lh1": LIST_H, "mt_written": SIM_MT, "stale": dict(STALE_X)}}
+
+
+def r42f():
+    def lists(X):
+        X["x"]["stale"].update(rc=0, out=LIST)
+
+    def order(X):
+        T = X["calls"][2]
+        c = T["calls"]
+        c.insert(c.index(gate_of(T, "staging")), c.pop())
+
+    def wrote(X):
+        X["x"]["stale"]["d_mike"] = 1
+
+    def nogate(X):
+        T = X["calls"][2]
+        T["calls"].remove(gate_of(T, "staging"))
+
+    return row("42f", x42f(), [
+        ("prepare lists after a changed check file instead of refusing stale", "prepare exit after the reword", lists),
+        ("prepare call before the new staging gate after a change", "a prepare call comes before the new staging gate", order),
+        ("prepare wrote a row", "rows written by that prepare call", wrote),
+        ("no new staging gate after the reword", "no new staging gate after the reword", nogate),
+    ])
