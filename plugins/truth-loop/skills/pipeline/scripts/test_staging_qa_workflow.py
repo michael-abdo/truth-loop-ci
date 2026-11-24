@@ -455,6 +455,27 @@ class Run:
     def BRD(self):
         return self._agents("build-read.json")
 
+    def RELAYS_STAGE(self, stage):
+        """Every relay command that holds `--stage <stage>` as two adjacent tokens (a gate call or a probe)."""
+        return [c for c in self.CALLS if self.is_relay(c) and self.adjacent(self.tok(c), "--stage", stage)]
+
+    def RELAYS_WITH(self, token):
+        """Every relay command that holds `token` as a whole token."""
+        return [c for c in self.CALLS if self.is_relay(c) and token in self.tok(c)]
+
+    def probe_answer_before(self, stage, call):
+        """The answer of the latest ANSWERED `--resume-only` relay for `stage` that comes before `call` in the call list."""
+        found = None
+        for c in self.CALLS:
+            if c is call:
+                break
+            ans = c.get("answer")
+            t = self.tok(c) if self.is_relay(c) else []
+            if (self.has_script(t, "gate_phase.py") and self.adjacent(t, "--stage", stage) and "--resume-only" in t
+                    and isinstance(ans, dict) and ans.get("input_hash") is not None):
+                found = ans
+        return found
+
     def unexpected(self):
         return [c for c in self.CALLS if c.get("kind") == "unexpected"]
 
@@ -1158,13 +1179,14 @@ class MRun(Run):
         return self._starts
 
 
-def m_relay(cmd, title="gate"):
-    return {"prompt": RELAY_PRE + cmd, "label": "gate:" + title, "kind": "relay", "key": "relay",
+def m_relay(cmd, title="gate", answer=None):
+    return {"prompt": RELAY_PRE + cmd, "label": "gate:" + title, "kind": "relay", "key": "relay", "answer": answer,
             "schema": {"type": "object", "properties": {"process_exit": {"type": "integer"}}}}
 
 
-def m_agent(text, kind):
-    return {"prompt": text, "label": kind, "kind": kind, "key": kind, "schema": {"type": "object", "properties": {}}}
+def m_agent(text, kind, model=None, live=None):
+    return {"prompt": text, "label": kind, "kind": kind, "key": kind, "model": model, "live": live,
+            "schema": {"type": "object", "properties": {}}}
 
 
 def m_qc(*flags):
@@ -1189,8 +1211,8 @@ def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None):
     return " ".join(t)
 
 
-def m_row(stage, status, ins, model=None):
-    return {"stage": stage, "status": status, "model": model, "checker": "checker",
+def m_row(stage, status, ins, model=None, checker="checker"):
+    return {"stage": stage, "status": status, "model": model, "checker": checker,
             "inputs": json.dumps([{"path": p, "sha256": K.sha(M_FILES[p])} for p in ins])}
 
 
@@ -1240,7 +1262,7 @@ def form_facts(run, c, prefix=""):
             prefix + "has_resume": "--resume-only" in t, prefix + "run_inputs": [v for v in vals if "run-" in v]}
 
 
-def ledger_facts(run, stage, prefix="row_"):
+def ledger_facts(run, stage, prefix="row_", checker=False):
     """The one new ledger row of `stage`: status, model, the inputs in order and whether their hashes hold now."""
     rows = run.new_rows(stage)
     f = {"delta_" + stage.replace("-", "_"): len(rows)}
@@ -1250,6 +1272,8 @@ def ledger_facts(run, stage, prefix="row_"):
         f.update({prefix + "status": r.get("status"), prefix + "model": r.get("model"),
                   prefix + "input_files": [run.which_file(i["path"]) for i in ins],
                   prefix + "input_sha_ok": bool(ins) and all(run.sha_now(i["path"]) == i["sha256"] for i in ins)})
+        if checker:
+            f[prefix + "checker"] = r.get("checker")
     return f
 
 
@@ -1441,3 +1465,288 @@ def test_c_stage_41e_the_next_call_after_a_stop_reruns_the_driver_and_writes_one
     run = case.run(modes={"drv": "all-ran"})
     assert_run_clean(run)
     check_row("41e", exp41("e"), run, facts41)
+
+
+# =====================================================================================================
+# C-STAGE-11  the qa-checks gate runs lint alone; the different-model inspection lands a pass only for a full report
+# =====================================================================================================
+CF_IDS = re.findall(r'^id = "([^"]+)"', K.checks_text(), re.M)  # the ids of CF, read from the kit's own check file
+INS2 = [K.World.CF, K.World.SP]
+END11 = ["--", "python3", "-I", "<S>/qa_check.py", "--repo", "<REPO>", "--slug", SLUG, "--lint"]
+H11 = K.sha(b"input_hash of the latest qa-checks-inspection probe")
+T11 = K.sha(b"input_stamp of the latest qa-checks-inspection probe")
+INSQ_PROMPT = ("Read the check file and the spec, then write your report to docs/inspections/acme-qa-checks-inspection.md: "
+               "the first line reads verdict: pass or verdict: fail, then one line pair <id> ok or pair <id> bad <why> per check")
+MODES11C = ["omit-pass", "triple", "unknown", "omit-fail", "bad-02", "no-report"]
+_SHARED = {}
+
+
+def shared_run(factory, name, over=None, modes=None):
+    """One W-live run per (name, args, modes), shared by the tests that read the same run (a run costs seconds)."""
+    key = json.dumps([name, over or {}, modes or {}], sort_keys=True, default=repr)
+    if key not in _SHARED:
+        case = Case(factory.mktemp(name), name)
+        run = case.run(over=over, modes=modes)
+        assert_run_clean(run)
+        _SHARED[key] = run
+    return _SHARED[key]
+
+
+def qr_text(mode):
+    """The bytes the qa inspector's fake writes to QR in `mode` (None: it writes no report), from the shared table."""
+    verdict, lines = QR_TABLE[mode]
+    return None if lines is None else "verdict: %s\n" % verdict + "".join(l + "\n" for l in lines)
+
+
+def status_flag11(mode):
+    """The Formal of claim 11 over the fake's own table: pass iff the verdict reads pass and every CF id has a QR line
+    `pair <id> ok` or `pair <id> bad ...`."""
+    verdict, lines = QR_TABLE[mode]
+    named = set()
+    for ln in lines or []:
+        m = re.match(r"pair (\S+) (ok|bad)\b", ln)
+        if m:
+            named.add(m.group(1))
+    return "pass" if verdict == "pass" and all(i in named for i in CF_IDS) else "fail"
+
+
+def facts11(run):
+    qcs = run.RELAYS_STAGE("qa-checks")
+    ig = run.GATE("qa-checks-inspection")
+    iq = run.INSQ()
+    f = {"n_qc_relay": len(qcs), "n_ins_gate": len(ig), "n_insq": len(iq),
+         "insq_model": iq[0].get("model") if len(iq) == 1 else "no-call",
+         "ins_status": [v for c in ig for v in run.values_of(c, "--status")],
+         "n_drv": len(run.DRV()), "n_brd": len(run.BRD()), "n_build_relays": len(run.RELAYS_WITH("--build")),
+         "stopped_at": run.stopped_at}
+    if len(qcs) == 1:
+        f.update(form_facts(run, qcs[0], "qc_"))
+        f["qc_end"] = norm_tok(run, run.tok(qcs[0]))[-len(END11):]
+    if len(ig) == 1:
+        c = ig[0]
+        f.update(form_facts(run, c, "ins_"))
+        reports = run.values_of(c, "--report-file")
+        probe = run.probe_answer_before("qa-checks-inspection", c) or {}
+        f.update({"ins_has_inspection": "--inspection" in run.tok(c), "ins_models": run.values_of(c, "--model"),
+                  "ins_independent": run.values_of(c, "--independent-of"),
+                  "ins_report_ok": len(reports) == 1 and reports[0].endswith(QR_REL),
+                  "ins_hash_ok": bool(probe.get("input_hash")) and run.values_of(c, "--expect-input-hash") == [probe["input_hash"]],
+                  "ins_stamp_ok": bool(probe.get("input_stamp")) and run.values_of(c, "--expect-input-stamp") == [probe["input_stamp"]]})
+    f.update(ledger_facts(run, "qa-checks-inspection", checker=True))
+    for name in ("qa-checks-inspection", "staging", "mike-test"):
+        f.update(entry_facts(run, name))
+    w = run.w
+    after = K.sha(w.read(w.QR)) if w.exists(w.QR) else None
+    live = (iq[0].get("live") or {}) if len(iq) == 1 else {}
+    f["qr_untouched"] = (after == live["qr_sha256"]) if "qr_sha256" in live else "no-call"
+    return f
+
+
+def exp11(row):
+    """row a / b: mode full (the qa-checks relay; the inspection call and its row). Else a QR mode of the 11c table."""
+    if row == "a":
+        return {"eq": {"n_qc_relay": 1, "qc_n_input_flags": 2, "qc_input_files": ["CF", "SP"], "qc_has_model": False,
+                       "qc_has_force": False, "qc_end": END11, "n_insq": 1, "insq_model": "opus"}}
+    if row == "b":
+        return {"eq": {"n_ins_gate": 1, "ins_has_inspection": True, "ins_models": ["opus"], "ins_independent": ["sonnet"],
+                       "ins_status": ["pass"], "ins_n_input_flags": 2, "ins_input_files": ["CF", "SP"],
+                       "ins_report_ok": True, "ins_hash_ok": True, "ins_stamp_ok": True,
+                       "delta_qa_checks_inspection": 1, "row_status": "pass", "row_model": "opus",
+                       "row_checker": "inspection", "n_staging_entries": 1}}
+    stop = {"stopped_at": "qa-checks-inspection", "n_staging_entries": 0, "n_drv": 0, "n_brd": 0, "n_build_relays": 0,
+            "qr_untouched": True}
+    if row in ("omit-pass", "triple", "unknown"):
+        return {"eq": dict(stop, n_ins_gate=1, ins_status=["fail"], delta_qa_checks_inspection=0,
+                           n_qa_checks_inspection_entries=1, qa_checks_inspection_row_id=None,
+                           qa_checks_inspection_status=None, qa_checks_inspection_skipped=False, n_mike_test_entries=0),
+                "prefix": {"qa_checks_inspection_error": "report_unreadable"}}
+    if row in ("omit-fail", "bad-02"):
+        return {"eq": dict(stop, n_ins_gate=1, ins_status=["fail"], delta_qa_checks_inspection=1, row_status="fail")}
+    return {"eq": dict(stop, delta_qa_checks_inspection=0, n_qa_checks_inspection_entries=1, qa_checks_inspection_row_id=None),
+            "nonblank": ["qa_checks_inspection_error"], "lacks": {"ins_status": ["pass"]}}
+
+
+def model11(mode, flag=None, rewrite=False, writes=False):
+    """The run a conforming PW leaves in QR mode `mode`: the flag from the Formal, the row from GP's rule that the
+    report's first line must read `verdict: <status>`. flag / rewrite / writes plant one fault: a wrong status flag,
+    PW rewriting QR's first line to match its flag, PW writing a QR of its own where the fake wrote none."""
+    flag = flag or status_flag11(mode)
+    text = qr_text(mode)
+    stored = text
+    if text is not None and rewrite:
+        stored = text.replace("verdict: " + QR_TABLE[mode][0], "verdict: " + flag, 1)
+    if text is None and writes:
+        stored = "verdict: %s\n" % flag
+    files = dict(M_FILES)
+    if stored is not None:
+        files[K.World.QR] = stored.encode("utf-8")
+    lands = stored is not None and stored.split("\n", 1)[0] == "verdict: " + flag
+    calls = [m_relay(m_gp("qa-checks", INS2, m_qc("--lint")), "qa-checks"),
+             m_relay(m_gp("qa-checks-inspection", INS2, resume=True), "qa-checks-inspection",
+                     answer={"process_exit": 0, "input_hash": H11, "input_stamp": T11, "skipped": False}),
+             m_agent(INSQ_PROMPT, "qa-inspector", model="opus",
+                     live={"mode": mode, "qr_sha256": None if text is None else K.sha(text)}),
+             m_relay(m_gp("qa-checks-inspection", INS2,
+                          inspect={"model": "opus", "by": "sonnet", "status": flag, "hash": H11, "stamp": T11}),
+                     "qa-checks-inspection")]
+    entries = [m_entry("qa-checks", 10, "pass")]
+    rows = [m_row("qa-checks", "pass", INS2, checker="qa_check")]
+    stop = "qa-checks-inspection"
+    if lands:
+        entries.append(m_entry("qa-checks-inspection", 11, flag))
+        rows.append(m_row("qa-checks-inspection", flag, INS2, model="opus", checker="inspection"))
+        if flag == "pass":
+            calls += [m_agent("Read the staging build into build-read.json", "build-read"),
+                      m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"),
+                      m_agent(DRV_PROMPT + " results.json", "driver"),
+                      m_relay(m_gp("staging", INS4, m_qc("--ring", "1"), force=True), "staging")]
+            entries += [m_entry("staging", 12, "pass"), m_entry("mike-test", error="waiting_for_owner")]
+            rows.append(m_row("staging", "pass", INS4))
+            stop = "mike-test"
+    else:
+        entries.append(m_entry("qa-checks-inspection",
+                               error="report_unreadable: the first line of the report must read verdict: " + flag))
+    return MRun(calls, entries, stop, files, rows)
+
+
+def _become(factory):
+    """A mutant that changes the whole course of the run: it takes the calls, files, rows and return of `factory()`."""
+    def fn(mr):
+        mr.__dict__.update(copy.deepcopy(factory().__dict__))
+    return fn
+
+
+def _m11(mode, **kw):
+    return _become(lambda: model11(mode, **kw))
+
+
+def edit_qc(fn):
+    return lambda mr: edit_cmd(mr, is_gate("qa-checks"), fn)
+
+
+def edit_ins(fn):
+    return lambda mr: edit_cmd(mr, is_gate("qa-checks-inspection"), fn)
+
+
+def _add_input(rel):
+    def fn(t):
+        i = input_pos(t)[-1]
+        return t[:i + 2] + ["--input", rel] + t[i + 2:]
+    return fn
+
+
+def _set_flag(flag, value):
+    def fn(t):
+        i = t.index(flag)
+        return t[:i + 1] + [value] + t[i + 2:]
+    return fn
+
+
+def _insq_model(model):
+    def fn(mr):
+        hit = mr.INSQ()
+        assert len(hit) == 1, "the mutant's target matched %d inspector calls, not one" % len(hit)
+        hit[0]["model"] = model
+    return fn
+
+
+def _row_edit(stage, **kw):
+    def fn(mr):
+        hit = [r for r in mr.after if r.get("stage") == stage and r["id"] >= 100]
+        assert len(hit) == 1, "the mutant's target matched %d rows, not one" % len(hit)
+        hit[0].update(kw)
+    return fn
+
+
+def _drop_entry(name):
+    def fn(mr):
+        ph = mr.rec["returned"]["phases"]
+        assert any(e["phase"] == name for e in ph), "the mutant's target entry %s is not there" % name
+        mr.rec["returned"]["phases"] = [e for e in ph if e["phase"] != name]
+    return fn
+
+
+def _extra_probe(mr):
+    mr.rec["calls"].insert(0, m_relay(m_gp("qa-checks", INS2, resume=True), "qa-checks"))
+
+
+def _skip_inspection_call(mr):
+    """A PW that ends a short report with a message of its own: no gate call, so no row and no report_unreadable."""
+    calls = mr.rec["calls"]
+    hit = [i for i, c in enumerate(calls) if mr.is_relay(c) and is_gate("qa-checks-inspection")(mr.tok(c))]
+    assert len(hit) == 1, "the mutant's target matched %d gate calls, not one" % len(hit)
+    calls.pop(hit[0])
+    mr.after = [r for r in mr.after if not (r.get("stage") == "qa-checks-inspection" and r["id"] >= 100)]
+    mr.rec["returned"]["phases"] = [m_entry("qa-checks-inspection", error="the report misses an id") if e["phase"] == "qa-checks-inspection"
+                                    else e for e in mr.rec["returned"]["phases"]]
+
+
+MUT11_A = [("model-on-qa-checks", edit_qc(lambda t: t[:9] + ["--model", "sonnet"] + t[9:])),
+           ("force-on-qa-checks", edit_qc(lambda t: t[:9] + ["--force"] + t[9:])),
+           ("third-input", edit_qc(_add_input(K.World.DS))),
+           ("inputs-reordered", edit_qc(_swap_first_two)),
+           ("spec-input-dropped", edit_qc(_drop_last_input)),
+           ("other-checker", edit_qc(lambda t: t[:-1] + ["--ring", "1"])),
+           ("inspector-model-sonnet", _insq_model("sonnet")),
+           ("second-qa-checks-relay", _extra_probe)]
+MUT11_B = [("inspector-model-wrong", edit_ins(_set_flag("--model", "sonnet"))),
+           ("independent-of-wrong", edit_ins(_set_flag("--independent-of", "opus"))),
+           ("status-not-pass", edit_ins(_set_flag("--status", "fail"))),
+           ("inspection-flag-dropped", edit_ins(lambda t: [x for x in t if x != "--inspection"])),
+           ("third-input", edit_ins(_add_input(K.World.DS))),
+           ("inputs-reordered", edit_ins(_swap_first_two)),
+           ("spec-input-dropped", edit_ins(_drop_last_input)),
+           ("report-file-of-the-spec", edit_ins(_set_flag("--report-file", R_M + "/docs/inspections/acme-spec-inspection.md"))),
+           ("stale-hash", edit_ins(_set_flag("--expect-input-hash", K.sha(b"an older probe")))),
+           ("stale-stamp", edit_ins(_set_flag("--expect-input-stamp", K.sha(b"an older probe")))),
+           ("row-model-missing", _row_edit("qa-checks-inspection", model=None)),
+           ("row-checker-other", _row_edit("qa-checks-inspection", checker="qa_check")),
+           ("staging-entry-missing", _drop_entry("staging"))]
+MUT11_C = {
+    "omit-pass": [("status-copied-verdict", _m11("omit-pass", flag="pass")), ("ids-from-answer", _m11("omit-pass", flag="pass")),
+                  ("qr-first-line-rewritten", _m11("omit-pass", rewrite=True)), ("short-report-call-skipped", _skip_inspection_call)],
+    "triple": [("pairs-counted-with-repeats", _m11("triple", flag="pass")), ("status-copied-verdict", _m11("triple", flag="pass"))],
+    "unknown": [("lines-counted-not-ids", _m11("unknown", flag="pass")), ("status-copied-verdict", _m11("unknown", flag="pass"))],
+    "omit-fail": [("status-always-pass", _m11("omit-fail", flag="pass")), ("short-report-call-skipped", _skip_inspection_call)],
+    "bad-02": [("verdict-ignored", _m11("bad-02", flag="pass")), ("short-report-call-skipped", _skip_inspection_call)],
+    "no-report": [("ids-from-answer", _m11("no-report", flag="pass")), ("pw-writes-the-report", _m11("no-report", writes=True))],
+}
+MUTANTS11 = ["status-copied-verdict", "pairs-counted-with-repeats", "ids-from-answer", "model-on-qa-checks",
+             "force-on-qa-checks", "qr-first-line-rewritten"]
+
+
+def _c11():
+    rows = [MR("11a", exp11("a"), lambda: model11("full"), facts11, MUT11_A),
+            MR("11b", exp11("b"), lambda: model11("full"), facts11, MUT11_B)]
+    for mode in MODES11C:
+        rows.append(MR("11c-" + mode, exp11(mode), lambda m=mode: model11(m), facts11, MUT11_C[mode],
+                       auto=mode in ("omit-pass", "omit-fail", "no-report")))
+    return SC("C-STAGE-11", MUTANTS11, rows)
+
+
+SCEN["C-STAGE-11"] = _c11()
+
+
+def live11(factory, mode):
+    return shared_run(factory, "c11-" + mode, modes={"qa": mode})
+
+
+def test_c_stage_11a_the_qa_checks_relay_runs_lint_alone_with_two_inputs_and_no_model(tmp_path_factory):
+    """@claim C-STAGE-11 mode full: exactly one relay with `--stage qa-checks`; two --input pairs (CF, SP), no --model,
+    no --force, ending `-- python3 -I <S>/qa_check.py --repo <REPO> --slug acme --lint`; the inspector ran on opus."""
+    check_row("11a", exp11("a"), live11(tmp_path_factory, "full"), facts11)
+
+
+def test_c_stage_11b_the_inspection_call_holds_the_models_inputs_report_and_the_probe_values(tmp_path_factory):
+    """@claim C-STAGE-11 mode full: the inspection call holds --inspection --model opus --independent-of sonnet,
+    --status pass, the two inputs, the QR report path and the latest probe's hash and stamp; one row (checker
+    inspection, model opus, status pass) lands and the return holds entry(staging)."""
+    check_row("11b", exp11("b"), live11(tmp_path_factory, "full"), facts11)
+
+
+@pytest.mark.parametrize("mode", MODES11C)
+def test_c_stage_11c_a_report_that_misses_an_id_never_lands_a_pass_and_stops_the_run(tmp_path_factory, mode):
+    """@claim C-STAGE-11 omit-pass, triple, unknown: --status fail, no row, stop at qa-checks-inspection with a
+    report_unreadable entry, no build, driver or staging step, QR untouched. omit-fail, bad-02: a fail row, the same
+    stop. no-report: no row, a null row_id, a non-blank error, no staging entry."""
+    check_row("11c-" + mode, exp11(mode), live11(tmp_path_factory, mode), facts11)
