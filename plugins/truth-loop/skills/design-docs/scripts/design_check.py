@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""design_check.py: the shared checker of the design-docs skill (R-DDS-02, R-DDS-03, R-DDS-08, R-DDS-09, R-DDS-10).
+
+  design_check.py --repo R --slug S                      full run: five groups
+  design_check.py --repo R --slug S --only G             one group: sources, register, elements, rounds, privacy
+  design_check.py --repo R --slug S --gate sources       the sources group, through the ledger's gate driver
+  (--signoff, --handoff [--check] and --handoff-dashboard parse, then stop: not built in this release)
+
+Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The only child process is the
+gate driver named by --gate. Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
+The result file .truth/design-checks/<slug>.json holds, per group, ok and a fingerprint of the bytes read.
+The sources group has its checks. The register, elements, rounds and privacy groups read ok for now.
+"""
+import datetime
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+try:
+    import tomllib
+except ImportError:  # python older than 3.11
+    tomllib = None
+
+SCHEMA = "truth-design-docs/1"
+RESULT_SCHEMA = "truth-design-check/1"
+GROUPS = ("sources", "register", "elements", "rounds", "privacy")
+GITIGNORE_LINES = ("ledger.db", "sources/", "design-cos/", "design-rounds/", "design-review/", "design-checks/")
+HANDLE_RE = re.compile(r"[a-z][a-z0-9]*")
+SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+ALIAS_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]*")
+ELEMENT_RE = re.compile(r"E-[A-Z0-9]+-\d{2,}")
+CAPTURED_RE = re.compile(r"(S-\d{2,})\.([a-z0-9]{1,8})")
+CITE_RE = re.compile(r"(?<![A-Za-z0-9-])(S-\d{2,})#L(\d+)(?:-(\d+))?(?!\d)")
+PY3_RE = re.compile(r"^python3(\.\d+)?$")
+HEX64_RE = re.compile(r"[0-9a-f]{64}")
+PAGE_BEGIN = b"<!-- build-dashboard:data:begin -->"
+PAGE_END = b"<!-- build-dashboard:data:end -->"
+CONFIG_REL = ".truth/design-docs.toml"
+CAPTURED_REL = ".truth/sources"
+
+TOP_KEYS = {"schema", "ledger", "pipeline_scripts", "page", "read_tools", "public_locators", "private_models",
+            "max_rounds", "max_no", "leak_words", "commit_answers", "dim_trigger", "sources_dir",
+            "commit_register", "roots", "owner", "stakeholders"}
+STK_KEYS = {"handle", "role", "signs", "channel"}
+VALUED = ("--repo", "--slug", "--only", "--gate")
+BOOLEAN = ("--signoff", "--handoff-dashboard", "--handoff", "--check")
+
+
+class Usage(Exception):
+    """A usage refusal, a missing or unreadable input, or a bad config: exit 2."""
+
+
+def one_line(text):
+    text = " ".join(str(text).split())
+    return text[:200]
+
+
+# ---------------------------------------------------------------- command line
+def parse_argv(argv):
+    """Strict parse of the whole argv before any write. Returns (mode, flags)."""
+    for t in argv:
+        if t in ("-h", "--help"):
+            raise Usage("no help text; see the skill")
+    flags = {}
+    i = 0
+    while i < len(argv):
+        t = argv[i]
+        if not t.startswith("-") or t == "-":
+            raise Usage("bare argument " + one_line(t))
+        if t in VALUED:
+            if t in flags:
+                raise Usage("flag given twice: " + t)
+            if i + 1 >= len(argv) or argv[i + 1].startswith("-"):
+                raise Usage("flag needs a value: " + t)
+            flags[t] = argv[i + 1]
+            i += 2
+        elif t in BOOLEAN:
+            if t in flags:
+                raise Usage("flag given twice: " + t)
+            flags[t] = True
+            i += 1
+        else:
+            raise Usage("unknown flag " + one_line(t))
+    if "--repo" not in flags:
+        raise Usage("--repo is required")
+    if "--slug" not in flags:
+        raise Usage("--slug is required")
+    if not SLUG_RE.fullmatch(flags["--slug"]):
+        raise Usage("--slug is not a plain name")
+    modes = [m for m in ("--only", "--gate", "--signoff", "--handoff-dashboard", "--handoff") if m in flags]
+    if len(modes) > 1:
+        raise Usage("modes exclude each other: " + " ".join(modes))
+    if "--check" in flags and "--handoff" not in flags:
+        raise Usage("--check belongs to --handoff")
+    if "--only" in flags and flags["--only"] not in GROUPS:
+        raise Usage("--only takes one of " + ", ".join(GROUPS))
+    if "--gate" in flags and flags["--gate"] != "sources":
+        raise Usage("--gate takes only sources")
+    mode = modes[0][2:] if modes else "full"
+    return mode, flags
+
+
+# ---------------------------------------------------------------- config
+def is_int(v):
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def safe_rel(value, key):
+    if not isinstance(value, str) or value == "" or "\x00" in value:
+        raise Usage("config: " + key + " must be a folder path")
+    if value.startswith("/") or value.startswith("\\") or re.match(r"^[A-Za-z]:", value):
+        raise Usage("config: " + key + " must be repo-relative")
+    parts = value.replace("\\", "/").split("/")
+    if ".." in parts:
+        raise Usage("config: " + key + " must not hold ..")
+    return value
+
+
+def str_list(v, key):
+    if not isinstance(v, list) or not all(isinstance(x, str) for x in v):
+        raise Usage("config: " + key + " must be a list of strings")
+    return list(v)
+
+
+def load_config(repo):
+    path = os.path.join(repo, CONFIG_REL)
+    if tomllib is None:
+        raise Usage("this python has no tomllib")
+    try:
+        with open(path, "rb") as fh:
+            data = tomllib.loads(fh.read().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError):
+        raise Usage("config file .truth/design-docs.toml missing or invalid")
+    if not isinstance(data, dict):
+        raise Usage("config is not a table")
+    for k in data:
+        if k not in TOP_KEYS:
+            raise Usage("config: unknown key " + one_line(k))
+    if data.get("schema") != SCHEMA:
+        raise Usage("config: schema must be " + SCHEMA)
+    cfg = {}
+    for key, default in (("ledger", False), ("commit_answers", False), ("commit_register", False)):
+        v = data.get(key, default)
+        if not isinstance(v, bool):
+            raise Usage("config: " + key + " must be true or false")
+        cfg[key] = v
+    cfg["pipeline_scripts"] = safe_rel(data.get("pipeline_scripts", "skills/pipeline/scripts"), "pipeline_scripts")
+    cfg["page"] = safe_rel(data.get("page", "docs/design/build-dashboard.html"), "page")
+    cfg["sources_dir"] = safe_rel(data.get("sources_dir", "docs/design/sources"), "sources_dir")
+    for key in ("read_tools", "public_locators", "private_models"):
+        cfg[key] = str_list(data.get(key, []), key)
+    for key, default, floor in (("max_rounds", 5, 1), ("max_no", 3, 1), ("leak_words", 8, 6)):
+        v = data.get(key, default)
+        if not is_int(v) or v < floor:
+            raise Usage("config: " + key + " must be an integer of at least " + str(floor))
+        cfg[key] = v
+    dt = data.get("dim_trigger", 3)
+    if not ((is_int(dt) and dt >= 0) or dt == "off"):
+        raise Usage("config: dim_trigger must be an integer of 0 or more, or off")
+    cfg["dim_trigger"] = dt
+    roots = data.get("roots", {})
+    if not isinstance(roots, dict):
+        raise Usage("config: roots must be a table")
+    cfg["roots"] = {}
+    for alias, folder in roots.items():
+        if not ALIAS_RE.fullmatch(alias):
+            raise Usage("config: bad root alias")
+        cfg["roots"][alias] = safe_rel(folder, "roots." + alias)
+    owner = data.get("owner")
+    if not isinstance(owner, dict) or set(owner) != {"handle"}:
+        raise Usage("config: [owner] must hold exactly handle")
+    handles = []
+
+    def handle(h):
+        if not isinstance(h, str) or not HANDLE_RE.fullmatch(h) or h == "adv":
+            raise Usage("config: bad handle")
+        if h in handles:
+            raise Usage("config: duplicate handle")
+        handles.append(h)
+
+    handle(owner["handle"])
+    cfg["owner"] = owner["handle"]
+    stk = data.get("stakeholders", [])
+    if not isinstance(stk, list):
+        raise Usage("config: stakeholders must be an array of tables")
+    cfg["stakeholders"] = []
+    for s in stk:
+        if not isinstance(s, dict) or "handle" not in s or not set(s) <= STK_KEYS:
+            raise Usage("config: bad stakeholder table")
+        handle(s["handle"])
+        for k in ("role", "channel"):
+            if k in s and not isinstance(s[k], str):
+                raise Usage("config: stakeholder " + k + " must be a string")
+        signs = s.get("signs", [])
+        if signs != "all":
+            if not isinstance(signs, list) or not all(isinstance(x, str) and ELEMENT_RE.fullmatch(x) for x in signs):
+                raise Usage("config: stakeholder signs must be all or a list of element ids")
+        cfg["stakeholders"].append({"handle": s["handle"], "signs": signs})
+    real_repo = os.path.realpath(repo)
+    sd = os.path.realpath(os.path.join(repo, cfg["sources_dir"]))
+    if sd != real_repo and not sd.startswith(real_repo + os.sep):
+        raise Usage("config: sources_dir leaves the repo")
+    if cfg["ledger"]:
+        ps = os.path.join(repo, cfg["pipeline_scripts"])
+        for name in ("ledger.py", "gate_phase.py"):
+            if not os.path.isfile(os.path.join(ps, name)):
+                raise Usage("config: ledger = true but pipeline_scripts lacks " + name)
+    return cfg
+
+
+# ---------------------------------------------------------------- the index
+def read_index(path):
+    """The index lines as dicts, in order. A missing file is empty. An unparsable line is unreadable input."""
+    if not os.path.lexists(path):
+        return []
+    if not os.path.isfile(path):
+        raise Usage("the index is not a regular file")
+    try:
+        with open(path, "rb") as fh:
+            text = fh.read().decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        raise Usage("the index is unreadable")
+    lines = []
+    parts = text.split("\n")
+    if text.endswith("\n"):
+        parts = parts[:-1]
+    elif not text:
+        parts = []
+    for ln in parts:
+        try:
+            obj = json.loads(ln)
+        except ValueError:
+            raise Usage("the index holds a line that is not JSON")
+        if not isinstance(obj, dict) or not isinstance(obj.get("id"), str):
+            raise Usage("the index holds a line that is not an object with an id")
+        lines.append(obj)
+    return lines
+
+
+# ---------------------------------------------------------------- reading the repo
+def sha_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_file(path):
+    try:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
+        return None
+
+
+def direct_files(repo, rel_dir, suffix=None):
+    """Repo-relative paths of the regular files directly in rel_dir, sorted."""
+    full = os.path.join(repo, rel_dir)
+    out = []
+    try:
+        names = sorted(os.listdir(full))
+    except OSError:
+        return out
+    for n in names:
+        if suffix is not None and not n.endswith(suffix):
+            continue
+        if os.path.isfile(os.path.join(full, n)):
+            out.append(rel_dir + "/" + n)
+    return out
+
+
+def tree_files(repo, rel_dir):
+    """Repo-relative paths of every regular file under rel_dir, sorted."""
+    out = []
+    base = os.path.join(repo, rel_dir)
+    for root, dirs, files in os.walk(base):
+        dirs.sort()
+        for n in sorted(files):
+            full = os.path.join(root, n)
+            if os.path.isfile(full):
+                rel = os.path.relpath(full, repo).replace(os.sep, "/")
+                out.append(rel)
+    return sorted(out)
+
+
+def captured_files(repo):
+    """[(id, repo-relative path)] for each captured file in .truth/sources, sorted by path."""
+    out = []
+    for rel in direct_files(repo, CAPTURED_REL):
+        m = CAPTURED_RE.fullmatch(rel.rsplit("/", 1)[1])
+        if m:
+            out.append((m.group(1), rel))
+    return out
+
+
+def index_rel(cfg):
+    return cfg["sources_dir"].replace("\\", "/").rstrip("/") + "/index.jsonl"
+
+
+def page_bytes(repo, cfg):
+    """The page's bytes with the data block between the markers replaced by one newline; raw when the page
+    lacks exactly one marker pair. None when the page is absent."""
+    raw = read_file(os.path.join(repo, cfg["page"]))
+    if raw is None or not os.path.isfile(os.path.join(repo, cfg["page"])):
+        return None
+    if raw.count(PAGE_BEGIN) == 1 and raw.count(PAGE_END) == 1:
+        a = raw.index(PAGE_BEGIN) + len(PAGE_BEGIN)
+        b = raw.index(PAGE_END)
+        if a <= b:
+            return raw[:a] + b"\n" + raw[b:]
+    return raw
+
+
+# ---------------------------------------------------------------- fingerprints
+def read_set(repo, cfg, group):
+    """The repo-relative files one group reads (the page is handled apart), sorted, each once."""
+    config = [CONFIG_REL]
+    index = [index_rel(cfg)]
+    captured = [rel for _, rel in captured_files(repo)]
+    design = direct_files(repo, "docs/design", ".md")
+    decisions = tree_files(repo, "docs/decisions")
+    cos = tree_files(repo, ".truth/design-cos")
+    register = config + index + cos + decisions + design
+    rounds = register + tree_files(repo, "docs/design/rounds") + tree_files(repo, ".truth/design-rounds")
+    if group == "sources":
+        files = config + index + captured
+    elif group == "register":
+        files = register
+    elif group == "elements":
+        files = design + decisions
+    elif group == "rounds":
+        files = rounds
+    else:
+        files = rounds + captured
+    return sorted(set(f for f in files if os.path.isfile(os.path.join(repo, f))))
+
+
+def fingerprint(repo, cfg, group):
+    lines = []
+    for rel in read_set(repo, cfg, group):
+        data = read_file(os.path.join(repo, rel))
+        if data is None:
+            continue
+        lines.append(rel + " " + sha_bytes(data))
+    if group in ("rounds", "privacy"):
+        page = page_bytes(repo, cfg)
+        if page is not None:
+            lines.append(cfg["page"].replace("\\", "/") + " " + sha_bytes(page))
+    lines.sort()
+    return sha_bytes(("\n".join(lines)).encode("utf-8"))
+
+
+# ---------------------------------------------------------------- the sources group
+def count_lines(data):
+    n = data.count(b"\n")
+    if data and not data.endswith(b"\n"):
+        n += 1
+    return n
+
+
+def check_sources(repo, cfg):
+    """Findings, notes and rows of the sources group (R-DDS-08, R-DDS-10)."""
+    irel = index_rel(cfg)
+    lines = read_index(os.path.join(repo, irel))
+    findings, notes = set(), set()
+    first, seen_twice = {}, set()
+    superseded = set()
+    for o in lines:
+        sid = o["id"]
+        if sid in first:
+            seen_twice.add(sid)
+        else:
+            first[sid] = o
+        sup = o.get("supersedes")
+        if isinstance(sup, str):
+            superseded.add(sup)
+    for sid in seen_twice:
+        findings.add((irel, sid, "duplicate_id", "the index holds this id on more than one line"))
+    # reader_off_list: a private line whose model the config does not list
+    for o in lines:
+        kind, locator = o.get("kind"), o.get("locator")
+        public = (kind != "session" and isinstance(locator, str) and o.get("class") == "public"
+                  and any(fnmatch.fnmatchcase(locator, p) for p in cfg["public_locators"]))
+        if not public and o.get("model") not in cfg["private_models"]:
+            findings.add((irel, o["id"], "reader_off_list", "the reading model is not in private_models"))
+    # the captured files against the first line of each id
+    by_id = {}
+    for sid, rel in captured_files(repo):
+        by_id.setdefault(sid, []).append(rel)
+    rows = []
+    for sid in sorted(first):
+        paths = by_id.get(sid, [])
+        want = first[sid].get("sha256")
+        if not paths:
+            rows.append({"id": sid, "state": "not_here"})
+            continue
+        state = "ok"
+        for rel in paths:
+            data = read_file(os.path.join(repo, rel))
+            if data is None or sha_bytes(data) != want:
+                state = "changed"
+                findings.add((rel, sid, "hash_mismatch", "the captured bytes differ from the pinned sha256"))
+        rows.append({"id": sid, "state": state})
+    # cites in the design docs, the decisions and the people file
+    cite_files = (direct_files(repo, "docs/design", ".md") + direct_files(repo, "docs/decisions")
+                  + direct_files(repo, ".truth/design-cos"))
+    counts = {}
+    for rel in cite_files:
+        data = read_file(os.path.join(repo, rel))
+        if data is None:
+            continue
+        text = data.decode("utf-8", "replace")
+        for m in CITE_RE.finditer(text):
+            sid = m.group(1)
+            a = int(m.group(2))
+            b = int(m.group(3)) if m.group(3) is not None else a
+            lineno = text.count("\n", 0, m.start()) + 1
+            if sid not in first:
+                findings.add((rel, sid, "unknown_source", "no index line holds this id"))
+            if a < 1 or a > b:
+                findings.add((rel, sid, "range_past_end", "the cited line range is empty or reversed"))
+            elif sid in first and by_id.get(sid):
+                if sid not in counts:
+                    cap = read_file(os.path.join(repo, by_id[sid][0]))
+                    counts[sid] = count_lines(cap) if cap is not None else None
+                if counts[sid] is not None and b > counts[sid]:
+                    findings.add((rel, sid, "range_past_end", "the cited line range runs past the captured file"))
+            if sid in superseded:
+                notes.add((rel, sid, "may_be_stale",
+                           "line %d cites a source that a later pin replaced" % lineno))
+    to_list = lambda s: [{"file": f, "id": i, "code": c, "detail": d} for f, i, c, d in sorted(s, key=lambda t: t[:3] + (t[3],))]
+    return to_list(findings), to_list(notes), rows
+
+
+def empty_group(repo, cfg):
+    """The register, elements, rounds and privacy groups have no checks yet: nothing found."""
+    return [], [], []
+
+
+# ---------------------------------------------------------------- the result file
+def result_path(repo, slug):
+    return os.path.join(repo, ".truth", "design-checks", slug + ".json")
+
+
+def read_result(repo, slug):
+    """The stored groups of a valid result file: {name: {ok, fingerprint}}. Corrupt or foreign reads empty."""
+    raw = read_file(result_path(repo, slug))
+    if raw is None:
+        return {}
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return {}
+    if not isinstance(obj, dict) or obj.get("schema") != RESULT_SCHEMA or not isinstance(obj.get("groups"), dict):
+        return {}
+    out = {}
+    for name, g in obj["groups"].items():
+        if (name in GROUPS and isinstance(g, dict) and isinstance(g.get("ok"), bool)
+                and isinstance(g.get("fingerprint"), str) and HEX64_RE.fullmatch(g["fingerprint"])):
+            out[name] = {"ok": g["ok"], "fingerprint": g["fingerprint"]}
+    return out
+
+
+def group_closed(repo, cfg, slug, group):
+    """The step-gate reader: a group counts closed when the result file holds it ok with the fingerprint
+    the bytes on disk give now."""
+    g = read_result(repo, slug).get(group)
+    return bool(g and g["ok"] and g["fingerprint"] == fingerprint(repo, cfg, group))
+
+
+def ensure_gitignore(repo):
+    path = os.path.join(repo, ".truth", ".gitignore")
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+        exists = True
+    except FileNotFoundError:
+        raw, exists = b"", False
+    have = set(x.strip() for x in raw.decode("utf-8", "replace").splitlines())
+    missing = [x for x in GITIGNORE_LINES if x not in have]
+    if exists and not missing:
+        return
+    add = "".join(x + "\n" for x in missing).encode("utf-8")
+    if raw and not raw.endswith(b"\n"):
+        add = b"\n" + add
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "ab") as fh:
+        fh.write(add)
+
+
+def write_result(repo, slug, ran):
+    """Merge the groups that ran into the stored ones and write the file atomically. ran: {name: {ok, fingerprint}}."""
+    groups = read_result(repo, slug)
+    groups.update(ran)
+    now = datetime.datetime.now().astimezone().replace(microsecond=0)
+    body = {"schema": RESULT_SCHEMA, "at": now.isoformat(),
+            "groups": {k: groups[k] for k in sorted(groups)}}
+    ensure_gitignore(repo)
+    path = result_path(repo, slug)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp-%d" % os.getpid()
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write((json.dumps(body, sort_keys=True) + "\n").encode("utf-8"))
+        os.replace(tmp, path)
+    finally:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+
+
+# ---------------------------------------------------------------- modes
+def run_groups(repo, cfg, slug, names):
+    findings, notes, rows = [], [], []
+    ran = {}
+    for name in names:
+        if name == "sources":
+            f, n, r = check_sources(repo, cfg)
+            rows = r
+        else:
+            f, n, r = empty_group(repo, cfg)
+        findings += f
+        notes += n
+        ran[name] = {"ok": not f, "fingerprint": fingerprint(repo, cfg, name)}
+    write_result(repo, slug, ran)
+    key = lambda e: (e["file"], e["id"], e["code"])
+    findings.sort(key=key)
+    notes.sort(key=key)
+    code = 1 if findings else 0
+    return code, {"ok": code == 0, "exit": code, "findings": findings, "notes": notes, "rows": rows}
+
+
+def python3_path():
+    exe = sys.executable
+    if exe and PY3_RE.match(os.path.basename(exe)):
+        return exe
+    found = shutil.which("python3")
+    if not found:
+        raise Usage("no python3 on the path to run the checker")
+    return found
+
+
+def gate_sources(repo, cfg, slug):
+    if not cfg["ledger"]:
+        raise Usage("--gate needs ledger = true in the config")
+    inputs = direct_files(repo, "docs/design", ".md")
+    irel = index_rel(cfg)
+    if os.path.isfile(os.path.join(repo, irel)):
+        inputs.append(irel)
+    inputs += [rel for _, rel in captured_files(repo)]
+    if not inputs:
+        raise Usage("nothing to gate: no design doc, index or captured file")
+    py = python3_path()
+    driver = os.path.join(repo, cfg["pipeline_scripts"], "gate_phase.py")
+    me = os.path.join(os.path.dirname(os.path.abspath(__file__)), "design_check.py")
+    argv = [py, "-I", driver, "--repo", repo, "--slug", slug, "--stage", "design-sources"]
+    for rel in inputs:
+        argv += ["--input", rel]
+    argv += ["--", py, "-I", me, "--repo", repo, "--slug", slug, "--only", "sources"]
+    try:
+        proc = subprocess.run(argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, shell=False)
+    except OSError:
+        raise Usage("the gate driver could not start")
+    out = proc.stdout.decode("utf-8", "replace").strip()
+    if proc.returncode not in (0, 1) or not out or "\n" in out:
+        raise Usage("the gate driver gave no single answer line (exit %d)" % proc.returncode)
+    try:
+        ans = json.loads(out)
+    except ValueError:
+        raise Usage("the gate driver answer is not JSON")
+    return proc.returncode, ans
+
+
+def main(argv):
+    mode, flags = parse_argv(argv)
+    repo = flags["--repo"]
+    if not os.path.isdir(repo):
+        raise Usage("--repo is not an existing directory")
+    slug = flags["--slug"]
+    cfg = load_config(repo)
+    if mode in ("signoff", "handoff", "handoff-dashboard"):
+        raise Usage("--" + mode + (" --check" if "--check" in flags else "") + " is not built in this release")
+    if mode == "gate":
+        return gate_sources(repo, cfg, slug)
+    names = [flags["--only"]] if mode == "only" else list(GROUPS)
+    return run_groups(repo, cfg, slug, names)
+
+
+def run():
+    try:
+        code, ans = main(sys.argv[1:])
+    except Usage as e:
+        sys.stderr.write("design_check.py: " + one_line(e) + "\n")
+        return 2
+    except Exception as e:  # never a traceback
+        sys.stderr.write("design_check.py: internal fault " + type(e).__name__ + "\n")
+        return 2
+    sys.stdout.write(json.dumps(ans, sort_keys=True) + "\n")
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(run())
