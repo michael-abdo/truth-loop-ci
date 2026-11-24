@@ -2012,6 +2012,238 @@ def test_selftest_dom_double_with_one_planted_fault_reads_no(domw, name):
     assert not check(domw, ref, shim), "the double with the fault %r still reads as a browser does on %s" % (name, ref)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Self-tests of the MODEL (a test double built at run time, never the target): the control says YES on every claim row, each
+# planted fault says NO for its own reason, and the qa-side worlds hold the stored inputs the claim talks about. Together they
+# show the live path (DASHRUN, page reader, DOM double, verdict) can say YES and can say NO while `dashboard.py` stands absent.
+# ---------------------------------------------------------------------------------------------------------
+# (planted fault, model world, claim row) -> a piece of the problem the verdict must name for it
+NEEDLES = {
+    ("text-count-passed", "d12", "48a"): "staging: text 'passed 12/12' holds a digit",
+    ("b_o-count-12", "d12", "48a"): "staging: text 'passed 12' holds a digit",
+    ("span-only-count", "d12", "48a"): "staging: span text 'passed 12/12', block text 'passed'",
+    ("text-count-failed", "fail", "48b"): "staging: text 'failed 1' holds a digit",
+    ("mike-test-from-staging", "fail", "48b"): "mike-test: color 'red', want 'grey'",
+    ("text-blocked-count", "fail", "48g-blocked"): "staging: text 'blocked 1' holds 'blocked'",
+    ("skip-rehash", "bj", "48c"): "staging: color 'green', want 'amber'",
+    ("text-false-positive", "fp", "48g-fp"): "mike-test: text 'failed false_positive 1' holds 'false_positive'",
+    ("report-false-positive", "fp", "48g-fp"): "mike-test: text 'failed false_positive 1' holds 'false_positive'",
+    ("qa-checks-chip", "dw", "48f-dw"): "a span bears data-chip-phase 'qa-checks'",
+    ("qa-checks-row-hidden", "dw", "48f-dw"): "other_rows lacks 'qa-checks'",
+    (None, "pw-no-ej", "48d-iii"): "staging: color 'green', want 'amber'",
+    (None, "pw-no-mt", "48e-mt"): "mike-test: color 'green', want 'amber'",
+}
+# a problem that must NOT appear: a hidden row is not a painted chip (no span bears the phase)
+ABSENT = {("qa-checks-row-hidden", "dw", "48f-dw"): "a span bears data-chip-phase"}
+# the stored B_f mutants whose fault sits in the qa side (a gate call), by the model world that makes each
+QA_WORLD_OF = {"pw-staging-without-ej": "pw-no-ej", "pw-mike-test-without-mt": "pw-no-mt", "pw-inputs-other-order": "pw-order"}
+# the control world each qa fault world differs from by its stored inputs only
+TWIN_OF = {"pw-no-ej": "ej", "pw-no-mt": "mt-edit"}
+LEDGER_ORDER = [BJ_PATH, EJ_PATH, RJ_PATH, CF_PATH]  # the real ledger stores a row's inputs sorted by path
+S4_ORDER = [CF_PATH, BJ_PATH, RJ_PATH, EJ_PATH]  # the staging inputs in spec order S4 (the doc's row 48d(iv) walks this order)
+
+
+def expect_no(problems, needle, absent=None):
+    """What a fault row needs to read NO: some problem, one of them naming the fault's own reason (and none the `absent` one)."""
+    assert problems, "the live path read YES: it found no problem"
+    assert any(needle in p for p in problems), "no problem holds %r: %s" % (needle, problems)
+    assert not (absent and any(absent in p for p in problems)), "a problem holds %r: %s" % (absent, problems)
+
+
+def stored_inputs(w, stage):
+    """The input paths of the newest `stage` row, in the order the ledger stored them (read from the file, never from the code
+    under test)."""
+    return [e["path"] for e in json.loads(w.ledger_rows(stage)[-1]["inputs"])]
+
+
+@pytest.mark.parametrize("world,row", MODEL_ROWS, ids=["%s/%s" % r for r in MODEL_ROWS])
+def test_selftest_the_model_control_reads_yes_on_every_claim_row(mworld, mtree, world, row):
+    """@claim C-STAGE-48 self-test: the live path says YES to a correct dashboard on this world and claim row."""
+    got = model_problems(mworld, mtree, None, world, row)
+    assert got == [], got
+
+
+@pytest.mark.parametrize("fault,world,row", FAULT_ROWS, ids=["%s/%s/%s" % r for r in FAULT_ROWS])
+def test_selftest_the_model_with_one_planted_fault_reads_no_for_its_own_reason(mworld, mtree, fault, world, row):
+    """@claim C-STAGE-48 self-test: the live path says NO to this planted fault, naming the reason that fault stands for."""
+    got = model_problems(mworld, mtree, fault, world, row)
+    expect_no(got, NEEDLES[(fault, world, row)], ABSENT.get((fault, world, row)))
+
+
+def test_selftest_the_fault_tables_cover_the_fourteen_stored_mutants():
+    """@claim C-STAGE-48 self-test: every mutant of the stored scenario has a model form (a planted edit, or a qa-side world)
+    and every fault row has a needle, so no fault reads NO for an unnamed reason."""
+    assert set(NEEDLES) == set(FAULT_ROWS)
+    assert set(FAULTS) | set(QA_WORLD_OF) == set(MUTANTS) and not (set(FAULTS) & set(QA_WORLD_OF))
+    assert len(MUTANTS) == 14 and len(FAULTS) == 11
+    assert all(w in MODEL_WORLDS for w in QA_WORLD_OF.values())
+    assert {f for f, _w, _r in FAULT_ROWS if f} == set(FAULTS)
+    assert {w for f, w, _r in FAULT_ROWS if f is None} == set(TWIN_OF)
+    assert set(QA_WORLD_OF.values()) - set(TWIN_OF) == {"pw-order"}
+
+
+def test_selftest_each_qa_fault_world_differs_from_its_twin_only_in_the_stored_inputs(mworld):
+    """@claim C-STAGE-48 self-test: the twin of a qa fault world reads YES on the same row and holds the same file bytes, so
+    the stored inputs alone make the difference between the YES and the NO."""
+    for fault, world, row in FAULT_ROWS:
+        if fault is not None:
+            continue
+        twin = TWIN_OF[world]
+        assert (twin, row) in MODEL_ROWS
+        a, b = mworld(world), mworld(twin)
+        for rel in (BJ_PATH, RJ_PATH, EJ_PATH, CF_PATH, MT_PATH):
+            assert a.exists(rel) == b.exists(rel), rel
+            assert not a.exists(rel) or a.read(rel) == b.read(rel), rel
+        assert stored_inputs(a, "staging" if world == "pw-no-ej" else "mike-test") != \
+            stored_inputs(b, "staging" if world == "pw-no-ej" else "mike-test")
+
+
+@pytest.mark.parametrize("world,stage,want", [
+    ("d12", "staging", LEDGER_ORDER),
+    ("pw-order", "staging", LEDGER_ORDER),
+    ("pw-no-ej", "staging", [BJ_PATH, RJ_PATH, CF_PATH]),
+    ("mt-green", "mike-test", [BJ_PATH, MT_PATH, CF_PATH]),
+    ("pw-no-mt", "mike-test", [BJ_PATH, CF_PATH]),
+], ids=lambda v: v if isinstance(v, str) else "")
+def test_selftest_the_model_worlds_store_the_inputs_the_claim_rows_need(mworld, world, stage, want):
+    """@claim C-STAGE-48 self-test: the real ledger stores these inputs (sorted by path) for the newest row of the stage."""
+    assert stored_inputs(mworld(world), stage) == want
+
+
+def test_selftest_the_other_order_world_stores_what_the_d12_world_stores_so_only_a_stored_sample_can_say_no(mworld, mtree):
+    """@claim C-STAGE-48 self-test: `pw-inputs-other-order` stays an equivalent mutant live (the real ledger sorts the inputs
+    the gate call lists), so it reads YES on the control; its NO lives in the stored sample alone."""
+    assert stored_inputs(mworld("pw-order"), "staging") == stored_inputs(mworld("d12"), "staging") == LEDGER_ORDER
+    assert model_problems(mworld, mtree, None, "pw-order", "48a") == []
+
+
+def test_selftest_row_48d_iv_conflict_the_stored_order_is_not_the_spec_order(mworld, mtree):
+    """@claim C-STAGE-48 the doc's row 48d(iv) wants the first missing path in S4 order (results.json); the real ledger stores
+    the staging inputs sorted by path, so a dashboard that walks the stored list names evidence.json first and the doc-exact
+    row reads RED on it (C-STAGE-46 keeps dashboard.py from knowing the qa file names, so it cannot know S4)."""
+    assert stored_inputs(mworld("d12"), "staging") == LEDGER_ORDER == sorted(S4_ORDER) != S4_ORDER
+    assert [p for p in LEDGER_ORDER if p.startswith(STAGING_DIR + "/")][0] == EJ_PATH
+    assert [p for p in S4_ORDER if p.startswith(STAGING_DIR + "/")][0] == RJ_PATH
+    got = model_problems(mworld, mtree, None, "removed", "48d-iv")
+    assert len(got) == 1 and ("does not name " + RJ_PATH) in got[0] and EJ_PATH in got[0], got
+
+
+def test_selftest_row_48d_iv_reads_yes_on_a_dashboard_that_lists_every_missing_input(mworld, mtree):
+    """@claim C-STAGE-48 the doc-exact row 48d(iv) can read YES: a dashboard whose reason lists every changed or missing stored
+    input names results.json, and that variant of the double still reads YES on every other claim row."""
+    got = model_problems(mworld, mtree, None, "removed", "48d-iv", variant="lists-every-input")
+    assert got == [], got
+    for world, row in MODEL_ROWS:
+        got = model_problems(mworld, mtree, None, world, row, variant="lists-every-input")
+        assert got == [], (world, row, got)
+
+
+def test_selftest_the_weak_row_48d_iv_weak_reads_no_on_a_reason_naming_no_staging_path(mworld, mtree):
+    """@claim C-STAGE-48 the weak form of 48d(iv) can say NO: a reason naming a path outside the staging folder reads red."""
+    ob = observe(mworld("removed"), "model-removed", tree=mtree())
+    assert check_row("48d-iv-weak", ob) == []
+    amber = dict(ob["block"]["staging"], reason="input missing " + BJ_PATH, text="stale: input missing " + BJ_PATH)
+    bad = dict(ob, block=dict(ob["block"], staging=amber), spans=dict(ob["spans"], staging=[["amber", amber["text"]]]))
+    got = check_row("48d-iv-weak", bad)
+    assert any("names no path under " + STAGING_DIR + "/" in p for p in got), got
+
+
+class _FakeLedger:
+    """Only the ledger call of `mgate` (a duck-typed world: this stands for the ledger process, the system boundary)."""
+
+    def __init__(self, rc):
+        self.rc = rc
+
+    def lg(self, *args):
+        return K.Res(self.rc, b"", b"")
+
+
+def test_selftest_the_model_gate_helper_wants_exit_0_for_pass_and_1_for_fail():
+    """@claim C-STAGE-48 self-test: `mgate` reads any other exit code as a broken premise, never as a quiet pass."""
+    mgate(_FakeLedger(0), "staging", "pass", [])
+    mgate(_FakeLedger(1), "staging", "fail", [])
+    for rc, status in ((1, "pass"), (2, "pass"), (0, "fail"), (2, "fail")):
+        with pytest.raises(AssertionError, match="MODEL premise"):
+            mgate(_FakeLedger(rc), "staging", status, [])
+
+
+def test_selftest_the_model_gate_helper_fails_on_a_real_ledger_refusal(tmp_path):
+    """@claim C-STAGE-48 self-test: a gate call on an input file that stands nowhere makes the real ledger exit 2 and writes no row."""
+    w = K.make_world(tmp_path / "w")
+    with pytest.raises(AssertionError, match="MODEL premise: the ledger gate call for staging exited 2, want 0"):
+        mgate(w, "staging", "pass", ["no/such/input.json"])
+    assert w.count("staging") == 0
+
+
+def test_selftest_a_model_edit_that_hits_nothing_or_twice_or_names_nothing_reads_as_an_error(tmp_path, monkeypatch):
+    """@claim C-STAGE-48 self-test: the null target of the planted model faults: a target absent from the file, a target found
+    twice and a ghost variant raise (and build nothing); a fault name no table holds raises too, never a quiet control."""
+    monkeypatch.setitem(FAULTS, "ghost", ("dash", "text that stands nowhere in the double", "x"))
+    monkeypatch.setitem(FAULTS, "twice", ("dash", "return", "x"))
+    monkeypatch.setitem(VARIANTS, "ghost-variant", ("page", "text that stands nowhere in the page", "x"))
+    for i, (fault, variant) in enumerate((("ghost", None), ("twice", None), (None, "ghost-variant"))):
+        with pytest.raises(P.NullTarget):
+            build_model(tmp_path / ("t%d" % i), fault, variant)
+        assert not (tmp_path / ("t%d" % i)).exists()
+    with pytest.raises(KeyError):
+        build_model(tmp_path / "k", "no-such-fault")
+
+
+def test_selftest_the_model_builder_writes_the_control_files_and_a_fault_changes_one_file(tmp_path):
+    """@claim C-STAGE-48 self-test: the control tree holds the double and the starter page as written; a fault of the double
+    changes dashboard.py only, a fault of the page changes the starter page only."""
+    def both(tree):
+        return Path(tree, "dashboard.py").read_text(encoding="utf-8"), Path(_starter(tree)).read_text(encoding="utf-8")
+    assert both(build_model(tmp_path / "c")) == (MODEL_DASH, MODEL_PAGE)
+    d, p = both(build_model(tmp_path / "d", "skip-rehash"))
+    assert d != MODEL_DASH and p == MODEL_PAGE
+    d, p = both(build_model(tmp_path / "p", "span-only-count"))
+    assert d == MODEL_DASH and p != MODEL_PAGE
+    d, p = both(build_model(tmp_path / "v", variant="lists-every-input"))
+    assert d != MODEL_DASH and p == MODEL_PAGE
+
+
+@pytest.mark.parametrize("table,name", [("FAULTS", n) for n in sorted(FAULTS)] + [("VARIANTS", n) for n in sorted(VARIANTS)],
+                         ids=lambda v: v)
+def test_selftest_each_planted_model_edit_hits_its_target_once_and_the_double_still_compiles(table, name):
+    """@claim C-STAGE-48 self-test: the target text of each planted model edit occurs once in its file; the edited double compiles."""
+    which, old, new = (FAULTS if table == "FAULTS" else VARIANTS)[name]
+    base = {"dash": MODEL_DASH, "page": MODEL_PAGE}[which]
+    assert base.count(old) == 1 and new != old
+    edited = P.edit_once(base, old, new)
+    assert edited != base
+    if which == "dash":
+        compile(edited, "dashboard.py", "exec")
+
+
+def test_selftest_a_verdict_that_accepts_everything_reads_yes_on_every_planted_fault_so_the_fault_rows_fail(mworld, mtree, monkeypatch):
+    """@claim C-STAGE-48 self-test (null oracle of the live path): with the verdict swapped for an accept-all, each planted fault
+    reads YES, and the check the fault rows use refuses that reading."""
+    monkeypatch.setitem(globals(), "judge_chips", lambda exp, obs: [])
+    for fault, world, row in FAULT_ROWS:
+        got = model_problems(mworld, mtree, fault, world, row)
+        assert got == [], (fault, world, row, got)
+        with pytest.raises(AssertionError):
+            expect_no(got, NEEDLES[(fault, world, row)])
+
+
+def test_selftest_a_verdict_that_refuses_everything_reads_red_on_the_control_rows(mworld, mtree, monkeypatch):
+    """@claim C-STAGE-48 self-test: with the verdict swapped for a refuse-all, the control reads NO on a good world, so the
+    control rows can fail."""
+    monkeypatch.setitem(globals(), "judge_chips", lambda exp, obs: ["refuses everything"])
+    for world, row in (("fresh", "48a-grey"), ("d12", "48a"), ("mt-red", "48e-red"), ("dw", "48f-dw")):
+        assert model_problems(mworld, mtree, None, world, row) == ["%s: refuses everything" % row]
+
+
+def test_selftest_expect_no_refuses_a_reading_without_the_needle_or_with_the_absent_word():
+    """@claim C-STAGE-48 self-test: the helper of the fault rows says NO to an empty list, a list without the needle and a list
+    holding the word that must stay out."""
+    expect_no(["a: x holds N"], "holds N")
+    for problems, needle, absent in (([], "x", None), (["a: other"], "holds N", None), (["a: holds N and Z"], "holds N", "Z")):
+        with pytest.raises(AssertionError):
+            expect_no(problems, needle, absent)
+
+
 # =========================================================================================================
 # Offline checks of the stored rows (read GREEN today, no dashboard needed): the doc guards, the seven offline properties over the stored
 # fixture, the reason each stored bad reads red, and the verdict's own table with planted faults of the verdict.
