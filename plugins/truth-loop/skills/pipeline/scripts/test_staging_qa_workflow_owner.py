@@ -1430,7 +1430,7 @@ def run_44h(base):
 
 # =====================================================================================================================
 # C-STAGE-45: with no qa arg the workflow stays today's (R-STAGE-33; E-STAGE-10, E-STAGE-11)
-#   45a..45g  the seven no-truth rows of C-TRUTH-21, PW against PW0 through one W-stub, nine record fields
+#   45a..45g  the seven no-truth rows of the Truth-gate workflow table (21a..21g), PW against PW0 through one W-stub, nine record fields
 #   45h       every other row the existing workflow tests run (r3, r4, r5, the 5a and 5d sweeps, the truth rows)
 #   45i       meta.phases: PW0's four entries plus four, no free variable      45j  the existing tests stay as they were
 #   45k       every line PW adds outside meta sits under a qa branch
@@ -1518,17 +1518,17 @@ def base_shape_problems(r0, tag, want=None, fields=False):
     return p.p
 
 
-# ---- 45a..45g: the seven no-truth rows of C-TRUTH-21 ---------------------------------------------------------------
+# ---- 45a..45g: the seven no-truth rows of the Truth-gate workflow table ----------------------------------------------
 LETTERS_45 = "abcdefg"
 
 
 def tg_row_45(letter):
-    """The `row` run of C-TRUTH-21 row 21<letter> (its `pair` run passes `truth` and belongs to 45h)."""
+    """The `row` run of the Truth-gate workflow table's row 21<letter> (its `pair` run passes `truth` and belongs to 45h)."""
     tg = old_suites()[3]
     rows = [r for r in gate_fixture(tg.FIX_21)["rows"] if r.get("row") == "21" + letter]
-    assert len(rows) == 1, "C-TRUTH-21 names one row 21%s, found %d" % (letter, len(rows))
+    assert len(rows) == 1, "the Truth-gate workflow table names one row 21%s, found %d" % (letter, len(rows))
     runs = dict(tg.runs_of(rows[0]))
-    assert "row" in runs, "C-TRUTH-21 row 21%s has no plain run" % letter
+    assert "row" in runs, "the Truth-gate workflow table's row 21%s has no plain run" % letter
     return runs["row"]
 
 
@@ -3089,7 +3089,7 @@ def test_c_stage_45_the_base_text_equals_the_digest_and_the_length_the_claims_na
 
 @pytest.mark.parametrize("letter", list("abcdefg"))
 def test_c_stage_45a_to_45g_with_qa_absent_the_record_equals_the_base_record(letter, w45):
-    """@claim C-STAGE-45 rows 45a..45g: for each of the seven no-truth rows of C-TRUTH-21, PW and PW0 run through one
+    """@claim C-STAGE-45 rows 45a..45g: for each of the seven no-truth rows of the Truth-gate workflow table (21a..21g), PW and PW0 run through one
     W-stub give the same nine fields (`returned` key by key, `calls` call by call, prompt, schema and label as full
     strings); PW0's own record holds the stop and the call count the base gives."""
     row_holds(w45, "45" + letter)
