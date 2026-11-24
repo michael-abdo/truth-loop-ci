@@ -2510,3 +2510,191 @@ def r43g():
         ("block no change lifts", "the staging row status", blocked),
         ("block keyed on the check file alone", "driver steps", on(2, cached)),
     ])
+
+
+# ---- C-STAGE-44: the stored rows --------------------------------------------------------------------------------------
+MUT44 = ["tier ignored, every tier acts as A", "tier A acting as B", "not_run entry with skipped true", "not_run entry with error set",
+         "not_run entry with status skipped", "not_run entry with a row id", "row written for a not_run phase",
+         "gate call made for a not_run phase", "agent step made for a not_run phase", "--build call made for a not_run phase",
+         "stopped_at of a not_run run set to one of the four", "bare existence test of the check file",
+         "count of [[ tables instead of [[check]] tables", "existence test on the default path while qa.checks names another",
+         "lint-red file read as no file"]
+SIM_CF1, SIM_CF0, SIM_CF0X = K.fh(cf_one()), K.fh(CF0), K.fh(CF0X)
+SIM_O = {s: {"phase": s, "status": st, "skipped": False, "error": None}
+         for s, st in (("spec", "pass"), ("spec-inspection", "pass"), ("dashboard-match", "not_run"))}
+
+
+def e_base():
+    return [en("spec", 1, "pass"), en("spec-inspection", 2, "pass")]
+
+
+def rows_base():
+    return {"spec": [rw(1, "pass", "spec ok", checker="spec_check.py")],
+            "spec-inspection": [rw(2, "pass", "spec inspection ok", checker="spec_check.py")]}
+
+
+def t_not_run(cf=None):
+    """A tier B or C run with no usable check file: the four qa entries read not_run, nothing else happens, the run goes on."""
+    ents = e_base() + [dict(NOT_RUN, phase="qa-checks"), dict(NOT_RUN, phase="qa-checks-inspection"), en("dashboard-match", None, "not_run"),
+                       dict(NOT_RUN, phase="staging"), dict(NOT_RUN, phase="mike-test")]
+    return sim_T(ents, None, [], rows_base(), None, None, cf, None, False)
+
+
+def t_refused(cf=None):
+    """A tier-A run with no check file: the qa-checks entry carries the refusal, no row lands, nothing after it runs."""
+    ents = e_base() + [en("qa-checks", None, None, False, "qa-checks: no check file at the path the run reads")]
+    return sim_T(ents, "qa-checks", [], rows_base(), None, None, cf, None, False)
+
+
+def t_lint_red(cf=SIM_CF):
+    """A run whose qa-checks gate reads a red lint: one fail row, the entry that names it, the run stops there."""
+    rows = rows_base()
+    rows["qa-checks"] = [rw(3, "fail", "qa lint: spec_moved QA-ACME-01", [(CFREL, cf), (K.World.SP, K.sha("the edited spec"))], ["spec_moved QA-ACME-01"])]
+    calls = [gate_call("qa-checks", (CFREL, K.World.SP), py("qa_check.py", "--ring", "0"))]
+    return sim_T(e_base() + [en("qa-checks", 3, "fail")], "qa-checks", calls, rows, None, None, cf, None, False)
+
+
+def t_one():
+    """A tier B or C run over CHECKS_1: the four phases run and the owner list names QA-ACME-01 only."""
+    T = t1(LIST1, SIM_CF1)
+    T["rows"]["staging"][0]["first"] = "qa: ring=1 checks=1 pass=1 fail=0 blocked=0 sha=%s" % SIM_CF1[:12]
+    return T
+
+
+def each(f):
+    """An edit that applies f to every call of a stored X: a code mutant acts on every tier alike."""
+    def g(X):
+        for T in X["calls"]:
+            f(T)
+    return g
+
+
+def swap(make):
+    """An edit that replaces every call of a stored X by a fresh T."""
+    def g(X):
+        X["calls"][:] = [make() for _ in X["calls"]]
+    return g
+
+
+def nr_edits():
+    """The bads a not_run X shares, one named mutant each: (mutant, why, edit over one T)."""
+    def written(T):
+        T["rows"]["staging"] = [rw(5, "pass", r1first(), [(CFREL, SIM_CF), (BJREL, SIM_BJ), (RJREL, SIM_RJ)])]
+        T["delta"]["staging"] = 1
+
+    def add(c):
+        return lambda T: T["calls"].append(c)
+
+    def upd(stage, **kw):
+        return lambda T: ent_of(T, stage).update(kw)
+
+    return {
+        "skipped": ("not_run entry with skipped true", "the qa-checks-inspection entry", upd("qa-checks-inspection", skipped=True)),
+        "error": ("not_run entry with error set", "the staging entry", upd("staging", error="staging: not run")),
+        "status": ("not_run entry with status skipped", "the mike-test entry", upd("mike-test", status="skipped")),
+        "rowid": ("not_run entry with a row id", "the qa-checks entry", upd("qa-checks", row_id=3)),
+        "row": ("row written for a not_run phase", "rows written for the four stages", written),
+        "gate": ("gate call made for a not_run phase", "gate calls for the four stages",
+                 add(gate_call("qa-checks", (CFREL, K.World.SP), py("qa_check.py", "--ring", "0")))),
+        "agent": ("agent step made for a not_run phase", "qa inspector, build-read and driver steps", add(cl("qa-inspector", marks=[MARKS[0]]))),
+        "build": ("--build call made for a not_run phase", "qa_check.py --build calls", add(build_call())),
+        "stop": ("stopped_at of a not_run run set to one of the four", "stopped_at", lambda T: T["returned"].update(stopped_at="staging")),
+        "owner": ("qa_owner.py call made for a not_run phase", "qa_owner.py calls", add(prepare_call())),
+        "ol": ("owner list returned by a not_run run", "owner_list reads a string", lambda T: T["returned"].update(owner_list=LIST)),
+        "base": ("a base entry changed by the qa branch", "should equal O's", upd("spec", skipped=True)),
+    }
+
+
+def pick(*keys):
+    ed = nr_edits()
+    return [(ed[k][0], ed[k][1], each(ed[k][2])) for k in keys]
+
+
+def r44a():
+    def red(f):
+        return each(lambda T: f(ent_of(T, "qa-checks")))
+
+    def row_(T):
+        T["rows"]["qa-checks"] = [rw(3, "fail", "qa lint: spec_moved QA-ACME-01", [(CFREL, SIM_CF)], ["spec_moved QA-ACME-01"])]
+        T["delta"]["qa-checks"] = 1
+
+    def after(T):
+        T["returned"]["phases"].append(dict(NOT_RUN, phase="qa-checks-inspection"))
+
+    return row("44a", {"calls": [t_refused(), t_refused()], "x": {}}, [
+        ("tier A acting as B", "stopped_at", swap(t_not_run)),
+        ("tier A acting as B", "a tier-A refusal reads not_run", lambda X: X["calls"].__setitem__(1, t_not_run())),
+        ("tier-A refusal returned as not_run", "a tier-A refusal reads not_run", red(lambda e: e.update(status="not_run"))),
+        ("tier-A refusal with a blank error", "non-blank text", red(lambda e: e.update(error="  "))),
+        ("tier-A refusal with skipped true", "the qa-checks entry skipped", red(lambda e: e.update(skipped=True))),
+        ("tier-A refusal carrying a row id", "the qa-checks entry row_id", red(lambda e: e.update(row_id=3))),
+        ("row written for a tier-A refusal", "qa-checks rows written", each(row_)),
+        ("entry after a tier-A refusal", "entry order", each(after)),
+        ("agent step after a tier-A refusal", "qa inspector, build-read and driver steps", each(lambda T: T["calls"].append(cl("qa-inspector", marks=[MARKS[0]])))),
+        ("--build call after a tier-A refusal", "qa_check.py --build calls", each(lambda T: T["calls"].append(build_call()))),
+    ])
+
+
+def nr_row(name, make, extra, keys):
+    return row(name, {"calls": [make() for _ in range(1 if name in ("44b", "44c") else 2)], "x": {"O": copy.deepcopy(SIM_O)}}, extra + pick(*keys))
+
+
+def r44b():
+    return nr_row("44b", t_not_run, [("tier ignored, every tier acts as A", "entry order", swap(t_refused))],
+                  ("skipped", "error", "status", "rowid", "row", "gate", "agent", "build", "stop", "owner", "ol", "base"))
+
+
+def r44c():
+    return nr_row("44c", t_not_run, [("tier ignored, every tier acts as A", "entry order", swap(t_refused))], ("row", "gate", "stop"))
+
+
+def r44d():
+    return nr_row("44d", lambda: t_not_run(SIM_CF0), [
+        ("tier ignored, every tier acts as A", "entry order", swap(lambda: t_lint_red(SIM_CF0))),
+        ("bare existence test of the check file", "entry order", swap(lambda: t_lint_red(SIM_CF0))),
+    ], ("skipped", "stop"))
+
+
+def r44e():
+    return nr_row("44e", lambda: t_not_run(SIM_CF0X), [
+        ("tier ignored, every tier acts as A", "entry order", swap(lambda: t_lint_red(SIM_CF0X))),
+        ("count of [[ tables instead of [[check]] tables", "the qa-checks entry", swap(lambda: t_lint_red(SIM_CF0X))),
+    ], ("agent", "row"))
+
+
+def r44f():
+    def drv(T):
+        T["calls"] = [c for c in T["calls"] if c["kind"] != "driver"]
+
+    return row("44f", {"calls": [t_one(), t_one()], "x": {}}, [
+        ("lint-green file with one check read as no file", "qa-checks rows written", swap(lambda: t_not_run(SIM_CF1))),
+        ("exempt tables counted as checks", "owner_list should hold exactly", each(lambda T: T["returned"].update(owner_list=LIST))),
+        ("driver step dropped from a run with checks", "driver steps", each(drv)),
+    ])
+
+
+def r44g():
+    def both(X):
+        X["calls"][0] = t_not_run()
+        X["calls"][1] = t1()
+
+    return row("44g", {"calls": [t1(), t_not_run(SIM_CF)], "x": {"O": copy.deepcopy(SIM_O)}}, [
+        ("existence test on the default path while qa.checks names another", "custom path run", both),
+        ("existence test on the default path while qa.checks names another", "default path run", lambda X: X["calls"].__setitem__(1, t1())),
+    ])
+
+
+def r44h():
+    def as_nr(X):
+        X["calls"][:] = [t_not_run(SIM_CF) for _ in X["calls"]]
+
+    def go_on(T):
+        T["returned"]["phases"].append(en("qa-checks-inspection", 4, "pass"))
+        T["returned"]["stopped_at"] = "mike-test"
+
+    return row("44h", {"calls": [t_lint_red(), t_lint_red()], "x": {}}, [
+        ("lint-red file read as no file", "stopped_at", as_nr),
+        ("red lint ignored, the inspection goes on", "the qa-checks-inspection entry", each(go_on)),
+        ("driver step after a red lint", "driver steps", each(lambda T: T["calls"].append(cl("driver", marks=[MARKS[2]])))),
+        ("lint-red row never written", "qa-checks rows written", each(lambda T: (T["rows"].__setitem__("qa-checks", []), T["delta"].__setitem__("qa-checks", 0)))),
+    ])
