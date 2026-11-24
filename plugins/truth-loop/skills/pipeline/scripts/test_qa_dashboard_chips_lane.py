@@ -1649,15 +1649,37 @@ FAULTS = {
     "qa-checks-chip": ("dash", '"dashboard-lint", "trail"]', '"dashboard-lint", "trail", "qa-checks"]'),
     "span-only-count": ("page", "chip.textContent = e.text;", 'chip.textContent = e.text + (e.color === "green" ? " 12/12" : "");'),
 }
+# a variant is a correct way to build the double that differs from the control: the reason lists EVERY stored input that
+# changed or went missing (a generic dashboard cannot know the spec order S4 of the staging inputs, and the ledger stores them
+# sorted by path), so a row that names the first missing input in S4 order reads YES on it.
+VARIANTS = {
+    "lists-every-input": ("dash", '''    for ent in stored:
+        full = os.path.join(repo, ent["path"])
+        if not os.path.isfile(full):
+            return "amber", "input missing " + ent["path"]
+        if sha(full) != ent["sha256"]:
+            return "amber", "input changed " + ent["path"]
+    return "green", None
+''', '''    why = []
+    for ent in stored:
+        full = os.path.join(repo, ent["path"])
+        if not os.path.isfile(full):
+            why.append("input missing " + ent["path"])
+        elif sha(full) != ent["sha256"]:
+            why.append("input changed " + ent["path"])
+    return ("amber", "; ".join(why)) if why else ("green", None)
+'''),
+}
 
 
-def build_model(root, fault=None):
-    """The MODEL under <root>/skills/pipeline/{scripts,templates}; `fault` plants one FAULTS edit (a target that occurs
-    zero or two times raises P.NullTarget, never a quiet no-op). Returns the scripts folder."""
+def build_model(root, fault=None, variant=None):
+    """The MODEL under <root>/skills/pipeline/{scripts,templates}; `fault` plants one FAULTS edit and `variant` one VARIANTS
+    edit (a target that occurs zero or two times raises P.NullTarget, never a quiet no-op). Returns the scripts folder."""
     texts = {"dash": MODEL_DASH, "page": MODEL_PAGE}
-    if fault is not None:
-        which, old, new = FAULTS[fault]
-        texts[which] = P.edit_once(texts[which], old, new)
+    for table, name in ((FAULTS, fault), (VARIANTS, variant)):
+        if name is not None:
+            which, old, new = table[name]
+            texts[which] = P.edit_once(texts[which], old, new)
     scripts = os.path.join(str(root), "skills", "pipeline", "scripts")
     tpl = os.path.join(str(root), "skills", "pipeline", "templates")
     os.makedirs(scripts)
@@ -1735,6 +1757,8 @@ def _dw(base):
 
 
 MODEL_WORLDS["dw"] = _dw
+# the qa-side fault "the staging gate call lists the inputs in another order" (B_f pw-inputs-other-order): same files, reverse order
+MODEL_WORLDS["pw-order"] = lambda base: _staging(base, inputs=[EJ_PATH, RJ_PATH, BJ_PATH, CF_PATH])
 
 # (model row, claim row it feeds): the control reads YES on every one
 MODEL_ROWS = [("fresh", "48a-grey"), ("d12", "48a"), ("fail", "48b"), ("same-bytes", "48c-control"), ("bj", "48c"),
@@ -1764,18 +1788,19 @@ def mworld(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def mtree(tmp_path_factory):
-    """A model tree per fault (None = the control), built once per run."""
+    """A model tree per (fault, variant) (None, None = the control), built once per run."""
     cache = {}
 
-    def get(fault=None):
-        if fault not in cache:
-            cache[fault] = build_model(tmp_path_factory.mktemp("mt-" + (fault or "control")) / "tree", fault)
-        return cache[fault]
+    def get(fault=None, variant=None):
+        key = (fault, variant)
+        if key not in cache:
+            cache[key] = build_model(tmp_path_factory.mktemp("mt-" + (fault or variant or "control")) / "tree", fault, variant)
+        return cache[key]
     return get
 
 
-def model_problems(mworld, mtree, fault, world, row):
-    ob = observe(mworld(world), "model-" + world, tree=mtree(fault))
+def model_problems(mworld, mtree, fault, world, row, variant=None):
+    ob = observe(mworld(world), "model-" + world, tree=mtree(fault, variant))
     return check_row(row, ob)
 
 
