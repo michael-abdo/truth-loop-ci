@@ -94,11 +94,11 @@
    "today": "red against the real scripts"
   },
   "59e": {
-   "setup": "not tested in this lane: the forbidden-key scan of the manifest is row 33b of another claim",
+   "setup": "no test here: the forbidden-key scan of the manifest is C-DDS-33 row 33b",
    "expect": "see the claim that owns it",
    "must_read_red": "see the claim that owns it",
    "tests": [],
-   "note": "not tested in this lane: the forbidden-key scan of the manifest is row 33b of another claim",
+   "note": "no test here: the forbidden-key scan of the manifest is C-DDS-33 row 33b",
    "today": "no test in this lane"
   },
   "59f": {
@@ -134,7 +134,7 @@
    "today": "red against the real scripts"
   },
   "59h": {
-   "setup": "after G7: the source index; with no page file; and in the layout-copy page flow in plain G, after G6 and `DC --handoff`",
+   "setup": "after G7: the source index; with no page file; and in the layout-copy page flow in plain G, after G6 and `DC --handoff` (not [D]: the layout copy's invented starter stands in; the real dashboard.py and starter are not used)",
    "expect": "the manifest holds `docs/design/sources/index.jsonl` and its sha256; with no page file a member whose key holds `page` carries JSON null; with the page it holds `docs/design/build-dashboard.html` and the sha256 of the test's stripped page",
    "must_read_red": "a source-index entry missing; a page hash taken over the raw page; a page member that is not null with no page",
    "tests": [
@@ -500,7 +500,7 @@
   "f59_no_confirms"
  ],
  "ways_without_mutant": [
-  "Violation way 'a forbidden key': the forbidden-key scan of the manifest is row 33b of another claim (row 59e)"
+  "Violation way 'a forbidden key': the forbidden-key scan of the manifest is C-DDS-33 row 33b (row 59e)"
  ],
  "lane_faults": {
   "stub_ok": {
@@ -519,7 +519,7 @@
    "tests_total": 9
   },
   "null_oracle": {
-   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 9 of 9 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f59_wrong_hash",
     "f59_reason_nohash",
@@ -531,5 +531,5 @@
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Two survivors read UNKNOWN until the claim names the keys (survivors below). Row 59e is the forbidden-key scan of another claim (row 33b) and this lane writes no test for it."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Two survivors read UNKNOWN until the claim names the keys (survivors below). Row 59e is the forbidden-key scan of C-DDS-33 (row 33b) and this lane writes no test for it."
 }
