@@ -9,7 +9,7 @@
 Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The only child process is the
 gate driver named by --gate. Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
 The result file .truth/design-checks/<slug>.json holds, per group, ok and a fingerprint of the bytes read.
-The sources group has its checks. The register, elements, rounds and privacy groups read ok for now.
+The sources and register groups have their checks. The elements, rounds and privacy groups read ok for now.
 """
 import datetime
 import fnmatch
@@ -435,8 +435,188 @@ def check_sources(repo, cfg):
 
 
 def empty_group(repo, cfg):
-    """The register, elements, rounds and privacy groups have no checks yet: nothing found."""
+    """The elements, rounds and privacy groups have no checks yet: nothing found."""
     return [], [], []
+
+
+# ---------------------------------------------------------------- the register group
+WAIVED_RE = re.compile(r"waived: ([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})")
+PARK_RE = re.compile(r"([0-9a-f]{64}) (\S+)#RSN-[0-9]{2,}")
+QUANT_WORDS = ("every", "all", "always", "never", "no")
+
+
+def text_of(repo, rel):
+    raw = read_file(os.path.join(repo, rel))
+    if raw is None or not os.path.isfile(os.path.join(repo, rel)):
+        return ""
+    return raw.decode("utf-8", "replace")
+
+
+def jsonl_objs(text):
+    out = []
+    for ln in text.split("\n"):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(o, dict):
+            out.append(o)
+    return out
+
+
+def md_blocks(text, ident_re, top):
+    """{id: lines} of the blocks whose heading matches ident_re; a block ends before the next heading of level
+    1 to `top`."""
+    lines = text.split("\n")
+    out = {}
+    heading = re.compile(r"^#{1,%d}\s" % top)
+    for i, ln in enumerate(lines):
+        m = ident_re.match(ln)
+        if m:
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if heading.match(lines[j]):
+                    end = j
+                    break
+            out.setdefault(m.group(1), lines[i:end])
+    return out
+
+
+def line_value(lines, name):
+    for ln in lines:
+        if ln.startswith(name + ":"):
+            return ln.split(":", 1)[1].strip()
+    return None
+
+
+def id_list(value):
+    return re.findall(r"[A-Z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+", value or "")
+
+
+def reason_hashes(text, ident):
+    """The block hashes (trailing blanks dropped, and kept) of the RSN block, or None."""
+    blocks = md_blocks(text, re.compile(r"^### (RSN-\d+)(?:\s|$)"), 3)
+    lines = blocks.get(ident)
+    if lines is None:
+        return None
+    kept = sha_bytes("\n".join(lines).encode("utf-8"))
+    trimmed = list(lines)
+    while trimmed and not trimmed[-1].strip():
+        trimmed.pop()
+    return {sha_bytes("\n".join(trimmed).encode("utf-8")), kept}
+
+
+def valid_waiver(repo, slug, text):
+    m = WAIVED_RE.fullmatch(text) if isinstance(text, str) else None
+    if not m:
+        return False
+    reasons_rel = ".truth/design-cos/" + slug + "-reasons.md"
+    if m.group(2) != reasons_rel:
+        return False
+    hashes = reason_hashes(text_of(repo, reasons_rel), m.group(3))
+    return hashes is not None and m.group(1) in hashes
+
+
+def check_register(repo, cfg, slug):
+    """Findings and notes of the register group. Each item reads {file, id, code, detail}."""
+    findings, notes = [], []
+
+    def add(into, rel, ident, code, detail):
+        into.append({"file": rel, "id": ident, "code": code, "detail": detail})
+
+    cos_rel = "docs/decisions/" + slug + "-cos-index.jsonl"
+    dec_rel = "docs/decisions/" + slug + "-decisions.md"
+    dim_rel = "docs/decisions/" + slug + "-dimensions.jsonl"
+    ppl_rel = ("docs/decisions/" + slug + "-people.md") if cfg.get("commit_register") else (
+        ".truth/design-cos/" + slug + "-people.md")
+    index = [o for o in jsonl_objs(text_of(repo, cos_rel)) if isinstance(o.get("id"), str)]
+    dec_text = text_of(repo, dec_rel)
+    decisions = md_blocks(dec_text, re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)"), 3)
+    dims = jsonl_objs(text_of(repo, dim_rel))
+    people = md_blocks(text_of(repo, ppl_rel), re.compile(r"^### ((?:VAL|CON)-[A-Za-z0-9]+-\d{2,})(?:\s|$)"), 3)
+    by_id = {o["id"]: o for o in index}
+
+    placed = set()
+    for lines in decisions.values():
+        placed.update(id_list(line_value(lines, "Concerns")))
+
+    for o in index:
+        ident = o["id"]
+        if ident.startswith("CON-ADV-"):
+            if o.get("status") != "confirmed":
+                add(notes, cos_rel, ident, "adv_unconfirmed", "the adversarial concern awaits the owner's confirm")
+        if "park" in o:
+            if not isinstance(o["park"], str) or not PARK_RE.fullmatch(o["park"].strip()):
+                add(findings, cos_rel, ident, "park_no_reason", "the park key holds no reason reference")
+        if ident.startswith("CON-") and not ident.startswith("CON-ADV-"):
+            if ident not in placed and "park" not in o:
+                add(findings, cos_rel, ident, "concern_unplaced", "no decision names this concern and it is not parked")
+
+    for ident, lines in decisions.items():
+        concerns = id_list(line_value(lines, "Concerns"))
+        if not concerns or any(c not in by_id for c in concerns):
+            add(findings, dec_rel, ident, "decision_no_concern", "the decision names no concern, or names one that is not in the register")
+        intent = line_value(lines, "Intent") or ""
+        words = set(w.casefold() for w in re.findall(r"[^\W_]+", intent))
+        if not any(q in words for q in QUANT_WORDS):
+            add(notes, dec_rel, ident, "advice_no_quantifier", "the intent holds none of every, all, always, never, no")
+
+    open_decisions = set(i for i, lines in decisions.items() if "Open" in lines)
+    for rel in direct_files(repo, "docs/design", ".md"):
+        text = text_of(repo, rel)
+        elements = md_blocks(text, re.compile(r"^#### (E-[A-Z0-9]+-\d{2,})(?:\s|$)"), 4)
+        seen_open = set()
+        for ln in text.split("\n"):
+            if ln.startswith("Cites:"):
+                for d in id_list(ln.split(":", 1)[1]):
+                    if d in open_decisions and d not in seen_open:
+                        seen_open.add(d)
+                        add(findings, rel, d, "decision_open_cited", "a design page cites a decision the owner has not confirmed")
+        for eid, lines in elements.items():
+            proposed = False
+            for d in id_list(line_value(lines, "Cites")):
+                dlines = decisions.get(d)
+                if dlines is None:
+                    continue
+                vals = set(id_list(line_value(dlines, "Values")))
+                for c in id_list(line_value(dlines, "Concerns")):
+                    blk = people.get(c)
+                    if blk is not None:
+                        vals.update(id_list(line_value(blk, "value")))
+                for v in vals:
+                    if v in by_id and by_id[v].get("status") == "proposed" and v.startswith("VAL-"):
+                        proposed = True
+            if proposed:
+                add(notes, rel, eid, "built_on_proposed", "this element rests on a value the person has not confirmed")
+
+    # the dimension gate
+    cons = sum(1 for o in index if o["id"].startswith("CON-"))
+    required = any(o.get("require") is True for o in dims)
+    trig = cfg.get("dim_trigger", 3)
+    on = required or (isinstance(trig, int) and not isinstance(trig, bool) and cons > trig)
+    valid_dim = any(isinstance(o.get("object"), str) and o["object"].strip() and isinstance(o.get("property"), str)
+                    and o["property"].strip() for o in dims)
+    waived = [o["waived"] for o in dims if isinstance(o.get("waived"), str)]
+    for ln in text_of(repo, dim_rel).split("\n"):
+        if WAIVED_RE.fullmatch(ln.strip()):
+            waived.append(ln.strip())
+    ok_waive = any(valid_waiver(repo, slug, w) for w in waived)
+    if on and not valid_dim and not ok_waive:
+        add(findings, dim_rel, "dimensions", "dimensions_missing", "the dimension gate is on and no dimension or valid waiver exists")
+    if (trig == 0 or trig == "off") and not ok_waive:
+        add(findings, dim_rel, "dim_trigger", "trigger_off_unwaived", "the trigger is off or zero and no valid waiver stands")
+
+    prev = 0
+    for o in dims:
+        if "round" in o and isinstance(o.get("id"), str) and o["id"].startswith("RND-"):
+            d, a, e = o.get("dims"), o.get("adv"), o.get("escapes")
+            if all(isinstance(x, int) and not isinstance(x, bool) for x in (d, a, e)):
+                if (d + a) - prev < e:
+                    add(findings, dim_rel, o["id"], "escape_unrecorded", "fewer new dimensions or adversarial concerns than escapes")
+                prev = d + a
+    return findings, notes, []
 
 
 # ---------------------------------------------------------------- the result file
@@ -518,6 +698,8 @@ def run_groups(repo, cfg, slug, names):
         if name == "sources":
             f, n, r = check_sources(repo, cfg)
             rows = r
+        elif name == "register":
+            f, n, r = check_register(repo, cfg, slug)
         else:
             f, n, r = empty_group(repo, cfg)
         findings += f
