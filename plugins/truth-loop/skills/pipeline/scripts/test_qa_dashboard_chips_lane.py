@@ -75,7 +75,11 @@ def need_dashboard(tree=None):
 
 
 def dashrun(w, tree=None):
-    """DASHRUN (claim 48, Scope): a fresh copy of the starter page in REPO, then `dashboard.py` on it. Returns the page bytes."""
+    """DASHRUN (claim 48, Scope): a fresh copy of the starter page in REPO, then `dashboard.py` on it. Returns the page bytes.
+
+    One step stands beyond the doc's DASHRUN text: the world's `.truth/ledger.db` goes first. R-DASH-03 says the dashboard
+    never opens or writes that file (a clone has none), so a run reads the same with or without it; the step is stricter, never weaker.
+    """
     need_dashboard(tree)
     db = w.p(".truth/ledger.db")
     if os.path.exists(db):
@@ -4573,6 +4577,997 @@ def test_the_world_helpers_run_the_base_workflow_once_for_claim_48(tmp_path):
     assert rec["calls"] and all(c["literal"] for c in rec["calls"]), "the replay left a call without an answer"
     assert not rec["workflow_calls"]
     assert len(d.w.ledger_rows()) > before, "the workflow added no ledger row"
+
+
+# ---- the recipe helpers: _tree_root, _starter, need_dashboard, guard, dashrun, g1, d12, fp_world (claim 48 Scope; claims 0.2 to 0.4) ----
+# `dashboard.py` and the starter page stand nowhere at base, so every live row stops at its guard and the helpers under the guard
+# have never run. The checks below run each helper re-executed from its source (`gx_ns`, one planted edit per run) on synthetic
+# plugin trees (a stub dashboard.py that records how it was called) and on kit fakes whose calls bind to the REAL signatures, so a
+# wrong call form, a wrong order or a dropped guard reads wrong now. Fakes sit at the edge only: the stub script, the kit's slow
+# calls, `shutil.which`. Expected values are the doc's literals and the checks' own, never read from the helpers under test.
+GX_FUNCS = [_tree_root, _starter, need_dashboard, dashrun, guard, g1, d12, fp_world]
+GX_SCRIPTS = "/x/plug/skills/pipeline/scripts"
+GX_OTHER = "/y/other/skills/pipeline/scripts"
+GX_TOOLS = ("dashboard.py", "gate_phase.py", "qa_check.py", "qa_owner.py", "pipeline.workflow.js")
+GX_RUN_MARK = b"<!-- stub run -->\n"
+GX_FP_PICKS = (("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"), ("QA-ACME-03", "pass", None))
+GX_BAD_OK_MODES = ("ok-false", "no-ok", "ok-one", "ok-str", "garbage", "list", "empty")
+
+# The stub dashboard.py of a synthetic tree: it records how it was called (next to itself), appends one line to the page it was
+# given, and answers in the mode named by `mode.txt`.
+GX_STUB = r'''import json, os, sys
+here = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(here, "mode.txt"), encoding="utf-8") as f:
+    mode = f.read().strip()
+args = sys.argv[1:]
+kv = dict(zip(args[0::2], args[1::2]))
+repo = kv.get("--repo", "")
+page = os.path.join(repo, kv.get("--page", ""))
+with open(page, "rb") as f:
+    before = f.read()
+rec = {"argv": args, "cwd": os.getcwd(), "isolated": sys.flags.isolated, "home": os.environ.get("HOME"),
+       "tmpdir": os.environ.get("TMPDIR"), "path0": os.environ.get("PATH", "").split(os.pathsep)[0],
+       "db_before": os.path.exists(os.path.join(repo, ".truth", "ledger.db")),
+       "jsonl_before": os.path.exists(os.path.join(repo, ".truth", "ledger.jsonl")),
+       "page_before": before.decode("utf-8", "replace"), "tree": here}
+with open(os.path.join(here, "record.json"), "w", encoding="utf-8") as f:
+    json.dump(rec, f)
+with open(page, "ab") as f:
+    f.write(b"<!-- stub run -->\n")
+OUT = {"ok": {"ok": True}, "ok-false": {"ok": False}, "ok-one": {"ok": 1}, "ok-str": {"ok": "true"}, "no-ok": {"fine": True}}
+if mode == "rc1":
+    sys.stderr.write("boom\n")
+    print(json.dumps({"ok": True}))
+    sys.exit(1)
+if mode in OUT:
+    print(json.dumps(OUT[mode]))
+elif mode == "garbage":
+    print("not json at all")
+elif mode == "list":
+    print("[1, 2]")
+'''
+
+
+def gx_ns(fn=None, old=None, new=None):
+    """The recipe helpers re-executed from their source in one copy of this module's names; `fn` holds one planted edit."""
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in GX_FUNCS])
+
+
+def gx_try(fn, *args, **kw):
+    """(answer, None) or (None, the exception): an exception, a `pytest.skip` or `pytest.fail` too, is an observation here."""
+    try:
+        return fn(*args, **kw), None
+    except (Exception, pytest.skip.Exception, pytest.fail.Exception) as e:  # noqa: BLE001
+        return None, e
+
+
+def gx_none(got, err):
+    """None when the call returned None without raising; else a short text."""
+    if err is not None:
+        return dwx_raised_text(err)
+    return None if got is None else "returned %r" % (got,)
+
+
+def gx_raises(err, got, *needles):
+    """None when the call raised an AssertionError that holds every needle; else a short text."""
+    if isinstance(err, AssertionError) and all(n in str(err) for n in needles):
+        return None
+    if err is None:
+        return "wanted an AssertionError holding %r, the call returned %r" % (needles, got)
+    return "wanted an AssertionError holding %r, got %s" % (needles, dwx_raised_text(err))
+
+
+def gx_starts(err, got, prefix):
+    """None when the call raised an AssertionError whose text starts with `prefix`; else a short text."""
+    if isinstance(err, AssertionError) and str(err).startswith(prefix):
+        return None
+    if err is None:
+        return "wanted an AssertionError starting %r, the call returned %r" % (prefix, got)
+    return "wanted an AssertionError starting %r, got %s" % (prefix, dwx_raised_text(err))
+
+
+def gx_bound(real, *args, **kw):
+    """The arguments a call to the REAL kit function `real` would bind, defaults applied (a call it refuses raises TypeError)."""
+    b = inspect.signature(real).bind(*args, **kw)
+    b.apply_defaults()
+    return dict(b.arguments)
+
+
+def gx_starter_bytes(name):
+    return ("<html>starter of %s</html>\n" % name).encode("utf-8")
+
+
+def gx_tree(tmp, cache, name="tree", missing=(), dirs=(), mode="ok"):
+    """A synthetic plugin tree <root>/skills/pipeline/{scripts,templates}; returns its scripts folder. `missing` leaves out a
+    tool or the page (`starter`), `dirs` puts a folder where a file belongs, `mode` is the answer of the stub dashboard."""
+    root = dwx_dir(tmp, cache, name)
+    scripts = root / "skills" / "pipeline" / "scripts"
+    scripts.mkdir(parents=True)
+    (root / "skills" / "pipeline" / "templates").mkdir()
+    for tool in GX_TOOLS:
+        if tool in missing:
+            continue
+        if tool in dirs:
+            (scripts / tool).mkdir()
+        else:
+            (scripts / tool).write_text(GX_STUB if tool == "dashboard.py" else "# stub\n", encoding="utf-8")
+    page = root / "skills" / "pipeline" / "templates" / "build-dashboard.html"
+    if "starter" in dirs:
+        page.mkdir()
+    elif "starter" not in missing:
+        page.write_bytes(gx_starter_bytes(name))
+    (scripts / "mode.txt").write_text(mode, encoding="utf-8")
+    return str(scripts)
+
+
+class GxKitAt:
+    """K for need_dashboard, guard and dashrun: the script lookups of the real kit against `scripts` (the folder of a synthetic
+    tree) and one spy on `run_cmd` (it records the call, then runs the real one); every other name comes from the real kit."""
+
+    def __init__(self, scripts):
+        self.SCRIPTS, self.runs = scripts, []
+
+    def script_path(self, name, tree=None):
+        return K.script_path(name, tree or self.SCRIPTS)
+
+    def need(self, name, tree=None):
+        return K.need(name, tree or self.SCRIPTS)
+
+    def run_cmd(self, argv, cwd, env, timeout=K.TIMEOUT, stdin=None):
+        self.runs.append({"argv": list(argv), "cwd": cwd, "env": dict(env), "timeout": timeout, "stdin": stdin})
+        return K.run_cmd(argv, cwd, env, timeout=timeout, stdin=stdin)
+
+    def __getattr__(self, name):
+        return getattr(K, name)
+
+
+def gx_which(has_node=True):
+    """A fake `shutil` for guard: `which` answers a path only for 'node' (when `has_node`) and records every name it was asked."""
+    asked = []
+
+    def which(name, *a, **kw):
+        asked.append(name)
+        return "fake-node" if (has_node and name == "node") else None
+    return DwxObj(which=which, asked=asked)
+
+
+def gx_guard(ns, scripts, has_node=True, **kw):
+    """One guard call of the namespace on the kit folder `scripts`: (answer, error, the fake shutil)."""
+    sh = gx_which(has_node)
+    with dwx_set(ns, K=GxKitAt(scripts), shutil=sh):
+        got, err = gx_try(ns["guard"], **kw)
+    return got, err, sh
+
+
+# ---- _tree_root and _starter: pure, so the doc's literals decide ----
+def gx_tr_literal(ns, tmp, cache):
+    got = ns["_tree_root"](GX_SCRIPTS)
+    return None if got == "/x/plug" else "_tree_root(%r) gave %r, want '/x/plug'" % (GX_SCRIPTS, got)
+
+
+def gx_tr_tree(ns, tmp, cache):
+    with dwx_set(ns, K=DwxObj(SCRIPTS=GX_OTHER)):
+        dflt, explicit = ns["_tree_root"](), ns["_tree_root"](GX_SCRIPTS)
+    if dflt != "/y/other":
+        return "with no tree argument the root of the kit's own scripts folder reads %r, want '/y/other'" % (dflt,)
+    if explicit != "/x/plug":
+        return "a tree argument does not win over the kit's own folder: %r, want '/x/plug'" % (explicit,)
+    return None
+
+
+def gx_st_literal(ns, tmp, cache):
+    got = ns["_starter"](GX_SCRIPTS)
+    want = "/x/plug/skills/pipeline/templates/build-dashboard.html"
+    return None if got == want else "_starter(%r) gave %r, want %r" % (GX_SCRIPTS, got, want)
+
+
+def gx_st_tree(ns, tmp, cache):
+    with dwx_set(ns, K=DwxObj(SCRIPTS=GX_OTHER)):
+        dflt, explicit = ns["_starter"](), ns["_starter"](GX_SCRIPTS)
+    if dflt != "/y/other/skills/pipeline/templates/build-dashboard.html":
+        return "with no tree argument the page of the kit's own tree reads %r" % (dflt,)
+    if explicit != "/x/plug/skills/pipeline/templates/build-dashboard.html":
+        return "a tree argument does not win over the kit's own folder: %r" % (explicit,)
+    return None
+
+
+# ---- need_dashboard: the dashboard check of every live row ----
+def gx_nd_ok(ns, tmp, cache):
+    full = gx_tree(tmp, cache, "full")
+    why = gx_none(*gx_try(ns["need_dashboard"], full))
+    if why:
+        return "a full tree argument: " + why
+    with dwx_set(ns, K=GxKitAt(full)):
+        why = gx_none(*gx_try(ns["need_dashboard"]))
+    return None if why is None else "no argument, the kit's folder full: " + why
+
+
+def gx_nd_script(ns, tmp, cache):
+    t = gx_tree(tmp, cache, "no-script", missing=("dashboard.py",))
+    return gx_raises(*reversed(gx_try(ns["need_dashboard"], t)), "no_dashboard:", "dashboard.py")
+
+
+def gx_nd_starter(ns, tmp, cache):
+    t = gx_tree(tmp, cache, "no-starter", missing=("starter",))
+    return gx_raises(*reversed(gx_try(ns["need_dashboard"], t)), "no_dashboard:", "build-dashboard.html")
+
+
+def gx_nd_both(ns, tmp, cache):
+    t = gx_tree(tmp, cache, "bare", missing=("dashboard.py", "starter"))
+    return gx_raises(*reversed(gx_try(ns["need_dashboard"], t)), "no_dashboard:")
+
+
+def gx_nd_dirs(ns, tmp, cache):
+    for what in ("dashboard.py", "starter"):
+        t = gx_tree(tmp, cache, "dir-" + what.split(".")[0], dirs=(what,))
+        why = gx_raises(*reversed(gx_try(ns["need_dashboard"], t)), "no_dashboard:")
+        if why:
+            return "a folder in place of %s: %s" % (what, why)
+    return None
+
+
+def gx_nd_tree(ns, tmp, cache):
+    full = gx_tree(tmp, cache, "full")
+    no_script = gx_tree(tmp, cache, "no-script", missing=("dashboard.py",))
+    no_page = gx_tree(tmp, cache, "no-page", missing=("starter",))
+    for kit_dir, arg, needle in ((no_script, full, None), (no_page, full, None),
+                                 (full, no_script, "dashboard.py"), (full, no_page, "build-dashboard.html")):
+        with dwx_set(ns, K=GxKitAt(kit_dir)):
+            got, err = gx_try(ns["need_dashboard"], arg)
+        why = gx_none(got, err) if needle is None else gx_raises(err, got, "no_dashboard:", needle)
+        if why:
+            return "the kit's folder %s, the tree argument %s: %s" % (os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(kit_dir)))),
+                                                                     os.path.basename(os.path.dirname(os.path.dirname(os.path.dirname(arg)))), why)
+    return None
+
+
+# ---- guard: every live row's first lines (the tools it needs exist; `node` when the workflow runs) ----
+def gx_gd_ok(ns, tmp, cache):
+    full = gx_tree(tmp, cache, "full")
+    for kw in ({}, {"owner": True}, {"dw": True}, {"owner": True, "dw": True}):
+        got, err, _sh = gx_guard(ns, full, **kw)
+        why = gx_none(got, err)
+        if why:
+            return "a full tree with %r: %s" % (kw, why)
+    return None
+
+
+def gx_gd_dashboard(ns, tmp, cache):
+    for name, miss in (("no-script", ("dashboard.py",)), ("no-page", ("starter",))):
+        got, err, _sh = gx_guard(ns, gx_tree(tmp, cache, name, missing=miss))
+        why = gx_raises(err, got, "no_dashboard:")
+        if why:
+            return "%s: %s" % (name, why)
+    return None
+
+
+def gx_gd_order(ns, tmp, cache):
+    bare = gx_tree(tmp, cache, "bare", missing=GX_TOOLS + ("starter",))
+    got, err, _sh = gx_guard(ns, bare, owner=True, dw=True)
+    return gx_starts(err, got, "no_dashboard:")
+
+
+def gx_gd_one_missing(tool, plain=(), asked=None):
+    """A check for a tool that guard needs only under one flag: `plain` = the flag sets that must read clean, `asked` = the one
+    flag that must raise holding the tool's name."""
+    def check(ns, tmp, cache):
+        t = gx_tree(tmp, cache, "no-" + tool.split(".")[0], missing=(tool,))
+        for kw in plain:
+            got, err, _sh = gx_guard(ns, t, **kw)
+            why = gx_none(got, err)
+            if why:
+                return "%s absent, guard(%s) must read clean: %s" % (tool, kw, why)
+        got, err, _sh = gx_guard(ns, t, **asked)
+        why = gx_raises(err, got, tool)
+        return None if why is None else "%s absent, guard(%s): %s" % (tool, asked, why)
+    return check
+
+
+def gx_gd_node(ns, tmp, cache):
+    full = gx_tree(tmp, cache, "full")
+    got, err, _sh = gx_guard(ns, full, has_node=False, dw=True)
+    why = gx_raises(err, got, "node")
+    if why:
+        return "no node on PATH, the workflow row: " + why
+    for kw in ({}, {"owner": True}):
+        got, err, _sh = gx_guard(ns, full, has_node=False, **kw)
+        why = gx_none(got, err)
+        if why:
+            return "no node on PATH, guard(%s) needs none: %s" % (kw, why)
+    got, err, sh = gx_guard(ns, full, has_node=True, dw=True)
+    why = gx_none(got, err)
+    if why or sh.asked != ["node"]:
+        return "with node present, the workflow row asked %r (%s)" % (sh.asked, why)
+    return None
+
+
+# ---- dashrun: DASHRUN of claim 48 (copy the starter page, run dashboard.py on it, read the page back) ----
+def gx_dash(ns, tmp, cache, mode="ok", db=True, stale=False, other=False):
+    """One `dashrun` of the namespace on a real kit World and synthetic trees whose dashboard.py is the stub (cached per key).
+
+    Tree A stands in the kit's own folder. `other` passes tree B (own starter bytes) as the tree argument instead."""
+    key = ("dash", mode, db, stale, other)
+    if key in cache:
+        return cache[key]
+    a = gx_tree(tmp, cache, "tree-a", mode=mode)
+    b = gx_tree(tmp, cache, "tree-b", mode=mode) if other else None
+    w = K.World(str(dwx_dir(tmp, cache, "world")))
+    w.write(".truth/ledger.jsonl", "{}\n")
+    if db:
+        w.write(".truth/ledger.db", "not a database\n")
+    if stale:
+        w.write(PAGE_REL, b"STALE PAGE\n")
+    kit = GxKitAt(a)
+    with dwx_set(ns, K=kit):
+        got, err = gx_try(ns["dashrun"], w, b)
+    used = b or a
+    rec = None
+    path = os.path.join(used, "record.json")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            rec = json.load(f)
+    out = {"w": w, "got": got, "err": err, "rec": rec, "runs": kit.runs, "a": a, "b": b, "used": used,
+           "starter": gx_starter_bytes("tree-b" if other else "tree-a"), "db_after": w.exists(".truth/ledger.db")}
+    cache[key] = out
+    return out
+
+
+def gx_ran(d):
+    """None when the stub dashboard ran once and `dashrun` returned; else why not."""
+    if d["err"] is not None:
+        return "the run raised: " + dwx_raised_text(d["err"])
+    if d["rec"] is None or len(d["runs"]) != 1:
+        return "the stub ran %s times (record %s)" % (len(d["runs"]), "present" if d["rec"] else "absent")
+    return None
+
+
+def gx_dr_ok(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    if d["err"] is not None:
+        return "the run raised: " + dwx_raised_text(d["err"])
+    if not isinstance(d["got"], bytes):
+        return "dashrun returned a %s, want the page bytes" % type(d["got"]).__name__
+    want = d["starter"] + GX_RUN_MARK
+    if d["got"] != want:
+        return "dashrun returned %r, want the starter page plus the stub's line %r" % (d["got"][:60], want[:60])
+    return None
+
+
+def gx_dr_guard(ns, tmp, cache):
+    full = gx_tree(tmp, cache, "full")
+    no_script = gx_tree(tmp, cache, "no-script", missing=("dashboard.py",))
+    no_page = gx_tree(tmp, cache, "no-starter", missing=("starter",))
+    for label, kit_dir, arg in (("no script, default tree", no_script, None), ("no starter, default tree", no_page, None),
+                                ("no script, explicit tree", full, no_script), ("no starter, explicit tree", full, no_page)):
+        w = K.World(str(dwx_dir(tmp, cache, "world")))
+        w.write(".truth/ledger.jsonl", "{}\n")
+        w.write(".truth/ledger.db", "not a database\n")
+        kit = GxKitAt(kit_dir)
+        with dwx_set(ns, K=kit):
+            got, err = gx_try(ns["dashrun"], w, arg)
+        why = gx_starts(err, got, "no_dashboard:")
+        if why:
+            return "%s: %s" % (label, why)
+        if not w.exists(".truth/ledger.db") or w.exists(PAGE_REL) or kit.runs:
+            return "%s: the guard came too late (db kept %s, page written %s, %d runs)" % (
+                label, w.exists(".truth/ledger.db"), w.exists(PAGE_REL), len(kit.runs))
+    return None
+
+
+def gx_dr_argv(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    why = gx_ran(d)
+    if why:
+        return why
+    want = [sys.executable, "-I", os.path.join(d["a"], "dashboard.py"), "--repo", d["w"].repo,
+            "--page", "docs/design/build-dashboard.html", "--slug", "acme"]
+    argv = d["runs"][0]["argv"]
+    if argv[:1] not in ([sys.executable], ["python3"]):      # the kit runs scripts under sys.executable; the doc writes python3
+        return "the interpreter was %r, want the running one (sys.executable) or python3" % (argv[:1],)
+    if argv[1:] != want[1:]:
+        return "the command was %r, want %r" % (argv[1:], want[1:])
+    if d["rec"]["argv"] != want[3:]:
+        return "the script saw %r, want %r" % (d["rec"]["argv"], want[3:])
+    if d["rec"]["isolated"] != 1:
+        return "the script did not run isolated (-I)"
+    return None
+
+
+def gx_dr_cwd(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    why = gx_ran(d)
+    if why:
+        return why
+    if d["runs"][0]["cwd"] != d["w"].cwd:
+        return "run_cmd got the cwd %r, want the world's cwd folder" % (d["runs"][0]["cwd"],)
+    if os.path.realpath(d["rec"]["cwd"]) != os.path.realpath(d["w"].cwd):
+        return "the script ran in %r, want the world's cwd folder" % (d["rec"]["cwd"],)
+    return None
+
+
+def gx_dr_env(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    why = gx_ran(d)
+    if why:
+        return why
+    w, rec = d["w"], d["rec"]
+    if d["runs"][0]["env"] != w.env(with_bin=True):
+        names = sorted(d["runs"][0]["env"])
+        return "the environment held %d names %r, want the world's with its bin folder first" % (len(names), names[:6])
+    if (rec["home"], rec["tmpdir"], rec["path0"]) != (w.home, w.tmp, w.bin):
+        return "the script saw HOME %r, TMPDIR %r, first PATH entry %r" % (rec["home"], rec["tmpdir"], rec["path0"])
+    return None
+
+
+def gx_dr_timeout(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    why = gx_ran(d)
+    if why:
+        return why
+    t = d["runs"][0]["timeout"]
+    return None if (t == 60 and not isinstance(t, bool)) else "the time limit was %r, want 60" % (t,)
+
+
+def gx_dr_db(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache)
+    why = gx_ran(d)
+    if why:
+        return why
+    if d["rec"]["db_before"]:
+        return "the world's .truth/ledger.db still stood when the dashboard ran"
+    if not d["rec"]["jsonl_before"]:
+        return "the world's .truth/ledger.jsonl went before the dashboard ran"
+    return None if not d["db_after"] else "the world's .truth/ledger.db stands after the run"
+
+
+def gx_dr_nodb(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache, db=False)
+    why = gx_ran(d)
+    if why:
+        return "a world with no .truth/ledger.db: " + why
+    return None if d["got"] == d["starter"] + GX_RUN_MARK else "a world with no .truth/ledger.db: wrong page %r" % (d["got"][:60],)
+
+
+def gx_dr_fresh(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache, stale=True)
+    why = gx_ran(d)
+    if why:
+        return "a stale page stands in the repo: " + why
+    if d["rec"]["page_before"].encode("utf-8") != d["starter"]:
+        return "the dashboard met %r, want a fresh copy of the starter page" % (d["rec"]["page_before"][:40],)
+    return None if d["got"] == d["starter"] + GX_RUN_MARK else "wrong page %r" % (d["got"][:60],)
+
+
+def gx_dr_tree(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache, other=True)
+    why = gx_ran(d)
+    if why:
+        return "an explicit tree: " + why
+    if d["runs"][0]["argv"][2] != os.path.join(d["b"], "dashboard.py"):
+        return "the script came from %r, want the explicit tree's dashboard.py" % (d["runs"][0]["argv"][2],)
+    if os.path.isfile(os.path.join(d["a"], "record.json")):
+        return "the kit's own tree ran its dashboard.py"
+    if os.path.realpath(d["rec"]["tree"]) != os.path.realpath(d["b"]):
+        return "the script that ran lives in %r" % (d["rec"]["tree"],)
+    return None if d["got"] == d["starter"] + GX_RUN_MARK else "the page %r is not the explicit tree's starter plus the stub's line" % (d["got"][:60],)
+
+
+def gx_dr_rc(ns, tmp, cache):
+    d = gx_dash(ns, tmp, cache, mode="rc1")
+    return gx_raises(d["err"], d["got"], "exited 1", "boom")
+
+
+def gx_dr_ok_flag(ns, tmp, cache):
+    for mode in GX_BAD_OK_MODES:
+        d = gx_dash(ns, tmp, cache, mode=mode)
+        why = gx_raises(d["err"], d["got"], '"ok": true')
+        if why:
+            return "the stub answers %r: %s" % (mode, why)
+    return None
+
+
+# ---- g1, d12 and fp_world: the recipes, on fakes whose every call binds to the REAL kit signatures first ----
+# The kit's slow calls (the world, B1, the fake driver, the gate run, the prepare and pick runs) stand in as fakes that log
+# their arguments; a call the real function would refuse (an unknown name, a missing argument) raises TypeError here as well.
+def gx_short(v, n=60):
+    t = repr(v)
+    return t if len(t) <= n else t[:n] + "..."
+
+
+def gx_log_diff(got, want):
+    """None when the two call logs agree; else the first difference as a short text."""
+    for i in range(max(len(got), len(want))):
+        g = got[i] if i < len(got) else None
+        w = want[i] if i < len(want) else None
+        if g == w:
+            continue
+        if g is None:
+            return "call %d is missing: wanted %s" % (i, w[0])
+        if w is None:
+            return "call %d is extra: %s" % (i, g[0])
+        if g[0] != w[0]:
+            return "call %d is %s, wanted %s" % (i, g[0], w[0])
+        keys = sorted(k for k in set(g[1]) | set(w[1]) if g[1].get(k) != w[1].get(k))
+        return "call %d (%s) differs on %s: got %s, wanted %s" % (
+            i, g[0], keys, gx_short({k: g[1].get(k) for k in keys}), gx_short({k: w[1].get(k) for k in keys}))
+    return None
+
+
+class GxWorld:
+    """A world of the fake kit: it numbers itself (`tag`), keeps the list hash a prepare run stores (`lh`, empty before one),
+    and its gate run (`GS`) logs, then answers the kit's `gs_rc`."""
+
+    def __init__(self, kit, tag):
+        self.kit, self.tag, self.lh, self.gs_res = kit, tag, "", None
+
+    def GS(self):
+        self.kit.log.append(("GS", {"w": self.tag}))
+        self.gs_res = FakeRes(self.kit.gs_rc, "gs-out", "gs-err")
+        return self.gs_res
+
+
+class GxKit:
+    """K for g1, d12 and fp_world. `b1_rc` is the exit code of B1 (`build_green`), `gs_rc` the one of the gate run."""
+
+    def __init__(self, log, b1_rc=0, gs_rc=0):
+        self.log, self.b1_rc, self.gs_rc, self.worlds = log, b1_rc, gs_rc, []
+
+    def make_world(self, base, *a, **kw):
+        args = gx_bound(K.make_world, base, *a, **kw)
+        w = GxWorld(self, len(self.worlds) + 1)
+        self.worlds.append(w)
+        self.log.append(("make_world", args))
+        return w
+
+    def build_green(self, w, *a, **kw):
+        args = gx_bound(K.build_green, w, *a, **kw)
+        args["w"] = w.tag
+        self.log.append(("build_green", args))
+        return FakeRes(self.b1_rc, "b1-out", "b1-err")
+
+    def fake_driver(self, w, *a, **kw):
+        args = gx_bound(K.fake_driver, w, *a, **kw)
+        args["w"] = w.tag
+        self.log.append(("fake_driver", args))
+
+    def checks_12_text(self, *a, **kw):
+        self.log.append(("checks_12_text", gx_bound(K.checks_12_text, *a, **kw)))
+        return "CHECKS-12-TEXT"
+
+
+class GxP:
+    """P for fp_world: `qo_prep` and `qo_pick` as fakes bound to the real signatures. A pick with no prepare run before it
+    fails (the real kit reads the list hash the prepare run stored on the world); a pick named in `bad` exits 1."""
+
+    def __init__(self, log, bad=()):
+        self.log, self.bad = log, set(bad)
+
+    def qo_prep(self, w, *a, **kw):
+        gx_bound(P.qo_prep, w, *a, **kw)
+        self.log.append(("qo_prep", {"w": w.tag}))
+        w.lh = "LH"
+        return FakeRes(0, "", "")
+
+    def qo_pick(self, w, cid, ans, *a, **kw):
+        args = gx_bound(P.qo_pick, w, cid, ans, *a, **kw)
+        if not (args["lh"] or w.lh):
+            raise AssertionError("a pick with no prepare run before it: the world holds no list hash")
+        args["w"] = w.tag
+        self.log.append(("qo_pick", args))
+        return FakeRes(1 if cid in self.bad else 0, "", "pick-err")
+
+
+def gx_x_world(base="BASE", **kw):
+    return ("make_world", gx_bound(K.make_world, base, **kw))
+
+
+def gx_x_b1(tag=1, **kw):
+    a = gx_bound(K.build_green, None, **kw)
+    a["w"] = tag
+    return ("build_green", a)
+
+
+def gx_x_driver(mode="all-ran", tag=1, **kw):
+    a = gx_bound(K.fake_driver, None, mode, **kw)
+    a["w"] = tag
+    return ("fake_driver", a)
+
+
+def gx_x_gs(tag=1):
+    return ("GS", {"w": tag})
+
+
+def gx_x_prep(tag=1):
+    return ("qo_prep", {"w": tag})
+
+
+def gx_x_pick(cid, ans, note=None, tag=1):
+    a = gx_bound(P.qo_pick, None, cid, ans, note=note)
+    a["w"] = tag
+    return ("qo_pick", a)
+
+
+def gx_x_c12():
+    return ("checks_12_text", gx_bound(K.checks_12_text))
+
+
+def gx_run(ns, name, *args, b1_rc=0, gs_rc=0, bad=(), **kw):
+    """One call of g1, d12 or fp_world of the namespace on the fake kit: (answer, error, call log)."""
+    log = []
+    with dwx_set(ns, K=GxKit(log, b1_rc, gs_rc), P=GxP(log, bad)):
+        got, err = gx_try(ns[name], *args, **kw)
+    return got, err, log
+
+
+# ---- g1: B1, the fake driver in a mode, then GS, with the premise on the exit codes ----
+def gx_g1_ok(ns, tmp, cache):
+    got, err, log = gx_run(ns, "g1", "BASE")
+    if err is not None:
+        return dwx_raised_text(err)
+    why = gx_log_diff(log, [gx_x_world(), gx_x_b1(), gx_x_driver("all-ran"), gx_x_gs()])
+    if why:
+        return why
+    if not (isinstance(got, tuple) and len(got) == 2 and isinstance(got[0], GxWorld)):
+        return "g1 returned %s, want the pair (world, gate result)" % gx_short(got)
+    if got[0].tag != 1 or got[1] is not got[0].gs_res:
+        return "g1 returned %s, want (the world, the gate run's result)" % gx_short(got)
+    return None
+
+
+def gx_g1_b1(ns, tmp, cache):
+    got, err, log = gx_run(ns, "g1", "BASE", b1_rc=1)
+    why = gx_raises(err, got, "G1 premise: B1 exited 1", "b1-err")
+    if why:
+        return why
+    return gx_log_diff(log, [gx_x_world(), gx_x_b1()])
+
+
+def gx_g1_gs(ns, tmp, cache):
+    got, err, log = gx_run(ns, "g1", "BASE", gs_rc=1)
+    why = gx_raises(err, got, "G1 premise: GS exited 1, want 0", "gs-err")
+    if why:
+        return why
+    return gx_log_diff(log, [gx_x_world(), gx_x_b1(), gx_x_driver("all-ran"), gx_x_gs()])
+
+
+def gx_g1_mode(ns, tmp, cache):
+    for mode in ("blocked-02", "one-expect-fail"):
+        got, err, log = gx_run(ns, "g1", "BASE", mode, gs_rc=1)
+        if err is not None:
+            return "mode %s, the gate exits 1: %s" % (mode, dwx_raised_text(err))
+        why = gx_log_diff(log, [gx_x_world(), gx_x_b1(), gx_x_driver(mode), gx_x_gs()])
+        if why:
+            return "mode %s: %s" % (mode, why)
+        got, err, log = gx_run(ns, "g1", "BASE", mode, gs_rc=0)
+        why = gx_raises(err, got, "G1 premise: GS exited 0, want 1")
+        if why:
+            return "mode %s, the gate exits 0: %s" % (mode, why)
+    return None
+
+
+def gx_g1_want_rc(ns, tmp, cache):
+    for mode, want_rc, gs_rc, passes in (("blocked-02", 0, 0, True), ("all-ran", 2, 2, True), ("all-ran", 2, 1, False),
+                                         ("blocked-02", 0, 1, False), ("all-ran", 0, 0, True)):
+        got, err, log = gx_run(ns, "g1", "BASE", mode, want_rc=want_rc, gs_rc=gs_rc)
+        if passes and err is not None:
+            return "mode %s, want_rc %d, the gate exits %d: %s" % (mode, want_rc, gs_rc, dwx_raised_text(err))
+        if not passes:
+            why = gx_raises(err, got, "G1 premise: GS exited %d, want %d" % (gs_rc, want_rc))
+            if why:
+                return "mode %s, want_rc %d, the gate exits %d: %s" % (mode, want_rc, gs_rc, why)
+    return None
+
+
+def gx_g1_checks(ns, tmp, cache):
+    for kw, want in (({}, gx_x_world()), ({"checks": "CHK"}, gx_x_world(checks="CHK"))):
+        got, err, log = gx_run(ns, "g1", "BASE", **kw)
+        if err is not None:
+            return "g1 with %r raised: %s" % (kw, dwx_raised_text(err))
+        why = gx_log_diff(log[:1], [want])
+        if why:
+            return "g1 with %r: %s" % (kw, why)
+    return None
+
+
+# ---- d12: G1 with the twelve-check CF ----
+def gx_d12_ok(ns, tmp, cache):
+    got, err, log = gx_run(ns, "d12", "BASE")
+    if err is not None:
+        return dwx_raised_text(err)
+    why = gx_log_diff(log, [gx_x_c12(), gx_x_world(checks="CHECKS-12-TEXT"), gx_x_b1(), gx_x_driver("all-ran"), gx_x_gs()])
+    if why:
+        return why
+    if not isinstance(got, GxWorld) or got.tag != 1:
+        return "d12 returned %s, want the world alone" % gx_short(got)
+    return None
+
+
+def gx_d12_mode(ns, tmp, cache):
+    got, err, log = gx_run(ns, "d12", "BASE", "one-expect-fail", gs_rc=1)
+    if err is not None:
+        return "mode one-expect-fail, the gate exits 1: " + dwx_raised_text(err)
+    return gx_log_diff(log, [gx_x_c12(), gx_x_world(checks="CHECKS-12-TEXT"), gx_x_b1(),
+                             gx_x_driver("one-expect-fail"), gx_x_gs()])
+
+
+# ---- fp_world: G1, PREP, three picks (the second a fail with a note), then the driver all-ran again ----
+def gx_fp_ok(ns, tmp, cache):
+    got, err, log = gx_run(ns, "fp_world", "BASE")
+    if err is not None:
+        return dwx_raised_text(err)
+    want = [gx_x_world(), gx_x_b1(), gx_x_driver("all-ran"), gx_x_gs(), gx_x_prep()]
+    want += [gx_x_pick(c, a, note=n) for c, a, n in GX_FP_PICKS]
+    want.append(gx_x_driver("all-ran"))
+    why = gx_log_diff(log, want)
+    if why:
+        return why
+    if not isinstance(got, GxWorld) or got.tag != 1:
+        return "fp_world returned %s, want the world alone" % gx_short(got)
+    return None
+
+
+def gx_fp_pick_rc(ns, tmp, cache):
+    done = [gx_x_world(), gx_x_b1(), gx_x_driver("all-ran"), gx_x_gs(), gx_x_prep()]
+    for i, (cid, ans, _note) in enumerate(GX_FP_PICKS):
+        got, err, log = gx_run(ns, "fp_world", "BASE", bad=(cid,))
+        why = gx_raises(err, got, "FP premise: PICK %s %s exited 1" % (cid, ans), "pick-err")
+        if why:
+            return "pick %s failing: %s" % (cid, why)
+        why = gx_log_diff(log, done + [gx_x_pick(c, a, note=n) for c, a, n in GX_FP_PICKS[:i + 1]])
+        if why:
+            return "pick %s failing: %s" % (cid, why)
+    return None
+
+
+GX_CHECKS = [("tr-literal", gx_tr_literal), ("tr-tree", gx_tr_tree), ("st-literal", gx_st_literal), ("st-tree", gx_st_tree),
+             ("nd-ok", gx_nd_ok), ("nd-script", gx_nd_script), ("nd-starter", gx_nd_starter), ("nd-both", gx_nd_both),
+             ("nd-dirs", gx_nd_dirs), ("nd-tree", gx_nd_tree),
+             ("gd-ok", gx_gd_ok), ("gd-dashboard", gx_gd_dashboard), ("gd-order", gx_gd_order),
+             ("gd-gate-phase", gx_gd_one_missing("gate_phase.py", asked={})),
+             ("gd-qa-check", gx_gd_one_missing("qa_check.py", asked={})),
+             ("gd-owner", gx_gd_one_missing("qa_owner.py", plain=({}, {"dw": True}), asked={"owner": True})),
+             ("gd-workflow", gx_gd_one_missing("pipeline.workflow.js", plain=({}, {"owner": True}), asked={"dw": True})),
+             ("gd-node", gx_gd_node),
+             ("dr-ok", gx_dr_ok), ("dr-guard", gx_dr_guard), ("dr-argv", gx_dr_argv), ("dr-cwd", gx_dr_cwd),
+             ("dr-env", gx_dr_env), ("dr-timeout", gx_dr_timeout), ("dr-db", gx_dr_db), ("dr-nodb", gx_dr_nodb),
+             ("dr-fresh", gx_dr_fresh), ("dr-tree", gx_dr_tree), ("dr-rc", gx_dr_rc), ("dr-ok-flag", gx_dr_ok_flag),
+             ("g1-ok", gx_g1_ok), ("g1-b1", gx_g1_b1), ("g1-gs", gx_g1_gs), ("g1-mode", gx_g1_mode),
+             ("g1-want-rc", gx_g1_want_rc), ("g1-checks", gx_g1_checks),
+             ("d12-ok", gx_d12_ok), ("d12-mode", gx_d12_mode),
+             ("fp-ok", gx_fp_ok), ("fp-pick-rc", gx_fp_pick_rc)]
+
+
+def gx_wrong(ns, tmp, only=None):
+    """The checks a namespace reads wrong, as `label (why)` (only the ones named in `only`, a label or a tuple of them, when given)."""
+    only = (only,) if isinstance(only, str) else only
+    wrong, cache = [], {}
+    for label, check in GX_CHECKS:
+        if only is not None and label not in only:
+            continue
+        try:
+            why = check(ns, tmp, cache)
+        except (Exception, pytest.skip.Exception, pytest.fail.Exception) as e:  # noqa: BLE001  a crash or a skip reads wrong
+            why = dwx_raised_text(e)
+        if why is not None:
+            wrong.append("%s (%s)" % (label, why))
+    return wrong
+
+
+def test_the_recipe_helpers_run_right_on_synthetic_trees_and_fakes_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 the helpers every live row stands on (the tool guard, DASHRUN, G1, D12, FP) hold the doc's Scope on every
+    check below: the dashboard check comes first and reads red with no_dashboard, DASHRUN copies a fresh starter page into REPO
+    and runs the dashboard isolated on it, G1 and FP make their calls in the doc's order and refuse a wrong exit code."""
+    labels = [c[0] for c in GX_CHECKS]
+    assert len(labels) == len(set(labels)) == 40
+    assert gx_wrong(gx_ns(), tmp_path) == []
+
+
+def test_the_pure_path_helpers_run_right_as_written_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 the two helpers that need no kit (the plugin root of a scripts folder and the starter page path) read
+    right as the lane writes them, not only in the re-executed copy."""
+    assert gx_wrong(dict(globals()), tmp_path, only=("tr-literal", "st-literal")) == []
+
+
+def test_a_recipe_helper_plant_that_hits_nothing_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the recipe-helper plants: a text absent from the source raises."""
+    with pytest.raises(P.NullTarget):
+        gx_ns(need_dashboard, "no such text in the helper", "x")
+
+
+def test_the_recipe_fakes_bind_every_call_to_the_real_kit_signature_for_claim_48():
+    """@claim C-STAGE-48 a call the real kit would refuse (an unknown name, a missing or an extra argument) raises in the fakes
+    as well, and defaults are applied the way the real signature applies them."""
+    with pytest.raises(TypeError):
+        gx_bound(K.make_world, "BASE", bogus=1)
+    with pytest.raises(TypeError):
+        gx_bound(K.build_green)
+    with pytest.raises(TypeError):
+        gx_bound(K.fake_driver, None, "all-ran", None, "extra")
+    got = gx_bound(K.fake_driver, None, "liar")
+    assert got["mode"] == "liar" and got["w"] is None and set(got) == set(inspect.signature(K.fake_driver).parameters)
+    assert gx_bound(K.make_world, "BASE", checks="C")["checks"] == "C"
+
+
+def test_a_recipe_helper_that_skips_reads_wrong_and_never_skips_the_check_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 a guard turned into a skip reads wrong (a skip never greens): the self-test sees the Skipped outcome as an
+    answer and does not skip itself."""
+    ns = gx_ns(need_dashboard, _GX_ND_S_ASSERT, _GX_ND_S_SKIP)
+    wrong = gx_wrong(ns, tmp_path, only="nd-script")
+    assert caught(wrong, "nd-script") and "Skipped" in wrong[0]
+
+
+_GX_ND_S = 'os.path.isfile(K.script_path("dashboard.py", tree))'
+_GX_ND_P = "os.path.isfile(_starter(tree))"
+_GX_ND_MS = '"no_dashboard: script missing: dashboard.py (absent at base; the build must add it)"'
+_GX_ND_MP = '"no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"'
+_GX_ND_S_ASSERT = "assert " + _GX_ND_S + ", \\\n        " + _GX_ND_MS
+_GX_ND_P_ASSERT = "assert " + _GX_ND_P + ", \\\n        " + _GX_ND_MP
+_GX_ND_S_SKIP = "if not " + _GX_ND_S + ':\n        pytest.skip("dashboard.py absent")'
+_GX_ND_P_SKIP = "if not " + _GX_ND_P + ':\n        pytest.skip("starter page absent")'
+_GX_NODE = '        assert shutil.which("node"), "node absent from PATH: red, never a skip"'
+_GX_NODE_OUT = '    assert shutil.which("node"), "node absent from PATH: red, never a skip"'
+_GX_NODE_SKIP = '        if not shutil.which("node"):\n            pytest.skip("no node")'
+_GX_WANT = '(0 if mode == "all-ran" else 1) if want_rc is None else want_rc'
+_GX_PICKS_IN = '(("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"),\n' + " " * 27 + '("QA-ACME-03", "pass", None)):'
+_GX_DB_BLOCK = '    need_dashboard(tree)\n    db = w.p(".truth/ledger.db")\n    if os.path.exists(db):\n        os.remove(db)\n'
+_GX_DB_BLOCK_FIRST = '    db = w.p(".truth/ledger.db")\n    if os.path.exists(db):\n        os.remove(db)\n    need_dashboard(tree)\n'
+_GX_G_ORDER = '    need_dashboard()\n    K.need("gate_phase.py")\n'
+_GX_G_ORDER_SWAP = '    K.need("gate_phase.py")\n    need_dashboard()\n'
+_GX_SAME_TREE = "(" + '"QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"),'
+# (label, function, old source text found once, its replacement, the check that must read wrong)
+GX_PLANTS = [
+    ("tree-root-one-level-short", _tree_root, "os.path.dirname(os.path.dirname(os.path.dirname(tree or K.SCRIPTS)))",
+     "os.path.dirname(os.path.dirname(tree or K.SCRIPTS))", "tr-literal"),
+    ("tree-root-one-level-high", _tree_root, "os.path.dirname(os.path.dirname(os.path.dirname(tree or K.SCRIPTS)))",
+     "os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(tree or K.SCRIPTS))))", "tr-literal"),
+    ("tree-root-ignores-the-tree", _tree_root, "tree or K.SCRIPTS", "K.SCRIPTS", "tr-literal"),
+    ("tree-root-default-from-cwd", _tree_root, "tree or K.SCRIPTS", "tree or os.getcwd()", "tr-tree"),
+    ("tree-root-no-default", _tree_root, "tree or K.SCRIPTS", "tree", "tr-tree"),
+    ("starter-other-folder", _starter, '"templates"', '"template"', "st-literal"),
+    ("starter-other-file", _starter, '"build-dashboard.html"', '"dashboard.html"', "st-literal"),
+    ("starter-ignores-the-tree", _starter, "_tree_root(tree)", "_tree_root()", "st-literal"),
+    ("starter-skips-the-skills-folder", _starter, '"skills", "pipeline"', '"pipeline"', "st-literal"),
+    ("starter-folders-in-the-wrong-order", _starter, '"skills", "pipeline", "templates"', '"pipeline", "skills", "templates"',
+     "st-literal"),
+    ("starter-default-from-cwd", _starter, "_tree_root(tree)", "_tree_root(tree or os.getcwd())", "st-tree"),
+    ("nd-script-check-gone", need_dashboard, _GX_ND_S, "True", "nd-script"),
+    ("nd-starter-check-gone", need_dashboard, _GX_ND_P, "True", "nd-starter"),
+    ("nd-script-check-inverted", need_dashboard, "assert " + _GX_ND_S, "assert not " + _GX_ND_S, "nd-ok"),
+    ("nd-starter-check-inverted", need_dashboard, "assert " + _GX_ND_P, "assert not " + _GX_ND_P, "nd-ok"),
+    ("nd-page-looked-for-in-the-scripts-folder", need_dashboard, "_starter(tree)", 'K.script_path("build-dashboard.html", tree)',
+     "nd-ok"),
+    ("nd-script-folder-passes", need_dashboard, _GX_ND_S, 'os.path.exists(K.script_path("dashboard.py", tree))', "nd-dirs"),
+    ("nd-starter-folder-passes", need_dashboard, _GX_ND_P, "os.path.exists(_starter(tree))", "nd-dirs"),
+    ("nd-script-ignores-the-tree", need_dashboard, 'K.script_path("dashboard.py", tree)', 'K.script_path("dashboard.py")', "nd-tree"),
+    ("nd-starter-ignores-the-tree", need_dashboard, "_starter(tree)", "_starter()", "nd-tree"),
+    ("nd-script-message-loses-its-tag", need_dashboard, _GX_ND_MS,
+     '"script missing: dashboard.py (absent at base; the build must add it)"', "nd-script"),
+    ("nd-starter-message-loses-its-tag", need_dashboard, _GX_ND_MP,
+     '"starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"', "nd-starter"),
+    ("nd-looks-for-another-script", need_dashboard, 'K.script_path("dashboard.py", tree)', 'K.script_path("qa_check.py", tree)',
+     "nd-script"),
+    ("nd-script-skips", need_dashboard, _GX_ND_S_ASSERT, _GX_ND_S_SKIP, "nd-script"),
+    ("nd-starter-skips", need_dashboard, _GX_ND_P_ASSERT, _GX_ND_P_SKIP, "nd-starter"),
+    ("nd-guard-gone", need_dashboard, "def need_dashboard(tree=None):\n", "def need_dashboard(tree=None):\n    return\n", "nd-both"),
+    ("guard-no-dashboard-check", guard, "    need_dashboard()\n", "", "gd-dashboard"),
+    ("guard-dashboard-after-the-gate-script", guard, _GX_G_ORDER, _GX_G_ORDER_SWAP, "gd-order"),
+    ("guard-gate-script-wrong-name", guard, 'K.need("gate_phase.py")', 'K.need("nope.py")', "gd-ok"),
+    ("guard-no-gate-script-check", guard, '    K.need("gate_phase.py")\n', "", "gd-gate-phase"),
+    ("guard-no-qa-check-check", guard, '    K.need("qa_check.py")\n', "", "gd-qa-check"),
+    ("guard-always-wants-the-owner-script", guard, "if owner:", "if True:", "gd-owner"),
+    ("guard-never-wants-the-owner-script", guard, "if owner:", "if False:", "gd-owner"),
+    ("guard-owner-looks-for-another-script", guard, 'K.need("qa_owner.py")', 'K.need("qa_check.py")', "gd-owner"),
+    ("guard-always-wants-the-workflow", guard, "if dw:", "if True:", "gd-workflow"),
+    ("guard-never-wants-the-workflow", guard, "if dw:", "if False:", "gd-workflow"),
+    ("guard-workflow-looks-for-another-script", guard, 'K.need("pipeline.workflow.js")', 'K.need("gate_phase.py")', "gd-workflow"),
+    ("guard-needs-no-node", guard, 'shutil.which("node")', "True", "gd-node"),
+    ("guard-looks-for-nodejs", guard, 'shutil.which("node")', 'shutil.which("nodejs")', "gd-node"),
+    ("guard-wants-node-on-every-row", guard, _GX_NODE, _GX_NODE_OUT, "gd-node"),
+    ("guard-node-skips", guard, _GX_NODE, _GX_NODE_SKIP, "gd-node"),
+    ("guard-node-message-gone", guard, ', "node absent from PATH: red, never a skip"', "", "gd-node"),
+    ("dashrun-no-guard", dashrun, "    need_dashboard(tree)\n", "    pass\n", "dr-guard"),
+    ("dashrun-guard-ignores-the-tree", dashrun, "need_dashboard(tree)", "need_dashboard()", "dr-guard"),
+    ("dashrun-guard-after-the-db-goes", dashrun, _GX_DB_BLOCK, _GX_DB_BLOCK_FIRST, "dr-guard"),
+    ("dashrun-keeps-the-db", dashrun, "os.remove(db)", "pass", "dr-db"),
+    ("dashrun-clears-the-whole-folder", dashrun, "os.remove(db)", 'shutil.rmtree(w.p(".truth"))', "dr-db"),
+    ("dashrun-removes-the-jsonl-not-the-db", dashrun, 'w.p(".truth/ledger.db")', 'w.p(".truth/ledger.jsonl")', "dr-db"),
+    ("dashrun-needs-a-db-to-remove", dashrun, "    if os.path.exists(db):\n        os.remove(db)\n", "    os.remove(db)\n", "dr-nodb"),
+    ("dashrun-keeps-the-stale-page", dashrun, "shutil.copyfile(_starter(tree), page)", "pass", "dr-fresh"),
+    ("dashrun-starter-from-the-kit-folder", dashrun, "_starter(tree)", "_starter()", "dr-tree"),
+    ("dashrun-no-page-folder", dashrun, "os.makedirs(os.path.dirname(page), exist_ok=True)", "pass", "dr-ok"),
+    ("dashrun-page-folder-takes-the-page-name", dashrun, "os.makedirs(os.path.dirname(page), exist_ok=True)",
+     "os.makedirs(page, exist_ok=True)", "dr-ok"),
+    ("dashrun-page-folder-must-be-new", dashrun, "exist_ok=True", "exist_ok=False", "dr-fresh"),
+    ("dashrun-page-at-the-root", dashrun, "w.p(PAGE_REL)", 'w.p("build-dashboard.html")', "dr-ok"),
+    ("dashrun-page-argument-absolute", dashrun, '"--page", PAGE_REL', '"--page", page', "dr-argv"),
+    ("dashrun-other-slug", dashrun, '"--slug", "acme"', '"--slug", "other"', "dr-argv"),
+    ("dashrun-repo-is-the-cwd-folder", dashrun, '"--repo", w.repo', '"--repo", w.cwd', "dr-ok"),
+    ("dashrun-no-repo-argument", dashrun, '"--repo", w.repo, ', "", "dr-ok"),
+    ("dashrun-not-isolated", dashrun, '"-I", ', "", "dr-argv"),
+    ("dashrun-no-such-interpreter", dashrun, '[sys.executable, "-I"', '["python", "-I"', "dr-argv"),
+    ("dashrun-script-from-the-kit-folder", dashrun, 'K.script_path("dashboard.py", tree)', 'K.script_path("dashboard.py")', "dr-tree"),
+    ("dashrun-runs-in-the-repo", dashrun, "w.cwd, w.env(with_bin=True)", "w.repo, w.env(with_bin=True)", "dr-cwd"),
+    ("dashrun-no-bin-folder", dashrun, "w.env(with_bin=True)", "w.env()", "dr-env"),
+    ("dashrun-whole-environment", dashrun, "w.env(with_bin=True)", "os.environ", "dr-env"),
+    ("dashrun-long-time-limit", dashrun, "timeout=60)", "timeout=600)", "dr-timeout"),
+    ("dashrun-no-time-limit", dashrun, "timeout=60)", "timeout=None)", "dr-timeout"),
+    ("dashrun-ignores-the-exit-code", dashrun, "r.rc == 0", "True", "dr-rc"),
+    ("dashrun-message-takes-stdout-first", dashrun, "(r.err or r.out)", "(r.out or r.err)", "dr-rc"),
+    ("dashrun-message-drops-the-tail", dashrun, "(r.err or r.out)[-500:]", '""', "dr-rc"),
+    ("dashrun-ignores-the-ok-flag", dashrun, "assert ok,", "assert True,", "dr-ok-flag"),
+    ("dashrun-ok-reads-any-truth", dashrun, '.get("ok") is True', '.get("ok")', "dr-ok-flag"),
+    ("dashrun-reads-another-key", dashrun, '.get("ok")', '.get("okay")', "dr-ok"),
+    ("dashrun-catches-only-bad-json", dashrun, "except (ValueError, AttributeError):", "except ValueError:", "dr-ok-flag"),
+    ("dashrun-catches-only-a-bad-shape", dashrun, "except (ValueError, AttributeError):", "except AttributeError:", "dr-ok-flag"),
+    ("dashrun-ok-message-loses-the-flag", dashrun, 'dashboard.py stdout lacks "ok": true', "bad stdout", "dr-ok-flag"),
+    ("dashrun-returns-the-starter", dashrun, 'open(page, "rb")', 'open(_starter(tree), "rb")', "dr-ok"),
+    ("dashrun-returns-text", dashrun, 'open(page, "rb")', 'open(page, "r")', "dr-ok"),
+    ("dashrun-returns-nothing", dashrun, "        return f.read()", "        f.read()", "dr-ok"),
+    ("g1-ignores-the-b1-exit", g1, "r.rc == 0", "True", "g1-b1"),
+    ("g1-b1-message-loses-the-tag", g1, '"G1 premise: B1 exited %s: %s"', '"B1 exited %s: %s"', "g1-b1"),
+    ("g1-b1-message-drops-the-tail", g1, "(r.err or r.out)[-300:]", '""', "g1-b1"),
+    ("g1-b1-in-another-mode", g1, "K.build_green(w)", 'K.build_green(w, "bad")', "g1-ok"),
+    ("g1-b1-other-commit", g1, "K.build_green(w)", 'K.build_green(w, commit="0000000")', "g1-ok"),
+    ("g1-b1-gets-the-driver-mode", g1, "K.build_green(w)", "K.build_green(w, mode)", "g1-ok"),
+    ("g1-no-driver", g1, "K.fake_driver(w, mode)", "pass", "g1-ok"),
+    ("g1-driver-ignores-the-mode", g1, "K.fake_driver(w, mode)", 'K.fake_driver(w, "all-ran")', "g1-mode"),
+    ("g1-driver-unknown-argument", g1, "K.fake_driver(w, mode)", "K.fake_driver(w, mode, bogus=1)", "g1-ok"),
+    ("g1-driver-after-the-gate", g1, "    K.fake_driver(w, mode)\n    g = w.GS()\n", "    g = w.GS()\n    K.fake_driver(w, mode)\n", "g1-ok"),
+    ("g1-world-loses-the-checks", g1, "K.make_world(base, checks=checks)", "K.make_world(base)", "g1-checks"),
+    ("g1-world-wrong-keyword", g1, "K.make_world(base, checks=checks)", "K.make_world(base, check=checks)", "g1-ok"),
+    ("g1-gate-wants-zero", g1, _GX_WANT, "0", "g1-mode"),
+    ("g1-gate-wants-one", g1, _GX_WANT, "1", "g1-ok"),
+    ("g1-gate-ignores-want-rc", g1, _GX_WANT, '(0 if mode == "all-ran" else 1)', "g1-want-rc"),
+    ("g1-want-rc-zero-reads-unset", g1, "if want_rc is None else want_rc", "if not want_rc else want_rc", "g1-want-rc"),
+    ("g1-modes-swapped", g1, '(0 if mode == "all-ran" else 1)', '(1 if mode == "all-ran" else 0)', "g1-ok"),
+    ("g1-gate-exit-unchecked", g1, "g.rc == want", "True", "g1-gs"),
+    ("g1-gate-exit-inverted", g1, "g.rc == want", "g.rc != want", "g1-ok"),
+    ("g1-gate-exit-as-truth", g1, "g.rc == want", "bool(g.rc) == bool(want)", "g1-want-rc"),
+    ("g1-gate-message-loses-the-tag", g1, '"G1 premise: GS exited %s, want %s: %s"', '"GS exited %s, want %s: %s"', "g1-gs"),
+    ("g1-gate-message-drops-the-tail", g1, "(g.err or g.out)[-300:]", '""', "g1-gs"),
+    ("g1-returns-the-world-alone", g1, "return w, g", "return w", "g1-ok"),
+    ("g1-returns-the-pair-reversed", g1, "return w, g", "return g, w", "g1-ok"),
+    ("d12-no-twelve-checks", d12, ", checks=K.checks_12_text()", "", "d12-ok"),
+    ("d12-other-spec-text", d12, "K.checks_12_text()", 'K.checks_12_text("other")', "d12-ok"),
+    ("d12-returns-the-pair", d12, ")[0]", ")", "d12-ok"),
+    ("d12-returns-the-gate-run", d12, ")[0]", ")[1]", "d12-ok"),
+    ("d12-loses-the-mode", d12, "g1(base, mode, ", "g1(base, ", "d12-mode"),
+    ("fp-no-prepare", fp_world, "    P.qo_prep(w)\n", "", "fp-ok"),
+    ("fp-prepares-twice", fp_world, "    P.qo_prep(w)\n", "    P.qo_prep(w)\n    P.qo_prep(w)\n", "fp-ok"),
+    ("fp-second-pick-passes", fp_world, '("QA-ACME-02", "fail", "wrong status")', '("QA-ACME-02", "pass", None)', "fp-ok"),
+    ("fp-picks-lose-the-note", fp_world, ", note=note", "", "fp-ok"),
+    ("fp-note-text", fp_world, '"wrong status"', '"wrong"', "fp-ok"),
+    ("fp-no-third-pick", fp_world, '"wrong status"),\n' + " " * 27 + '("QA-ACME-03", "pass", None)):', '"wrong status"),):', "fp-ok"),
+    ("fp-no-first-pick", fp_world, '(("QA-ACME-01", "pass", None), ', "(", "fp-ok"),
+    ("fp-picks-swapped", fp_world, '("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"),',
+     '("QA-ACME-02", "fail", "wrong status"), ("QA-ACME-01", "pass", None),', "fp-ok"),
+    ("fp-pick-arguments-swapped", fp_world, "P.qo_pick(w, cid, ans, note=note)", "P.qo_pick(w, ans, cid, note=note)", "fp-ok"),
+    ("fp-pick-other-build", fp_world, "P.qo_pick(w, cid, ans, note=note)", 'P.qo_pick(w, cid, ans, note=note, build_id="x")', "fp-ok"),
+    ("fp-ignores-a-pick-exit", fp_world, "r.rc == 0", "True", "fp-pick-rc"),
+    ("fp-pick-message-loses-the-tag", fp_world, '"FP premise: PICK %s %s exited %s: %s"', '"PICK %s %s exited %s: %s"', "fp-pick-rc"),
+    ("fp-pick-message-drops-the-tail", fp_world, "(r.err or r.out)[-300:]", '""', "fp-pick-rc"),
+    ("fp-no-closing-driver", fp_world, '    K.fake_driver(w, "all-ran")\n', "", "fp-ok"),
+    ("fp-closing-driver-lies", fp_world, 'K.fake_driver(w, "all-ran")', 'K.fake_driver(w, "liar")', "fp-ok"),
+    ("fp-g1-in-another-mode", fp_world, "g1(base)", 'g1(base, "blocked-02")', "fp-ok"),
+    ("fp-g1-with-twelve-checks", fp_world, "g1(base)", "g1(base, checks=K.checks_12_text())", "fp-ok"),
+    ("fp-returns-the-gate-run", fp_world, "return w", "return _g", "fp-ok"),
+]
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", GX_PLANTS, ids=[p[0] for p in GX_PLANTS])
+def test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48(tmp_path, label, fn, old, new, case):
+    """@claim C-STAGE-48 the recipe helpers can be wrong: with this one fault planted, the named check reads wrong."""
+    wrong = gx_wrong(gx_ns(fn, old, new), tmp_path, only=case)
+    assert caught(wrong, case), "the helpers with %s planted still read %s right" % (label, case)
+
+
+def test_the_recipe_helper_plants_have_unique_labels_and_every_check_holds_one_for_claim_48():
+    """@claim C-STAGE-48 each recipe-helper plant has its own label and names a check of the table, every helper holds a plant, and
+    every check of the table is the named check of some plant (each check can say NO)."""
+    labels = [p[0] for p in GX_PLANTS]
+    assert len(labels) == len(set(labels)) >= 120
+    assert {p[4] for p in GX_PLANTS} == {c[0] for c in GX_CHECKS}
+    assert {p[1].__name__ for p in GX_PLANTS} == {f.__name__ for f in GX_FUNCS}
 
 
 SAMPLE_PATCHES = P.sample_patches(SCEN)
