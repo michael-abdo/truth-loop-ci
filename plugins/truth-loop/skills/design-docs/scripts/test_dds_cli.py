@@ -14,7 +14,7 @@ forms of R-DDS-06 to R-DDS-44). Fixtures: fixtures/known-bad/<claim id>.cli.json
   C-DDS-61  ten closed lists (kind, role, status, conflict kind, conflict act, answer kind, grade, verdict, decide act,
             question kind).
 
-Rows: one test function per row of the claims (01a..01g, 02a..02j, 03a..03e, 04a..04m, 61a..61j). The function name
+Rows: one test function per row of the claims (01a..01h, 02a..02j, 03a..03f, 04a..04r, 61a..61j). The function name
 carries the claim and the row, and its docstring carries an `@claim` tag. Five more tests hold the planted faults of
 the fixtures (the oracle self-tests: they run the judges of this file on known-bad outcomes, they stand in for no
 row), and one test checks that every row has its function.
@@ -36,7 +36,8 @@ What a case asserts:
   a line that names all six steps names none. The gate reads the result file (.truth/design-checks/acme.json) and
   the bytes on disk: a changed byte, a forged fingerprint and a forged ok each close the gate again.
 - The Answer of every call of the G0 to G7 flow is one JSON line with ok equal to (exit == 0) and exit equal to the
-  process exit; no call of any row exits outside 0, 1 and 2 or prints Traceback.
+  process exit. Every call a row makes is judged by the shared exit contract (exit 0, 1 or 2 only; no Traceback), and
+  rows 03d to 03f judge the contract sweep (the G0 to G7 flow plus the usage faults of every script) as a whole.
 
 Phase table, held here as constants (spec, "The phase table"; never read from SKILL.md):
   1 intake: source_pin.py next-id, add; design_check.py --only sources.   closed: index line and sources group ok.
@@ -57,10 +58,12 @@ kept as a template folder; each test restores a fresh copy of the template into 
 test sees a byte another test wrote. A state that cannot be built (a script is missing, a call exits differently)
 fails every row that needs it, with the call that broke.
 
-Colour today (the skill does not exist): every row of the five claims is red. 01f fails for the missing SKILL.md; 01g
-passes its first half (the plugin is clean) and fails its second half (no SKILL.md to append to). The rest fail
-because the scripts do not exist: "can't open file" on stderr is a fault of every usage row, and every twin fails.
-The six self-tests are green today by design: they prove that each judge reads known-bad outcomes red.
+Colour today (the skill does not exist): every row of the five claims is red. 01f and 01h fail for the missing SKILL.md;
+01g passes its first half (the plugin is clean) and fails its second half (no SKILL.md to append to). 03d, 03e and 03f
+fail on the G0 to G7 flow, which cannot be built (the state fault names the call that broke). 04n to 04r fail on the
+states they build from G2, G3 and G4pre. The rest fail because the scripts do not exist: "can't open file" on stderr
+is a fault of every usage row, and every twin fails. The six self-tests are green today by design: they prove that
+each judge reads known-bad outcomes red.
 """
 import atexit
 import hashlib
@@ -89,7 +92,7 @@ SLUG = "acme"
 OTHER = "beta"
 CLAIM_IDS = ("C-DDS-01", "C-DDS-02", "C-DDS-03", "C-DDS-04", "C-DDS-61")
 ROWS = {
-    "01": list("abcdefg"), "02": list("abcdefghij"), "03": list("abcde"), "04": list("abcdefghijklm"),
+    "01": list("abcdefgh"), "02": list("abcdefghij"), "03": list("abcdef"), "04": list("abcdefghijklmnopqr"),
     "61": list("abcdefghij"),
 }
 DOC = "docs/specs/design-docs-skill-claims.md"
@@ -181,8 +184,6 @@ class StateError(AssertionError):
 
 
 # ---- one call ---------------------------------------------------------------------------------------------------
-_EXITS = set()
-_TRACES = []
 _CALLED = set()
 _WORLD = None
 _WORLD_ERR = None
@@ -237,9 +238,6 @@ def run_raw(key, argv):
         o = Obs(argv, cp.returncode, cp.stdout, cp.stderr, key)
     except subprocess.TimeoutExpired as e:
         o = Obs(argv, "timeout", (e.stdout or "") if isinstance(e.stdout, str) else "", "timed out", key)
-    _EXITS.add(o.code)
-    if "Traceback" in o.out or "Traceback" in o.err:
-        _TRACES.append(o.brief())
     return o
 
 
@@ -1135,6 +1133,18 @@ def judge_01e_text(text):
     return ["no sentence holds 'claims, tests, review and handoff loop'"]
 
 
+MODEL_RX = re.compile(r"\b(?:opus|sonnet|haiku|fable)\b|\bclaude-[a-z0-9.-]*\d", re.I)
+
+
+def judge_01h(text):
+    """Row 01h: SKILL.md names no real model family (opus, sonnet, haiku, fable) and no model id (claude-...)."""
+    hits = []
+    for m in MODEL_RX.finditer(text):
+        if m.group(0).lower() not in hits:
+            hits.append(m.group(0).lower())
+    return [f"SKILL.md names the model {h!r}; the skill names no model family or model id" for h in hits]
+
+
 def judge_01e_files(names):
     miss = sorted(set(SCRIPT.values()) - set(names))
     return [f"skills/design-docs/scripts/ lacks {', '.join(miss)}"] if miss else []
@@ -1258,6 +1268,13 @@ def test_C_DDS_01_01g_agnostic_check_passes_and_can_fail():
     assert not f, "01g: " + "; ".join(f)
 
 
+def test_C_DDS_01_01h_no_real_model_name():
+    """@claim C-DDS-01 row 01h: SKILL.md names no real model family (opus, sonnet, haiku, fable) and no model id
+    (claude-...), so the skill reads the same on every model."""
+    f = judge_01h(skill_text())
+    assert not f, "01h: " + "; ".join(f)
+
+
 # ---- a plausible SKILL.md built from the constants, and the planted faults the self-tests apply to it -----------------
 def gen_skill_md():
     return "\n".join([
@@ -1357,13 +1374,15 @@ def apply_op(text, name):
         return "\n".join(ln for ln in lines if args[0].lower() not in ln.lower())
     if kind == "replace":
         return text.replace(args[0], args[1])
+    if kind == "append":
+        return text + "\n" + arg + "\n"
     raise AssertionError(f"unknown planted fault {name!r}")
 
 
 def judge_text_rows(text):
     """Every row of claim 01 that reads SKILL.md text, as {row: faults}."""
     return {"01a": judge_01a(text), "01b": judge_01b(text), "01c": judge_01c(text), "01d": judge_01d(text),
-            "01e": judge_01e_text(text)}
+            "01e": judge_01e_text(text), "01h": judge_01h(text)}
 
 
 # ---- row 02: the shared command line of the five scripts ---------------------------------------------------------
@@ -1437,8 +1456,6 @@ REPEATS = [
     ("co.conflict.reader-result: --pair twice", "CO", "G3gc",
      ["conflict", "reader-result", "--call", "1:2", "--pair", "VAL-ann-01,VAL-bob-01", "--pair",
       "CON-ann-01,CON-bob-01"]),
-    ("ro.start: --cause twice", "RO", "G3",
-     ["start", "--drafter-model", "m1", "--cause", "S-04#L1-2", "--cause", "S-04#L3-4"]),
     ("co.conflict.agree: --cite twice", "CO", "G2cs",
      ["conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6"]),
 ]
@@ -1470,6 +1487,8 @@ def v_02a(fid, key, tail):
         t = list(tail)
         t[fl[-1]] = t[fl[-1]][:-1]
         out.append((f"the last flag abbreviated to {t[fl[-1]]}", pre(key) + t))
+    if key == "SP":
+        out.append(("--slug acme on SP, which takes no slug", pre(key) + ["--slug", SLUG] + tail))
     return out
 
 
@@ -1506,6 +1525,8 @@ def v_02e(fid, key, tail):
         out.append(("--slug given twice", base + ["--slug", SLUG] + tail))
     if fid == "co.value.add":
         out.append(("--handle ann given twice", base + tail + ["--handle", "ann"]))
+    if fid == "ro.start":
+        out.append(("--cause given twice (spec line 468: one cause)", base + tail + ["--cause", "S-04#L3-4"]))
     return out
 
 
@@ -1592,7 +1613,8 @@ SLUG_SCRIPTS = ("CO", "DC", "RO", "RV")
 
 def test_C_DDS_02_02a_unknown_flag():
     """@claim C-DDS-02 row 02a: `--bogus x` added to a valid call of each script (at the end and right after the repo
-    flags), and the last flag of each call cut short, exits 2 with the usage triple; the valid call is the twin."""
+    flags), the last flag of each call cut short, and `--slug acme` added to each SP call (SP takes no slug), exit 2
+    with the usage triple; the valid call is the twin."""
     F, seen = run_matrix("02a", v_02a)
     finish_matrix(F, seen, ALL_SCRIPTS)
 
@@ -1619,8 +1641,8 @@ def test_C_DDS_02_02d_help_flags():
 
 
 def test_C_DDS_02_02e_repeated_flag_not_documented_as_repeatable():
-    """@claim C-DDS-02 row 02e: `--repo R` given twice (and `--slug`, and `--handle ann` on `CO value add`) exits 2
-    with the usage triple; the valid call is the twin."""
+    """@claim C-DDS-02 row 02e: `--repo R` given twice (and `--slug`, `--handle ann` on `CO value add`, and `--cause` on
+    `RO start`, which takes one cause) exits 2 with the usage triple; the valid call is the twin."""
     F, seen = run_matrix("02e", v_02e)
     finish_matrix(F, seen, ALL_SCRIPTS)
 
@@ -1662,8 +1684,8 @@ def repeat_faults(o):
 
 def test_C_DDS_02_02j_documented_repeatable_flags_accepted():
     """@claim C-DDS-02 row 02j: `RO call --input`, `CO decision add --concern` and `--value`, `CO conflict
-    reader-result --pair`, `RO start --cause` and `CO conflict agree --cite`, each given twice with valid values,
-    exit other than 2 (and keep the shared exit contract)."""
+    reader-result --pair` and `CO conflict agree --cite`, each given twice with valid values, exit other than 2
+    (and keep the shared exit contract)."""
     F = Faults("C-DDS-02 row 02j")
     ran = 0
     for label, key, st, tail in REPEATS:
@@ -1752,8 +1774,8 @@ SWEEP_MAKERS = (v_02a, v_02b, v_02c, v_02d, v_02e, v_02f, v_02g, v_02h, v_02i)
 
 
 def contract_sweep():
-    """The calls rows 03d and 03e judge: the cached G0 to G7 flow, one refused CO call, and the usage faults of the first
-    command form of every script (the matrix of C-DDS-02 in miniature). Built once per run."""
+    """The calls rows 03d, 03e and 03f judge: the cached G0 to G7 flow, one refused CO call, and the usage faults of the
+    first command form of every script (the matrix of C-DDS-02 in miniature). Built once per run."""
     if _SWEEP:
         return _SWEEP
     ensure("G7")
@@ -1835,10 +1857,13 @@ def test_C_DDS_03_03c_a_failing_group_run_writes_its_result(F):
     F.add("result file after the clean run", sources_ok_faults(read_result(), True), t)
 
 
-def exit_faults(calls, exits):
-    """Row 03d: no exit code outside 0, 1, 2 in the sweep or in any call of the run; the sweep must reach 0, 1 and 2."""
+def exit_faults(calls):
+    """Row 03d: no exit code outside 0, 1, 2 in the sweep; the sweep must be non-empty, reach 0, 1 and 2, and hold
+    exit 0 and exit 2 calls of every script."""
+    if not calls:
+        return ["the sweep is empty, so the row proves nothing"]
     f = []
-    odd = sorted({repr(o.code) for o in calls if o.code not in (0, 1, 2)} | {repr(c) for c in exits if c not in (0, 1, 2)})
+    odd = sorted({repr(o.code) for o in calls if o.code not in (0, 1, 2)})
     if odd:
         f.append("exit codes outside 0, 1 and 2 appeared: " + ", ".join(odd))
     seen = {o.code for o in calls}
@@ -1852,10 +1877,11 @@ def exit_faults(calls, exits):
     return f
 
 
-def trace_faults(calls, traces):
-    """Row 03e: no Traceback on stdout or stderr of any call of the run; the sweep must reach every script."""
+def trace_faults(calls):
+    """Row 03e: no Traceback on stdout or stderr of any call of the sweep; the sweep must hold at least 100 calls
+    and reach every script with exit 0 or 1."""
     f = []
-    bad = [o.brief() for o in calls if "Traceback" in o.out or "Traceback" in o.err] + list(traces)
+    bad = [o.brief() for o in calls if "Traceback" in o.out or "Traceback" in o.err]
     if bad:
         f.append("Traceback appeared in " + "; ".join(bad[:3]))
     if len(calls) < 100:
@@ -1866,18 +1892,51 @@ def trace_faults(calls, traces):
     return f
 
 
+def exit2_faults(calls):
+    """Row 03f: each call of the sweep that exits 2 is the usage triple's stream half: empty stdout, exactly one
+    non-blank stderr line, no Traceback and no "can't open file"; the sweep must hold at least one exit-2 call."""
+    twos = [o for o in calls if o.code == 2]
+    if not twos:
+        return ["the sweep holds no call that exits 2, so the row proves nothing about the usage stream"]
+    f = []
+    for o in twos:
+        bad = []
+        if o.out != "":
+            bad.append("stdout not empty")
+        lines = err_lines(o.err)
+        if len(lines) != 1:
+            bad.append(f"stderr holds {len(lines)} lines, wanted exactly 1")
+        elif not lines[0].strip():
+            bad.append("the stderr line is blank")
+        if "Traceback" in o.out or "Traceback" in o.err:
+            bad.append("a Traceback")
+        if "can't open file" in o.out or "can't open file" in o.err:
+            bad.append("the script file cannot be opened")
+        if bad:
+            f.append(o.brief() + ": " + "; ".join(bad))
+    return f
+
+
 @row("C-DDS-03 row 03d")
 def test_C_DDS_03_03d_no_exit_code_outside_0_1_2(F):
-    """@claim C-DDS-03 row 03d: no call of the run (the G0 to G7 flow, a refusal, and the usage faults of every script,
-    plus every call any earlier test of this run made) exits outside 0, 1 and 2; the sweep must itself reach all three."""
-    F.add("exit codes", exit_faults(contract_sweep(), _EXITS))
+    """@claim C-DDS-03 row 03d: no call of the contract sweep (the G0 to G7 flow, one refused CO call, and the usage
+    faults of the first form of every script) exits outside 0, 1 and 2; the sweep itself must be non-empty and hold
+    exit 0 and exit 2 calls of every script."""
+    F.add("exit codes", exit_faults(contract_sweep()))
 
 
 @row("C-DDS-03 row 03e")
 def test_C_DDS_03_03e_no_traceback_anywhere(F):
-    """@claim C-DDS-03 row 03e: no stdout or stderr of any call of the run (the same sweep as row 03d, plus every call
-    any earlier test of this run made) holds `Traceback`; the sweep must itself reach every script."""
-    F.add("Traceback", trace_faults(contract_sweep(), _TRACES))
+    """@claim C-DDS-03 row 03e: no stdout or stderr of any call of the contract sweep (the same calls as row 03d) holds
+    `Traceback`; the sweep itself must hold at least 100 calls and reach every script with exit 0 or 1."""
+    F.add("Traceback", trace_faults(contract_sweep()))
+
+
+@row("C-DDS-03 row 03f")
+def test_C_DDS_03_03f_exit_2_is_the_usage_triple(F):
+    """@claim C-DDS-03 row 03f: every call of the contract sweep that exits 2 has empty stdout, exactly one non-blank
+    stderr line, no `Traceback` and no `can't open file`; the sweep holds at least one exit-2 call."""
+    F.add("exit 2 calls", exit2_faults(contract_sweep()))
 
 
 # ---- row 04: the step gates -------------------------------------------------------------------------------------------
@@ -1885,6 +1944,7 @@ def test_C_DDS_03_03e_no_traceback_anywhere(F):
 GATE_STEP = {
     "04a": "intake", "04b": "intake", "04d": "intake", "04e": "intake", "04f": "people", "04g": "people",
     "04h": "revision rounds", "04i": "ready", "04j": "stakeholder review", "04l": "people",
+    "04n": "intake", "04o": "people", "04q": "intake", "04r": "intake",
 }
 
 
@@ -2104,9 +2164,11 @@ def test_C_DDS_04_04k_start_passes_an_open_conflict_and_ready_refuses(F):
 
 @row("C-DDS-04 row 04l")
 def test_C_DDS_04_04l_start_refuses_a_register_missing_its_dimension(F):
-    """@claim C-DDS-04 row 04l: at G2 built with two concerns per stakeholder and no DIM line, `DC --only register` exits
+    """@claim C-DDS-04 row 04l: at G2d (G2 with two concerns per stakeholder and no DIM line), `DC --only register` exits
     1 with `dimensions_missing`, `RO start --drafter-model m1` gives the usage triple naming people, and after `CO dim
-    add --object o --property p` and a register run that exits 0, the same `RO start` exits 0."""
+    add --object o --property p` and a register run that exits 0, the same `RO start` exits 0. The waived path, from
+    G2d again: `CO dim waive --reason-text <nonce> --cite S-01#L9-10` exits 0 and writes a `waived:` line, a register
+    run exits 0 (spec lines 371 to 373: a waived line clears dimensions_missing), and the `RO start` twin exits 0."""
     restore("G2d")
     start = pre("RO") + ["start", "--drafter-model", "m1"]
     step_call(F, "DC --only register without a dimension line", "DC", ["--only", "register"], want=1,
@@ -2115,6 +2177,11 @@ def test_C_DDS_04_04l_start_refuses_a_register_missing_its_dimension(F):
     step_call(F, "CO dim add", "CO", ["dim", "add", "--object", "o", "--property", "p"], want=0)
     step_call(F, "DC --only register after the dimension", "DC", ["--only", "register"], want=0)
     run_twin(F, "RO start after the dimension", "RO", start, kind="refusal")
+    restore("G2d")
+    step_call(F, "CO dim waive", "CO", ["dim", "waive", "--reason-text", N("04l-waive"), "--cite", "S-01#L9-10"],
+              want=0)
+    step_call(F, "DC --only register after the waiver", "DC", ["--only", "register"], want=0)
+    run_twin(F, "RO start after the waiver", "RO", start, kind="refusal")
 
 
 @row("C-DDS-04 row 04m")
@@ -2122,7 +2189,9 @@ def test_C_DDS_04_04m_config_comes_before_the_gate_and_staleness_after_it(F):
     """@claim C-DDS-04 row 04m: (a) at G3 with the result file deleted and `color = "x"` added to the config, `CO value add
     --handle ann --text <nonce> --cite S-02#L1-2` gives the usage triple with a stderr line holding design-docs.toml and
     not intake; (b) after G4, one byte of the design doc changed, `RV release` exits 1 naming `group_stale` and writes no
-    packet. Each part has a twin that passes."""
+    packet. Part (b) expects an exit-1 finding, not a usage triple, and the spec says so: spec lines 552 to 561 (R-DDS-33)
+    make `release` exit 1 and write no new file when a design doc changed after ready, and one stale fingerprint exits
+    1 with `group_stale`. Each part has a twin that passes."""
     call = value_call("04m")
     with case(F, "04m (a)"):
         restore("G3")
@@ -2149,6 +2218,95 @@ def test_C_DDS_04_04m_config_comes_before_the_gate_and_staleness_after_it(F):
         run_twin(F, "(b) RV release once the byte is restored", "RV", release, kind="refusal")
 
 
+@row("C-DDS-04 row 04n")
+def test_C_DDS_04_04n_a_source_byte_stales_intake_and_not_register(F):
+    """@claim C-DDS-04 row 04n: at G3, one byte of S-02's captured file changed: `DC --only register` exits 0 (the
+    register read set holds no captured source byte), and `RO start --drafter-model m1 --cause S-04#L1-2` gives the usage
+    triple naming intake. With the byte restored, `DC --only sources` exits 0 and the same `RO start` exits 0 (its
+    twin)."""
+    restore("G3")
+    start = pre("RO") + ["start", "--drafter-model", "m1", "--cause", "S-04#L1-2"]
+    tok = flip_letter(world().r / SOURCE2)
+    step_call(F, "DC --only register after the source byte changed", "DC", ["--only", "register"], want=0)
+    run_bad(F, "RO start after the source byte changed", "RO", start, step=GATE_STEP["04n"])
+    unflip(tok)
+    step_call(F, "DC --only sources after the byte is restored", "DC", ["--only", "sources"], want=0)
+    run_twin(F, "RO start after the byte is restored", "RO", start, kind="refusal")
+
+
+@row("C-DDS-04 row 04o")
+def test_C_DDS_04_04o_a_co_write_stales_the_register(F):
+    """@claim C-DDS-04 row 04o: at G2, `CO value add --handle ann --text <nonce> --cite S-02#L1-2` exits 0 and writes the
+    people file, which the register read set holds, so `RO start --drafter-model m1` gives the usage triple naming
+    people; after `DC --only register` (exit 0) the same `RO start` exits 0 (its twin)."""
+    restore("G2")
+    start = pre("RO") + ["start", "--drafter-model", "m1"]
+    step_call(F, "CO value add at G2", "CO", ["value", "add", "--handle", "ann", "--text", N("04o"), "--cite", "S-02#L1-2"],
+              want=0)
+    run_bad(F, "RO start after the CO write", "RO", start, step=GATE_STEP["04o"])
+    step_call(F, "DC --only register after the CO write", "DC", ["--only", "register"], want=0)
+    run_twin(F, "RO start after the register run", "RO", start, kind="refusal")
+
+
+@row("C-DDS-04 row 04p")
+def test_C_DDS_04_04p_ready_is_gated_on_steps_one_and_two(F):
+    """@claim C-DDS-04 row 04p: at G4pre, one byte of S-02's captured file changed: `RO ready --round 1` gives the usage
+    triple naming intake. With the byte restored and `DC --only sources` (exit 0), one byte of the `Why this one:` line
+    of the design doc changed gives `RO ready --round 1` the usage triple naming people. With that byte restored and
+    `DC --only register` (exit 0), the G4pre twin, `RO ready --round 1`, exits 0."""
+    restore("G4pre")
+    ready = pre("RO") + ["ready", "--round", "1"]
+    tok = flip_letter(world().r / SOURCE2)
+    run_bad(F, "RO ready after the source byte changed", "RO", ready, step="intake")
+    unflip(tok)
+    step_call(F, "DC --only sources after the source byte is restored", "DC", ["--only", "sources"], want=0)
+    tok = flip_letter(world().r / DESIGN_PATH, "Why this one: ")
+    run_bad(F, "RO ready after the design doc changed", "RO", ready, step="people")
+    unflip(tok)
+    step_call(F, "DC --only register after the design doc is restored", "DC", ["--only", "register"], want=0)
+    run_twin(F, "RO ready at G4pre", "RO", ready, kind="refusal")
+
+
+@row("C-DDS-04 row 04q")
+def test_C_DDS_04_04q_a_corrupt_or_foreign_result_file_closes_the_gate(F):
+    """@claim C-DDS-04 row 04q: at G2, the result file replaced by bytes that are not JSON, and then by a JSON file of
+    schema `truth-design-check/0`, each gives `CO value add --handle ann --text <nonce> --cite S-02#L1-2` the usage
+    triple naming intake. Each variant starts from a restored G2; with the original bytes back, the same call exits 0
+    (its twin)."""
+    restore("G2")
+    p = world().r / RESULT_PATH
+    orig = p.read_bytes()
+    tail = ["value", "add", "--handle", "ann", "--text", N("04q"), "--cite", "S-02#L1-2"]
+    variants = (
+        ("bytes that are not JSON", b"{not json\n"),
+        ("a JSON file of schema truth-design-check/0",
+         json.dumps({"schema": "truth-design-check/0", "at": "2026-11-24T00:00:00Z", "groups": {}}).encode()),
+    )
+    for label, data in variants:
+        restore("G2")
+        p.write_bytes(data)
+        run_bad(F, f"CO value add with {label}", "CO", pre("CO") + tail, step=GATE_STEP["04q"])
+        p.write_bytes(orig)
+        run_twin(F, f"CO value add with the original result file ({label} variant)", "CO", pre("CO") + tail,
+                 kind="refusal")
+
+
+@row("C-DDS-04 row 04r")
+def test_C_DDS_04_04r_another_slugs_result_file_does_not_close_the_gate(F):
+    """@claim C-DDS-04 row 04r: at G2, the result file copied to `.truth/design-checks/beta.json` and the own file
+    `acme.json` deleted: `CO value add --handle ann --text <nonce> --cite S-02#L1-2` gives the usage triple naming
+    intake. After `DC --only sources` (slug acme, exit 0) writes acme.json, the same call exits 0 (its twin)."""
+    restore("G2")
+    own = world().r / RESULT_PATH
+    shutil.copy2(own, own.with_name(f"{OTHER}.json"))
+    own.unlink()
+    tail = ["value", "add", "--handle", "ann", "--text", N("04r"), "--cite", "S-02#L1-2"]
+    run_bad(F, "CO value add with only another slug's result file", "CO", pre("CO") + tail, step=GATE_STEP["04r"])
+    step_call(F, "DC --only sources (slug acme) after the gate closed", "DC", ["--only", "sources"], want=0)
+    F.need("04r", own.is_file(), "the own result file acme.json was not written by the sources run")
+    run_twin(F, "CO value add once acme's result file holds sources ok", "CO", pre("CO") + tail, kind="refusal")
+
+
 # ---- row 61: ten closed lists --------------------------------------------------------------------------------------
 # Typed from the spec's command forms: row -> (flag, the listed words, an off-list word, the listed word of the twin).
 CLOSED = {
@@ -2168,7 +2326,9 @@ CLOSED = {
 def closed_row(F, rid, key, state_name, make, every_word=False):
     """The off-list call gets the usage triple; the same call with the listed word exits other than 2.
     every_word: the twin also runs once for each other listed word, each from a freshly restored state (the claim's
-    predicate says the flag accepts those words, and a listed value refused breaks it)."""
+    predicate says the flag accepts those words, and a listed value refused breaks it). Every row also runs the listed
+    word with its first letter capitalized, and the empty word, each from a freshly restored state: the lists are exact,
+    case-sensitive matches, so both are off-list and get the usage triple."""
     flag, words, bad, good = CLOSED[rid]
     restore(state_name)
     _o, changed = run_bad(F, f"{flag} {bad}", key, pre(key) + make(bad))
@@ -2180,6 +2340,11 @@ def closed_row(F, rid, key, state_name, make, every_word=False):
             if w != good:
                 restore(state_name)
                 run_twin(F, f"{flag} {w}", key, pre(key) + make(w))
+    for variant in (good[:1].upper() + good[1:], ""):
+        restore(state_name)
+        _o, changed = run_bad(F, f"{flag} {variant!r}", key, pre(key) + make(variant))
+        if changed:
+            restore(state_name)
 
 
 @row("C-DDS-61 row 61a")
@@ -2349,10 +2514,13 @@ def fx_judge(d):
                                     skip=d.get("skip")))
     if j == "exits":
         calls = fx_calls(d.get("n", 30), codes=tuple(d.get("codes", (0, 1, 2))), plant=d.get("plant"), skip=d.get("skip"))
-        return exit_faults(calls, set(d.get("exits", [])))
+        return exit_faults(calls)
     if j == "traces":
         calls = fx_calls(d.get("n", 120), codes=tuple(d.get("codes", (0, 2))), plant=d.get("plant"), skip=d.get("skip"))
-        return trace_faults(calls, d.get("traces", []))
+        return trace_faults(calls)
+    if j == "exit2":
+        calls = fx_calls(d.get("n", 30), codes=tuple(d.get("codes", (0, 1, 2))), plant=d.get("plant"), skip=d.get("skip"))
+        return exit2_faults(calls)
     if j == "names":
         x = a["x"]
         return [] if answer_names(parse_answer(d.get("out", "")), x) else [f"the Answer does not name {x!r}"]
@@ -2478,9 +2646,9 @@ def fx_test(cid):
 
 
 def test_C_DDS_01_fixture_bf_planted_faults_read_red():
-    """@claim C-DDS-01 oracle self-test, stands in for no row: the fixture's SKILL.md edits, stray root entries, missing
-    scripts and deny-word run read red for the named reason under the judges of rows 01a to 01g, and the plausible
-    text reads green."""
+    """@claim C-DDS-01 oracle self-test, stands in for no row: the fixture's SKILL.md edits, a real model name, stray
+    root entries, missing scripts and deny-word run read red for the named reason under the judges of rows 01a to 01h,
+    and the plausible text reads green."""
     fx_test("C-DDS-01")
 
 

@@ -26,7 +26,7 @@
   "cases": {
     "02a": {
       "setup": "each script in the G state where its valid call passes",
-      "call": "add --bogus x to a valid call of each script, at the end and right after the repo flags; cut the last flag short",
+      "call": "add --bogus x to a valid call of each script, at the end and right after the repo flags; cut the last flag short; and SP add with --slug acme, which takes no slug",
       "twin": "the valid call: exit other than 2 with one JSON line",
       "expected": "exit 2, nothing on stdout, one stderr line, no file or folder; the valid call answers",
       "green": [
@@ -158,6 +158,14 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "SP add --slug acme is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -563,7 +571,7 @@
     },
     "02e": {
       "setup": "each script in the G state where its valid call passes; CO value add at G1 with the handle flag",
-      "call": "give --repo R twice, --slug twice, and --handle ann twice on CO value add",
+      "call": "give --repo R twice, --slug twice, and --handle ann twice on CO value add; and RO start with --cause given twice",
       "twin": "the valid call with each flag once",
       "expected": "a repeated flag that the spec does not mark repeatable gives the usage triple; last-wins parsing reads red",
       "green": [
@@ -686,6 +694,14 @@
           "out": "",
           "err": "boom\n",
           "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "RO start with --cause given twice is accepted: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
         }
       ]
     },
@@ -1230,7 +1246,7 @@
     },
     "02j": {
       "setup": "RO call at G3a, CO decision add at G2b, CO conflict reader-result at G3gc, RO start at G3, CO conflict agree at G2cs",
-      "call": "give each documented repeatable flag twice with valid values: --input, --concern, --value, --pair, --cause, --cite",
+      "call": "give each documented repeatable flag twice with valid values: --input, --concern, --value, --pair, --cite",
       "twin": "this row is its own twin: the call itself must exit other than 2",
       "expected": "exit 0 or 1 with one Answer line that keeps the exit contract; exit 2 on a second use reads red",
       "green": [
@@ -1618,6 +1634,38 @@
         "out": "",
         "err": "usage: the call is refused\n",
         "fault": "the twin exits 2 as well"
+      }
+    },
+    {
+      "id": "m02-slug-on-sp-accepted",
+      "violation": "A bad call that exits 0 or 1",
+      "plant": "SP add takes a slug flag it does not use and runs with it",
+      "rows": [
+        "02a"
+      ],
+      "outcome": {
+        "name": "SP add --slug acme is accepted",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-cause-given-twice-accepted",
+      "violation": "A bad call that exits 0 or 1",
+      "plant": "RO start reads a second --cause and runs",
+      "rows": [
+        "02e"
+      ],
+      "outcome": {
+        "name": "RO start with --cause given twice runs",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 2"
       }
     }
   ]

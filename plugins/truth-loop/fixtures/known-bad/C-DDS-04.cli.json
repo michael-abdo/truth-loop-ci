@@ -9,7 +9,12 @@
     "A gated command that runs on a not-ok result",
     "a gate that refuses with exit 1",
     "a gate that writes",
-    "an exit-1 check that fires before an open gate"
+    "an exit-1 check that fires before an open gate",
+    "a captured source byte that stales the register",
+    "a CO write that leaves the register fresh",
+    "a ready gate that runs on a stale step one or step two",
+    "a corrupt or wrong-schema result file that opens the gate or prints a Traceback",
+    "another slug's result file that opens the gate"
   ],
   "why": "The step gate has one oracle, the usage triple naming the open step, plus a twin that passes, so planted gates that run, refuse with exit 1, write, name no step or every step, or fire an exit-1 check first must read red.",
   "rows": [
@@ -25,7 +30,12 @@
     "04j",
     "04k",
     "04l",
-    "04m"
+    "04m",
+    "04n",
+    "04o",
+    "04p",
+    "04q",
+    "04r"
   ],
   "cases": {
     "04a": {
@@ -1888,10 +1898,10 @@
       ]
     },
     "04l": {
-      "setup": "G2 built with two concerns per stakeholder (CON-ann-01, CON-ann-02, CON-bob-01, CON-bob-02, all on D-X-01) and no DIM line",
-      "call": "`DC --only register`, then `RO start --drafter-model m1`, then `CO dim add --object o --property p`, a register run, and `RO start` again",
-      "twin": "the same RO start after the dimension and a register run that exits 0 exits 0",
-      "expected": "DC exits 1 with dimensions_missing; start gives the usage triple naming people; after the dim line it exits 0",
+      "setup": "(a) G2 built with two concerns per stakeholder (CON-ann-01, CON-ann-02, CON-bob-01, CON-bob-02, all on D-X-01) and no DIM line; (b) G2d again, the same concerns, and no DIM line",
+      "call": "(a) `DC --only register`, then `RO start --drafter-model m1`, then `CO dim add --object o --property p`, a register run, and `RO start` again; (b) `CO dim waive --reason-text <nonce> --cite S-01#L9-10`, a register run, and `RO start` again",
+      "twin": "(a) the same RO start after the dimension and a register run that exits 0 exits 0; (b) the same RO start after the waiver exits 0",
+      "expected": "(a) DC exits 1 with dimensions_missing; start gives the usage triple naming people; after the dim line it exits 0; (b) the waiver exits 0, the register run exits 0, and start exits 0 (spec lines 371 to 373: a waived line clears dimensions_missing)",
       "green": [
         {
           "name": "the usage triple, the line names the step people",
@@ -1942,6 +1952,33 @@
           "args": {
             "want": 0
           },
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "(b) CO dim waive exits 0",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "(b) DC register exits 0 after the waiver",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "(b) the twin passes after the waiver: RO start exits 0",
+          "judge": "twin_refusal",
           "code": 0,
           "out": "{\"ok\": true, \"exit\": 0}\n",
           "err": ""
@@ -2120,6 +2157,36 @@
             "step": "people"
           },
           "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "(b) the waiver is refused: CO dim waive exits 1",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "(b) DC register still reports dimensions_missing after the waiver",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"dimensions_missing\", \"file\": \"docs/design/acme-design.md\", \"id\": \"register\", \"detail\": \"a planted finding\"}]}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "(b) RO start still refused after the waiver",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "fault": "the twin exits 2, wanted 0"
         }
       ]
     },
@@ -2275,6 +2342,399 @@
           "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
           "err": "",
           "fault": "the twin exits 1, wanted 0"
+        }
+      ]
+    },
+    "04n": {
+      "setup": "G3, then one byte of S-02's captured file changed (flip_letter on .truth/sources/S-02.txt)",
+      "call": "`DC --only register`, then `RO start --drafter-model m1 --cause S-04#L1-2`",
+      "twin": "the byte restored, then `DC --only sources` and the same RO start",
+      "expected": "the register run exits 0 (the register holds no captured source byte); RO start gives the usage triple naming intake; after the byte is back the twin exits 0",
+      "green": [
+        {
+          "name": "DC --only register exits 0 after the source byte changed",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "DC --only sources exits 0 after the byte is restored",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "the twin: RO start exits 0 once the byte is restored",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "RO start runs after the source byte changed: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "RO start names the people step, not intake",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "the stderr line does not name the step 'intake'"
+        },
+        {
+          "name": "the source byte stales the register: the register run exits 1",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"file\": \".truth/design-checks/acme.json\", \"id\": \"register\", \"detail\": \"a planted finding\"}]}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "the twin: RO start refused with exit 2 after the byte is restored",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
+          "fault": "the twin exits 2, wanted 0"
+        }
+      ]
+    },
+    "04o": {
+      "setup": "G2, then the people file written by `CO value add` (its register read set holds the file)",
+      "call": "`CO value add --handle ann --text <nonce> --cite S-02#L1-2`, then `RO start --drafter-model m1`",
+      "twin": "`DC --only register` exits 0, then the same RO start",
+      "expected": "the CO write exits 0; RO start gives the usage triple naming people; after the register run the twin exits 0",
+      "green": [
+        {
+          "name": "CO value add exits 0 at G2",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "DC --only register exits 0 after the CO write",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "the twin: RO start exits 0 after the register run",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "RO start runs with the CO write not in the register: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "people"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "RO start names intake, not people",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
+          "args": {
+            "step": "people"
+          },
+          "fault": "the stderr line does not name the step 'people'"
+        },
+        {
+          "name": "the CO write is refused: exit 1",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "the register run after the write exits 1 with group_stale",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"file\": \".truth/design-checks/acme.json\", \"id\": \"register\", \"detail\": \"a planted finding\"}]}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "the twin: RO start refused with exit 2 before the register run",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "fault": "the twin exits 2, wanted 0"
+        }
+      ]
+    },
+    "04p": {
+      "setup": "G4pre, then one byte of S-02's captured file changed",
+      "call": "`RO ready --round 1` after the source byte changed; then `DC --only sources` after the byte is restored, one byte of the `Why this one:` line of the design doc changed, and `RO ready --round 1` again",
+      "twin": "the design doc byte restored and `DC --only register` (exit 0), then the same RO ready at G4pre",
+      "expected": "RO ready gives the usage triple naming intake while the source is stale and people while the register is stale; at G4pre the twin exits 0",
+      "green": [
+        {
+          "name": "DC --only sources exits 0 after the source byte is restored",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "DC --only register exits 0 after the design doc byte is restored",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "the twin: RO ready at G4pre exits 0",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "RO ready runs with a stale source: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "RO ready names the people step for the source byte",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "the stderr line does not name the step 'intake'"
+        },
+        {
+          "name": "RO ready runs with a stale register: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "people"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "RO ready names intake for the design doc byte",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
+          "args": {
+            "step": "people"
+          },
+          "fault": "the stderr line does not name the step 'people'"
+        },
+        {
+          "name": "the twin: RO ready at G4pre refused with exit 2",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "fault": "the twin exits 2, wanted 0"
+        }
+      ]
+    },
+    "04q": {
+      "setup": "G2, with the result file replaced by bytes that are not JSON, and then by a JSON file of schema truth-design-check/0 (each from a restored G2)",
+      "call": "`CO value add --handle ann --text <nonce> --cite S-02#L1-2` against each replaced file",
+      "twin": "the original result file bytes back, then the same CO value add",
+      "expected": "each replaced file gives the usage triple naming intake, with no Traceback; with the original bytes the twin exits 0",
+      "green": [
+        {
+          "name": "the twin: CO value add exits 0 with the original result file",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a result file that is not JSON lets CO value add run: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "a result file that is not JSON gives a Traceback",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "a wrong-schema result file names the people step",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "the stderr line does not name the step 'intake'"
+        },
+        {
+          "name": "a wrong-schema result file is refused with exit 1",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "the twin: CO value add refused with exit 2 after the original bytes are back",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
+          "fault": "the twin exits 2, wanted 0"
+        }
+      ]
+    },
+    "04r": {
+      "setup": "G2, with the result file copied to .truth/design-checks/beta.json and acme.json deleted",
+      "call": "`CO value add --handle ann --text <nonce> --cite S-02#L1-2` with only beta's file present",
+      "twin": "`DC --only sources` (slug acme, exit 0) writes acme.json, then the same CO value add",
+      "expected": "the CO value add gives the usage triple naming intake; once acme.json holds sources ok the twin exits 0",
+      "green": [
+        {
+          "name": "DC --only sources (slug acme) exits 0 and writes acme.json",
+          "judge": "step",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          }
+        },
+        {
+          "name": "the twin: CO value add exits 0 once acme's result file holds sources ok",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "CO value add runs on beta's result file: exit 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "CO value add names the people step with only beta's file",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the people step is not closed, run design_check.py --only register first\n",
+          "args": {
+            "step": "intake"
+          },
+          "fault": "the stderr line does not name the step 'intake'"
+        },
+        {
+          "name": "DC --only sources (slug acme) exits 1",
+          "judge": "step",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "args": {
+            "want": 0
+          },
+          "fault": "exit 1, wanted 0"
+        },
+        {
+          "name": "the twin: CO value add refused with exit 2 once acme's file holds sources ok",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
+          "fault": "the twin exits 2, wanted 0"
         }
       ]
     }
@@ -2788,6 +3248,139 @@
         "out": "",
         "err": "usage: the intake step is not closed, run design_check.py --only sources first\n",
         "fault": "the twin exits 2, wanted 0"
+      }
+    },
+    {
+      "id": "m04-source-byte-stales-register",
+      "violation": "a captured source byte that stales the register",
+      "plant": "the register run reads a captured source byte and exits 1 with group_stale",
+      "rows": [
+        "04n"
+      ],
+      "outcome": {
+        "name": "the source byte stales the register: the register run exits 1",
+        "judge": "step",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"file\": \".truth/design-checks/acme.json\", \"id\": \"register\", \"detail\": \"a planted finding\"}]}\n",
+        "err": "",
+        "args": {
+          "want": 0
+        },
+        "fault": "exit 1, wanted 0"
+      }
+    },
+    {
+      "id": "m04-co-write-leaves-register-fresh",
+      "violation": "a CO write that leaves the register fresh",
+      "plant": "the people file write leaves the register fresh and RO start runs",
+      "rows": [
+        "04o"
+      ],
+      "outcome": {
+        "name": "RO start runs with the CO write not in the register: exit 0",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "args": {
+          "step": "people"
+        },
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m04-ready-runs-on-stale-source",
+      "violation": "a ready gate that runs on a stale step one or step two",
+      "plant": "RO ready runs while the captured source is stale",
+      "rows": [
+        "04p"
+      ],
+      "outcome": {
+        "name": "RO ready runs with a stale source: exit 0 with an Answer",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "args": {
+          "step": "intake"
+        },
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m04-ready-runs-on-stale-register",
+      "violation": "a ready gate that runs on a stale step one or step two",
+      "plant": "RO ready runs while the register is stale",
+      "rows": [
+        "04p"
+      ],
+      "outcome": {
+        "name": "RO ready runs with a stale register: exit 0 with an Answer",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "args": {
+          "step": "people"
+        },
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m04-corrupt-result-opens-gate",
+      "violation": "a corrupt or wrong-schema result file that opens the gate or prints a Traceback",
+      "plant": "a result file that is not JSON opens the intake gate",
+      "rows": [
+        "04q"
+      ],
+      "outcome": {
+        "name": "a result file that is not JSON lets CO value add run: exit 0",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "args": {
+          "step": "intake"
+        },
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m04-corrupt-result-traceback",
+      "violation": "a corrupt or wrong-schema result file that opens the gate or prints a Traceback",
+      "plant": "a result file that is not JSON prints a Traceback",
+      "rows": [
+        "04q"
+      ],
+      "outcome": {
+        "name": "a result file that is not JSON gives a Traceback",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+        "args": {
+          "step": "intake"
+        },
+        "fault": "output holds 'Traceback'"
+      }
+    },
+    {
+      "id": "m04-other-slug-opens-gate",
+      "violation": "another slug's result file that opens the gate",
+      "plant": "beta's result file satisfies the gate for acme",
+      "rows": [
+        "04r"
+      ],
+      "outcome": {
+        "name": "CO value add runs on beta's result file: exit 0",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "args": {
+          "step": "intake"
+        },
+        "fault": "exit 0, wanted 2"
       }
     }
   ]
