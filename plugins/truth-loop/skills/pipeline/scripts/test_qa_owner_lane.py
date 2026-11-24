@@ -1,0 +1,1470 @@
+"""Lane owner of the staging QA tests: C-STAGE-28..33 of docs/specs/staging-qa-claims.md (R-STAGE-22, 24, 25).
+
+  C-STAGE-28  prepare refuses with one reason line, in the spec's order, and writes nothing
+  C-STAGE-29  the ready list holds the check file's words in file order and nothing of staging
+  C-STAGE-30  QO refuses a bad command line with exit 2 and no write; prepare and audit never write
+  C-STAGE-31  record refuses in the spec's order, prints the code first and writes no line
+  C-STAGE-32  record appends one exact line and shows staging only beside a false positive
+  C-STAGE-33  audit reads back the owner's words from MT and CF alone, counts like ring 2, and writes nothing
+
+The live tests run `qa_owner.py` (QO), absent at base, so each reads RED at once (K.need asserts the file; never a
+skip). Every row also builds its staging with `qa_check.py`, which is absent at base too. The offline tests read the
+stored known-bad fixtures (fixtures/known-bad/<claim>.owner.json): the verdict says NO on every modelled mutant, a
+verdict that accepts everything reads red, a patch that hits nothing reads as an error, the stored file equals the
+scenario. They hold at base and read GREEN: they exercise the verdicts, never the missing tool.
+
+Run:   nice -n 19 python3 -m pytest -q test_qa_owner_lane.py -p no:cacheprovider --basetemp=<dir>
+Regen: python3 test_qa_owner_lane.py --regen
+"""
+import datetime
+import inspect
+import json
+import os
+import re
+import shutil
+import sys
+import types
+
+import pytest
+
+import qa_kit as K
+import qa_proof as P
+
+LANE = "owner"
+QOS = "qa_owner.py"
+QCS = "qa_check.py"  # every row builds its staging with it (the doc's G1), so the live tests need it too
+S = ["--slug", "acme"]
+ADP = "@OUT@/adapters"
+B1_ARGS = S + ["--build", "--commit", "abcdef1", "--adapters", ADP]
+B2_ARGS = S + ["--build", "--commit", "1234567", "--adapters", ADP]
+MT_REL = K.World.MT
+MT_KEY = "repo/" + MT_REL  # the snapshot key of MT
+LG_REL = ".truth/ledger.jsonl"
+ZEROS = "0" * 64
+PAST = 978307200  # 2001-01-01 00:00:00 UTC: the age the test gives MT and the ledger before it measures a call
+IDS = ("QA-ACME-01", "QA-ACME-02", "QA-ACME-03")
+LIST_OUT = "QA-ACME-01\nlist_sha256 " + ZEROS + "\n"  # what a prepare that wrongly opens the list prints (a modelled mutant)
+REWORD = [["replace", "The status says Paid.", "The status reads Paid."]]
+HUMAN_NOTE = "The count needs the owner's phone."
+HUMAN_ONLY = [["replace", 'human_only = ""', 'human_only = "%s"' % HUMAN_NOTE, "QA-ACME-03"]]
+EXEMPT_TEXT = '\n[[exempt]]\nrequirement = "R-ACME-03"\nreason = "Counted by the Demo phase."\n'
+EXEMPT_CF = K.checks_text(blocks=(1, 2)) + EXEMPT_TEXT  # CF minus QA-ACME-03 plus the exempt of 29f
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Oracles: the lines the formulas of the claims doc say, built from the test's own constants and argv words.
+# ---------------------------------------------------------------------------------------------------------
+def pick(cid="QA-ACME-01", answer="pass", note=None, fh="@PIN:FH@", chs="@PIN:CH1@", build=K.BUILD_ID, lh="@LH@",
+         session="s1", slug="acme", drop=(), extra=()):
+    """PICK's argv of the doc's table (0.3) after `--repo REPO`; `@LH@` is the hash of the latest PREP, filled at run time."""
+    pairs = [("--id", cid), ("--answer", answer), ("--checks-sha256", fh), ("--check-sha256", chs),
+             ("--build-id", build), ("--list-sha256", lh), ("--session", session)]
+    argv = ["--slug", slug, "record"]
+    for flag, val in pairs:
+        if flag not in drop:
+            argv += [flag, val]
+    if note is not None:
+        argv += ["--note", note]
+    return argv + list(extra)
+
+
+def pickn(n, answer="pass", **kw):
+    """PICK for QA-ACME-0n with that check's own CH."""
+    return pick("QA-ACME-0%d" % n, answer, chs="@PIN:CH%d@" % n, **kw)
+
+
+def _kv(argv):
+    it = iter(argv[argv.index("record") + 1:])
+    return {flag: next(it) for flag in it}
+
+
+def want_dict(argv, dv=K.PIN["DV"]):
+    """The line's object (claims doc 32): the argv's words, BJ's driver_version, finding by the answer."""
+    kv = _kv(argv)
+    return {"answer": kv["--answer"], "build_id": kv["--build-id"], "check_sha256": kv["--check-sha256"],
+            "checks_file_sha256": kv["--checks-sha256"], "driver_version": dv,
+            "finding": "false_positive" if kv["--answer"] == "fail" else "", "id": kv["--id"],
+            "list_sha256": kv["--list-sha256"], "note": kv.get("--note", ""), "session": kv["--session"]}
+
+
+def want_line(argv, dv=K.PIN["DV"]):
+    """json.dumps(d, sort_keys=True, separators=(",",":")) plus LF (exact for an ASCII line)."""
+    return (json.dumps(want_dict(argv, dv), sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def hl_bytes(w, cid, answer, note, finding, session="s1"):
+    """HL(id, answer, note, finding) of the doc's 1.7: one line the test appends to MT by hand."""
+    cf = w.read(w.CF).decode("utf-8")
+    d = {"answer": answer, "build_id": K.BUILD_ID, "check_sha256": K.ch_map(cf)[cid], "checks_file_sha256": K.fh(cf),
+         "driver_version": K.PIN["DV"], "finding": finding, "id": cid, "list_sha256": getattr(w, "lh", None) or ZEROS,
+         "note": note, "session": session}
+    return (json.dumps(d, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# What a test reads from outside: QO's no-write snapshot (the kit's snapshot of REPO and OUT, the cwd's file list,
+# the st_mtime_ns of MT and of the ledger), MT's bytes and the ledger's count of each op.
+# ---------------------------------------------------------------------------------------------------------
+def _read(path):
+    if not os.path.isfile(path):
+        return None
+    with open(path, "rb") as fp:
+        return fp.read()
+
+
+def _ops(w):
+    cnt = {}
+    raw = _read(w.p(LG_REL))
+    for ln in (raw.decode("utf-8").split("\n") if raw else []):
+        if ln.strip():
+            try:
+                op = json.loads(ln).get("op")
+            except ValueError:
+                op = "unreadable"
+            cnt[str(op)] = cnt.get(str(op), 0) + 1
+    return cnt
+
+
+def _state(w):
+    mt = {}
+    for rel in (MT_REL, LG_REL):
+        path = w.p(rel)
+        mt[rel] = os.stat(path).st_mtime_ns if os.path.isfile(path) else None
+    return {"snap": K.snapshot(w.repo, w.out), "cwd": sorted(os.listdir(w.cwd)), "mt": mt, "ops": _ops(w),
+            "mtb": _read(w.p(MT_REL))}
+
+
+def _changed(a, b, skip_mt=False):
+    skip = {MT_KEY} if skip_mt else set()
+    out = [list(c) for c in K.snap_diff(a["snap"], b["snap"], lambda rel: rel in skip)]
+    if a["cwd"] != b["cwd"]:
+        out.append(["cwd", ",".join(b["cwd"])])
+    for rel in sorted(a["mt"]):
+        if skip_mt and rel == MT_REL:
+            continue
+        if a["mt"][rel] != b["mt"][rel]:
+            out.append(["mtime", rel])
+    return out
+
+
+def _age(w):
+    """MT and the ledger get a past modification time, so any later write shows in st_mtime_ns."""
+    for rel in (MT_REL, LG_REL):
+        path = w.p(rel)
+        if os.path.isfile(path):
+            os.utime(path, (PAST, PAST))
+
+
+def _lh(w, args):
+    if any("@LH@" in x for x in args):
+        lh = getattr(w, "lh", None)
+        assert lh, "the row names @LH@ but no PREP ran in its setup"
+        return [x.replace("@LH@", lh) for x in args]
+    return list(args)
+
+
+def _qo_run(w, args, with_repo=True, env=None):
+    argv = [sys.executable, "-I", K.script_path(QOS, w.tree)]
+    if with_repo:
+        argv += ["--repo", w.repo]
+    e = w.env()
+    e.update(env or {})
+    return K.run_cmd(argv + list(args), w.cwd, e)
+
+
+def read_fields(s0, s1, out, staging_delta):
+    """The fields a row pins about one call, read from the two states the test took and from stdout (never from QO)."""
+    m0, m1 = s0["mtb"], s1["mtb"]
+    lines = out.split("\n")
+    return {"code": (out.split() or [""])[0],
+            "mt_present": m1 is not None,
+            "mt_lines": 0 if m1 is None else m1.count(b"\n"),
+            "mt_sha_unchanged": m0 == m1,
+            "mt_mtime_unchanged": s0["mt"][MT_REL] == s1["mt"][MT_REL],
+            "mt_prefix_kept": m0 is None or (m1 is not None and m1.startswith(m0)),
+            "ledger_ops_unchanged": s0["ops"] == s1["ops"],
+            "staging_delta": staging_delta,
+            "recorded_printed": "recorded" in out,
+            "audit_printed": any(ln.startswith("audit ") for ln in lines),
+            "bad_lines": sorted(ln for ln in lines if re.fullmatch(r"bad_line [0-9]+", ln))}
+
+
+def _observe(w, args, with_repo=True, skip_mt=False, env=None):
+    """One QO run seen from outside; the fields are read by the test from disk, never by QO."""
+    args = _lh(w, args)
+    _age(w)
+    n0 = len(w.ledger_rows("staging"))
+    s0 = _state(w)
+    r = _qo_run(w, args, with_repo, env)
+    s1 = _state(w)
+    f = read_fields(s0, s1, r.out, len(w.ledger_rows("staging")) - n0)
+    r.obs_extra = {"changed": _changed(s0, s1, skip_mt), "fields": f}
+    r.s0, r.s1 = s0, s1
+    return r
+
+
+def act_qox(w, *args):
+    return _observe(w, args)
+
+
+def act_qoxr(w, *args):
+    """QO run with no --repo at all (30f)."""
+    return _observe(w, args, with_repo=False)
+
+
+def act_rec(w, *args, dv=K.PIN["DV"]):
+    """A record that should succeed: MT is the one file allowed to change; the line is measured against the formula."""
+    K.need(QOS, w.tree)
+    args = P.fill(_lh(w, args), w)
+    r = _observe(w, args, skip_mt=True)
+    f = r.obs_extra["fields"]
+    m0, m1 = r.s0["mtb"] or b"", r.s1["mtb"] or b""
+    kv = _kv(args)
+    new = m1[len(m0):] if m1.startswith(m0) else b""
+    f["before_lines"] = m0.count(b"\n")
+    f["has_quote_escape"] = b'"note":"say \\"hi\\""' in new
+    f["appended_exact"] = m1 == m0 + want_line(args, dv)
+    f["first_is_32a"] = m1.split(b"\n")[0] + b"\n" == want_line(P.fill(_lh(w, pickn(1)), w), dv)
+    try:
+        f["appended_roundtrip"] = new.endswith(b"\n") and new.count(b"\n") == 1 and \
+            json.loads(new.decode("utf-8")) == want_dict(args, dv)
+    except ValueError:
+        f["appended_roundtrip"] = False
+    f["no_staging_words"] = not any(t in r.out + r.err for t in ("png", "run-", "120.00"))
+    others = [c for c in IDS if c != kv["--id"]]
+    f["other_checks_absent"] = not any(o + "." in r.out for o in others) and \
+        (kv["--id"] == "QA-ACME-01" or "120.00" not in r.out)
+    return r
+
+
+def _sibling(w, tag="base"):
+    """CHECKS_A after G1 and PREP in a second REPO (the 29a stdout the rows of 29 compare with)."""
+    w2 = K.make_world(os.path.join(os.path.dirname(w.base), os.path.basename(w.base) + "-" + tag))
+    w2.tree = w.tree
+    st_g1(w2)
+    r = P.qo_prep(w2)
+    assert r.rc == 0, "the sibling PREP exited %d: %r" % (r.rc, r)
+    return r
+
+
+# ---------------------------------------------------------------------------------------------------------
+# C-STAGE-29's reading of the list: P, L, the span of each check, the markers, the link, the numbered steps.
+# ---------------------------------------------------------------------------------------------------------
+FACT_KEYS = ("ends_lf", "l_ok", "spans_ok", "markers_in_spans", "one_link_each", "steps_numbered", "notes_ok",
+             "exempts_ok", "no_png_observed_run", "no_count_tokens")
+
+
+def _link(c):
+    first_open = next(s for s in c["steps"] if s.get("do") == "open")
+    return K.STAGE_URL + first_open["at"]
+
+
+def _has_token(pre, j):
+    """The decimal j bounded by the line start, a space, `.`, `)` or `:` (claims doc 29, Scope)."""
+    return re.search(r"(?:^|[ .):])%d[ .):]" % j, pre) is not None
+
+
+def _steps_ok(span, plain):
+    lines = span.split("\n")
+    last = -1
+    for j, text in enumerate(plain, 1):
+        idx = next((i for i, ln in enumerate(lines) if text in ln), None)
+        if idx is None or idx <= last:
+            return False
+        if not _has_token(lines[idx][:lines[idx].index(text)], j):
+            return False
+        last = idx
+    return True
+
+
+def layout(out, cf_text):
+    """(P, L, spans) of one stdout under the claim's Formal; spans = {id: (start, end)}, None when a marker is missing."""
+    cf = K.parse_checks(cf_text)
+    chs = K.ch_map(cf_text)
+    s = out[:-1] if out.endswith("\n") else out
+    cut = s.rfind("\n")
+    p, l = s[:cut + 1], s[cut + 1:]
+    firsts = []
+    for c in cf["check"]:
+        offs = [p.find(m) for m in (c["id"], chs[c["id"]], c["expect_text"])]
+        if min(offs) < 0:
+            return p, l, None
+        firsts.append(min(offs))
+    if not firsts or firsts != sorted(set(firsts)):
+        return p, l, None
+    ends = firsts[1:]
+    ex = [p.find(e["requirement"], firsts[-1]) for e in cf.get("exempt", [])]
+    ex = [o for o in ex if o >= 0]
+    ends.append(min(ex) if ex else len(p))
+    return p, l, {c["id"]: (a, b) for c, a, b in zip(cf["check"], firsts, ends)}
+
+
+def facts29(out, cf_text):
+    """Every part of the Predicate of C-STAGE-29 that a stdout can show, as booleans the rows pin."""
+    cf = K.parse_checks(cf_text)
+    chs = K.ch_map(cf_text)
+    f = {k: False for k in FACT_KEYS}
+    f["ends_lf"] = out.endswith("\n")
+    p, l, spans = layout(out, cf_text)
+    f["l_ok"] = f["ends_lf"] and l == "list_sha256 " + K.sha(p)
+    f["no_png_observed_run"] = re.search(r"png|observed|run-", out) is None
+    f["no_count_tokens"] = not any(t in out for t in ("checks=", "pass=", "fail=", "blocked="))
+    if spans is None:
+        return f
+    f["spans_ok"] = all(b > a for a, b in spans.values())
+    ok_m = ok_l = ok_s = ok_n = True
+    for c in cf["check"]:
+        a, b = spans[c["id"]]
+        span = p[a:b]
+        for m in (c["id"], chs[c["id"]], c["expect_text"]):
+            for mm in re.finditer(re.escape(m), p):
+                ok_m = ok_m and a <= mm.start() and mm.end() <= b
+        ok_l = ok_l and _link(c) in span and span.count("https://") == 1
+        ok_s = ok_s and _steps_ok(span, c["plain"])
+        ok_n = ok_n and (not c["human_only"].strip() or c["human_only"] in span)
+    last = cf["check"][-1]
+    after = max(p.rfind(m) + len(m) for m in (last["id"], chs[last["id"]], last["expect_text"]))
+    f["markers_in_spans"], f["one_link_each"], f["steps_numbered"], f["notes_ok"] = ok_m, ok_l, ok_s, ok_n
+    f["exempts_ok"] = all(p.find(e["requirement"], after) >= 0 and p.find(e["reason"], after) >= 0
+                          for e in cf.get("exempt", []))
+    return f
+
+
+def g_diff_ok(out, cf_text, base_out):
+    """29g: the new FH and CH(QA-ACME-03) replaced by their CHECKS_A values and L dropped, the line list equals 29a's plus
+    one contiguous run of inserted lines that sits inside span(QA-ACME-03) and holds the note."""
+    p, _l, spans = layout(out, cf_text)
+    if spans is None:
+        return False
+    norm = out.replace(K.fh(cf_text), K.PIN["FH"]).replace(K.ch_map(cf_text)["QA-ACME-03"], K.PIN["CH3"])[:len(p)]
+    new = norm.split("\n")[:-1]
+    pb, _lb, _sb = layout(base_out, K.checks_text())
+    base = pb.split("\n")[:-1]
+    k = len(new) - len(base)
+    if k < 1:
+        return False
+    a3, b3 = spans["QA-ACME-03"]
+    for i in range(len(base) + 1):
+        if new[:i] == base[:i] and new[i + k:] == base[i:]:
+            run = new[i:i + k]
+            start = sum(len(x) + 1 for x in new[:i])
+            end = start + sum(len(x) + 1 for x in run)
+            if a3 <= start and end <= b3 and any(HUMAN_NOTE in x for x in run):
+                return True
+    return False
+
+
+def act_p29(w, variant):
+    """PREP once, read the list (29a, b, c, e, f, g); the sibling REPO supplies 29a's stdout where a row compares."""
+    r = _observe(w, S + ["prepare"])
+    cf_text = w.read(w.CF).decode("utf-8")
+    f = r.obs_extra["fields"]
+    f.update(facts29(r.out, cf_text))
+    if variant in ("c", "e", "g"):
+        base = _sibling(w)
+    if variant == "c":
+        f["no_zqxj7"] = "ZQXJ7" not in r.out + r.err
+        f["same_as_29a"] = r.out_b == base.out_b
+    elif variant == "e":
+        _p, _l, spans = layout(r.out, cf_text)
+        a, b = spans["QA-ACME-02"] if spans else (0, 0)
+        span = _p[a:b]
+        f["span02_has_new_hash"] = K.PIN["CH2_REWORD"] in span
+        f["span02_has_new_text"] = "The status reads Paid." in span
+        f["old_text_absent"] = "The status says Paid." not in r.out
+        f["l_differs_from_29a"] = layout(r.out, cf_text)[1] != layout(base.out, K.checks_text())[1]
+    elif variant == "f":
+        f["no_third_span"] = "QA-ACME-03" not in r.out and all(i in r.out for i in IDS[:2])
+    elif variant == "g":
+        f["diff_ok"] = g_diff_ok(r.out, cf_text, base.out)
+    return r
+
+
+def act_p29d(w):
+    """29d: byte-equal across two runs, across TZ=UTC and TZ=Pacific/Auckland, and after a second driver run and GS."""
+    r1 = _observe(w, S + ["prepare"])
+    r2 = _qo_run(w, S + ["prepare"])
+    ru = _qo_run(w, S + ["prepare"], env={"TZ": "UTC"})
+    rn = _qo_run(w, S + ["prepare"], env={"TZ": "Pacific/Auckland"})
+    K.fake_driver(w, "all-ran")
+    gs = w.GS()
+    r3 = _qo_run(w, S + ["prepare"])
+    f = r1.obs_extra["fields"]
+    f["all_exit_0"] = all(x.rc == 0 for x in (r1, r2, ru, rn, r3))
+    f["twice_equal"] = r1.out_b == r2.out_b
+    f["tz_equal"] = r1.out_b == ru.out_b == rn.out_b
+    f["rerun_green"] = gs.rc == 0 and 2 in K.run_numbers(w)
+    f["after_rerun_equal"] = r1.out_b == r3.out_b
+    return r1
+
+
+def act_p28h(w):
+    """28h: after the evidence file moved, a second PREP; exit 0 and byte-equal stdout with the first (made in the setup)."""
+    r = _observe(w, S + ["prepare"])
+    f = r.obs_extra["fields"]
+    f["first_exit_0"] = getattr(w, "prep_rc", None) == 0
+    f["same_stdout"] = r.out_b == getattr(w, "prep_out", None)
+    return r
+
+
+def act_recb(w, *args):
+    """32e: the same record, measured against BJ's driver_version of the build whose fake.md carries the `!`."""
+    return act_rec(w, *args, dv=K.PIN["DV_BANG"])
+
+
+XACTS = {"qox": act_qox, "qoxr": act_qoxr, "rec": act_rec, "recb": act_recb, "p29": act_p29, "p29d": act_p29d,
+         "p28h": act_p28h}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Setup steps of this lane. The engine hands a lane step its arguments unfilled, so each fills its own paths.
+# ---------------------------------------------------------------------------------------------------------
+def st_gsx(w, want):
+    """GS once: exit 0 and one new staging row with status pass, or one new row with status fail."""
+    n0 = len(w.ledger_rows("staging"))
+    r = w.GS()
+    rows = w.ledger_rows("staging")
+    assert len(rows) == n0 + 1, "GS added %d staging rows: %r" % (len(rows) - n0, r)
+    assert rows[-1].get("status") == want, "GS row status %r, want %r: %r" % (rows[-1].get("status"), want, r)
+    assert (r.rc == 0) == (want == "pass"), "GS exit %d for a %s row" % (r.rc, want)
+
+
+def st_g1(w):
+    """G1 (the doc's 0.3): B1, the fake driver in mode all-ran, then GS (exit 0, a staging row with status pass)."""
+    K.write_br(w, "ok")
+    b1 = w.qc(*P.fill(B1_ARGS, w))
+    assert b1.rc == 0, "G1: B1 exited %d: %r" % (b1.rc, b1.out)
+    K.fake_driver(w, "all-ran")
+    st_gsx(w, "pass")
+
+
+def st_prep(w):
+    r = P.qo_prep(w)
+    w.prep_out, w.prep_rc = r.out_b, r.rc
+
+
+def st_pick(w, cid, answer, note=None, session="s1"):
+    r = P.qo_pick(w, cid, answer, note=note, session=session)
+    assert r.rc == 0, "PICK(%s, %s) exited %d: %r" % (cid, answer, r.rc, r)
+
+
+def st_rm(w, rel):
+    os.remove(w.p(P.fill(rel, w)))
+
+
+def st_append(w, rel, text):
+    with open(w.p(rel), "ab") as fp:
+        fp.write(P.fill(text, w).encode("utf-8"))
+
+
+def st_b2(w):
+    """B2 (the doc's 1.7): BR mode other, then B1's command with `--commit 1234567`; BJ's build_id becomes 1234567."""
+    K.write_br(w, "other")
+    r = w.qc(*P.fill(B2_ARGS, w))
+    assert r.rc == 0, "B2 exited %d: %r" % (r.rc, r.out)
+    assert json.loads(w.read(w.BJ).decode("utf-8"))["build_id"] == "1234567", "B2 left BJ's build_id as it was"
+
+
+HPR_WORDS = ["--slug", "acme", "gate", "--stage", "staging", "--checker", "qa_check.py", "--status", "pass",
+             "--input", "CF", "--input", "BJ", "--input", "RJ", "--input", "EJ"]  # the doc's HPR; CF.. name the files
+
+
+def st_hpr(w):
+    """HPR: a pass row over CF, BJ, RJ and EJ written by hand with LG."""
+    n0 = len(w.ledger_rows("staging"))
+    files = {"CF": w.CF, "BJ": w.BJ, "RJ": w.RJ, "EJ": w.EJ}
+    r = w.lg(*[files.get(x, x) for x in HPR_WORDS])
+    assert r.rc == 0, "HPR exited %d: %r" % (r.rc, r.out)
+    assert len(w.ledger_rows("staging")) == n0 + 1, "HPR wrote no staging row"
+
+
+def lgw_words(status):
+    """The doc's 28a and 28g command for the slug widget, CF named by its letters (`--input CF`)."""
+    return ["--slug", "widget", "gate", "--stage", "staging", "--checker", "qa_check.py", "--status", status,
+            "--input", "CF"]
+
+
+def st_lgw(w, status):
+    """A staging gate row for the slug widget, written by hand with LG over CF."""
+    n0 = len(w.ledger_rows("staging"))
+    r = w.lg(*[w.CF if x == "CF" else x for x in lgw_words(status)])
+    rows = w.ledger_rows("staging")
+    assert len(rows) == n0 + 1, "LG wrote no staging row for the slug widget: %r" % (r,)
+    assert rows[-1].get("slug") == "widget" and rows[-1].get("status") == status, "the widget row reads %r" % (rows[-1],)
+
+
+def st_hl(w, cid, answer, note, finding):
+    with open(w.p(MT_REL), "ab") as fp:
+        fp.write(hl_bytes(w, cid, answer, note, finding))
+
+
+def st_mtedit(w, ops):
+    """Edit MT by its lines (1-based): replace(k, old, new) | brace(k, text: inserted after the line's `{`) | append(text)."""
+    lines = w.read(MT_REL).decode("utf-8").split("\n")
+    for op in ops:
+        if op[0] == "append":
+            lines.insert(len(lines) - 1, op[1])
+            continue
+        k = op[1]
+        if op[0] == "replace":
+            assert lines[k - 1].count(op[2]) == 1, "MT line %d holds %r %d times" % (k, op[2], lines[k - 1].count(op[2]))
+            lines[k - 1] = lines[k - 1].replace(op[2], op[3])
+        elif op[0] == "brace":
+            assert lines[k - 1].startswith("{")
+            lines[k - 1] = "{" + op[2] + lines[k - 1][1:]
+        else:
+            raise AssertionError("unknown MT edit %r" % (op[0],))
+    w.write(MT_REL, "\n".join(lines).encode("utf-8"))
+
+
+def st_moveout(w):
+    """33i: BJ, RJ, EJ, RUN(1), CFG, the ledger file and the ledger database leave REPO (for OUT)."""
+    dst = os.path.join(w.out, "moved")
+    os.makedirs(dst, exist_ok=True)
+    moved = 0
+    for rel in (w.BJ, w.RJ, w.EJ, ".truth/qa/acme/staging/run-1", w.CFG, LG_REL, ".truth/ledger.db"):
+        if os.path.lexists(w.p(rel)):
+            os.rename(w.p(rel), os.path.join(dst, rel.replace("/", "__")))
+            moved += 1
+    assert moved >= 6, "only %d of the seven paths of 33i existed" % moved
+
+
+def st_restore_fake(w):
+    """32e: fake.md back to `fake driver` plus LF (the `!` of the build goes)."""
+    K.write_fake_adapters(w.out)
+
+
+def st_plant_x(w):
+    """30g: the slug `../x` reaches docs/x-checks.toml and .truth/x/mike-test.jsonl; CHECKS_A and P3's MT bytes go there."""
+    w.write("docs/x-checks.toml", w.read(w.CF))
+    w.write(".truth/x/mike-test.jsonl", b"".join(want_line(P.fill(_lh(w, pickn(n)), w)) for n in (1, 2, 3)))
+
+
+XSTEPS = {"g1": st_g1, "gsx": st_gsx, "prep": st_prep, "pick": st_pick, "rm": st_rm, "append": st_append, "b2": st_b2,
+          "hpr": st_hpr, "lgw": st_lgw, "hl": st_hl, "mtedit": st_mtedit, "moveout": st_moveout,
+          "restore_fake": st_restore_fake, "plant_x": st_plant_x}
+
+# ---------------------------------------------------------------------------------------------------------
+# The scenarios: one table of rows per claim. A row holds its setup, its act, its expectation, one good observation
+# and the bad observations of the doc's mutants (and a few more). The verdict reads them offline from the stored
+# fixtures; the live tests run the same rows on a fresh REPO with the real tools.
+# ---------------------------------------------------------------------------------------------------------
+SCEN = {}
+CHECKS_A = K.checks_text()
+PAID_IN_FULL = {"QA-ACME-01": "120.00", "QA-ACME-02": "Paid in full (ref ZQXJ7)", "QA-ACME-03": "3"}
+RUN1 = ".truth/qa/acme/staging/run-1"
+# FP of the doc's 1.7: G1, PREP, PICK(QA-ACME-01, pass), PICK(QA-ACME-02, fail) with the note `wrong status`, PICK(QA-ACME-03, pass)
+FP_SETUP = [["g1"], ["prep"], ["pick", "QA-ACME-01", "pass"], ["pick", "QA-ACME-02", "fail", "wrong status"],
+            ["pick", "QA-ACME-03", "pass"]]
+
+
+def mf(exp, **changes):
+    """The row's pinned `fields` with `changes` applied; a key the row does not pin stays out of the mutant."""
+    fl = dict(exp.get("fields", {}))
+    for k, v in changes.items():
+        if k in fl:
+            fl[k] = v
+    return fl
+
+
+def mk(name, act, exp, setup=(), muts=(), world=None, plain=False, good=None):
+    kw = {"world": world} if world else {}
+    if good:
+        kw["good"] = good
+    return (P.R if plain else P.RF)(name, act, exp, setup=setup, mut=list(muts), **kw)
+
+
+def listed(name):
+    """A mutant that opens the list where the claim wants a refusal."""
+    return (name, {"rc": 0, "out": LIST_OUT})
+
+
+def says(name, why):
+    """A mutant that refuses with another reason."""
+    return (name, {"rc": 2, "out": "staging_not_green %s\n" % why})
+
+
+def hdr(a, p, f, fp, n=3):
+    return "audit checks=%d answered=%d pass=%d fail=%d false_positive=%d" % (n, a, p, f, fp)
+
+
+def aud(first, *lines):
+    return "\n".join((first,) + lines) + "\n"
+
+
+def F30(mt=False, audit=False):
+    return {"mt_present": mt, "audit_printed": audit}
+
+
+# --- C-STAGE-28 -------------------------------------------------------------------------------------------
+def reason_err(why):
+    return ("reason_on_stderr", {"rc": 2, "out": "", "err": "staging_not_green %s\n" % why})
+
+
+def refuse28(why):
+    return {"exit": 2, "stdout": "staging_not_green %s\n" % why, "stderr_empty": True, "unchanged": True,
+            "fields": {"staging_delta": 0, "mt_present": False}}
+
+
+def clear28(**fields):
+    return {"exit": 0, "no_text": "staging_not_green", "contains": ["list_sha256 "], "unchanged": True,
+            "fields": dict({"staging_delta": 0, "mt_present": False}, **fields)}
+
+
+def _c28():
+    prep = ["qox"] + S + ["prepare"]
+    g1 = [["g1"]]
+    fail = [["build"], ["driver", "one-expect-fail"], ["gsx", "fail"]]
+
+    def hp(mode):
+        return [["build"], ["driver", mode], ["hpr"]]
+
+    def refuse(name, setup, why, *muts):
+        return mk(name, prep, refuse28(why), setup, [reason_err(why)] + list(muts))
+
+    e28h = {"exit": 0, "unchanged": True, "fields": {"first_exit_0": True, "same_stdout": True}}
+    e28i = clear28(ledger_ops_unchanged=True)
+    rows = [
+        refuse("28a-fresh", [], "no_row"),
+        refuse("28a-widget", [["lgw", "pass"]], "no_row", listed("widget_row_counted")),
+        refuse("28b", fail, "failed"),
+        refuse("28c-reword", g1 + [["cf", REWORD]], "stale"),
+        refuse("28c-b2", g1 + [["b2"]], "stale", listed("stale_on_cf_alone")),
+        refuse("28c-ej", g1 + [["rm", K.World.EJ]], "stale", listed("stale_on_cf_alone")),
+        refuse("28c-rj", g1 + [["append", K.World.RJ, "\n"]], "stale", listed("stale_on_cf_alone")),
+        refuse("28d", hp("stale-header"), "stale", listed("build_id_test_skipped")),
+        refuse("28e-blocked", hp("blocked-02"), "not_all_pass"),
+        refuse("28e-expect", hp("one-expect-fail"), "not_all_pass", listed("not_all_pass_status_only")),
+        refuse("28f-1", fail + [["cf", REWORD]], "failed", says("stale_before_failed", "stale")),
+        refuse("28f-2", hp("blocked-02") + [["cf", REWORD]], "stale",
+               says("not_all_pass_before_stale", "not_all_pass")),
+        refuse("28g-1", g1 + [["driver", "one-expect-fail"], ["gsx", "fail"]], "failed", listed("first_row_as_latest")),
+        mk("28g-2", prep, clear28(),
+           [["build"], ["driver", "one-expect-fail"], ["gsx", "fail"], ["driver", "all-ran"], ["gsx", "pass"]],
+           [says("first_row_as_latest", "failed")]),
+        mk("28g-3", prep, clear28(), g1 + [["lgw", "fail"]], [says("widget_row_counted", "failed")]),
+        mk("28h", ["p28h"], e28h, g1 + [["prep"], ["write", RUN1 + "/QA-ACME-01.png", "x\n"]],
+           [("rehashes_each_evidence_file", {"rc": 2, "out": "staging_not_green stale\n",
+                                             "fields": mf(e28h, same_stdout=False)})]),
+        mk("28i", prep, e28i, g1,
+           [("prepare_writes_a_ledger_row", {"changed": [["file", "repo/" + LG_REL]],
+                                             "fields": mf(e28i, staging_delta=1, ledger_ops_unchanged=False)}),
+            ("prepare_creates_mt", {"changed": [["file", MT_KEY]], "fields": mf(e28i, mt_present=True)})]),
+    ]
+    return P.scen("C-STAGE-28", LANE,
+                  ["first_row_as_latest", "stale_on_cf_alone", "build_id_test_skipped", "not_all_pass_status_only",
+                   "reason_on_stderr", "widget_row_counted", "stale_before_failed", "not_all_pass_before_stale",
+                   "rehashes_each_evidence_file", "prepare_writes_a_ledger_row", "prepare_creates_mt"], rows)
+
+
+# --- C-STAGE-29 -------------------------------------------------------------------------------------------
+def model29(cf_text, fault=None, run=1):
+    """What a correct QO prints for this CF (the doc's words and nothing else); `fault` plants one named defect. The
+    faults feed the stored mutants of 29, whose fields the claim's own reading (`facts29`) measures from this text."""
+    cf = K.parse_checks(cf_text)
+    chs = K.ch_map(cf_text)
+    lines = ["run=%d" % run] if fault == "run_header_line" else []
+    for c in cf["check"]:
+        lines.append("%s %s" % (c["id"], chs[c["id"]]))
+        for j, text in enumerate(c["plain"], 1):
+            lines.append("  " + text if fault == "steps_unnumbered" else "  %d. %s" % (j, text))
+        lines.append("  open " + _link(c))
+        lines.append("  expect: " + c["expect_text"])
+        if c["human_only"].strip():
+            lines.append("  note: " + c["human_only"])
+        elif fault == "empty_human_only_line":
+            lines.append("  human_only:")
+        if fault == "observed_value_in_block":
+            lines.append("  observed: " + PAID_IN_FULL[c["id"]])
+    if fault != "exempts_left_out":
+        lines += ["exempt %s: %s" % (e["requirement"], e["reason"]) for e in cf.get("exempt", [])]
+    p = "".join(x + "\n" for x in lines)
+    h = K.sha(p + "list_sha256 " if fault == "hash_over_p_plus_label" else p[:-1] if fault == "p_without_final_lf" else p)
+    return p + "list_sha256 " + h + "\n"
+
+
+def _c29():
+    g1 = [["g1"]]
+    allt = {k: True for k in FACT_KEYS}
+    base = model29(CHECKS_A)
+    cf_g = P.apply_ops(CHECKS_A, HUMAN_ONLY)
+
+    def meas(exp, name, out, cf=CHECKS_A, **extra):
+        """A mutant that prints `out`; the fields the row pins are the claim's reading of that text."""
+        f = facts29(out, cf)
+        fl = dict(exp["fields"])
+        fl.update({k: f[k] for k in f if k in fl})
+        fl.update(extra)
+        return (name, {"rc": 0, "out": out, "fields": fl})
+
+    e29a = {"exit": 0, "unchanged": True, "fields": dict(allt)}
+    e29b = {"exit": 0, "fields": {"no_png_observed_run": True, "no_count_tokens": True}}
+    e29c = {"exit": 0, "fields": dict(allt, no_zqxj7=True, same_as_29a=True)}
+    e29d = {"exit": 0, "fields": {"all_exit_0": True, "twice_equal": True, "tz_equal": True, "rerun_green": True,
+                                  "after_rerun_equal": True}}
+    e29e = {"exit": 0, "fields": dict(allt, span02_has_new_hash=True, span02_has_new_text=True, old_text_absent=True,
+                                      l_differs_from_29a=True)}
+    e29f = {"exit": 0, "fields": dict(allt, no_third_span=True)}
+    e29g = {"exit": 0, "fields": dict(allt, diff_ok=True)}
+    paid = model29(CHECKS_A, "observed_value_in_block")
+    r1, r2 = model29(CHECKS_A, "run_header_line", 1), model29(CHECKS_A, "run_header_line", 2)
+    gbad = model29(cf_g, "empty_human_only_line")
+    rows = [
+        mk("29a", ["p29", "a"], e29a, g1,
+           [meas(e29a, "hash_over_p_plus_label", model29(CHECKS_A, "hash_over_p_plus_label")),
+            meas(e29a, "p_without_final_lf", model29(CHECKS_A, "p_without_final_lf")),
+            meas(e29a, "steps_unnumbered", model29(CHECKS_A, "steps_unnumbered"))]),
+        mk("29b", ["p29", "b"], e29b, g1,
+           [meas(e29b, "png_path_printed", base + RUN1 + "/QA-ACME-01.png\n"),
+            meas(e29b, "counts_printed", "checks=3 pass=3 fail=0 blocked=0\n" + base)]),
+        mk("29c", ["p29", "c"], e29c, [["build"], ["driver", "paid-in-full"], ["gsx", "pass"]],
+           [meas(e29c, "observed_value_in_block", paid, no_zqxj7="ZQXJ7" not in paid, same_as_29a=paid == base)]),
+        mk("29d", ["p29d"], e29d, g1,
+           [("run_header_line", {"rc": 0, "out": r1, "fields": mf(e29d, after_rerun_equal=(r1 == r2))})]),
+        mk("29e", ["p29", "e"], e29e, [["cf", REWORD]] + g1, []),
+        mk("29f", ["p29", "f"], e29f, g1,
+           [meas(e29f, "exempts_left_out", model29(EXEMPT_CF, "exempts_left_out"), EXEMPT_CF)],
+           world={"checks": EXEMPT_CF}),
+        mk("29g", ["p29", "g"], e29g, [["cf", HUMAN_ONLY]] + g1,
+           [meas(e29g, "empty_human_only_line", gbad, cf_g,
+                 diff_ok=g_diff_ok(gbad, cf_g, model29(CHECKS_A, "empty_human_only_line")))]),
+    ]
+    return P.scen("C-STAGE-29", LANE,
+                  ["hash_over_p_plus_label", "p_without_final_lf", "steps_unnumbered", "observed_value_in_block",
+                   "run_header_line", "exempts_left_out", "empty_human_only_line", "png_path_printed",
+                   "counts_printed"], rows)
+
+
+# --- C-STAGE-30 -------------------------------------------------------------------------------------------
+def refuse30(**fields):
+    return {"exit": 2, "no_text": "recorded", "unchanged": True, "fields": dict(F30(), **fields)}
+
+
+def _c30():
+    set30 = [["g1"], ["prep"]]
+    recp = ("prints_recorded_line", {"out": "recorded QA-ACME-01 pass\n"})
+    abbrev = ["--answ" if x == "--answer" else x for x in pick()]
+    p3_audit = aud(hdr(3, 3, 0, 0), "QA-ACME-01 pass - s1 -", "QA-ACME-02 pass - s1 -", "QA-ACME-03 pass - s1 -")
+
+    def done(out):
+        return {"rc": 0, "out": out, "changed": [["file", MT_KEY]], "fields": F30(mt=True)}
+
+    def ref(name, act, setup=None, *muts):
+        return mk(name, act, refuse30(), set30 if setup is None else setup, [recp] + list(muts))
+
+    x_plant = set30 + [["plant_x"]]
+    e30y = {"exit": 0, "stdout": "recorded QA-ACME-01 pass\n", "fields": {"mt_present": True, "mt_lines": 1}}
+    z_nowrite = {"mt_sha_unchanged": True, "mt_mtime_unchanged": True, "ledger_ops_unchanged": True}
+    z_prep = {"exit": 0, "unchanged": True, "fields": dict(z_nowrite)}
+    z_aud = {"exit": 0, "unchanged": True, "fields": dict(z_nowrite)}
+    rows = [
+        ref("30a", ["qox"] + S),
+        ref("30b", ["qox"] + S + ["bogus"]),
+        ref("30c", ["qox"] + S + ["prepare", "--bogus"]),
+        ref("30d", ["qox"] + pick(drop=("--session",))),
+        ref("30e", ["qox"] + pick(drop=("--list-sha256",))),
+        ref("30f", ["qoxr"] + pick()),
+        ref("30g-audit", ["qox", "--slug", "../x", "audit"], x_plant,
+            ("slug_joined_unchecked", {"rc": 0, "out": p3_audit, "fields": F30(audit=True)})),
+        ref("30g-record", ["qox"] + pick(slug="../x"), x_plant,
+            ("slug_joined_unchecked", {"rc": 0, "out": "recorded QA-ACME-01 pass\n",
+                                       "changed": [["file", "repo/.truth/x/mike-test.jsonl"]]})),
+        ref("30h", ["qox"] + abbrev, None, ("allow_abbrev_left_on", done("recorded QA-ACME-01 pass\n"))),
+        ref("30i", ["qox"] + pick(extra=("--answer", "fail", "--note", "x")), None,
+            ("repeated_flag_last_wins", done("recorded QA-ACME-01 false_positive\n")),
+            ("repeated_flag_first_wins", done("recorded QA-ACME-01 pass\n"))),
+        ref("30j", ["qox"] + S + ["audit", "--id", "QA-ACME-01"]),
+        mk("30y", ["qox"] + pick(), e30y, set30),
+        mk("30z-prepare", ["qox"] + S + ["prepare"], z_prep, set30 + [["pick", "QA-ACME-01", "pass"]],
+           [("prepare_touches_mt", {"changed": [["mtime", MT_REL]], "fields": mf(z_prep, mt_mtime_unchanged=False)})]),
+        mk("30z-audit", ["qox"] + S + ["audit"], z_aud, [["g1"], ["p3"]],
+           [("audit_writes_a_cache", {"changed": [["file", "repo/.truth/qa/acme/audit.json"]]})]),
+    ]
+    return P.scen("C-STAGE-30", LANE,
+                  ["allow_abbrev_left_on", "repeated_flag_last_wins", "repeated_flag_first_wins",
+                   "slug_joined_unchecked", "prints_recorded_line", "prepare_touches_mt", "audit_writes_a_cache"], rows)
+
+
+SCEN["C-STAGE-28"] = _c28()
+SCEN["C-STAGE-29"] = _c29()
+SCEN["C-STAGE-30"] = _c30()
+
+
+# --- C-STAGE-31 -------------------------------------------------------------------------------------------
+K31 = ("bad_answer", "no_note", "unknown_id", "file_hash", "check_hash", "build_stale", "not_staged_pass", "list_hash",
+       "staging_not_green")
+
+
+def refuse31(code, repeat=False):
+    """Every refusal of 31: exit 2, the code the first token of stdout, no `recorded`, QO's no-write snapshot unchanged,
+    MT still absent (31k: after one PICK(QA-ACME-03), its one line kept byte for byte and its st_mtime_ns)."""
+    fl = {"code": code, "mt_present": repeat}
+    if repeat:
+        fl.update({"mt_lines": 1, "mt_sha_unchanged": True, "mt_mtime_unchanged": True})
+    return {"exit": 2, "no_text": "recorded", "unchanged": True, "fields": fl}
+
+
+def records(name, answer="pass"):
+    """A mutant that records the pick where the claim wants a refusal: exit 0, `recorded` printed, MT written."""
+    word = "false_positive" if answer == "fail" else "pass"
+    return lambda exp: (name, {"rc": 0, "out": "recorded QA-ACME-01 %s\n" % word, "changed": [["file", MT_KEY]],
+                               "fields": mf(exp, code="recorded", mt_present=True, mt_lines=2, mt_sha_unchanged=False,
+                                            mt_mtime_unchanged=False)})
+
+
+def swapped(later):
+    """Two neighbours of K31 swapped (31j): the argv holds both faults and the mutant names the later one."""
+    return lambda exp: ("k31_neighbours_swapped", {"rc": 2, "out": later + "\n", "fields": mf(exp, code=later)})
+
+
+def cut_back(exp):
+    """The line appended first and cut back on refusal (31k): MT's bytes return, its st_mtime_ns does not."""
+    return ("line_appended_then_cut_back", {"changed": [["mtime", MT_REL]],
+                                            "fields": mf(exp, mt_mtime_unchanged=False)})
+
+
+def mt_made(exp):
+    """MT opened (created empty) before the tests ran: a first-use refusal leaves a file behind."""
+    return ("mt_created_before_refusal", {"changed": [["file", MT_KEY]], "fields": mf(exp, mt_present=True)})
+
+
+def argparse_choices(exp):
+    """B_o of 31: argparse `choices` refuses with exit 2 and a usage line on stderr; the code never reaches stdout."""
+    return ("argparse_choices_usage", {"rc": 2, "out": "", "err": "usage: qa_owner.py record [-h]\n",
+                                       "fields": mf(exp, code="")})
+
+
+def code_not_first(exp):
+    """The code on stdout, but not as its first token."""
+    return ("code_not_first", {"out": "refused %s\n" % exp["fields"]["code"], "fields": mf(exp, code="refused")})
+
+
+def list_hash_via_prepare(exp):
+    """B_f of 31i's last case: the list hash computed through prepare's refusal path prints `staging_not_green`."""
+    return ("list_hash_via_prepare_refusal", {"rc": 2, "out": "staging_not_green\n",
+                                              "fields": mf(exp, code="staging_not_green")})
+
+
+def refuse(name, code, setup, argv, *muts, repeat=False):
+    """One refusal row of 31. Every row carries the mutant that prints `recorded` beside the code; `muts` add the rest."""
+    exp = refuse31(code, repeat)
+    named = [("prints_recorded_line", {"out": code + "\nrecorded QA-ACME-01 pass\n"})] + [m(exp) for m in muts]
+    return mk(name, ["qox"] + argv, exp, setup, named, good={"out": code + "\n"})
+
+
+def _c31():
+    set31 = [["g1"], ["prep"]]  # S31
+    blocked = set31 + [["driver", "blocked-02"], ["gsx", "fail"]]
+    onefail = set31 + [["driver", "one-expect-fail"], ["gsx", "fail"]]
+    b2 = set31 + [["b2"]]
+    reword = set31 + [["cf", REWORD]]
+    one3 = set31 + [["pick", "QA-ACME-03", "pass"]]
+    rec, recf = records("records_instead_of_refusing"), records("records_instead_of_refusing", "fail")
+    rows = []
+
+    def add(name, code, setup, argv, *muts, k=False):
+        rows.append(refuse(name, code, setup, argv, *muts))
+        if k:  # 31k: the same refusal after one PICK(QA-ACME-03, pass)
+            rows.append(refuse("31k-" + name, code, one3, argv, cut_back,
+                               *([rec] if name in ("31a-ok", "31f-other", "31h-zeros") else []), repeat=True))
+
+    only = {"ok": [rec, code_not_first, argparse_choices, mt_made], "Pass": [records("answer_lowercased")],
+            "pass-space": [records("answer_stripped")]}
+    for tag, ans in (("ok", "ok"), ("Pass", "Pass"), ("yes", "yes"), ("PASS", "PASS"), ("pass-space", "pass "),
+                     ("empty", "")):
+        add("31a-" + tag, "bad_answer", set31, pick(answer=ans), *only.get(tag, []), k=True)
+    absent = records("no_note_tests_absence_only", "fail")
+    add("31b-no-note", "no_note", set31, pick(answer="fail"), recf)
+    add("31b-empty-note", "no_note", set31, pick(answer="fail", note=""), absent)
+    add("31b-spaces-note", "no_note", set31, pick(answer="fail", note="   "), absent)
+    add("31c-99", "unknown_id", set31, pick(cid="QA-ACME-99"), rec)
+    add("31c-lower", "unknown_id", set31, pick(cid="qa-acme-01"))
+    add("31d-zeros", "file_hash", set31, pick(fh=ZEROS), rec)
+    add("31d-reword", "file_hash", reword, pick())
+    add("31e-ch02", "check_hash", set31, pick(chs="@PIN:CH2@"), rec)
+    add("31f-other", "build_stale", set31, pick(build="1234567"), rec, k=True)
+    add("31f-prefix", "build_stale", set31, pick(build="abcdef1"), records("build_id_prefix_match"), k=True)
+    add("31g-blocked-02", "not_staged_pass", blocked, pickn(2), rec)
+    add("31g-expect-01", "not_staged_pass", onefail, pick())
+    add("31h-zeros", "list_hash", set31, pick(lh=ZEROS), rec, k=True)
+    add("31i-b2", "staging_not_green", b2, pick(build="1234567"), rec)
+    add("31i-fail-02", "staging_not_green", onefail, pickn(2), rec)
+    add("31i-fail-02-lh", "list_hash", onefail, pickn(2, lh=ZEROS), list_hash_via_prepare)
+    pairs = [("31j-1", "bad_answer", set31, pick(answer="ok", cid="QA-ACME-99")),
+             ("31j-2", "no_note", set31, pick(answer="fail", cid="QA-ACME-99")),
+             ("31j-3", "unknown_id", set31, pick(cid="QA-ACME-99", fh=ZEROS)),
+             ("31j-4", "file_hash", set31, pick(fh=ZEROS, chs="@PIN:CH2@")),
+             ("31j-5", "check_hash", set31, pick(chs="@PIN:CH2@", build="1234567")),
+             ("31j-6", "build_stale", onefail, pick(build="1234567")),
+             ("31j-7", "not_staged_pass", onefail, pick(lh=ZEROS)),
+             ("31j-8", "list_hash", b2, pick(build="1234567", lh=ZEROS))]
+    for name, code, setup, argv in pairs:  # the mutant prints the later neighbour (bad_answer and no_note never meet)
+        add(name, code, setup, argv, swapped(K31[K31.index(code) + (2 if code == "bad_answer" else 1)]))
+    return P.scen("C-STAGE-31", LANE,
+                  ["answer_lowercased", "answer_stripped", "no_note_tests_absence_only", "build_id_prefix_match",
+                   "list_hash_via_prepare_refusal", "k31_neighbours_swapped", "line_appended_then_cut_back",
+                   "prints_recorded_line", "records_instead_of_refusing", "code_not_first", "argparse_choices_usage",
+                   "mt_created_before_refusal"], rows)
+
+
+SCEN["C-STAGE-31"] = _c31()
+
+
+# --- C-STAGE-32 -------------------------------------------------------------------------------------------
+def exp32(first=None, out=None, contains=(), **fields):
+    """Every row of 32: exit 0, no file but MT changes, the ledger's count of each op unchanged (32f), the pinned fields."""
+    e = {"exit": 0, "unchanged": True, "fields": dict({"ledger_ops_unchanged": True}, **fields)}
+    if out is not None:
+        e["stdout"] = out
+    if first is not None:
+        e["first"] = first
+    if contains:
+        e["contains"] = list(contains)
+    return e
+
+
+def line_off(name):
+    """The appended line differs from the formula's bytes (a reordered key, a default separator, a wrong value)."""
+    return lambda exp: (name, {"fields": mf(exp, appended_exact=False)})
+
+
+def second_line(exp):
+    return ("second_line_appended", {"fields": mf(exp, mt_lines=exp["fields"]["mt_lines"] + 1, appended_exact=False)})
+
+
+def evidence_on_pass(exp):
+    out = "recorded QA-ACME-01 pass\n%s/QA-ACME-01.png\n%s/QA-ACME-01.txt\n120.00\n" % (RUN1, RUN1)
+    return ("evidence_printed_on_pass", {"out": out, "fields": mf(exp, no_staging_words=False)})
+
+
+def lists_every_check(exp):
+    """B_f of 32b: the print holds the evidence of every check; the three contained values stay, so only the field reads it."""
+    out = P.synth_good(exp)["out"] + "".join("%s/%s.%s\n" % (RUN1, c, e) for c in IDS for e in ("png", "txt")
+                                             if c != "QA-ACME-02") + "120.00\n3\n"
+    return ("fail_print_lists_every_check", {"out": out, "fields": mf(exp, other_checks_absent=False)})
+
+
+def no_evidence(exp):
+    return ("fail_print_without_evidence", {"out": P.synth_good(exp)["out"].split("\n")[0] + "\n"})
+
+
+def drop_text(name, text):
+    """The fail print without one of the three values the claim wants in it."""
+    def mutant(exp):
+        good = P.synth_good(exp)["out"]
+        assert text + "\n" in good, "the good print lacks %r" % (text,)
+        return (name, {"out": good.replace(text + "\n", "", 1)})
+    return mutant
+
+
+def mt_w(exp):
+    """B_f of 32c: MT opened with `w`; the earlier lines are gone and the new line stands alone (its bytes equal 32a's)."""
+    return ("mt_opened_with_w", {"fields": mf(exp, mt_lines=1, mt_prefix_kept=False, appended_exact=False)})
+
+
+def reserialized(exp):
+    """The earlier lines read back and written again in another form: the first line no longer equals 32a's bytes."""
+    return ("earlier_lines_reserialized", {"fields": mf(exp, first_is_32a=False, mt_prefix_kept=False,
+                                                          appended_exact=False)})
+
+
+def signoff_written(exp):
+    """B_f of 32f: the record also writes a signoff row into the ledger."""
+    return ("signoff_row_written", {"changed": [["file", "repo/" + LG_REL]], "fields": mf(exp, ledger_ops_unchanged=False)})
+
+
+def note_unescaped(exp):
+    return ("note_not_escaped", {"fields": mf(exp, has_quote_escape=False, appended_roundtrip=False, appended_exact=False)})
+
+
+def utf8_mangled(exp):
+    return ("utf8_note_mangled", {"fields": mf(exp, appended_roundtrip=False)})
+
+
+def newline_raw(exp):
+    """A note with an LF written raw: MT gains two lines and no line parses back to the pick."""
+    return ("note_newline_raw", {"fields": mf(exp, mt_lines=2, appended_roundtrip=False, appended_exact=False)})
+
+
+def note_printed(exp):
+    return ("note_printed_on_pass", {"out": "recorded QA-ACME-01 pass fine\n"})
+
+
+def mk32(name, argv, exp, setup, *fns, world=None, act="rec"):
+    return mk(name, [act] + argv, exp, setup, [fn(exp) for fn in fns], world=world)
+
+
+def _c32():
+    g1p = [["g1"], ["prep"]]
+    p1 = g1p + [["pick", "QA-ACME-01", "pass"]]
+    fp = [list(st) for st in FP_SETUP]
+    ok = "recorded QA-ACME-01 pass\n"
+    fail_first = "recorded QA-ACME-02 false_positive"
+    ev = [RUN1 + "/QA-ACME-02.png", RUN1 + "/QA-ACME-02.txt", "Paid"]
+    off = line_off
+    a = exp32(out=ok, appended_exact=True, no_staging_words=True, mt_lines=1, before_lines=0)
+    b = exp32(first=fail_first, contains=ev, appended_exact=True, other_checks_absent=True, mt_lines=2, before_lines=1)
+    c = exp32(out=ok, appended_exact=True, before_lines=3, mt_lines=4, first_is_32a=True, mt_prefix_kept=True)
+    q = exp32(out=ok, appended_exact=True, appended_roundtrip=True, has_quote_escape=True, mt_lines=1)
+    u = exp32(out=ok, appended_roundtrip=True, mt_lines=1)  # a non-ASCII note only round-trips: its escape form stays unpinned
+    n = exp32(out=ok, appended_exact=True, mt_lines=1)
+    f = exp32(first=fail_first, contains=ev, appended_exact=True, mt_lines=1, before_lines=0)
+    rows = [
+        mk32("32a-pass", pick(), a, g1p, off("keys_unsorted"), off("default_separators"), off("finding_set_on_pass"),
+             evidence_on_pass, second_line),
+        mk32("32b-fail", pickn(2, "fail", note="wrong status"), b, p1, off("finding_blank_on_fail"),
+             off("keys_unsorted"), off("default_separators"), lists_every_check, no_evidence,
+             drop_text("fail_print_no_png_path", ev[0]), drop_text("fail_print_no_txt_path", ev[1]),
+             drop_text("fail_print_no_value", ev[2]), second_line),
+        mk32("32c-after-fp", pick(), c, fp, mt_w, reserialized, second_line),
+        mk32("32d-quote", pick(note='say "hi"'), q, g1p, note_unescaped),
+        mk32("32d-utf8", pick(note="naïve ✓"), u, g1p, utf8_mangled),
+        mk32("32d-fine", pick(note="fine"), n, g1p, off("note_dropped_on_pass"), note_printed),
+        mk32("32d-session", pick(session="s2"), n, g1p, off("session_hardcoded")),
+        mk32("32d-newline", pick(note="line one\nline two"), n, g1p, newline_raw),
+        mk32("32e-bang", pick(), exp32(out=ok, appended_exact=True), g1p + [["restore_fake"]],
+             off("driver_version_from_adapters_now"), world={"bang": True}, act="recb"),
+        mk32("32f-first-fail", pickn(2, "fail", note="wrong status"), f, g1p, signoff_written,
+             off("finding_blank_on_fail")),
+    ]
+    return P.scen("C-STAGE-32", LANE,
+                  ["keys_unsorted", "default_separators", "finding_set_on_pass", "finding_blank_on_fail",
+                   "driver_version_from_adapters_now", "fail_print_lists_every_check", "evidence_printed_on_pass",
+                   "signoff_row_written", "mt_opened_with_w", "fail_print_without_evidence", "fail_print_no_png_path",
+                   "fail_print_no_txt_path", "fail_print_no_value", "second_line_appended", "earlier_lines_reserialized",
+                   "note_not_escaped", "utf8_note_mangled", "note_newline_raw", "note_dropped_on_pass",
+                   "note_printed_on_pass", "session_hardcoded"], rows)
+
+
+SCEN["C-STAGE-32"] = _c32()
+
+
+# --- C-STAGE-33 -------------------------------------------------------------------------------------------
+NOWRITE33 = {"mt_sha_unchanged": True, "mt_mtime_unchanged": True, "ledger_ops_unchanged": True}  # 33h, in every row
+L01, L02P, L03 = "QA-ACME-01 pass - s1 -", "QA-ACME-02 pass - s1 -", "QA-ACME-03 pass - s1 -"
+L02F = "QA-ACME-02 fail false_positive s1 wrong status"
+L02S2 = "QA-ACME-02 pass - s2 -"
+NONE3 = ["QA-ACME-0%d none - - -" % n for n in (1, 2, 3)]
+
+
+def exp33(first, rows, code=0, **fields):
+    """33a-33f and 33i: the header first, one line per check in CF order (no pin on a final LF), and 33h's no-write pins."""
+    return {"exit": code, "first": first, "findings_exact": list(rows), "in_order": list(rows), "unchanged": True,
+            "fields": dict(NOWRITE33, **fields)}
+
+
+def exp33w(code, **fields):
+    """33g and 33h: the exit, the bad lines and the no-write pins (the claim leaves the rest of a bad run open)."""
+    return {"exit": code, "unchanged": True, "fields": dict(NOWRITE33, **fields)}
+
+
+def printed(name, first, *rows):
+    """A mutant that prints another audit."""
+    return (name, {"out": aud(first, *rows)})
+
+
+def bads(name, shown, rc=0):
+    """A mutant whose run names these `bad_line` lines (and exits `rc`)."""
+    return lambda exp: (name, {"rc": rc, "out": "".join(x + "\n" for x in shown), "fields": mf(exp, bad_lines=list(shown))})
+
+
+def wrote(exp):
+    """B_f of 33h: a cache file written beside MT."""
+    return ("audit_writes_a_cache", {"changed": [["file", "repo/.truth/qa/acme/audit.cache"]]})
+
+
+def rewrote(exp):
+    """The same bytes written back to MT: its sha256 holds, its st_mtime_ns does not."""
+    return ("audit_rewrites_mt_same_bytes", {"changed": [["mtime", MT_REL]], "fields": mf(exp, mt_mtime_unchanged=False)})
+
+
+def repaired(exp):
+    """The bad line cut out of MT by the audit."""
+    return ("audit_repairs_mt", {"changed": [["file", MT_KEY]],
+                                 "fields": mf(exp, mt_sha_unchanged=False, mt_mtime_unchanged=False)})
+
+
+def act_a33i(w):
+    """33i: the audit of FP, then the same audit after BJ, RJ, EJ, RUN(1), CFG and both ledger files left REPO."""
+    before = _qo_run(w, S + ["audit"])
+    st_moveout(w)
+    r = _observe(w, S + ["audit"])
+    f = r.obs_extra["fields"]
+    f["first_exit_0"] = before.rc == 0
+    f["same_as_33b"] = r.out_b == before.out_b
+    return r
+
+
+XACTS["a33i"] = act_a33i
+
+
+def _c33():
+    g1p, g1p3 = [["g1"], ["prep"]], [["g1"], ["p3"]]
+    p1 = g1p + [["pick", "QA-ACME-01", "pass"]]
+    fp = [list(st) for st in FP_SETUP]
+    act = ["qox"] + S + ["audit"]
+    h3, hb = hdr(3, 3, 0, 0), hdr(3, 2, 0, 1)
+    ed = lambda *ops: g1p3 + [["mtedit", [list(o) for o in ops]]]
+    r1 = ["replace", 2, '"answer":"pass"', '"answer":"ok"']
+    r2 = ["append", "not json"]
+
+    def row(name, setup, exp, *muts, good=None, a=act):
+        return mk(name, a, exp, setup, [m(exp) if callable(m) else m for m in muts], good=good)
+
+    def bad_row(name, setup, shown, *muts):
+        return row(name, setup, exp33w(1, bad_lines=list(shown)), *muts, good={"out": "".join(x + "\n" for x in shown)})
+
+    rows = [
+        row("33a-p3", g1p3, exp33(h3, [L01, L02P, L03]),
+            printed("blank_note_printed_empty", h3, "QA-ACME-01 pass - s1 ", "QA-ACME-02 pass - s1 ", "QA-ACME-03 pass - s1 "),
+            printed("blank_finding_printed_empty", h3, "QA-ACME-01 pass  s1 -", "QA-ACME-02 pass  s1 -", "QA-ACME-03 pass  s1 -")),
+        row("33b-fp", fp, exp33(hb, [L01, L02F, L03]),
+            printed("false_positive_counted_as_fail", hdr(3, 2, 1, 0), L01, L02F, L03),
+            printed("false_positive_counted_in_both", hdr(3, 2, 1, 1), L01, L02F, L03),
+            printed("finding_not_shown", hb, L01, "QA-ACME-02 fail - s1 wrong status", L03)),
+        row("33c-hand-line", p1 + [["pick", "QA-ACME-02", "pass"], ["hl", "QA-ACME-03", "fail", "wrong count", ""]],
+            exp33(hdr(3, 2, 1, 0), [L01, L02P, "QA-ACME-03 fail - s1 wrong count"]),
+            printed("fail_counted_as_false_positive", hdr(3, 2, 0, 1), L01, L02P, "QA-ACME-03 fail - s1 wrong count")),
+        row("33d-one-pick", p1, exp33(hdr(1, 1, 0, 0), [L01, NONE3[1], NONE3[2]]),
+            printed("unanswered_counted_as_answered", hdr(3, 1, 0, 0), L01, NONE3[1], NONE3[2]),
+            printed("unanswered_lines_missing", hdr(1, 1, 0, 0), L01)),
+        row("33e-no-mt", g1p, exp33(hdr(0, 0, 0, 0), NONE3, mt_present=False),
+            lambda exp: ("mt_created_by_audit", {"changed": [["file", MT_KEY]], "fields": mf(exp, mt_present=True)}),
+            ("no_mt_refused", {"rc": 2, "out": "no_mt\n"})),
+        row("33f-latest-line", fp + [["pick", "QA-ACME-02", "pass", None, "s2"]], exp33(h3, [L01, L02S2, L03]),
+            printed("first_line_per_id", hb, L01, L02F, L03),
+            printed("answered_counts_mt_lines", "audit checks=3 answered=4 pass=3 fail=0 false_positive=0", L01, L02S2, L03),
+            printed("lines_in_mt_order", h3, L01, L03, L02S2)),
+        bad_row("33g-i-answer-ok", ed(r1), ["bad_line 2"], bads("bad_line_skipped", []), bads("bad_line_numbered_from_0", ["bad_line 1"]),
+                bads("bad_line_printed_exit_0", ["bad_line 2"])),
+        bad_row("33g-ii-not-json", ed(r2), ["bad_line 4"], bads("bad_line_skipped", []), bads("bad_line_numbered_from_0", ["bad_line 3"]),
+                bads("final_empty_piece_counted", ["bad_line 4", "bad_line 5"], rc=1), repaired),
+        bad_row("33g-iii-two-answers", ed(["brace", 1, '"answer":"pass",']), ["bad_line 1"], bads("duplicate_key_last_wins", []),
+                bads("bad_line_numbered_from_0", ["bad_line 0"])),
+        bad_row("33g-iv-both", ed(r1, r2), ["bad_line 2", "bad_line 4"], bads("only_first_bad_line_named", ["bad_line 2"]),
+                bads("only_last_bad_line_named", ["bad_line 4"]), bads("bad_line_skipped", [])),
+        bad_row("33g-v-array", ed(["append", "[1]"]), ["bad_line 4"], bads("non_object_json_accepted", [])),
+        row("33h-ok", g1p3, exp33w(0), wrote, rewrote),
+        bad_row("33h-bad", g1p3 + [["mtedit", [["replace", 3, '"answer":"pass"', '"answer":""']]]], ["bad_line 3"], wrote, repaired),
+        row("33i-moved-out", fp, exp33(hb, [L01, L02F, L03], first_exit_0=True, same_as_33b=True),
+            ("bj_or_ledger_read", {"rc": 1, "out": "no_build\n", "fields": {"first_exit_0": True, "same_as_33b": False}}),
+            a=["a33i"]),
+    ]
+    return P.scen("C-STAGE-33", LANE,
+                  ["false_positive_counted_as_fail", "false_positive_counted_in_both", "first_line_per_id",
+                   "answered_counts_mt_lines", "bad_line_skipped", "bad_line_numbered_from_0", "only_first_bad_line_named",
+                   "bj_or_ledger_read", "audit_writes_a_cache", "duplicate_key_last_wins", "audit_repairs_mt",
+                   "audit_rewrites_mt_same_bytes", "blank_note_printed_empty", "blank_finding_printed_empty",
+                   "finding_not_shown", "fail_counted_as_false_positive", "unanswered_counted_as_answered",
+                   "unanswered_lines_missing", "mt_created_by_audit", "no_mt_refused", "lines_in_mt_order",
+                   "bad_line_printed_exit_0", "final_empty_piece_counted", "only_last_bad_line_named",
+                   "non_object_json_accepted"], rows)
+
+
+SCEN["C-STAGE-33"] = _c33()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Live tests. Each runs the stored rows of one claim against the real scripts, one fresh scratch repo per row.
+# Today qa_owner.py and qa_check.py do not exist, so each of these reads RED at once (K.need asserts both files;
+# never a skip). Every stored row runs QO, so no row of this lane holds at base.
+# ---------------------------------------------------------------------------------------------------------
+def _live(claim, tmp_path, only=None, script=QOS, tree=None):
+    K.need(script, tree)
+    K.need(QCS, tree)
+    P.run_live(tmp_path, P.load(claim, LANE), script, extra_steps=XSTEPS, extra_acts=XACTS, only=only, tree=tree)
+
+
+def test_c_stage_28_prepare_refuses_with_one_reason_line_in_the_specs_order_and_writes_nothing(tmp_path):
+    """@claim C-STAGE-28 prepare refuses with one reason line, in the spec's order, and writes nothing (every row
+    runs qa_owner.py; red today, pair 28a)."""
+    _live("C-STAGE-28", tmp_path)
+
+
+def test_c_stage_29_the_ready_list_holds_the_check_files_words_in_file_order_and_nothing_of_staging(tmp_path):
+    """@claim C-STAGE-29 the ready list holds the check file's words in file order and nothing of staging (red
+    today, pair 29a)."""
+    _live("C-STAGE-29", tmp_path)
+
+
+def test_c_stage_30_qo_refuses_a_bad_command_line_and_prepare_and_audit_never_write(tmp_path):
+    """@claim C-STAGE-30 qa_owner.py refuses a bad command line with exit 2 and no write, and prepare and audit
+    never write (red today, pair 30y)."""
+    _live("C-STAGE-30", tmp_path)
+
+
+def test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line(tmp_path):
+    """@claim C-STAGE-31 record refuses in the spec's order, prints the code first and writes no line (red today,
+    pair 31a)."""
+    _live("C-STAGE-31", tmp_path)
+
+
+def test_c_stage_32_record_appends_one_exact_line_and_shows_staging_only_beside_a_false_positive(tmp_path):
+    """@claim C-STAGE-32 record appends one exact line and shows staging only beside a false positive (red today,
+    pair 32a)."""
+    _live("C-STAGE-32", tmp_path)
+
+
+def test_c_stage_33_audit_reads_back_the_owners_words_counts_like_ring_2_and_writes_nothing(tmp_path):
+    """@claim C-STAGE-33 audit reads back the owner's words from MT and CF alone, counts like ring 2, and writes
+    nothing (red today, pair 33a)."""
+    _live("C-STAGE-33", tmp_path)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Reading the claims doc. A guard never trusts a number, a letter or a literal of this lane: it reads the doc.
+# ---------------------------------------------------------------------------------------------------------
+def _doc():
+    with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
+        return fp.read()
+
+
+def _doc_line(prefix, text=None):
+    """The one doc line that starts with `prefix`; zero or two such lines fail the guard that asks."""
+    hits = [ln for ln in (text or _doc()).split("\n") if ln.startswith(prefix)]
+    assert len(hits) == 1, "the doc has %d lines that start with %r" % (len(hits), prefix)
+    return hits[0]
+
+
+def _doc_section(n, text=None):
+    """The doc's section of claim n: its heading line up to the next heading of any level."""
+    lines = (text or _doc()).split("\n")
+    head = "#### C-STAGE-%d " % n
+    at = [i for i, ln in enumerate(lines) if ln.startswith(head)]
+    assert len(at) == 1, "the doc has %d headings for claim %d" % (len(at), n)
+    end = next((j for j in range(at[0] + 1, len(lines)) if lines[j].startswith("#")), len(lines))
+    return "\n".join(lines[at[0]:end])
+
+
+def _doc_para(n, label, text=None):
+    """One labelled paragraph of claim n (`**Check.**`, `**Formal.**`, `**B_f.**` ...), up to the next bold label."""
+    lines = _doc_section(n, text).split("\n")
+    at = [i for i, ln in enumerate(lines) if ln.startswith("**%s.**" % label)]
+    assert len(at) == 1, "claim %d has %d paragraphs labelled %r" % (n, len(at), label)
+    end = next((j for j in range(at[0] + 1, len(lines)) if lines[j].startswith("**")), len(lines))
+    return "\n".join(lines[at[0]:end]).rstrip("\n")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Lane guards. They read the claims doc and the lane's own constants: every doc row has a stored row, every doc
+# mutant has a stored sample, the lane's argv, literals and oracle constants equal the doc and recompute from
+# first principles. They hold at base (they never start QO or QC), so they read GREEN today.
+# ---------------------------------------------------------------------------------------------------------
+CLAIMS = (28, 29, 30, 31, 32, 33)
+DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghi"}
+# every "Mutants:" clause of a B_f paragraph in doc order: (a phrase the clause holds, the lane's mutants it maps to)
+DOC_MUTANTS = {
+    28: [("first staging row taken as the latest", ["first_row_as_latest"]),
+         ("stale test on CF alone", ["stale_on_cf_alone"]),
+         ("build-id test skipped", ["build_id_test_skipped"]),
+         ("not_all_pass reading line status only", ["not_all_pass_status_only"]),
+         ("reason printed on stderr", ["reason_on_stderr"]),
+         ("widget row counted", ["widget_row_counted"])],
+    29: [("hash taken over P plus", ["hash_over_p_plus_label"]),
+         ("P without its final LF", ["p_without_final_lf"]),
+         ("steps printed unnumbered", ["steps_unnumbered"]),
+         ("observed value added to each block", ["observed_value_in_block"]),
+         ("`run=2` header line", ["run_header_line"]),
+         ("exempts left out", ["exempts_left_out"]),
+         ("empty `human_only:` line", ["empty_human_only_line"])],
+    30: [("`allow_abbrev` left on", ["allow_abbrev_left_on"]),
+         ("repeated flag where the last wins", ["repeated_flag_last_wins", "repeated_flag_first_wins"]),
+         ("slug joined into the path unchecked", ["slug_joined_unchecked"]),
+         ("prepare touching MT", ["prepare_touches_mt"])],
+    31: [("answer lower-cased", ["answer_lowercased"]),
+         ("answer stripped", ["answer_stripped"]),
+         ("no_note testing only absence", ["no_note_tests_absence_only"]),
+         ("build-id prefix match", ["build_id_prefix_match"]),
+         ("list_hash computed through prepare's refusal path", ["list_hash_via_prepare_refusal"]),
+         ("any two neighbours of K31 swapped", ["k31_neighbours_swapped"]),
+         ("line appended first and cut back on refusal", ["line_appended_then_cut_back"])],
+    32: [("keys unsorted", ["keys_unsorted"]),
+         ("default separators", ["default_separators"]),
+         ("finding set on a pass", ["finding_set_on_pass"]),
+         ("finding blank on a fail", ["finding_blank_on_fail"]),
+         ("driver_version recomputed from the adapters folder", ["driver_version_from_adapters_now"]),
+         ("fail print listing every check's evidence", ["fail_print_lists_every_check"]),
+         ("evidence printed on a pass", ["evidence_printed_on_pass"]),
+         ("signoff row written", ["signoff_row_written"]),
+         ("MT opened with `w`", ["mt_opened_with_w"])],
+    33: [("recorded false positive counted as fail", ["false_positive_counted_as_fail"]),
+         ("first line per id", ["first_line_per_id"]),
+         ("answered counting MT lines", ["answered_counts_mt_lines"]),
+         ("bad line skipped", ["bad_line_skipped"]),
+         ("numbering from 0", ["bad_line_numbered_from_0"]),
+         ("only the first bad line named", ["only_first_bad_line_named"]),
+         ("BJ or the ledger read", ["bj_or_ledger_read"]),
+         ("cache file written", ["audit_writes_a_cache"])],
+}
+
+
+def _claim(n):
+    return "C-STAGE-%d" % n
+
+
+def _doc_letters(n, text=None):
+    """The row letters of claim n as its Check paragraph names them (`28a` ... `30y`, `30z`)."""
+    return "".join(sorted(set(re.findall(r"\b%d([a-z])\b" % n, _doc_para(n, "Check", text)))))
+
+
+def _doc_mutant_clauses(n, text=None):
+    para = _doc_para(n, "B_f", text)
+    at = para.index("Mutants: ")
+    return para[at + len("Mutants: "):].rstrip().rstrip(".").split("; ")
+
+
+def test_every_row_the_claims_doc_names_has_a_stored_row():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    the row letters of each Check paragraph in the doc equal the lane's list, and each letter has a stored row."""
+    text = _doc()
+    for n in CLAIMS:
+        assert _doc_letters(n, text) == "".join(sorted(DOC_ROWS[n])), "claim %d: the doc names other rows" % n
+        have = {r["name"][:3] for r in SCEN[_claim(n)]["rows"]}
+        for ch in DOC_ROWS[n]:
+            assert "%d%s" % (n, ch) in have, "claim %d: the doc row %d%s has no stored row" % (n, n, ch)
+
+
+def test_every_mutant_the_claims_doc_lists_maps_to_a_stored_mutant():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    each clause of a B_f `Mutants:` list in the doc names one or two mutants of the lane, in the doc's order and
+    with the doc's words, and every one of them is a stored mutant of that claim."""
+    text = _doc()
+    for n in CLAIMS:
+        clauses = _doc_mutant_clauses(n, text)
+        assert len(clauses) == len(DOC_MUTANTS[n]), "claim %d: the doc lists %d mutants, the lane maps %d" % (
+            n, len(clauses), len(DOC_MUTANTS[n]))
+        have = set(SCEN[_claim(n)]["mutants"])
+        for k, (clause, (words, names)) in enumerate(zip(clauses, DOC_MUTANTS[n])):
+            assert words in clause, "claim %d clause %d: the doc says %r, the lane expects %r" % (n, k, clause, words)
+            for name in names:
+                assert name in have, "claim %d: the doc mutant %r has no stored mutant %r" % (n, clause, name)
+
+
+def _cmd(tool, words):
+    """How the doc writes a command: `TOOL --repo REPO <words>` in backticks."""
+    return "`%s --repo REPO %s`" % (tool, " ".join(words))
+
+
+def _fp_sentence(setup):
+    """The doc's FP sentence rebuilt from the lane's setup list; a step the sentence has no word for raises."""
+    words = []
+    for st in setup:
+        if st[0] == "g1":
+            words.append("G1")
+        elif st[0] == "prep":
+            words.append("PREP")
+        elif st[0] == "pick":
+            word = "PICK(%s, %s)" % (st[1], st[2])
+            if len(st) > 3:
+                word += " with `--note '%s'`" % st[3]
+            words.append(word)
+        else:
+            raise AssertionError("the doc's FP sentence has no word for the step %r" % (st[0],))
+    return ", ".join(words)
+
+
+def _doc_bullet(n, letter, text=None):
+    """The one Check line of claim n that starts `- <n><letter> `."""
+    prefix = "- %d%s " % (n, letter)
+    hits = [ln for ln in _doc_para(n, "Check", text).split("\n") if ln.startswith(prefix)]
+    assert len(hits) == 1, "claim %d has %d Check lines that start with %r" % (n, len(hits), prefix)
+    return hits[0]
+
+
+def test_the_lanes_commands_and_setups_equal_the_claims_docs_words():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    every command the lane runs and every setup it names reads as the doc's 0.3 table and 1.7 list write it: B1, B2,
+    HPR, the two widget commands of 28, G1, PREP, PICK, P3, AUDIT, FP, the ten keys of HL and the no-write snapshot."""
+    doc = _doc()
+    b1 = _doc_line("B1 = `QC --repo REPO", doc)
+    assert _cmd("QC", B1_ARGS) in b1 and "BR mode ok" in b1 and "`@DRIVER@` = fake" in b1, b1
+    assert inspect.signature(K.make_world).parameters["driver"].default == "fake"
+    b2 = _doc_line("- B2 = ", doc)
+    assert _cmd("QC", B2_ARGS) in b2 and "BR mode other" in b2 and "BJ's build_id becomes `1234567`" in b2, b2
+    hpr = _doc_line("- HPR = ", doc)
+    assert _cmd("LG", HPR_WORDS) in hpr and "HP(m) = B1, the fake driver in mode m, then HPR" in hpr, hpr
+    check28 = _doc_para(28, "Check", doc)
+    for status in ("pass", "fail"):
+        assert _cmd("LG", lgw_words(status)) in check28, "claim 28's Check lacks the widget %s command" % status
+    g1 = _doc_line("| G1 | ", doc)
+    assert "B1, the fake driver in mode all-ran, then GS" in g1 and "adds one `staging` row with status pass" in g1, g1
+    assert _cmd("QO", S + ["prepare"]) in _doc_line("| PREP | ", doc)
+    assert _cmd("QO", S + ["audit"]) in _doc_line("| AUDIT | ", doc)
+    prow = _doc_line("| PICK(id, a) | ", doc)
+    assert _cmd("QO", pick("<id>", "<a>", fh="<FH>", chs="<CH(id)>", lh="<LH>")) in prow, prow
+    assert "plus `--note <text>` when a case gives one" in prow, prow
+    assert pick("<id>", "<a>", note="<text>")[-2:] == ["--note", "<text>"]
+    p3 = _doc_line("| P3 | ", doc)
+    assert ", ".join("PICK(%s, pass)" % i for i in IDS) + ", in that order" in p3, p3
+    fp = _doc_line("- FP = the setup of", doc)
+    assert fp.endswith(": " + _fp_sentence(FP_SETUP) + "."), fp
+    hl = _doc_line("- HL(id, answer, note, finding) = ", doc)
+    m = re.search(r"where d = \{([^{}]*)\}", hl)
+    assert m, hl
+    keys = [item.split(" ")[0] for item in m.group(1).split(", ")]
+    assert len(keys) == 10 and keys == sorted(keys) == sorted(want_dict(pick())), keys
+    assert 'json.dumps(d, sort_keys=True, separators=(",",":"))` plus LF' in hl, hl
+    assert "build_id `%s`" % K.BUILD_ID in hl and "session `s1`" in hl and "driver_version DV(`%s`)" % ADP in hl, hl
+    assert "64 zeros" in hl and len(ZEROS) == 64 and set(ZEROS) == {"0"}
+    snap = _doc_line("- QO's no-write snapshot = ", doc)
+    assert "plus the cwd's file list, plus the st_mtime_ns of MT and of `%s` (each when present)" % LG_REL in snap, snap
+    src = inspect.getsource(st_g1)
+    assert 'K.write_br(w, "ok")' in src and 'K.fake_driver(w, "all-ran")' in src and "B1_ARGS" in src
+    src = inspect.getsource(st_b2)
+    assert 'K.write_br(w, "other")' in src and "B2_ARGS" in src
+
+
+LH_T = "ab" * 32  # a stand-in for the list hash in the checks that recompute the lane's line oracle
+
+
+def test_the_lanes_line_oracle_recomputes_the_claims_docs_line(tmp_path):
+    """@claim C-STAGE-32 @claim C-STAGE-33
+    want_line, the lane's formula for a line of MT, equals the literal line of the doc's 32a once the doc's
+    placeholders take their values, and the 32b fail line holds the doc's words; hl_bytes, the hand-written line
+    that 33 and ring 2 read, equals want_line over the same words; each line ends in one LF and nothing else."""
+    bullet = _doc_bullet(32, "a")
+    m = re.search(r"MT = exactly `(\{.*?\})` plus LF", bullet)
+    assert m, bullet
+    lit = m.group(1)
+    for ph, val in (("<CH01>", K.PIN["CH1"]), ("<FH>", K.PIN["FH"]), ("<DV>", K.PIN["DV"]), ("<LH>", LH_T)):
+        assert ph in lit, "the doc's 32a line lacks the placeholder %s" % ph
+        lit = lit.replace(ph, val)
+    got = want_line(pick("QA-ACME-01", "pass", fh=K.PIN["FH"], chs=K.PIN["CH1"], lh=LH_T), dv=K.PIN["DV"])
+    assert got == (lit + "\n").encode("utf-8"), (got, lit)
+    d = json.loads(got.decode("utf-8"))
+    assert d["finding"] == "" and d["note"] == "" and got.count(b"\n") == 1 and got.endswith(b"\n")
+    assert b'", ' not in got and b'": ' not in got
+    fail = want_line(pick("QA-ACME-02", "fail", note="wrong status", fh=K.PIN["FH"], chs=K.PIN["CH2"], lh=LH_T))
+    d = json.loads(fail.decode("utf-8"))
+    b32 = _doc_bullet(32, "b")
+    for word in ("answer `fail`", "finding `false_positive`", "id `QA-ACME-02`", "note `wrong status`"):
+        assert word in b32, "the doc's 32b lacks %r" % word
+    assert (d["answer"], d["finding"], d["id"], d["note"], d["check_sha256"]) == (
+        "fail", "false_positive", "QA-ACME-02", "wrong status", K.PIN["CH2"])
+    assert fail.count(b"\n") == 1 and fail.endswith(b"\n")
+    for lh in (None, LH_T):  # no PREP in the setup: 64 zeros; a PREP before it: that PREP's hash
+        ns = types.SimpleNamespace(CF=K.World.CF, read=lambda rel: CHECKS_A.encode("utf-8"))
+        if lh:
+            ns.lh = lh
+        for cid, n, answer, note, finding in (("QA-ACME-01", 1, "pass", "", ""),
+                                              ("QA-ACME-02", 2, "fail", "wrong status", "false_positive")):
+            want = want_line(pick(cid, answer, note=note or None, fh=K.PIN["FH"], chs=K.PIN["CH%d" % n], lh=lh or ZEROS))
+            assert hl_bytes(ns, cid, answer, note, finding) == want, (cid, lh)
+
+
+# @@PART8@@
+
+# ---------------------------------------------------------------------------------------------------------
+# Offline checks of the stored rows (read GREEN today): each stored mutant reads red, the stored fixtures equal the
+# scenarios, a verdict that accepts everything reads red, a patch that hits nothing reads as an error.
+# ---------------------------------------------------------------------------------------------------------
+(test_verdict_says_no_on_every_stored_mutant, test_every_doc_mutant_has_a_stored_sample,
+ test_a_verdict_that_accepts_everything_reads_red, test_a_patch_that_hits_nothing_reads_as_an_error,
+ test_stored_fixture_equals_the_scenario, test_no_machine_path_in_a_fixture,
+ test_every_sample_patch_reads_red) = P.offline_tests(SCEN, LANE)
+
+SAMPLE_PATCHES = P.sample_patches(SCEN)
+
+
+if __name__ == "__main__":
+    P.lane_main(LANE, SCEN)

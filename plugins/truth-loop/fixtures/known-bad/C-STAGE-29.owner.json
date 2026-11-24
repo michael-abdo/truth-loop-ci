@@ -1,0 +1,2267 @@
+{
+ "claim": "C-STAGE-29",
+ "lane": "owner",
+ "mutants": [
+  "hash_over_p_plus_label",
+  "p_without_final_lf",
+  "steps_unnumbered",
+  "observed_value_in_block",
+  "run_header_line",
+  "exempts_left_out",
+  "empty_human_only_line",
+  "png_path_printed",
+  "counts_printed"
+ ],
+ "rows": [
+  {
+   "act": [
+    "p29",
+    "a"
+   ],
+   "bad": [
+    {
+     "mutant": "hash_over_p_plus_label",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 e357422f12e20aba5442fc552b8b6ebc5cf7eee880354350a93e5a575e0e34ed\n",
+      "out_bytes": 711,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "p_without_final_lf",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 7bc6031ddef94761dea0ff5b27cb794b3073daeada239dbe959455841acb1b8a\n",
+      "out_bytes": 711,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "steps_unnumbered",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  Open order 1.\n  Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  Open order 1.\n  Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  Open order 1.\n  Click Items.\n  Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 00c03a435c4ac77adde643dbd8e62d65a511f5633522878f280fbfacc5468073\n",
+      "out_bytes": 690,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ends_lf",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": false,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_ok",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-spans_ok",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": false,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-markers_in_spans",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-one_link_each",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_numbered",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-notes_ok",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": false,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exempts_ok",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": false,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "ends_lf": true,
+     "exempts_ok": true,
+     "l_ok": true,
+     "markers_in_spans": true,
+     "no_count_tokens": true,
+     "no_png_observed_run": true,
+     "notes_ok": true,
+     "one_link_each": true,
+     "spans_ok": true,
+     "steps_numbered": true
+    },
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29a",
+   "setup": [
+    [
+     "g1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "p29",
+    "b"
+   ],
+   "bad": [
+    {
+     "mutant": "png_path_printed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": true,
+       "no_png_observed_run": false
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 26a75952ef092b0da7a4f5f9ae6111b9b36c669d0d5b2d49235d577c51edde85\n.truth/qa/acme/staging/run-1/QA-ACME-01.png\n",
+      "out_bytes": 755,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "counts_printed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": false,
+       "no_png_observed_run": true
+      },
+      "out": "checks=3 pass=3 fail=0 blocked=0\nQA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 26a75952ef092b0da7a4f5f9ae6111b9b36c669d0d5b2d49235d577c51edde85\n",
+      "out_bytes": 744,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": true,
+       "no_png_observed_run": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": true,
+       "no_png_observed_run": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": false,
+       "no_png_observed_run": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "no_count_tokens": true,
+     "no_png_observed_run": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_count_tokens": true,
+       "no_png_observed_run": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29b",
+   "setup": [
+    [
+     "g1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "p29",
+    "c"
+   ],
+   "bad": [
+    {
+     "mutant": "observed_value_in_block",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "no_zqxj7": false,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\n  observed: 120.00\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\n  observed: Paid in full (ref ZQXJ7)\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\n  observed: 3\nlist_sha256 ee0b2f0b71f4ab8ee636a0979489c2d76fe49261cd95cac35132f28d67956afc\n",
+      "out_bytes": 781,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-ends_lf",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": false,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-spans_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": false,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-markers_in_spans",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-one_link_each",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": false,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_numbered",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-notes_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": false,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exempts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": false,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_zqxj7",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": false,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_as_29a",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "ends_lf": true,
+     "exempts_ok": true,
+     "l_ok": true,
+     "markers_in_spans": true,
+     "no_count_tokens": true,
+     "no_png_observed_run": true,
+     "no_zqxj7": true,
+     "notes_ok": true,
+     "one_link_each": true,
+     "same_as_29a": true,
+     "spans_ok": true,
+     "steps_numbered": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_zqxj7": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "same_as_29a": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29c",
+   "setup": [
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "paid-in-full"
+    ],
+    [
+     "gsx",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "p29d"
+   ],
+   "bad": [
+    {
+     "mutant": "run_header_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": false,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "run=1\nQA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 d1d54fd82c1728e544ed82654d7c3d524b57163ec2d2296309cf093b3a0ffbff\n",
+      "out_bytes": 717,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-all_exit_0",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": false,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-twice_equal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": false,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-tz_equal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-rerun_green",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": true,
+       "rerun_green": false,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_rerun_equal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": false,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "after_rerun_equal": true,
+     "all_exit_0": true,
+     "rerun_green": true,
+     "twice_equal": true,
+     "tz_equal": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_rerun_equal": true,
+       "all_exit_0": true,
+       "rerun_green": true,
+       "twice_equal": true,
+       "tz_equal": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29d",
+   "setup": [
+    [
+     "g1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "p29",
+    "e"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-ends_lf",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": false,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-spans_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": false,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-markers_in_spans",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-one_link_each",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": false,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_numbered",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-notes_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": false,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exempts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": false,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-span02_has_new_hash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": false,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-span02_has_new_text",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-old_text_absent",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": false,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_differs_from_29a",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "ends_lf": true,
+     "exempts_ok": true,
+     "l_differs_from_29a": true,
+     "l_ok": true,
+     "markers_in_spans": true,
+     "no_count_tokens": true,
+     "no_png_observed_run": true,
+     "notes_ok": true,
+     "old_text_absent": true,
+     "one_link_each": true,
+     "span02_has_new_hash": true,
+     "span02_has_new_text": true,
+     "spans_ok": true,
+     "steps_numbered": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_differs_from_29a": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "old_text_absent": true,
+       "one_link_each": true,
+       "span02_has_new_hash": true,
+       "span02_has_new_text": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29e",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "g1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "p29",
+    "f"
+   ],
+   "bad": [
+    {
+     "mutant": "exempts_left_out",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nlist_sha256 ffef72163bfce21b93ba02b029283c67e9259bd8ac08827cb35470f046282b1b\n",
+      "out_bytes": 488,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-ends_lf",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": false,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-spans_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": false,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-markers_in_spans",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-one_link_each",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_numbered",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-notes_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": false,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exempts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": false,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_third_span",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": false,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "ends_lf": true,
+     "exempts_ok": true,
+     "l_ok": true,
+     "markers_in_spans": true,
+     "no_count_tokens": true,
+     "no_png_observed_run": true,
+     "no_third_span": true,
+     "notes_ok": true,
+     "one_link_each": true,
+     "spans_ok": true,
+     "steps_numbered": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "no_third_span": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29f",
+   "setup": [
+    [
+     "g1"
+    ]
+   ],
+   "world": {
+    "checks": "schema = \"truth-qa-checks/1\"\nslug = \"acme\"\nspec = \"docs/specs/acme-spec.md\"\n\n[[check]]\nid = \"QA-ACME-01\"\nelement = \"E-ACME-01\"\nrequirement = \"R-ACME-01\"\nspec_line_sha256 = \"ac01c94f9b1f3cfcabc7c2526447f41fc5af8f779cc501619ebaae86ce1a9d5f\"\ntitle = \"Order total\"\nplain = [\"Open order 1.\", \"Read the order total.\"]\nexpect_text = \"The total reads 120.00.\"\nhuman_only = \"\"\nsteps = [{do = \"open\", at = \"/orders/1\"}, {do = \"read\", target = \"Order total\", as = \"total\"}]\nexpect = {kind = \"equals\", read = \"total\", value = \"120.00\"}\n\n[[check]]\nid = \"QA-ACME-02\"\nelement = \"E-ACME-02\"\nrequirement = \"R-ACME-02\"\nspec_line_sha256 = \"a0305c0ebba9f32b226ce6f4e1257b7b9ba2a1cb98394bc135dfe53f1596eb98\"\ntitle = \"Order status\"\nplain = [\"Open order 1.\", \"Read the status.\"]\nexpect_text = \"The status says Paid.\"\nhuman_only = \"\"\nsteps = [{do = \"open\", at = \"/orders/1\"}, {do = \"read\", target = \"Status\", as = \"status\"}]\nexpect = {kind = \"contains\", read = \"status\", value = \"Paid\"}\n\n[[exempt]]\nrequirement = \"R-ACME-03\"\nreason = \"Counted by the Demo phase.\"\n"
+   }
+  },
+  {
+   "act": [
+    "p29",
+    "g"
+   ],
+   "bad": [
+    {
+     "mutant": "empty_human_only_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": false,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\n  human_only:\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\n  human_only:\nQA-ACME-03 75c9945a48975eb88fb5866c8727cec034c34200da7b36453ef1fc1e8248a80a\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\n  note: The count needs the owner's phone.\nlist_sha256 b7418634064b3165599d96546d03c940af6be8866bda040a03ea139482b36f4b\n",
+      "out_bytes": 782,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-ends_lf",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": false,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-l_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": false,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-spans_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": false,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-markers_in_spans",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-one_link_each",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": false,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_numbered",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-notes_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": false,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-exempts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_png_observed_run",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": false,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_count_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": false,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-diff_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": false,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "diff_ok": true,
+     "ends_lf": true,
+     "exempts_ok": true,
+     "l_ok": true,
+     "markers_in_spans": true,
+     "no_count_tokens": true,
+     "no_png_observed_run": true,
+     "notes_ok": true,
+     "one_link_each": true,
+     "spans_ok": true,
+     "steps_numbered": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "diff_ok": true,
+       "ends_lf": true,
+       "exempts_ok": true,
+       "l_ok": true,
+       "markers_in_spans": true,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": true,
+       "one_link_each": true,
+       "spans_ok": true,
+       "steps_numbered": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "29g",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "human_only = \"\"",
+       "human_only = \"The count needs the owner's phone.\"",
+       "QA-ACME-03"
+      ]
+     ]
+    ],
+    [
+     "g1"
+    ]
+   ]
+  }
+ ]
+}
