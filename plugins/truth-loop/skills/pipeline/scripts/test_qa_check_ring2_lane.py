@@ -2252,6 +2252,78 @@ def test_a_tree_without_qa_owner_or_without_qa_check_reads_red_with_the_name_of_
             assert os.listdir(str(run)) == [], (claim, name, "a row started")
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The file itself: no check skips, and every test cites the claims it covers.
+# ---------------------------------------------------------------------------------------------------------
+_NO_SKIP = {"skip", "skipif", "xfail", "importorskip", "skipTest", "SkipTest"}
+
+
+def _skippers(tree):
+    """The names a parsed module uses to skip a check or to expect a failure: attributes, names and imports (words inside
+    strings, docstrings and comments do not count)."""
+    hits = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Attribute) and n.attr in _NO_SKIP:
+            hits.add(n.attr)
+        elif isinstance(n, ast.Name) and n.id in _NO_SKIP:
+            hits.add(n.id)
+        elif isinstance(n, ast.alias) and n.name.split(".")[-1] in _NO_SKIP:
+            hits.add(n.name)
+    return sorted(hits)
+
+
+def test_no_check_of_this_file_or_of_the_kit_and_the_engine_skips_or_expects_a_failure():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 a check that cannot run must fail, so this file, qa_kit.py and
+    qa_proof.py use no skip, skipif, xfail, importorskip or skipTest (read from the syntax tree, so a word inside a docstring
+    does not count); the scanner reads each of seven samples that skip or expect a failure as a hit and a text that only
+    names the words as none."""
+    with open(__file__, encoding="utf-8") as fp:
+        assert _skippers(ast.parse(fp.read())) == []
+    for mod in (K, P):
+        assert _skippers(ast.parse(inspect.getsource(mod))) == [], mod.__name__
+    hits = [
+        ("pytest.skip('x')", ["skip"]),
+        ("@pytest.mark.skipif(True, reason='r')\ndef t(): pass", ["skipif"]),
+        ("@pytest.mark.xfail\ndef t(): pass", ["xfail"]),
+        ("pytest.importorskip('x')", ["importorskip"]),
+        ("self.skipTest('x')", ["skipTest"]),
+        ("from pytest import skip", ["skip"]),
+        ("raise SkipTest('x')", ["SkipTest"]),
+    ]
+    for src, want in hits:
+        assert _skippers(ast.parse(src)) == want, src
+    assert _skippers(ast.parse('"""skip xfail"""\nx = "pytest.skip"  # skipif\n')) == []
+
+
+_CLAIM_IDS = ("C-STAGE-13", "C-STAGE-34", "C-STAGE-35")
+_GENERATED = ("test_verdict_says_no_on_every_stored_mutant", "test_every_doc_mutant_has_a_stored_sample",
+              "test_a_verdict_that_accepts_everything_reads_red", "test_a_patch_that_hits_nothing_reads_as_an_error",
+              "test_stored_fixture_equals_the_scenario", "test_no_machine_path_in_a_fixture")
+
+
+def test_every_test_of_this_file_cites_its_claims_and_each_claim_has_a_live_test_and_an_offline_test():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 every test names the claims it covers as `@claim <id>` in its docstring
+    and only the three claims of this lane; each claim has at least one live test (named `test_c_stage_<nn>_...` and citing that
+    claim alone) and at least one offline test; the generated tests of the offline half run once per claim of the scenario."""
+    tests = {n: f for n, f in globals().items() if n.startswith("test_") and callable(f)}
+    cites = {}
+    for n, f in sorted(tests.items()):
+        found = re.findall(r"@claim (C-STAGE-\d+)", f.__doc__ or "")
+        assert found, n + " cites no claim"
+        assert set(found) <= set(_CLAIM_IDS), (n, found)
+        cites[n] = set(found)
+    assert tuple(sorted(SCEN)) == _CLAIM_IDS
+    live = _live_tests()
+    for c in _CLAIM_IDS:
+        mine = [n for n in live if n.startswith("test_c_stage_%s_" % c[-2:])]
+        assert mine, c + ": no live test"
+        assert all(cites[n] == {c} for n in mine), (c, "a live test cites another claim")
+        assert [n for n, s in cites.items() if c in s and n not in live], c + ": no offline test"
+    for n in _GENERATED:
+        marks = [m for m in getattr(tests[n], "pytestmark", []) if m.name == "parametrize"]
+        assert len(marks) == 1 and marks[0].args == ("claim", sorted(SCEN)), n
+
+
 # <<GUARDS: more below>>
 
 
@@ -2266,6 +2338,29 @@ def test_a_tree_without_qa_owner_or_without_qa_check_reads_red_with_the_name_of_
  test_every_sample_patch_reads_red) = P.offline_tests(SCEN, LANE)
 
 SAMPLE_PATCHES = P.sample_patches(SCEN)
+
+# The generated tests carry no docstring of their own: give each the claims it covers and the property it holds.
+_CITES = "@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 "
+for _fn, _what in (
+        (test_verdict_says_no_on_every_stored_mutant,
+         "per claim: the stored good observation of each row reads clean under the row's expectation and each stored bad "
+         "observation (the modelled effect of a doc mutant or of a planted fault) reads red; at least one of each exists."),
+        (test_every_doc_mutant_has_a_stored_sample,
+         "per claim: every mutant the claims doc names for it has at least one stored bad observation."),
+        (test_a_verdict_that_accepts_everything_reads_red,
+         "per claim: a verdict swapped for one that accepts everything fails on the stored bad observations (the checks can "
+         "say NO)."),
+        (test_a_patch_that_hits_nothing_reads_as_an_error,
+         "per claim: an edit whose target text sits nowhere or twice raises instead of changing nothing, and each stored "
+         "edit of the rows hits its base text once."),
+        (test_stored_fixture_equals_the_scenario,
+         "per claim: the stored fixture file holds the bytes this file's scenario writes now (a stale file reads red)."),
+        (test_no_machine_path_in_a_fixture,
+         "per claim: no stored fixture holds the absolute path of a machine."),
+        (test_every_sample_patch_reads_red,
+         "every stored bad observation of every row, with the row's expectation, reads red through the verdict, and each "
+         "claim has at least one sample.")):
+    _fn.__doc__ = _CITES + _what
 
 if __name__ == "__main__":
     P.lane_main(LANE, SCEN)
