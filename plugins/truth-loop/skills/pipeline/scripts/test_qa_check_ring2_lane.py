@@ -14,6 +14,14 @@ lines and the MT lines (never from QC). The offline tests read the stored known-
 everything reads red, a patch that hits nothing reads as an error, the stored file equals the scenario. They read
 GREEN today because they run the verdict code over stored data and the kit's own oracle, not the missing tools.
 
+The guards sit between the two halves and read GREEN today as well. They keep what this file takes from the claims doc
+equal to what the doc says (rows, lines, commands, mutant names); they run the file's own oracles, steps and acts on
+worlds the real ledger tool wrote and on recorded stand-ins for QC, QO and GM; they show which rows each live test
+starts, that a tree with a tool missing reads red with the name of that script, that no check skips and that every test
+cites its claims; and they let a canned one-line stand-in for QC carry the live path of one row to a clean verdict on
+the doc's line and to a red one on each slip. A slip in this file's own code reads red there, instead of showing up as
+a false red once the tools exist.
+
 Run:   nice -n 19 python3 -m pytest -q test_qa_check_ring2_lane.py -p no:cacheprovider --basetemp=<dir>
 Regen: python3 test_qa_check_ring2_lane.py --regen
 """
@@ -2381,9 +2389,6 @@ def test_a_row_whose_setup_cannot_run_raises_with_the_message_of_the_step_and_is
         row = next(r["name"] for r in SCEN[claim]["rows"] if r.get("setup") and r["setup"][0][0] == "g1")
         with pytest.raises(AssertionError, match="G1: B1 exited 3"):
             _live(claim, tmp_path / ("w-" + claim), only=[row], tree=tree)
-
-
-# <<GUARDS: more below>>
 
 
 # ---------------------------------------------------------------------------------------------------------
