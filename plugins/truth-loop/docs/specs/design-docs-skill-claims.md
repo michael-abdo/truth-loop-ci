@@ -22,12 +22,9 @@ python3 -I skills/truth-telling/scripts/claims_check.py --root . \
   --tests skills/design-docs/scripts/test_dds_sources.py \
   --tests skills/design-docs/scripts/test_dds_privacy.py \
   --tests skills/design-docs/scripts/test_dds_register.py \
-  --tests skills/design-docs/scripts/test_dds_elements.py \
-  --tests skills/design-docs/scripts/test_dds_rounds_a.py \
-  --tests skills/design-docs/scripts/test_dds_rounds_b.py \
-  --tests skills/design-docs/scripts/test_dds_release.py \
-  --tests skills/design-docs/scripts/test_dds_verdicts.py \
-  --tests skills/design-docs/scripts/test_dds_handoff.py \
+  --tests skills/design-docs/scripts/test_dds_elements_rounds.py \
+  --tests skills/design-docs/scripts/test_dds_rounds_release.py \
+  --tests skills/design-docs/scripts/test_dds_verdicts_handoff.py \
   --fixtures fixtures/known-bad --id-pattern 'C-DDS-[0-9]+' \
   --spec docs/specs/design-docs-skill-spec.md \
   --map-out docs/specs/design-docs-skill-claims-map.json
@@ -946,7 +943,7 @@ Only where the signed design leaves a real gap. Each default holds in the claims
 
 ## 5 · Tests, fixtures and the claims map
 
-- Tests: the eleven files the header's claims map command lists, all in `skills/design-docs/scripts/`; each test names the id it proves in an `@claim` tag (two tags when it proves two claims), and the row it runs (05a) in its name or a comment (the header's **Conventions**).
+- Tests: the eight files the header's claims map command lists, all in `skills/design-docs/scripts/`; each test names the id it proves in an `@claim` tag (two tags when it proves two claims), and the row it runs (05a) in its name or a comment (the header's **Conventions**).
 - Known-bad fixtures: one file per claim, `fixtures/known-bad/<id>.<lane>.json`: one JSON object holding at least `claim` (the id), `lane`, `doc` (this doc's path from the plugin root), `why`, `cases` (keyed by the row ids the claim names, such as 05a to 05i, each with its setup, the expected answer and the answers that must read red) and `mutants` (the planted faults the claim's **Violation** line lists; rows 07f and 21d name theirs). A claim with a **B_o** line (C-DDS-06, C-DDS-08, C-DDS-16, C-DDS-34, C-DDS-51) also lists it under `b_o`; the test runs that live case for real. C-DDS-58 has none today (§2.2). Invented names only (acme, beta, own, ann, bob, zed, m1, m2, m3, reader-a, reader-b).
 - The claims map comes from `claims_check.py` with the header's command and `--id-pattern 'C-DDS-[0-9]+'`; nobody edits it by hand. Before the tests land it reads 61 claims, 61 orphan claims and 61 missing known-bad files. With `--spec` it also reads 44 of 44 requirements covered, 0 unknown covers, 0 claims without covers and 0 unpinned spec.
 - Mutation sweep per lane (R18): one planted fault for each way a claim's **Violation** line names, the scanner mutants of rows 07f and 21d, and the two universal mutants: a null-target run (each script replaced by a stub that exits 0 and prints a bare `{"ok": true}`) and a null-oracle run (the expected value of each row replaced by a wrong one). Each mutant must turn at least one row of its claim red; a claim whose rows all stay green on a mutant is a survivor and reads UNKNOWN until its test is fixed.
@@ -964,9 +961,9 @@ Only where the signed design leaves a real gap. Each default holds in the claims
 | sources | DDS 11 to 17 | `test_dds_sources.py` |
 | privacy | DDS 18 to 23 | `test_dds_privacy.py` |
 | register | DDS 24 to 33 | `test_dds_register.py` |
-| elements | DDS 34 to 38 | `test_dds_elements.py` |
-| rounds-a | DDS 39 to 43 | `test_dds_rounds_a.py` |
-| rounds-b | DDS 44 to 47 | `test_dds_rounds_b.py` |
-| release | DDS 48 to 51 | `test_dds_release.py` |
-| verdicts | DDS 52 to 57 | `test_dds_verdicts.py` |
-| handoff | DDS 58 to 60 | `test_dds_handoff.py` |
+| elements | DDS 34 to 38 | `test_dds_elements_rounds.py` |
+| rounds-a | DDS 39 to 43 | `test_dds_elements_rounds.py` |
+| rounds-b | DDS 44 to 47 | `test_dds_rounds_release.py` |
+| release | DDS 48 to 51 | `test_dds_rounds_release.py` |
+| verdicts | DDS 52 to 57 | `test_dds_verdicts_handoff.py` |
+| handoff | DDS 58 to 60 | `test_dds_verdicts_handoff.py` |
