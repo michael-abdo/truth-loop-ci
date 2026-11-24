@@ -556,7 +556,7 @@ def check_register(repo, cfg, slug):
 
     for ident, lines in decisions.items():
         concerns = id_list(line_value(lines, "Concerns"))
-        if not concerns or any(c not in by_id for c in concerns):
+        if not concerns or any(c not in by_id or by_id[c].get("layer") != "L2" for c in concerns):
             add(findings, dec_rel, ident, "decision_no_concern", "the decision names no concern, or names one that is not in the register")
         intent = line_value(lines, "Intent") or ""
         words = set(w.casefold() for w in re.findall(r"[^\W_]+", intent))

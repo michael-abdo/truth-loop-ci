@@ -614,7 +614,7 @@ def index_line(rec):
 
 
 def write_index(ctx, raws, objs):
-    out = "".join(index_line(o) + "\n" for o in objs) if False else "".join(r + "\n" for r in raws)
+    out = "".join(r + "\n" for r in raws)
     ctx.put("cos", out)
 
 
