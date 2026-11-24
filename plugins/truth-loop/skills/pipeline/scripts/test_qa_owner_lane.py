@@ -327,12 +327,12 @@ def facts29(out, cf_text):
     f = {k: False for k in FACT_KEYS}
     f["ends_lf"] = out.endswith("\n")
     p, l, spans = layout(out, cf_text)
+    f["spans_ok"] = spans is not None  # every check holds a marker and the first markers lie in CF order
     f["l_ok"] = f["ends_lf"] and l == LIST_LABEL + K.sha(p)
     f["no_png_observed_run"] = not any(t in out for t in FORBIDDEN29)  # grep -c -E 'png|observed|run-' prints 0
     f["no_count_tokens"] = not any(t in out for t in COUNTS29)
     if spans is None:
         return f
-    f["spans_ok"] = all(b > a for a, b in spans.values())
     ok_m = ok_l = ok_s = ok_n = True
     for c in cf["check"]:
         a, b = spans[c["id"]]
@@ -2541,6 +2541,206 @@ def test_claim_29_rows_pin_the_docs_words_link_forbidden_tokens_and_each_bullets
     assert "exempt " not in out and "R-ACME-03" not in out and HUMAN_NOTE not in out, out
     out = said(rg, "empty_human_only_line")
     assert out.count("\n  human_only:\n") == 2 and ("\n  note: " + HUMAN_NOTE + "\n") in out, out
+
+
+def _blocks29(chs, note=None, expect02="The status says Paid."):
+    """The three CHECKS_A blocks of a list as literal lines in the claims doc's 0.2 words: the id and its CH, the numbered
+    plain steps, the link, the expect text; `note` closes the block of QA-ACME-03 with its human_only note."""
+    link = K.STAGE_URL + "/orders/1"
+    bl = [
+        ["QA-ACME-01 " + chs["QA-ACME-01"], "  1. Open order 1.", "  2. Read the order total.", "  open " + link,
+         "  expect: The total reads 120.00."],
+        ["QA-ACME-02 " + chs["QA-ACME-02"], "  1. Open order 1.", "  2. Read the status.", "  open " + link,
+         "  expect: " + expect02],
+        ["QA-ACME-03 " + chs["QA-ACME-03"], "  1. Open order 1.", "  2. Click Items.", "  3. Count the items.",
+         "  open " + link, "  expect: The order holds 3 items."],
+    ]
+    if note:
+        bl[2].append("  note: " + note)
+    return bl
+
+
+def _text29(bl, head=(), tail=()):
+    """P as bytes of text: a header, the block lines, a tail, each line closed by one LF."""
+    return "".join(x + "\n" for x in list(head) + [ln for b in bl for ln in b] + list(tail))
+
+
+def _false29(out, cf_text):
+    """The fact keys one stdout reads False for, sorted."""
+    return sorted(k for k, v in facts29(out, cf_text).items() if not v)
+
+
+def _grep_hits(argv, text):
+    """The number the doc's own `grep -c -E` prints for `text` on stdin; a grep that cannot run fails the test."""
+    exe = shutil.which(argv[0])
+    assert exe, "no %r on this machine: the doc's 29b command cannot run" % argv[0]
+    r = K.run_cmd([exe] + argv[1:], os.getcwd(), dict(os.environ, LC_ALL="C"), stdin=text.encode("utf-8"))
+    assert r.rc in (0, 1) and r.err == "", (argv, r.rc, r.err)
+    return int(r.out.strip())
+
+
+def test_claim_29_the_list_reading_flags_each_defect_and_keeps_the_free_layout_green():
+    """@claim C-STAGE-29
+    the lane's reading of one stdout (`layout`, `facts29`, `_has_token`) says yes to the list the Predicate describes
+    and no to each defect it names: a list without its final LF, with a wrong, upper-case or label-less hash, with a
+    block that lost a marker or two blocks swapped, with a second, missing or wrong link, with unnumbered, misnumbered
+    or reversed steps, with a staging word or a count word; it keeps the layout the claim leaves free green (every
+    bound token, two steps on one line, a header, other labels, blank lines, a marker repeated in its own span); its
+    answer for the three staging words agrees with the doc's own `grep -c -E` run on each sample."""
+    chs = {"QA-ACME-01": K.PIN["CH1"], "QA-ACME-02": K.PIN["CH2"], "QA-ACME-03": K.PIN["CH3"]}
+    link = K.STAGE_URL + "/orders/1"
+    blocks = _blocks29(chs)
+    good_p = _text29(blocks)
+    digest = hashlib.sha256(good_p.encode("utf-8")).hexdigest()
+    good = good_p + LIST_LABEL + digest + "\n"
+    assert good == _relist(good_p) == model29(CHECKS_A), "the hand-built list is not the model's list"
+    assert _false29(good, CHECKS_A) == [], _false29(good, CHECKS_A)
+    # P, L and the span of each check read from the literal blocks (null oracle)
+    p, l, spans = layout(good, CHECKS_A)
+    sizes = [sum(len(x) + 1 for x in b) for b in blocks]
+    assert p == good_p and l == LIST_LABEL + digest and p + l + "\n" == good, (p, l)
+    assert spans == {IDS[0]: (0, sizes[0]), IDS[1]: (sizes[0], sizes[0] + sizes[1]),
+                     IDS[2]: (sizes[0] + sizes[1], len(good_p))}, spans
+    for out, want in (("a\nb", ("a\n", "b")), ("abc", ("", "abc")), ("\n", ("", "")), ("", ("", "")),
+                      ("\n\n", ("\n", "")), ("x\n\n", ("x\n", "")), ("p\n" + LIST_LABEL + "h\n", ("p\n", LIST_LABEL + "h"))):
+        got = layout(out, CHECKS_A)
+        assert (got[0], got[1]) == want and got[2] is None, (out, got)
+
+    def make(edit=None, head=(), tail=()):
+        bl = _blocks29(chs)
+        if edit is not None:
+            edit(bl)
+        return _relist(_text29(bl, head, tail))
+
+    def add(i, line):
+        return lambda bl: bl[i].append(line)
+
+    def put(i, j, line):
+        return lambda bl: bl[i].insert(j, line)
+
+    def sub(i, j, line):
+        return lambda bl: bl[i].__setitem__(j, line)
+
+    def steps(i, n, *lines):
+        return lambda bl: bl[i].__setitem__(slice(1, 1 + n), list(lines))
+
+    lost = ["exempts_ok", "markers_in_spans", "notes_ok", "one_link_each", "spans_ok", "steps_numbered"]
+    plus_label = good_p + LIST_LABEL + hashlib.sha256((good_p + LIST_LABEL).encode("utf-8")).hexdigest() + "\n"
+    no_final_lf = good_p + LIST_LABEL + hashlib.sha256(good_p[:-1].encode("utf-8")).hexdigest() + "\n"
+    assert plus_label == model29(CHECKS_A, "hash_over_p_plus_label"), "the 29a mutant does not hash P plus the label"
+    assert no_final_lf == model29(CHECKS_A, "p_without_final_lf"), "the 29a mutant does not hash P minus its LF"
+    defects = [
+        # P and L: stdout ends in LF, L = `list_sha256 ` + the lower-case hex of sha256(P)
+        ("stdout without its final LF", good[:-1], ["ends_lf", "l_ok"]),
+        ("a wrong hash", good_p + LIST_LABEL + "0" * 64 + "\n", ["l_ok"]),
+        ("an upper-case hash", good_p + LIST_LABEL + digest.upper() + "\n", ["l_ok"]),
+        ("a hash with no label", good_p + digest + "\n", ["l_ok"]),
+        ("a label with no space", good_p + LIST_LABEL.rstrip() + digest + "\n", ["l_ok"]),
+        ("a second LF after L", good + "\n", ["l_ok"]),
+        ("the hash over P plus the label", plus_label, ["l_ok"]),
+        ("the hash over P without its final LF", no_final_lf, ["l_ok"]),
+        # the spans and the markers: a block that lost a marker, blocks out of CF order, a marker of another check
+        ("the expect line of QA-ACME-02 missing", make(lambda bl: bl[1].pop(4)), lost),
+        ("the blocks of QA-ACME-01 and 02 swapped", make(lambda bl: bl.__setitem__(slice(0, 2), [bl[1], bl[0]])), lost),
+        ("QA-ACME-01 named inside the block of QA-ACME-02", make(add(1, "  see QA-ACME-01")), ["markers_in_spans"]),
+        # the link: exactly one `https://` link per span, the url plus the path of the first `open` step
+        ("a second link in a block", make(put(1, 3, "  see " + link)), ["one_link_each"]),
+        ("no link in a block", make(lambda bl: bl[1].pop(3)), ["one_link_each"]),
+        ("the path /orders/2", make(sub(1, 3, "  open " + K.STAGE_URL + "/orders/2")), ["one_link_each"]),
+        ("another host", make(sub(1, 3, "  open " + link.replace("staging.", "prod."))), ["one_link_each"]),
+        ("http in place of https", make(sub(1, 3, "  open " + link.replace("https", "http"))), ["one_link_each"]),
+        ("a second https link", make(add(1, "  docs https://docs.acme.example.invalid/x")), ["one_link_each"]),
+        # the plain steps: each numbered, in order, the token before the step
+        ("unnumbered steps", make(steps(1, 2, "  Open order 1.", "  Read the status.")), ["steps_numbered"]),
+        ("the steps in reverse order", make(steps(1, 2, "  1. Read the status.", "  2. Open order 1.")),
+         ["steps_numbered"]),
+        ("step 2 numbered 3", make(steps(1, 2, "  1. Open order 1.", "  3. Read the status.")), ["steps_numbered"]),
+        ("a parenthesis before the digit", make(steps(1, 2, "  (1) Open order 1.", "  2. Read the status.")),
+         ["steps_numbered"]),
+        ("brackets round the digit", make(steps(1, 2, "  [1] Open order 1.", "  2. Read the status.")),
+         ["steps_numbered"]),
+        ("the number 10 for step 1", make(steps(1, 2, "  10. Open order 1.", "  2. Read the status.")),
+         ["steps_numbered"]),
+        ("both steps on one line, reversed", make(steps(1, 2, "  2. Read the status. 1. Open order 1.")),
+         ["steps_numbered"]),
+        ("step 3 unnumbered", make(steps(2, 3, "  1. Open order 1.", "  2. Click Items.", "  Count the items.")),
+         ["steps_numbered"]),
+        ("steps 2 and 3 with each other's numbers",
+         make(steps(2, 3, "  1. Open order 1.", "  3. Click Items.", "  2. Count the items.")), ["steps_numbered"]),
+        ("the steps in reverse order, each with its own number",
+         make(steps(1, 2, "  2. Read the status.", "  1. Open order 1.")), ["steps_numbered"]),
+        ("both numbers ahead of the first step on one line", make(steps(1, 2, "  1. 2. Open order 1. Read the status.")),
+         ["steps_numbered"]),
+        ("step 2 missing", make(lambda bl: bl[1].pop(2)), ["steps_numbered"]),
+        ("the expect text of QA-ACME-02 repeated in block 3", make(add(2, "  again: The status says Paid.")),
+         ["markers_in_spans"]),
+        ("the hash of QA-ACME-01 repeated in block 3", make(add(2, "  hash " + chs["QA-ACME-01"])),
+         ["markers_in_spans"]),
+    ]
+    # the staging words and the count words, alone on a line and inside a longer word
+    for w in FORBIDDEN29:
+        defects.append(("the word %r" % w, make(add(2, "  " + w)), ["no_png_observed_run"]))
+    for w in ("  evidence.png", "  unobserved", "  rerun-1"):
+        defects.append(("the word inside %r" % w.strip(), make(add(2, w)), ["no_png_observed_run"]))
+    for w in COUNTS29:
+        defects.append(("the word %r" % w, make(add(2, "  " + w + "3")), ["no_count_tokens"]))
+    # layout the claim leaves free: all of these read green
+    free = [("a bare number 1 at the line start", make(steps(1, 2, "1. Open order 1.", "2. Read the status."))),
+            ("two steps on one line, in order", make(steps(1, 2, "  1. Open order 1. 2. Read the status."))),
+            ("two steps on one line, tokens with a space", make(steps(1, 2, "  1 Open order 1. 2 Read the status."))),
+            ("the link inside <>", make(sub(1, 3, "  open <" + link + ">"))),
+            ("the link inside ()", make(sub(1, 3, "  open (" + link + ")"))),
+            ("a header line before the first block", make(head=["Checks for the owner:"])),
+            ("other label words", make(lambda bl: (sub(1, 3, "  link: " + link)(bl), sub(1, 4, "  want: The status says Paid.")(bl)))),
+            ("the expect line second", make(lambda bl: bl[1].insert(1, bl[1].pop(4)))),
+            ("the expect line before the id line", make(lambda bl: bl[1].insert(0, bl[1].pop(4)))),
+            ("the id repeated in its own block", make(add(1, "  (QA-ACME-02)"))),
+            ("its own CH repeated in its block", make(add(0, "  hash " + chs["QA-ACME-01"]))),
+            ("a blank line between the blocks", make(lambda bl: (bl[0].append(""), bl[1].append("")))),
+            ("the words PNG, Observed and RUN- in capitals", make(add(2, "  PNG Observed RUN-"))),
+            ("the count words in capitals", make(add(2, "  CHECKS=3 PASS=3 FAIL=0 BLOCKED=0"))),
+            ("a reference that is not an https link", make(add(1, "  see http://docs.acme.example.invalid/x")))]
+    bound = _ticks(_doc_para(29, "Scope"))
+    assert bound == [".", ")", ":"], bound
+    for right in [" "] + bound:  # the token j = the decimal j bounded by a space, `.`, `)` or `:` after it, too
+        for gap in ("", " "):
+            if (right, gap) == (".", " "):
+                continue  # the list the model prints
+            free.append(("tokens `1%s` and `2%s` then %r" % (right, right, gap),
+                         make(steps(1, 2, "  1%s%sOpen order 1." % (right, gap), "  2%s%sRead the status." % (right, gap)))))
+    names = [n for n, _o, _w in defects] + [n for n, _o in free]
+    assert len(set(names)) == len(names), "two cases share a name"
+    bad = []
+    for name, out, want in defects:
+        got = _false29(out, CHECKS_A)
+        if out == good or got != want:
+            bad.append((name, got, want))
+    for name, out in free:
+        got = _false29(out, CHECKS_A)
+        if out == good or got != []:
+            bad.append((name, got, []))
+    assert not bad, bad
+    # the token set: the decimal j bounded by the line start or a space, `.`, `)` or `:` on each side
+    for left in ["", " "] + bound:
+        for right in [" "] + bound:
+            assert _has_token(left + "1" + right, 1), repr(left + "1" + right)
+    for pre, j in (("(1)", 1), ("11 ", 1), ("21 ", 1), ("1x", 1), ("x1 ", 1), ("1", 1), ("a2. ", 2), ("[1] ", 1),
+                   ("-1 ", 1), ("1,", 1), ("", 1), ("  ", 1), (" 12. ", 1), (" 1. ", 10), ("1 2 ", 12), (" 2. ", 1)):
+        assert not _has_token(pre, j), (pre, j)
+    for pre, j in ((" 10. ", 10), (" 12. ", 12), ("1. 2) 3: ", 3), ("x 3.", 3)):
+        assert _has_token(pre, j), (pre, j)
+    # the doc's own grep: its count is 0 exactly when the lane reads no staging word, for every sample above
+    tick = _ticks(_doc_bullet(29, "b"))[0]
+    parts = tick.split("'")
+    assert len(parts) == 3 and parts[0] == "grep -c -E " and parts[2] == "", tick
+    assert parts[1] == "|".join(FORBIDDEN29), (parts[1], FORBIDDEN29)
+    argv = parts[0].split() + [parts[1]]
+    seen = set()
+    for name, out, _want in [("the good list", good, None)] + defects + [(n, o, None) for n, o in free]:
+        hits = _grep_hits(argv, out)
+        seen.add(hits > 0)
+        assert (hits == 0) == facts29(out, CHECKS_A)["no_png_observed_run"], (name, hits)
+    assert seen == {True, False}, "grep must say both yes and no on the samples: %r" % seen
 
 
 # @@PART8@@
