@@ -9,13 +9,13 @@
   "cases": {
     "26a": {
       "tests": [
-        "test_c_dds_26a_ask_draft_writes_the_file_and_prints_only_its_path"
+        "test_c_dds_26a_ask_draft_writes_the_file_and_answers_with_its_path"
       ],
       "setup": "G2; `CO ask-draft --handle ann`.",
-      "expected": "`.truth/design-cos/acme-ask-ann.md` exists; the Answer holds exactly the keys ok, exit and path; path names that file; the Answer holds no nonce word.",
+      "expected": "`.truth/design-cos/acme-ask-ann.md` exists; the Answer's keys include ok, exit and path (the shared rule's `at` may also appear); path names that file; the Answer holds no nonce word.",
       "must_read_red": [
         "no draft file",
-        "an extra Answer key",
+        "a missing Answer key",
         "draft text in the Answer"
       ]
     },
@@ -44,10 +44,14 @@
       "tests": [
         "test_c_dds_26d_no_script_imports_smtplib_or_calls_a_send_attribute"
       ],
-      "setup": "An AST walk over the five script files.",
-      "expected": "no `smtplib` import and no call of an attribute named send, sendmail, send_message, post or urlopen; a missing, unparsable or function-free script fails the row.",
+      "setup": "An AST walk over the five script files, with a positive control (seven planted send sites on lines 1 to 7) and a clean control (none flagged).",
+      "expected": "no send site: an import of a root (`smtplib`, `socket`, `http`, `urllib`, `ssl` or `ftplib`); a call to an attribute named `send`, `sendmail`, `send_message`, `post` or `urlopen`; a bare `sendmail`, `send_message` or `urlopen`; a bare root name in use; or `getattr`, `__import__` or `import_module` given a send name or root as a constant string; its positive control flags exactly the seven planted lines (1 to 7) and its clean control none, a missing, unparsable or function-less script fails, and a send made through a variable name lies outside the walk.",
       "must_read_red": [
         "an smtplib import",
+        "a socket, urllib, ssl or ftplib import",
+        "a bare urlopen, sendmail or send_message call",
+        "a getattr, __import__ or import_module call naming a send name or root",
+        "a walk that misses its own positive control",
         "a call of .send, .sendmail, .send_message, .post or .urlopen",
         "a missing or empty script file"
       ]
@@ -57,7 +61,7 @@
         "test_c_dds_26e_a_stakeholder_email_key_is_a_usage_error"
       ],
       "setup": "Config with a stakeholder key `email = \"x\"`. Twin: the config as it was.",
-      "expected": "the usage triple (exit 2, empty stdout, one stderr line, snapshot unchanged) for the email key; the twin gives an exit other than 2 and one JSON line.",
+      "expected": "the usage triple (exit 2, empty stdout, one stderr line, snapshot unchanged) for the email key; the twin: the config as it was exits 0 with one JSON line.",
       "must_read_red": [
         "a stakeholder email key accepted"
       ]

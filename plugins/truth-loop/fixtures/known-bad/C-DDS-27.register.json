@@ -66,16 +66,16 @@
         "test_c_dds_27f_adversarial_concern_has_no_person_and_waits_in_a_note"
       ],
       "setup": "G2; `CO concern add --adversarial --text \"What if <nonce>\" --cite S-01#L7-8`; then `DC --only register`.",
-      "expected": "`### CON-ADV-01` with `person:` and `value:` empty or absent and `status: proposed`; the check exits 0 with a note naming CON-ADV-01 and no finding naming it.",
+      "expected": "`### CON-ADV-01` with no person and no value (empty or absent lines) and `status: proposed`; the check exits 0 with a note naming CON-ADV-01 and no finding naming it.",
       "must_read_red": [
         "an adversarial concern with a person or a value",
         "no note for the waiting concern",
         "the waiting concern reported as a finding"
       ]
     },
-    "27f-flags": {
+    "27h": {
       "tests": [
-        "test_c_dds_27f_an_adversarial_call_never_plants_a_person_or_a_value"
+        "test_c_dds_27h_an_adversarial_call_never_plants_a_person_or_a_value"
       ],
       "setup": "G2; `CO concern add --adversarial` with `--handle ann`, with `--value VAL-ann-01` and with both (each with a `What if <nonce>` text and `--cite S-01#L7-8`).",
       "expected": "each call gives the refusal triple or the usage triple, or exits 0 with a new `CON-ADV-NN` block whose `person:` and `value:` stay empty; no `CON-ann-NN` block appears.",
@@ -109,7 +109,7 @@
         "27d",
         "27e",
         "27f",
-        "27f-flags",
+        "27h",
         "27g"
       ]
     },
@@ -201,7 +201,7 @@
       "fault": "an adversarial concern with --handle accepted",
       "violation_item": "adversarial concern carrying a person or value",
       "rows_red": [
-        "27f-flags"
+        "27h"
       ]
     },
     {
@@ -251,7 +251,7 @@
       "rows_red": [
         "27e",
         "27f",
-        "27f-flags",
+        "27h",
         "27g"
       ]
     },
@@ -263,7 +263,7 @@
       "rows_red": [
         "27e",
         "27f",
-        "27f-flags",
+        "27h",
         "27g"
       ]
     },
