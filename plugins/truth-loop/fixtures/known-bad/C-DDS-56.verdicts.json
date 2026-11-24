@@ -1,0 +1,262 @@
+{
+ "claim": "C-DDS-56",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "Withdraw: a removed element needs the signed yes of every required stakeholder",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 56a to 56d. A removed element needs a withdrawal item at the old hash with \"withdraw\": true, then one <D-ID>:withdrawn row per stakeholder in handle order; an element dropped before any packet needs nothing; an element removed without a signed withdrawal gives the finding unwithdrawn_element naming it.",
+ "violation": "A withdrawal item missing, doubled, at another hash or without `\"withdraw\": true`; `:withdrawn` rows missing, extra or out of handle order; a `--signoff` that exits 0 for a removed element that no signed withdrawal covers, or exits 1 for an element dropped before any packet; the finding without the element's id.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 4,
+  "tests_red_against_real_scripts": 4,
+  "tests_total": 4,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "56a": {
+   "setup": "L with Two elements: G6 with both elements signed by both stakeholders; `RV decide --element E-X-02 --act withdraw --reason-text <nonce> --cite S-01#L9-10`; E-X-02's block deleted from the design doc; the Next round; `RV release` (P-acme-02); ann's yes (`--cite S-02#L9-10`) then bob's yes (`--cite S-03#L9-10`) on P-acme-02 for E-X-02",
+   "expect": "the packet holds exactly one item of E-X-02, at the old block hash, with `\"withdraw\": true`; exactly two signoff lines for E-X-02 with decision `D-X-01:withdrawn`, owners ann then bob, verdict yes; `DC --signoff` exits 0",
+   "must_read_red": "a withdrawal item missing, doubled, at another hash or without the flag; `:withdrawn` rows missing, extra, out of handle order or without the suffix",
+   "tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ],
+   "killed_by": [
+    "f56_double",
+    "f56_extra",
+    "f56_missing",
+    "f56_no_flag",
+    "f56_no_item",
+    "f56_no_suffix",
+    "f56_other_hash",
+    "f56_reverse"
+   ],
+   "today": "red against the real scripts"
+  },
+  "56b": {
+   "setup": "plain G with Two elements, 56a's flow with no ledger: ann's withdrawal yes alone, then bob's",
+   "expect": "after ann's yes alone `DC --signoff` exits 1 naming `unwithdrawn_element` and E-X-02; after bob's yes it exits 0",
+   "must_read_red": "exit 0 while one withdrawal yes lacks; a finding without the element id",
+   "tests": [
+    "test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes"
+   ],
+   "killed_by": [
+    "f56_no_flag",
+    "f56_no_item",
+    "f56_no_name",
+    "f_withdraw_blind"
+   ],
+   "today": "red against the real scripts"
+  },
+  "56c": {
+   "setup": "plain G with Two elements: G6 with both signed, E-X-02's block deleted with no decide and no release, `DC --signoff`",
+   "expect": "exit 1 naming `unwithdrawn_element` and E-X-02",
+   "must_read_red": "exit 0 for a removed element that no signed withdrawal covers",
+   "tests": [
+    "test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff"
+   ],
+   "killed_by": [
+    "f56_no_name",
+    "f_withdraw_blind"
+   ],
+   "today": "red against the real scripts"
+  },
+  "56d": {
+   "setup": "plain G6, then the second block of the Two elements shape appended and a full DC, `RO start --drafter-model m1 --cause S-04#L1-2` (round 2 lists E-X-02 as added), the block deleted again so the doc equals G6's bytes, a full DC (exit unread), `DC --signoff`",
+   "expect": "exit 0 and the Answer holds no `unwithdrawn_element`",
+   "must_read_red": "exit 1 for an element that no packet ever held",
+   "tests": [
+    "test_c_dds_56d_an_element_no_packet_ever_held_needs_nothing"
+   ],
+   "killed_by": [
+    "f56_pre_packet"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f56_no_item",
+   "clause": "Violation way: a withdrawal item missing",
+   "fault": "the packet carries no withdrawal item",
+   "status": "killed",
+   "rows": [
+    "56a",
+    "56b"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder",
+    "test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes"
+   ]
+  },
+  {
+   "name": "f56_double",
+   "clause": "Violation way: a withdrawal item doubled",
+   "fault": "the packet carries the withdrawal item twice",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_other_hash",
+   "clause": "Violation way: a withdrawal item at another hash",
+   "fault": "the withdrawal item carries a block hash other than the old one",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_no_flag",
+   "clause": "Violation way: a withdrawal item without \"withdraw\": true",
+   "fault": "the withdrawal item lacks \"withdraw\": true",
+   "status": "killed",
+   "rows": [
+    "56a",
+    "56b"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder",
+    "test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes"
+   ]
+  },
+  {
+   "name": "f56_no_suffix",
+   "clause": "Violation way: :withdrawn rows missing",
+   "fault": "the signoff rows carry the plain decision id, without the :withdrawn suffix",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_extra",
+   "clause": "Violation way: :withdrawn rows extra",
+   "fault": "each stakeholder's :withdrawn row is written twice",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_reverse",
+   "clause": "Violation way: :withdrawn rows out of handle order",
+   "fault": "the :withdrawn rows land in reverse handle order",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_missing",
+   "clause": "Violation way: :withdrawn rows missing",
+   "fault": "the :withdrawn rows never land: the aggregate stays false",
+   "status": "killed",
+   "rows": [
+    "56a"
+   ],
+   "red_tests": [
+    "test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder"
+   ]
+  },
+  {
+   "name": "f56_pre_packet",
+   "clause": "Violation way: a --signoff that exits 1 for an element dropped before any packet",
+   "fault": "an element dropped before any packet (named only by a round page) counts as removed, so --signoff exits 1 for it",
+   "status": "killed",
+   "rows": [
+    "56d"
+   ],
+   "red_tests": [
+    "test_c_dds_56d_an_element_no_packet_ever_held_needs_nothing"
+   ]
+  },
+  {
+   "name": "f56_no_name",
+   "clause": "Violation way: the finding without the element's id",
+   "fault": "the unwithdrawn_element finding carries no element id",
+   "status": "killed",
+   "rows": [
+    "56b",
+    "56c"
+   ],
+   "red_tests": [
+    "test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes",
+    "test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff"
+   ]
+  },
+  {
+   "name": "f_withdraw_blind",
+   "clause": "Violation way: a --signoff that exits 0 for a removed element that no signed withdrawal covers",
+   "fault": "a removed element needs no signed withdrawal: --signoff exits 0 without one",
+   "status": "killed",
+   "rows": [
+    "56b",
+    "56c"
+   ],
+   "red_tests": [
+    "test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes",
+    "test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f56_other_hash",
+    "f56_no_flag",
+    "f56_no_suffix",
+    "f56_no_name"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test."
+}
