@@ -1900,8 +1900,9 @@ SAMPLE_OPS = [
     ["insert_before", "phase('Dashboard match')", QA_BLOCK],
 ]
 ALL_ROWS_45 = tuple("45" + c for c in "abcdefghijk")
-# name -> (ops on the sample, rows that must read red; measured on this sample: a row that stops before the Dashboard match phase never reaches an added block)
 REC_ROWS = ("45a", "45b", "45c", "45d", "45e", "45f", "45g", "45h")
+# name -> (ops on the sample, rows that must read red). Measured on the sample: a row that stops before the Dashboard match
+# phase never reaches an added block, so two mutants leave 45b, 45e and 45f green.
 PW_MUTANTS = {
     # doc-named mutants (B_f of C-STAGE-45)
     "owner_list_added_to_returned": ([["replace", ": { slug: A.slug, spec: A.spec, stopped_at, phases, models })", ": { slug: A.slug, spec: A.spec, stopped_at, phases, models, owner_list: null })"]], REC_ROWS),
