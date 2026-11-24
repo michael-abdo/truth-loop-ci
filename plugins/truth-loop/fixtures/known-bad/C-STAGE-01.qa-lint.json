@@ -1,0 +1,2608 @@
+{
+ "claim": "C-STAGE-01",
+ "lane": "qa-lint",
+ "mutants": [
+  "ring3-read-as-ring1",
+  "usage-on-stdout",
+  "gitignore-before-argv-check",
+  "allow-abbrev-on",
+  "repeat-last-wins",
+  "build-read-in-any-mode",
+  "slug-no-end-anchor",
+  "slug-dollar-anchor",
+  "slug-letters-only",
+  "check-file-read-then-ignored",
+  "config-ignored"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--bogus"
+   ],
+   "bad": [
+    {
+     "mutant": "usage-on-stdout",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "usage: qa_check.py [-h] --repo REPO --slug SLUG\n",
+      "out_bytes": 48,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "gitignore-before-argv-check",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/.gitignore"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01a",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01b",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "3"
+   ],
+   "bad": [
+    {
+     "mutant": "ring3-read-as-ring1",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01c",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abc"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01d",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef0123abcdef0123abcdef0123abcdef0123a"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01e",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01f",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1",
+    "--adapters",
+    "x"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01g",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2",
+    "--spec",
+    "x"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01h",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--spec",
+    "x"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01i",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01j",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "../x",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01k",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01l",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "repeat-last-wins",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01m",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--check-file"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01n",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01o",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01p",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--prune",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01q",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01r",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lin"
+   ],
+   "bad": [
+    {
+     "mutant": "allow-abbrev-on",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01s",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--build-read",
+    "x"
+   ],
+   "bad": [
+    {
+     "mutant": "build-read-in-any-mode",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01t",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme!",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "slug-no-end-anchor",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01u",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme/x",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "slug-no-end-anchor",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01v",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    ".acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01w",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme\n",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "slug-dollar-anchor",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01x",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "absent_path": "@OUT@/nope",
+   "act": [
+    "qcr",
+    "--repo",
+    "@OUT@/nope",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "creates-the-repo-folder",
+     "obs": {
+      "absent_ok": false,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    }
+   ],
+   "exp": {
+    "absent": "@OUT@/nope",
+    "exit": 2
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01y",
+   "setup": []
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01z1-default",
+   "setup": []
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "v1.2-x_y",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "slug-letters-only",
+     "obs": {
+      "err": "bad slug\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01z2-slug-v1.2-x_y",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "slug = \"acme\"",
+       "slug = \"v1.2-x_y\""
+      ]
+     ]
+    ],
+    [
+     "move",
+     "docs/qa/acme-checks.toml",
+     "docs/qa/v1.2-x_y-checks.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--check-file",
+    "@REPO@/qa-files/acme-checks.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "check-file-read-then-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01z3-check-file",
+   "setup": [
+    [
+     "move",
+     "docs/qa/acme-checks.toml",
+     "qa-files/acme-checks.toml"
+    ],
+    [
+     "wchecks",
+     "docs/qa/acme-checks.toml",
+     {
+      "blocks": [
+       1,
+       2
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1x\n",
+      "out_bytes": 35,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "first": "qa: lint fail checks=2 findings=1"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "01z3b-decoy-alone",
+   "setup": [],
+   "world": {
+    "checks": {
+     "blocks": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--check-file",
+    "@REPO@/qa-files/none.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-check-file-read-as-default",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:exit-zero",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit_nonzero": true,
+    "no_text": "qa: lint ok"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "01z4-check-file-none",
+   "setup": []
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters",
+    "--config",
+    "@REPO@/conf/stage.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "config-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01z5-config",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "move",
+     ".truth/qa.toml",
+     "conf/stage.toml"
+    ]
+   ]
+  }
+ ]
+}

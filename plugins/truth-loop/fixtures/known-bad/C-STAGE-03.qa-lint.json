@@ -1,0 +1,1231 @@
+{
+ "claim": "C-STAGE-03",
+ "lane": "qa-lint",
+ "mutants": [
+  "cache-file-in-qa-folder",
+  "write-under-widget",
+  "same-set-temp-folder-left",
+  "check-file-link-followed",
+  "qc-rewrites-the-check-file"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-rewrites-the-check-file",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/docs/qa/acme-checks.toml"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-lint",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok \n",
+      "out_bytes": 10,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok \n",
+      "out_bytes": 10,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok \n",
+      "out_bytes": 10,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "xbuild ok \n",
+      "out_bytes": 11,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok \n",
+      "out_bytes": 10,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "build ok ",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok \n",
+      "out_bytes": 10,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-build",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-ring1",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0x\n",
+      "out_bytes": 79,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-ring2",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs"
+    ],
+    [
+     "p3"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "same-set ok sha=\n",
+      "out_bytes": 17,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "same-set ok sha=\n",
+      "out_bytes": 17,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "same-set ok sha=\n",
+      "out_bytes": 17,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "xsame-set ok sha=\n",
+      "out_bytes": 18,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "same-set ok sha=\n",
+      "out_bytes": 17,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "same-set ok sha=",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "same-set ok sha=\n",
+      "out_bytes": 17,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-same-set",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=\n",
+      "out_bytes": 19,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=\n",
+      "out_bytes": 19,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=\n",
+      "out_bytes": 19,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "xevidence ok files=\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=\n",
+      "out_bytes": 19,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "evidence ok files=",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=\n",
+      "out_bytes": 19,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-verify-evidence",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--prune"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-file-in-qa-folder",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/.cache"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "prune removed=\n",
+      "out_bytes": 15,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "write-under-widget",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/widget/keep.txt"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "prune removed=\n",
+      "out_bytes": 15,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "prune removed=\n",
+      "out_bytes": 15,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "xprune removed=\n",
+      "out_bytes": 16,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "prune removed=\n",
+      "out_bytes": 15,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "prune removed=",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "prune removed=\n",
+      "out_bytes": 15,
+      "rc": 0
+     }
+    }
+   ],
+   "ignore": "fence",
+   "name": "03a-prune",
+   "setup": [
+    [
+     "write",
+     ".truth/qa/widget/keep.txt",
+     "keep\n"
+    ],
+    [
+     "outwrite",
+     "canary.txt",
+     "canary\n"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "home",
+    "tmp",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "check-file-link-followed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:exit-zero",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit_nonzero": true,
+    "no_text": "qa: lint ok"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "03b-link-lint",
+   "setup": [
+    [
+     "linkout",
+     "docs/qa/acme-checks.toml",
+     "c.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "check-file-link-followed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_check_file\n",
+      "out_bytes": 14,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_check_filex\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_check_file"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_check_file\n",
+      "out_bytes": 14,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "03b-link-build",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "linkout",
+     "docs/qa/acme-checks.toml",
+     "c.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--check-file",
+    "@OUT@/c.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "check-file-link-followed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:exit-zero",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit_nonzero": true,
+    "no_text": "qa: lint ok"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "03c-check-file-outside",
+   "setup": [
+    [
+     "outcf",
+     "c.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--spec",
+    "@OUT@/s.md"
+   ],
+   "bad": [
+    {
+     "mutant": "check-file-link-followed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:exit-zero",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit_nonzero": true,
+    "no_text": "qa: lint ok"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "03c-spec-outside",
+   "setup": [
+    [
+     "outsp",
+     "s.md"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
+     "mutant": "same-set-temp-folder-left",
+     "obs": {
+      "changed": [
+       [
+        "dir",
+        "tmp/qa-same-set"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "03d-same-set-no-mike-test-row",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs"
+    ]
+   ],
+   "snap": [
+    "tmp"
+   ]
+  }
+ ]
+}
