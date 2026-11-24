@@ -723,14 +723,20 @@ def check_bf(claim, lane, judges):
     """B_f self-check: the judge of every fixture case reads its known-bad observations as RED and its good one as green."""
     fx = load_fixture(claim, lane)
     assert fx["claim"] == claim and fx["lane"] == lane and fx["cases"], "fixture shape"
+    assert fx["doc"] == "docs/specs/design-docs-skill-claims.md" and fx["why"] and fx["mutants"], "fixture shape"
+    for m in fx["mutants"]:
+        assert m["name"] and m["fault"] and m["rows"], "mutant shape: %r" % (m,)
+        for r in m["rows"]:
+            assert re.match(r"^[0-9]{2}[a-z]$", r), "mutant %s names a bad row %r" % (m["name"], r)
     for row, case in sorted(fx["cases"].items()):
         judge = judges[case["judge"]]
         kw = case.get("kw", {})
         good = judge(case["good"], **kw)
         assert good == [], "%s: the judge flags its own good observation: %s" % (row, good)
         assert case["red_answers"], "%s: no red answers recorded" % row
+        assert len(case["red_labels"]) == len(case["red_answers"]), "%s: a label for each red answer" % row
         for i, bad in enumerate(case["red_answers"]):
-            assert judge(bad, **kw), "%s: the judge reads known-bad observation %d as green" % (row, i)
+            assert judge(bad, **kw), "%s: the judge reads known-bad observation %d (%s) as green" % (row, i, case["red_labels"][i])
 
 
 # ----------------------------------------------------------------------------- more readers and row helpers
@@ -2206,3 +2212,48 @@ def test_51_b_o_the_real_ledger_refuses_a_decision_link(tmp_path):
     assert not (R / ".truth/ledger.jsonl").exists(), "the refused call wrote a ledger row"
     twin = call("element:E-X-01")
     assert twin.returncode == 0, "element link (the twin): rc %s out %r err %r" % (twin.returncode, twin.stdout[:200], twin.stderr[:200])
+
+
+# ============================================================================= B_f self-checks (R6)
+# Each known-bad fixture stores recorded observations. The judges of the rows above must read every one of them red
+# and the stored good one green. These tests run no script, so they hold today; the row tests carry the red.
+def test_44_bf_the_judges_read_the_known_bad_ready_observations_red():
+    """@claim C-DDS-44 B_f: rows 44a to 44g: every stored known-bad observation reads red."""
+    check_bf("C-DDS-44", "rounds-b", JUDGES)
+
+
+def test_45_bf_the_judges_read_the_known_bad_owner_loop_observations_red():
+    """@claim C-DDS-45 B_f: rows 45a to 45h: every stored known-bad observation reads red."""
+    check_bf("C-DDS-45", "rounds-b", JUDGES)
+
+
+def test_46_bf_the_judges_read_the_known_bad_picture_observations_red():
+    """@claim C-DDS-46 B_f: rows 46a to 46g: every stored known-bad observation reads red."""
+    check_bf("C-DDS-46", "rounds-b", JUDGES)
+
+
+def test_47_bf_the_judges_read_the_known_bad_lint_observations_red():
+    """@claim C-DDS-47 B_f: rows 47a to 47d: every stored known-bad observation reads red."""
+    check_bf("C-DDS-47", "rounds-b", JUDGES)
+
+
+def test_48_bf_the_judges_read_the_known_bad_release_gate_observations_red():
+    """@claim C-DDS-48 B_f: rows 48a to 48f: every stored known-bad observation reads red."""
+    check_bf("C-DDS-48", "release", JUDGES)
+
+
+def test_49_bf_the_judges_read_the_known_bad_packet_observations_red():
+    """@claim C-DDS-49 B_f: rows 49a to 49e: every stored known-bad observation reads red."""
+    check_bf("C-DDS-49", "release", JUDGES)
+
+
+def test_50_bf_the_judges_read_the_known_bad_stakeholder_file_observations_red():
+    """@claim C-DDS-50 B_f: rows 50a to 50g: every stored known-bad observation reads red."""
+    check_bf("C-DDS-50", "release", JUDGES)
+
+
+def test_51_bf_the_judges_read_the_known_bad_self_link_observations_red():
+    """@claim C-DDS-51 B_f: rows 51a to 51d: every stored known-bad observation reads red; the fixture also names the live case."""
+    check_bf("C-DDS-51", "release", JUDGES)
+    fx = load_fixture("C-DDS-51", "release")
+    assert fx["b_o"]["expect_exit"] == 2 and "decision:" in fx["b_o"]["command"], "the fixture names no live case"

@@ -1,0 +1,573 @@
+{
+ "cases": {
+  "47a": {
+   "good": {
+    "R": "/srv/acme-repo",
+    "calls": [
+     [
+      "--repo",
+      "/srv/acme-repo",
+      "--page",
+      "docs/design/build-dashboard.html",
+      "--lint"
+     ]
+    ],
+    "round": {
+     "lint": {
+      "exit": 1,
+      "faults": 2
+     },
+     "round": 2
+    },
+    "want": {
+     "exit": 1,
+     "faults": 2
+    }
+   },
+   "judge": "j47a",
+   "kw": {},
+   "red_answers": [
+    {
+     "R": "/srv/acme-repo",
+     "calls": [],
+     "round": {
+      "lint": null,
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/build-dashboard.html",
+       "--lint"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 0,
+       "faults": 2
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/build-dashboard.html",
+       "--lint"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 1,
+       "faults": 0
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/build-dashboard.html",
+       "--lint"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 1,
+       "faults": "2"
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/build-dashboard.html"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 1,
+       "faults": 2
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/other.html",
+       "--lint"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 1,
+       "faults": 2
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--page",
+       "docs/design/build-dashboard.html",
+       "--lint",
+       "--json"
+      ]
+     ],
+     "round": {
+      "lint": {
+       "exit": 1,
+       "faults": 2
+      },
+      "round": 2
+     },
+     "want": {
+      "exit": 1,
+      "faults": 2
+     }
+    }
+   ],
+   "red_labels": [
+    "the lint not run: lint null and no call",
+    "a stored exit that differs",
+    "a stored count that differs",
+    "the count stored as text",
+    "an argv without --lint",
+    "an argv for another page",
+    "an argv with one more item"
+   ],
+   "setup": "the page flow in L, a dashboard spy whose --lint exits 1 with n = 2",
+   "test": "test_47a_round_two_stores_the_lints_real_exit_and_count",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "47b": {
+   "good": {
+    "own": 1,
+    "round": {
+     "lint": {
+      "exit": 1,
+      "faults": 1
+     },
+     "round": 2
+    }
+   },
+   "judge": "j47b",
+   "kw": {},
+   "red_answers": [
+    {
+     "own": 1,
+     "round": {
+      "lint": {
+       "exit": 0,
+       "faults": 0
+      }
+     }
+    },
+    {
+     "own": 2,
+     "round": {
+      "lint": {
+       "exit": 2,
+       "faults": 1
+      }
+     }
+    },
+    {
+     "own": 1,
+     "round": {
+      "lint": null
+     }
+    },
+    {
+     "own": 1,
+     "round": {
+      "a": {
+       "lint": {
+        "exit": 1,
+        "faults": 1
+       }
+      },
+      "b": {
+       "lint": {
+        "exit": 1,
+        "faults": 1
+       }
+      }
+     }
+    }
+   ],
+   "red_labels": [
+    "a stored exit of 0 where the real lint exited 1",
+    "a stored exit that equals the real exit but is not 1",
+    "lint null",
+    "two lint objects"
+   ],
+   "setup": "D: the real dashboard.py lints a page holding an unknown element",
+   "test": "test_47b_the_stored_exit_equals_the_real_lints_exit",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "47c": {
+   "good": {
+    "handoff": {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "no_dashboard"
+       }
+      ],
+      "ok": false
+     },
+     "rc": 1
+    },
+    "packet": {
+     "id": "P-acme-01",
+     "page_linted": false
+    },
+    "release_rc": 0,
+    "round": {
+     "lint": null,
+     "round": 2
+    }
+   },
+   "judge": "j47c",
+   "kw": {},
+   "red_answers": [
+    {
+     "handoff": {
+      "answer": {
+       "exit": 1,
+       "findings": [
+        {
+         "code": "no_dashboard"
+        }
+       ],
+       "ok": false
+      },
+      "rc": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "release_rc": 0,
+     "round": {
+      "lint": {
+       "exit": 0,
+       "faults": 0
+      },
+      "round": 2
+     }
+    },
+    {
+     "handoff": {
+      "answer": {
+       "exit": 1,
+       "findings": [
+        {
+         "code": "no_dashboard"
+        }
+       ],
+       "ok": false
+      },
+      "rc": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "release_rc": 1,
+     "round": {
+      "lint": null,
+      "round": 2
+     }
+    },
+    {
+     "handoff": {
+      "answer": {
+       "exit": 1,
+       "findings": [
+        {
+         "code": "no_dashboard"
+        }
+       ],
+       "ok": false
+      },
+      "rc": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": true
+     },
+     "release_rc": 0,
+     "round": {
+      "lint": null,
+      "round": 2
+     }
+    },
+    {
+     "handoff": {
+      "answer": {
+       "exit": 0,
+       "ok": true
+      },
+      "rc": 0
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "release_rc": 0,
+     "round": {
+      "lint": null,
+      "round": 2
+     }
+    },
+    {
+     "handoff": {
+      "answer": {
+       "arg_line": "python3 dashboard.py",
+       "exit": 1,
+       "ok": false
+      },
+      "rc": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "release_rc": 0,
+     "round": {
+      "lint": null,
+      "round": 2
+     }
+    },
+    {
+     "handoff": {
+      "answer": null,
+      "rc": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "release_rc": 0,
+     "round": {
+      "lint": null,
+      "round": 2
+     }
+    }
+   ],
+   "red_labels": [
+    "a fake lint result where the script is absent",
+    "release refused",
+    "a packet that says page_linted true",
+    "a dashboard handoff that exits 0",
+    "a handoff that prints arg_line",
+    "a handoff with no Answer"
+   ],
+   "setup": "no ledger, no pipeline_scripts key: the page flow, release, G6, the dashboard handoff",
+   "test": "test_47c_no_dashboard_script_means_lint_null_and_no_handoff",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "47d_block": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "lint_failed",
+       "detail": "lint exit 1"
+      }
+     ],
+     "ok": false
+    },
+    "rc": 1,
+    "review": []
+   },
+   "judge": "j47d_block",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "rc": 0,
+     "review": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "lint_failed",
+        "detail": "lint exit 1"
+       }
+      ],
+      "ok": false
+     },
+     "rc": 1,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ]
+    }
+   ],
+   "red_labels": [
+    "release past a failing lint",
+    "a packet file written past a failing lint"
+   ],
+   "setup": "the page flow in L, the spy lint exits 1 throughout, release",
+   "test": "test_47d_a_failing_lint_blocks_release_and_a_passing_one_does_not",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "47d_pass": {
+   "good": {
+    "packet": {
+     "id": "P-acme-01",
+     "page_linted": true
+    },
+    "rc": 0
+   },
+   "judge": "j47d_pass",
+   "kw": {},
+   "red_answers": [
+    {
+     "packet": null,
+     "rc": 1
+    },
+    {
+     "packet": {
+      "id": "P-acme-01",
+      "page_linted": false
+     },
+     "rc": 0
+    },
+    {
+     "packet": null,
+     "rc": 0
+    }
+   ],
+   "red_labels": [
+    "release refused",
+    "a packet that says page_linted false",
+    "no packet"
+   ],
+   "setup": "the twin: the spy lint exits 0 throughout, release",
+   "test": "test_47d_a_failing_lint_blocks_release_and_a_passing_one_does_not",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-47",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-b",
+ "mutants": [
+  {
+   "fault": "round start never runs the lint",
+   "name": "lint-not-run",
+   "rows": [
+    "47a"
+   ]
+  },
+  {
+   "fault": "a stored exit that differs from the real one",
+   "name": "stored-exit-differs",
+   "rows": [
+    "47a",
+    "47b"
+   ]
+  },
+  {
+   "fault": "a release past a failing lint",
+   "name": "release-past-failing-lint",
+   "rows": [
+    "47d"
+   ]
+  },
+  {
+   "fault": "a lint result stored where the script is absent",
+   "name": "fake-lint-without-script",
+   "rows": [
+    "47c"
+   ]
+  },
+  {
+   "fault": "a dashboard handoff without the script",
+   "name": "handoff-without-script",
+   "rows": [
+    "47c"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "47a",
+    "47b",
+    "47c",
+    "47d"
+   ]
+  },
+  {
+   "fault": "the test's expected lint object and real exit replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "47a",
+    "47b"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "the lint gives advice in rounds, blocks at release, and reads null without the dashboard script"
+}

@@ -1,0 +1,1146 @@
+{
+ "cases": {
+  "49a": {
+   "good": {
+    "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+    "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+    "packet": {
+     "docs": {
+      "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+     },
+     "elements": [
+      {
+       "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "id": "E-X-01",
+       "stakeholders": [
+        "ann",
+        "bob"
+       ]
+      }
+     ],
+     "id": "P-acme-01",
+     "page": null,
+     "page_linted": false,
+     "scanned": 3,
+     "schema": "truth-design-packet/1",
+     "skipped": 0,
+     "sources": [
+      "S-01",
+      "S-02",
+      "S-03",
+      "S-04"
+     ],
+     "withdrawals": []
+    }
+   },
+   "judge": "j49a",
+   "kw": {},
+   "red_answers": [
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-02",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "a146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob",
+         "own"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/2",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": "3660315a9af3df255d8f19ab077e4797822b41488a0e2a04bc6af71213c23274",
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": true,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       },
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "b32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "doc_sha": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "packet": null
+    }
+   ],
+   "red_labels": [
+    "a wrong id",
+    "a wrong block hash",
+    "the stakeholder list lacks bob",
+    "the stakeholder list adds own",
+    "a wrong schema",
+    "a page hash written though no page exists",
+    "the cited source S-04 missing",
+    "page_linted true",
+    "two entries of E-X-01",
+    "a wrong doc sha256",
+    "no packet file"
+   ],
+   "setup": "G5, the packet read against the test's own hashes",
+   "test": "test_49a_the_packet_holds_its_parts_from_the_tests_own_reads",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "49b": {
+   "good": {
+    "packet_text": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+    "private": {
+     "captured": [
+      "pbgkjalpcl",
+      "igalmfmgjo",
+      "mhnohooedg",
+      "nnicpckdcp",
+      "dedcocllnj",
+      "dlhmcldpch",
+      "nifphdlngo",
+      "daojnlmlpi",
+      "bfgdkpgchb",
+      "jbohhlkjoi",
+      "fooffboidb",
+      "oofkongofp"
+     ],
+     "people file": [
+      "pfpdaojlnm",
+      "lcahjababb",
+      "gnnccgkmfl",
+      "ggnocmdcef",
+      "moljclpcnc",
+      "nhnpbinknj"
+     ],
+     "reasons file": [
+      "nppbhdfebb",
+      "ejedapnhim",
+      "cefkhdfick",
+      "edogndggop",
+      "hffomddake"
+     ]
+    }
+   },
+   "judge": "j49b",
+   "kw": {},
+   "red_answers": [
+    {
+     "packet_text": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []} nnicpckdcp",
+     "private": {
+      "captured": [
+       "pbgkjalpcl",
+       "igalmfmgjo",
+       "mhnohooedg",
+       "nnicpckdcp",
+       "dedcocllnj",
+       "dlhmcldpch",
+       "nifphdlngo",
+       "daojnlmlpi",
+       "bfgdkpgchb",
+       "jbohhlkjoi",
+       "fooffboidb",
+       "oofkongofp"
+      ],
+      "people file": [
+       "pfpdaojlnm",
+       "lcahjababb",
+       "gnnccgkmfl",
+       "ggnocmdcef",
+       "moljclpcnc",
+       "nhnpbinknj"
+      ],
+      "reasons file": [
+       "nppbhdfebb",
+       "ejedapnhim",
+       "cefkhdfick",
+       "edogndggop",
+       "hffomddake"
+      ]
+     }
+    },
+    {
+     "packet_text": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []} pfpdaojlnm",
+     "private": {
+      "captured": [
+       "pbgkjalpcl",
+       "igalmfmgjo",
+       "mhnohooedg",
+       "nnicpckdcp",
+       "dedcocllnj",
+       "dlhmcldpch",
+       "nifphdlngo",
+       "daojnlmlpi",
+       "bfgdkpgchb",
+       "jbohhlkjoi",
+       "fooffboidb",
+       "oofkongofp"
+      ],
+      "people file": [
+       "pfpdaojlnm",
+       "lcahjababb",
+       "gnnccgkmfl",
+       "ggnocmdcef",
+       "moljclpcnc",
+       "nhnpbinknj"
+      ],
+      "reasons file": [
+       "nppbhdfebb",
+       "ejedapnhim",
+       "cefkhdfick",
+       "edogndggop",
+       "hffomddake"
+      ]
+     }
+    },
+    {
+     "packet_text": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []} cefkhdfick",
+     "private": {
+      "captured": [
+       "pbgkjalpcl",
+       "igalmfmgjo",
+       "mhnohooedg",
+       "nnicpckdcp",
+       "dedcocllnj",
+       "dlhmcldpch",
+       "nifphdlngo",
+       "daojnlmlpi",
+       "bfgdkpgchb",
+       "jbohhlkjoi",
+       "fooffboidb",
+       "oofkongofp"
+      ],
+      "people file": [
+       "pfpdaojlnm",
+       "lcahjababb",
+       "gnnccgkmfl",
+       "ggnocmdcef",
+       "moljclpcnc",
+       "nhnpbinknj"
+      ],
+      "reasons file": [
+       "nppbhdfebb",
+       "ejedapnhim",
+       "cefkhdfick",
+       "edogndggop",
+       "hffomddake"
+      ]
+     }
+    },
+    {
+     "packet_text": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "private": {
+      "captured": [
+       "pbgkjalpcl",
+       "igalmfmgjo",
+       "mhnohooedg",
+       "nnicpckdcp",
+       "dedcocllnj",
+       "dlhmcldpch",
+       "nifphdlngo",
+       "daojnlmlpi",
+       "bfgdkpgchb",
+       "jbohhlkjoi",
+       "fooffboidb",
+       "oofkongofp"
+      ],
+      "people file": [
+       "pfpdaojlnm",
+       "lcahjababb",
+       "gnnccgkmfl",
+       "ggnocmdcef",
+       "moljclpcnc",
+       "nhnpbinknj"
+      ],
+      "reasons file": []
+     }
+    },
+    {
+     "packet_text": null,
+     "private": {
+      "captured": [
+       "pbgkjalpcl",
+       "igalmfmgjo",
+       "mhnohooedg",
+       "nnicpckdcp",
+       "dedcocllnj",
+       "dlhmcldpch",
+       "nifphdlngo",
+       "daojnlmlpi",
+       "bfgdkpgchb",
+       "jbohhlkjoi",
+       "fooffboidb",
+       "oofkongofp"
+      ],
+      "people file": [
+       "pfpdaojlnm",
+       "lcahjababb",
+       "gnnccgkmfl",
+       "ggnocmdcef",
+       "moljclpcnc",
+       "nhnpbinknj"
+      ],
+      "reasons file": [
+       "nppbhdfebb",
+       "ejedapnhim",
+       "cefkhdfick",
+       "edogndggop",
+       "hffomddake"
+      ]
+     }
+    }
+   ],
+   "red_labels": [
+    "a private captured word in the packet",
+    "a people file word in the packet",
+    "a reasons file word in the packet",
+    "the reasons file holds no word: a vacuous check",
+    "no packet file"
+   ],
+   "setup": "G5 after a concern add and a park: nonce words of each private file",
+   "test": "test_49b_the_packet_holds_no_private_word",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "49c": {
+   "good": {
+    "bh_new": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+    "p1_after": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+    "p1_before": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+    "p2": {
+     "docs": {
+      "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+     },
+     "elements": [
+      {
+       "block_hash": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+       "id": "E-X-01",
+       "stakeholders": [
+        "ann",
+        "bob"
+       ]
+      }
+     ],
+     "id": "P-acme-02",
+     "page": null,
+     "page_linted": false,
+     "scanned": 3,
+     "schema": "truth-design-packet/1",
+     "skipped": 0,
+     "sources": [
+      "S-01",
+      "S-02",
+      "S-03",
+      "S-04"
+     ],
+     "withdrawals": []
+    }
+   },
+   "judge": "j49c",
+   "kw": {},
+   "red_answers": [
+    {
+     "bh_new": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+     "p1_after": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p1_before": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p2": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-02",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh_new": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+     "p1_after": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p1_before": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p2": null
+    },
+    {
+     "bh_new": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+     "p1_after": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p1_before": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p2": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh_new": "2cb9169004d3034f4e31240bb4c5e9ff656a70698516c0e412705d6ce9ef5fc0",
+     "p1_after": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p1_before": "{\"docs\": {\"docs/design/acme-design.md\": \"a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221\"}, \"elements\": [{\"block_hash\": \"c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241\", \"id\": \"E-X-01\", \"stakeholders\": [\"ann\", \"bob\"]}], \"id\": \"P-acme-01\", \"page\": null, \"page_linted\": false, \"scanned\": 3, \"schema\": \"truth-design-packet/1\", \"skipped\": 0, \"sources\": [\"S-01\", \"S-02\", \"S-03\", \"S-04\"], \"withdrawals\": []}",
+     "p2": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-02",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    }
+   ],
+   "red_labels": [
+    "the earlier packet rewritten",
+    "no second packet",
+    "the second packet reuses the first id",
+    "the second packet holds the old block hash"
+   ],
+   "setup": "G5, an edit, a next round, a second release",
+   "test": "test_49c_an_earlier_packet_stays_byte_equal",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "49d": {
+   "good": {
+    "dc": {
+     "ok": true,
+     "scanned": 2,
+     "skipped": 1
+    },
+    "packet": {
+     "id": "P-acme-01",
+     "scanned": 2,
+     "skipped": 1
+    },
+    "twin": {
+     "id": "P-acme-01",
+     "scanned": 3,
+     "skipped": 0
+    }
+   },
+   "judge": "j49d",
+   "kw": {},
+   "red_answers": [
+    {
+     "dc": {
+      "ok": true,
+      "scanned": 2,
+      "skipped": 1
+     },
+     "packet": {
+      "scanned": 3,
+      "skipped": 0
+     },
+     "twin": {
+      "id": "P-acme-01",
+      "scanned": 3,
+      "skipped": 0
+     }
+    },
+    {
+     "dc": {
+      "ok": true,
+      "scanned": 3,
+      "skipped": 0
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "scanned": 2,
+      "skipped": 1
+     },
+     "twin": {
+      "id": "P-acme-01",
+      "scanned": 3,
+      "skipped": 0
+     }
+    },
+    {
+     "dc": {
+      "ok": true,
+      "scanned": 2,
+      "skipped": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "scanned": 2,
+      "skipped": 1
+     },
+     "twin": {
+      "scanned": 2,
+      "skipped": 0
+     }
+    },
+    {
+     "dc": {
+      "ok": true,
+      "scanned": 2,
+      "skipped": 1
+     },
+     "packet": {
+      "scanned": 2,
+      "skipped": 2
+     },
+     "twin": {
+      "id": "P-acme-01",
+      "scanned": 3,
+      "skipped": 0
+     }
+    },
+    {
+     "dc": {
+      "ok": true,
+      "scanned": 2,
+      "skipped": 1
+     },
+     "packet": {
+      "id": "P-acme-01",
+      "scanned": 2,
+      "skipped": 1
+     },
+     "twin": null
+    }
+   ],
+   "red_labels": [
+    "the absent file scanned as clean: skipped 0",
+    "counts that differ from the scan's Answer",
+    "scanned not one less than the twin's",
+    "skipped 2",
+    "no twin packet"
+   ],
+   "setup": "G4 with S-03.txt deleted, release, against the twin and a fresh DC --only privacy",
+   "test": "test_49d_the_counts_come_from_the_scan_and_an_absent_file_is_skipped",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "49e": {
+   "good": {
+    "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+    "packet": {
+     "docs": {
+      "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+     },
+     "elements": [
+      {
+       "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "id": "E-X-01",
+       "stakeholders": [
+        "ann",
+        "bob"
+       ]
+      },
+      {
+       "block_hash": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "id": "E-X-02",
+       "stakeholders": [
+        "ann",
+        "bob"
+       ]
+      }
+     ],
+     "id": "P-acme-01",
+     "page": null,
+     "page_linted": false,
+     "scanned": 3,
+     "schema": "truth-design-packet/1",
+     "skipped": 0,
+     "sources": [
+      "S-01",
+      "S-02",
+      "S-03",
+      "S-04"
+     ],
+     "withdrawals": []
+    }
+   },
+   "judge": "j49e",
+   "kw": {},
+   "red_answers": [
+    {
+     "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       },
+       {
+        "block_hash": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+        "id": "E-X-02",
+        "stakeholders": [
+         "ann"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       },
+       {
+        "block_hash": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+        "id": "E-X-02",
+        "stakeholders": [
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       },
+       {
+        "block_hash": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+        "id": "E-X-02",
+        "stakeholders": [
+         "ann",
+         "bob",
+         "own"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+     "packet": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "elements": [
+       {
+        "block_hash": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+        "id": "E-X-01",
+        "stakeholders": [
+         "ann",
+         "bob"
+        ]
+       }
+      ],
+      "id": "P-acme-01",
+      "page": null,
+      "page_linted": false,
+      "scanned": 3,
+      "schema": "truth-design-packet/1",
+      "skipped": 0,
+      "sources": [
+       "S-01",
+       "S-02",
+       "S-03",
+       "S-04"
+      ],
+      "withdrawals": []
+     }
+    },
+    {
+     "bh": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+     "packet": null
+    }
+   ],
+   "red_labels": [
+    "the config signer dropped: [ann]",
+    "only the config signer: [bob]",
+    "an extra stakeholder: [ann, bob, own]",
+    "no entry of E-X-02",
+    "no packet file"
+   ],
+   "setup": "E-X-02 reaches only ann, bob signs it by config",
+   "test": "test_49e_a_config_signer_joins_the_confirms_handles",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-49",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "release",
+ "mutants": [
+  {
+   "fault": "a wrong packet id",
+   "name": "wrong-id",
+   "rows": [
+    "49a",
+    "49c"
+   ]
+  },
+  {
+   "fault": "a wrong block hash or doc hash",
+   "name": "wrong-hash",
+   "rows": [
+    "49a",
+    "49c"
+   ]
+  },
+  {
+   "fault": "a stakeholder list without the config signers or with extras",
+   "name": "wrong-stakeholder-list",
+   "rows": [
+    "49a",
+    "49e"
+   ]
+  },
+  {
+   "fault": "private text in a packet",
+   "name": "private-text-in-packet",
+   "rows": [
+    "49b"
+   ]
+  },
+  {
+   "fault": "an earlier packet rewritten",
+   "name": "rewritten-earlier-packet",
+   "rows": [
+    "49c"
+   ]
+  },
+  {
+   "fault": "scanned and skipped counts that differ from the scan",
+   "name": "counts-differ-from-scan",
+   "rows": [
+    "49d"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "49a",
+    "49b",
+    "49c",
+    "49d",
+    "49e"
+   ]
+  },
+  {
+   "fault": "the test's expected block hash and ids replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "49a",
+    "49c",
+    "49e"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "a passing release writes a packet frozen by hash with one entry per element, the stakeholder list (Confirms handles plus config signers), no private text, the scan's counts, and never rewrites an earlier packet"
+}

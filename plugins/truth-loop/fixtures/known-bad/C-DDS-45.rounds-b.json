@@ -1,0 +1,731 @@
+{
+ "cases": {
+  "45a": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "ready"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"ready\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "want": "ready"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "none"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "owner"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"owner\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "ready"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"ready\"}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": null,
+     "err": "x\n",
+     "out": "",
+     "rc": 1,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "the stop word none",
+    "the stop word owner",
+    "the stop-check changed the repo",
+    "exit 1"
+   ],
+   "setup": "G4 and ready, then stop-check",
+   "test": "test_45a_stop_ready",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45b": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false,
+     "open": [
+      {
+       "default": "keep both readings",
+       "id": "CFL-01"
+      }
+     ]
+    },
+    "err": "",
+    "exists": {
+     "r06": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j45b",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "r06": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false,
+      "open": []
+     },
+     "err": "",
+     "exists": {
+      "r06": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"open\": []}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false,
+      "open": [
+       {
+        "default": "keep both readings",
+        "id": "CFL-01"
+       }
+      ]
+     },
+     "err": "",
+     "exists": {
+      "r06": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+     "rc": 1,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "a sixth round started",
+    "a refusal that names no open item",
+    "a refusal with acme-r06.json on disk"
+   ],
+   "setup": "five starts with an open CFL-01, then a sixth",
+   "test": "test_45b_the_sixth_start_is_refused_and_stop_check_says_cap",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45b_stop": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "open": [
+      {
+       "default": "keep both readings",
+       "id": "CFL-01"
+      }
+     ],
+     "stop": "cap"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"cap\", \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "must_name": [
+     "CFL-01"
+    ],
+    "want": "cap"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "open": [
+       {
+        "default": "keep both readings",
+        "id": "CFL-01"
+       }
+      ],
+      "stop": "none"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\", \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "open": [],
+      "stop": "cap"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"cap\", \"open\": []}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "open": [
+       {
+        "default": "keep both readings",
+        "id": "CFL-01"
+       }
+      ],
+      "stop": "stall"
+     },
+     "err": "stalled: rounds 1 and 2 hold the same hashes and no new match\n",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"stall\", \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+     "rc": 0,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "the stop word none",
+    "cap with no open item named",
+    "the stop word stall"
+   ],
+   "setup": "the same state, stop-check",
+   "test": "test_45b_the_sixth_start_is_refused_and_stop_check_says_cap",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45c": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "stall"
+    },
+    "err": "stalled: rounds 1 and 2 hold the same hashes and no new match\n",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"stall\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "err_has": [
+     "stalled"
+    ],
+    "want": "stall"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "none"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "stall"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"stall\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "cap"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"cap\"}",
+     "rc": 0,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "a stall missed: none",
+    "stall with no stalled on stderr",
+    "cap in place of stall"
+   ],
+   "setup": "two rounds on the same bytes, both graded miss",
+   "test": "test_45c_stall_on_the_same_bytes_and_none_on_the_twin",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45c_twin": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "none"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "want": "none"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "stall"
+     },
+     "err": "stalled: rounds 1 and 2 hold the same hashes and no new match\n",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"stall\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "ready"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"ready\"}",
+     "rc": 0,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "a constant stall answer",
+    "the stop word ready"
+   ],
+   "setup": "the twin: one word of the Why line changed before round 2",
+   "test": "test_45c_stall_on_the_same_bytes_and_none_on_the_twin",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45d": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "owner"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"owner\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "want": "owner"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "none"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "owner"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"owner\"}",
+     "rc": 0,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "the stop word none",
+    "owner with a changed repo"
+   ],
+   "setup": "after round 1, --owner-stop",
+   "test": "test_45d_owner_stop",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45e": {
+   "good": {
+    "mark": false,
+    "review": [],
+    "rows": [
+     {
+      "id": 1,
+      "op": "link",
+      "slug": "acme"
+     }
+    ],
+    "same": [
+     true,
+     true
+    ]
+   },
+   "judge": "j45e",
+   "kw": {},
+   "red_answers": [
+    {
+     "mark": true,
+     "review": [],
+     "rows": [
+      {
+       "id": 1,
+       "op": "link",
+       "slug": "acme"
+      }
+     ],
+     "same": [
+      true,
+      true
+     ]
+    },
+    {
+     "mark": false,
+     "review": [],
+     "rows": [],
+     "same": [
+      true,
+      true
+     ]
+    },
+    {
+     "mark": false,
+     "review": [],
+     "rows": [
+      {
+       "id": 1,
+       "op": "link",
+       "slug": "acme"
+      },
+      {
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ],
+     "same": [
+      true,
+      true
+     ]
+    },
+    {
+     "mark": false,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "rows": [
+      {
+       "id": 1,
+       "op": "link",
+       "slug": "acme"
+      }
+     ],
+     "same": [
+      true,
+      true
+     ]
+    },
+    {
+     "mark": false,
+     "review": [],
+     "rows": [
+      {
+       "id": 1,
+       "op": "link",
+       "slug": "acme"
+      }
+     ],
+     "same": [
+      true,
+      false
+     ]
+    }
+   ],
+   "red_labels": [
+    "a mark written by a stop",
+    "an empty ledger read back (a vacuous read)",
+    "a design-ready row written by a stop",
+    "a packet file written by a stop",
+    "one stop-check changed the repo"
+   ],
+   "setup": "L, after the cap, stall and owner states: mark, ledger rows, review folder, snapshots",
+   "test": "test_45e_no_stop_writes_a_mark_a_row_or_a_packet",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45f": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "none"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "want": "none"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "stall"
+     },
+     "err": "stalled: rounds 1 and 2 hold the same hashes and no new match\n",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"stall\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "owner"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"owner\"}",
+     "rc": 0,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "a false stall after one round",
+    "the stop word owner"
+   ],
+   "setup": "after round 1 alone",
+   "test": "test_45f_one_round_alone_says_none",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45g": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false,
+     "open": [
+      {
+       "default": "keep both readings",
+       "id": "CFL-01"
+      }
+     ]
+    },
+    "err": "",
+    "exists": {
+     "r06": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"open\": [{\"id\": \"CFL-01\", \"default\": \"keep both readings\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j45b",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "r06": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false,
+      "open": []
+     },
+     "err": "",
+     "exists": {
+      "r06": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"open\": []}",
+     "rc": 1,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "a sixth round started",
+    "a refusal that names no open item"
+   ],
+   "setup": "no max_rounds key: the sixth start",
+   "test": "test_45g_the_default_cap_is_five",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "45h": {
+   "good": {
+    "answer": {
+     "exit": 0,
+     "ok": true,
+     "stop": "ready"
+    },
+    "err": "",
+    "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"ready\"}",
+    "rc": 0,
+    "same": true
+   },
+   "judge": "j_stop",
+   "kw": {
+    "want": "ready"
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "owner"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"owner\"}",
+     "rc": 0,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true,
+      "stop": "none"
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0, \"stop\": \"none\"}",
+     "rc": 0,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "the wrong order: owner before ready",
+    "the stop word none"
+   ],
+   "setup": "after G4 and ready, --owner-stop",
+   "test": "test_45h_ready_beats_owner",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-45",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-b",
+ "mutants": [
+  {
+   "fault": "owner reported before ready",
+   "name": "wrong-order",
+   "rows": [
+    "45h"
+   ]
+  },
+  {
+   "fault": "a wrong stop word",
+   "name": "wrong-stop",
+   "rows": [
+    "45a",
+    "45b",
+    "45d",
+    "45f"
+   ]
+  },
+  {
+   "fault": "round max_rounds + 1 started",
+   "name": "sixth-round-started",
+   "rows": [
+    "45b",
+    "45g"
+   ]
+  },
+  {
+   "fault": "a stall on the same bytes read as none",
+   "name": "stall-missed",
+   "rows": [
+    "45c"
+   ]
+  },
+  {
+   "fault": "a stall reported with one round or with changed bytes",
+   "name": "stall-false",
+   "rows": [
+    "45c",
+    "45f"
+   ]
+  },
+  {
+   "fault": "a stop that writes a mark, a row or a packet",
+   "name": "stop-writes",
+   "rows": [
+    "45e"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "45a",
+    "45b",
+    "45c",
+    "45d",
+    "45e",
+    "45f",
+    "45g",
+    "45h"
+   ]
+  },
+  {
+   "fault": "the test's expected stop word and open id replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "45a",
+    "45b",
+    "45c"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "the owner loop stops on ready, cap, stall or owner in that order, never starts a sixth round and writes nothing on a stop"
+}

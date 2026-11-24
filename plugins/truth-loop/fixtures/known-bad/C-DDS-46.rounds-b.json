@@ -1,0 +1,381 @@
+{
+ "cases": {
+  "46a": {
+   "good": {
+    "page": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+    "rc": 0,
+    "starter": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n"
+   },
+   "judge": "j46a",
+   "kw": {},
+   "red_answers": [
+    {
+     "page": null,
+     "rc": 0,
+     "starter": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n"
+    },
+    {
+     "page": "<!doctype HTML>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "rc": 0,
+     "starter": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n"
+    },
+    {
+     "page": null,
+     "rc": 1,
+     "starter": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n"
+    }
+   ],
+   "red_labels": [
+    "no page file written",
+    "a page that differs from the starter by one letter",
+    "exit 1 and no page"
+   ],
+   "setup": "the layout copy, page init",
+   "test": "test_46a_page_init_copies_the_starter_byte_for_byte",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46b": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j_refusal",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1}",
+     "rc": 1,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "a second init accepted",
+    "a refusal that rewrote the page"
+   ],
+   "setup": "a second page init",
+   "test": "test_46b_a_second_init_is_refused",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46c": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "page": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j_refusal",
+   "kw": {
+    "no_file": [
+     "page"
+    ]
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "page": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "page": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1}",
+     "rc": 1,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "init accepted with no starter, a page written",
+    "a refusal with a page on disk"
+   ],
+   "setup": "no starter in the layout copy, no page",
+   "test": "test_46c_a_missing_starter_is_refused",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46d": {
+   "good": {
+    "after": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+    "before": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+    "f": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"x\":1}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+    "rc": 0
+   },
+   "judge": "j46d",
+   "kw": {},
+   "red_answers": [
+    {
+     "after": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"x\":1}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "before": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "f": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"x\":1}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "rc": 0
+    },
+    {
+     "after": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "before": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "f": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"x\":1}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "rc": 0
+    },
+    {
+     "after": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "before": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "f": "<!doctype html>\n<!-- starter x -->\n<html><body>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"x\":1}</script>\n<!-- build-dashboard:data:end -->\n<svg id=\"p1\"><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/><rect data-element=\"E-X-01\" data-phase=\"design-signoff\"/></svg>\n</body></html>\n",
+     "rc": 1
+    }
+   ],
+   "red_labels": [
+    "the whole of F copied: the region taken from F",
+    "nothing taken from F",
+    "exit 1 and the page unchanged"
+   ],
+   "setup": "F with a decoy in its region and a new rect outside it",
+   "test": "test_46d_page_set_keeps_the_region_and_takes_the_rest",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46e": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j_refusal",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1}",
+     "rc": 1,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "data-status accepted",
+    "a refusal that changed the page"
+   ],
+   "setup": "F adds data-status to a rect",
+   "test": "test_46e_a_new_data_name_is_refused",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46f": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j_refusal",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1}",
+     "rc": 1,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "a page without one marker pair accepted",
+    "a refusal that changed the page"
+   ],
+   "setup": "F with two begin markers, F with none",
+   "test": "test_46f_a_page_without_exactly_one_marker_pair_is_refused",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "46g": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j_refusal",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1}",
+     "rc": 1,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "a dropped data- name accepted",
+    "a refusal that changed the page"
+   ],
+   "setup": "the starter's rect holds data-label, F drops it",
+   "test": "test_46g_a_dropped_data_name_is_refused",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-46",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-b",
+ "mutants": [
+  {
+   "fault": "a page that differs from the starter",
+   "name": "starter-differs",
+   "rows": [
+    "46a"
+   ]
+  },
+  {
+   "fault": "a second init accepted",
+   "name": "second-init-accepted",
+   "rows": [
+    "46b"
+   ]
+  },
+  {
+   "fault": "init accepted with no starter",
+   "name": "missing-starter-accepted",
+   "rows": [
+    "46c"
+   ]
+  },
+  {
+   "fault": "a data region taken from F",
+   "name": "region-from-F",
+   "rows": [
+    "46d"
+   ]
+  },
+  {
+   "fault": "a new data- name accepted",
+   "name": "new-data-name-accepted",
+   "rows": [
+    "46e"
+   ]
+  },
+  {
+   "fault": "a page without one marker pair accepted",
+   "name": "marker-pair-unchecked",
+   "rows": [
+    "46f"
+   ]
+  },
+  {
+   "fault": "a dropped data- name accepted",
+   "name": "dropped-data-name-accepted",
+   "rows": [
+    "46g"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "46a",
+    "46b",
+    "46c",
+    "46d",
+    "46e",
+    "46f",
+    "46g"
+   ]
+  },
+  {
+   "fault": "the test's expected page bytes replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "46a",
+    "46d"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "page init copies the starter once; page set splices the data region and refuses a new or dropped data- name and a page without exactly one marker pair"
+}
