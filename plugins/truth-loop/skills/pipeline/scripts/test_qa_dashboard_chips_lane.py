@@ -31,7 +31,7 @@ import pytest
 
 import qa_kit as K
 import qa_proof as P
-from test_truth_gate_workflow import Stub, BASE_ARGS  # noqa: E402  explicit names only, never a test function
+from test_truth_gate_workflow import Stub, BASE_ARGS, scenario  # noqa: E402  explicit names only, never a test function
 
 LANE = "chips"
 CLAIM = "C-STAGE-48"
@@ -754,9 +754,10 @@ def pw_text():
 
 
 def copy_plug(w):
-    """A full copy of the plugin's skills tree beside the case (claims 0.4: scripts_dir = @OUT@/plug/skills/pipeline/scripts)."""
+    """A full copy of the plugin's skills tree beside the case (claims 0.4: scripts_dir = @OUT@/plug/skills/pipeline/scripts);
+    only the byte-code caches stay out, since they hold no source (the full copy takes 30 ms)."""
     dst = os.path.join(w.out, "plug", "skills")
-    shutil.copytree(os.path.join(_tree_root(), "skills"), dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "test_*"))
+    shutil.copytree(os.path.join(_tree_root(), "skills"), dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     return os.path.join(dst, "pipeline", "scripts")
 
 
@@ -3908,6 +3909,670 @@ def test_the_replay_plants_have_unique_labels_and_name_a_check_that_exists_for_c
     labels = [p[0] for p in RP_PLANTS]
     assert len(labels) == len(set(labels)) >= 18
     assert all(p[3] in {c[0] for c in RP_CHECKS} for p in RP_PLANTS)
+
+
+# ---- the W-live world helpers (claims 0.4; claim 48 Scope DW): DW, dw_call1, dw_call2, rebuild and the helpers under them ----
+# Every check runs the helpers re-executed from their source in one copy of this module's names (`dwx_ns`), so one planted
+# edit reaches exactly one function. Fakes sit only at the edge: a ledger by landing order, the pick tool, the kit's two calls.
+# The expected values are the doc's literals and the checks' own, never read from the helpers under test.
+DWX_FUNCS = [DW, dw_call1, dw_call2, rebuild, last_status, append_byte, pw_text, copy_plug]
+DW_STAGES = ("qa-checks", "qa-checks-inspection", "staging")
+DWX_PICKS = [("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"), ("QA-ACME-03", "pass", None)]
+DWX_PURE = ("last-status", "append-byte")
+
+
+def dwx_ns(fn=None, old=None, new=None):
+    """The world helpers re-executed from their source in one copy of this module's names; `fn` holds one planted edit."""
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in DWX_FUNCS])
+
+
+class dwx_set:
+    """Set names on a planted namespace for one check, then put the old values back (one namespace serves every check of a run)."""
+
+    def __init__(self, ns, **kv):
+        self.ns, self.kv, self.old = ns, kv, {}
+
+    def __enter__(self):
+        for k, v in self.kv.items():
+            self.old[k] = self.ns[k]
+            self.ns[k] = v
+        return self
+
+    def __exit__(self, *exc):
+        self.ns.update(self.old)
+        return False
+
+
+class DwxObj:
+    def __init__(self, **kv):
+        self.__dict__.update(kv)
+
+
+class FakeRes:
+    def __init__(self, rc=0, out="", err=""):
+        self.rc, self.out, self.err = rc, out, err
+
+
+class FakeWorld:
+    """The ledger of a world by landing order (rows as (stage, status)); `qc` only records its arguments."""
+
+    def __init__(self, rows=(), log=None, adapters="W-ADAPTERS", root=None, out=None):
+        self.rows = [{"stage": s, "status": st} for s, st in rows]
+        self.log, self.asked, self.adapters, self.root, self.out = ([] if log is None else log), [], adapters, root, out
+
+    def ledger_rows(self, stage=None):
+        self.asked.append(stage)
+        return [dict(r) for r in self.rows if stage is None or r["stage"] == stage]
+
+    def count(self, stage):
+        return len([r for r in self.rows if r["stage"] == stage])
+
+    def add(self, stage, status):
+        self.rows.append({"stage": stage, "status": status})
+
+    def p(self, rel):
+        return os.path.join(self.root, rel)
+
+    def qc(self, *args):
+        self.log.append(("qc", args))
+        return ("qc-answer", args)
+
+
+class FakeP:
+    """`qa_proof` as `dw_call2` meets it: it records the prep and each pick; an id of `bad` answers with exit 1, (err, out) as given."""
+
+    def __init__(self, log, bad=None):
+        self.log, self.bad = log, bad or {}
+
+    def qo_prep(self, w):
+        self.log.append(("prep", w))
+
+    def qo_pick(self, w, cid, ans, note=None):
+        self.log.append(("pick", cid, ans, note))
+        if cid in self.bad:
+            err, out = self.bad[cid]
+            return FakeRes(1, out, err)
+        return FakeRes(0)
+
+
+class FakeK:
+    """The kit as `rebuild` and `pw_text` meet it."""
+
+    def __init__(self, log, text_path=None):
+        self.log, self.text_path, self.asked = log, text_path, []
+
+    def write_br(self, w, mode="ok"):
+        self.log.append(("write_br", mode))
+
+    def script_path(self, name, tree=None):
+        self.asked.append(name)
+        return self.text_path
+
+
+def dwx_dw(log, rows=(), after=(), record=None):
+    """A stand-in class for `DW`: it holds a fake world with `rows`; `call` logs, lands the `after` rows and returns the record."""
+
+    class FDW:
+        made = []
+
+        def __init__(self, base, modes=None):
+            self.base, self.modes_in, self.calls, self.w = base, modes, [], FakeWorld(rows, log)
+            FDW.made.append(self)
+
+        def call(self, strict=True):
+            self.calls.append(strict)
+            log.append(("call", strict))
+            for stage, status in after:
+                self.w.add(stage, status)
+            return {"returned": None} if record is None else record
+    return FDW
+
+
+def dwx_dir(tmp, cache, name):
+    n = cache.setdefault("n", 0)
+    cache["n"] = n + 1
+    d = Path(str(tmp)) / ("%s-%d" % (name, n))
+    d.mkdir(parents=True)
+    return d
+
+
+def dwx_make(ns, tmp, cache, modes=None):
+    """One real `DW` of the namespace (shared by the checks of a run when built alike)."""
+    key = ("dw", tuple(sorted((modes or {}).items())))
+    if key not in cache:
+        cache[key] = ns["DW"](str(dwx_dir(tmp, cache, "dw")), modes)
+    return cache[key]
+
+
+def dwx_raised_text(err):
+    return "raised %s: %s" % (type(err).__name__, str(err)[:80])
+
+
+# ---- dw_call1: call 1, then the premise on the three stage rows and on mike-test ----
+def dwx_dw1_ok(ns, tmp, cache):
+    F = dwx_dw([], after=[(s, "pass") for s in DW_STAGES])
+    with dwx_set(ns, DW=F):
+        got, err = rt_try(ns["dw_call1"], "BASE", {"br": "other"})
+    if err is not None:
+        return dwx_raised_text(err)
+    if len(F.made) != 1 or got is not F.made[0]:
+        return "built %d DWs and returned %r" % (len(F.made), got)
+    d = F.made[0]
+    if (d.base, d.modes_in) != ("BASE", {"br": "other"}):
+        return "built the DW from %r and %r" % (d.base, d.modes_in)
+    if d.calls != [True]:
+        return "called the workflow with strict %r" % (d.calls,)
+    return None
+
+
+def dwx_dw1_missing(stage):
+    def check(ns, tmp, cache):
+        F = dwx_dw([], after=[(s, "pass") for s in DW_STAGES if s != stage])
+        with dwx_set(ns, DW=F):
+            got, err = rt_try(ns["dw_call1"], "BASE")
+        return rt_raised(err, got, "DW premise: no passed %s row after call 1" % stage)
+    return check
+
+
+def dwx_dw1_last_row(ns, tmp, cache):
+    rest = [(s, "pass") for s in DW_STAGES[1:]]
+    for order, raises in ((("pass", "fail"), True), (("fail", "pass"), False)):
+        F = dwx_dw([], after=[("qa-checks", order[0]), ("qa-checks", order[1])] + rest)
+        with dwx_set(ns, DW=F):
+            got, err = rt_try(ns["dw_call1"], "BASE")
+        if raises:
+            why = rt_raised(err, got, "DW premise: no passed qa-checks row after call 1")
+        else:
+            why = None if err is None else dwx_raised_text(err)
+        if why is not None:
+            return "qa-checks rows %r: %s" % (order, why)
+    return None
+
+
+def dwx_dw1_mike_test(ns, tmp, cache):
+    F = dwx_dw([], after=[(s, "pass") for s in DW_STAGES] + [("mike-test", "pass")])
+    with dwx_set(ns, DW=F):
+        got, err = rt_try(ns["dw_call1"], "BASE")
+    return rt_raised(err, got, "DW premise: a mike-test row exists after call 1")
+
+
+def dwx_dw1_message(ns, tmp, cache):
+    rows = [("qa-checks", "pass"), ("qa-checks-inspection", "pass"), ("staging", "fail"), ("staging", "fail")]
+    for ret, tail in (({"stopped_at": "mike-test"}, "(2 rows; stopped_at 'mike-test')"), (None, "(2 rows; stopped_at None)"),
+                      (["x"], "(2 rows; stopped_at None)"), ({}, "(2 rows; stopped_at None)")):
+        F = dwx_dw([], after=rows, record={"returned": ret})
+        with dwx_set(ns, DW=F):
+            got, err = rt_try(ns["dw_call1"], "BASE")
+        why = rt_raised(err, got, "DW premise: no passed staging row after call 1 " + tail)
+        if why is not None:
+            return "the run returned %r: %s" % (ret, why)
+    return None
+
+
+# ---- dw_call2: PREP, the picks, call 2, then the premise on the one new mike-test row ----
+def dwx_dw2_world(rows=(), after=()):
+    log = []
+    return log, dwx_dw(log, rows=rows, after=after)("BASE")
+
+
+def dwx_dw2_ok(ns, tmp, cache):
+    log, d = dwx_dw2_world(rows=[("staging", "pass")], after=[("mike-test", "pass")])
+    with dwx_set(ns, P=FakeP(log)):
+        got, err = rt_try(ns["dw_call2"], d, DWX_PICKS)
+    if err is not None:
+        return dwx_raised_text(err)
+    want = [("prep", d.w)] + [("pick",) + p for p in DWX_PICKS] + [("call", True)]
+    if log != want:
+        return "the run logged %r" % (log,)
+    if got is not d:
+        return "returned %r, not the DW" % (got,)
+    return None
+
+
+def dwx_dw2_strict(ns, tmp, cache):
+    for kw, want in (({"strict": False}, False), ({"strict": True}, True), ({}, True)):
+        log, d = dwx_dw2_world(after=[("mike-test", "pass")])
+        with dwx_set(ns, P=FakeP(log)):
+            got, err = rt_try(lambda: ns["dw_call2"](d, DWX_PICKS, **kw))
+        if err is not None:
+            return "%r: %s" % (kw, dwx_raised_text(err))
+        if log[-1] != ("call", want):
+            return "%r: the last log entry reads %r, wanted %r" % (kw, log[-1], ("call", want))
+    return None
+
+
+def dwx_dw2_pick_rc(ns, tmp, cache):
+    long_err = "HEAD" + "y" * 500 + "TAIL"
+    head = "DW premise: PICK QA-ACME-02 fail exited 1: "
+    for bad, tail in (({"QA-ACME-02": ("bad pick", "")}, "bad pick"), ({"QA-ACME-02": ("", "from out")}, "from out"),
+                      ({"QA-ACME-02": (long_err, "")}, long_err[-300:])):
+        log, d = dwx_dw2_world(after=[("mike-test", "pass")])
+        with dwx_set(ns, P=FakeP(log, bad)):
+            got, err = rt_try(ns["dw_call2"], d, DWX_PICKS)
+        why = rt_raised(err, got, head + tail)
+        if why is None and not str(err).endswith(tail):
+            why = "the message ends %r" % str(err)[-30:]
+        if why is None and "HEAD" in str(err):
+            why = "the message keeps the head of a long error"
+        if why is None and log != [("prep", d.w), ("pick",) + DWX_PICKS[0], ("pick",) + DWX_PICKS[1]]:
+            why = "the run logged %r" % (log,)
+        if why is not None:
+            return "%s: %s" % (tail[:12], why)
+    return None
+
+
+def dwx_dw2_rows(ns, tmp, cache):
+    cases = [("one-row", [], [("mike-test", "pass")], None), ("no-row", [], [], "DW premise: call 2 added 0 mike-test rows, want 1"),
+             ("two-rows", [], [("mike-test", "pass"), ("mike-test", "pass")], "DW premise: call 2 added 2 mike-test rows, want 1"),
+             ("after-an-earlier-row", [("mike-test", "fail")], [("mike-test", "pass")], None)]
+    for name, rows, after, needle in cases:
+        log, d = dwx_dw2_world(rows=rows, after=after)
+        with dwx_set(ns, P=FakeP(log)):
+            got, err = rt_try(ns["dw_call2"], d, DWX_PICKS)
+        if needle is None:
+            why = None if err is None else dwx_raised_text(err)
+        else:
+            why = rt_raised(err, got, needle)
+        if why is not None:
+            return "%s: %s" % (name, why)
+    return None
+
+
+def dwx_dw2_status(ns, tmp, cache):
+    cases = [("fail-row-want-default", "fail", {}, "DW premise: the mike-test row reads 'fail', want 'pass'"),
+             ("fail-row-want-fail", "fail", {"want": "fail"}, None),
+             ("pass-row-want-fail", "pass", {"want": "fail"}, "DW premise: the mike-test row reads 'pass', want 'fail'"),
+             ("pass-row-want-pass", "pass", {"want": "pass"}, None)]
+    for name, status, kw, needle in cases:
+        log, d = dwx_dw2_world(rows=[("staging", "pass")], after=[("mike-test", status)])
+        with dwx_set(ns, P=FakeP(log)):
+            got, err = rt_try(lambda: ns["dw_call2"](d, DWX_PICKS, **kw))
+        if needle is None:
+            why = None if err is None else dwx_raised_text(err)
+        else:
+            why = rt_raised(err, got, needle)
+        if why is not None:
+            return "%s: %s" % (name, why)
+    return None
+
+
+# ---- rebuild: the BR file first, then `QC --build --commit abcdef1` on the adapters folder of the DW ----
+def dwx_rebuild(ns, tmp, cache):
+    log = []
+    d = DwxObj(w=FakeWorld(log=log, adapters="W-ADAPTERS"), adapters="D-ADAPTERS")
+    with dwx_set(ns, K=FakeK(log)):
+        got, err = rt_try(ns["rebuild"], d, "other")
+    if err is not None:
+        return dwx_raised_text(err)
+    qc = ("qc", ("--slug", "acme", "--build", "--commit", "abcdef1", "--adapters", "D-ADAPTERS"))
+    if log != [("write_br", "other"), qc]:
+        return "the run logged %r" % (log,)
+    if got != ("qc-answer", qc[1]):
+        return "returned %r, not the answer of the QC call" % (got,)
+    return None
+
+
+# ---- DW.call: one replay of the workflow; strict by default ----
+def dwx_call_world(ns, rec):
+    seen = []
+
+    def fake_replay(*a):
+        seen.append(a)
+        return rec
+    d = object.__new__(ns["DW"])
+    d.st, d.w, d.text, d.row, d.modes = "ST", "W", "TEXT", "ROW", "MODES"
+    return d, seen, fake_replay
+
+
+def dwx_call_ok(ns, tmp, cache):
+    rec = {"threw": None, "threw_name": None}
+    d, seen, fake = dwx_call_world(ns, rec)
+    with dwx_set(ns, replay=fake):
+        got, err = rt_try(d.call)
+    if err is not None:
+        return dwx_raised_text(err)
+    if got is not rec:
+        return "returned %r, not the record of the run" % (got,)
+    if seen != [("ST", "W", "TEXT", "ROW", "MODES")]:
+        return "the replay got %r" % (seen,)
+    return None
+
+
+def dwx_call_raises(ns, tmp, cache):
+    rec = {"threw": True, "threw_name": "BoomError"}
+    d, seen, fake = dwx_call_world(ns, rec)
+    with dwx_set(ns, replay=fake):
+        for how, args in (("by default", ()), ("with strict", (True,))):
+            got, err = rt_try(d.call, *args)
+            why = rt_raised(err, got, "the workflow threw: BoomError")
+            if why is not None:
+                return "%s: %s" % (how, why)
+    return None
+
+
+def dwx_call_nonstrict(ns, tmp, cache):
+    rec = {"threw": True, "threw_name": "BoomError"}
+    d, seen, fake = dwx_call_world(ns, rec)
+    with dwx_set(ns, replay=fake):
+        got, err = rt_try(d.call, False)
+    if err is not None:
+        return dwx_raised_text(err)
+    if got is not rec:
+        return "returned %r, not the record of the run" % (got,)
+    return None
+
+
+# ---- the constructor, on the real kit and the real stub (about 0.15 s a world) ----
+def dwx_modes(ns, tmp, cache):
+    d = dwx_make(ns, tmp, cache)
+    if d.modes != {"br": "ok", "qa": "full", "drv": "all-ran"}:
+        return "the default modes read %r" % (d.modes,)
+    e = dwx_make(ns, tmp, cache, {"br": "redeploy", "drv": "none"})
+    if e.modes != {"br": "redeploy", "qa": "full", "drv": "none"}:
+        return "the merged modes read %r" % (e.modes,)
+    return None
+
+
+def dwx_config(ns, tmp, cache):
+    d = dwx_make(ns, tmp, cache)
+    text = d.w.read(".truth/qa.toml")
+    if b'driver = "openclaw"' not in text or b"@DRIVER@" in text:
+        return "the config reads %r" % text[:80]
+    return None
+
+
+def dwx_wiring(ns, tmp, cache):
+    d = dwx_make(ns, tmp, cache)
+    if d.st.repo != d.w.repo:
+        return "the stub runs on %r, the world holds %r" % (d.st.repo, d.w.repo)
+    with open(os.path.join(K.SCRIPTS, "pipeline.workflow.js"), "rb") as f:
+        want = f.read().decode("utf-8")
+    if d.text != want:
+        return "the workflow text holds %d chars, the file %d" % (len(d.text), len(want))
+    return None
+
+
+def dwx_args(ns, tmp, cache):
+    d = dwx_make(ns, tmp, cache)
+    sc, _ctx = scenario(d.row, d.st.repo)
+    want = {"repo": d.w.repo, "slug": "acme", "spec": "docs/specs/acme-spec.md", "design": ["docs/design/acme-design.md"],
+            "author_model": "sonnet", "inspector_model": "opus", "dashboard": False,
+            "scripts_dir": os.path.join(d.w.out, "plug", "skills", "pipeline", "scripts"), "qa": {"commit": "abcdef1"}}
+    if sc["args"] != want:
+        diff = sorted(k for k in set(want) | set(sc["args"]) if want.get(k) != sc["args"].get(k))
+        return "the W-live args differ on %s: %r" % (diff, {k: sc["args"].get(k) for k in diff})
+    if d.row.get("no_truth") is not True or "truth" in sc["args"]:
+        return "the row asks for a truth gate"
+    return None
+
+
+def dwx_plug(ns, tmp, cache):
+    d = dwx_make(ns, tmp, cache)
+    sd = d.row["args_patch"]["scripts_dir"]
+    if sd != os.path.join(d.w.out, "plug", "skills", "pipeline", "scripts"):
+        return "scripts_dir reads %r" % (sd,)
+    for name in ("gate_phase.py", "pipeline.workflow.js"):
+        if not os.path.isfile(os.path.join(sd, name)):
+            return "the plug copy holds no %s" % name
+    return None
+
+
+def dwx_adapters(ns, tmp, cache):
+    root = dwx_dir(tmp, cache, "plug")
+    scripts = root / "skills" / "pipeline" / "scripts"
+    scripts.mkdir(parents=True)
+    with dwx_set(ns, copy_plug=lambda w: str(scripts)):
+        a = ns["DW"](str(dwx_dir(tmp, cache, "dw")), None)
+        (root / "skills" / "pipeline" / "adapters").mkdir()
+        b = ns["DW"](str(dwx_dir(tmp, cache, "dw")), None)
+    if a.adapters != os.path.join(a.w.out, "adapters"):
+        return "with no shipped folder the adapters read %r" % (a.adapters,)
+    if b.adapters != str(root / "skills" / "pipeline" / "adapters"):
+        return "with a shipped folder the adapters read %r" % (b.adapters,)
+    return None
+
+
+# ---- the small helpers ----
+def dwx_last_status(ns, tmp, cache):
+    w = FakeWorld([("staging", "fail"), ("staging", "pass"), ("mike-test", "fail")])
+    got = []
+    for stage in ("staging", "mike-test", "none"):
+        a, err = rt_try(ns["last_status"], w, stage)
+        if err is not None:
+            return dwx_raised_text(err)
+        got.append(a)
+    if got != ["pass", "fail", None]:
+        return "read %r" % (got,)
+    if w.asked != ["staging", "mike-test", "none"]:
+        return "asked the ledger for %r" % (w.asked,)
+    return None
+
+
+def dwx_append_byte(ns, tmp, cache):
+    d = dwx_dir(tmp, cache, "ab")
+    (d / "a.txt").write_bytes(b"abc")
+    (d / "other.txt").write_bytes(b"xyz")
+    _, err = rt_try(ns["append_byte"], FakeWorld(root=str(d)), "a.txt")
+    if err is not None:
+        return dwx_raised_text(err)
+    have = ((d / "a.txt").read_bytes(), (d / "other.txt").read_bytes())
+    if have != (b"abc\n", b"xyz"):
+        return "the files read %r" % (have,)
+    return None
+
+
+def dwx_pw_text(ns, tmp, cache):
+    d = dwx_dir(tmp, cache, "js")
+    text = "// workflow: héllo wörld\nexport const x = 1\n"
+    (d / "pipeline.workflow.js").write_bytes(text.encode("utf-8"))
+    k = FakeK([], str(d / "pipeline.workflow.js"))
+    with dwx_set(ns, K=k):
+        got, err = rt_try(ns["pw_text"])
+    if err is not None:
+        return dwx_raised_text(err)
+    if k.asked != ["pipeline.workflow.js"]:
+        return "asked the kit for %r" % (k.asked,)
+    if not isinstance(got, str) or got != text:
+        return "read %r" % (got,)
+    return None
+
+
+def dwx_copy_plug(ns, tmp, cache):
+    root, out = dwx_dir(tmp, cache, "tree"), dwx_dir(tmp, cache, "out")
+    files = {"skills/other/z.txt": b"z", "skills/pipeline/adapters/fake.md": b"adapter", "skills/pipeline/scripts/a.py": b"a = 1\n",
+             "skills/pipeline/scripts/test_a.py": b"def test_a(): pass\n", "skills/pipeline/scripts/__pycache__/a.cpython-314.pyc": b"\0",
+             "skills/pipeline/scripts/y.pyc": b"\0", "skills/pipeline/templates/page.html": b"<html></html>", "README.md": b"outside"}
+    for rel, data in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    with dwx_set(ns, _tree_root=lambda: str(root)):
+        got, err = rt_try(ns["copy_plug"], FakeWorld(out=str(out)))
+    if err is not None:
+        return dwx_raised_text(err)
+    base = os.path.join(str(out), "plug", "skills")
+    if got != os.path.join(base, "pipeline", "scripts"):
+        return "returned %r" % (got,)
+    dirs, have = [], {}
+    for dirpath, dirnames, names in os.walk(base):
+        dirs.append(os.path.relpath(dirpath, base))
+        for n in names:
+            full = os.path.join(dirpath, n)
+            with open(full, "rb") as f:
+                have[os.path.relpath(full, base)] = f.read()
+    want_dirs = [".", "other", "pipeline", "pipeline/adapters", "pipeline/scripts", "pipeline/templates"]
+    want = {"other/z.txt": b"z", "pipeline/adapters/fake.md": b"adapter", "pipeline/scripts/a.py": b"a = 1\n",
+            "pipeline/scripts/test_a.py": b"def test_a(): pass\n", "pipeline/templates/page.html": b"<html></html>"}
+    if sorted(dirs) != want_dirs:
+        return "the copy holds the folders %r" % (sorted(dirs),)
+    if have != want:
+        return "the copy holds the files %r" % (sorted(have),)
+    return None
+
+
+DWX_CHECKS = [("dw1-ok", dwx_dw1_ok), ("dw1-missing-qa-checks", dwx_dw1_missing("qa-checks")),
+              ("dw1-missing-qa-checks-inspection", dwx_dw1_missing("qa-checks-inspection")),
+              ("dw1-missing-staging", dwx_dw1_missing("staging")), ("dw1-last-row", dwx_dw1_last_row),
+              ("dw1-mike-test", dwx_dw1_mike_test), ("dw1-message", dwx_dw1_message),
+              ("dw2-ok", dwx_dw2_ok), ("dw2-strict", dwx_dw2_strict), ("dw2-pick-rc", dwx_dw2_pick_rc),
+              ("dw2-rows", dwx_dw2_rows), ("dw2-status", dwx_dw2_status), ("rebuild", dwx_rebuild),
+              ("dwc-ok", dwx_call_ok), ("dwc-raises", dwx_call_raises), ("dwc-nonstrict", dwx_call_nonstrict),
+              ("dwi-modes", dwx_modes), ("dwi-config", dwx_config), ("dwi-wiring", dwx_wiring), ("dwi-args", dwx_args),
+              ("dwi-plug", dwx_plug), ("dwi-adapters", dwx_adapters), ("last-status", dwx_last_status),
+              ("append-byte", dwx_append_byte), ("pw-text", dwx_pw_text), ("copy-plug", dwx_copy_plug)]
+
+
+def dwx_wrong(ns, tmp, only=None):
+    """The checks a namespace reads wrong, as `label (why)` (only the ones named in `only`, a label or a tuple of them, when given)."""
+    only = (only,) if isinstance(only, str) else only
+    wrong, cache = [], {}
+    for label, check in DWX_CHECKS:
+        if only is not None and label not in only:
+            continue
+        try:
+            why = check(ns, tmp, cache)
+        except Exception as e:  # noqa: BLE001  a crash inside a check reads wrong, with its reason
+            why = dwx_raised_text(e)
+        if why is not None:
+            wrong.append("%s (%s)" % (label, why))
+    return wrong
+
+
+def test_the_world_helpers_run_right_on_fakes_and_the_real_kit_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 the W-live world helpers (DW: the modes merge, the openclaw config, the stub wired to the world, the
+    W-live args of the doc, the plug copy, the adapters folder, one strict replay; dw_call1 and dw_call2: the premises on the
+    rows; rebuild; last_status, append_byte, pw_text, copy_plug) hold the doc's Scope DW on every check below."""
+    labels = [c[0] for c in DWX_CHECKS]
+    assert len(labels) == len(set(labels)) == 26
+    assert dwx_wrong(dwx_ns(), tmp_path) == []
+
+
+def test_the_pure_world_helpers_run_right_as_written_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 the two helpers that touch nothing outside their arguments read right as the lane writes them."""
+    assert dwx_wrong(dict(globals()), tmp_path, only=DWX_PURE) == []
+
+
+def test_a_world_helper_plant_that_hits_nothing_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the world-helper plants: a text absent from the source raises."""
+    with pytest.raises(P.NullTarget):
+        dwx_ns(last_status, "no such text in the helper", "pass")
+
+
+_RB_BOTH = '    K.write_br(d.w, br_mode)\n    return d.w.qc("--slug", "acme", "--build", "--commit", ABC, "--adapters", d.adapters)'
+_RB_SWAPPED = '    r = d.w.qc("--slug", "acme", "--build", "--commit", ABC, "--adapters", d.adapters)\n    K.write_br(d.w, br_mode)\n    return r'
+_D1_TUPLE = '("qa-checks", "qa-checks-inspection", "staging")'
+_D2_STATUS = 'last_status(d.w, "mike-test") == want'
+_MODES = 'dict({"br": "ok", "qa": "full", "drv": "all-ran"}, **(modes or {}))'
+_IGNORED = '"__pycache__", "*.pyc"'
+# (label, function, old source text found once, its replacement, the check that must read wrong)
+DWX_PLANTS = [
+    ("dw1-loses-the-modes", dw_call1, "DW(base, modes)", "DW(base)", "dw1-ok"),
+    ("dw1-calls-non-strict", dw_call1, "rec = d.call()", "rec = d.call(False)", "dw1-ok"),
+    ("dw1-returns-the-record", dw_call1, "    return d", "    return rec", "dw1-ok"),
+    ("dw1-forgets-qa-checks", dw_call1, _D1_TUPLE, '("qa-checks-inspection", "staging")', "dw1-missing-qa-checks"),
+    ("dw1-forgets-the-inspection", dw_call1, '"qa-checks-inspection", ', "", "dw1-missing-qa-checks-inspection"),
+    ("dw1-forgets-staging", dw_call1, ', "staging")', ")", "dw1-missing-staging"),
+    ("dw1-reads-the-wrong-stage", dw_call1, 'last_status(d.w, stage) == "pass"', 'last_status(d.w, "staging") == "pass"',
+     "dw1-missing-qa-checks"),
+    ("dw1-takes-any-row-as-a-pass", dw_call1, 'last_status(d.w, stage) == "pass"', "last_status(d.w, stage) is not None",
+     "dw1-last-row"),
+    ("dw1-mike-test-check-gone", dw_call1, 'd.w.count("mike-test") == 0', "True", "dw1-mike-test"),
+    ("dw1-mike-test-allows-one", dw_call1, 'd.w.count("mike-test") == 0', 'd.w.count("mike-test") <= 1', "dw1-mike-test"),
+    ("dw1-message-misspells-stopped-at", dw_call1, '.get("stopped_at")', '.get("stopped")', "dw1-message"),
+    ("dw1-message-needs-a-dict", dw_call1, ' if isinstance(rec.get("returned"), dict) else None', "", "dw1-message"),
+    ("dw1-message-loses-the-row-count", dw_call1, "d.w.count(stage), ", "0, ", "dw1-message"),
+    ("dw2-skips-the-prep", dw_call2, "P.qo_prep(d.w)", "pass", "dw2-ok"),
+    ("dw2-skips-the-picks", dw_call2, "for cid, ans, note in picks:", "for cid, ans, note in []:", "dw2-ok"),
+    ("dw2-drops-the-note", dw_call2, "note=note", "note=None", "dw2-ok"),
+    ("dw2-returns-nothing", dw_call2, "    return d", "    return None", "dw2-ok"),
+    ("dw2-forgets-strict", dw_call2, "d.call(strict)", "d.call()", "dw2-strict"),
+    ("dw2-always-non-strict", dw_call2, "d.call(strict)", "d.call(False)", "dw2-strict"),
+    ("dw2-default-non-strict", dw_call2, "strict=True):", "strict=False):", "dw2-strict"),
+    ("dw2-ignores-a-failed-pick", dw_call2, "r.rc == 0", "True", "dw2-pick-rc"),
+    ("dw2-drops-the-pick-message", dw_call2, "(r.err or r.out)[-300:]", '""', "dw2-pick-rc"),
+    ("dw2-takes-the-error-only", dw_call2, "(r.err or r.out)", "r.err", "dw2-pick-rc"),
+    ("dw2-takes-the-head-of-the-error", dw_call2, "[-300:]", "[:300]", "dw2-pick-rc"),
+    ("dw2-counts-from-zero", dw_call2, 'n = d.w.count("mike-test")', "n = 0", "dw2-rows"),
+    ("dw2-accepts-extra-rows", dw_call2, "== n + 1", ">= n + 1", "dw2-rows"),
+    ("dw2-forgets-the-status", dw_call2, _D2_STATUS, "True", "dw2-status"),
+    ("dw2-always-wants-a-pass", dw_call2, _D2_STATUS, 'last_status(d.w, "mike-test") == "pass"', "dw2-status"),
+    ("dw2-reads-the-wrong-stage", dw_call2, _D2_STATUS, 'last_status(d.w, "staging") == want', "dw2-status"),
+    ("dw2-default-want-fail", dw_call2, 'want="pass"', 'want="fail"', "dw2-status"),
+    ("rebuild-runs-qc-first", rebuild, _RB_BOTH, _RB_SWAPPED, "rebuild"),
+    ("rebuild-wrong-commit", rebuild, '"--commit", ABC', '"--commit", "1234567"', "rebuild"),
+    ("rebuild-no-build-flag", rebuild, '"--build", ', "", "rebuild"),
+    ("rebuild-wrong-slug", rebuild, '"--slug", "acme"', '"--slug", "other"', "rebuild"),
+    ("rebuild-takes-the-world-adapters", rebuild, '"--adapters", d.adapters', '"--adapters", d.w.adapters', "rebuild"),
+    ("rebuild-fixed-mode", rebuild, "K.write_br(d.w, br_mode)", 'K.write_br(d.w, "ok")', "rebuild"),
+    ("rebuild-returns-nothing", rebuild, "return d.w.qc(", "d.w.qc(", "rebuild"),
+    ("dwc-default-non-strict", DW, "strict=True):", "strict=False):", "dwc-raises"),
+    ("dwc-ignores-strict", DW, 'not (strict and rec["threw"])', 'not rec["threw"]', "dwc-nonstrict"),
+    ("dwc-never-raises", DW, 'rec["threw"]', "False", "dwc-raises"),
+    ("dwc-names-the-wrong-field", DW, 'rec.get("threw_name")', 'rec.get("threw")', "dwc-raises"),
+    ("dwc-returns-nothing", DW, "return rec", "return None", "dwc-ok"),
+    ("dwc-loses-the-modes", DW, "self.row, self.modes)", "self.row, {})", "dwc-ok"),
+    ("dwc-swaps-the-row-and-the-text", DW, "self.text, self.row,", "self.row, self.text,", "dwc-ok"),
+    ("dwc-swaps-the-stub-and-the-world", DW, "replay(self.st, self.w,", "replay(self.w, self.st,", "dwc-ok"),
+    ("dwi-default-br-mode", DW, '"br": "ok"', '"br": "other"', "dwi-modes"),
+    ("dwi-default-qa-mode", DW, '"qa": "full"', '"qa": "empty"', "dwi-modes"),
+    ("dwi-default-driver-mode", DW, '"drv": "all-ran"', '"drv": "none"', "dwi-modes"),
+    ("dwi-modes-replace-the-defaults", DW, _MODES, 'dict(modes or {"br": "ok", "qa": "full", "drv": "all-ran"})', "dwi-modes"),
+    ("dwi-config-driver-fake", DW, 'driver="openclaw"', 'driver="fake"', "dwi-config"),
+    ("dwi-stub-keeps-its-own-repo", DW, "self.st.repo = self.w.repo", "pass", "dwi-wiring"),
+    ("dwi-empty-workflow-text", DW, "self.text = pw_text()", 'self.text = ""', "dwi-wiring"),
+    ("dwi-asks-for-a-truth-gate", DW, '"no_truth": True', '"no_truth": False', "dwi-args"),
+    ("dwi-author-model-haiku", DW, '"author_model": "sonnet"', '"author_model": "haiku"', "dwi-args"),
+    ("dwi-inspector-model-sonnet", DW, '"inspector_model": "opus"', '"inspector_model": "sonnet"', "dwi-args"),
+    ("dwi-dashboard-on", DW, '"dashboard": False', '"dashboard": True', "dwi-args"),
+    ("dwi-design-is-the-spec", DW, "[self.w.DS]", "[self.w.SP]", "dwi-args"),
+    ("dwi-wrong-commit", DW, '{"commit": ABC}', '{"commit": "0000000"}', "dwi-args"),
+    ("dwi-scripts-dir-of-the-tree", DW, '"scripts_dir": plug', '"scripts_dir": "skills/pipeline/scripts"', "dwi-args"),
+    ("dwi-plug-is-the-out-folder", DW, "plug = copy_plug(self.w)", "plug = self.w.out", "dwi-plug"),
+    ("dwi-adapters-never-shipped", DW, "shipped if os.path.isdir(shipped) else self.w.adapters", "self.w.adapters", "dwi-adapters"),
+    ("dwi-adapters-always-shipped", DW, "shipped if os.path.isdir(shipped) else self.w.adapters", "shipped", "dwi-adapters"),
+    ("dwi-adapters-inside-the-scripts", DW, "os.path.dirname(plug)", "plug", "dwi-adapters"),
+    ("last-status-takes-the-first-row", last_status, "rows[-1]", "rows[0]", "last-status"),
+    ("last-status-asks-for-every-row", last_status, "ledger_rows(stage)", "ledger_rows()", "last-status"),
+    ("last-status-empty-string", last_status, "else None", 'else ""', "last-status"),
+    ("append-byte-truncates", append_byte, '"ab"', '"wb"', "append-byte"),
+    ("append-byte-writes-at-the-start", append_byte, '"ab"', '"r+b"', "append-byte"),
+    ("append-byte-two-bytes", append_byte, 'b"\\n"', 'b"\\n\\n"', "append-byte"),
+    ("append-byte-other-file", append_byte, "w.p(rel)", 'w.p("other.txt")', "append-byte"),
+    ("pw-text-latin-1", pw_text, 'encoding="utf-8"', 'encoding="latin-1"', "pw-text"),
+    ("pw-text-bytes", pw_text, '"r", encoding="utf-8"', '"rb"', "pw-text"),
+    ("pw-text-other-script", pw_text, '"pipeline.workflow.js"', '"gate_phase.py"', "pw-text"),
+    ("copy-plug-drops-the-tests", copy_plug, _IGNORED, '"__pycache__", "*.pyc", "test_*"', "copy-plug"),
+    ("copy-plug-keeps-the-byte-code", copy_plug, _IGNORED, '"__pycache__"', "copy-plug"),
+    ("copy-plug-keeps-the-cache-folder", copy_plug, _IGNORED, '"*.pyc"', "copy-plug"),
+    ("copy-plug-other-folder", copy_plug, '"plug", "skills"', '"plugin", "skills"', "copy-plug"),
+    ("copy-plug-copies-the-root", copy_plug, 'os.path.join(_tree_root(), "skills")', "_tree_root()", "copy-plug"),
+    ("copy-plug-returns-the-skills", copy_plug, 'return os.path.join(dst, "pipeline", "scripts")', "return dst", "copy-plug"),
+]
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", DWX_PLANTS, ids=[p[0] for p in DWX_PLANTS])
+def test_a_planted_fault_in_a_world_helper_reads_wrong_on_its_check_for_claim_48(tmp_path, label, fn, old, new, case):
+    """@claim C-STAGE-48 the world helpers can be wrong: with this one guard planted away, the named check reads wrong."""
+    wrong = dwx_wrong(dwx_ns(fn, old, new), tmp_path, only=case)
+    assert caught(wrong, case), "the helpers with %s planted still read %s right" % (label, case)
+
+
+def test_the_world_helper_plants_have_unique_labels_and_name_a_check_that_exists_for_claim_48():
+    """@claim C-STAGE-48 each world-helper plant has its own label, names a check of the table, and every helper holds a plant."""
+    labels = [p[0] for p in DWX_PLANTS]
+    assert len(labels) == len(set(labels)) >= 75
+    assert all(p[4] in {c[0] for c in DWX_CHECKS} for p in DWX_PLANTS)
+    assert {p[1].__name__ for p in DWX_PLANTS} == {f.__name__ for f in DWX_FUNCS}
+
+
+def test_the_world_helpers_run_the_base_workflow_once_for_claim_48(tmp_path):
+    """@claim C-STAGE-48 the real chain at base: a DW world runs the workflow's replay to its end (every call answered, no
+    workflow() call, no throw) and the workflow's own gate calls add ledger rows. It pins nothing of the call count."""
+    d = DW(str(tmp_path / "smoke"))
+    before = len(d.w.ledger_rows())
+    rec = d.call()
+    assert rec["calls"] and all(c["literal"] for c in rec["calls"]), "the replay left a call without an answer"
+    assert not rec["workflow_calls"]
+    assert len(d.w.ledger_rows()) > before, "the workflow added no ledger row"
 
 
 SAMPLE_PATCHES = P.sample_patches(SCEN)
