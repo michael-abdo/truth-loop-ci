@@ -1,4 +1,62 @@
-"""PLACEHOLDER DOCSTRING (replaced before the commit that finishes this file)."""
+"""Tests for claims C-DDS-44 to C-DDS-51: the rounds-b and release doc lanes, folded into one file.
+
+Claims and rows
+  C-DDS-44  ready cuts a mark only at full coverage, at the hashes now on disk   rows 44a to 44g
+  C-DDS-45  the owner loop stops on four rules and never forwards                rows 45a to 45h
+  C-DDS-46  page init copies the starter once; page set splices the region       rows 46a to 46g
+  C-DDS-47  the lint: advice in rounds, a block at release, null without a script rows 47a to 47d
+  C-DDS-48  the release gate: five fresh groups, a current mark, a passing lint  rows 48a to 48f
+  C-DDS-49  the packet: frozen by hash, one entry per element                    rows 49a to 49e
+  C-DDS-50  one file per stakeholder plus a draft note, nothing sent             rows 50a to 50g
+  C-DDS-51  element self-links before any packet file                            rows 51a to 51d, plus one live case (B_o)
+Rows of other claims appear as "row 43e", with no id: this file names only the ids above.
+
+How the tests work
+  * The design-docs skill holds five scripts: source_pin.py, design_cos.py, design_check.py, design_round.py
+    and design_review.py. Each test runs them as `python3 -I <script>` subprocesses on a temp git repo. The
+    tests import none of them. The skill does not exist when this file lands, so every row test fails.
+  * Each test builds the state its row names (G0 to G6 of the claims doc, section 0.2) through the real CLIs.
+    The test computes every expected byte itself: sha256 of a design block, of the stripped page, of the index
+    and of the round file; the words of a private file; the argv of a gate or link call (R17). It never reads
+    an expected value from the code under test.
+  * Fakes sit only at the system boundary: a gate driver stub (44e), a lint spy (47a, 47d), a ledger link stub
+    and spy (51b to 51d), an audit wrapper that logs every socket event (50g). The rest runs real: the real
+    gate_phase.py driver (44c, 44d, 48e), the real ledger.py (51a and the B_o case), the real dashboard.py (47b).
+  * Variants. L: `ledger = true` with byte copies of the real pipeline scripts under pipe/. D: L plus the real
+    dashboard.py. Layout copy: a temp folder with byte copies of the five scripts and an invented starter
+    page (the picture rows 46a to 46g and the page rows 47a, 47c and 50a).
+  * A row that cannot run fails with its reason. Nothing skips. No test retries a row to green.
+  * Picture questions have no element id, so a picture-grader call names two inputs: the answer id and the
+    question id (A-rNN-II, Q-rNN-II).
+
+Evidence floor (claims doc, section 0.4)
+  E3 for every claim. E4 (ledger read back through ledger.py) for 44, 45, 48 and 51, in variant L.
+  E2 (audit log) for 50.
+
+Known-bad evidence (R6, R18)
+  fixtures/known-bad/C-DDS-NN.<lane>.json, one per claim; lane rounds-b for 44 to 47, release for 48 to 51.
+  Each case holds a row's setup, what the row reads today, one good observation and the known-bad
+  observations (B_f) that must read red. The B_f test of each claim feeds them to the same judge functions
+  the row tests use and demands good = green, every bad = red. C-DDS-51 also names one live case (B_o):
+  the real ledger.py refuses a link to a decision and accepts the element twin.
+  Each fixture lists the mutants of its claim: one planted fault per Violation way, a null-target run
+  (each script replaced by a stub that exits 0 and prints {"ok": true}) and a null-oracle run.
+
+Green today, on purpose
+  The eight B_f tests and the B_o test. They run no design-docs script: they read stored observations
+  or the real ledger.py, and they prove the judges can say NO.
+
+Hooks for a throwaway proof (a mutation or reference run, never part of the repo)
+  DDS_SCRIPTS_DIR  folder that holds the five scripts (default: this file's folder)
+  DDS_PIPE_SRC     pipeline skill folder to copy pipe/ from (default: skills/pipeline)
+
+Claims map. The header of the claims doc lists test_dds_rounds_b.py and test_dds_release.py. This one file
+replaces both, so the map command needs `--tests skills/design-docs/scripts/test_dds_rounds_release.py`
+in their place.
+
+Run, from the plugin root:
+  nice -n 19 python3 -m pytest -q skills/design-docs/scripts/test_dds_rounds_release.py -p no:cacheprovider
+"""
 from __future__ import annotations
 
 import hashlib
@@ -10,10 +68,7 @@ import shutil
 import string
 import subprocess
 import sys
-import time
 from pathlib import Path
-
-import pytest
 
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parents[2]
