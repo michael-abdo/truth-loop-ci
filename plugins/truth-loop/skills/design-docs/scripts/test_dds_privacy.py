@@ -2007,6 +2007,8 @@ def test_23c_later_writing_calls_leave_a_complete_file_byte_equal(tmp_path):
         ("SP add S-02", lambda: pin(lab, "S-02", "transcript", "notes:ann.txt", "m1", t["ann"])),
         ("SP add S-03", lambda: pin(lab, "S-03", "transcript", "notes:bob.txt", "m1", t["bob"])),
         ("SP add S-04", lambda: pin(lab, "S-04", "system", "pub:a.txt", "m2", t["pub"], tool="reader-a")),
+        # R-DDS-02, row 04a: `CO open` with no check result file exits 2, so the G1 check runs first (row 04c)
+        ("DC --only sources (before CO open)", lambda: lab.run("DC", "--only", "sources")),
         ("CO open", lambda: lab.run("CO", "open")),
         ("DC --only sources", lambda: lab.run("DC", "--only", "sources")),
     ]
