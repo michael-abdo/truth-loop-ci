@@ -1,0 +1,599 @@
+{
+  "claim": "C-DDS-10",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad LOG and ledger states for the standalone claim: a ledger field filled while standalone, a backfill that skips, doubles or reorders, a repeat that adds rows or LOG lines.",
+  "cases": {
+    "10a": {
+      "setup": "G1 to G6 with ledger = false and no pipeline script anywhere under the repo, under the audit wrapper.",
+      "expect": "Every call exits 0; LOG holds two reply lines with ledger_row null; no .truth/ledger.* file; no subprocess.Popen.",
+      "red": [
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": 1
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": 2
+            }
+          ],
+          "files": [],
+          "note": "ledger_row filled while standalone"
+        },
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "files": [],
+          "note": "one reply line only"
+        },
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "handle": "ann"
+            },
+            {
+              "kind": "reply",
+              "handle": "bob"
+            }
+          ],
+          "files": [],
+          "note": "the key ledger_row is missing"
+        },
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            }
+          ],
+          "files": [],
+          "note": "a ledger line exists"
+        },
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "files": [
+            ".truth/ledger.db"
+          ],
+          "note": "a ledger file was written"
+        },
+        {
+          "oracle": "nopopen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/ledger.py"
+              ],
+              "cwd": "."
+            }
+          ],
+          "note": "a spawn while standalone"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "plain10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "files": [],
+          "note": "standalone LOG is the record"
+        },
+        {
+          "oracle": "nopopen",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            }
+          ],
+          "note": "no spawn"
+        }
+      ]
+    },
+    "10b": {
+      "setup": "After 10a: ledger = true, pipeline_scripts = 'pipe' with real copies; a repeat of ann's identical RV record; the ledger read through the real ledger.py log.",
+      "expect": "Exactly two signoff rows for E-X-01, ann then bob, both yes; LOG gains two ledger lines whose ledger_row equal those ids and no second reply line.",
+      "red": [
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "note": "backfill skipped ann's reply"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            },
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            }
+          ],
+          "note": "bob's row before ann's (reordered)"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 3
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            },
+            {
+              "id": 3,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            }
+          ],
+          "note": "ann's row doubled"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "no"
+            }
+          ],
+          "note": "a verdict changed"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "note": "the repeat added a second reply line"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 7
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 8
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "note": "ledger lines name ids that are not the rows' ids"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "note": "two rows in order, two ledger lines, two reply lines"
+        }
+      ]
+    },
+    "10c": {
+      "setup": "A second repeat of the same record after 10b; ledger rows and LOG bytes compared before and after.",
+      "expect": "Row count and LOG bytes unchanged.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": {
+            "rows": 2,
+            "log": "sha-before"
+          },
+          "b": {
+            "rows": 3,
+            "log": "sha-after"
+          },
+          "note": "a repeat added a row and a LOG line"
+        },
+        {
+          "oracle": "same",
+          "a": {
+            "rows": 2,
+            "log": "sha-before"
+          },
+          "b": {
+            "rows": 2,
+            "log": "sha-after"
+          },
+          "note": "a repeat added a LOG line only"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": {
+            "rows": 2,
+            "log": "sha-before"
+          },
+          "b": {
+            "rows": 2,
+            "log": "sha-before"
+          },
+          "note": "idempotent repeat"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m10-needs-ledger-script",
+      "fault": "A standalone RV record needs ledger.py and ends in exit 1 without it.",
+      "way": "A standalone step that needs a pipeline script, a ledger file written while standalone",
+      "turns_red": [
+        "10a",
+        "10b",
+        "10c"
+      ]
+    },
+    {
+      "id": "m10-ledger-file-standalone",
+      "fault": "A standalone RV record writes .truth/ledger.jsonl.",
+      "way": "A standalone step that needs a pipeline script, a ledger file written while standalone",
+      "turns_red": [
+        "10a",
+        "10b"
+      ]
+    },
+    {
+      "id": "m10-backfill-skips-first",
+      "fault": "The backfill skips the first logged reply.",
+      "way": "a backfill that skips, doubles or reorders rows",
+      "turns_red": [
+        "10b",
+        "10c"
+      ]
+    },
+    {
+      "id": "m10-backfill-doubles",
+      "fault": "The backfill writes ann's row twice.",
+      "way": "a backfill that skips, doubles or reorders rows",
+      "turns_red": [
+        "10b",
+        "10c"
+      ]
+    },
+    {
+      "id": "m10-backfill-reorders",
+      "fault": "The backfill writes bob's row before ann's.",
+      "way": "a backfill that skips, doubles or reorders rows",
+      "turns_red": [
+        "10b"
+      ]
+    },
+    {
+      "id": "m10-repeat-adds-reply-line",
+      "fault": "A repeat of an identical record adds a second reply line.",
+      "way": "or a repeat that adds rows or LOG lines",
+      "turns_red": [
+        "10b",
+        "10c"
+      ]
+    },
+    {
+      "id": "m10-repeat-not-idempotent",
+      "fault": "Every record walks the whole LOG again and adds rows.",
+      "way": "or a repeat that adds rows or LOG lines",
+      "turns_red": [
+        "10c"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "10a",
+        "10b",
+        "10c"
+      ]
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "10a",
+        "10b",
+        "10c"
+      ]
+    }
+  ]
+}

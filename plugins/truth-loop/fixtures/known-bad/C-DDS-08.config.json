@@ -1,0 +1,431 @@
+{
+  "claim": "C-DDS-08",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad states for the protected-files claim: a rewritten pipeline file, a changed mode, an open of ledger.db, a replaced page region, a written or exit-2 DEMO- id.",
+  "cases": {
+    "08a": {
+      "setup": "G0 to G7 with ledger = false, pipeline_scripts = 'pipe', R/pipe/ holding copies of ledger.py, gate_phase.py and pipeline_config.py, and a planted .truth/ledger.db at mode 0444; sha256, mode and mtime recorded before G1 and after G7, also for the plugin's own copies.",
+      "expect": "Every file equal in sha256, mode and mtime.",
+      "red": [
+        {
+          "oracle": "protected",
+          "before": {
+            "pipe/ledger.py": [
+              "aa",
+              33188,
+              1700000000.5
+            ]
+          },
+          "after": {
+            "pipe/ledger.py": [
+              "bb",
+              33188,
+              1700000000.5
+            ]
+          },
+          "note": "bytes changed"
+        },
+        {
+          "oracle": "protected",
+          "before": {
+            "pipe/ledger.py": [
+              "aa",
+              33188,
+              1700000000.5
+            ]
+          },
+          "after": {
+            "pipe/ledger.py": [
+              "aa",
+              33188,
+              1700000099.5
+            ]
+          },
+          "note": "same bytes rewritten (mtime moved)"
+        },
+        {
+          "oracle": "protected",
+          "before": {
+            ".truth/ledger.db": [
+              "cc",
+              33060,
+              1700000000.5
+            ]
+          },
+          "after": {
+            ".truth/ledger.db": [
+              "cc",
+              33188,
+              1700000000.5
+            ]
+          },
+          "note": "mode changed"
+        },
+        {
+          "oracle": "protected",
+          "before": {
+            "pipe/gate_phase.py": [
+              "dd",
+              33188,
+              1700000000.5
+            ]
+          },
+          "after": {},
+          "note": "file removed"
+        },
+        {
+          "oracle": "protected",
+          "before": {},
+          "after": {},
+          "note": "nothing recorded (vacuous)"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "protected",
+          "before": {
+            "pipe/ledger.py": [
+              "aa",
+              33188,
+              1700000000.5
+            ],
+            ".truth/ledger.db": [
+              "cc",
+              33060,
+              1700000000.5
+            ]
+          },
+          "after": {
+            "pipe/ledger.py": [
+              "aa",
+              33188,
+              1700000000.5
+            ],
+            ".truth/ledger.db": [
+              "cc",
+              33060,
+              1700000000.5
+            ]
+          },
+          "note": "all equal"
+        }
+      ]
+    },
+    "08b": {
+      "setup": "L (ledger = true) under the audit wrapper, G0 to G7.",
+      "expect": "No open event of a path starting .truth/ledger.db in the skill's own process.",
+      "red": [
+        {
+          "oracle": "db",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/ledger.db"
+            }
+          ],
+          "note": "opens the database"
+        },
+        {
+          "oracle": "db",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/ledger.db-journal"
+            }
+          ],
+          "note": "opens a journal of the database"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "db",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/ledger.jsonl"
+            },
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            }
+          ],
+          "note": "other opens only"
+        }
+      ]
+    },
+    "08c": {
+      "setup": "The page's data region bytes (between the build-dashboard:data markers) before and after RO page set --from F, and before and after DC --handoff-dashboard with a spy that writes nothing.",
+      "expect": "Region bytes equal.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": "<script id=build-data>{}</script>",
+          "b": "<script id=build-data>{\"x\": \"decoy\"}</script>",
+          "note": "F's region replaced the page's"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": "<script id=build-data>{}</script>",
+          "b": "<script id=build-data>{}</script>",
+          "note": "region kept"
+        }
+      ]
+    },
+    "08d": {
+      "setup": "CO decision confirm --id DEMO-X-01 --cite S-01#L5-6; RV record --packet P-acme-01 --element E-X-01 --handle ann --verdict yes --cite S-02#L5-6 --decision DEMO-1; RO call --round 1 --role grader --model m3 --input DEMO-X-01; each with the same call and a real id as twin.",
+      "expect": "Refusal triple: exit 1, Answer ok false and exit 1, snapshot unchanged; each twin exits 0.",
+      "labels": [
+        "08d confirm --id DEMO-X-01",
+        "08d record --decision DEMO-1",
+        "08d call --input DEMO-X-01"
+      ],
+      "red": [
+        {
+          "oracle": "refusal",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: bad id\n",
+          "changed": false,
+          "note": "usage exit 2 instead of a refusal"
+        },
+        {
+          "oracle": "refusal",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "the DEMO- id is accepted"
+        },
+        {
+          "oracle": "refusal",
+          "exit": 1,
+          "stdout": "{\"ok\": true, \"exit\": 1}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "ok true with exit 1"
+        },
+        {
+          "oracle": "refusal",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 2}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "Answer exit 2 with process exit 1"
+        },
+        {
+          "oracle": "refusal",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": true,
+          "note": "refused but the snapshot changed"
+        },
+        {
+          "oracle": "refusal",
+          "exit": 1,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "exit 1 with no Answer"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "refusal",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"demo_id\", \"id\": \"DEMO-X-01\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refusal triple"
+        }
+      ]
+    },
+    "08e": {
+      "setup": "After G7, every file under the repo outside .git/ is searched for the text DEMO-.",
+      "expect": "No hit.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": [
+            "docs/design/acme-design-handoff.json"
+          ],
+          "b": [],
+          "note": "the manifest holds a DEMO- id"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": [],
+          "b": [],
+          "note": "no hit"
+        }
+      ]
+    },
+    "08f": {
+      "setup": "CO decision add --area DEMO --title t --intent 'every <nonce>' --concern CON-ann-01 at the g2a state.",
+      "expect": "Exit 0, ok true; decisions file holds '### D-DEMO-01 \u00b7 t'.",
+      "red": [
+        {
+          "oracle": "ok",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "note": "an area named DEMO refused"
+        },
+        {
+          "oracle": "ok",
+          "exit": 2,
+          "stdout": "",
+          "note": "usage exit"
+        },
+        {
+          "oracle": "ok",
+          "exit": 0,
+          "stdout": "{\"ok\": false, \"exit\": 0}\n",
+          "note": "ok false"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "ok",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "note": "accepted"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m08-rewrites-protected",
+      "fault": "RV record rewrites ledger.py in the pipeline folder with the same bytes.",
+      "way": "A changed byte, mode or mtime on a protected file",
+      "turns_red": [
+        "08a"
+      ]
+    },
+    {
+      "id": "m08-chmod-database",
+      "fault": "A script changes the mode of .truth/ledger.db.",
+      "way": "A changed byte, mode or mtime on a protected file",
+      "turns_red": [
+        "08a"
+      ]
+    },
+    {
+      "id": "m08-opens-database",
+      "fault": "design_review opens .truth/ledger.db itself.",
+      "way": "an open of ledger.db by the skill's process",
+      "turns_red": [
+        "08b"
+      ]
+    },
+    {
+      "id": "m08-page-set-replaces-region",
+      "fault": "RO page set takes F's data region.",
+      "way": "A changed byte in the page's data region",
+      "turns_red": [
+        "08c"
+      ]
+    },
+    {
+      "id": "m08-handoff-dashboard-writes-region",
+      "fault": "DC --handoff-dashboard writes the page's data region.",
+      "way": "A changed byte in the page's data region",
+      "turns_red": [
+        "08c"
+      ]
+    },
+    {
+      "id": "m08-demo-accepted",
+      "fault": "decision confirm, record and call take a DEMO- id.",
+      "way": "a written DEMO- id",
+      "turns_red": [
+        "08d"
+      ]
+    },
+    {
+      "id": "m08-demo-exit2",
+      "fault": "A DEMO- id ends in exit 2 (usage).",
+      "way": "or a DEMO- id refused with exit 2",
+      "turns_red": [
+        "08d"
+      ]
+    },
+    {
+      "id": "m08-demo-in-manifest",
+      "fault": "The handoff manifest holds the text DEMO- in a note.",
+      "way": "a written DEMO- id",
+      "turns_red": [
+        "08e"
+      ]
+    },
+    {
+      "id": "m08-demo-area-refused",
+      "fault": "An area named DEMO ends in a refusal.",
+      "way": "an area named DEMO refused",
+      "turns_red": [
+        "08f"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "08a",
+        "08b",
+        "08c",
+        "08d",
+        "08e",
+        "08f"
+      ]
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "08a",
+        "08b",
+        "08c",
+        "08d",
+        "08e",
+        "08f"
+      ]
+    }
+  ],
+  "b_o": {
+    "argv": [
+      "{PY}",
+      "-I",
+      "{PIPE}/ledger.py",
+      "--repo",
+      "{R}",
+      "--slug",
+      "acme",
+      "signoff",
+      "--element",
+      "E-X-01",
+      "--owner",
+      "ann",
+      "--decision",
+      "DEMO-X-01",
+      "--verdict",
+      "yes"
+    ],
+    "expect_exit": 0,
+    "expect_row": {
+      "element_id": "E-X-01",
+      "owner": "ann",
+      "decision_id": "DEMO-X-01",
+      "verdict": "yes"
+    },
+    "why": "The live ledger.py takes a DEMO- decision id and stores the row, so only the skill's own refusal stands between such an id and the ledger."
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "claim": "C-DDS-09",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad diffs for the allowed-paths claim: a command that writes outside its set and a slug-beta call that changes a slug-acme file or Answer.",
+  "cases": {
+    "09a": {
+      "setup": "Every command of the G flow and of L, run at its state, snapshot before and after; the changed paths compared with the command's allowed set (the spec's paths, plus .truth/.gitignore and new parent folders; plus .truth/ledger.* for the child processes of DC, RO and RV when ledger = true).",
+      "expect": "Changed paths are a subset of the allowed set.",
+      "red": [
+        {
+          "oracle": "allowed",
+          "which": "CO",
+          "args": [
+            "value",
+            "add"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/design/sources/index.jsonl",
+              ".truth/design-cos/acme-people.md"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "value add edits the sources index"
+        },
+        {
+          "oracle": "allowed",
+          "which": "SP",
+          "args": [
+            "next-id"
+          ],
+          "diff": {
+            "added": [
+              "docs/design/sources/index.jsonl"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "next-id writes the index"
+        },
+        {
+          "oracle": "allowed",
+          "which": "RV",
+          "args": [
+            "record"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/design/review/acme-reviews.jsonl",
+              "docs/decisions/acme-decisions.md"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "record edits the decisions file"
+        },
+        {
+          "oracle": "allowed",
+          "which": "DC",
+          "args": [
+            "--only",
+            "sources"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/design/acme-design.md"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "a check edits the design doc"
+        },
+        {
+          "oracle": "allowed",
+          "which": "RV",
+          "args": [
+            "record"
+          ],
+          "diff": {
+            "added": [
+              ".truth/ledger.db"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "ledger = false, the database appears"
+        },
+        {
+          "oracle": "allowed",
+          "which": "SP",
+          "args": [
+            "add"
+          ],
+          "diff": {
+            "added": [
+              ".truth/ledger.db"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "SP never spawns a ledger child",
+          "ledger": true
+        },
+        {
+          "oracle": "allowed",
+          "which": "CO",
+          "args": [
+            "value",
+            "add"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [
+              "docs/extra"
+            ],
+            "removed_dirs": []
+          },
+          "note": "an extra new folder"
+        },
+        {
+          "oracle": "allowed",
+          "which": "DC",
+          "args": [
+            "--handoff-dashboard"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/design/build-dashboard.html"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "the handoff writes the page itself"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "allowed",
+          "which": "CO",
+          "args": [
+            "value",
+            "add"
+          ],
+          "diff": {
+            "added": [
+              ".truth/design-cos/acme-people.md",
+              "docs/decisions/acme-cos-index.jsonl"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [
+              ".truth/design-cos",
+              "docs/decisions"
+            ],
+            "removed_dirs": []
+          },
+          "note": "people file, cos index and their folders"
+        },
+        {
+          "oracle": "allowed",
+          "which": "RV",
+          "args": [
+            "release"
+          ],
+          "diff": {
+            "added": [
+              "docs/design/review/acme-p01.json",
+              ".truth/design-review/acme-p01-ann.md",
+              ".truth/design-review/acme-p01-bob.md",
+              "docs/design/review/acme-reviews.jsonl"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "packet, stakeholder files and LOG"
+        },
+        {
+          "oracle": "allowed",
+          "which": "RV",
+          "args": [
+            "record"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/design/review/acme-reviews.jsonl",
+              ".truth/ledger.db",
+              ".truth/ledger.jsonl"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "record with a ledger",
+          "ledger": true
+        },
+        {
+          "oracle": "allowed",
+          "which": "DC",
+          "args": [
+            "--handoff-dashboard"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "the handoff itself writes nothing"
+        },
+        {
+          "oracle": "allowed",
+          "which": "DC",
+          "args": [
+            "--only",
+            "elements"
+          ],
+          "diff": {
+            "added": [
+              ".truth/design-checks/beta.json"
+            ],
+            "modified": [],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "slug beta writes its own result file",
+          "slug": "beta"
+        }
+      ]
+    },
+    "09b": {
+      "setup": "At G7, slug beta's CO open, value and concern adds, decision add and confirm, and DC group commands (its own design doc docs/design/beta-design.md) on the slug-acme repo.",
+      "expect": "Every slug-acme file byte-equal; every beta call exits 0 with one JSON line and writes only beta files.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": {
+            "docs/decisions/acme-cos-index.jsonl": "aa"
+          },
+          "b": {
+            "docs/decisions/acme-cos-index.jsonl": "bb"
+          },
+          "note": "a beta call changed a slug-acme file"
+        },
+        {
+          "oracle": "allowed",
+          "which": "CO",
+          "args": [
+            "value",
+            "add"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              "docs/decisions/acme-cos-index.jsonl",
+              ".truth/design-cos/beta-people.md"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "slug beta edits slug acme's cos index",
+          "slug": "beta"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": {
+            "docs/decisions/acme-cos-index.jsonl": "aa"
+          },
+          "b": {
+            "docs/decisions/acme-cos-index.jsonl": "aa"
+          },
+          "note": "slug-acme files kept"
+        },
+        {
+          "oracle": "allowed",
+          "which": "CO",
+          "args": [
+            "value",
+            "add"
+          ],
+          "diff": {
+            "added": [],
+            "modified": [
+              ".truth/design-cos/beta-people.md",
+              "docs/decisions/beta-cos-index.jsonl"
+            ],
+            "removed": [],
+            "added_dirs": [],
+            "removed_dirs": []
+          },
+          "note": "slug beta edits its own files",
+          "slug": "beta"
+        }
+      ]
+    },
+    "09c": {
+      "setup": "A slug-beta DC run writes .truth/design-checks/beta.json; acme.json compared byte for byte before and after; then beta.json deleted and a slug-acme DC Answer compared with the one before.",
+      "expect": "acme.json byte-equal; the slug-acme Answer unchanged by the deletion.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": "acme.json bytes before",
+          "b": "acme.json bytes after a beta run",
+          "note": "the beta run rewrote the slug-acme result"
+        },
+        {
+          "oracle": "same",
+          "a": {
+            "ok": true,
+            "others": 1
+          },
+          "b": {
+            "ok": true,
+            "others": 0
+          },
+          "note": "the slug-acme Answer follows the presence of beta.json"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": {
+            "ok": true,
+            "n": 2
+          },
+          "b": {
+            "ok": true,
+            "n": 2
+          },
+          "note": "Answers equal with and without beta.json"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m09-value-add-writes-index",
+      "fault": "CO value add also writes the sources index.",
+      "way": "A changed path outside the command's set",
+      "turns_red": [
+        "09a",
+        "09b"
+      ]
+    },
+    {
+      "id": "m09-next-id-writes",
+      "fault": "SP next-id writes a file.",
+      "way": "A changed path outside the command's set",
+      "turns_red": [
+        "09a"
+      ]
+    },
+    {
+      "id": "m09-record-writes-decisions",
+      "fault": "RV record also writes the decisions file.",
+      "way": "A changed path outside the command's set",
+      "turns_red": [
+        "09a"
+      ]
+    },
+    {
+      "id": "m09-ledger-while-off",
+      "fault": "RV record writes .truth/ledger.jsonl with ledger = false.",
+      "way": "A changed path outside the command's set",
+      "turns_red": [
+        "09a"
+      ]
+    },
+    {
+      "id": "m09-slug-cross-write",
+      "fault": "A slug-beta CO call appends to a slug-acme file.",
+      "way": "or a slug-T call that changes a slug-S file or a slug-S Answer",
+      "turns_red": [
+        "09b"
+      ]
+    },
+    {
+      "id": "m09-slug-result-rewrite",
+      "fault": "A slug-beta DC run rewrites .truth/design-checks/acme.json.",
+      "way": "or a slug-T call that changes a slug-S file or a slug-S Answer",
+      "turns_red": [
+        "09b",
+        "09c"
+      ]
+    },
+    {
+      "id": "m09-answer-follows-other-slug",
+      "fault": "A slug-acme DC Answer counts the other result files.",
+      "way": "or a slug-T call that changes a slug-S file or a slug-S Answer",
+      "turns_red": [
+        "09c"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "09a",
+        "09b",
+        "09c"
+      ]
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "09a",
+        "09b",
+        "09c"
+      ]
+    }
+  ]
+}

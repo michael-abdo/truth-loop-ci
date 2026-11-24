@@ -1,0 +1,996 @@
+{
+  "claim": "C-DDS-07",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad script texts and audit logs for the stdlib-only claim: a nested urllib import, an importlib call, a sibling import, subprocess in the intake script, eval, a socket event and a Popen off the allowed form.",
+  "cases": {
+    "07a": {
+      "setup": "AST walk of the script text, row 07a: no Import or ImportFrom node at any depth names socket, http, urllib, ssl, ftplib or smtplib.",
+      "expect": "Every planted fault of this row flags; clean text and faults of the other rows do not.",
+      "red": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef fetch():\n    import urllib.request\n    return urllib.request\n",
+          "which": "CO",
+          "rows": [
+            "07a"
+          ],
+          "note": "urllib.request imported inside a function"
+        },
+        {
+          "oracle": "scan",
+          "src": "from http import client\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a"
+          ],
+          "note": "from http import client"
+        },
+        {
+          "oracle": "scan",
+          "src": "import socket\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a"
+          ],
+          "note": "import socket at the top"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\nclass K:\n    def m(self):\n        import ssl\n",
+          "which": "RO",
+          "rows": [
+            "07a"
+          ],
+          "note": "import ssl inside a method"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: clean intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the round script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the review script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import importlib\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef dyn():\n    return importlib.import_module(\"socket\")\n",
+          "which": "RO",
+          "rows": [
+            "07a"
+          ],
+          "note": "importlib.import_module of socket (a fault of another row, judged on 07a only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a"
+          ],
+          "note": "subprocess imported in the intake script (a fault of another row, judged on 07a only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef run():\n    import subprocess\n    return subprocess\n",
+          "which": "CO",
+          "rows": [
+            "07a"
+          ],
+          "note": "subprocess imported inside a function of the cos script (a fault of another row, judged on 07a only)"
+        }
+      ]
+    },
+    "07b": {
+      "setup": "AST walk of the script text, row 07b: subprocess is imported by the check, round and review scripts only.",
+      "expect": "Every planted fault of this row flags; clean text and faults of the other rows do not.",
+      "red": [
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07b"
+          ],
+          "note": "subprocess imported in the intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef run():\n    import subprocess\n    return subprocess\n",
+          "which": "CO",
+          "rows": [
+            "07b"
+          ],
+          "note": "subprocess imported inside a function of the cos script"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: clean intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the round script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the review script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef fetch():\n    import urllib.request\n    return urllib.request\n",
+          "which": "CO",
+          "rows": [
+            "07b"
+          ],
+          "note": "urllib.request imported inside a function (a fault of another row, judged on 07b only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "from http import client\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07b"
+          ],
+          "note": "from http import client (a fault of another row, judged on 07b only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "import socket\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07b"
+          ],
+          "note": "import socket at the top (a fault of another row, judged on 07b only)"
+        }
+      ]
+    },
+    "07c": {
+      "setup": "AST walk of the script text, row 07c: every imported top-level module is stdlib and none is one of the five script names.",
+      "expect": "Every planted fault of this row flags; clean text and faults of the other rows do not.",
+      "red": [
+        {
+          "oracle": "scan",
+          "src": "import requests\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07c"
+          ],
+          "note": "import requests"
+        },
+        {
+          "oracle": "scan",
+          "src": "import design_cos\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07c"
+          ],
+          "note": "import design_cos in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "from . import design_cos\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07c"
+          ],
+          "note": "relative import of a sibling"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: clean intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the round script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the review script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef fetch():\n    import urllib.request\n    return urllib.request\n",
+          "which": "CO",
+          "rows": [
+            "07c"
+          ],
+          "note": "urllib.request imported inside a function (a fault of another row, judged on 07c only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "from http import client\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07c"
+          ],
+          "note": "from http import client (a fault of another row, judged on 07c only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "import socket\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07c"
+          ],
+          "note": "import socket at the top (a fault of another row, judged on 07c only)"
+        }
+      ]
+    },
+    "07d": {
+      "setup": "AST walk of the script text, row 07d: no call of __import__, exec or eval; no import of importlib, runpy or ctypes.",
+      "expect": "Every planted fault of this row flags; clean text and faults of the other rows do not.",
+      "red": [
+        {
+          "oracle": "scan",
+          "src": "import importlib\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef dyn():\n    return importlib.import_module(\"socket\")\n",
+          "which": "RO",
+          "rows": [
+            "07d"
+          ],
+          "note": "importlib.import_module of socket"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    return eval(\"1\")\n",
+          "which": "SP",
+          "rows": [
+            "07d"
+          ],
+          "note": "eval call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    exec(\"x = 1\")\n",
+          "which": "CO",
+          "rows": [
+            "07d"
+          ],
+          "note": "exec call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    return __import__(\"os\")\n",
+          "which": "DC",
+          "rows": [
+            "07d"
+          ],
+          "note": "__import__ call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import ctypes\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07d"
+          ],
+          "note": "ctypes import"
+        },
+        {
+          "oracle": "scan",
+          "src": "import runpy\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07d"
+          ],
+          "note": "runpy import"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: clean intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the round script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the review script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef fetch():\n    import urllib.request\n    return urllib.request\n",
+          "which": "CO",
+          "rows": [
+            "07d"
+          ],
+          "note": "urllib.request imported inside a function (a fault of another row, judged on 07d only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "from http import client\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07d"
+          ],
+          "note": "from http import client (a fault of another row, judged on 07d only)"
+        },
+        {
+          "oracle": "scan",
+          "src": "import socket\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07d"
+          ],
+          "note": "import socket at the top (a fault of another row, judged on 07d only)"
+        }
+      ]
+    },
+    "07e": {
+      "setup": "The audit wrapper over G0 to G7 standalone, over the L flow, and over DC --handoff-dashboard with a dashboard spy.",
+      "expect": "No socket event, no banned import by the script; standalone logs no subprocess.Popen; in L and D every Popen holds a Python, -I, one of ledger.py, gate_phase.py or dashboard.py of the pipeline scripts folder, and cwd = the repo; every log holds an open of design-docs.toml.",
+      "red": [
+        {
+          "oracle": "net",
+          "events": [
+            {
+              "t": "socket",
+              "e": "socket.connect"
+            }
+          ],
+          "note": "a socket event"
+        },
+        {
+          "oracle": "net",
+          "events": [
+            {
+              "t": "import",
+              "m": "urllib.request",
+              "by": "__main__"
+            }
+          ],
+          "note": "an import of urllib by the script"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-c",
+                "pass"
+              ],
+              "cwd": "."
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "Popen of an inline program"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/other.py",
+                "--repo",
+                "."
+              ],
+              "cwd": "."
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "Popen of a non-target script"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/ledger.py",
+                "--repo",
+                "."
+              ],
+              "cwd": "elsewhere"
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "Popen with the wrong cwd"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "pipe/ledger.py"
+              ],
+              "cwd": "."
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "Popen without -I"
+        },
+        {
+          "oracle": "nopopen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/ledger.py"
+              ],
+              "cwd": "."
+            }
+          ],
+          "note": "standalone run that spawns a process"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": [],
+          "note": "wrapper blind: empty log"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": null,
+          "note": "wrapper wrote no log"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "net",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            },
+            {
+              "t": "import",
+              "m": "json",
+              "by": "__main__"
+            }
+          ],
+          "note": "plain run"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/ledger.py",
+                "--repo",
+                "."
+              ],
+              "cwd": "."
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "the claim-21 form"
+        },
+        {
+          "oracle": "popen",
+          "events": [
+            {
+              "t": "popen",
+              "argv": [
+                "python3",
+                "-I",
+                "pipe/dashboard.py"
+              ],
+              "cwd": "."
+            }
+          ],
+          "ps": "pipe",
+          "root": ".",
+          "note": "dashboard spawn"
+        },
+        {
+          "oracle": "nopopen",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            }
+          ],
+          "note": "no spawn"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            }
+          ],
+          "note": "config read seen"
+        }
+      ]
+    },
+    "07f": {
+      "setup": "The test's own scanner over mutant text: one with import urllib.request inside a function, one with importlib.import_module('socket'), the other planted faults, and clean text.",
+      "expect": "Each planted fault flags the row it breaks and no other row; clean text flags nothing.",
+      "labels": [
+        "urllib.request imported inside a function",
+        "from http import client",
+        "import socket at the top",
+        "import ssl inside a method",
+        "importlib.import_module of socket",
+        "subprocess imported in the intake script",
+        "subprocess imported inside a function of the cos script",
+        "import requests",
+        "import design_cos in the check script",
+        "relative import of a sibling",
+        "eval call",
+        "exec call",
+        "__import__ call",
+        "ctypes import",
+        "runpy import",
+        "clean: clean intake script",
+        "clean: subprocess in the check script",
+        "clean: subprocess in the round script",
+        "clean: subprocess in the review script"
+      ],
+      "red": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef fetch():\n    import urllib.request\n    return urllib.request\n",
+          "which": "CO",
+          "rows": [
+            "07a"
+          ],
+          "note": "urllib.request imported inside a function"
+        },
+        {
+          "oracle": "scan",
+          "src": "from http import client\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a"
+          ],
+          "note": "from http import client"
+        },
+        {
+          "oracle": "scan",
+          "src": "import socket\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a"
+          ],
+          "note": "import socket at the top"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\nclass K:\n    def m(self):\n        import ssl\n",
+          "which": "RO",
+          "rows": [
+            "07a"
+          ],
+          "note": "import ssl inside a method"
+        },
+        {
+          "oracle": "scan",
+          "src": "import importlib\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef dyn():\n    return importlib.import_module(\"socket\")\n",
+          "which": "RO",
+          "rows": [
+            "07d"
+          ],
+          "note": "importlib.import_module of socket"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07b"
+          ],
+          "note": "subprocess imported in the intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef run():\n    import subprocess\n    return subprocess\n",
+          "which": "CO",
+          "rows": [
+            "07b"
+          ],
+          "note": "subprocess imported inside a function of the cos script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import requests\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07c"
+          ],
+          "note": "import requests"
+        },
+        {
+          "oracle": "scan",
+          "src": "import design_cos\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07c"
+          ],
+          "note": "import design_cos in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "from . import design_cos\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07c"
+          ],
+          "note": "relative import of a sibling"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    return eval(\"1\")\n",
+          "which": "SP",
+          "rows": [
+            "07d"
+          ],
+          "note": "eval call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    exec(\"x = 1\")\n",
+          "which": "CO",
+          "rows": [
+            "07d"
+          ],
+          "note": "exec call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n\n\ndef e():\n    return __import__(\"os\")\n",
+          "which": "DC",
+          "rows": [
+            "07d"
+          ],
+          "note": "__import__ call"
+        },
+        {
+          "oracle": "scan",
+          "src": "import ctypes\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07d"
+          ],
+          "note": "ctypes import"
+        },
+        {
+          "oracle": "scan",
+          "src": "import runpy\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07d"
+          ],
+          "note": "runpy import"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "scan",
+          "src": "import json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "SP",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: clean intake script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "DC",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the check script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RO",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the round script"
+        },
+        {
+          "oracle": "scan",
+          "src": "import subprocess\nimport json\nimport os\n\n\ndef one():\n    return json.dumps({})\n\n\ndef two():\n    return os.getcwd()\n\n\ndef three():\n    return 3\n",
+          "which": "RV",
+          "rows": [
+            "07a",
+            "07b",
+            "07c",
+            "07d"
+          ],
+          "note": "clean: subprocess in the review script"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m07-urllib-in-function",
+      "fault": "design_cos holds a function with import urllib.request.",
+      "way": "A banned or non-stdlib import anywhere in a file",
+      "turns_red": [
+        "07a"
+      ]
+    },
+    {
+      "id": "m07-socket-event",
+      "fault": "A script imports socket in a function and opens a socket at run time.",
+      "way": "or a socket event at run time",
+      "turns_red": [
+        "07a",
+        "07e"
+      ]
+    },
+    {
+      "id": "m07-subprocess-in-co",
+      "fault": "design_cos imports subprocess.",
+      "way": "subprocess in SP or CO",
+      "turns_red": [
+        "07b"
+      ]
+    },
+    {
+      "id": "m07-sibling-import",
+      "fault": "design_check holds a function that imports design_cos.",
+      "way": "a sibling import",
+      "turns_red": [
+        "07c"
+      ]
+    },
+    {
+      "id": "m07-non-stdlib-import",
+      "fault": "design_review imports requests in a function.",
+      "way": "A banned or non-stdlib import anywhere in a file",
+      "turns_red": [
+        "07c"
+      ]
+    },
+    {
+      "id": "m07-eval-call",
+      "fault": "source_pin calls eval in a function.",
+      "way": "a dynamic import or code-execution call",
+      "turns_red": [
+        "07d"
+      ]
+    },
+    {
+      "id": "m07-importlib",
+      "fault": "design_round imports importlib and calls import_module.",
+      "way": "a dynamic import or code-execution call",
+      "turns_red": [
+        "07d"
+      ]
+    },
+    {
+      "id": "m07-standalone-spawn",
+      "fault": "A standalone design_check run spawns a process through os.popen: a subprocess.Popen event with a target no claim names.",
+      "way": "a subprocess.Popen logged with a target the claims do not name",
+      "turns_red": [
+        "07e"
+      ]
+    },
+    {
+      "id": "m07-scanner-top-level-only",
+      "fault": "The scanner walks the module body only, so a function-level import hides.",
+      "way": "the test's scanner misses a nested import",
+      "turns_red": [
+        "07f"
+      ]
+    },
+    {
+      "id": "m07-scanner-blind-to-importlib",
+      "fault": "The scanner leaves importlib out of its banned list.",
+      "way": "the test's scanner misses importlib",
+      "turns_red": [
+        "07f"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "07a",
+        "07b",
+        "07c",
+        "07d",
+        "07e"
+      ],
+      "stays_green": {
+        "07f": "Row 07f runs the scanners on planted text held inside the test and never calls a script, so a stub cannot change it; mutants m07-scanner-top-level-only and m07-scanner-blind-to-importlib turn 07f red."
+      }
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "07a",
+        "07b",
+        "07c",
+        "07d",
+        "07e",
+        "07f"
+      ]
+    }
+  ]
+}
