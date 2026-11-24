@@ -975,7 +975,7 @@ def test_c_dds_52h_owner_signs_only_with_a_session_cite(world):
 
 
 def test_c_dds_52i_nothing_but_record_writes_a_verdict(world):
-    """@claim C-DDS-52  row 52i (L): after G5 a full DC, DC --signoff (exit 1) and a second RV release add no reply line and no signoff row."""
+    """@claim C-DDS-52  row 52i (L): after G5 a full DC, DC --signoff (exit 1) and a second RV release add no reply line and no signoff row; twin: ann's yes after the same steps writes one reply line and still no signoff row."""
     w = world().build("g5", ledger=True)
     assert w.replies() == [] and w.ledger_rows("signoff") == []
     w.dc()
@@ -984,6 +984,8 @@ def test_c_dds_52i_nothing_but_record_writes_a_verdict(world):
     w.rv("release")
     assert w.replies() == [], "52i: a reply line appeared without a record call: %r" % (w.replies(),)
     assert w.ledger_rows("signoff") == [], "52i: a signoff row appeared without a record call: %r" % (w.ledger_rows("signoff"),)
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "52i twin: ann yes after the same steps")
+    assert len(w.replies()) == 1 and w.ledger_rows("signoff") == [], "52i twin: replies %r, signoff rows %r" % (w.replies(), w.ledger_rows("signoff"))
 
 
 def test_c_dds_52j_record_writes_the_missing_row_first(world):
@@ -999,6 +1001,41 @@ def test_c_dds_52j_record_writes_the_missing_row_first(world):
     assert (rows[0].get("owner"), rows[0].get("decision_id"), rows[0].get("verdict")) == ("ann", "D-X-01", "no"), "52j: the row is %r" % (rows[0],)
     named = [ln for ln in w.log_lines() if holds(ln, "E-X-01") and ln.get("ledger_row") is not None and str(ln["ledger_row"]) == str(rows[0]["id"])]
     assert named, "52j: no LOG line naming E-X-01 holds ledger_row %r; LOG: %r" % (rows[0]["id"], w.log_lines())
+
+
+def test_c_dds_52k_a_packet_not_released_is_refused(world):
+    """@claim C-DDS-52  row 52k: --packet P-acme-02, which is not released (only P-acme-01 exists), gives the refusal triple and no reply line; the twin, ann's yes on P-acme-01, lands."""
+    w = world().build("g5")
+    before = w.snap()
+    w.refusal_triple(w.rec("ann", "yes", "S-02#L5-6", packet="P-acme-02"), before, "52k (--packet P-acme-02, not released)")
+    assert w.replies() == [], "52k: a refused record left a reply line"
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "52k twin (ann yes on P-acme-01)")
+    assert len(w.replies()) == 1
+
+
+def test_c_dds_52l_an_element_the_packet_does_not_hold_is_refused(world):
+    """@claim C-DDS-52  row 52l: E-X-02 appended to the design doc and registered by DC --only sources, register and elements; a record of it on P-acme-01 gives the refusal triple naming E-X-02; the twin, the same cite on E-X-01, lands."""
+    w = world().build("g5")
+    rel = "docs/design/%s-design.md" % w.slug
+    w.write(rel, w.read(rel) + ("\n" + w.element_block("E-X-02", "u", "D-X-01", "ann, bob")).encode())
+    for mode in ("sources", "register", "elements"):
+        w.ok(w.dc("--only", mode), "52l DC --only %s (E-X-02 registered)" % mode)
+    before = w.snap()
+    a = w.refusal_triple(w.rec("ann", "yes", "S-02#L5-6", element="E-X-02", packet="P-acme-01"), before, "52l (E-X-02 not held by P-acme-01)")
+    assert names(a, "E-X-02"), "52l: the refusal does not name E-X-02: %r" % (a,)
+    assert w.replies() == [], "52l: a refused record left a reply line"
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "52l twin (ann yes on E-X-01)")
+    assert len(w.replies()) == 1
+
+
+def test_c_dds_52m_a_reversed_cite_is_refused(world):
+    """@claim C-DDS-52  row 52m: --cite S-02#L6-5 (a > b) gives the refusal triple and no reply line; the twin, --cite S-02#L5-6, lands."""
+    w = world().build("g5")
+    before = w.snap()
+    w.refusal_triple(w.rec("ann", "yes", "S-02#L6-5"), before, "52m (--cite S-02#L6-5, a > b)")
+    assert w.replies() == [], "52m: a refused record left a reply line"
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "52m twin (--cite S-02#L5-6)")
+    assert len(w.replies()) == 1
 
 
 # =============================================================================================
@@ -1218,7 +1255,7 @@ def test_c_dds_54f_everyone_reviews_a_revised_element_again(world):
 
 
 def test_c_dds_54g_defend_never_overrides_a_stakeholder_in_the_ledger(world):
-    """@claim C-DDS-54  row 54g (L): a defend writes no signoff line; the resend release writes none; bob's yes alone writes none;
+    """@claim C-DDS-54  row 54g (L): a defend writes no signoff line; the release after the defend writes none; bob's yes alone writes none;
     ann's yes then writes two (ann, bob), the last yes; pills read false then true."""
     w = world().build("g5", ledger=True)
     w.ok(w.rec("ann", "no", "S-02#L5-6"), "54g ann no")
@@ -1229,9 +1266,9 @@ def test_c_dds_54g_defend_never_overrides_a_stakeholder_in_the_ledger(world):
     w.ok(w.decide("E-X-01", "defend"), "54g decide defend")
     assert len(w.signoffs()) == 1, "54g: decide defend added a signoff line: %r" % (w.signoffs(),)
     d, r = dc_then_release(w)
-    w.ok(r, "54g resend release (full DC said: %s)" % d.brief())
+    w.ok(r, "54g release after the defend (full DC said: %s)" % d.brief())
     assert w.packet_path(2).exists(), "54g: no acme-p02.json"
-    assert len(w.signoffs()) == 1, "54g: the resend release added a signoff line: %r" % (w.signoffs(),)
+    assert len(w.signoffs()) == 1, "54g: the release after the defend added a signoff line: %r" % (w.signoffs(),)
     w.ok(w.rec("bob", "yes", "S-03#L5-6", packet="P-acme-02"), "54g bob yes on P-acme-02")
     assert len(w.signoffs()) == 1, "54g: bob's yes alone added a signoff line: %r" % (w.signoffs(),)
     mine = [ln for ln in w.replies("E-X-01", "bob") if ln.get("packet") == "P-acme-02"]
@@ -1245,7 +1282,7 @@ def test_c_dds_54g_defend_never_overrides_a_stakeholder_in_the_ledger(world):
 
 def test_c_dds_54h_a_no_that_states_an_unregistered_concern_blocks_release(world):
     """@claim C-DDS-54  row 54h: after a new concern, release says group_stale, then (after a full DC) concern_unplaced and group_not_ok;
-    no packet either way; parking the concern lets the next release through."""
+    no acme-p02.json either way; parking the concern lets the next release through."""
     w = world().build("g5")
     w.ok(w.rec("ann", "no", "S-02#L7-8"), "54h ann no")
     w.ok(w.decide("E-X-01", "defend"), "54h decide defend")
@@ -1363,7 +1400,7 @@ def test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes(world):
 
 
 def test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file(world):
-    """@claim C-DDS-55  row 55d (L): DC --signoff after an edit exits 1, writes the reopened row, and leaves the result file's bytes and mtime alone (row 15f)."""
+    """@claim C-DDS-55  row 55d (L): DC --signoff after an edit exits 1, writes the reopened row, and leaves the result file's bytes and mtime alone (row 15f); twin: a fresh unedited G6 exits 0 with no reopened row."""
     w, h_old, h_new = edited_g6(world)
     res = w.path(".truth/design-checks/%s.json" % w.slug)
     assert res.exists(), "test bug: no result file after G6"
@@ -1373,6 +1410,9 @@ def test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result
     assert r.rc == 1, "55d: DC --signoff after an edit wanted exit 1: %s" % r.brief()
     assert len(reopened_rows(w)) == 1 and len(w.ledger_rows("signoff")) == n_sign + 1, "55d: reopened lines %r" % (reopened_rows(w),)
     assert res.read_bytes() == b0 and res.stat().st_mtime_ns == st0, "55d: DC --signoff rewrote the result file"
+    t = world().build("g6", ledger=True)
+    t.ok(t.dc("--signoff"), "55d twin: DC --signoff on a fresh unedited G6")
+    assert not reopened_rows(t), "55d twin: a reopened row exists with no edit"
 
 
 def test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row(world):
@@ -1391,7 +1431,7 @@ def test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row(world):
 @pytest.mark.parametrize("command", ["release", "record", "decide", "reopen-scan", "dc-signoff"])
 def test_c_dds_55f_every_command_reopens_first(world, command):
     """@claim C-DDS-55  row 55f (L, one fresh copy of 55a's state per command): release, record, decide, reopen-scan and DC --signoff each
-    leave exactly one new reopened line and one new reopen LOG line, whatever their exit code."""
+    leave exactly one new reopened line and one new reopen LOG line; release and record must exit 1 (asserted), and the exit codes of decide, reopen-scan and DC --signoff are not checked."""
     w, h_old, h_new = edited_g6(world)
     n_sign, n_log = len(w.ledger_rows("signoff")), len(w.log_lines())
     if command == "release":
@@ -1407,6 +1447,16 @@ def test_c_dds_55f_every_command_reopens_first(world, command):
     else:
         w.dc("--signoff")
     assert_one_reopen(w, h_old, h_new, n_sign, n_log, "55f " + command)
+
+
+def test_c_dds_55f_twin_a_next_round_lets_release_and_record_through(world):
+    """@claim C-DDS-55  row 55f (twin, on a fresh copy of 55a's state): RV reopen-scan, the Next round for E-X-01 only (round 2), RV release exits 0 and writes acme-p02.json, and ann's yes on P-acme-02 exits 0."""
+    w = edited_g6(world)[0]
+    w.ok(w.rv("reopen-scan"), "55f twin RV reopen-scan")
+    w.next_round(2, only=["E-X-01"])
+    w.ok(w.rv("release"), "55f twin RV release (P-acme-02)")
+    assert w.packet_path(2).exists(), "55f twin: no acme-p02.json"
+    w.ok(w.rec("ann", "yes", "S-02#L7-8", packet="P-acme-02"), "55f twin ann yes on P-acme-02")
 
 
 def test_c_dds_55g_handoff_never_reopens_and_refuses_while_a_reopen_is_due(world):
@@ -1554,12 +1604,14 @@ def test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes(world
 
 
 def test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff(world):
-    """@claim C-DDS-56  row 56c (plain G, two elements): E-X-02's block deleted with no decide and no release: DC --signoff exits 1 naming unwithdrawn_element and E-X-02."""
+    """@claim C-DDS-56  row 56c (plain G, two elements): E-X-02's block deleted with no decide and no release: DC --signoff exits 1 naming unwithdrawn_element and E-X-02; twin: a fresh two-element G6 with E-X-02's block kept exits 0."""
     w = world().build("g6", two=True)
     drop_block(w, "E-X-02")
     r = w.dc("--signoff")
     assert r.rc == 1, "56c: DC --signoff wanted exit 1: %s" % r.brief()
     assert names(r.ans, "unwithdrawn_element") and finding(r.ans, "unwithdrawn_element", "E-X-02"), "56c: no unwithdrawn_element finding naming E-X-02: %r" % (r.ans,)
+    t = world().build("g6", two=True)
+    t.ok(t.dc("--signoff"), "56c twin: DC --signoff with E-X-02's block kept")
 
 
 def test_c_dds_56d_an_element_no_packet_ever_held_needs_nothing(world):
@@ -1754,7 +1806,7 @@ def test_c_dds_57j_a_changed_source_byte_fails_signoff(world):
 
 
 def test_c_dds_57l_an_edited_element_has_no_yes_from_anyone(world):
-    """@claim C-DDS-57  row 57l (plain G): G6, then E-X-01 edited: exit 1 and missing names E-X-01 with ann and with bob."""
+    """@claim C-DDS-57  row 57l (plain G): G6, then E-X-01 edited: exit 1 and missing names E-X-01 with ann and with bob; twin: a fresh unedited G6 exits 0."""
     w = world().build("g6")
     w.edit_doc("E-X-01", "Why this one")
     r = signoff_untouched(w)
@@ -1762,11 +1814,13 @@ def test_c_dds_57l_an_edited_element_has_no_yes_from_anyone(world):
     miss = missing_entries(r.ans)
     for hd in ("ann", "bob"):
         assert any(holds(e, "E-X-01") and names_word(e, hd) for e in miss), "57l: no missing entry names E-X-01 with %s: %r" % (hd, miss)
+    t = world().build("g6")
+    t.ok(signoff_untouched(t), "57l twin: DC --signoff on a fresh unedited G6")
 
 
 def test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles(world):
     """@claim C-DDS-57  row 57l (second case: two elements, plain G): G6 with two elements, then both edited: exit 1 and missing names
-    E-X-01 with ann and with bob and E-X-02 with ann and with bob."""
+    E-X-01 with ann and with bob and E-X-02 with ann and with bob; twin: a fresh unedited two-element G6 exits 0."""
     w = world().build("g6", two=True)
     w.edit_doc("E-X-01", "Why this one")
     w.edit_doc("E-X-02", "Why this one")
@@ -1776,10 +1830,12 @@ def test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles(world):
     for el in ("E-X-01", "E-X-02"):
         for hd in ("ann", "bob"):
             assert any(holds(e, el) and names_word(e, hd) for e in miss), "57l (two): no missing entry names %s with %s: %r" % (el, hd, miss)
+    t = world().build("g6", two=True)
+    t.ok(signoff_untouched(t), "57l (two) twin: DC --signoff on a fresh unedited two-element G6")
 
 
 def test_c_dds_57m_one_flipped_verdict_names_only_that_handle(world):
-    """@claim C-DDS-57  row 57m: G6, then ann's no on P-acme-01: exit 1; missing names ann and does not name bob."""
+    """@claim C-DDS-57  row 57m: G6, then ann's no on P-acme-01: exit 1; missing names ann and does not name bob; twin, same world: ann's yes on P-acme-01 (S-02#L5-6), then exit 0."""
     w = world().build("g6")
     w.ok(w.rec("ann", "no", "S-02#L7-8"), "57m ann no on P-acme-01")
     r = signoff_untouched(w)
@@ -1787,6 +1843,8 @@ def test_c_dds_57m_one_flipped_verdict_names_only_that_handle(world):
     miss = missing_entries(r.ans)
     assert any(holds(e, "E-X-01") and names_word(e, "ann") for e in miss), "57m: no missing entry names E-X-01 with ann: %r" % (miss,)
     assert not any(names_word(e, "bob") for e in miss), "57m: a missing entry names bob, whose yes still stands: %r" % (miss,)
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "57m twin ann yes after the no")
+    w.ok(signoff_untouched(w), "57m twin DC --signoff after ann's yes")
 
 
 # =============================================================================================
@@ -2160,7 +2218,7 @@ def test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location(w
     assert not leaked, "59d: the manifest holds reason text words: %r" % (leaked[:5],)
 
 
-# 59e: the forbidden-key scan of the manifest (no key l4, l5, test or pass_fail) is row 33b of another claim; it stays out of this file.
+# 59e: no test here: the forbidden-key scan of the manifest (no key l4, l5, test or pass_fail) is C-DDS-33 row 33b.
 
 
 def test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256(world):
@@ -2202,7 +2260,7 @@ def test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed(world)
 
 def test_c_dds_59h_a_page_file_gives_its_path_and_the_hash_of_the_stripped_page(world):
     """@claim C-DDS-59  row 59h (layout copy, plain G, page flow, G6 then DC --handoff): the manifest holds docs/design/build-dashboard.html
-    and the sha256 of the test's stripped page (the bytes between the two markers replaced by one newline)."""
+    and the sha256 of the test's stripped page (the bytes between the two markers replaced by one newline); not [D]: the layout copy's invented starter stands in, and the real dashboard.py and starter are not used."""
     w = world(layout=True).build("g6", page=True)
     w.ok(w.dc("--handoff"), "59h DC --handoff in the page flow")
     page = w.read(PAGE_REL)
@@ -2393,4 +2451,31 @@ def test_c_dds_60g_a_second_handoff_changes_not_one_byte(world):
     assert w.read(rel) == first, "60g: the second DC --handoff changed the manifest's bytes"
 
 
-# 60h (every failing row in 60b to 60e and 60f leaves the snapshot unchanged) sits inside failing_check and the usage triple calls above.
+# 60h: no test here: the snapshot checks sit inside failing_check and the usage triple calls above.
+
+
+def test_c_dds_60i_a_page_byte_outside_the_markers_is_field_differs(world):
+    """@claim C-DDS-60  row 60i (layout copy, page flow: G6 with page=True, then DC --handoff): one space appended after the page's last byte (outside both markers)
+    gives exit 1 with field_differs naming docs/design/build-dashboard.html and the snapshot unchanged; restoring the page is the twin and exits 0.  Not [D]."""
+    w = world(layout=True).build("g6", page=True)
+    w.ok(w.dc("--handoff"), "60i DC --handoff in the page flow")
+    good = w.read(PAGE_REL)
+    bad = good + b" "
+    assert outside_markers(bad) != outside_markers(good), "60i: test bug: the edit fell inside the markers"
+    w.write(PAGE_REL, bad)
+    failing_check(w, "60i (one byte appended outside the markers)", "field_differs", PAGE_REL)
+    w.write(PAGE_REL, good)
+    w.ok(w.dc("--handoff", "--check"), "60i twin (the page restored)")
+
+
+def test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index(world):
+    """@claim C-DDS-60  row 60j (plain G7): one space inserted before the first newline of docs/design/sources/index.jsonl gives exit 1 with field_differs
+    naming that path and the snapshot unchanged; restoring the bytes is the twin and exits 0.  Not [D]."""
+    w = world().build("g7")
+    good = w.read(INDEX_REL)
+    assert b"\n" in good, "60j: test bug: the source index holds no line"
+    nl = good.index(b"\n")
+    w.write(INDEX_REL, good[:nl] + b" " + good[nl:])
+    failing_check(w, "60j (a space before the first newline of the source index)", "field_differs", INDEX_REL)
+    w.write(INDEX_REL, good)
+    w.ok(w.dc("--handoff", "--check"), "60j twin (the index restored)")

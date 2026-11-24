@@ -6,8 +6,8 @@
  "doc": "docs/specs/design-docs-skill-claims.md",
  "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
  "paths_relative_to": "plugins/truth-loop",
- "why": "Rows 52a to 52j. RV record lands a verdict only on a transcript cite that holds the range (the owner: a session source whose locator holds the owner's handle), from a required stakeholder, on an unchanged block hash, with a first-D- decision that does not start DEMO-; each accepted record appends one seven-key reply line to LOG; with a ledger the row comes from one exact ledger.py signoff call and LOG carries the id the ledger printed; only record writes reply lines. Each mutant plants one way the Violation line lists, or one clause the predicate adds (argv, row id, owner cite, catch-up), and must turn a row red.",
- "violation": "A verdict landing on an absent range, a session cite for a stakeholder, a non-required handle, a changed element, a wrong or DEMO- decision, a reply line with other keys, or a reply line written by another command.",
+ "why": "Rows 52a to 52m. RV record lands a verdict only on a transcript cite that holds the range (the owner: a session source whose locator holds the owner's handle) and a well-formed cite range (a <= b), from a required stakeholder, on an unchanged block hash, on a released packet that holds the element at its hash, with a first-D- decision that does not start DEMO-; each accepted record appends one seven-key reply line to LOG; with a ledger the row comes from one exact ledger.py signoff call and LOG carries the id the ledger printed; only record writes reply lines. Each mutant plants one way the Violation line lists, or one clause the predicate adds (argv, row id, owner cite, catch-up), and must turn a row red (the three mutants of rows 52k to 52m are not swept yet).",
+ "violation": "A verdict landing on an absent range, a session cite for a stakeholder, a non-required handle, a changed element, a record against an unreleased packet, an element its packet does not hold, a reversed cite (a > b), a wrong or DEMO- decision, a reply line with other keys, or a reply line written by another command.",
  "placeholders": {
   "S": "the slug acme (T = beta)",
   "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
@@ -22,9 +22,9 @@
   "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
  },
  "today": {
-  "rows_with_tests": 10,
-  "tests_red_against_real_scripts": 11,
-  "tests_total": 11,
+  "rows_with_tests": 13,
+  "tests_red_against_real_scripts": 14,
+  "tests_total": 14,
   "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
  },
  "cases": {
@@ -55,8 +55,8 @@
    "today": "red against the real scripts"
   },
   "52c": {
-   "setup": "G5; a record with `--handle own` (the owner, who signs only on a session cite), with `--handle zed` (no such handle), and with `--handle yan` (a configured handle whose `signs` list holds nothing); each cites a transcript range",
-   "expect": "refusal triple each time",
+   "setup": "G5 with the stakeholders set to ann, bob and yan (yan a third configured stakeholder with no Confirms entry on E-X-01); records `own` on S-01#L9-10 and on S-02#L9-10, `zed` on S-02#L9-10 and `yan` on S-02#L9-10, each giving the refusal triple; the ann twin on S-02#L9-10 lands with one reply line",
+   "expect": "refusal triple each time; LOG holds no reply line after the four refusals; the ann twin lands with one reply line",
    "must_read_red": "exit 0 or a reply line for a handle that signs nothing in this design",
    "tests": [
     "test_c_dds_52c_handles_that_cannot_sign_are_refused"
@@ -140,8 +140,8 @@
    "today": "red against the real scripts"
   },
   "52i": {
-   "setup": "G5, then a full DC, `DC --signoff` (exit 1) and a second `RV release`; in L the ledger read back as well",
-   "expect": "LOG gains no reply line and, in L, the ledger gains no signoff row",
+   "setup": "G5, then a full DC, `DC --signoff` (exit 1) and a second `RV release`; in L the ledger read back as well; twin: ann's yes (`--cite S-02#L5-6`) after the same steps",
+   "expect": "LOG gains no reply line and, in L, the ledger gains no signoff row; the twin writes one reply line and, in L, still no signoff row",
    "must_read_red": "a reply line or a signoff row written by release, DC or signoff",
    "tests": [
     "test_c_dds_52i_nothing_but_record_writes_a_verdict"
@@ -166,6 +166,36 @@
     "f52_wrong_owner",
     "f52_wrong_verdict"
    ],
+   "today": "red against the real scripts"
+  },
+  "52k": {
+   "setup": "plain G at G5; `RV record` with `--packet P-acme-02` (not released: only P-acme-01 exists) on ann's yes (`--cite S-02#L5-6`)",
+   "expect": "refusal triple and no reply line; the twin, ann's yes on P-acme-01 (`--cite S-02#L5-6`), lands",
+   "must_read_red": "exit 0, or a reply line, for a record against an unreleased packet",
+   "tests": [
+    "test_c_dds_52k_a_packet_not_released_is_refused"
+   ],
+   "killed_by": [],
+   "today": "red against the real scripts"
+  },
+  "52l": {
+   "setup": "plain G at G5; E-X-02's block (Cites D-X-01, Confirms (draft) ann, bob) appended to the design doc after a blank line and registered by `DC --only sources`, `register` and `elements`; `RV record --packet P-acme-01 --element E-X-02 --handle ann --verdict yes --cite S-02#L5-6`",
+   "expect": "refusal triple whose Answer names E-X-02 and no reply line; the twin, the same cite on E-X-01, lands",
+   "must_read_red": "exit 0, or a reply line, for an element the packet does not hold; a refusal that does not name E-X-02",
+   "tests": [
+    "test_c_dds_52l_an_element_the_packet_does_not_hold_is_refused"
+   ],
+   "killed_by": [],
+   "today": "red against the real scripts"
+  },
+  "52m": {
+   "setup": "plain G at G5; `RV record` with `--cite S-02#L6-5` (a > b) on ann's yes",
+   "expect": "refusal triple and no reply line; the twin, `--cite S-02#L5-6`, lands",
+   "must_read_red": "exit 0, or a reply line, for a reversed cite",
+   "tests": [
+    "test_c_dds_52m_a_reversed_cite_is_refused"
+   ],
+   "killed_by": [],
    "today": "red against the real scripts"
   }
  },
@@ -398,27 +428,57 @@
    "red_tests": [
     "test_c_dds_52c_handles_that_cannot_sign_are_refused"
    ]
+  },
+  {
+   "name": "f52_unreleased_ok",
+   "clause": "Violation way: a record against an unreleased packet",
+   "fault": "the packet check is skipped: a record naming a packet that is not released lands",
+   "status": "not swept",
+   "rows": [
+    "52k"
+   ],
+   "red_tests": []
+  },
+  {
+   "name": "f52_unheld_ok",
+   "clause": "Violation way: an element its packet does not hold",
+   "fault": "the element-in-packet check is skipped: a record on an element the packet does not hold lands",
+   "status": "not swept",
+   "rows": [
+    "52l"
+   ],
+   "red_tests": []
+  },
+  {
+   "name": "f52_reversed_ok",
+   "clause": "Violation way: a reversed cite (a > b)",
+   "fault": "the cite range check accepts a > b",
+   "status": "not swept",
+   "rows": [
+    "52m"
+   ],
+   "red_tests": []
   }
  ],
  "survivors": [],
  "lane_faults": {
   "stub_ok": {
    "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
-   "tests_red": 11,
-   "tests_total": 11
+   "tests_red": 14,
+   "tests_total": 14
   },
   "stub_refuse": {
    "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
-   "tests_red": 11,
-   "tests_total": 11
+   "tests_red": 14,
+   "tests_total": 14
   },
   "stub_usage": {
    "fault": "each script replaced by a stub that exits 2 with one stderr line",
-   "tests_red": 11,
-   "tests_total": 11
+   "tests_red": 14,
+   "tests_total": 14
   },
   "null_oracle": {
-   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 14 of 14 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f52_wrong_owner",
     "f52_wrong_verdict",
@@ -428,5 +488,5 @@
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. The kills above come from an earlier sweep and were not re-run after the test edits of this lane (52i among them). Mutants f52_unreleased_ok, f52_unheld_ok and f52_reversed_ok belong to rows 52k, 52l and 52m, which have no sweep: they are not swept and no kill is claimed for them."
 }

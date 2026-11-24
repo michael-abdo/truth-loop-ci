@@ -113,11 +113,11 @@
    "today": "red against the real scripts"
   },
   "57f": {
-   "setup": "not tested in this lane: the empty-set cases are rows 36a and 36b of another claim and the empty review log is its row 36d (the claims doc: \"no duplicate here\")",
+   "setup": "no test here: the empty-set cases are rows 36a and 36b of C-DDS-36, and the empty review log is its row 36d",
    "expect": "see the claim that owns them",
    "must_read_red": "see the claim that owns them",
    "tests": [],
-   "note": "not tested in this lane: the empty-set cases are rows 36a and 36b of another claim and the empty review log is its row 36d (the claims doc: no duplicate here)",
+   "note": "no test here: the empty-set cases are rows 36a and 36b of C-DDS-36, and the empty review log is its row 36d",
    "today": "no test in this lane"
   },
   "57g": {
@@ -182,8 +182,8 @@
    "today": "red against the real scripts"
   },
   "57k": {
-   "setup": "every call of rows 57a to 57j, with the result file's bytes and mtime read before and after",
-   "expect": "both unchanged on every call (row 15f)",
+   "setup": "every call of rows 57a to 57m, with the result file's bytes and mtime read before and after, through the signoff_untouched helper that every 57 test calls",
+   "expect": "both unchanged on every call (row 15f of C-DDS-15)",
    "must_read_red": "a `DC --signoff` that writes or touches the result file",
    "tests": [
     "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
@@ -205,8 +205,8 @@
    "today": "red against the real scripts"
   },
   "57l": {
-   "setup": "G6 in plain G, then E-X-01 edited (and, in a second test, both elements of the Two elements shape edited), `DC --signoff`",
-   "expect": "exit 1; `missing` names E-X-01 with ann and with bob (both edited elements, each with both handles, in the second test)",
+   "setup": "G6 in plain G, then E-X-01 edited (and, in a second test, both elements of the Two elements shape edited), `DC --signoff`; twins: a fresh unedited G6 and a fresh unedited two-element G6, each `DC --signoff` exiting 0",
+   "expect": "exit 1; `missing` names E-X-01 with ann and with bob (both edited elements, each with both handles, in the second test); the twins exit 0",
    "must_read_red": "exit 0 after an edit; a missing entry omitted or invented",
    "tests": [
     "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
@@ -224,8 +224,8 @@
    "today": "red against the real scripts"
   },
   "57m": {
-   "setup": "G6, then ann's no (`--cite S-02#L7-8`) on P-acme-01 (a verdict that flips on one packet)",
-   "expect": "exit 1; `missing` names ann and does not name bob",
+   "setup": "G6, then ann's no (`--cite S-02#L7-8`) on P-acme-01 (a verdict that flips on one packet); twin, same world: ann's yes (`--cite S-02#L5-6`), then `DC --signoff`",
+   "expect": "exit 1; `missing` names ann and does not name bob; the twin exits 0",
    "must_read_red": "a flip that names no handle or the wrong handle",
    "tests": [
     "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
@@ -566,7 +566,7 @@
  ],
  "survivors": [],
  "ways_without_mutant": [
-  "Violation way 'exit 0 with any condition unmet', condition 'at least one element exists' and condition 'every element has a required signer': the empty-set cases are rows 36a and 36b of another claim (row 57f)"
+  "Violation way 'exit 0 with any condition unmet', condition 'at least one element exists' and condition 'every element has a required signer': the empty-set cases are rows 36a and 36b of C-DDS-36 (row 57f)"
  ],
  "lane_faults": {
   "stub_ok": {
@@ -585,7 +585,7 @@
    "tests_total": 13
   },
   "null_oracle": {
-   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 13 of 13 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f57_mm_unnamed",
     "f57_missing_omit",
@@ -595,5 +595,5 @@
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 57k is a helper check inside rows 57a to 57j: every DC --signoff call reads the result file's bytes and modification time before and after (row 15f of another claim names the same rule)."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 57k is a helper check inside rows 57a to 57m: every DC --signoff call reads the result file's bytes and modification time before and after (row 15f of C-DDS-15 names the same rule). The kills above come from an earlier sweep and were not re-run after the test edits of this lane (57l and 57m among them)."
 }

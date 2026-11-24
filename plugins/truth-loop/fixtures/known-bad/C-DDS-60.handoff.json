@@ -6,7 +6,7 @@
  "doc": "docs/specs/design-docs-skill-claims.md",
  "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
  "paths_relative_to": "plugins/truth-loop",
- "why": "Rows 60a to 60h. DC --handoff --check recomputes the manifest in memory and compares it entry by entry with the file: exit 0 when equal, else exit 1 with doc_changed, element_unknown, element_missing or field_differs naming the doc or element; it writes nothing; an absent manifest or one whose version is not 1 gives the usage triple; a second --handoff on unchanged inputs exits 0 and leaves the file byte-equal.",
+ "why": "Rows 60a to 60j. DC --handoff --check recomputes the manifest in memory and compares it entry by entry with the file: exit 0 when equal, else exit 1 with doc_changed, element_unknown, element_missing or field_differs naming the doc, the element or that path; it writes nothing; an absent manifest or one whose version is not 1 gives the usage triple; a second --handoff on unchanged inputs exits 0 and leaves the file byte-equal.",
  "violation": "A check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field; a failing check without its finding or without the name; a check that writes or recomputes the file it compares; an absent or version-2 manifest that exits 0 or 1; a second `--handoff` that changes a byte.",
  "placeholders": {
   "S": "the slug acme (T = beta)",
@@ -22,9 +22,9 @@
   "G7": "G6 plus DC --handoff (the manifest) and DC --handoff --check, both exit 0"
  },
  "today": {
-  "rows_with_tests": 8,
-  "tests_red_against_real_scripts": 7,
-  "tests_total": 7,
+  "rows_with_tests": 10,
+  "tests_red_against_real_scripts": 9,
+  "tests_total": 9,
   "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
  },
  "cases": {
@@ -128,7 +128,7 @@
    "today": "red against the real scripts"
   },
   "60h": {
-   "setup": "each failing row in 60b to 60e and 60f",
+   "setup": "each failing row in 60b to 60e and 60f, through the `failing_check` helper and the usage triple",
    "expect": "the snapshot unchanged after the call",
    "must_read_red": "a check that writes while it fails",
    "tests": [
@@ -141,6 +141,27 @@
    "killed_by": [
     "f60_check_writes"
    ],
+   "note": "no test here: each failing row in 60b to 60e and 60f runs through the failing_check helper and the usage triple, which compare the snapshot before and after",
+   "today": "red against the real scripts"
+  },
+  "60i": {
+   "setup": "layout copy, page flow: G6 with `page=True`, then `DC --handoff`; one space appended after the page's last byte, outside both markers; not [D]",
+   "expect": "exit 1 with `field_differs` naming `docs/design/build-dashboard.html` and the snapshot unchanged; restoring the page is the twin and exits 0",
+   "must_read_red": "exit 0 for a page byte changed outside the markers; a finding that does not name the page path",
+   "tests": [
+    "test_c_dds_60i_a_page_byte_outside_the_markers_is_field_differs"
+   ],
+   "killed_by": [],
+   "today": "red against the real scripts"
+  },
+  "60j": {
+   "setup": "plain G7; one space inserted before the first newline of `docs/design/sources/index.jsonl`; not [D]",
+   "expect": "exit 1 with `field_differs` naming that path and the snapshot unchanged; restoring the bytes is the twin and exits 0",
+   "must_read_red": "exit 0 for a changed source index; a finding that does not name the index path",
+   "tests": [
+    "test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index"
+   ],
+   "killed_by": [],
    "today": "red against the real scripts"
   }
  },
@@ -196,11 +217,11 @@
   {
    "name": "f60_ok_top",
    "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
-   "fault": "a changed top-level field (page, source index, dimension, slug) passes the check",
+   "fault": "a changed dimension record or slug passes the check",
    "status": "survivor",
    "rows": [],
    "red_tests": [],
-   "survivor_reason": "the claim names a finding only for a doc (doc_changed) and for an element (element_unknown, element_missing, field_differs); no finding exists for a changed top-level field, so a row that asks for one would invent a finding the claim does not state."
+   "survivor_reason": "the claim names a finding only for a doc (doc_changed) and for an element or an element's field (element_unknown, element_missing, field_differs); field_differs also covers the page's path or stripped-page hash and the index's path or sha256, now named by rows 60i and 60j (not swept: see f60_page_outside_ok and f60_index_ok); the claim names no finding or field for the dimension record or the slug, so a row for either would invent a finding the claim does not state."
   },
   {
    "name": "f60_no_finding",
@@ -317,6 +338,26 @@
    "red_tests": [
     "test_c_dds_60g_a_second_handoff_changes_not_one_byte"
    ]
+  },
+  {
+   "name": "f60_page_outside_ok",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a byte appended to the page outside both markers passes the check",
+   "status": "not swept",
+   "rows": [
+    "60i"
+   ],
+   "red_tests": []
+  },
+  {
+   "name": "f60_index_ok",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed source index (its path or sha256 field) passes the check",
+   "status": "not swept",
+   "rows": [
+    "60j"
+   ],
+   "red_tests": []
   }
  ],
  "survivors": [
@@ -325,21 +366,21 @@
  "lane_faults": {
   "stub_ok": {
    "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
-   "tests_red": 7,
-   "tests_total": 7
+   "tests_red": 9,
+   "tests_total": 9
   },
   "stub_refuse": {
    "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
-   "tests_red": 7,
-   "tests_total": 7
+   "tests_red": 9,
+   "tests_total": 9
   },
   "stub_usage": {
    "fault": "each script replaced by a stub that exits 2 with one stderr line",
-   "tests_red": 7,
-   "tests_total": 7
+   "tests_red": 9,
+   "tests_total": 9
   },
   "null_oracle": {
-   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 9 of 9 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
    "wrong_value_mutants": [
     "f60_no_finding",
     "f60_no_name"
@@ -347,5 +388,5 @@
    "also": "the three stubs above return one constant verdict for every call, which no row accepts"
   }
  },
- "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 60a pins the manifest's modification time three seconds into the past before the call, so a check that rewrites even identical bytes turns the row red. One survivor reads UNKNOWN until the claim names a finding for a top-level field (survivors below)."
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 60a pins the manifest's modification time three seconds into the past before the call, so a check that rewrites even identical bytes turns the row red. One survivor reads UNKNOWN until the claim names a finding for the dimension record or the slug (survivors below). Mutants f60_page_outside_ok and f60_index_ok belong to rows 60i and 60j, which have no sweep: they are not swept and no kill is claimed for them."
 }
