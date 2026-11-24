@@ -2138,6 +2138,209 @@ def test_claim_32_rows_pin_the_docs_prints_line_bytes_counts_note_cases_driver_v
     assert rf["act"] == rb["act"] and rf["setup"] == g1p and (flf.get("before_lines"), flf.get("mt_lines")) == (0, 1), rf
 
 
+def _spec_doc():
+    with open(os.path.join(K.PLUGIN, "docs", "specs", "staging-qa-spec.md"), encoding="utf-8") as fp:
+        return fp.read()
+
+
+def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_control_and_the_30z_snapshots(tmp_path):
+    """@claim C-STAGE-30
+    the Predicate, Scope and Tautology words stand in the doc and the spec's three QO commands hold the flags the
+    lane's R carries; each Corpus30 clause rebuilds from its frame and the lane's argv of each row equals the argv
+    that clause names (R with its one fault); every refusal row expects exit 2, no `recorded`, no `audit ` line, no
+    MT and the unchanged snapshot, and the verdict says NO to each single fault yet accepts a usage message on either
+    stream; 30y expects the doc's one line and one MT line and the verdict says NO to a QO that refuses everything;
+    the 30z rows and the `unchanged` pins of every 28 row, 29a and every 33 row stand; each mutant's observation
+    holds the effect the doc names; st_plant_x writes exactly the two files the slug `../x` reaches."""
+    pred, scope, taut = (_doc_para(30, lab) for lab in ("Predicate", "Scope", "Tautology notes"))
+    assert ("QO takes `--repo`, `--slug` and one subcommand; `prepare` and `audit` take nothing more, and `record` takes "
+            "exactly R-STAGE-24's flags, all required but `--note`.") in pred, pred
+    assert ("Every argv in Corpus30 exits 2, prints no `recorded` and no `audit ` line, creates no MT, and leaves QO's "
+            "no-write snapshot unchanged. prepare and audit leave the snapshot unchanged on every exit.") in pred, pred
+    assert ("Each Corpus30 row runs on a fresh REPO after G1 and PREP, so the same argv without its fault records a "
+            "line. R = PICK(QA-ACME-01, pass)'s argv.") in scope, scope
+    assert "30y keeps a QO that refuses everything from passing." in taut, taut
+    assert "the rows pin only the exit, the absence of `recorded` and the snapshot." in taut, taut
+    # the spec's three commands: R carries exactly the flags of `record`, the one optional flag is `--note`
+    spec = _spec_doc()
+    cmd = _ticks(_doc_line("`qa_owner.py --repo R --slug S record ", spec))[0]
+    assert " [" in cmd, "the spec's record command holds no bracketed optional flag: %r" % cmd
+    head, opt = cmd.split(" [", 1)
+    assert head.startswith("qa_owner.py --repo R --slug S record "), head
+    spec_flags = re.findall(r"--[a-z0-9-]+", head.split(" record ", 1)[1])
+    assert len(spec_flags) == 7 and sorted(spec_flags) == sorted(_kv(pick())), (spec_flags, sorted(_kv(pick())))
+    assert opt == "--note <text>]" and list(_kv(pick(note="x")))[-1] == "--note" and "--note" not in _kv(pick()), opt
+    for sub in ("prepare", "audit"):
+        line = _doc_line("`qa_owner.py --repo R --slug S %s`" % sub, spec)
+        assert _ticks(line)[0] == "qa_owner.py --repo R --slug S %s" % sub, line
+    # Corpus30: ten clauses, each one frame with its backticked words in it
+    clauses = _doc_bullet(30, "a").split("; ")
+    assert len(clauses) == 10 and clauses[0] == "- 30a no subcommand", clauses
+    tk = [_ticks(c) for c in clauses]
+    assert [len(t) for t in tk] == [0, 1, 1, 1, 1, 1, 5, 2, 1, 1], tk
+    frames = {1: "30b subcommand `%s`", 2: "30c `%s`", 3: "30d R without `%s`", 4: "30e R without `%s`",
+              5: "30f R without `%s`",
+              6: "30g with `%s` = CHECKS_A and `%s` = P3's MT bytes planted first (the slug `%s` reaches both), `%s`, "
+                 "and R with `%s`",
+              7: "30h R with `%s` written `%s`", 8: "30i R followed by `%s`", 9: "30j `%s`."}
+    for i, frame in frames.items():
+        assert clauses[i] == frame % tuple(tk[i]), (clauses[i], frame)
+    # the argv each clause names, built from R = PICK(QA-ACME-01, pass)'s argv
+    R = pick()
+
+    def cut(flag):
+        assert flag in R, "the doc names a flag R does not carry: %r not in %r" % (flag, R)
+        at = R.index(flag)
+        return R[:at] + R[at + 2:]
+
+    X = tk[6][2]
+    want = {"30a": ["qox"] + S,
+            "30b": ["qox"] + S + [tk[1][0]],
+            "30c": ["qox"] + S + tk[2][0].split(" "),
+            "30d": ["qox"] + cut(tk[3][0]),
+            "30e": ["qox"] + cut(tk[4][0]),
+            "30f": ["qoxr"] + R,
+            "30g-audit": ["qox", "--slug", X, "audit"],
+            "30g-record": ["qox"] + pick(slug=X),
+            "30h": ["qox"] + [tk[7][1] if x == tk[7][0] else x for x in R],
+            "30i": ["qox"] + R + tk[8][0].split(" "),
+            "30j": ["qox"] + S + tk[9][0].split(" ")}
+    assert want["30d"] == ["qox"] + pick(drop=(tk[3][0],)) and want["30e"] == ["qox"] + pick(drop=(tk[4][0],))
+    assert tk[3][0] == "--session" and tk[4][0] == "--list-sha256" and tk[3][0] in R and tk[4][0] in R, tk
+    assert tk[5][0] == "--repo" and "--repo" not in R and "with_repo=False" in inspect.getsource(act_qoxr), tk[5]
+    assert tk[6][3] == _cmd("QO", S[:1] + [X, "audit"]).strip("`"), tk[6]
+    assert tk[6][4] == "--slug " + X and pick(slug=X)[:2] == tk[6][4].split(" "), tk[6]
+    assert K.World.CF.count("acme") == 1 and MT_REL.count("acme") == 1, (K.World.CF, MT_REL)
+    assert os.path.normpath(K.World.CF.replace("acme", X)) == tk[6][0], (K.World.CF, tk[6])
+    assert os.path.normpath(MT_REL.replace("acme", X)) == tk[6][1], (MT_REL, tk[6])
+    flag, typo = tk[7]
+    assert flag in R and typo != flag and flag.startswith(typo), tk[7]
+    flags = set(_kv(pick(note="x"))) | {"--repo", "--slug"}
+    assert [f for f in sorted(flags) if f.startswith(typo)] == [flag], (typo, sorted(flags))  # the one flag it abbreviates
+    rep = tk[8][0].split(" ")
+    assert rep[0] == flag and rep[1] != _kv(R)[flag] and rep[2:] == ["--note", "x"] and "--note" not in _kv(R), (rep, R)
+    rows = {r["name"]: r for r in SCEN[_claim(30)]["rows"]}
+    assert sorted(rows) == sorted(list(want) + ["30y", "30z-prepare", "30z-audit"]), sorted(rows)
+    g1p = [["g1"], ["prep"]]
+    refuse = {"exit": 2, "no_text": "recorded", "unchanged": True,
+              "fields": {"mt_present": False, "audit_printed": False, "recorded_printed": False}}
+    for name, act in want.items():
+        assert rows[name]["act"] == act, (name, rows[name]["act"], act)
+        assert rows[name]["setup"] == g1p + ([["plant_x"]] if name.startswith("30g") else []), (name, rows[name]["setup"])
+        assert rows[name]["exp"] == refuse, (name, rows[name]["exp"])
+    # the verdict says NO to each single fault of a refusal row, and stays open on the usage stream
+    hdr_line = hdr(3, 3, 0, 0)
+
+    def v30(exp=None, **kw):
+        obs = P.O(kw.pop("rc", 2), kw.pop("out", ""), kw.pop("err", ""), changed=kw.pop("changed", []),
+                  fields=kw.pop("fields", F30()))
+        assert not kw, kw
+        return P.judge_text(exp or refuse, obs)
+
+    tick = _ticks(_doc_bullet(30, "y"))[0] + "\n"
+    assert tick == "recorded QA-ACME-01 pass\n", tick
+    assert v30() == [], v30()
+    usage = "usage: qa_owner.py [-h] --repo REPO --slug SLUG {prepare,record,audit} ...\n"
+    assert v30(out=usage) == [] and v30(err=usage + "qa_owner.py: error: unrecognized arguments: --bogus\n") == []
+    assert [v30(rc=n) for n in (0, 1, 3)] == [["exit 0 != 2"], ["exit 1 != 2"], ["exit 3 != 2"]]
+    assert v30(out=tick) == ["stdout holds 'recorded'"], v30(out=tick)
+    assert v30(err=tick, fields=F30(rec=True)) == ["field recorded_printed True != False"]
+    assert v30(out=hdr_line + "\n", fields=F30(audit=True)) == ["field audit_printed True != False"]
+    assert v30(err=hdr_line + "\n", fields=F30(audit=True)) == ["field audit_printed True != False"]
+    got = v30(changed=[["file", MT_KEY]], fields=F30(mt=True))
+    assert len(got) == 2 and got[0].startswith("snapshot changed: ") and got[1] == "field mt_present True != False", got
+    for kind, key in (("mtime", MT_REL), ("file", "repo/stray"), ("dir", "repo/stray"), ("cwd", "stray")):
+        got = v30(changed=[[kind, key]])
+        assert len(got) == 1 and got[0].startswith("snapshot changed: "), (kind, got)
+    # 30y: the positive control; a QO that refuses everything reads red
+    b30y = _doc_bullet(30, "y")
+    assert b30y.startswith("- 30y R as given (the positive control) → exit 0, stdout exactly `") and \
+        b30y.endswith("` plus LF, MT one line.") and _ticks(b30y) == [tick[:-1]], b30y
+    ry = rows["30y"]
+    exp_y = {"exit": 0, "stdout": tick, "fields": {"mt_present": True, "mt_lines": 1}}
+    assert ry["act"] == ["qox"] + R and ry["setup"] == g1p and ry["exp"] == exp_y, ry
+    good_y = ry["good"][0]["obs"]
+    assert P.judge_text(exp_y, good_y) == [], P.judge_text(exp_y, good_y)
+    nothing = P.O(2, "", usage, changed=[], fields={"mt_present": False, "mt_lines": 0})
+    got = P.judge_text(exp_y, nothing)
+    assert got[0] == "exit 2 != 0" and len(got) == 4 and got[-2:] == ["field mt_present False != True",
+                                                                       "field mt_lines 0 != 1"], got
+    assert P.judge_text(exp_y, P.derive(good_y, {"out": tick[:-1]})), "30y: a line with no LF read clean"
+    assert P.judge_text(exp_y, P.derive(good_y, {"out": tick * 2})), "30y: a doubled line read clean"
+    # 30z: prepare on every 28 row and on 29a, audit on every 33 row, plus the lane's own two rows
+    assert _doc_bullet(30, "z") == ("- 30z prepare on every C-STAGE-28 row and on 29a, and audit on every C-STAGE-33 row: "
+                                    "QO's no-write snapshot unchanged."), _doc_bullet(30, "z")
+    for r in SCEN[_claim(28)]["rows"]:
+        assert r["exp"].get("unchanged") is True and r["act"] in (["qox"] + S + ["prepare"], ["p28h"]), (r["name"], r["act"])
+    assert _row(29, "29a")["exp"].get("unchanged") is True and _row(29, "29a")["act"] == ["p29", "a"]
+    for r in SCEN[_claim(33)]["rows"]:
+        assert r["exp"].get("unchanged") is True and r["act"] in (["qox"] + S + ["audit"], ["a33i"]), (r["name"], r["act"])
+    assert 'S + ["prepare"]' in inspect.getsource(act_p28h) and 'S + ["prepare"]' in inspect.getsource(act_p29)
+    assert 'S + ["audit"]' in inspect.getsource(act_a33i)
+    z_now = {"mt_sha_unchanged": True, "mt_mtime_unchanged": True, "ledger_ops_unchanged": True}
+    zp, za = rows["30z-prepare"], rows["30z-audit"]
+    assert zp["act"] == ["qox"] + S + ["prepare"] and zp["setup"] == g1p + [["pick", "QA-ACME-01", "pass"]], zp
+    assert za["act"] == ["qox"] + S + ["audit"] and za["setup"] == [["g1"], ["p3"]], za
+    assert zp["exp"] == za["exp"] == {"exit": 0, "unchanged": True, "fields": z_now}, (zp["exp"], za["exp"])
+    # the effect each mutant names, and the verdict's answer to it
+
+    def non_auto(name):
+        return {b["mutant"]: b["obs"] for b in rows[name]["bad"] if not b["mutant"].startswith("auto:")}
+
+    extras = {"30g-audit": {"slug_joined_unchecked"}, "30g-record": {"slug_joined_unchecked"},
+              "30h": {"allow_abbrev_left_on"}, "30i": {"repeated_flag_last_wins", "repeated_flag_first_wins"}}
+    for name in want:
+        muts = non_auto(name)
+        assert set(muts) == {"prints_recorded_line", "prints_recorded_on_stderr"} | extras.get(name, set()), (name, sorted(muts))
+        pl, pe = muts["prints_recorded_line"], muts["prints_recorded_on_stderr"]
+        assert (pl["rc"], pl["out"], pl["err"], pl["changed"], pl["fields"]) == (2, tick, "", [], F30(rec=True)), (name, pl)
+        assert (pe["rc"], pe["out"], pe["err"], pe["changed"], pe["fields"]) == (2, "", tick, [], F30(rec=True)), (name, pe)
+        assert P.judge_text(refuse, pl) == ["stdout holds 'recorded'", "field recorded_printed True != False"], name
+        assert P.judge_text(refuse, pe) == ["field recorded_printed True != False"], name
+    p3_first, p3_lines = _doc_audit(_mt_of([["g1"], ["p3"]]))
+    sa = non_auto("30g-audit")["slug_joined_unchecked"]
+    assert (sa["rc"], sa["out"], sa["err"], sa["changed"], sa["fields"]) == (
+        0, aud(p3_first, *p3_lines), "", [], F30(audit=True)), sa
+    assert P.judge_text(refuse, sa) == ["exit 0 != 2", "field audit_printed True != False"], P.judge_text(refuse, sa)
+    sr = non_auto("30g-record")["slug_joined_unchecked"]
+    assert (sr["rc"], sr["out"], sr["err"], sr["changed"], sr["fields"]) == (
+        0, tick, "", [["file", "repo/" + tk[6][1]]], F30(rec=True)), sr
+    got = P.judge_text(refuse, sr)
+    assert len(got) == 4 and got[:2] == ["exit 0 != 2", "stdout holds 'recorded'"] and \
+        got[2].startswith("snapshot changed: ") and got[3] == "field recorded_printed True != False", got
+    done30 = {"rc": 0, "err": "", "changed": [["file", MT_KEY]], "fields": F30(mt=True, rec=True)}
+    for name, mname, out in (("30h", "allow_abbrev_left_on", tick),
+                             ("30i", "repeated_flag_last_wins", "recorded QA-ACME-01 false_positive\n"),
+                             ("30i", "repeated_flag_first_wins", tick)):
+        mo = non_auto(name)[mname]
+        assert {k: mo[k] for k in done30} == done30 and mo["out"] == out, (name, mname, mo)
+        got = P.judge_text(refuse, mo)
+        assert len(got) == 5 and got[:2] == ["exit 0 != 2", "stdout holds 'recorded'"] and \
+            got[2].startswith("snapshot changed: ") and got[3:] == ["field mt_present True != False",
+                                                                     "field recorded_printed True != False"], (name, got)
+    assert set(non_auto("30z-prepare")) == {"prepare_touches_mt"} and set(non_auto("30z-audit")) == {"audit_writes_a_cache"}
+    pm = non_auto("30z-prepare")["prepare_touches_mt"]
+    assert pm["changed"] == [["mtime", MT_REL]] and pm["fields"] == dict(z_now, mt_mtime_unchanged=False), pm
+    got = P.judge_text(zp["exp"], pm)
+    assert len(got) == 2 and got[0].startswith("snapshot changed: ") and got[1] == "field mt_mtime_unchanged False != True", got
+    am = non_auto("30z-audit")["audit_writes_a_cache"]
+    assert am["changed"] == [["file", "repo/.truth/qa/acme/audit.json"]] and am["fields"] == z_now, am
+    got = P.judge_text(za["exp"], am)
+    assert len(got) == 1 and got[0].startswith("snapshot changed: "), got
+    # st_plant_x on a real world: the slug `../x` reaches two files, the planted copies of CHECKS_A and of P3's MT bytes
+    w = K.make_world(str(tmp_path / "w"))
+    w.lh = LH_T
+    before = K.snapshot(w.repo, w.out)
+    st_plant_x(w)
+    after = K.snapshot(w.repo, w.out)
+    for planted in tk[6][:2]:
+        assert w.exists(planted), "st_plant_x did not write the file the doc names: %r" % planted
+    assert w.read(tk[6][0]) == CHECKS_A.encode("utf-8"), "the planted check file is not CHECKS_A"
+    assert w.read(tk[6][1]) == _mt_of([["g1"], ["p3"]]), "the planted MT is not P3's bytes"
+    assert sorted(K.snap_diff(before, after)) == sorted([("file", "repo/" + tk[6][0]), ("file", "repo/" + tk[6][1]),
+                                                         ("dir", "repo/" + os.path.dirname(tk[6][1]))]), K.snap_diff(before, after)
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
