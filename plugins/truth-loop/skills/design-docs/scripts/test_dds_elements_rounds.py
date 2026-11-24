@@ -684,7 +684,7 @@ def has_text(i):
     t = i.get("text")
     if not isinstance(t, str):
         return "no text"
-    keys = ("first", "holds", "absent", "tok", "word", "absent_tok", "absent_word")
+    keys = ("first", "holds", "absent", "tok", "word", "absent_tok", "absent_word", "implies")
     if not any(i.get(k) for k in keys):
         return "no condition given"
     if i.get("first") is not None and (t.splitlines() or [""])[0] != i["first"]:
@@ -707,6 +707,14 @@ def has_text(i):
     for x in i.get("absent_word", []):
         if has_word(t, x):
             return "text holds word %r" % x
+    # implies: [[words], then] reads line by line and leaves the layout free: a
+    # line that holds every word of the first list must hold the second word too.
+    for ifs, then in i.get("implies", []):
+        if not ifs or not then:
+            return "an implies rule with no words"
+        for ln in t.splitlines():
+            if all(has_word(ln, x) for x in ifs) and not has_word(ln, then):
+                return "a line holds %s and lacks %r: %r" % (ifs, then, ln[:80])
     return None
 
 
@@ -1199,51 +1207,85 @@ def not_ready(r, res, a):
 
 
 # ---------------------------------------------------------------- C-DDS-34
-def test_34a_cites_emptied(mk):
-    """@claim C-DDS-34 — row 34a: an emptied Cites line gives no_decision_cited naming the element."""
-    r = build(mk, 3)
-    set_label(r, E1, "Cites", "")
+OTHER = {E1: E2, E2: E1}
+
+
+def elements_two(mk):
+    """G3 plus a second, intact element E-X-02 (cites D-X-01, Confirms ann and bob)."""
+    return build(mk, 3, two=True)
+
+
+@pytest.mark.parametrize("bad", [E1, E2])
+def test_34a_cites_emptied(mk, bad):
+    """@claim C-DDS-34 — row 34a: an emptied Cites line gives no_decision_cited naming that element, never its intact neighbour."""
+    r = elements_two(mk)
+    set_label(r, bad, "Cites", "")
     res, a = elements(r)
-    chk("finding", code=res.code, answer=a, find="no_decision_cited", names=[E1])
+    chk("finding", code=res.code, answer=a, find="no_decision_cited", names=[bad])
+    chk("no_finding", answer=a, find=None, names=[OTHER[bad]])
 
 
-def test_34b_decision_unknown(mk):
-    """@claim C-DDS-34 — row 34b: a cited id the decisions file lacks gives decision_unknown naming both ids."""
-    r = build(mk, 3)
-    set_label(r, E1, "Cites", "D-X-09")
+@pytest.mark.parametrize("bad", [E1, E2])
+def test_34b_decision_unknown(mk, bad):
+    """@claim C-DDS-34 — row 34b: a cited id the decisions file lacks gives decision_unknown naming that element and the id, never its intact neighbour."""
+    r = elements_two(mk)
+    set_label(r, bad, "Cites", "D-X-09")
     res, a = elements(r)
-    chk("finding", code=res.code, answer=a, find="decision_unknown", names=[E1, "D-X-09"])
+    chk("finding", code=res.code, answer=a, find="decision_unknown", names=[bad, "D-X-09"])
+    chk("no_finding", answer=a, find=None, names=[OTHER[bad]])
 
 
-def test_34c_decision_open(mk):
-    """@claim C-DDS-34 — row 34c: a cited decision still Open gives decision_open; its twin confirmed gives none."""
-    r = build(mk, 3)
+@pytest.mark.parametrize("bad", [E1, E2])
+def test_34c_decision_open(mk, bad):
+    """@claim C-DDS-34 — row 34c: a cited decision still Open gives decision_open naming that element only; its twin confirmed gives none."""
+    r = elements_two(mk)
     r.must(r.co("decision", "add", "--area", "X", "--title", "u", "--intent", "every " + nword(),
                 "--concern", "CON-ann-01"), "CO decision add", "D-X-02")
-    set_label(r, E1, "Cites", "D-X-02")
+    set_label(r, bad, "Cites", "D-X-02")
     res, a = elements(r)
-    chk("finding", code=res.code, answer=a, find="decision_open", names=[E1])
+    chk("finding", code=res.code, answer=a, find="decision_open", names=[bad])
+    chk("no_finding", answer=a, find=None, names=[OTHER[bad]])
     r.must(r.co("decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L7-8"), "CO decision confirm")
     res2, a2 = elements(r)
-    chk("no_finding", answer=a2, find="decision_open", names=[E1])
+    chk("no_finding", answer=a2, find="decision_open", names=[bad])
 
 
 @pytest.mark.parametrize("label", LABELS)
 def test_34d_label_missing(mk, label):
-    """@claim C-DDS-34 — row 34d: one label line removed gives label_missing naming the element and that label."""
+    """@claim C-DDS-34 — row 34d: one label line removed gives label_missing naming that element and that label, never the intact neighbour."""
+    bad = E1 if LABELS.index(label) % 2 == 0 else E2
+    r = elements_two(mk)
+    set_label(r, bad, label, None)
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[bad, label])
+    chk("only_label", answer=a, eid=bad, label=label)
+    chk("no_finding", answer=a, find=None, names=[OTHER[bad]])
+
+
+@pytest.mark.parametrize("label", ["Cites", "Why this one", "Confirms (draft)"])
+def test_34d_label_must_start_the_line(mk, label):
+    """@claim C-DDS-34 — row 34d: a label that sits inside a line (not at its start) still counts as missing."""
     r = build(mk, 3)
+    old = get_label(r, E1, label)
     set_label(r, E1, label, None)
+    add_line_after(r, E1, "Intent", "note %s: %s" % (label, old))
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, label])
-    chk("only_label", answer=a, eid=E1, label=label)
 
 
-def test_34e_chain_no_concern(mk):
-    """@claim C-DDS-34 — row 34e: a decision whose Concerns line is hand-emptied gives chain_no_concern."""
-    r = build(mk, 3)
+@pytest.mark.parametrize("bad", [E1, E2])
+def test_34e_chain_no_concern(mk, bad):
+    """@claim C-DDS-34 — row 34e: a decision whose Concerns line is hand-emptied gives chain_no_concern for the element citing it, not for one whose decision still holds a concern."""
+    r = elements_two(mk)
+    good = OTHER[bad]
+    r.must(r.co("decision", "add", "--area", "X", "--title", "u", "--intent", "every " + nword(),
+                "--concern", "CON-ann-01"), "CO decision add", "D-X-02")
+    r.must(r.co("decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L7-8"), "CO decision confirm")
+    set_label(r, good, "Cites", "D-X-02")
     hand_empty(r, DECISIONS, "D-X-01", "Concerns")
     res, a = elements(r)
-    chk("finding", code=res.code, answer=a, find="chain_no_concern", names=[E1])
+    chk("finding", code=res.code, answer=a, find="chain_no_concern", names=[bad])
+    chk("no_finding", answer=a, find=None, names=[good])
 
 
 def test_34f_other_headings_are_not_elements(mk):
@@ -1301,6 +1343,30 @@ def test_35b_omits_person(mk):
     chk("no_finding", answer=a2, find="confirms_omits_person", names=["bob"])
 
 
+def test_35b_one_excuse_covers_one_person(mk):
+    """@claim C-DDS-35 — row 35b: with two missed persons, a valid not-asked line clears the person it names and no one else."""
+    r = build(mk, 3, park=True)
+    ref = reason_ref(r, newest_rsn(r))
+    r.must(r.co("concern", "add", "--handle", "own", "--value", "VAL-own-01", "--cite", "S-01#L7-8",
+                "--text", "What if " + nwords(3)), "CO concern own", "CON-own-01")
+    r.must(r.co("decision", "add", "--area", "X", "--title", "u", "--intent", "every " + nword(),
+                "--concern", "CON-own-01"), "CO decision add", "D-X-02")
+    r.must(r.co("decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L9-10"), "CO decision confirm")
+    set_label(r, E1, "Cites", "D-X-01, D-X-02")
+    set_label(r, E1, "Confirms (draft)", "ann")
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="confirms_omits_person", names=[E1, "bob"])
+    chk("finding", code=res.code, answer=a, find="confirms_omits_person", names=[E1, "own"])
+    add_line_after(r, E1, "Confirms (draft)", "not asked: bob " + ref)
+    res2, a2 = elements(r)
+    chk("finding", code=res2.code, answer=a2, find="confirms_omits_person", names=[E1, "own"])
+    chk("no_finding", answer=a2, find="confirms_omits_person", names=["bob"])
+    add_line_after(r, E1, "Confirms (draft)", "not asked: own " + ref)
+    res3, a3 = elements(r)
+    chk("exit_is", code=res3.code, want=0)
+    chk("no_finding", answer=a3, find="confirms_omits_person", names=[E1])
+
+
 def test_35c_confirms_missing(mk):
     """@claim C-DDS-35 — row 35c: no Confirms line gives confirms_missing; a valid none line clears it."""
     r = build(mk, 3, park=True)
@@ -1312,17 +1378,32 @@ def test_35c_confirms_missing(mk):
     chk("no_finding", answer=a2, find="confirms_missing", names=[E1])
 
 
+@pytest.mark.parametrize("kind", ["free_text", "wrong_hash"])
+def test_35c_bad_none_keeps_missing(mk, kind):
+    """@claim C-DDS-35 — row 35c: a none line with free text or a reference of the wrong hash keeps confirms_missing."""
+    r = build(mk, 3, park=True)
+    set_label(r, E1, "Confirms (draft)", None)
+    line = ("none: busy" if kind == "free_text" else
+            "none: %s .truth/design-cos/acme-reasons.md#RSN-01" % ("0" * 64))
+    add_line_after(r, E1, "What this one costs", line)
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="confirms_missing", names=[E1])
+
+
 def test_35d_owner_concern_needs_owner(mk):
-    """@claim C-DDS-35 — row 35d: an owner concern in a cited decision makes the owner a required name."""
-    r = build(mk, 3)
+    """@claim C-DDS-35 — row 35d: an owner concern in a cited decision makes the owner a required name, for that element only."""
+    r = build(mk, 3, two=True)
     r.must(r.co("concern", "add", "--handle", "own", "--value", "VAL-own-01", "--cite", "S-01#L7-8",
                 "--text", "What if " + nwords(3)), "CO concern own", "CON-own-01")
     r.must(r.co("decision", "add", "--area", "X", "--title", "u", "--intent", "every " + nword(),
                 "--concern", "CON-own-01"), "CO decision add", "D-X-02")
     r.must(r.co("decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L9-10"), "CO decision confirm")
+    res0, a0 = elements(r)
+    chk("no_finding", answer=a0, find="confirms_omits_person", names=["own"])
     set_label(r, E1, "Cites", "D-X-01, D-X-02")
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="confirms_omits_person", names=[E1, "own"])
+    chk("no_finding", answer=a, find="confirms_omits_person", names=[E2, "own"])
     set_label(r, E1, "Confirms (draft)", "ann, bob, own")
     res2, a2 = elements(r)
     chk("no_finding", answer=a2, find="confirms_omits_person", names=["own"])
@@ -1441,8 +1522,10 @@ def test_37a_conflict_add_block(mk):
     run_ok(r, "CO", "conflict", "add", "--kind", "value", "--entries", "VAL-ann-01,VAL-bob-01",
            "--protects", "VAL-ann-01=%s;VAL-bob-01=%s" % (n1, n2), "--title", "t")
     blk = cfl_block(r)
+    # a line that holds one entry's text with the other entry's id and not its own reads red
     chk("has_text", text=blk, first="### CFL-01 · t", tok=["VAL-ann-01", "VAL-bob-01"],
-        holds=[n1, n2], word=["open"])
+        holds=[n1, n2], word=["open"],
+        implies=[[[n1, "VAL-bob-01"], "VAL-ann-01"], [[n2, "VAL-ann-01"], "VAL-bob-01"]])
     # the people count apart from the entry ids that hold their handles
     chk("has_text", text=blk.replace("VAL-ann-01", " ").replace("VAL-bob-01", " "), tok=["ann", "bob"])
 
@@ -1465,7 +1548,8 @@ def test_37c_owner_act_sets_status(mk, act, status):
     run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", act, "--reason-text", nwords(3),
            "--cite", "S-01#L7-8")
     others = [s for s in ("for-review", "owner-decided", "stakeholders-agreed") if s != status]
-    chk("has_text", text=cfl_block(r), word=[status], absent_word=others)
+    # the old word `open` may sit on a line only when that line holds the new status too
+    chk("has_text", text=cfl_block(r), word=[status], absent_word=others, implies=[[["open"], status]])
 
 
 def test_37d_agree_needs_for_review_and_one_transcript_each(mk):
@@ -1478,7 +1562,30 @@ def test_37d_agree_needs_for_review_and_one_transcript_each(mk):
     refuse(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6")
     refuse(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-05#L1-2")
     run_ok(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
-    chk("has_text", text=cfl_block(r), word=["stakeholders-agreed"], absent_word=["owner-decided"])
+    chk("has_text", text=cfl_block(r), word=["stakeholders-agreed"], absent_word=["owner-decided"],
+        implies=[[["open"], "stakeholders-agreed"], [["for-review"], "stakeholders-agreed"]])
+
+
+@pytest.mark.parametrize("state", ["owner-decided", "stakeholders-agreed"])
+def test_37d_agree_from_a_later_state_is_refused(mk, state):
+    """@claim C-DDS-37 — row 37d: agree works from for-review only; a conflict that moved on refuses it, a for-review twin passes."""
+    r = build(mk, 2)
+    open_cfl(r)
+    twin = r.clone()
+    run_ok(twin, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
+           "--cite", "S-01#L7-8")
+    if state == "owner-decided":
+        run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", nwords(3),
+               "--cite", "S-01#L7-8")
+    else:
+        run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
+               "--cite", "S-01#L7-8")
+        run_ok(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    chk("has_text", text=cfl_block(r), word=[state])
+    refuse(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    chk("has_text", text=cfl_block(r), word=[state])
+    run_ok(twin, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    chk("has_text", text=cfl_block(twin), word=["stakeholders-agreed"])
 
 
 def test_37e_source_kind_block(mk):

@@ -5,8 +5,8 @@
   "why": "Known-bad inputs for C-DDS-34 (element shape): a broken element that reads clean, a finding that names the wrong element or label, a non-element heading treated as an element. B_o: the plugin's signed design doc as the design doc must name all 20 of its element ids.",
   "cases": {
     "34a": {
-      "setup": "G3 repo (E-X-01 with all seven labels, citing the confirmed D-X-01); the Cites line emptied to `Cites:`; run `DC --only elements`.",
-      "expect": "exit 1 with no_decision_cited naming E-X-01",
+      "setup": "G3 repo plus a second, intact element E-X-02 (cites D-X-01, Confirms ann, bob); two runs, the broken element first E-X-01 then E-X-02: that element's Cites line emptied to `Cites:`; run `DC --only elements`.",
+      "expect": "exit 1 with no_decision_cited naming the broken element; no finding names the intact neighbour",
       "checks": [
         {
           "oracle": "finding",
@@ -305,12 +305,428 @@
               ]
             }
           ]
+        },
+        {
+          "oracle": "finding",
+          "use": "34a second",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "no_decision_cited",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-02",
+                  "detail": "no_decision_cited: E-X-02"
+                }
+              ],
+              "notes": []
+            },
+            "find": "no_decision_cited",
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "no_decision_cited: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "no_decision_cited: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "no_decision_cited: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "no_decision_cited: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "no_decision_cited: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "unrelated_finding: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "no_decision_cited",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-029",
+                      "detail": "no_decision_cited: E-X-029"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "no_decision_cited",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "no_decision_cited",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "no_decision_cited",
+              "names": [
+                "E-X-02"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "no_decision_cited",
+                    "file": "E-X-02",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "no_decision_cited",
+              "names": [
+                "E-X-02"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "no_decision_cited",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": "no_decision_cited: E-X-02"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "no_decision_cited",
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34a intact neighbour",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
         }
       ]
     },
     "34b": {
-      "setup": "G3 repo; the Cites line set to `Cites: D-X-09`; run `DC --only elements`.",
-      "expect": "exit 1 with decision_unknown naming E-X-01 and D-X-09",
+      "setup": "G3 repo plus the intact element E-X-02; two runs, E-X-01 then E-X-02: the Cites line set to `Cites: D-X-09`; run `DC --only elements`.",
+      "expect": "exit 1 with decision_unknown naming the broken element and D-X-09; no finding names the intact neighbour",
       "checks": [
         {
           "oracle": "finding",
@@ -647,12 +1063,130 @@
               ]
             }
           ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34b intact neighbour",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
         }
       ]
     },
     "34c": {
-      "setup": "G3 repo plus `CO decision add` D-X-02 (left Open) and `Cites: D-X-02`; then the twin: `CO decision confirm --id D-X-02`.",
-      "expect": "exit 1 with decision_open naming E-X-01; after the confirm no decision_open names E-X-01",
+      "setup": "G3 repo plus the intact element E-X-02 and `CO decision add` D-X-02 (left Open); two runs, E-X-01 then E-X-02 gets `Cites: D-X-02`; then the twin: `CO decision confirm --id D-X-02`.",
+      "expect": "exit 1 with decision_open naming the broken element and not its neighbour; after the confirm no decision_open names it",
       "checks": [
         {
           "oracle": "finding",
@@ -954,6 +1488,124 @@
         },
         {
           "oracle": "no_finding",
+          "use": "34c intact neighbour",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
           "use": "34c twin",
           "good": {
             "answer": {
@@ -1092,8 +1744,8 @@
       ]
     },
     "34d": {
-      "setup": "G3 repo, one run per label: that label's line removed from the element block; run `DC --only elements`.",
-      "expect": "exit 1 with label_missing naming E-X-01 and exactly that label",
+      "setup": "G3 repo plus the intact element E-X-02, one run per label: that label's line removed from E-X-01 (labels 1, 3, 5, 7) or E-X-02 (labels 2, 4, 6); run `DC --only elements`. A second family: the label's line kept but written inside a longer line (`note Cites: ...`), for Cites, Why this one and Confirms (draft).",
+      "expect": "exit 1 with label_missing naming the broken element and exactly that label; no finding names the intact neighbour; a label that does not start its line counts as missing",
       "checks": [
         {
           "oracle": "finding",
@@ -1553,6 +2205,124 @@
               },
               "eid": "E-X-01",
               "label": "Cites"
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour Cites",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
             }
           ]
         },
@@ -2018,6 +2788,124 @@
           ]
         },
         {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour Intent",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
           "oracle": "finding",
           "use": "34d Decision",
           "good": {
@@ -2475,6 +3363,124 @@
               },
               "eid": "E-X-01",
               "label": "Decision"
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour Decision",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
             }
           ]
         },
@@ -2940,6 +3946,124 @@
           ]
         },
         {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour Why this one",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
           "oracle": "finding",
           "use": "34d What the other costs",
           "good": {
@@ -3397,6 +4521,124 @@
               },
               "eid": "E-X-01",
               "label": "What the other costs"
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour What the other costs",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
             }
           ]
         },
@@ -3862,6 +5104,124 @@
           ]
         },
         {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour What this one costs",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
           "oracle": "finding",
           "use": "34d Confirms (draft)",
           "good": {
@@ -4321,12 +5681,130 @@
               "label": "Confirms (draft)"
             }
           ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34d intact neighbour Confirms (draft)",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
         }
       ]
     },
     "34e": {
-      "setup": "G3 repo; the Concerns line of D-X-01 hand-emptied in the decisions file; run `DC --only elements`.",
-      "expect": "exit 1 with chain_no_concern naming E-X-01",
+      "setup": "G3 repo plus the intact element E-X-02, whose Cites line reads D-X-02 (a confirmed decision on CON-ann-01); the Concerns line of D-X-01 hand-emptied in the decisions file; two runs with the roles swapped (E-X-01 cites D-X-01, then E-X-02 cites D-X-01); run `DC --only elements`.",
+      "expect": "exit 1 with chain_no_concern naming the element that cites D-X-01 and not the one that cites D-X-02",
       "checks": [
         {
           "oracle": "finding",
@@ -4622,6 +6100,124 @@
               "find": "chain_no_concern",
               "names": [
                 "E-X-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34e intact neighbour",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-02",
+                          "detail": "label_missing: E-X-02"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-02"
               ]
             }
           ]
@@ -5531,6 +7127,24 @@
         "34c",
         "34d",
         "34e"
+      ]
+    },
+    {
+      "id": "M34-11",
+      "fault": "every finding names the first element of the file, not the broken one",
+      "rows": [
+        "34a",
+        "34b",
+        "34c",
+        "34d",
+        "34e"
+      ]
+    },
+    {
+      "id": "M34-12",
+      "fault": "a label counts as present when its name appears anywhere in a line, not only at the start of a line",
+      "rows": [
+        "34d"
       ]
     },
     {

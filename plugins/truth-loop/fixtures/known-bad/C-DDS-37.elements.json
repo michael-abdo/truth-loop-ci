@@ -61,6 +61,22 @@
             ],
             "word": [
               "open"
+            ],
+            "implies": [
+              [
+                [
+                  "qzhvkmwtrb",
+                  "VAL-bob-01"
+                ],
+                "VAL-ann-01"
+              ],
+              [
+                [
+                  "plxdnfgcyo",
+                  "VAL-ann-01"
+                ],
+                "VAL-bob-01"
+              ]
             ]
           },
           "bad": [
@@ -79,6 +95,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -97,6 +129,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -115,6 +163,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -133,6 +197,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -151,6 +231,150 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the two texts sit under each other's entry id",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: plxdnfgcyo\n- protects VAL-bob-01: qzhvkmwtrb\n- status: open\n",
+                "first": "### CFL-01 · t",
+                "tok": [
+                  "VAL-ann-01",
+                  "VAL-bob-01"
+                ],
+                "holds": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo"
+                ],
+                "word": [
+                  "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the second text sits under the first entry's id",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-ann-01: plxdnfgcyo\n- status: open\n",
+                "first": "### CFL-01 · t",
+                "tok": [
+                  "VAL-ann-01",
+                  "VAL-bob-01"
+                ],
+                "holds": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo"
+                ],
+                "word": [
+                  "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the first text sits under the second entry's id",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-bob-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n",
+                "first": "### CFL-01 · t",
+                "tok": [
+                  "VAL-ann-01",
+                  "VAL-bob-01"
+                ],
+                "holds": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo"
+                ],
+                "word": [
+                  "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "an implies rule with an empty word",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n",
+                "first": "### CFL-01 · t",
+                "tok": [
+                  "VAL-ann-01",
+                  "VAL-bob-01"
+                ],
+                "holds": [
+                  "qzhvkmwtrb",
+                  "plxdnfgcyo"
+                ],
+                "word": [
+                  "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    ""
+                  ]
                 ]
               }
             },
@@ -169,6 +393,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -187,6 +427,22 @@
                 ],
                 "word": [
                   "open"
+                ],
+                "implies": [
+                  [
+                    [
+                      "qzhvkmwtrb",
+                      "VAL-bob-01"
+                    ],
+                    "VAL-ann-01"
+                  ],
+                  [
+                    [
+                      "plxdnfgcyo",
+                      "VAL-ann-01"
+                    ],
+                    "VAL-bob-01"
+                  ]
                 ]
               }
             },
@@ -195,6 +451,70 @@
               "input": {
                 "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n"
               }
+            }
+          ],
+          "goods": [
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n- note: reqzhvkmwtrbed reVAL-bob-01ed\n",
+              "first": "### CFL-01 · t",
+              "tok": [
+                "VAL-ann-01",
+                "VAL-bob-01"
+              ],
+              "holds": [
+                "qzhvkmwtrb",
+                "plxdnfgcyo"
+              ],
+              "word": [
+                "open"
+              ],
+              "implies": [
+                [
+                  [
+                    "qzhvkmwtrb",
+                    "VAL-bob-01"
+                  ],
+                  "VAL-ann-01"
+                ],
+                [
+                  [
+                    "plxdnfgcyo",
+                    "VAL-ann-01"
+                  ],
+                  "VAL-bob-01"
+                ]
+              ]
+            },
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n- note: replxdnfgcyoed reVAL-ann-01ed\n",
+              "first": "### CFL-01 · t",
+              "tok": [
+                "VAL-ann-01",
+                "VAL-bob-01"
+              ],
+              "holds": [
+                "qzhvkmwtrb",
+                "plxdnfgcyo"
+              ],
+              "word": [
+                "open"
+              ],
+              "implies": [
+                [
+                  [
+                    "qzhvkmwtrb",
+                    "VAL-bob-01"
+                  ],
+                  "VAL-ann-01"
+                ],
+                [
+                  [
+                    "plxdnfgcyo",
+                    "VAL-ann-01"
+                  ],
+                  "VAL-bob-01"
+                ]
+              ]
             }
           ]
         },
@@ -846,6 +1166,14 @@
             "absent_word": [
               "owner-decided",
               "stakeholders-agreed"
+            ],
+            "implies": [
+              [
+                [
+                  "open"
+                ],
+                "for-review"
+              ]
             ]
           },
           "bad": [
@@ -859,6 +1187,14 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -872,6 +1208,14 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -885,6 +1229,56 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old open status stays on a line of its own",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n- status: open\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old open status sits by a longer word that holds the new one",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n- open: for-reviewx\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -898,6 +1292,35 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "an implies rule with an empty word",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    ""
+                  ]
                 ]
               }
             },
@@ -911,6 +1334,14 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -924,6 +1355,14 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -937,6 +1376,14 @@
                 "absent_word": [
                   "owner-decided",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "for-review"
+                  ]
                 ]
               }
             },
@@ -945,6 +1392,26 @@
               "input": {
                 "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n"
               }
+            }
+          ],
+          "goods": [
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n- note: reopened\n",
+              "word": [
+                "for-review"
+              ],
+              "absent_word": [
+                "owner-decided",
+                "stakeholders-agreed"
+              ],
+              "implies": [
+                [
+                  [
+                    "open"
+                  ],
+                  "for-review"
+                ]
+              ]
             }
           ]
         },
@@ -959,6 +1426,14 @@
             "absent_word": [
               "for-review",
               "stakeholders-agreed"
+            ],
+            "implies": [
+              [
+                [
+                  "open"
+                ],
+                "owner-decided"
+              ]
             ]
           },
           "bad": [
@@ -972,6 +1447,14 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -985,6 +1468,14 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -998,6 +1489,56 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old open status stays on a line of its own",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n- status: open\n",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "for-review",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old open status sits by a longer word that holds the new one",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n- open: owner-decidedx\n",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "for-review",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -1011,6 +1552,35 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "an implies rule with an empty word",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "for-review",
+                  "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    ""
+                  ]
                 ]
               }
             },
@@ -1024,6 +1594,14 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -1037,6 +1615,14 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -1050,6 +1636,14 @@
                 "absent_word": [
                   "for-review",
                   "stakeholders-agreed"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "owner-decided"
+                  ]
                 ]
               }
             },
@@ -1059,13 +1653,33 @@
                 "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n"
               }
             }
+          ],
+          "goods": [
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n- note: reopened\n",
+              "word": [
+                "owner-decided"
+              ],
+              "absent_word": [
+                "for-review",
+                "stakeholders-agreed"
+              ],
+              "implies": [
+                [
+                  [
+                    "open"
+                  ],
+                  "owner-decided"
+                ]
+              ]
+            }
           ]
         }
       ]
     },
     "37d": {
-      "setup": "An open CFL-01 (S-05 a pinned session): agree from open; send; agree with one cite; agree with a session as the second cite; agree with S-02 and S-03.",
-      "expect": "four refusal triples, then stakeholders-agreed with no owner-decided word",
+      "setup": "An open CFL-01 (S-05 a pinned session): agree from open; send; agree with one cite; agree with a session as the second cite; agree with S-02 and S-03. Then two more copies: one moved to owner-decided, one agreed already; agree again on each; a for-review twin of each agrees.",
+      "expect": "four refusal triples, then stakeholders-agreed with no owner-decided word; a refusal triple for an agree from owner-decided and from stakeholders-agreed, and the for-review twin passes",
       "checks": [
         {
           "oracle": "refusal",
@@ -1643,6 +2257,20 @@
             ],
             "absent_word": [
               "owner-decided"
+            ],
+            "implies": [
+              [
+                [
+                  "open"
+                ],
+                "stakeholders-agreed"
+              ],
+              [
+                [
+                  "for-review"
+                ],
+                "stakeholders-agreed"
+              ]
             ]
           },
           "bad": [
@@ -1655,6 +2283,20 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
                 ]
               }
             },
@@ -1667,6 +2309,20 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
                 ]
               }
             },
@@ -1679,6 +2335,92 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old for-review status stays on a line of its own",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n- status: for-review\n",
+                "word": [
+                  "stakeholders-agreed"
+                ],
+                "absent_word": [
+                  "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "the old open status stays on a line of its own",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n- status: open\n",
+                "word": [
+                  "stakeholders-agreed"
+                ],
+                "absent_word": [
+                  "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
+                ]
+              }
+            },
+            {
+              "why": "an implies rule with an empty word",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n",
+                "word": [
+                  "stakeholders-agreed"
+                ],
+                "absent_word": [
+                  "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    ""
+                  ]
                 ]
               }
             },
@@ -1691,6 +2433,20 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
                 ]
               }
             },
@@ -1703,6 +2459,20 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
                 ]
               }
             },
@@ -1715,6 +2485,20 @@
                 ],
                 "absent_word": [
                   "owner-decided"
+                ],
+                "implies": [
+                  [
+                    [
+                      "open"
+                    ],
+                    "stakeholders-agreed"
+                  ],
+                  [
+                    [
+                      "for-review"
+                    ],
+                    "stakeholders-agreed"
+                  ]
                 ]
               }
             },
@@ -1722,6 +2506,637 @@
               "why": "no condition to check",
               "input": {
                 "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n- note: reopened\n",
+              "word": [
+                "stakeholders-agreed"
+              ],
+              "absent_word": [
+                "owner-decided"
+              ],
+              "implies": [
+                [
+                  [
+                    "open"
+                  ],
+                  "stakeholders-agreed"
+                ],
+                [
+                  [
+                    "for-review"
+                  ],
+                  "stakeholders-agreed"
+                ]
+              ]
+            },
+            {
+              "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n- note: refor-reviewed\n",
+              "word": [
+                "stakeholders-agreed"
+              ],
+              "absent_word": [
+                "owner-decided"
+              ],
+              "implies": [
+                [
+                  [
+                    "open"
+                  ],
+                  "stakeholders-agreed"
+                ],
+                [
+                  [
+                    "for-review"
+                  ],
+                  "stakeholders-agreed"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "refusal",
+          "use": "37d later state",
+          "good": {
+            "res": {
+              "code": 1,
+              "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+              "err": ""
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            }
+          },
+          "bad": [
+            {
+              "why": "exit 0: the bad input went through",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 0, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 2 with empty stdout: a usage error, not a refusal",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: x\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says ok true",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says exit 0",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 0, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout is not JSON",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "refused\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds two lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": false}\n{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds one object spread over several lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\n \"ok\": false,\n \"exit\": 1\n}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout lacks the closing newline",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"ok\": false, \"exit\": 1}",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 2 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal wrote a new file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "docs/design/rounds/acme-r01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/rounds"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal changed a file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal made a folder",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/review"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no snapshots given",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "37d later twin",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "37d later state",
+          "good": {
+            "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n",
+            "word": [
+              "owner-decided"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the status went back to open",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n",
+                "word": [
+                  "owner-decided"
+                ]
+              }
+            },
+            {
+              "why": "the status went to for-review",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n",
+                "word": [
+                  "owner-decided"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "word": [
+                  "owner-decided"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "word": [
+                  "owner-decided"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: owner-decided\n"
               }
             }
           ]
@@ -2383,87 +3798,144 @@
   "mutants": [
     {
       "id": "M37-1",
-      "fault": "conflict add leaves out the status word or one person's text",
-      "rows": [
-        "37a"
-      ]
-    },
-    {
-      "id": "M37-2",
-      "fault": "conflict add writes `### CFL-01 · ` with the title dropped",
-      "rows": [
-        "37a",
-        "37e"
-      ]
-    },
-    {
-      "id": "M37-3",
-      "fault": "an owner act with no cite is accepted",
+      "fault": "an owner act with no cite is accepted and written with a dash for the cite",
       "rows": [
         "37b"
       ]
     },
     {
+      "id": "M37-3",
+      "fault": "send sets owner-decided and the other three acts set for-review",
+      "rows": [
+        "37c"
+      ]
+    },
+    {
       "id": "M37-4",
-      "fault": "send sets owner-decided",
+      "fault": "park sets for-review instead of owner-decided",
       "rows": [
         "37c"
       ]
     },
     {
       "id": "M37-5",
-      "fault": "value-wins sets for-review",
+      "fault": "agree is accepted from any status",
       "rows": [
-        "37c"
+        "37d"
       ]
     },
     {
       "id": "M37-6",
-      "fault": "the act leaves the old status word in the block next to the new one",
+      "fault": "agree asks a transcript for the first person only",
       "rows": [
-        "37c"
+        "37d"
       ]
     },
     {
       "id": "M37-7",
-      "fault": "agree is accepted from the open status",
+      "fault": "agree is accepted from owner-decided too",
+      "rows": [
+        "37d"
+      ]
+    },
+    {
+      "id": "M37-7b",
+      "fault": "agree is accepted from stakeholders-agreed too",
       "rows": [
         "37d"
       ]
     },
     {
       "id": "M37-8",
-      "fault": "agree is accepted with one transcript cite",
-      "rows": [
-        "37d"
-      ]
-    },
-    {
-      "id": "M37-9",
-      "fault": "agree accepts a session as a person's transcript",
-      "rows": [
-        "37d"
-      ]
-    },
-    {
-      "id": "M37-10",
-      "fault": "a source-kind block drops the word source or one source id",
-      "rows": [
-        "37e"
-      ]
-    },
-    {
-      "id": "M37-11",
       "fault": "DC register takes a hand-set status on its face (status_no_act never raised)",
       "rows": [
         "37f"
       ]
     },
     {
-      "id": "M37-12",
-      "fault": "status_no_act is raised for every conflict, also the one with an act cite",
+      "id": "M37-9",
+      "fault": "status_no_act is raised for owner-decided only",
       "rows": [
         "37f"
+      ]
+    },
+    {
+      "id": "M37-10",
+      "fault": "an owner act writes no act cite, so every real act reads status_no_act",
+      "rows": [
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-11",
+      "fault": "conflict add writes a status word other than open",
+      "rows": [
+        "37a"
+      ]
+    },
+    {
+      "id": "M37-12",
+      "fault": "conflict add leaves the people line empty",
+      "rows": [
+        "37a"
+      ]
+    },
+    {
+      "id": "M37-13",
+      "fault": "conflict add writes the protects line of the first entry only",
+      "rows": [
+        "37a"
+      ]
+    },
+    {
+      "id": "M37-14",
+      "fault": "conflict add writes another title on the first line",
+      "rows": [
+        "37a",
+        "37e"
+      ]
+    },
+    {
+      "id": "M37-15",
+      "fault": "a source-kind block says kind value",
+      "rows": [
+        "37e"
+      ]
+    },
+    {
+      "id": "M37-16",
+      "fault": "status_no_act names no conflict id",
+      "rows": [
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-17",
+      "fault": "status_no_act is never raised for stakeholders-agreed",
+      "rows": [
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-19",
+      "fault": "the act and the agree keep the old status line and append the new one",
+      "rows": [
+        "37c",
+        "37d"
+      ]
+    },
+    {
+      "id": "M37-20",
+      "fault": "conflict add writes each entry's protects text under the other entry's id",
+      "rows": [
+        "37a"
+      ]
+    },
+    {
+      "id": "M37-21",
+      "fault": "the second entry id sits nowhere in the block",
+      "rows": [
+        "37a"
       ]
     }
   ]
