@@ -1745,9 +1745,10 @@ def test_38c_open_conflict_blocks_ready(mk):
 
 
 def test_38d_reader_call_needs_a_private_model(mk):
-    """@claim C-DDS-38 — row 38d: a conflict-reader call given REGISTER on a non-private model is refused; a private model passes."""
+    """@claim C-DDS-38 — row 38d: a conflict-reader call given REGISTER on a non-private model is refused, and so is one on the round's drafter model; a private model that is not the drafter passes."""
     r = grade_repo(mk)
     refuse(r, "RO", "call", "--round", 1, "--role", "conflict-reader", "--model", "m2", "--input", "REGISTER")
+    refuse(r, "RO", "call", "--round", 1, "--role", "conflict-reader", "--model", "m1", "--input", "REGISTER")
     run_ok(r, "RO", "call", "--round", 1, "--role", "conflict-reader", "--model", "m3", "--input", "REGISTER")
 
 
