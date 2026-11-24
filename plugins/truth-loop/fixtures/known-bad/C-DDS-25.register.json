@@ -1,0 +1,232 @@
+{
+  "claim": "C-DDS-25",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Values: numbered per handle, proposed by default, confirmed only on the right source",
+  "violation_line": "Numbering shared across handles, a default other than proposed, a confirmed value on the wrong kind of source, or `built_on_proposed` missing or reported as a finding.",
+  "why": "Values must number per handle, start as proposed, and reach confirmed only on the right source: the owner's own session for the owner, the person's own transcript for a stakeholder. A proposed value under an element gives the note built_on_proposed and never a finding, and the note must vanish when the values are confirmed.",
+  "cases": {
+    "25a": {
+      "tests": [
+        "test_c_dds_25a_values_number_per_handle"
+      ],
+      "setup": "G2; add a second value for ann, one for bob and one for the owner, each with a fresh nonce text and a valid cite.",
+      "expected": "the printed ids read VAL-ann-02, VAL-bob-02 and VAL-own-02, and each block exists.",
+      "must_read_red": [
+        "numbering shared across handles (VAL-03 and up)",
+        "an id printed without its block"
+      ]
+    },
+    "25b": {
+      "tests": [
+        "test_c_dds_25b_default_status_is_proposed"
+      ],
+      "setup": "G2; read VAL-ann-01 and VAL-bob-01 (added with no `--status`) and the owner's value (added with `--status confirmed`).",
+      "expected": "ann's and bob's blocks hold `status: proposed`; the owner's holds `status: confirmed`.",
+      "must_read_red": [
+        "a default status other than proposed"
+      ]
+    },
+    "25c": {
+      "tests": [
+        "test_c_dds_25c_stakeholder_confirmed_needs_a_transcript"
+      ],
+      "setup": "G2; `--handle ann --status confirmed --cite S-05#L1-2` (S-05 = session:ann-01). Twin: `--cite S-02#L5-6` (ann's transcript).",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for the session cite; the twin exits 0 with `status: confirmed`.",
+      "must_read_red": [
+        "a stakeholder confirmed value accepted on a session",
+        "a confirmed value that needs no transcript"
+      ]
+    },
+    "25d": {
+      "tests": [
+        "test_c_dds_25d_stakeholder_value_on_a_session_is_refused_at_any_status"
+      ],
+      "setup": "G2; `--handle ann --cite S-05#L1-2` with no status. Twin: the same call cited to ann's transcript S-02.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for the session cite; the twin exits 0 as proposed.",
+      "must_read_red": [
+        "a stakeholder value on a session accepted at the default status"
+      ]
+    },
+    "25e": {
+      "tests": [
+        "test_c_dds_25e_owner_confirmed_needs_the_owners_own_session"
+      ],
+      "setup": "G2; `--handle own --status confirmed` with `--cite S-05#L1-2` (another handle's session), with `--cite S-02#L1-2` (a transcript), and with `--cite S-01#L1-2` (the owner's session).",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for the first two; the owner's session exits 0.",
+      "must_read_red": [
+        "an owner confirmed value accepted on another handle's session",
+        "an owner confirmed value accepted on a transcript"
+      ]
+    },
+    "25f": {
+      "tests": [
+        "test_c_dds_25f_proposed_value_gives_a_note_never_a_finding"
+      ],
+      "setup": "G4 flow with ann's and bob's values proposed, then a full `DC`. Twin flow: both values added `--status confirmed` on their transcripts.",
+      "expected": "exit 0 and a note `built_on_proposed` naming E-X-01, no finding of that name; the twin flow carries no such note.",
+      "must_read_red": [
+        "the note missing",
+        "the note reported as a finding (exit 1)",
+        "a constant note (the twin fails)"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "25a",
+        "25b",
+        "25c",
+        "25d",
+        "25e",
+        "25f"
+      ]
+    },
+    {
+      "name": "m25_numbering_shared",
+      "kind": "violation",
+      "fault": "numbering shared across handles",
+      "violation_item": "numbering shared across handles",
+      "rows_red": [
+        "25a",
+        "25b",
+        "25c",
+        "25d",
+        "25e",
+        "25f"
+      ]
+    },
+    {
+      "name": "m25_default_confirmed",
+      "kind": "violation",
+      "fault": "the default status confirmed",
+      "violation_item": "default other than proposed",
+      "rows_red": [
+        "25b",
+        "25d",
+        "25f"
+      ]
+    },
+    {
+      "name": "m25_stakeholder_session_ok",
+      "kind": "violation",
+      "fault": "a stakeholder value on a session accepted",
+      "violation_item": "wrong kind of source",
+      "rows_red": [
+        "25d"
+      ]
+    },
+    {
+      "name": "m25_confirmed_on_session",
+      "kind": "violation",
+      "fault": "a stakeholder confirmed value on a session accepted",
+      "violation_item": "confirmed value on the wrong kind of source",
+      "rows_red": [
+        "25c",
+        "25d"
+      ]
+    },
+    {
+      "name": "m25_confirmed_other_transcript",
+      "kind": "beyond-claim",
+      "fault": "a stakeholder confirmed value on another person's transcript accepted",
+      "violation_item": "confirmed value on the wrong source",
+      "rows_red": [],
+      "why_it_survives": "a stakeholder value confirmed on another person's transcript: the claims doc lists this under open questions (spec open question 3): the skill checks the cite's source kind, range and hashes, never whose words a transcript holds; the owner's confirm act stands as that claim"
+    },
+    {
+      "name": "m25_owner_confirmed_any_cite",
+      "kind": "violation",
+      "fault": "an owner confirmed value on any source",
+      "violation_item": "confirmed value on the wrong kind of source",
+      "rows_red": [
+        "25e"
+      ]
+    },
+    {
+      "name": "m25_built_on_proposed_missing",
+      "kind": "violation",
+      "fault": "no built_on_proposed note",
+      "violation_item": "note missing",
+      "rows_red": [
+        "25f"
+      ]
+    },
+    {
+      "name": "m25_built_on_proposed_finding",
+      "kind": "violation",
+      "fault": "built_on_proposed reported as a finding",
+      "violation_item": "reported as a finding",
+      "rows_red": [
+        "25f"
+      ]
+    },
+    {
+      "name": "m25_built_on_proposed_constant",
+      "kind": "violation",
+      "fault": "a constant built_on_proposed note",
+      "violation_item": "note without a proposed value",
+      "rows_red": [
+        "25f"
+      ]
+    },
+    {
+      "name": "o_people_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong people location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "25a",
+        "25b",
+        "25c",
+        "25d",
+        "25e"
+      ]
+    },
+    {
+      "name": "o_code_built_on_proposed",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for built_on_proposed",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "25f"
+      ]
+    },
+    {
+      "name": "o_second_ann_id",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong second id",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "25a",
+        "25c",
+        "25d"
+      ]
+    },
+    {
+      "name": "o_status_label",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong default status",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "25b",
+        "25d"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 14,
+    "killed": 13,
+    "survived_beyond_claim": [
+      "m25_confirmed_other_transcript"
+    ]
+  }
+}

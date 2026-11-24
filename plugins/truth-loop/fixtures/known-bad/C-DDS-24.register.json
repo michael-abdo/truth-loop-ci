@@ -1,0 +1,294 @@
+{
+  "claim": "C-DDS-24",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Register: open, owner first, entry blocks, an index with no text",
+  "violation_line": "A missing file or label, a wrong layer, an index line with extra keys or entry text, a block hash that differs from the bytes, or an accepted out-of-order or uncited entry.",
+  "why": "The register must open with its two files, every entry must carry the six labels on the right layer, the cos index must hold hashes and ids and never entry text, and an unknown handle, an uncited entry or a stakeholder entry before the owner's first one must write nothing. A script that writes no file, or prints a hash it never computed, or refuses every stakeholder entry, must read red.",
+  "cases": {
+    "24a": {
+      "tests": [
+        "test_c_dds_24a_open_creates_people_file_and_cos_index"
+      ],
+      "setup": "G1 (repo with the config, the nonce files and the pins S-01..S-04), then `CO open`.",
+      "expected": "exit 0; `.truth/design-cos/acme-people.md` and `docs/decisions/acme-cos-index.jsonl` exist; neither existed before the call.",
+      "must_read_red": [
+        "no people file after open",
+        "no cos index after open"
+      ]
+    },
+    "24b": {
+      "tests": [
+        "test_c_dds_24b_blocks_hold_six_labels_and_index_lines_match_block_hashes"
+      ],
+      "setup": "G2 (owner value, ann and bob values, one concern each, one decision); the test reads both files itself.",
+      "expected": "every `### <ID>` block holds person, layer, status, value, cite and text; VAL blocks hold `layer: L1`, CON blocks `layer: L2`; every cos index line has exactly the keys id, handle, layer, status, cite, block_sha256; block_sha256 equals the test's own sha256 of the block lines joined by newline (a `###` block may keep or drop its trailing blank lines: both hashes pass).",
+      "must_read_red": [
+        "a missing label",
+        "layer L2 on a value",
+        "an index line with an extra key",
+        "entry text on an index line",
+        "a block hash that differs from the bytes"
+      ]
+    },
+    "24c": {
+      "tests": [
+        "test_c_dds_24c_unknown_handle_is_refused"
+      ],
+      "setup": "G2; `CO value add --handle zed --text <nonce> --cite S-02#L1-2` (zed names no stakeholder). Twin: the same call with `--handle ann`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for zed; the twin exits 0.",
+      "must_read_red": [
+        "an unknown handle accepted",
+        "a script that refuses every value (the twin fails)"
+      ]
+    },
+    "24d": {
+      "tests": [
+        "test_c_dds_24d_stakeholder_before_owner_is_refused"
+      ],
+      "setup": "G1 plus `CO open`; `CO value add --handle ann ...` before the owner has any entry. Twin: the same call after the owner's VAL-own-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) before the owner's entry; the twin exits 0.",
+      "must_read_red": [
+        "a stakeholder entry accepted before the owner's first entry",
+        "a script that refuses every stakeholder entry (the twin fails)"
+      ]
+    },
+    "24e": {
+      "tests": [
+        "test_c_dds_24e_missing_or_unknown_cite_is_refused"
+      ],
+      "setup": "G2; `CO value add` with no `--cite`, then with `--cite S-99#L1-2` (no such source). Twin: a known cite.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each bad call; the twin exits 0.",
+      "must_read_red": [
+        "an uncited entry accepted",
+        "an unresolvable cite accepted"
+      ]
+    },
+    "24f": {
+      "tests": [
+        "test_c_dds_24f_index_holds_no_entry_text_and_people_file_is_ignored"
+      ],
+      "setup": "G2; read the cos index and the people file; ask git whether the people file is ignored.",
+      "expected": "no nonce word of any entry text sits in the cos index while the people file holds them (so the absence reads something); `git check-ignore -q` succeeds for the people file.",
+      "must_read_red": [
+        "entry text in the cos index",
+        "the people file left outside `.truth/.gitignore`"
+      ]
+    },
+    "24g": {
+      "tests": [
+        "test_c_dds_24g_commit_register_moves_people_file_into_docs"
+      ],
+      "setup": "Config with `commit_register = true`; G1, `CO open`, G2, then `DC --only privacy`.",
+      "expected": "`docs/decisions/acme-people.md` exists; git does not ignore it; `DC --only privacy` exits 0.",
+      "must_read_red": [
+        "the people file written under `.truth/` although the config commits it",
+        "the committed people file ignored by git",
+        "the privacy group failing on a committed register"
+      ]
+    },
+    "24h": {
+      "tests": [
+        "test_c_dds_24h_register_input_needs_a_private_model_even_when_committed"
+      ],
+      "setup": "Config with `commit_register = true`; `RO call --role reader --model m2 --input REGISTER` (m2 sits off private_models). Twin: `--model m3`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for m2; the twin exits 0.",
+      "must_read_red": [
+        "a committed register read by a model off private_models",
+        "the private-model rule dropped when the register is committed"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "24a",
+        "24b",
+        "24c",
+        "24d",
+        "24e",
+        "24f",
+        "24g",
+        "24h"
+      ]
+    },
+    {
+      "name": "m24_open_no_people_file",
+      "kind": "violation",
+      "fault": "no people file after open",
+      "violation_item": "missing file",
+      "rows_red": [
+        "24a",
+        "24g"
+      ]
+    },
+    {
+      "name": "m24_open_no_cos_index",
+      "kind": "violation",
+      "fault": "no cos index after open",
+      "violation_item": "missing file",
+      "rows_red": [
+        "24a",
+        "24b",
+        "24c",
+        "24d",
+        "24e",
+        "24f",
+        "24g",
+        "24h"
+      ]
+    },
+    {
+      "name": "m24_wrong_layer",
+      "kind": "violation",
+      "fault": "a value written as layer L2",
+      "violation_item": "wrong layer",
+      "rows_red": [
+        "24b",
+        "24f",
+        "24g",
+        "24h"
+      ]
+    },
+    {
+      "name": "m24_label_missing",
+      "kind": "violation",
+      "fault": "the cite label missing from a block",
+      "violation_item": "missing label",
+      "rows_red": [
+        "24b"
+      ]
+    },
+    {
+      "name": "m24_index_text_key",
+      "kind": "violation",
+      "fault": "cos index line carries entry text",
+      "violation_item": "index line with entry text",
+      "rows_red": [
+        "24b",
+        "24f"
+      ]
+    },
+    {
+      "name": "m24_index_extra_key",
+      "kind": "violation",
+      "fault": "cos index line carries an extra key",
+      "violation_item": "index line with extra keys",
+      "rows_red": [
+        "24b"
+      ]
+    },
+    {
+      "name": "m24_block_hash_differs",
+      "kind": "violation",
+      "fault": "block hash differs from the bytes",
+      "violation_item": "hash differs from the bytes",
+      "rows_red": [
+        "24b"
+      ]
+    },
+    {
+      "name": "m24_stakeholder_first_ok",
+      "kind": "violation",
+      "fault": "out-of-order stakeholder entry accepted",
+      "violation_item": "out-of-order entry accepted",
+      "rows_red": [
+        "24d"
+      ]
+    },
+    {
+      "name": "m24_uncited_ok",
+      "kind": "violation",
+      "fault": "an uncited or unresolvable value accepted",
+      "violation_item": "uncited entry accepted",
+      "rows_red": [
+        "24e"
+      ]
+    },
+    {
+      "name": "m24_unknown_handle_ok",
+      "kind": "violation",
+      "fault": "an unknown handle accepted",
+      "violation_item": "unknown handle accepted",
+      "rows_red": [
+        "24c"
+      ]
+    },
+    {
+      "name": "m24_people_always_docs",
+      "kind": "violation",
+      "fault": "the people file always committed",
+      "violation_item": "wrong layer: people file location",
+      "rows_red": [
+        "24a",
+        "24b",
+        "24f"
+      ]
+    },
+    {
+      "name": "m24_people_never_docs",
+      "kind": "violation",
+      "fault": "commit_register ignored",
+      "violation_item": "wrong layer: people file location",
+      "rows_red": [
+        "24g"
+      ]
+    },
+    {
+      "name": "m24_private_skip_when_committed",
+      "kind": "violation",
+      "fault": "a committed register needs no private model",
+      "violation_item": "private model rule dropped",
+      "rows_red": [
+        "24h"
+      ]
+    },
+    {
+      "name": "m24_people_not_ignored",
+      "kind": "violation",
+      "fault": "the people file folder missing from .gitignore",
+      "violation_item": "people file committed by git add -A",
+      "rows_red": [
+        "24f"
+      ],
+      "also_red_in_other_claims": [
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "o_people_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong people location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "24a",
+        "24b",
+        "24f"
+      ]
+    },
+    {
+      "name": "o_cos_index_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong cos index location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "24a",
+        "24b",
+        "24f"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 17,
+    "killed": 17,
+    "survived_beyond_claim": []
+  }
+}

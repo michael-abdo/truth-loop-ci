@@ -1,0 +1,212 @@
+{
+  "claim": "C-DDS-26",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "ask-draft writes a local draft and sends nothing",
+  "violation_line": "No draft file, extra Answer keys or draft text in the Answer, an accepted unknown handle, a socket event, or a send call in a script.",
+  "why": "ask-draft must write a local draft and print only its path: no draft text in the Answer, no socket opened, no send call in any of the five scripts, and an unknown handle or a stakeholder email key must stop the call. The AST row must fail when a script file is missing or empty.",
+  "cases": {
+    "26a": {
+      "tests": [
+        "test_c_dds_26a_ask_draft_writes_the_file_and_prints_only_its_path"
+      ],
+      "setup": "G2; `CO ask-draft --handle ann`.",
+      "expected": "`.truth/design-cos/acme-ask-ann.md` exists; the Answer holds exactly the keys ok, exit and path; path names that file; the Answer holds no nonce word.",
+      "must_read_red": [
+        "no draft file",
+        "an extra Answer key",
+        "draft text in the Answer"
+      ]
+    },
+    "26b": {
+      "tests": [
+        "test_c_dds_26b_ask_draft_unknown_handle_is_refused"
+      ],
+      "setup": "G2; `CO ask-draft --handle zed`. Twin: `--handle ann`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for zed; the twin exits 0.",
+      "must_read_red": [
+        "an unknown handle accepted"
+      ]
+    },
+    "26c": {
+      "tests": [
+        "test_c_dds_26c_ask_draft_opens_no_socket"
+      ],
+      "setup": "The same call as 26a under an audit wrapper that logs every `socket.*` event; the wrapper log must show the run was watched.",
+      "expected": "no socket event in the log; the wrapped Answer equals an unwrapped run's Answer apart from `at`.",
+      "must_read_red": [
+        "a socket created during ask-draft",
+        "an unwatched run (empty wrapper log)"
+      ]
+    },
+    "26d": {
+      "tests": [
+        "test_c_dds_26d_no_script_imports_smtplib_or_calls_a_send_attribute"
+      ],
+      "setup": "An AST walk over the five script files.",
+      "expected": "no `smtplib` import and no call of an attribute named send, sendmail, send_message, post or urlopen; a missing, unparsable or function-free script fails the row.",
+      "must_read_red": [
+        "an smtplib import",
+        "a call of .send, .sendmail, .send_message, .post or .urlopen",
+        "a missing or empty script file"
+      ]
+    },
+    "26e": {
+      "tests": [
+        "test_c_dds_26e_a_stakeholder_email_key_is_a_usage_error"
+      ],
+      "setup": "Config with a stakeholder key `email = \"x\"`. Twin: the config as it was.",
+      "expected": "the usage triple (exit 2, empty stdout, one stderr line, snapshot unchanged) for the email key; the twin gives an exit other than 2 and one JSON line.",
+      "must_read_red": [
+        "a stakeholder email key accepted"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "26a",
+        "26b",
+        "26c",
+        "26e"
+      ],
+      "rows_green": [
+        "26d"
+      ],
+      "why_green": {
+        "26d": "an AST walk over a function-only stub finds no import and no send call, so the row cannot say no on a stub; the mutants m26_imports_smtplib and m26_call_send / sendmail / send_message / post / urlopen turn it red"
+      }
+    },
+    {
+      "name": "m26_no_draft_file",
+      "kind": "violation",
+      "fault": "no draft file",
+      "violation_item": "no draft file",
+      "rows_red": [
+        "26a",
+        "26c"
+      ]
+    },
+    {
+      "name": "m26_answer_extra_key",
+      "kind": "violation",
+      "fault": "draft text in the Answer",
+      "violation_item": "extra Answer keys or draft text in the Answer",
+      "rows_red": [
+        "26a"
+      ]
+    },
+    {
+      "name": "m26_unknown_handle_ok",
+      "kind": "violation",
+      "fault": "an unknown handle accepted by ask-draft",
+      "violation_item": "accepted unknown handle",
+      "rows_red": [
+        "26b"
+      ]
+    },
+    {
+      "name": "m26_socket_event",
+      "kind": "violation",
+      "fault": "a socket created during ask-draft",
+      "violation_item": "socket event",
+      "rows_red": [
+        "26c"
+      ]
+    },
+    {
+      "name": "m26_imports_smtplib",
+      "kind": "violation",
+      "fault": "smtplib imported",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_call_send",
+      "kind": "violation",
+      "fault": "a call of an attribute named send",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_call_sendmail",
+      "kind": "violation",
+      "fault": "a call of an attribute named sendmail",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_call_send_message",
+      "kind": "violation",
+      "fault": "a call of an attribute named send_message",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_call_post",
+      "kind": "violation",
+      "fault": "a call of an attribute named post",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_call_urlopen",
+      "kind": "violation",
+      "fault": "a call of an attribute named urlopen",
+      "violation_item": "send call in a script",
+      "rows_red": [
+        "26d"
+      ]
+    },
+    {
+      "name": "m26_email_key_ok",
+      "kind": "violation",
+      "fault": "a stakeholder email key accepted",
+      "violation_item": "send machinery: email key",
+      "rows_red": [
+        "26e"
+      ]
+    },
+    {
+      "name": "o_ask_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong draft location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "26a",
+        "26c"
+      ]
+    },
+    {
+      "name": "o_ask_keys",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong Answer key set",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "26a"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 14,
+    "killed": 14,
+    "survived_beyond_claim": []
+  }
+}

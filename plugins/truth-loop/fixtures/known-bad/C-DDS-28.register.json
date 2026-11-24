@@ -1,0 +1,464 @@
+{
+  "claim": "C-DDS-28",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Dimensions: the gate counts concerns, rounds need 20 cases from another model, waives carry a reference",
+  "violation_line": "A gate that ignores the count or the trigger, a round with too few cases accepted, a case writer on the drafter model accepted, a free-text waive accepted, or an unwaived off switch passing.",
+  "why": "The dimension gate must count concerns against dim_trigger from both sides, honour `dim require`, clear on a DIM line or a valid waive, and refuse a round with fewer than 20 cases and no escape, a case writer on the drafter model or off the private list, a free-text waive and an unwaived off switch. A waive writes only a reference, never the reason text.",
+  "cases": {
+    "28a": {
+      "tests": [
+        "test_c_dds_28a_four_concerns_trip_the_gate_three_do_not"
+      ],
+      "setup": "G2 with four concerns (two per stakeholder, all on D-X-01); then the same with three.",
+      "expected": "four concerns give the finding dimensions_missing; three give none.",
+      "must_read_red": [
+        "a gate that ignores the count (>= instead of >)",
+        "a gate that never trips"
+      ]
+    },
+    "28b": {
+      "tests": [
+        "test_c_dds_28b_a_lower_trigger_trips_the_gate_sooner"
+      ],
+      "setup": "Config `dim_trigger = 2` with three concerns; twin: two concerns under the same key.",
+      "expected": "three concerns give dimensions_missing; two give none.",
+      "must_read_red": [
+        "a gate that ignores the configured trigger (hard-coded count)"
+      ]
+    },
+    "28c": {
+      "tests": [
+        "test_c_dds_28c_dim_require_forces_the_gate"
+      ],
+      "setup": "G2 (two concerns); read `DC --only register`, then `CO dim require`, then read it again.",
+      "expected": "clean before `dim require`; dimensions_missing after it.",
+      "must_read_red": [
+        "`dim require` ignored"
+      ]
+    },
+    "28d": {
+      "tests": [
+        "test_c_dds_28d_dim_add_writes_one_line_and_clears_the_finding"
+      ],
+      "setup": "As 28c after `require`; `CO dim add --object o --property p`.",
+      "expected": "one line naming DIM-01 written to `docs/decisions/acme-dimensions.jsonl`; dimensions_missing gone.",
+      "must_read_red": [
+        "a DIM line that does not clear the gate",
+        "no line written"
+      ]
+    },
+    "28e": {
+      "tests": [
+        "test_c_dds_28e_a_round_under_20_cases_with_no_escape_is_refused"
+      ],
+      "setup": "A case-writer call printed as `1:<i>`; `CO dim round --n 1 --cases 12 --escapes 0 --case-writer-call 1:<i>`, then `--cases 19`, then `--cases 20`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for 12 cases and for 19 cases; 20 exits 0 and appends one round record holding 20.",
+      "must_read_red": [
+        "a round with 12 cases and no escape accepted",
+        "a floor set too low (10) or too high (30)"
+      ]
+    },
+    "28e-twin": {
+      "tests": [
+        "test_c_dds_28e_a_short_round_that_found_escapes_is_accepted"
+      ],
+      "setup": "A case-writer call printed as `1:<i>`; `CO dim round --n 1 --cases 12 --escapes 2 --case-writer-call 1:<i>`.",
+      "expected": "exit 0; one new round record holds 12 cases and 2 escapes (the refusal needs both halves: fewer than 20 cases and no escape).",
+      "must_read_red": [
+        "a short round refused even with an escape"
+      ]
+    },
+    "28f": {
+      "tests": [
+        "test_c_dds_28f_the_case_writer_call_needs_another_model_and_a_known_call"
+      ],
+      "setup": "`RO call --role case-writer --model m1` (the drafter), `--model m2` (off private_models); `--case-writer-call 9:9` and `1:99`; a case-writer entry hand-set to model m1 then named by `dim round`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each; restored to m3 the round exits 0.",
+      "must_read_red": [
+        "a case writer on the drafter model accepted",
+        "a case writer off the private list accepted",
+        "an unknown call reference accepted",
+        "a call of another role accepted"
+      ]
+    },
+    "28g": {
+      "tests": [
+        "test_c_dds_28g_escapes_without_new_records_give_escape_unrecorded"
+      ],
+      "setup": "DIM-01, round 1 with 0 escapes, DIM-02, round 2 with `--escapes 2`: one DIM line since the previous round. Twin: two DIM lines since it.",
+      "expected": "the first flow gives escape_unrecorded in `DC --only register`; the twin gives none.",
+      "must_read_red": [
+        "escapes never checked",
+        "an off-by-one count",
+        "a new-DIM count that never resets at a round"
+      ]
+    },
+    "28h": {
+      "tests": [
+        "test_c_dds_28h_dim_waive_writes_one_reference_and_never_the_text"
+      ],
+      "setup": "`CO dim waive --reason-text <nonce> --cite S-01#L7-8`; then a hand-written `waived: too busy` line.",
+      "expected": "exactly one string matching `^waived: [0-9a-f]{64} \\S+#RSN-[0-9]{2,}$`, its location the reasons file and its hash the test's own block hash of that RSN block; no committed file holds the nonce; the hand-written line makes `DC --only register` exit 1.",
+      "must_read_red": [
+        "the reason text in the dimensions file",
+        "a hash that differs from the block",
+        "a free-text waive accepted"
+      ]
+    },
+    "28i": {
+      "tests": [
+        "test_c_dds_28i_an_off_switch_needs_a_valid_waive"
+      ],
+      "setup": "`dim_trigger = 0` and, in a second run, `dim_trigger = \"off\"`, each with no waive, then with a valid waive.",
+      "expected": "trigger_off_unwaived without a waive; none with one.",
+      "must_read_red": [
+        "an unwaived off switch passing",
+        "the number 0 or the word off read as a bad config"
+      ]
+    },
+    "28j": {
+      "tests": [
+        "test_c_dds_28j_waive_is_the_owners_act"
+      ],
+      "setup": "`dim waive ... --cite S-05#L1-2` (another handle's session). Twin: the owner's S-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for S-05; the twin exits 0.",
+      "must_read_red": [
+        "a waive accepted on any cite"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "28a",
+        "28b",
+        "28c",
+        "28d",
+        "28e",
+        "28e-twin",
+        "28f",
+        "28g",
+        "28h",
+        "28i",
+        "28j"
+      ]
+    },
+    {
+      "name": "m28_count_off_by_one",
+      "kind": "violation",
+      "fault": "gate counts >= instead of >",
+      "violation_item": "gate ignoring the count",
+      "rows_red": [
+        "28a",
+        "28b"
+      ]
+    },
+    {
+      "name": "m28_trigger_hardcoded",
+      "kind": "violation",
+      "fault": "gate ignores the configured trigger",
+      "violation_item": "gate ignoring the trigger",
+      "rows_red": [
+        "28b"
+      ]
+    },
+    {
+      "name": "m28_require_ignored",
+      "kind": "violation",
+      "fault": "dim require ignored",
+      "violation_item": "gate ignoring the trigger",
+      "rows_red": [
+        "28c"
+      ]
+    },
+    {
+      "name": "m28_dim_does_not_clear",
+      "kind": "predicate",
+      "fault": "a DIM line does not clear the gate",
+      "violation_item": "info: dim clears the gate",
+      "rows_red": [
+        "28d",
+        "28g"
+      ]
+    },
+    {
+      "name": "m28_waive_does_not_clear",
+      "kind": "predicate",
+      "fault": "a valid waive does not clear the gate",
+      "violation_item": "info: waive clears the gate",
+      "rows_red": [
+        "28h"
+      ]
+    },
+    {
+      "name": "m28_short_round_ok",
+      "kind": "violation",
+      "fault": "a round with 12 cases and no escape accepted",
+      "violation_item": "round with too few cases accepted",
+      "rows_red": [
+        "28e"
+      ]
+    },
+    {
+      "name": "m28_cases_floor_10",
+      "kind": "violation",
+      "fault": "the case floor set to 10",
+      "violation_item": "round with too few cases accepted",
+      "rows_red": [
+        "28e"
+      ]
+    },
+    {
+      "name": "m28_cases_floor_30",
+      "kind": "predicate",
+      "fault": "the case floor set to 30",
+      "violation_item": "info: floor too high",
+      "rows_red": [
+        "28e",
+        "28f",
+        "28g"
+      ]
+    },
+    {
+      "name": "m28_short_round_refused_with_escape",
+      "kind": "predicate",
+      "fault": "a short round refused even with an escape",
+      "violation_item": "info: over-refusal",
+      "rows_red": [
+        "28e-twin"
+      ]
+    },
+    {
+      "name": "m28_drafter_case_writer_ok",
+      "kind": "violation",
+      "fault": "dim round accepts a case writer on the drafter model",
+      "violation_item": "case writer on the drafter model accepted",
+      "rows_red": [
+        "28f"
+      ]
+    },
+    {
+      "name": "m28_offprivate_case_writer_ok",
+      "kind": "beyond-claim",
+      "fault": "dim round accepts an off-private case writer",
+      "violation_item": "case writer off the private list accepted",
+      "rows_red": [],
+      "why_it_survives": "`dim round` naming a case-writer entry on a model off private_models: claim 28 names the drafter model and an unknown reference only; the private-model rule belongs to `RO call` (row 28f covers the call itself)"
+    },
+    {
+      "name": "m28_call_drafter_role_ok",
+      "kind": "violation",
+      "fault": "a case-writer call on the drafter model accepted at call time",
+      "violation_item": "case writer on the drafter model accepted",
+      "rows_red": [
+        "28f"
+      ]
+    },
+    {
+      "name": "m28_call_private_rule_off",
+      "kind": "violation",
+      "fault": "the private-model rule off at call time",
+      "violation_item": "case writer on a non-private model accepted",
+      "rows_red": [
+        "28f"
+      ]
+    },
+    {
+      "name": "m28_unknown_call_ok",
+      "kind": "violation",
+      "fault": "an unknown call reference accepted",
+      "violation_item": "unknown call accepted",
+      "rows_red": [
+        "28f"
+      ]
+    },
+    {
+      "name": "m28_wrong_role_call_ok",
+      "kind": "beyond-claim",
+      "fault": "a call of another role accepted as the case writer",
+      "violation_item": "wrong role accepted",
+      "rows_red": [],
+      "why_it_survives": "`dim round` naming a call of another role: claim 28 says nothing about the role of the named call"
+    },
+    {
+      "name": "m28_escape_ignored",
+      "kind": "violation",
+      "fault": "escapes never checked",
+      "violation_item": "escape_unrecorded missing",
+      "rows_red": [
+        "28g"
+      ]
+    },
+    {
+      "name": "m28_escape_off_by_one",
+      "kind": "violation",
+      "fault": "escapes compared with >=",
+      "violation_item": "escape_unrecorded off by one",
+      "rows_red": [
+        "28g"
+      ]
+    },
+    {
+      "name": "m28_escape_since_never_resets",
+      "kind": "violation",
+      "fault": "the new-DIM count never resets at a round",
+      "violation_item": "escape_unrecorded counts old records",
+      "rows_red": [
+        "28g"
+      ]
+    },
+    {
+      "name": "m28_waive_free_text_ok",
+      "kind": "violation",
+      "fault": "a free-text waive accepted",
+      "violation_item": "free-text waive accepted",
+      "rows_red": [
+        "28h"
+      ]
+    },
+    {
+      "name": "m28_waive_hash_unchecked",
+      "kind": "beyond-claim",
+      "fault": "a waive whose hash differs from its block accepted",
+      "violation_item": "free-text waive accepted",
+      "rows_red": [],
+      "why_it_survives": "`DC --only register` accepting a waived line whose hash differs from its block: claim 28 fixes only the shape (hash plus location; free text exits 1); resolving the hash belongs to claim 32 and to hand-written lines"
+    },
+    {
+      "name": "m28_waive_text_in_file",
+      "kind": "violation",
+      "fault": "the waive reason text written to the dimensions file",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "28h"
+      ],
+      "also_red_in_other_claims": [
+        "32c"
+      ]
+    },
+    {
+      "name": "m28_waive_hash_wrong",
+      "kind": "violation",
+      "fault": "the waive hash differs from the block",
+      "violation_item": "free-text waive accepted",
+      "rows_red": [
+        "28h",
+        "28i"
+      ]
+    },
+    {
+      "name": "m28_off_switch_unwaived_ok",
+      "kind": "violation",
+      "fault": "an unwaived off switch passes",
+      "violation_item": "unwaived off switch passing",
+      "rows_red": [
+        "28i"
+      ]
+    },
+    {
+      "name": "m28_off_string_unknown",
+      "kind": "violation",
+      "fault": "the string off read as a bad config",
+      "violation_item": "off switch not honored",
+      "rows_red": [
+        "28i"
+      ]
+    },
+    {
+      "name": "m28_zero_unknown",
+      "kind": "violation",
+      "fault": "the number 0 read as a bad config",
+      "violation_item": "off switch not honored",
+      "rows_red": [
+        "28i"
+      ]
+    },
+    {
+      "name": "m28_waive_any_cite",
+      "kind": "violation",
+      "fault": "a waive accepted on any cite",
+      "violation_item": "waive on another cite",
+      "rows_red": [
+        "28j"
+      ]
+    },
+    {
+      "name": "o_waived_regex",
+      "kind": "null-oracle",
+      "fault": "null oracle: the waived pattern cannot match",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28h"
+      ]
+    },
+    {
+      "name": "o_reasons_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong reasons location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28h"
+      ]
+    },
+    {
+      "name": "o_dimensions_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong dimensions location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28d",
+        "28e",
+        "28e-twin",
+        "28h"
+      ]
+    },
+    {
+      "name": "o_code_dimensions_missing",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for dimensions_missing",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28a",
+        "28b",
+        "28c",
+        "28d",
+        "28h"
+      ]
+    },
+    {
+      "name": "o_code_trigger_off_unwaived",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for trigger_off_unwaived",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28i"
+      ]
+    },
+    {
+      "name": "o_code_escape_unrecorded",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for escape_unrecorded",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "28g"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 33,
+    "killed": 30,
+    "survived_beyond_claim": [
+      "m28_offprivate_case_writer_ok",
+      "m28_wrong_role_call_ok",
+      "m28_waive_hash_unchecked"
+    ]
+  }
+}

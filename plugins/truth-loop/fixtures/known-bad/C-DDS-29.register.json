@@ -1,0 +1,402 @@
+{
+  "claim": "C-DDS-29",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Decisions: three-hash headings, concerns required, the owner confirms with an Act line",
+  "violation_line": "A heading with another level or form, a decision with no concern, a confirm without the owner's session, an `Open` line left after confirm, a quantifier note on the wrong intents, or an Open decision cited with exit 0.",
+  "why": "A decision must carry a three-hash heading in the exact form, at least one known concern, numbering per area, and an Open line that the owner's confirm replaces with the local date and an Act line. The quantifier note must read whole words only, and an element citing an Open decision must fail the check.",
+  "cases": {
+    "29a": {
+      "tests": [
+        "test_c_dds_29a_a_decision_needs_a_concern"
+      ],
+      "setup": "G2; `decision add` with no `--concern`. Twin: with a concern.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged); the twin exits 0.",
+      "must_read_red": [
+        "a decision with no concern accepted"
+      ]
+    },
+    "29b": {
+      "tests": [
+        "test_c_dds_29b_an_unknown_concern_is_refused"
+      ],
+      "setup": "G2; `--concern CON-zed-09`. Twin: CON-bob-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged); the twin exits 0.",
+      "must_read_red": [
+        "a decision naming an unknown concern accepted"
+      ]
+    },
+    "29c": {
+      "tests": [
+        "test_c_dds_29c_the_block_has_a_three_hash_heading_and_the_four_lines"
+      ],
+      "setup": "G2's add, read before its confirm.",
+      "expected": "the first line of the block reads exactly `### D-X-01 \u00b7 t`; then lines starting `Intent:`, `Concerns:` (holding CON-ann-01 and CON-bob-01) and `Values:`; then a line `Open`.",
+      "must_read_red": [
+        "a level-4 heading",
+        "another separator in the heading",
+        "a missing line"
+      ]
+    },
+    "29d": {
+      "tests": [
+        "test_c_dds_29d_ids_count_per_area"
+      ],
+      "setup": "G2; two more adds in area X, one in area Y.",
+      "expected": "the printed ids read D-X-02 and D-Y-01.",
+      "must_read_red": [
+        "numbering shared across areas"
+      ]
+    },
+    "29e": {
+      "tests": [
+        "test_c_dds_29e_confirm_replaces_open_with_the_owners_act"
+      ],
+      "setup": "Confirm three decisions: once under the local zone, once under TZ=UTC-14 and once under TZ=UTC+11, each cited to S-01#L5-6.",
+      "expected": "each block holds one `Confirmed by owner: <date>` with the date of its own zone, one `Act:` line holding S-01#L5-6, and no line `Open`.",
+      "must_read_red": [
+        "an Open line left after the confirm",
+        "the UTC date instead of the local date",
+        "no Act line or an Act line with no cite"
+      ]
+    },
+    "29f": {
+      "tests": [
+        "test_c_dds_29f_confirm_needs_the_owners_cite"
+      ],
+      "setup": "G2 plus an Open decision; confirm with no `--cite`, with `--cite S-05#L1-2`. Twin: `--cite S-01#L5-6`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for the two bad calls; the twin exits 0.",
+      "must_read_red": [
+        "a decision confirmed without the owner's session"
+      ]
+    },
+    "29g": {
+      "tests": [
+        "test_c_dds_29g_the_quantifier_note_reads_whole_words_only"
+      ],
+      "setup": "Intents `It works well`, `nobody <nonce>`, `No <nonce>`, `every <nonce>`; then one intent per word of every, all, always, never, no; then `each <nonce>` and `none <nonce>`; then a wide net of twenty more words, none of the five (any, some, many, most, only, either, neither, nothing, everyone, everything, anything, sometimes, often, both, several, allow, nevertheless, know, now, another), each as the intent of its own decision.",
+      "expected": "the first two give the note advice_no_quantifier with exit 0; the others give none, except `each`, `none` and the twenty words of the wide net, which give it.",
+      "must_read_red": [
+        "a substring match (nobody clears the note)",
+        "a case-sensitive match",
+        "the note always or never raised",
+        "a quantifier word missing from the list or an extra one in it (each, none, any, some, ...)"
+      ]
+    },
+    "29h": {
+      "tests": [
+        "test_c_dds_29h_an_element_citing_an_open_decision_fails_the_check"
+      ],
+      "setup": "An element whose Cites line names an Open D-X-02; full `DC`. Twin: D-X-02 confirmed by the owner.",
+      "expected": "exit 1 with decision_open_cited naming D-X-02; after the confirm the finding is gone.",
+      "must_read_red": [
+        "an Open decision cited with exit 0",
+        "the finding reported as a note"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "29a",
+        "29b",
+        "29c",
+        "29d",
+        "29e",
+        "29f",
+        "29g",
+        "29h"
+      ]
+    },
+    {
+      "name": "m29_heading_level4",
+      "kind": "violation",
+      "fault": "a level-4 decision heading",
+      "violation_item": "heading with another level",
+      "rows_red": [
+        "29a",
+        "29b",
+        "29c",
+        "29d",
+        "29e",
+        "29f",
+        "29g",
+        "29h"
+      ]
+    },
+    {
+      "name": "m29_heading_form",
+      "kind": "violation",
+      "fault": "a heading with another separator",
+      "violation_item": "heading with another form",
+      "rows_red": [
+        "29a",
+        "29b",
+        "29c",
+        "29d",
+        "29f",
+        "29g",
+        "29h"
+      ]
+    },
+    {
+      "name": "m29_no_concern_ok",
+      "kind": "violation",
+      "fault": "a decision with no concern accepted",
+      "violation_item": "decision with no concern",
+      "rows_red": [
+        "29a"
+      ]
+    },
+    {
+      "name": "m29_unknown_concern_ok",
+      "kind": "violation",
+      "fault": "a decision naming an unknown concern accepted",
+      "violation_item": "decision with no valid concern",
+      "rows_red": [
+        "29b"
+      ]
+    },
+    {
+      "name": "m29_numbering_global",
+      "kind": "violation",
+      "fault": "decision numbering shared across areas",
+      "violation_item": "numbering shared across areas",
+      "rows_red": [
+        "29d",
+        "29e"
+      ]
+    },
+    {
+      "name": "m29_open_left",
+      "kind": "violation",
+      "fault": "Open left after confirm",
+      "violation_item": "Open left after confirm",
+      "rows_red": [
+        "29e",
+        "29h"
+      ]
+    },
+    {
+      "name": "m29_utc_date",
+      "kind": "predicate",
+      "fault": "the UTC date instead of the local date",
+      "violation_item": "info: date source",
+      "rows_red": [
+        "29e"
+      ]
+    },
+    {
+      "name": "m29_no_act_line",
+      "kind": "violation",
+      "fault": "no Act line",
+      "violation_item": "owner act not recorded",
+      "rows_red": [
+        "29e"
+      ]
+    },
+    {
+      "name": "m29_act_line_no_cite",
+      "kind": "violation",
+      "fault": "the Act line holds no cite",
+      "violation_item": "owner act not recorded",
+      "rows_red": [
+        "29e"
+      ]
+    },
+    {
+      "name": "m29_confirm_any_cite",
+      "kind": "violation",
+      "fault": "a decision confirmed without the owner's session",
+      "violation_item": "confirm without the owner's session",
+      "rows_red": [
+        "29f"
+      ]
+    },
+    {
+      "name": "m29_quant_substring",
+      "kind": "violation",
+      "fault": "a substring match for the quantifier",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_case_sensitive",
+      "kind": "violation",
+      "fault": "the quantifier match not casefolded",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_note_always",
+      "kind": "violation",
+      "fault": "the quantifier note always raised",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_note_never",
+      "kind": "violation",
+      "fault": "the quantifier note never raised",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_no_never",
+      "kind": "violation",
+      "fault": "the quantifier list lacks never",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_no_all",
+      "kind": "violation",
+      "fault": "the quantifier list lacks all",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_no_always",
+      "kind": "violation",
+      "fault": "the quantifier list lacks always",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_no_every",
+      "kind": "violation",
+      "fault": "the quantifier list lacks every",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_no_no",
+      "kind": "violation",
+      "fault": "the quantifier list lacks no",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_extra_each",
+      "kind": "violation",
+      "fault": "the quantifier list holds the extra word each",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_extra_none",
+      "kind": "violation",
+      "fault": "the quantifier list holds the extra word none",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_extra_any",
+      "kind": "violation",
+      "fault": "the quantifier list holds the extra word any",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_quant_list_extra_some",
+      "kind": "violation",
+      "fault": "the quantifier list holds the extra word some",
+      "violation_item": "quantifier note on wrong intents",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "m29_open_cited_as_note",
+      "kind": "violation",
+      "fault": "an Open decision cited with exit 0",
+      "violation_item": "Open decision cited with exit 0",
+      "rows_red": [
+        "29h"
+      ]
+    },
+    {
+      "name": "m29_open_cited_never",
+      "kind": "violation",
+      "fault": "an Open decision cited with no finding",
+      "violation_item": "Open decision cited with exit 0",
+      "rows_red": [
+        "29h"
+      ]
+    },
+    {
+      "name": "o_decisions_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong decisions location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "29c",
+        "29d",
+        "29e"
+      ]
+    },
+    {
+      "name": "o_code_advice_no_quantifier",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for advice_no_quantifier",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "29g"
+      ]
+    },
+    {
+      "name": "o_code_decision_open_cited",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong code name for decision_open_cited",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "29h"
+      ]
+    },
+    {
+      "name": "o_confirm_line",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong confirm line",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "29e"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 30,
+    "killed": 30,
+    "survived_beyond_claim": []
+  }
+}
