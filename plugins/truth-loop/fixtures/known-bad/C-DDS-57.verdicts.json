@@ -1,0 +1,599 @@
+{
+ "claim": "C-DDS-57",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "--signoff: exit 0 only when every condition holds, and it names what is missing",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 57a to 57m. DC --signoff exits 0 only when every condition holds (an element, a required signer, a yes from each required stakeholder on the current hash, no open conflict, no unplaced concern, no Open decision, the sources group passing, no unwithdrawn reopen row, every LOG ledger_row naming a ledger line of the same element, owner and verdict) and prints {ok, exit, missing, findings}; it never writes or touches the result file (row 57k).",
+ "violation": "Exit 0 with any condition unmet; exit 1 with every condition met; a `missing` list that omits or invents an element or handle; a ledger line that does not match its LOG line yet passes or goes unnamed; a result file touched.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 12,
+  "tests_red_against_real_scripts": 13,
+  "tests_total": 13,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "57a": {
+   "setup": "G5 with ann's yes alone (`--cite S-02#L5-6`), `DC --signoff`; twin: bob's yes then the same call",
+   "expect": "exit 1; the Answer holds ok, exit, missing and findings; exactly one `missing` entry, naming E-X-01 and `bob` (whole word), none naming ann; the twin exits 0",
+   "must_read_red": "exit 0 with bob missing; a missing entry that names ann or omits E-X-01 or bob; a result file touched",
+   "tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_invent_elem",
+    "f57_invent_handle",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_missing"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57b": {
+   "setup": "G6 (no ledger, no dashboard), `DC --signoff`",
+   "expect": "exit 0, `ok` true, `missing` an empty list, `findings` holding no entry",
+   "must_read_red": "exit 1 with every condition met; a non-empty missing list",
+   "tests": [
+    "test_c_dds_57b_a_fully_signed_design_exits_0_with_an_empty_missing_list"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57c": {
+   "setup": "L: G5, ann's no, `RV decide --act defend`, a full DC, `RV release` (P-acme-02), ann's yes (`--cite S-02#L7-8`), bob's yes (`--cite S-03#L7-8`); the test finds r1 (ann's no) and r3 (bob's yes) in LOG; the untouched LOG is the twin; then r3's `ledger_row` set to one above the highest ledger id",
+   "expect": "the twin exits 0; the edited LOG gives exit 1 naming that LOG line (the line holds a `ledger_row` that names no ledger line)",
+   "must_read_red": "exit 0 with a `ledger_row` that names no ledger line; the finding without the LOG line",
+   "tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_mm_skip_missing",
+    "f57_mm_unnamed",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_ledger"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57d": {
+   "setup": "the 57c state; r1's verdict set to `yes` while its ledger line stays ann's no",
+   "expect": "exit 1 naming that LOG line (verdict differs from the ledger line)",
+   "must_read_red": "exit 0 when a LOG verdict differs from its ledger line",
+   "tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_mm_skip_verdict",
+    "f57_mm_unnamed",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_ledger"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57e": {
+   "setup": "the 57c state; r3's `ledger_row` set to ann's yes line's id (the owner differs); also a ledger row of another element (second test)",
+   "expect": "exit 1 naming that LOG line (owner or element differs)",
+   "must_read_red": "exit 0 when the ledger line has another owner or another element",
+   "tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_mm_skip_element",
+    "f57_mm_skip_owner",
+    "f57_mm_unnamed",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_ledger"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57f": {
+   "setup": "not tested in this lane: the empty-set cases are rows 36a and 36b of another claim and the empty review log is its row 36d (the claims doc: \"no duplicate here\")",
+   "expect": "see the claim that owns them",
+   "must_read_red": "see the claim that owns them",
+   "tests": [],
+   "note": "not tested in this lane: the empty-set cases are rows 36a and 36b of another claim and the empty review log is its row 36d (the claims doc: no duplicate here)",
+   "today": "no test in this lane"
+  },
+  "57g": {
+   "setup": "G6, then `CO conflict add --kind value --entries VAL-ann-01,VAL-bob-01 --protects \"VAL-ann-01=<nonce>;VAL-bob-01=<nonce>\" --title t` (CFL-01 open); twin: `CO conflict act --id CFL-01 --act value-wins --reason-text <nonce> --cite S-01#L7-8`",
+   "expect": "exit 1 naming CFL-01; the twin exits 0",
+   "must_read_red": "exit 0 with an open conflict",
+   "tests": [
+    "test_c_dds_57g_an_open_conflict_fails_signoff"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_conflict"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57h": {
+   "setup": "G6, then CON-ann-02 added (a concern neither rolled up nor parked); twin: `CO park --concern CON-ann-02 --reason-text <nonce> --cite S-01#L7-8`",
+   "expect": "exit 1 naming CON-ann-02; the twin exits 0",
+   "must_read_red": "exit 0 with an unrouted concern",
+   "tests": [
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_unplaced"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57i": {
+   "setup": "G6, then `CO decision add --area X --title u --intent \"every <nonce>\" --concern CON-ann-01` (D-X-02, Open); twin: `CO decision confirm --id D-X-02 --cite S-01#L7-8`",
+   "expect": "exit 1 naming D-X-02; the twin exits 0",
+   "must_read_red": "exit 0 with an Open decision",
+   "tests": [
+    "test_c_dds_57i_an_open_decision_fails_signoff"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_decision_open"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57j": {
+   "setup": "G6, then one byte of `.truth/sources/S-01.md` changed; restoring the byte is the twin",
+   "expect": "exit 1 naming S-01 (the `sources` group); the twin exits 0",
+   "must_read_red": "exit 0 although a captured source no longer matches its pin",
+   "tests": [
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_sources",
+    "f57_sources_blind"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57k": {
+   "setup": "every call of rows 57a to 57j, with the result file's bytes and mtime read before and after",
+   "expect": "both unchanged on every call (row 15f)",
+   "must_read_red": "a `DC --signoff` that writes or touches the result file",
+   "tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
+    "test_c_dds_57b_a_fully_signed_design_exits_0_with_an_empty_missing_list",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff",
+    "test_c_dds_57g_an_open_conflict_fails_signoff",
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff",
+    "test_c_dds_57i_an_open_decision_fails_signoff",
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff",
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles",
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ],
+   "killed_by": [
+    "f57_signoff_touch",
+    "f57_signoff_writes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57l": {
+   "setup": "G6 in plain G, then E-X-01 edited (and, in a second test, both elements of the Two elements shape edited), `DC --signoff`",
+   "expect": "exit 1; `missing` names E-X-01 with ann and with bob (both edited elements, each with both handles, in the second test)",
+   "must_read_red": "exit 0 after an edit; a missing entry omitted or invented",
+   "tests": [
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_hash_title_only",
+    "f57_missing_elem_omit",
+    "f57_missing_omit",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_missing"
+   ],
+   "today": "red against the real scripts"
+  },
+  "57m": {
+   "setup": "G6, then ann's no (`--cite S-02#L7-8`) on P-acme-01 (a verdict that flips on one packet)",
+   "expect": "exit 1; `missing` names ann and does not name bob",
+   "must_read_red": "a flip that names no handle or the wrong handle",
+   "tests": [
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ],
+   "killed_by": [
+    "f57_exit1",
+    "f57_signoff_touch",
+    "f57_signoff_writes",
+    "f57_skip_missing"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f57_skip_conflict",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "an open conflict does not stop --signoff",
+   "status": "killed",
+   "rows": [
+    "57g"
+   ],
+   "red_tests": [
+    "test_c_dds_57g_an_open_conflict_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_skip_decision_open",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "an Open decision does not stop --signoff",
+   "status": "killed",
+   "rows": [
+    "57i"
+   ],
+   "red_tests": [
+    "test_c_dds_57i_an_open_decision_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_skip_unplaced",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "a concern that is neither rolled nor parked does not stop --signoff",
+   "status": "killed",
+   "rows": [
+    "57h"
+   ],
+   "red_tests": [
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_skip_sources",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "the sources group is not checked: a changed captured source does not stop --signoff",
+   "status": "killed",
+   "rows": [
+    "57j"
+   ],
+   "red_tests": [
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_skip_ledger",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "the ledger_row of LOG lines is never compared with the ledger",
+   "status": "killed",
+   "rows": [
+    "57c",
+    "57d",
+    "57e"
+   ],
+   "red_tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_skip_missing",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "a stakeholder without a yes does not stop --signoff",
+   "status": "killed",
+   "rows": [
+    "57a",
+    "57l",
+    "57m"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles",
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ]
+  },
+  {
+   "name": "f57_mm_skip_element",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "a ledger line of another element passes the ledger_row match",
+   "status": "killed",
+   "rows": [
+    "57e"
+   ],
+   "red_tests": [
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_mm_skip_owner",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "a ledger line of another owner passes the ledger_row match",
+   "status": "killed",
+   "rows": [
+    "57e"
+   ],
+   "red_tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]"
+   ]
+  },
+  {
+   "name": "f57_mm_skip_verdict",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "a ledger line of another verdict passes the ledger_row match",
+   "status": "killed",
+   "rows": [
+    "57d"
+   ],
+   "red_tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]"
+   ]
+  },
+  {
+   "name": "f57_mm_skip_missing",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "a ledger_row that names no ledger line passes the match",
+   "status": "killed",
+   "rows": [
+    "57c"
+   ],
+   "red_tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]"
+   ]
+  },
+  {
+   "name": "f57_mm_unnamed",
+   "clause": "Violation way: a ledger line that does not match its LOG line yet passes or goes unnamed",
+   "fault": "the mismatch finding does not name the LOG line",
+   "status": "killed",
+   "rows": [
+    "57c",
+    "57d",
+    "57e"
+   ],
+   "red_tests": [
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_exit1",
+   "clause": "Violation way: exit 1 with every condition met",
+   "fault": "--signoff exits 1 with every condition met",
+   "status": "killed",
+   "rows": [
+    "57a",
+    "57b",
+    "57c",
+    "57d",
+    "57e",
+    "57g",
+    "57h",
+    "57i",
+    "57j",
+    "57l",
+    "57m"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
+    "test_c_dds_57b_a_fully_signed_design_exits_0_with_an_empty_missing_list",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff",
+    "test_c_dds_57g_an_open_conflict_fails_signoff",
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff",
+    "test_c_dds_57i_an_open_decision_fails_signoff",
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff",
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles",
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ]
+  },
+  {
+   "name": "f57_missing_omit",
+   "clause": "Violation way: a missing list that omits or invents an element or handle",
+   "fault": "the missing list stops after the first handle of the first element",
+   "status": "killed",
+   "rows": [
+    "57l"
+   ],
+   "red_tests": [
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles"
+   ]
+  },
+  {
+   "name": "f57_missing_elem_omit",
+   "clause": "Violation way: a missing list that omits or invents an element or handle",
+   "fault": "the missing list leaves out every element after the first one that misses",
+   "status": "killed",
+   "rows": [
+    "57l"
+   ],
+   "red_tests": [
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles"
+   ]
+  },
+  {
+   "name": "f57_invent_elem",
+   "clause": "Violation way: a missing list that omits or invents an element or handle",
+   "fault": "the missing list names an element that does not exist",
+   "status": "killed",
+   "rows": [
+    "57a"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes"
+   ]
+  },
+  {
+   "name": "f57_invent_handle",
+   "clause": "Violation way: a missing list that omits or invents an element or handle",
+   "fault": "the missing list names a handle that is no stakeholder of the element",
+   "status": "killed",
+   "rows": [
+    "57a"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes"
+   ]
+  },
+  {
+   "name": "f57_signoff_touch",
+   "clause": "Violation way: a result file touched",
+   "fault": "--signoff rewrites the result file with the same bytes and moves its modification time",
+   "status": "killed",
+   "rows": [
+    "57a",
+    "57b",
+    "57c",
+    "57d",
+    "57e",
+    "57g",
+    "57h",
+    "57i",
+    "57j",
+    "57l",
+    "57m"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
+    "test_c_dds_57b_a_fully_signed_design_exits_0_with_an_empty_missing_list",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff",
+    "test_c_dds_57g_an_open_conflict_fails_signoff",
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff",
+    "test_c_dds_57i_an_open_decision_fails_signoff",
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff",
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles",
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ]
+  },
+  {
+   "name": "f57_signoff_writes",
+   "clause": "Violation way: a result file touched",
+   "fault": "--signoff writes the result file",
+   "status": "killed",
+   "rows": [
+    "57a",
+    "57b",
+    "57c",
+    "57d",
+    "57e",
+    "57g",
+    "57h",
+    "57i",
+    "57j",
+    "57l",
+    "57m"
+   ],
+   "red_tests": [
+    "test_c_dds_57a_signoff_names_the_handle_that_has_not_said_yes",
+    "test_c_dds_57b_a_fully_signed_design_exits_0_with_an_empty_missing_list",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57c]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57d]",
+    "test_c_dds_57cde_a_ledger_row_that_does_not_match_its_log_line_fails_signoff[57e]",
+    "test_c_dds_57e_a_ledger_row_of_another_element_fails_signoff",
+    "test_c_dds_57g_an_open_conflict_fails_signoff",
+    "test_c_dds_57h_a_concern_neither_rolled_nor_parked_fails_signoff",
+    "test_c_dds_57i_an_open_decision_fails_signoff",
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff",
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles",
+    "test_c_dds_57m_one_flipped_verdict_names_only_that_handle"
+   ]
+  },
+  {
+   "name": "f57_sources_blind",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "the sources group compares no bytes: a captured file that differs from its pin passes",
+   "status": "killed",
+   "rows": [
+    "57j"
+   ],
+   "red_tests": [
+    "test_c_dds_57j_a_changed_source_byte_fails_signoff"
+   ]
+  },
+  {
+   "name": "f57_hash_title_only",
+   "clause": "Violation way: exit 0 with any condition unmet",
+   "fault": "the block hash covers only the #### title line, so a yes on an earlier block of a changed element still counts",
+   "status": "killed",
+   "rows": [
+    "57l"
+   ],
+   "red_tests": [
+    "test_c_dds_57l_an_edited_element_has_no_yes_from_anyone",
+    "test_c_dds_57l_two_edited_elements_are_both_named_with_both_handles"
+   ]
+  }
+ ],
+ "survivors": [],
+ "ways_without_mutant": [
+  "Violation way 'exit 0 with any condition unmet', condition 'at least one element exists' and condition 'every element has a required signer': the empty-set cases are rows 36a and 36b of another claim (row 57f)"
+ ],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 13,
+   "tests_total": 13
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 13,
+   "tests_total": 13
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 13,
+   "tests_total": 13
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f57_mm_unnamed",
+    "f57_missing_omit",
+    "f57_invent_elem",
+    "f57_invent_handle"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 57k is a helper check inside rows 57a to 57j: every DC --signoff call reads the result file's bytes and modification time before and after (row 15f of another claim names the same rule)."
+}

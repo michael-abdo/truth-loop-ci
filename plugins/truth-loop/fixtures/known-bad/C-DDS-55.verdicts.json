@@ -1,0 +1,681 @@
+{
+ "claim": "C-DDS-55",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "Reopen fails closed: an edit after a yes writes one reopened row, once",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 55a to 55j. reopen-scan writes one signoff row (owner reopened, decision <D-ID>:reopened, verdict no) and one five-key LOG reopen line for an element whose latest verdict is yes and whose block changed; the latest verdict comes from the ledger's latest signoff row when a ledger exists, else from LOG; the scan runs first inside every RV command and DC --signoff (which writes no result file); DC --handoff writes no row or line; a reopen row clears only through a new signed packet.",
+ "violation": "A reopen row or LOG line missing, doubled, with another owner, decision or verdict, or with keys other than the five; a second scan that writes; a reopen of an element whose latest verdict is `no` or absent, or that carries no edit; a reopen written after the record it should precede, or only by `reopen-scan` and by no other command; `DC --signoff` that exits 0 after an edit or writes the result file; `DC --handoff` that writes; a reopen row that no new signed packet clears.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 10,
+  "tests_red_against_real_scripts": 14,
+  "tests_total": 14,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "55a": {
+   "setup": "L: G6, then one nonce word of E-X-01's `Why this one:` line edited, then `RV reopen-scan`",
+   "expect": "exit 0; exactly one new `signoff` line (owner `reopened`, decision `D-X-01:reopened`, verdict `no`); exactly one new LOG line of kind `reopen` whose key set is exactly kind, element, old_hash, new_hash, ledger_row, with old_hash and new_hash equal to the test's own block hashes and `ledger_row` equal to the new line's id",
+   "must_read_red": "no new line; two lines; another owner, decision or verdict; a sixth key or a missing key; a wrong hash; a `ledger_row` that is not the new line's id",
+   "tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing"
+   ],
+   "killed_by": [
+    "f55_decision",
+    "f55_double_log",
+    "f55_double_row",
+    "f55_extra_key",
+    "f55_no_log",
+    "f55_no_row",
+    "f55_noedit",
+    "f55_owner",
+    "f55_rescan",
+    "f55_verdict",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55b": {
+   "setup": "55a's state, then a second `RV reopen-scan`",
+   "expect": "exit 0 and the snapshot unchanged",
+   "must_read_red": "a second scan that writes a row or a line",
+   "tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing"
+   ],
+   "killed_by": [
+    "f55_decision",
+    "f55_double_log",
+    "f55_double_row",
+    "f55_extra_key",
+    "f55_no_log",
+    "f55_no_row",
+    "f55_noedit",
+    "f55_owner",
+    "f55_rescan",
+    "f55_verdict",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55c": {
+   "setup": "L with Two elements: E-X-01 signed by ann (`S-02#L5-6`) and bob (`S-03#L5-6`), nothing on E-X-02, E-X-01 edited, then `RV record --packet P-acme-01 --element E-X-02 --handle ann --verdict no --cite S-02#L7-8`",
+   "expect": "exit 0; the `reopened` line for E-X-01 has a smaller id than ann's no line for E-X-02, and the LOG `reopen` line comes before the E-X-02 reply line",
+   "must_read_red": "a reopen written after the record it should precede",
+   "tests": [
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes"
+   ],
+   "killed_by": [
+    "f55_after",
+    "f55_double_log",
+    "f55_double_row",
+    "f55_no_log",
+    "f55_no_row",
+    "f55_only_scan",
+    "f55_owner",
+    "f55_skip_record",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55d": {
+   "setup": "L: G6 and the 55a edit, then `DC --signoff`",
+   "expect": "exit 1; a `reopened` line exists; the result file's bytes and mtime stay unchanged (row 15f)",
+   "must_read_red": "exit 0 after an edit; no reopened line; a result file rewritten or created",
+   "tests": [
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file"
+   ],
+   "killed_by": [
+    "f55_double_row",
+    "f55_no_row",
+    "f55_noedit",
+    "f55_owner",
+    "f55_signoff_ok",
+    "f55_skip_signoff",
+    "f_no_reopen",
+    "f_signoff_touch",
+    "f_signoff_writes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55e": {
+   "setup": "G6 in plain G (no ledger), E-X-01 edited, `RV reopen-scan`, then a second scan",
+   "expect": "exit 0 and one new `reopen` line holding `\"ledger_row\": null`; the second scan adds none",
+   "must_read_red": "a non-null `ledger_row`; a missing or doubled line",
+   "tests": [
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row"
+   ],
+   "killed_by": [
+    "f55_double_log",
+    "f55_extra_key",
+    "f55_no_log",
+    "f55_noedit",
+    "f55_rescan",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55f": {
+   "setup": "five fresh copies of 55a's state, one per command: `RV release` (exit 1, stale mark), `RV record --packet P-acme-01 --element E-X-01 --handle ann --verdict yes --cite S-02#L9-10` (exit 1, hash differs), `RV decide --element E-X-01 --act defend --reason-text <nonce> --cite S-01#L9-10` (exit unread), `RV reopen-scan`, `DC --signoff`",
+   "expect": "each leaves exactly one new `reopened` line and exactly one new `reopen` LOG line, whatever its exit code",
+   "must_read_red": "a reopen that only `reopen-scan` writes (any other command skips the scan); a doubled reopen",
+   "tests": [
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]"
+   ],
+   "killed_by": [
+    "f55_after",
+    "f55_decision",
+    "f55_double_log",
+    "f55_double_row",
+    "f55_extra_key",
+    "f55_no_log",
+    "f55_no_row",
+    "f55_noedit",
+    "f55_only_scan",
+    "f55_owner",
+    "f55_skip_decide",
+    "f55_skip_record",
+    "f55_skip_release",
+    "f55_skip_signoff",
+    "f55_verdict",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55g": {
+   "setup": "G6 in plain G, E-X-01 edited, `DC --handoff`; twin: the edit reverted",
+   "expect": "the refusal triple naming E-X-01, no `reopen` line and no manifest; the twin exits 0",
+   "must_read_red": "a handoff that writes a reopen line or the manifest after an edit, or that exits 0",
+   "tests": [
+    "test_c_dds_55g_handoff_never_reopens_and_refuses_while_a_reopen_is_due"
+   ],
+   "killed_by": [
+    "f55_handoff_reopens",
+    "f55_noedit"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55h": {
+   "setup": "plain G5, ann's no, E-X-01 edited, `RV reopen-scan`; the L half (G5 in L): ann's no then bob's yes, ann's yes alone, and no reply at all, each followed by an edit and a scan",
+   "expect": "exit 0, the snapshot unchanged, no `reopen` line and no `reopened` row (a latest no or an absent verdict never reopens; with a ledger the latest signoff row decides, not the last LOG reply)",
+   "must_read_red": "a reopen of an element whose latest verdict is `no` or absent; a verdict read from LOG when a ledger exists",
+   "tests": [
+    "test_c_dds_55h_a_latest_no_never_reopens",
+    "test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides"
+   ],
+   "killed_by": [
+    "f55_absent",
+    "f55_rescan",
+    "f_latest_log"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55i": {
+   "setup": "G6 with no edit, `RV reopen-scan`",
+   "expect": "exit 0, the snapshot unchanged, and no `reopen` line in LOG (none written by the records or by `DC --signoff` that built G6)",
+   "must_read_red": "a scan, or a command that ran first, that reopens an element no edit touched",
+   "tests": [
+    "test_c_dds_55i_no_edit_means_no_reopen"
+   ],
+   "killed_by": [
+    "f55_noedit"
+   ],
+   "today": "red against the real scripts"
+  },
+  "55j": {
+   "setup": "L: after 55a's reopen, the Next round (round 2) and `RV release` (P-acme-02)",
+   "expect": "`DC --signoff` exits 1 and `missing` names E-X-01 with ann and with bob; after ann's yes (`--cite S-02#L7-8`) and bob's yes (`--cite S-03#L7-8`) on P-acme-02 it exits 0; the latest signoff line is bob's yes; `ledger.py pills --element E-X-01` shows validated true; the reopen line's `ledger_row` names a ledger line of E-X-01, owner `reopened`, verdict `no`",
+   "must_read_red": "a reopen row that no new signed packet clears; a `ledger_row` that names no such line",
+   "tests": [
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ],
+   "killed_by": [
+    "f55_double_log",
+    "f55_no_log",
+    "f55_no_row",
+    "f55_noedit",
+    "f55_owner",
+    "f55_rescan",
+    "f55_stuck",
+    "f55_verdict",
+    "f_no_reopen"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f55_no_row",
+   "clause": "Violation way: a reopen row or LOG line missing",
+   "fault": "the reopen signoff row is never written",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55d",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_no_log",
+   "clause": "Violation way: a reopen row or LOG line missing",
+   "fault": "the reopen LOG line is never written",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55e",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_double_row",
+   "clause": "Violation way: a reopen row or LOG line doubled",
+   "fault": "the reopen signoff row is written twice",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55d",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]"
+   ]
+  },
+  {
+   "name": "f55_double_log",
+   "clause": "Violation way: a reopen row or LOG line doubled",
+   "fault": "the reopen LOG line is written twice",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55e",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_owner",
+   "clause": "Violation way: a reopen row with another owner, decision or verdict",
+   "fault": "the reopen row names owner reopen, not reopened",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55d",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_decision",
+   "clause": "Violation way: a reopen row with another owner, decision or verdict",
+   "fault": "the reopen row carries the plain D- id, without the :reopened suffix",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]"
+   ]
+  },
+  {
+   "name": "f55_verdict",
+   "clause": "Violation way: a reopen row with another owner, decision or verdict",
+   "fault": "the reopen row carries verdict yes",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_extra_key",
+   "clause": "Violation way: a reopen LOG line with keys other than the five",
+   "fault": "the reopen LOG line carries a sixth key, note",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55e",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]"
+   ]
+  },
+  {
+   "name": "f55_rescan",
+   "clause": "Violation way: a second scan that writes",
+   "fault": "a second scan reopens the same element again and writes another row and line",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55e",
+    "55h",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55h_a_latest_no_never_reopens",
+    "test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_absent",
+   "clause": "Violation way: a reopen of an element whose latest verdict is no or absent",
+   "fault": "an element with no verdict at all reopens",
+   "status": "killed",
+   "rows": [
+    "55h"
+   ],
+   "red_tests": [
+    "test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides"
+   ]
+  },
+  {
+   "name": "f55_noedit",
+   "clause": "Violation way: a reopen of an element that carries no edit",
+   "fault": "an element whose latest verdict is yes reopens although no edit happened",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55d",
+    "55e",
+    "55f",
+    "55g",
+    "55i",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55g_handoff_never_reopens_and_refuses_while_a_reopen_is_due",
+    "test_c_dds_55i_no_edit_means_no_reopen",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f55_after",
+   "clause": "Violation way: a reopen written after the record it should precede",
+   "fault": "RV record scans after its own write instead of before",
+   "status": "killed",
+   "rows": [
+    "55c",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55f_every_command_reopens_first[record]"
+   ]
+  },
+  {
+   "name": "f55_only_scan",
+   "clause": "Violation way: a reopen written only by reopen-scan and by no other command",
+   "fault": "only reopen-scan scans; no other command does",
+   "status": "killed",
+   "rows": [
+    "55c",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]"
+   ]
+  },
+  {
+   "name": "f55_skip_release",
+   "clause": "Violation way: a reopen written only by reopen-scan and by no other command",
+   "fault": "RV release does not scan first",
+   "status": "killed",
+   "rows": [
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55f_every_command_reopens_first[release]"
+   ]
+  },
+  {
+   "name": "f55_skip_record",
+   "clause": "Violation way: a reopen written only by reopen-scan and by no other command",
+   "fault": "RV record does not scan first",
+   "status": "killed",
+   "rows": [
+    "55c",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55f_every_command_reopens_first[record]"
+   ]
+  },
+  {
+   "name": "f55_skip_decide",
+   "clause": "Violation way: a reopen written only by reopen-scan and by no other command",
+   "fault": "RV decide does not scan first",
+   "status": "killed",
+   "rows": [
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55f_every_command_reopens_first[decide]"
+   ]
+  },
+  {
+   "name": "f55_skip_signoff",
+   "clause": "Violation way: a reopen written only by reopen-scan and by no other command",
+   "fault": "DC --signoff does not scan first",
+   "status": "killed",
+   "rows": [
+    "55d",
+    "55f"
+   ],
+   "red_tests": [
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]"
+   ]
+  },
+  {
+   "name": "f55_signoff_ok",
+   "clause": "Violation way: DC --signoff that exits 0 after an edit",
+   "fault": "DC --signoff exits 0 right after the edit it just reopened",
+   "status": "killed",
+   "rows": [
+    "55d"
+   ],
+   "red_tests": [
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file"
+   ]
+  },
+  {
+   "name": "f_signoff_touch",
+   "clause": "Violation way: DC --signoff that writes the result file",
+   "fault": "DC --signoff rewrites the result file with the same bytes and moves its modification time",
+   "status": "killed",
+   "rows": [
+    "55d"
+   ],
+   "red_tests": [
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file"
+   ]
+  },
+  {
+   "name": "f_signoff_writes",
+   "clause": "Violation way: DC --signoff that writes the result file",
+   "fault": "DC --signoff writes the result file",
+   "status": "killed",
+   "rows": [
+    "55d"
+   ],
+   "red_tests": [
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file"
+   ]
+  },
+  {
+   "name": "f55_handoff_reopens",
+   "clause": "Violation way: DC --handoff that writes",
+   "fault": "DC --handoff scans first and writes a reopen row and LOG line",
+   "status": "killed",
+   "rows": [
+    "55g"
+   ],
+   "red_tests": [
+    "test_c_dds_55g_handoff_never_reopens_and_refuses_while_a_reopen_is_due"
+   ]
+  },
+  {
+   "name": "f55_stuck",
+   "clause": "Violation way: a reopen row that no new signed packet clears",
+   "fault": "after a reopen, the yes rows of a new signed packet never reach the ledger, so the reopen row is never cleared",
+   "status": "killed",
+   "rows": [
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f_no_reopen",
+   "clause": "Violation way: a reopen row or LOG line missing",
+   "fault": "no scan ever runs: nothing reopens",
+   "status": "killed",
+   "rows": [
+    "55a",
+    "55b",
+    "55c",
+    "55d",
+    "55e",
+    "55f",
+    "55j"
+   ],
+   "red_tests": [
+    "test_c_dds_55ab_a_scan_after_an_edit_writes_one_reopened_row_and_a_second_scan_nothing",
+    "test_c_dds_55c_the_reopen_row_comes_before_the_record_it_precedes",
+    "test_c_dds_55d_signoff_writes_the_reopen_row_but_fails_and_leaves_the_result_file",
+    "test_c_dds_55e_without_a_ledger_the_reopen_line_holds_a_null_row",
+    "test_c_dds_55f_every_command_reopens_first[dc-signoff]",
+    "test_c_dds_55f_every_command_reopens_first[decide]",
+    "test_c_dds_55f_every_command_reopens_first[record]",
+    "test_c_dds_55f_every_command_reopens_first[release]",
+    "test_c_dds_55f_every_command_reopens_first[reopen-scan]",
+    "test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row"
+   ]
+  },
+  {
+   "name": "f_latest_log",
+   "clause": "predicate (not on the Violation line): with a ledger, the latest verdict comes from the ledger's latest signoff row, not from LOG",
+   "fault": "the latest verdict comes from LOG although a ledger exists",
+   "status": "killed",
+   "rows": [
+    "55h"
+   ],
+   "red_tests": [
+    "test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 14,
+   "tests_total": 14
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 14,
+   "tests_total": 14
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 14,
+   "tests_total": 14
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f55_owner",
+    "f55_decision",
+    "f55_verdict",
+    "f55_extra_key"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 55i asserts that no reopen line existed while G6 was built, so a reopen written too early cannot hide inside a later check. Rows 55f and 57-side checks read the result file's bytes; the mutants f_signoff_touch and f_signoff_writes plant a touch and a write."
+}

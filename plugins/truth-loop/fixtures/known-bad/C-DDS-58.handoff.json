@@ -1,0 +1,450 @@
+{
+ "claim": "C-DDS-58",
+ "lane": "handoff",
+ "lane_group": "verdicts-handoff",
+ "title": "--handoff-dashboard: sign-off, lint, one write, one check, and nothing else",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 58a to 58i. DC --handoff-dashboard needs the --signoff conditions, then runs dashboard.py --lint, a marker check, --slug once and --check, in that order, and prints build_page = <page> in arg_line and on stderr; a failure gives exit 1 with no arg_line and no later call; it writes no ledger line; without dashboard.py it exits 1. Rows 58b to 58h run against the dashboard spy (claims doc section 0.3); rows 58a and 58i are [D] rows that need the real dashboard.py and starter page and stay red until they exist.",
+ "violation": "An exit 0 with a lint, write or check not run, run out of order or run twice; a call after a failure; a write step on a page that lacks a marker pair or the `build-data` element; an `arg_line` that is wrong, absent on success or present on failure; a ledger line written by the command; a green on a page that `dashboard.py --check` rejects.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl",
+  "D": "L plus a byte-equal copy of the real dashboard.py in R/pipe and the page flow from the starter page; needs the real dashboard.py and the starter page"
+ },
+ "today": {
+  "rows_with_tests": 9,
+  "tests_red_against_real_scripts": 10,
+  "tests_total": 10,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "58a": {
+   "setup": "D (real dashboard.py + starter page): after the page flow and G6, `DC --handoff-dashboard`",
+   "expect": "exit 0; `arg_line` equals `build_page = docs/design/build-dashboard.html`; stderr holds that line; the test's own `dashboard.py --repo R --page <page> --check` exits 0 afterwards; the page's bytes outside the two markers equal what they were before; `.truth/ledger.jsonl` byte-equal",
+   "must_read_red": "a wrong or absent `arg_line`; no stderr line; a ledger line written; bytes outside the markers changed; a page that fails the real check",
+   "tests": [
+    "test_c_dds_58a_real_dashboard_writes_once_and_its_own_check_agrees"
+   ],
+   "killed_by": [
+    "f58_arg_absent",
+    "f58_arg_wrong",
+    "f58_ledger_line",
+    "f58_no_stderr",
+    "f58_swap"
+   ],
+   "needs": "[D] the real dashboard.py and the starter page; the row stays red until they exist",
+   "today": "red against the real scripts"
+  },
+  "58b": {
+   "setup": "L with the dashboard spy (every mode exits 0), G6 after the page flow, `DC --handoff-dashboard`",
+   "expect": "exit 0; exactly three new spy lines; argv after the script path exactly `--repo R --page docs/design/build-dashboard.html --lint`, then those four items and `--slug acme`, then those four items and `--check`, in that order",
+   "must_read_red": "a call skipped, doubled or reordered; a wrong argv; `--slug` before `--lint`",
+   "tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv"
+   ],
+   "killed_by": [
+    "f58_arg_absent",
+    "f58_arg_wrong",
+    "f58_no_stderr",
+    "f58_skip_lint",
+    "f58_swap",
+    "f58_twice",
+    "f58_write_first"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58c": {
+   "setup": "the spy's `--lint` exits 1",
+   "expect": "the refusal triple, no `arg_line`, only the `--lint` call in the spy log",
+   "must_read_red": "a `--slug` or `--check` call after a failed lint; an `arg_line` on failure",
+   "tests": [
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call"
+   ],
+   "killed_by": [
+    "f58_after_fail",
+    "f58_arg_on_failure",
+    "f58_skip_lint",
+    "f58_twice",
+    "f58_write_first"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58d": {
+   "setup": "the spy's `--slug` exits 1 (case one); the spy's `--check` exits 1 (case two)",
+   "expect": "the refusal triple, no `arg_line`; two calls in the log (case one), three calls (case two)",
+   "must_read_red": "a failure ignored; a later call after the failure; an `arg_line` on failure",
+   "tests": [
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]"
+   ],
+   "killed_by": [
+    "f58_arg_on_failure",
+    "f58_green_check",
+    "f58_green_write",
+    "f58_skip_lint",
+    "f58_swap",
+    "f58_twice",
+    "f58_write_first"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58e": {
+   "setup": "on 58b's state the page file edited by hand, each edit reverted before the next: (i) the begin marker removed, (ii) a second begin marker inserted, (iii) the `build-data` script element removed from between the markers; the reverted page is the twin",
+   "expect": "each gives the refusal triple and no `arg_line`; the spy log holds no call that lacks `--lint`; the twin exits 0",
+   "must_read_red": "a marker or element check that does not run; a write before the check",
+   "tests": [
+    "test_c_dds_58e_a_page_that_fails_the_marker_check_is_never_written"
+   ],
+   "killed_by": [
+    "f58_arg_on_failure",
+    "f58_no_bd",
+    "f58_no_marker_check",
+    "f58_write_first"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58f": {
+   "setup": "G6, then an element edited, `DC --handoff-dashboard`",
+   "expect": "exit 1, no `arg_line`, and the spy log holds no new call (no snapshot clause: the spec leaves open whether a due reopen row gets written)",
+   "must_read_red": "a dashboard call after a failed sign-off condition; an `arg_line` after an edit",
+   "tests": [
+    "test_c_dds_58f_an_edited_element_stops_before_any_dashboard_call"
+   ],
+   "killed_by": [
+    "f58_no_stop"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58g": {
+   "setup": "L with no `dashboard.py` in `R/pipe/`",
+   "expect": "the refusal triple and no `arg_line`",
+   "must_read_red": "exit 0 or an `arg_line` without the dashboard script",
+   "tests": [
+    "test_c_dds_58g_no_dashboard_script_means_exit_1"
+   ],
+   "killed_by": [
+    "f58_missing_exit0"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58h": {
+   "setup": "after a successful call in 58a and in 58b, `.truth/ledger.jsonl`",
+   "expect": "byte-equal (no `dashboard-lint` line, no phase line, no status line)",
+   "must_read_red": "a ledger line written by the handoff-dashboard command",
+   "tests": [
+    "test_c_dds_58h_a_successful_call_writes_no_ledger_line"
+   ],
+   "killed_by": [
+    "f58_ledger_line"
+   ],
+   "today": "red against the real scripts"
+  },
+  "58i": {
+   "setup": "D on a copy with the page's begin marker removed: the test's own real `dashboard.py --repo R --page <page> --lint`",
+   "expect": "the real lint exits 1; `DC --handoff-dashboard` exits 1 with no `arg_line` and the page file byte-equal",
+   "must_read_red": "a command that passes a page the real lint refuses, or that writes the page first",
+   "tests": [
+    "test_c_dds_58i_a_page_without_its_begin_marker_is_refused_and_left_alone"
+   ],
+   "killed_by": [
+    "f58_arg_on_failure",
+    "f58_swap"
+   ],
+   "needs": "[D] the real dashboard.py and the starter page; the row stays red until they exist",
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f58_skip_lint",
+   "clause": "Violation way: an exit 0 with a lint, write or check not run",
+   "fault": "the --lint call never runs",
+   "status": "killed",
+   "rows": [
+    "58b",
+    "58c",
+    "58d"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv",
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_write_first",
+   "clause": "Violation way: a lint, write or check run out of order",
+   "fault": "the --slug write runs before the --lint call",
+   "status": "killed",
+   "rows": [
+    "58b",
+    "58c",
+    "58d",
+    "58e"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv",
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]",
+    "test_c_dds_58e_a_page_that_fails_the_marker_check_is_never_written"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_twice",
+   "clause": "Violation way: a lint, write or check run twice",
+   "fault": "the --check call runs twice",
+   "status": "killed",
+   "rows": [
+    "58b",
+    "58c",
+    "58d"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv",
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_after_fail",
+   "clause": "Violation way: a call after a failure",
+   "fault": "a --slug write runs after a failed lint",
+   "status": "killed",
+   "rows": [
+    "58c"
+   ],
+   "red_tests": [
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_no_marker_check",
+   "clause": "Violation way: a write step on a page that lacks a marker pair or the build-data element",
+   "fault": "the marker check is skipped: the --slug write runs on a page that lacks the marker pair",
+   "status": "killed",
+   "rows": [
+    "58e"
+   ],
+   "red_tests": [
+    "test_c_dds_58e_a_page_that_fails_the_marker_check_is_never_written"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_no_bd",
+   "clause": "Violation way: a write step on a page that lacks a marker pair or the build-data element",
+   "fault": "the build-data check is skipped: the --slug write runs on a page that lacks the build-data element",
+   "status": "killed",
+   "rows": [
+    "58e"
+   ],
+   "red_tests": [
+    "test_c_dds_58e_a_page_that_fails_the_marker_check_is_never_written"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_arg_wrong",
+   "clause": "Violation way: an arg_line that is wrong",
+   "fault": "the arg_line names another page",
+   "status": "killed",
+   "rows": [
+    "58a",
+    "58b"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv"
+   ],
+   "d_rows_stand_in": [
+    "58a"
+   ]
+  },
+  {
+   "name": "f58_arg_absent",
+   "clause": "Violation way: an arg_line absent on success",
+   "fault": "the arg_line is absent on success",
+   "status": "killed",
+   "rows": [
+    "58a",
+    "58b"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv"
+   ],
+   "d_rows_stand_in": [
+    "58a"
+   ]
+  },
+  {
+   "name": "f58_arg_on_failure",
+   "clause": "Violation way: an arg_line present on failure",
+   "fault": "the arg_line is present on failure",
+   "status": "killed",
+   "rows": [
+    "58c",
+    "58d",
+    "58e",
+    "58i"
+   ],
+   "red_tests": [
+    "test_c_dds_58c_a_lint_that_exits_1_ends_the_run_after_one_call",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]",
+    "test_c_dds_58e_a_page_that_fails_the_marker_check_is_never_written"
+   ],
+   "d_rows_stand_in": [
+    "58i"
+   ]
+  },
+  {
+   "name": "f58_no_stderr",
+   "clause": "predicate (not on the Violation line): the build_page line also goes to stderr",
+   "fault": "the build_page line is not printed on stderr",
+   "status": "killed",
+   "rows": [
+    "58a",
+    "58b"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv"
+   ],
+   "d_rows_stand_in": [
+    "58a"
+   ]
+  },
+  {
+   "name": "f58_ledger_line",
+   "clause": "Violation way: a ledger line written by the command",
+   "fault": "the command appends a line to the ledger file",
+   "status": "killed",
+   "rows": [
+    "58a",
+    "58h"
+   ],
+   "red_tests": [
+    "test_c_dds_58h_a_successful_call_writes_no_ledger_line"
+   ],
+   "d_rows_stand_in": [
+    "58a"
+   ]
+  },
+  {
+   "name": "f58_green_check",
+   "clause": "Violation way: a green on a page that dashboard.py --check rejects",
+   "fault": "a failing --check call is ignored and the run ends green",
+   "status": "killed",
+   "rows": [
+    "58d"
+   ],
+   "red_tests": [
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_green_write",
+   "clause": "Violation way: a call after a failure",
+   "fault": "a failing --slug write is ignored: the --check call still runs and the run ends green",
+   "status": "killed",
+   "rows": [
+    "58d"
+   ],
+   "red_tests": [
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_no_stop",
+   "clause": "predicate (not on the Violation line): --handoff-dashboard needs the --signoff conditions",
+   "fault": "the sign-off conditions are not enforced: the run goes on while a stakeholder lacks a yes",
+   "status": "killed",
+   "rows": [
+    "58f"
+   ],
+   "red_tests": [
+    "test_c_dds_58f_an_edited_element_stops_before_any_dashboard_call"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_missing_exit0",
+   "clause": "predicate (not on the Violation line): without dashboard.py the command exits 1",
+   "fault": "an absent dashboard.py ends with exit 0 and an arg_line",
+   "status": "killed",
+   "rows": [
+    "58g"
+   ],
+   "red_tests": [
+    "test_c_dds_58g_no_dashboard_script_means_exit_1"
+   ],
+   "d_rows_stand_in": []
+  },
+  {
+   "name": "f58_swap",
+   "clause": "Violation way: a lint, write or check run out of order",
+   "fault": "the --check call runs before the --slug write",
+   "status": "killed",
+   "rows": [
+    "58a",
+    "58b",
+    "58d",
+    "58i"
+   ],
+   "red_tests": [
+    "test_c_dds_58b_lint_then_write_then_check_each_once_with_the_exact_argv",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[check-wanted1]",
+    "test_c_dds_58d_a_failing_write_or_check_ends_the_run_there[slug-wanted0]"
+   ],
+   "d_rows_stand_in": [
+    "58a",
+    "58i"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f58_arg_wrong",
+    "f58_arg_absent"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Rows 58a and 58i are [D] rows. Against the real scripts of this worktree they stay red (no dashboard.py); the sweep above ran with no real dashboard, so those two tests are red in every mutant run and are subtracted from each mutant's red list. d_rows_stand_in records a separate check of 58a and 58i against a scratch stand-in dashboard and starter page, one planted fault per run; the other ten mutants survive those two rows and are covered by rows 58b to 58h on the dashboard spy."
+}

@@ -1,0 +1,432 @@
+{
+ "claim": "C-DDS-52",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "record: a verdict lands only on the stakeholder's pinned words and the current bytes",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 52a to 52j. RV record lands a verdict only on a transcript cite that holds the range (the owner: a session source whose locator holds the owner's handle), from a required stakeholder, on an unchanged block hash, with a first-D- decision that does not start DEMO-; each accepted record appends one seven-key reply line to LOG; with a ledger the row comes from one exact ledger.py signoff call and LOG carries the id the ledger printed; only record writes reply lines. Each mutant plants one way the Violation line lists, or one clause the predicate adds (argv, row id, owner cite, catch-up), and must turn a row red.",
+ "violation": "A verdict landing on an absent range, a session cite for a stakeholder, a non-required handle, a changed element, a wrong or DEMO- decision, a reply line with other keys, or a reply line written by another command.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 10,
+  "tests_red_against_real_scripts": 11,
+  "tests_total": 11,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "52a": {
+   "setup": "G5; ann's `RV record` with `--cite S-02#L5-60` (the range runs past the end of the pinned transcript)",
+   "expect": "refusal triple: exit 1, the Answer holds `ok` false and `exit` 1, the snapshot of R stays unchanged",
+   "must_read_red": "exit 0; a reply line in LOG for the absent range; any change under R",
+   "tests": [
+    "test_c_dds_52a_cite_past_the_end_is_refused"
+   ],
+   "killed_by": [
+    "f52_cite_past_end",
+    "f52_release_reply"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52b": {
+   "setup": "G5 with S-05 pinned as a session source; ann's record with `--cite S-05#L1-2`",
+   "expect": "refusal triple",
+   "must_read_red": "exit 0 or a reply line for a stakeholder who cites a session source",
+   "tests": [
+    "test_c_dds_52b_session_cite_for_a_stakeholder_is_refused"
+   ],
+   "killed_by": [
+    "f52_release_reply",
+    "f52_session_ok"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52c": {
+   "setup": "G5; a record with `--handle own` (the owner, who signs only on a session cite), with `--handle zed` (no such handle), and with `--handle yan` (a configured handle whose `signs` list holds nothing); each cites a transcript range",
+   "expect": "refusal triple each time",
+   "must_read_red": "exit 0 or a reply line for a handle that signs nothing in this design",
+   "tests": [
+    "test_c_dds_52c_handles_that_cannot_sign_are_refused"
+   ],
+   "killed_by": [
+    "f52_nonrequired",
+    "f52_release_reply",
+    "f_required_all"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52d": {
+   "setup": "G5, then one nonce word of E-X-01 changed; ann's record on P-acme-01",
+   "expect": "refusal triple whose Answer names E-X-01",
+   "must_read_red": "exit 0; a refusal that does not name E-X-01; a reply line for the changed block",
+   "tests": [
+    "test_c_dds_52d_changed_element_is_refused_by_its_block_hash"
+   ],
+   "killed_by": [
+    "f52_changed_ok",
+    "f52_release_reply",
+    "f_hash_title_only"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52e": {
+   "setup": "G5; `--decision DEMO-1`; twin `--decision D-X-01`; then, with D-X-02 added on CON-ann-01 and confirmed with `S-01#L7-8` before G3 and E-X-01's line `Cites: D-X-01, D-X-02`, `--decision D-X-02`",
+   "expect": "DEMO-1: refusal triple; D-X-01: exit 0; D-X-02 (second cited id, not the first): refusal triple",
+   "must_read_red": "exit 0 for a DEMO- decision or for a decision that does not equal the first D- id of the Cites line",
+   "tests": [
+    "test_c_dds_52e_demo_decision_is_refused",
+    "test_c_dds_52e_only_the_first_cited_decision_is_accepted"
+   ],
+   "killed_by": [
+    "f52_dec_nonfirst",
+    "f52_demo_accept",
+    "f52_release_reply"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52f": {
+   "setup": "G6, then LOG read",
+   "expect": "LOG holds two reply lines whose key set is exactly kind, packet, element, handle, verdict, cite, ledger_row; kind `reply`, packet `P-acme-01`, element E-X-01, the signer's handle, verdict `yes`, the cite given",
+   "must_read_red": "a missing, extra or renamed key; another kind, packet, element or cite",
+   "tests": [
+    "test_c_dds_52f_reply_lines_hold_exactly_the_seven_keys"
+   ],
+   "killed_by": [
+    "f52_extra_key",
+    "f52_release_reply"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52g": {
+   "setup": "L with a spy at `pipe/ledger.py` that logs its argv and forwards to the real ledger; ann's yes, then bob's yes (the aggregate then holds)",
+   "expect": "the spy's argv after the script path read `--repo R --slug acme signoff --element E-X-01 --owner ann` (then bob) `--decision D-X-01 --verdict yes`; every id read back through the real ledger appears as a `ledger_row` value in LOG",
+   "must_read_red": "an argv with a swapped, wrong or missing flag or value; a `ledger_row` that names no ledger line",
+   "tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log"
+   ],
+   "killed_by": [
+    "f52_argv_swap",
+    "f52_row_id",
+    "f52_wrong_decision",
+    "f52_wrong_owner",
+    "f52_wrong_verdict"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52h": {
+   "setup": "G5 with `Confirms (draft): ann, bob, own`; own's record with `--cite S-01#L9-10` (a session source) and with `--cite S-02#L9-10` (a transcript)",
+   "expect": "session cite: exit 0; transcript cite: refusal triple",
+   "must_read_red": "the owner accepted on any cite, or refused on a session cite",
+   "tests": [
+    "test_c_dds_52h_owner_signs_only_with_a_session_cite"
+   ],
+   "killed_by": [
+    "f52_owner_any",
+    "f52_release_reply"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52i": {
+   "setup": "G5, then a full DC, `DC --signoff` (exit 1) and a second `RV release`; in L the ledger read back as well",
+   "expect": "LOG gains no reply line and, in L, the ledger gains no signoff row",
+   "must_read_red": "a reply line or a signoff row written by release, DC or signoff",
+   "tests": [
+    "test_c_dds_52i_nothing_but_record_writes_a_verdict"
+   ],
+   "killed_by": [
+    "f52_release_reply"
+   ],
+   "today": "red against the real scripts"
+  },
+  "52j": {
+   "setup": "plain G at G5, ann's no (`--cite S-02#L5-6`, its reply line holds `ledger_row` null); config switched to L (`ledger = true`, `pipeline_scripts = \"pipe\"`, `pipe/` filled as in L); bob's yes (`--cite S-03#L5-6`)",
+   "expect": "the ledger read back holds exactly one signoff row for E-X-01 (owner ann, decision D-X-01, verdict no); LOG holds a line naming E-X-01 whose `ledger_row` equals that row's id",
+   "must_read_red": "no catch-up row for ann's earlier no; a wrong owner, decision or verdict on it; a `ledger_row` that matches no row",
+   "tests": [
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ],
+   "killed_by": [
+    "f52_no_catch_up",
+    "f52_release_reply",
+    "f52_row_id",
+    "f52_wrong_decision",
+    "f52_wrong_owner",
+    "f52_wrong_verdict"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f52_cite_past_end",
+   "clause": "Violation way: a verdict landing on an absent range",
+   "fault": "the cite check ignores the end of the file: a range that runs past the last line of the pinned transcript resolves and the verdict lands",
+   "status": "killed",
+   "rows": [
+    "52a"
+   ],
+   "red_tests": [
+    "test_c_dds_52a_cite_past_the_end_is_refused"
+   ]
+  },
+  {
+   "name": "f52_session_ok",
+   "clause": "Violation way: a session cite for a stakeholder",
+   "fault": "a stakeholder may cite a session source",
+   "status": "killed",
+   "rows": [
+    "52b"
+   ],
+   "red_tests": [
+    "test_c_dds_52b_session_cite_for_a_stakeholder_is_refused"
+   ]
+  },
+  {
+   "name": "f52_nonrequired",
+   "clause": "Violation way: a non-required handle",
+   "fault": "the required-stakeholder check is skipped: a handle that signs nothing in this design lands a verdict",
+   "status": "killed",
+   "rows": [
+    "52c"
+   ],
+   "red_tests": [
+    "test_c_dds_52c_handles_that_cannot_sign_are_refused"
+   ]
+  },
+  {
+   "name": "f52_changed_ok",
+   "clause": "Violation way: a changed element",
+   "fault": "the block-hash check is skipped: a record lands on an element whose block changed after the packet",
+   "status": "killed",
+   "rows": [
+    "52d"
+   ],
+   "red_tests": [
+    "test_c_dds_52d_changed_element_is_refused_by_its_block_hash"
+   ]
+  },
+  {
+   "name": "f52_dec_nonfirst",
+   "clause": "Violation way: a wrong or DEMO- decision",
+   "fault": "a --decision that differs from the first D- id of the Cites line is accepted",
+   "status": "killed",
+   "rows": [
+    "52e"
+   ],
+   "red_tests": [
+    "test_c_dds_52e_only_the_first_cited_decision_is_accepted"
+   ]
+  },
+  {
+   "name": "f52_demo_accept",
+   "clause": "Violation way: a wrong or DEMO- decision",
+   "fault": "a --decision that starts DEMO- is accepted",
+   "status": "killed",
+   "rows": [
+    "52e"
+   ],
+   "red_tests": [
+    "test_c_dds_52e_demo_decision_is_refused"
+   ]
+  },
+  {
+   "name": "f52_argv_swap",
+   "clause": "predicate (not on the Violation line): the ledger signoff argv",
+   "fault": "the ledger signoff call puts --verdict before --decision",
+   "status": "killed",
+   "rows": [
+    "52g"
+   ],
+   "red_tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log"
+   ]
+  },
+  {
+   "name": "f52_extra_key",
+   "clause": "Violation way: a reply line with other keys",
+   "fault": "each reply line carries one extra key, note",
+   "status": "killed",
+   "rows": [
+    "52f"
+   ],
+   "red_tests": [
+    "test_c_dds_52f_reply_lines_hold_exactly_the_seven_keys"
+   ]
+  },
+  {
+   "name": "f52_release_reply",
+   "clause": "Violation way: a reply line written by another command",
+   "fault": "RV release appends a reply line to LOG",
+   "status": "killed",
+   "rows": [
+    "52a",
+    "52b",
+    "52c",
+    "52d",
+    "52e",
+    "52f",
+    "52h",
+    "52i",
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52a_cite_past_the_end_is_refused",
+    "test_c_dds_52b_session_cite_for_a_stakeholder_is_refused",
+    "test_c_dds_52c_handles_that_cannot_sign_are_refused",
+    "test_c_dds_52d_changed_element_is_refused_by_its_block_hash",
+    "test_c_dds_52e_demo_decision_is_refused",
+    "test_c_dds_52e_only_the_first_cited_decision_is_accepted",
+    "test_c_dds_52f_reply_lines_hold_exactly_the_seven_keys",
+    "test_c_dds_52h_owner_signs_only_with_a_session_cite",
+    "test_c_dds_52i_nothing_but_record_writes_a_verdict",
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f52_owner_any",
+   "clause": "predicate (not on the Violation line): the owner signs only on a session cite that holds the owner's handle",
+   "fault": "the owner may sign on any cite, not only a session source whose locator holds the owner's handle",
+   "status": "killed",
+   "rows": [
+    "52h"
+   ],
+   "red_tests": [
+    "test_c_dds_52h_owner_signs_only_with_a_session_cite"
+   ]
+  },
+  {
+   "name": "f52_no_catch_up",
+   "clause": "predicate (not on the Violation line): a record leaves no earlier reply without its ledger row (row 52j)",
+   "fault": "a record writes only its own ledger row and skips the earlier reply whose ledger row is missing",
+   "status": "killed",
+   "rows": [
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f52_wrong_owner",
+   "clause": "predicate (not on the Violation line): the ledger signoff argv",
+   "fault": "the ledger signoff call names the owner as --owner instead of the stakeholder",
+   "status": "killed",
+   "rows": [
+    "52g",
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log",
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f52_wrong_verdict",
+   "clause": "predicate (not on the Violation line): the ledger signoff argv",
+   "fault": "the ledger signoff call carries the opposite verdict",
+   "status": "killed",
+   "rows": [
+    "52g",
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log",
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f52_wrong_decision",
+   "clause": "predicate (not on the Violation line): the ledger signoff argv",
+   "fault": "the ledger signoff call carries the decision id with one letter appended",
+   "status": "killed",
+   "rows": [
+    "52g",
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log",
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f52_row_id",
+   "clause": "predicate (not on the Violation line): LOG carries the id the ledger printed",
+   "fault": "the LOG line carries the ledger row id plus 1000, not the id the ledger printed",
+   "status": "killed",
+   "rows": [
+    "52g",
+    "52j"
+   ],
+   "red_tests": [
+    "test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log",
+    "test_c_dds_52j_record_writes_the_missing_row_first"
+   ]
+  },
+  {
+   "name": "f_hash_title_only",
+   "clause": "Violation way: a changed element",
+   "fault": "the block hash covers only the #### title line, so an edit below the title leaves the hash equal and a record on a changed element lands",
+   "status": "killed",
+   "rows": [
+    "52d"
+   ],
+   "red_tests": [
+    "test_c_dds_52d_changed_element_is_refused_by_its_block_hash"
+   ]
+  },
+  {
+   "name": "f_required_all",
+   "clause": "Violation way: a non-required handle",
+   "fault": "every configured stakeholder counts as required for every element, so a handle whose signs list holds nothing passes the required check",
+   "status": "killed",
+   "rows": [
+    "52c"
+   ],
+   "red_tests": [
+    "test_c_dds_52c_handles_that_cannot_sign_are_refused"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 11,
+   "tests_total": 11
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 11,
+   "tests_total": 11
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 11,
+   "tests_total": 11
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f52_wrong_owner",
+    "f52_wrong_verdict",
+    "f52_wrong_decision",
+    "f52_row_id"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test."
+}
