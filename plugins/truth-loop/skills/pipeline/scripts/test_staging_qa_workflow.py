@@ -650,10 +650,11 @@ def fauto(exp, good):
     return bad
 
 
-def FR(name, exp, mut=(), good=None, **extra):
-    """One row. mut = [(mutant name, {fact overrides})] applied to the good facts."""
+def FR(name, exp, mut=(), good=None, auto=True, **extra):
+    """One row. mut = [(mutant name, {fact overrides})] applied to the good facts; auto = one mechanical mutant per
+    pinned key (a row that repeats another row's expectation sets auto False, to keep the stored data small)."""
     g = derive(fsynth(exp), good or {})
-    bad = [{"mutant": m, "obs": derive(g, ov)} for m, ov in mut] + fauto(exp, g)
+    bad = [{"mutant": m, "obs": derive(g, ov)} for m, ov in mut] + (fauto(exp, g) if auto else [])
     row = {"name": name, "exp": exp, "good": [{"obs": g}], "bad": bad}
     row.update(extra)
     return row
@@ -679,3 +680,396 @@ def assert_run_clean(run):
     assert not run.workflow_calls, "a workflow() call fired, which the W-live table does not allow"
     if run.threw is not None and not run.deliberate():
         raise AssertionError("an engine fault, not a deliberate throw: %s: %s" % (run.threw_name, run.threw))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# PW0 and the test-side sample validator. PW0 = the base text of the workflow (`git show`, digest checked). The
+# sample validator is the test's own model of claim 37, patched into PW0 for the mutation proof; it never lands
+# in the plugin, and it patches PW0, so the proof reads the same before and after the real build.
+# ---------------------------------------------------------------------------------------------------------
+_PW0 = {}
+
+
+def pw0_text():
+    """PW0: `git show 5e53a53:<plugin>/skills/pipeline/scripts/pipeline.workflow.js`; a failed `git show` or a digest
+    mismatch reads red (claims 0.1, X0)."""
+    if "t" not in _PW0:
+        pre = subprocess.run(["git", "-C", K.PLUGIN, "rev-parse", "--show-prefix"], capture_output=True, text=True, timeout=60)
+        assert pre.returncode == 0, "git rev-parse failed (%d): %s" % (pre.returncode, pre.stderr[-300:])
+        spec = "%s:%sskills/pipeline/scripts/pipeline.workflow.js" % (PW0_REV, pre.stdout.strip())
+        p = subprocess.run(["git", "-C", K.PLUGIN, "show", spec], capture_output=True, timeout=60)
+        assert p.returncode == 0, "git show of the base workflow failed (%d): %s" % (p.returncode, p.stderr[-300:])
+        got = hashlib.sha256(p.stdout).hexdigest()
+        assert got == PW0_SHA, "the base workflow digest differs: %s" % got
+        _PW0["t"] = p.stdout.decode("utf-8")
+    return _PW0["t"]
+
+
+K5_ANCHOR = ("for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error"
+             "(`pipeline: ${p} names the report file the inspector writes (K-5)`)\n")
+TRUTH_ANCHOR = "// ---- the four truth phases (R-TRUTH-11, R-TRUTH-13)"
+SPEC_PHASE_ANCHOR = "phase('Spec')\n"
+INSPECTION_PHASE_ANCHOR = "phase('Spec inspection')\n"
+
+V37 = r'''// sample validator of the qa arg (the test's model of claim 37; never the real implementation)
+const HAS_QA = 'qa' in A
+if (HAS_QA) {
+  const badQa = (why) => { throw new Error(`pipeline: qa: ${why}`) }
+  const Q = A.qa
+  if (Q === null || typeof Q !== 'object' || Array.isArray(Q)) badQa('must be a plain object')
+  for (const k of Object.keys(Q)) if (!['commit', 'checks', 'config', 'tier'].includes(k)) badQa(`unknown key ${k}`)
+  if (typeof Q.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(Q.commit)) badQa('commit must be 7 to 40 lower-case hex digits')
+  const rel = (k, p) => {
+    if (typeof p !== 'string' || !p.trim()) badQa(`${k} must be a non-blank repo-relative path`)
+    if (p.startsWith('/')) badQa(`${k} must be repo-relative`)
+    const c = collapse(`${A.repo}/${p}`)
+    if (!c.startsWith(`${collapse(A.repo)}/`)) badQa(`${k} leaves the repo`)
+    return c
+  }
+  if ('checks' in Q) {
+    const c = rel('checks', Q.checks)
+    if (c.startsWith(`${collapse(A.repo)}/.truth/`)) badQa('checks lies under .truth/')
+    for (const f of [A.spec, ...A.design, REPORT]) if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('checks names an input or a report')
+  }
+  if ('config' in Q) rel('config', Q.config)
+  if ('tier' in Q && !['A', 'B', 'C'].includes(Q.tier)) badQa('tier must be A, B or C')
+}
+'''
+
+
+def sample_pw(validator=V37, where="k5"):
+    """PW0 plus a validator at one of four places: right after the K-5 line (the reference), after `phase('Spec')`,
+    after the formula probe (the B_o place: below the first relay), or after the spec phase."""
+    text = pw0_text()
+    if where == "k5":
+        return patched(text, [(K5_ANCHOR, K5_ANCHOR + validator)], "sample validator after K-5")
+    if where == "after-phase":
+        return patched(text, [(SPEC_PHASE_ANCHOR, SPEC_PHASE_ANCHOR + validator)], "sample validator after phase()")
+    if where == "after-probe":
+        return patched(text, [(TRUTH_ANCHOR, validator + TRUTH_ANCHOR)], "sample validator after the formula probe")
+    if where == "after-spec":
+        return patched(text, [(INSPECTION_PHASE_ANCHOR, validator + INSPECTION_PHASE_ANCHOR)], "sample validator after the spec phase")
+    raise AssertionError("unknown place %r" % where)
+
+
+# one edit each; a target that is not there (or there twice) raises NullTarget, never a silent no-op
+V37_EDITS = {
+    "typeof-object": ("if (Q === null || typeof Q !== 'object' || Array.isArray(Q)) badQa('must be a plain object')",
+                      "if (typeof Q !== 'object') badQa('must be a plain object')"),
+    "truthy-test": ("if (HAS_QA) {", "if (A.qa) {"),
+    "regex-unanchored": ("/^[0-9a-f]{7,40}$/", "/[0-9a-f]{7,40}/"),
+    "bound-low-4": ("{7,40}", "{4,40}"),
+    "bound-high-64": ("{7,40}", "{7,64}"),
+    "throws-on-everything": ("  const Q = A.qa\n", "  const Q = A.qa\n  badQa('always')\n"),
+    "includes-dot-truth": ("c.startsWith(`${collapse(A.repo)}/.truth/`)", "c.includes('.truth')"),
+    "path-before-collapse": ("c.startsWith(`${collapse(A.repo)}/.truth/`)", "Q.checks.startsWith('.truth/')"),
+    "tier-without-case": ("!['A', 'B', 'C'].includes(Q.tier)", "!['A', 'B', 'C'].includes(String(Q.tier).toUpperCase())"),
+    "typeerror-throw": ("throw new Error(`pipeline: qa: ${why}`)", "throw new TypeError(`pipeline: qa: ${why}`)"),
+    "no-prefix": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error(`pipeline: ${why}`)"),
+    "blank-reason": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error('pipeline: qa: ')"),
+    "other-exact-text": ("badQa('must be a plain object')", "badQa('not an object')"),
+}
+V37_PLACES = {"late-after-phase": "after-phase", "late-after-probe": "after-probe", "late-after-spec": "after-spec"}
+
+
+def sample_mutant(name):
+    if name in V37_PLACES:
+        return sample_pw(V37, V37_PLACES[name])
+    old, new = V37_EDITS[name]
+    return sample_pw(P.edit_once(V37, old, new))
+
+
+# =========================================================================================================
+# C-STAGE-37 · the qa arg refuses a bad shape before any agent runs, and a good one passes
+# =========================================================================================================
+PREFIX37 = "pipeline: qa:"
+NOT_OBJECT = "pipeline: qa: must be a plain object"
+C40 = "0123456789abcdef0123456789abcdef01234567"
+C41 = C40 + "8"
+SP_REL = K.World.SP
+DS_REL = K.World.DS
+
+
+def _rows37():
+    """The rows of claim 37 as (row id, group, qa value), in the doc's order."""
+    rows = []
+    for v in ("x", "", 1, 0, True, False, [], ["a"], None):
+        rows.append(("37a:%s" % json.dumps(v), "a", v))
+    rows.append(("37b:{}", "b", {}))
+    for v in ("zz", "abcdef", "abcdeg1", C41, " abcdef1", "abcdef1\n", "", "zz1234567zz"):
+        rows.append(("37b:commit=%s" % json.dumps(v), "b", {"commit": v}))
+    for v in ("/abs/acme-checks.toml", "../x.toml", "docs/../../x.toml", "", "   ", ".truth/x.toml", "docs/../.truth/x.toml",
+              SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md"):
+        rows.append(("37c:checks=%s" % json.dumps(v), "c", {"commit": COMMIT, "checks": v}))
+    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml"):
+        rows.append(("37d:config=%s" % json.dumps(v), "d", {"commit": COMMIT, "config": v}))
+    rows.append(("37e:extra-key", "e", {"commit": COMMIT, "extra": 1}))
+    rows.append(("37e:Tier-key", "e", {"commit": COMMIT, "Tier": "A"}))
+    for v in ("", "D", "a", "AB"):
+        rows.append(("37e:tier=%s" % json.dumps(v), "e", {"commit": COMMIT, "tier": v}))
+    rows.append(("37f:commit-only", "f", {"commit": COMMIT}))
+    rows.append(("37f:commit-of-40-digits", "f", {"commit": C40}))
+    rows.append(("37f:all-four-keys-defaults", "f", {"commit": COMMIT, "checks": "docs/qa/acme-checks.toml", "config": ".truth/qa.toml", "tier": "A"}))
+    rows.append(("37f:all-four-keys-custom", "f", {"commit": COMMIT, "checks": "qa-files/acme-checks.toml", "config": "conf/stage.toml", "tier": "B"}))
+    rows.append(("37f:truth-in-a-file-name", "f", {"commit": COMMIT, "checks": "docs/qa/acme.truth-checks.toml"}))
+    rows.append(("37g:control", "g", {"commit": COMMIT}))
+    return rows
+
+
+ROWS37 = _rows37()
+
+
+def facts37(run):
+    """The observable facts of one W-live run, as claim 37 reads them (THROWS of 1.9, split into its parts)."""
+    msg = run.threw if isinstance(run.threw, str) else None
+    reason = msg[len(PREFIX37):].strip() if msg is not None and msg.startswith(PREFIX37) else ""
+    return {"threw": run.threw is not None, "deliberate": run.deliberate(), "threw_name": run.threw_name, "message": msg,
+            "reason": reason, "calls": len(run.CALLS), "phase_calls": len(run.phases), "workflow_calls": len(run.workflow_calls),
+            "ret_null": run.RET is None}
+
+
+def exp37(group, rid):
+    if group in "abcde":
+        e = {"true": ["threw", "deliberate", "ret_null"], "nonblank": ["reason"],
+             "eq": {"calls": 0, "phase_calls": 0, "workflow_calls": 0}}
+        if group == "a":
+            e["eq"]["message"] = NOT_OBJECT
+        else:
+            e["prefix"] = {"message": PREFIX37}
+        return e
+    if group == "f":
+        return {"false": ["threw"], "ge": {"calls": 1}}
+    return {"false": ["threw"], "ge": {"calls": 1, "phase_calls": 1}}
+
+
+def group_rows37(group):
+    return [r for r in ROWS37 if r[1] == group]
+
+
+def live37(case, qa, text=None):
+    """One W-live run with `qa` replaced; the other args stay the §0.4 defaults (the args of 37a)."""
+    run = case.run(over={"qa": qa}, text=text)
+    assert not run.unexpected(), "W-live met a call that the doc's answer table does not list: %r" % (
+        [(c["key"], (c.get("live") or {}).get("why")) for c in run.unexpected()],)
+    return run
+
+
+def judge37(group, rid, run):
+    return fjudge(exp37(group, rid), facts37(run))
+
+
+def reds37(case, rows, text=None):
+    """[(row id, violations, facts)] for the rows that read red."""
+    out = []
+    for rid, group, qa in rows:
+        run = live37(case, qa, text)
+        bad = judge37(group, rid, run)
+        if bad:
+            out.append((rid, bad, facts37(run)))
+    return out
+
+
+def show_reds(reds):
+    return "\n".join("  %s -> %s\n      facts %s" % (rid, "; ".join(bad), json.dumps(f, sort_keys=True)[:400]) for rid, bad, f in reds)
+
+
+# ---- the stored rows (B_f) -----------------------------------------------------------------------------
+NO_THROW = {"threw": False, "deliberate": False, "threw_name": None, "message": None, "reason": "", "calls": 3,
+            "phase_calls": 3, "workflow_calls": 0, "ret_null": False}
+
+
+def mut37(group, rid, qa, first):
+    """The modelled effect of each doc mutant on this row (only the rows the doc says the mutant reaches); the
+    generic ones, which hit every row of a group alike, sit on the first row of the group."""
+    m = []
+    if group in "abcde" and first:
+        m += [("late-after-probe", {"calls": 1}), ("late-after-spec", {"calls": 2, "phase_calls": 1}),
+              ("late-after-phase", {"phase_calls": 1}), ("typeerror-throw", {"deliberate": False, "threw_name": "TypeError"}),
+              ("no-prefix", {"message": "pipeline: x", "reason": ""}), ("blank-reason", {"message": PREFIX37 + " ", "reason": ""})]
+    if group == "a" and first:
+        m.append(("other-exact-text", {"message": "pipeline: qa: not an object", "reason": "not an object"}))
+    if group == "a":
+        if qa is None:
+            m.append(("typeof-object", {"deliberate": False, "threw_name": "TypeError", "message": "Cannot convert undefined or null to object", "reason": ""}))
+        if qa == [] or qa == ["a"]:
+            m.append(("typeof-object", {"message": PREFIX37 + " commit must be 7 to 40 lower-case hex digits", "reason": "commit must be 7 to 40 lower-case hex digits"}))
+        if qa in ("", 0, False) or qa is None:
+            m.append(("truthy-test", NO_THROW))
+    if group == "b" and isinstance(qa, dict) and "commit" in qa:
+        c = qa["commit"]
+        if c in (" abcdef1", "abcdef1\n", C41, "zz1234567zz"):
+            m.append(("regex-unanchored", NO_THROW))
+        if c == "abcdef":
+            m.append(("bound-low-4", NO_THROW))
+        if c == C41:
+            m.append(("bound-high-64", NO_THROW))
+    if rid == "37c:checks=" + json.dumps("docs/../.truth/x.toml"):
+        m.append(("path-before-collapse", NO_THROW))
+    if rid == "37e:tier=" + json.dumps("a"):
+        m.append(("tier-without-case", NO_THROW))
+    if group in "fg":
+        m.append(("throws-on-everything", {"threw": True, "deliberate": True, "message": PREFIX37 + " always", "reason": "always",
+                                           "calls": 0, "phase_calls": 0, "ret_null": True}))
+    if rid == "37f:truth-in-a-file-name":
+        m.append(("includes-dot-truth", {"threw": True, "deliberate": True, "message": PREFIX37 + " checks lies under .truth/",
+                                         "reason": "checks lies under .truth/", "calls": 0, "phase_calls": 0, "ret_null": True}))
+    return m
+
+
+MUTANTS37 = ["late-after-probe", "late-after-spec", "typeof-object", "truthy-test", "regex-unanchored", "bound-low-4",
+             "bound-high-64", "throws-on-everything", "includes-dot-truth", "path-before-collapse", "tier-without-case"]
+
+
+def _c37():
+    rows, seen = [], set()
+    for rid, group, qa in ROWS37:
+        e = exp37(group, rid)
+        good = {"reason": "must be a plain object"} if group == "a" else None
+        first = group not in seen
+        seen.add(group)
+        rows.append(FR(rid, e, mut=mut37(group, rid, qa, first), good=good, auto=first, qa=qa, group=group))
+    return SC("C-STAGE-37", MUTANTS37, rows)
+
+
+SCEN = {}
+SCEN["C-STAGE-37"] = _c37()
+
+
+# ---- live tests of claim 37 (PW under W-live) -----------------------------------------------------------
+def run_rows37(tmp_path, tag, rows, text=None):
+    """Throw rows (a-e) share one case: a throw leaves REPO untouched. Control rows (f, g) each get a fresh case,
+    because a full run leaves a ledger the next run would resume from."""
+    reds, shared = [], None
+    for rid, group, qa in rows:
+        if group in "abcde":
+            shared = shared or Case(tmp_path, "%s-shared" % tag)
+            case = shared
+        else:
+            case = Case(tmp_path, "%s-%s" % (tag, re.sub(r"[^A-Za-z0-9]+", "-", rid)))
+        run = live37(case, qa, text)
+        bad = judge37(group, rid, run)
+        if bad:
+            reds.append((rid, bad, facts37(run)))
+    return reds
+
+
+def test_c_stage_37_the_scratch_repo_names_equal_the_doc():
+    """@claim C-STAGE-37 the SP and DS paths the check rows use equal the doc's literals (0.2)."""
+    assert (SP_REL, DS_REL) == ("docs/specs/acme-spec.md", "docs/design/acme-design.md")
+    assert len(C40) == 40 and len(C41) == 41 and re.fullmatch(r"[0-9a-f]+", C41)
+
+
+def test_c_stage_37a_a_qa_that_is_no_plain_object_throws_the_exact_message(tmp_path):
+    """@claim C-STAGE-37 row 37a: qa = "x", "", 1, 0, true, false, [], ["a"], null: a deliberate throw with the exact
+    text `pipeline: qa: must be a plain object`, no agent call, no phase(), no workflow() call, RET null."""
+    reds = run_rows37(tmp_path, "c37a", group_rows37("a"))
+    assert not reds, "37a: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("a")), show_reds(reds))
+
+
+def test_c_stage_37b_a_missing_or_malformed_commit_throws(tmp_path):
+    """@claim C-STAGE-37 row 37b: {} and a commit of zz, six digits, a non-hex digit, 41 digits, a leading space, a
+    trailing LF, empty, zz1234567zz each throw `pipeline: qa: <reason>` before any call."""
+    reds = run_rows37(tmp_path, "c37b", group_rows37("b"))
+    assert not reds, "37b: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("b")), show_reds(reds))
+
+
+def test_c_stage_37c_a_bad_checks_path_throws(tmp_path):
+    """@claim C-STAGE-37 row 37c: checks absolute, outside the repo once . and .. collapse, blank, under .truth/, or
+    equal to SP, a design entry or the spec inspection report each throw before any call."""
+    reds = run_rows37(tmp_path, "c37c", group_rows37("c"))
+    assert not reds, "37c: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("c")), show_reds(reds))
+
+
+def test_c_stage_37d_a_bad_config_path_throws(tmp_path):
+    """@claim C-STAGE-37 row 37d: config absolute, blank or outside the repo each throw before any call."""
+    reds = run_rows37(tmp_path, "c37d", group_rows37("d"))
+    assert not reds, "37d: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("d")), show_reds(reds))
+
+
+def test_c_stage_37e_an_unknown_key_or_a_tier_outside_a_b_c_throws(tmp_path):
+    """@claim C-STAGE-37 row 37e: an extra key, the key Tier, and tier = "", D, a, AB each throw before any call."""
+    reds = run_rows37(tmp_path, "c37e", group_rows37("e"))
+    assert not reds, "37e: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("e")), show_reds(reds))
+
+
+def test_c_stage_37f_a_well_formed_qa_passes_validation_and_the_run_starts(tmp_path):
+    """@claim C-STAGE-37 row 37f: commit alone, a 40-digit commit, the four keys at their defaults, the four keys at
+    custom paths with tier B, and a check file with `.truth` inside its name: no throw and at least one call."""
+    reds = run_rows37(tmp_path, "c37f", group_rows37("f"))
+    assert not reds, "37f: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("f")), show_reds(reds))
+
+
+def test_c_stage_37g_the_control_run_shows_a_working_harness(tmp_path):
+    """@claim C-STAGE-37 row 37g: the args of 37a with qa = {commit: abcdef1} give at least one call and a non-empty
+    `phases`, so the empty observations of 37a to 37e come from a working harness."""
+    reds = run_rows37(tmp_path, "c37g", group_rows37("g"))
+    assert not reds, "37g: the control read red\n%s" % show_reds(reds)
+
+
+# ---- the mutation proof of claim 37: the same judge reads a conforming PW green and each planted fault red ---
+def _first_rows37():
+    seen, out = set(), []
+    for r in ROWS37:
+        if r[1] in "abcde" and r[1] not in seen:
+            seen.add(r[1])
+            out.append(r[0])
+    return out
+
+
+HIT37 = {
+    "late-after-probe": (_first_rows37(), ("calls",)),
+    "late-after-spec": (_first_rows37(), ("calls",)),
+    "late-after-phase": (_first_rows37(), ("phase_calls",)),
+    "typeof-object": (["37a:null", "37a:[]", '37a:["a"]'], ("deliberate", "message")),
+    "truthy-test": (['37a:""', "37a:0", "37a:false", "37a:null"], ("threw",)),
+    "regex-unanchored": (["37b:commit=" + json.dumps(v) for v in (" abcdef1", "abcdef1\n", C41, "zz1234567zz")], ("threw",)),
+    "bound-low-4": (["37b:commit=" + json.dumps("abcdef")], ("threw",)),
+    "bound-high-64": (["37b:commit=" + json.dumps(C41)], ("threw",)),
+    "throws-on-everything": ([r[0] for r in ROWS37 if r[1] in "fg"], ("threw",)),
+    "includes-dot-truth": (["37f:truth-in-a-file-name"], ("threw",)),
+    "path-before-collapse": (["37c:checks=" + json.dumps("docs/../.truth/x.toml")], ("threw",)),
+    "tier-without-case": (["37e:tier=" + json.dumps("a")], ("threw",)),
+    "typeerror-throw": (_first_rows37(), ("deliberate",)),
+    "no-prefix": (_first_rows37(), ("message",)),
+    "blank-reason": (_first_rows37(), ("message", "reason")),
+    "other-exact-text": (["37a:" + json.dumps("x")], ("message",)),
+}
+
+
+def _rows_named(ids):
+    by = {r[0]: r for r in ROWS37}
+    missing = [i for i in ids if i not in by]
+    assert not missing, "row ids not in the table: %r" % missing
+    return [by[i] for i in ids]
+
+
+def test_c_stage_37_a_conforming_pw_reads_green_on_every_row(tmp_path):
+    """@claim C-STAGE-37 the reference (PW0 plus the sample validator) satisfies rows 37a to 37g, so each row can be
+    met and the judge accepts a conforming workflow."""
+    reds = run_rows37(tmp_path, "ref37", ROWS37, text=sample_pw())
+    assert not reds, "the reference read red on %d rows\n%s" % (len(reds), show_reds(reds))
+
+
+@pytest.mark.parametrize("mutant", sorted(HIT37))
+def test_c_stage_37_a_planted_fault_reads_red(tmp_path, mutant):
+    """@claim C-STAGE-37 each planted fault of B_f (and the B_o place) turns the rows it reaches red, for the reason the
+    doc names (a fault that fails the harness would read red everywhere and for another reason)."""
+    ids, why = HIT37[mutant]
+    text = sample_mutant(mutant)
+    reds = run_rows37(tmp_path, "m37", _rows_named(ids), text=text)
+    green = sorted(set(ids) - {r[0] for r in reds})
+    assert not green, "%s: rows still green under the fault: %r" % (mutant, green)
+    off = [(rid, bad) for rid, bad, _ in reds if not any(b.split(":")[0].split(" ")[0] in why for b in bad)]
+    assert not off, "%s: red for another reason than %r: %r" % (mutant, why, off)
+
+
+def test_c_stage_37_a_patch_that_hits_nothing_reads_as_an_error():
+    """@claim C-STAGE-37 an edit whose target is absent, or present twice, raises; the validator edits and the places
+    each hit PW0 exactly once."""
+    for old in ("text that is not in the validator", "badQa"):
+        with pytest.raises(P.NullTarget):
+            P.edit_once(V37, old, "x")
+    with pytest.raises(AssertionError):
+        patched(pw0_text(), [("a line PW0 does not hold\n", "x")], "null target")
+    for name in list(V37_EDITS) + list(V37_PLACES):
+        assert sample_mutant(name) != sample_pw(), "%s changed nothing" % name
