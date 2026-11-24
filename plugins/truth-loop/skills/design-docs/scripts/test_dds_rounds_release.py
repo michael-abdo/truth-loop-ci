@@ -1015,3 +1015,174 @@ def test_44g_a_missing_group_reads_not_ok(tmp_path):
     o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
     bad = JUDGES["j44g"](o)
     assert not bad, explain("44g", bad)
+
+
+# ============================================================================= C-DDS-45 · the owner loop
+@judge
+def j_stop(o, want, must_name=(), err_has=()):
+    """stop-check: exit 0, the Answer's `stop` word, what it names, what stderr holds, and no write."""
+    p, a = [], o.get("answer")
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    got = a.get("stop") if isinstance(a, dict) else None
+    if got != want:
+        p.append("stop is %r, wanted %r" % (got, want))
+    for y in must_name:
+        if not names(a, y):
+            p.append("the Answer does not name %s" % y)
+    for y in err_has:
+        if y not in o["err"]:
+            p.append("stderr lacks %r" % y)
+    if not o.get("same", True):
+        p.append("stop-check changed the snapshot")
+    return p
+
+
+@judge
+def j45b(o):
+    return j_refusal(o, must_name=("CFL-01",), no_file=("r06",))
+
+
+@judge
+def j45e(o):
+    """After a stop: no mark, no design-ready row, nothing under review/, and no stop-check call wrote anything."""
+    p = []
+    if o["mark"]:
+        p.append("a mark exists")
+    if not o["rows"]:
+        p.append("the ledger read back holds no row at all (a vacuous read)")
+    if any(x.get("op") == "gate" and x.get("stage") == "design-ready" for x in o["rows"]):
+        p.append("a design-ready row exists")
+    if o["review"]:
+        p.append("files under docs/design/review/: %r" % (o["review"],))
+    if not all(o["same"]):
+        p.append("a stop-check call changed the snapshot")
+    return p
+
+
+def stop_obs(rig, *flags):
+    before = rig.snap()
+    return obs(rig.r("ro", "stop-check", *flags), before, rig.snap())
+
+
+def cap_rig(tmp, name, *, top=("max_rounds = 5",), ledger=False):
+    """G3 plus an open CFL-01, then five starts, each after a full DC (the first with a cause)."""
+    rig = fresh(tmp, name, top=list(top), ledger=ledger)
+    rig.conflict()
+    for k in range(5):
+        rig.dc()
+        rig.start(cause=(k == 0))
+    rig.dc()
+    return rig
+
+
+def round1_miss(tmp, name, *, ledger=False):
+    """G3, a full DC, round 1 with one answered question for E-X-01 graded miss."""
+    rig = fresh(tmp, name, ledger=ledger)
+    rig.dc()
+    rig.start(True)
+    rig.qa(1, "E-X-01", grade="miss")
+    return rig
+
+
+def second_round(rig, edit):
+    """Round 2 on the same bytes (edit False) or after one nonce word of the Why line changed (edit True)."""
+    if edit:
+        rig.edit_why()
+    rig.dc()
+    rig.start(cause=edit)
+    rig.qa(2, "E-X-01", grade="miss")
+
+
+def seed_ledger(rig):
+    """A first ledger row from the test itself (the real ledger), so 'no design-ready row' reads a non-empty ledger."""
+    h = block_hash(rig.p(DOC_REL), "E-X-01")
+    rc, ans = rig.ledger_cli("link", "--from", "element:E-X-01", "--to", "element:E-X-01", "--pin", h)
+    assert rc == 0, "setup: the real ledger refused a seed link (exit %s, %r)" % (rc, ans)
+
+
+def test_45a_stop_ready(tmp_path):
+    """@claim C-DDS-45 row 45a: after G4 and ready, stop-check says ready."""
+    rig = fresh(tmp_path, "g4")
+    rig.round1()
+    rig.finish(1)
+    bad = j_stop(stop_obs(rig), "ready")
+    assert not bad, explain("45a", bad)
+
+
+def test_45b_the_sixth_start_is_refused_and_stop_check_says_cap(tmp_path):
+    """@claim C-DDS-45 row 45b: five starts with an open CFL-01: the sixth is refused naming it; stop-check says cap."""
+    rig = cap_rig(tmp_path, "cap")
+    before = rig.snap()
+    res = rig.r("ro", "start", "--drafter-model", "m1")
+    o = refusal_obs(rig, before, res, r06="docs/design/rounds/acme-r06.json")
+    bad = JUDGES["j45b"](o)
+    assert not bad, explain("45b sixth start", bad)
+    bad = j_stop(stop_obs(rig), "cap", must_name=("CFL-01",))
+    assert not bad, explain("45b stop-check", bad)
+
+
+def test_45c_stall_on_the_same_bytes_and_none_on_the_twin(tmp_path):
+    """@claim C-DDS-45 row 45c: two rounds on the same bytes, both graded miss: stall; the edited twin says none."""
+    rig = round1_miss(tmp_path, "same")
+    second_round(rig, edit=False)
+    bad = j_stop(stop_obs(rig), "stall", err_has=("stalled",))
+    assert not bad, explain("45c stall", bad)
+    twin = round1_miss(tmp_path, "edit")
+    second_round(twin, edit=True)
+    bad = j_stop(stop_obs(twin), "none")
+    assert not bad, explain("45c twin", bad)
+
+
+def test_45d_owner_stop(tmp_path):
+    """@claim C-DDS-45 row 45d: after round 1, stop-check --owner-stop says owner."""
+    rig = round1_miss(tmp_path, "one")
+    bad = j_stop(stop_obs(rig, "--owner-stop"), "owner")
+    assert not bad, explain("45d", bad)
+
+
+def test_45e_no_stop_writes_a_mark_a_row_or_a_packet(tmp_path):
+    """@claim C-DDS-45 row 45e: in L, after the 45b, 45c and 45d states: no mark, no design-ready row, no packet."""
+    flows = {
+        "cap": lambda: cap_rig(tmp_path, "cap", ledger=True),
+        "stall": lambda: (lambda r: (second_round(r, False), r)[1])(round1_miss(tmp_path, "stall", ledger=True)),
+        "owner": lambda: round1_miss(tmp_path, "owner", ledger=True),
+    }
+    for name, build in flows.items():
+        rig = build()
+        seed_ledger(rig)
+        same = []
+        for flags in ((), ("--owner-stop",)):
+            o = stop_obs(rig, *flags)
+            same.append(o["same"])
+            assert o["rc"] == 0, "%s stop-check %s: %s" % (name, flags, o["err"][:200])
+        o = {"mark": rig.mark() is not None, "rows": rig.rows(), "review": rig.review_files(), "same": same}
+        bad = JUDGES["j45e"](o)
+        assert not bad, explain("45e " + name, bad)
+
+
+def test_45f_one_round_alone_says_none(tmp_path):
+    """@claim C-DDS-45 row 45f: after round 1 alone, stop-check says none."""
+    rig = round1_miss(tmp_path, "one")
+    bad = j_stop(stop_obs(rig), "none")
+    assert not bad, explain("45f", bad)
+
+
+def test_45g_the_default_cap_is_five(tmp_path):
+    """@claim C-DDS-45 row 45g: no max_rounds key: the sixth start is refused as in 45b."""
+    rig = cap_rig(tmp_path, "default", top=())
+    assert "max_rounds" not in rig.p(".truth/design-docs.toml").read_text()
+    before = rig.snap()
+    res = rig.r("ro", "start", "--drafter-model", "m1")
+    o = refusal_obs(rig, before, res, r06="docs/design/rounds/acme-r06.json")
+    bad = JUDGES["j45b"](o)
+    assert not bad, explain("45g", bad)
+
+
+def test_45h_ready_beats_owner(tmp_path):
+    """@claim C-DDS-45 row 45h: after G4 and ready, stop-check --owner-stop still says ready."""
+    rig = fresh(tmp_path, "g4")
+    rig.round1()
+    rig.finish(1)
+    bad = j_stop(stop_obs(rig, "--owner-stop"), "ready")
+    assert not bad, explain("45h", bad)
