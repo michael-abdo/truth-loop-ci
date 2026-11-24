@@ -1452,6 +1452,144 @@ def test_step_picks12_picks_pass_for_every_id_of_the_twelve_check_file_in_its_or
     assert K.fh(K.checks_12_text()) != K.PIN["FH"]
 
 
+def _mt_lines(w):
+    """The MT file as parsed lines (every line must end in LF)."""
+    raw = w.read(w.MT).decode("utf-8")
+    assert raw == "" or raw.endswith("\n"), raw[-40:]
+    return [json.loads(x) for x in raw.split("\n")[:-1]]
+
+
+def test_steps_rj_byte_and_ledger_junk_append_exactly_what_the_doc_names(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 `rj_byte` (row 34a: one byte appended to RJ) adds one LF to RJ and touches nothing else; `ledger_junk`
+    (row 13c: a last line `not json` plus LF) appends those bytes to the ledger and keeps every older byte."""
+    w = _mini(tmp_path, "append")
+    w.write(w.RJ, b'{"header":{}}\n')
+    old_rj, old_ej, old_ledger = w.read(w.RJ), w.read(w.EJ), w.read(LEDGER)
+    st_rj_byte(w)
+    assert w.read(w.RJ) == old_rj + b"\n" and w.read(w.EJ) == old_ej
+    st_ledger_junk(w)
+    assert w.read(LEDGER) == old_ledger + b"not json\n" and w.read(w.RJ) == old_rj + b"\n"
+    assert _ledger(w)[1] == 1
+    assert "`not json`" in _doc_row("C-STAGE-13", "c")
+
+
+def test_step_hl_appends_one_line_and_keeps_every_older_byte_and_makes_the_file_when_it_is_absent(tmp_path):
+    """@claim C-STAGE-34 @claim C-STAGE-35 `hl` (rows 34c, 35c: HL(id, answer, note, finding)) appends one canonical line to MT and keeps every older
+    byte, makes MT when it does not stand, and carries the answer, the note and the finding it was given."""
+    w = _mini(tmp_path, "hl")
+    os.remove(w.p(w.MT))
+    st_hl(w, "QA-ACME-03", "fail", "wrong count", "")
+    one = w.read(w.MT)
+    assert one == hl_line(w, "QA-ACME-03", "fail", "wrong count", "").encode("utf-8")
+    st_hl(w, "QA-ACME-02", "fail", "x", "false_positive")
+    assert w.read(w.MT).startswith(one) and len(_mt_lines(w)) == 2
+    last = _mt_lines(w)[-1]
+    assert (last["id"], last["answer"], last["note"], last["finding"]) == ("QA-ACME-02", "fail", "x", "false_positive")
+
+
+def test_steps_hl3_hl99_mt_empty_make_the_mt_files_of_rows_34c_34g_and_34i(tmp_path):
+    """@claim C-STAGE-34 `hl3` writes three pass lines for the three ids in order (row 34c1), `hl99` adds a fourth line, a copy of
+    QA-ACME-01's pass line with its id set to QA-ACME-99 (row 34g), and `mt_empty` leaves MT an empty file (row 34i)."""
+    w = _mini(tmp_path, "hl3")
+    st_hl3(w)
+    lines = _mt_lines(w)
+    assert [x["id"] for x in lines] == list(IDS3) and {x["answer"] for x in lines} == {"pass"}
+    assert [x["check_sha256"] for x in lines] == [K.PIN["CH1"], K.PIN["CH2"], K.PIN["CH3"]]
+    assert {x["checks_file_sha256"] for x in lines} == {K.PIN["FH"]}
+    before = w.read(w.MT)
+    st_hl99(w)
+    assert w.read(w.MT).startswith(before) and len(_mt_lines(w)) == 4
+    fourth = _mt_lines(w)[3]
+    assert fourth == dict(lines[0], id="QA-ACME-99") and fourth["check_sha256"] == K.PIN["CH1"]
+    st_mt_empty(w)
+    assert w.read(w.MT) == b""
+
+
+def test_step_mt_zero_check2_changes_only_the_check_hash_of_line_2(tmp_path):
+    """@claim C-STAGE-34 `mt_zero_check2` (row 34f) replaces CH(QA-ACME-02) by 64 zeros in the one line that holds it and leaves every other
+    byte of MT alone; it raises NullTarget when no line holds the hash and when two lines do."""
+    w = _mini(tmp_path, "zero")
+    st_hl3(w)
+    before = w.read(w.MT).decode("utf-8").split("\n")
+    st_mt_zero_check2(w)
+    after = w.read(w.MT).decode("utf-8").split("\n")
+    assert len(after) == len(before) and after[0] == before[0] and after[2] == before[2] and after[3] == before[3]
+    assert json.loads(after[1]) == dict(json.loads(before[1]), check_sha256="0" * 64)
+    assert K.PIN["CH2"] not in "".join(after)
+    empty = _mini(tmp_path, "zero-on-an-empty-mt")
+    with pytest.raises(P.NullTarget):
+        st_mt_zero_check2(empty)
+    twice = _mini(tmp_path, "zero-with-two-hits")
+    st_hl3(twice)
+    st_hl(twice, "QA-ACME-02", "pass")
+    with pytest.raises(P.NullTarget):
+        st_mt_zero_check2(twice)
+
+
+def test_step_mt_drop3_keeps_the_other_lines_byte_for_byte_and_demands_exactly_one_line_of_id_03(tmp_path):
+    """@claim C-STAGE-34 `mt_drop3` (row 34j5: MT's line 3 removed) keeps the lines of QA-ACME-01 and QA-ACME-02 byte for byte and drops the
+    one line of QA-ACME-03; with no such line or two of them it raises `MT held <n> lines for QA-ACME-03, wanted one`."""
+    w = _mini(tmp_path, "drop")
+    st_hl3(w)
+    lines = w.read(w.MT).decode("utf-8").splitlines(keepends=True)
+    st_mt_drop3(w)
+    assert w.read(w.MT).decode("utf-8") == lines[0] + lines[1]
+    with pytest.raises(AssertionError, match="MT held 0 lines for QA-ACME-03, wanted one"):
+        st_mt_drop3(w)
+    twice = _mini(tmp_path, "drop-twice")
+    st_hl3(twice)
+    st_hl(twice, "QA-ACME-03", "pass")
+    with pytest.raises(AssertionError, match="MT held 2 lines for QA-ACME-03, wanted one"):
+        st_mt_drop3(twice)
+
+
+def test_step_hpr_writes_a_staging_pass_row_over_cf_bj_rj_and_ej_with_the_sha256_of_the_bytes(tmp_path):
+    """@claim C-STAGE-34 `hpr` (row 34d: HPR, a pass row written by hand over the files on disk) adds one gate row: slug acme, stage staging,
+    checker qa_check.py, status pass, inputs CF, BJ, RJ and EJ with the sha256 of the bytes on disk."""
+    w = _mini(tmp_path, "hpr")
+    n0 = len(w.ledger_rows())
+    st_hpr(w)
+    rows = w.ledger_rows()
+    assert len(rows) == n0 + 1
+    row = rows[-1]
+    assert (row["slug"], row["stage"], row["checker"], row["status"]) == ("acme", "staging", QCS, "pass")
+    got = {e["path"]: e["sha256"] for e in json.loads(row["inputs"])}
+    assert got == {rel: K.sha(w.read(rel)) for rel in (w.CF, w.BJ, w.RJ, w.EJ)} and len(json.loads(row["inputs"])) == 4
+
+
+def test_step_widget_rows_adds_a_staging_row_then_a_mike_test_row_of_slug_widget_over_src_widget_txt(tmp_path):
+    """@claim C-STAGE-13 `widget_rows` (row 13e) adds, last, one staging row and then one mike-test row of slug `widget`, status pass, the one
+    input `src/widget.txt` with its sha256, and the ids of both rows lie above every older row."""
+    w = _mini(tmp_path, "widget")
+    st_hpr(w)
+    _mtr(w)
+    top = max(x["id"] for x in w.ledger_rows())
+    st_widget_rows(w)
+    new = [x for x in w.ledger_rows() if x["id"] > top]
+    assert [(x["slug"], x["stage"], x["status"], x["checker"]) for x in new] == [("widget", "staging", "pass", QCS),
+                                                                                  ("widget", "mike-test", "pass", QCS)]
+    assert new[0]["id"] < new[1]["id"]
+    for x in new:
+        assert [(e["path"], e["sha256"]) for e in json.loads(x["inputs"])] == [("src/widget.txt", K.sha(w.read("src/widget.txt")))]
+
+
+def test_step_png_x_rewrites_only_the_png_of_check_02_in_run_1_and_needs_that_file(tmp_path):
+    """@claim C-STAGE-34 `png_x` (row 34l) rewrites `RUN(1)/QA-ACME-02.png` in place as `x` plus LF, leaves every other file of the run alone,
+    and raises when the fake driver left no such file (a setup that cannot run FAILS)."""
+    w = _mini(tmp_path, "png")
+    K.fake_driver(w, "all-ran")
+    run = os.path.dirname(PNG2)
+    names = sorted(os.listdir(w.p(run)))
+    others = {n: w.read(run + "/" + n) for n in names if n != "QA-ACME-02.png"}
+    assert "QA-ACME-02.png" in names and w.read(PNG2) != b"x\n"
+    st_png_x(w)
+    assert w.read(PNG2) == b"x\n" and sorted(os.listdir(w.p(run))) == names
+    assert {n: w.read(run + "/" + n) for n in names if n != "QA-ACME-02.png"} == others
+    bare = _mini(tmp_path, "png-without-a-run")
+    with pytest.raises(AssertionError, match="left no evidence file at run 1 for QA-ACME-02"):
+        st_png_x(bare)
+
+
 # <<GUARDS: more below>>
 
 
