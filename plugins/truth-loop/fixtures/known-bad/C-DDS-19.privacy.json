@@ -93,7 +93,8 @@
         "19a",
         "19f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-mismatch-silent",
@@ -103,7 +104,8 @@
         "19a",
         "19f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-noinput-silent",
@@ -112,7 +114,8 @@
       "red_rows": [
         "19b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-hash-silent",
@@ -121,7 +124,8 @@
       "red_rows": [
         "19c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-owner-as-finding",
@@ -130,7 +134,8 @@
       "red_rows": [
         "19e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-absent-as-finding",
@@ -139,7 +144,8 @@
       "red_rows": [
         "19d"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-public-flagged",
@@ -148,7 +154,8 @@
       "red_rows": [
         "19f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-mismatch-wrong-file",
@@ -158,7 +165,8 @@
         "19a",
         "19f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-hash-wrong-id",
@@ -167,7 +175,8 @@
       "red_rows": [
         "19c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "19-owner-note-silent",
@@ -176,11 +185,12 @@
       "red_rows": [
         "19e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "19a",
       "19b",
@@ -190,7 +200,8 @@
       "19f"
     ],
     "green_rows": [],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -201,7 +212,8 @@
         "red_tests": [
           "test_19a_off_list_model_on_a_private_call_is_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19a-code",
@@ -209,7 +221,8 @@
         "red_tests": [
           "test_19a_off_list_model_on_a_private_call_is_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19b-code",
@@ -217,7 +230,8 @@
         "red_tests": [
           "test_19b_call_without_inputs_is_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19c-id",
@@ -225,7 +239,8 @@
         "red_tests": [
           "test_19c_changed_answer_text_is_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19d-note",
@@ -233,7 +248,8 @@
         "red_tests": [
           "test_19d_absent_answers_file_is_a_note"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19d-nofinding",
@@ -241,7 +257,8 @@
         "red_tests": [
           "test_19d_absent_answers_file_is_a_note"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19e-count",
@@ -249,7 +266,8 @@
         "red_tests": [
           "test_19e_owner_graded_call_is_a_note"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19e-ref",
@@ -257,7 +275,8 @@
         "red_tests": [
           "test_19e_owner_graded_call_is_a_note"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19f-noflag",
@@ -265,7 +284,8 @@
         "red_tests": [
           "test_19f_public_call_marked_private_is_not_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "19f-twin",
@@ -273,16 +293,22 @@
         "red_tests": [
           "test_19f_public_call_marked_private_is_not_flagged"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "proof": {
-    "mutants_run": 10,
-    "mutants_red": 10,
+    "mutants_run": 0,
+    "mutants_red": 0,
     "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 10
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 10,
+    "predicted_mutants_red": 10,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 10
   }
 }

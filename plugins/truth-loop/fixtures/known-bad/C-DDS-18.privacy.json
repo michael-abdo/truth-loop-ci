@@ -159,7 +159,8 @@
         "18i",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-absent-sha-none",
@@ -168,7 +169,8 @@
       "red_rows": [
         "18g"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-absent-sha-filehash",
@@ -177,7 +179,8 @@
       "red_rows": [
         "18g"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-class-public",
@@ -190,7 +193,8 @@
         "18h",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-transcript-public",
@@ -201,7 +205,8 @@
         "18h",
         "18i"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-block-public",
@@ -210,7 +215,8 @@
       "red_rows": [
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-register-public",
@@ -219,7 +225,8 @@
       "red_rows": [
         "18b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-answer-public",
@@ -228,7 +235,8 @@
       "red_rows": [
         "18a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-class-flag",
@@ -237,7 +245,8 @@
       "red_rows": [
         "18h"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-refused-writes",
@@ -249,7 +258,8 @@
         "18i",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-ref-off-by-one",
@@ -267,7 +277,8 @@
         "18i",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-ref-missing",
@@ -285,7 +296,8 @@
         "18i",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-class-private",
@@ -297,7 +309,8 @@
         "18g",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-no-input-ok",
@@ -306,7 +319,8 @@
       "red_rows": [
         "18d"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-judge-ok",
@@ -315,7 +329,8 @@
       "red_rows": [
         "18e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-other-refused",
@@ -325,7 +340,8 @@
         "18e",
         "18i"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-owner-model",
@@ -334,7 +350,8 @@
       "red_rows": [
         "18f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "18-private-offlist-ok",
@@ -346,11 +363,12 @@
         "18i",
         "18j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "18a",
       "18b",
@@ -364,7 +382,8 @@
       "18j"
     ],
     "green_rows": [],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -375,7 +394,8 @@
         "red_tests": [
           "test_18a_call_entry_stores_measured_hashes"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18a-class",
@@ -383,7 +403,8 @@
         "red_tests": [
           "test_18a_call_entry_stores_measured_hashes"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18a-model",
@@ -391,7 +412,8 @@
         "red_tests": [
           "test_18a_call_entry_stores_measured_hashes"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18a-hash-e",
@@ -399,7 +421,8 @@
         "red_tests": [
           "test_18a_call_entry_stores_measured_hashes"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18a-hash-a",
@@ -407,7 +430,8 @@
         "red_tests": [
           "test_18a_call_entry_stores_measured_hashes"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18b-ref",
@@ -415,7 +439,8 @@
         "red_tests": [
           "test_18b_public_reader_call_and_register_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18b-class",
@@ -423,7 +448,8 @@
         "red_tests": [
           "test_18b_public_reader_call_and_register_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18b-hash",
@@ -431,7 +457,8 @@
         "red_tests": [
           "test_18b_public_reader_call_and_register_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18b-refusal",
@@ -439,7 +466,8 @@
         "red_tests": [
           "test_18b_public_reader_call_and_register_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18c-class",
@@ -447,7 +475,8 @@
         "red_tests": [
           "test_18c_private_source_on_off_list_model"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18c-hash",
@@ -455,7 +484,8 @@
         "red_tests": [
           "test_18c_private_source_on_off_list_model"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18c-refusal",
@@ -463,7 +493,8 @@
         "red_tests": [
           "test_18c_private_source_on_off_list_model"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18d-count",
@@ -471,7 +502,8 @@
         "red_tests": [
           "test_18d_call_with_no_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18d-refusal",
@@ -479,7 +511,8 @@
         "red_tests": [
           "test_18d_call_with_no_input"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18e-class",
@@ -489,7 +522,8 @@
           "test_18e_judging_roles_refuse_the_drafter_model[conflict-reader]",
           "test_18e_judging_roles_refuse_the_drafter_model[case-writer]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18e-refusal",
@@ -499,7 +533,8 @@
           "test_18e_judging_roles_refuse_the_drafter_model[conflict-reader]",
           "test_18e_judging_roles_refuse_the_drafter_model[case-writer]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18e-other-model",
@@ -507,7 +542,8 @@
         "red_tests": [
           "test_18e_other_role_may_use_the_drafter_model"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18e-other-class",
@@ -515,7 +551,8 @@
         "red_tests": [
           "test_18e_other_role_may_use_the_drafter_model"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18f-model",
@@ -523,7 +560,8 @@
         "red_tests": [
           "test_18f_owner_graded_call_stores_owner"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18f-flag",
@@ -531,7 +569,8 @@
         "red_tests": [
           "test_18f_owner_graded_call_stores_owner"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18f-first",
@@ -539,7 +578,8 @@
         "red_tests": [
           "test_18f_owner_graded_call_stores_owner"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18g-readings",
@@ -547,7 +587,8 @@
         "red_tests": [
           "test_18g_absent_captured_file_hashes_the_index_line"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18g-class",
@@ -555,7 +596,8 @@
         "red_tests": [
           "test_18g_absent_captured_file_hashes_the_index_line"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18h-usage",
@@ -563,7 +605,8 @@
         "red_tests": [
           "test_18h_class_flag_is_a_usage_error"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18h-class",
@@ -571,7 +614,8 @@
         "red_tests": [
           "test_18h_class_flag_is_a_usage_error"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18i-refs",
@@ -579,7 +623,8 @@
         "red_tests": [
           "test_18i_call_references_follow_the_calls_list"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18i-count",
@@ -587,7 +632,8 @@
         "red_tests": [
           "test_18i_call_references_follow_the_calls_list"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18j-ref",
@@ -595,7 +641,8 @@
         "red_tests": [
           "test_18j_decision_and_element_inputs_follow_their_citations"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18j-class-e",
@@ -603,7 +650,8 @@
         "red_tests": [
           "test_18j_decision_and_element_inputs_follow_their_citations"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18j-class-d",
@@ -611,7 +659,8 @@
         "red_tests": [
           "test_18j_decision_and_element_inputs_follow_their_citations"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "18j-refusal",
@@ -619,16 +668,22 @@
         "red_tests": [
           "test_18j_decision_and_element_inputs_follow_their_citations"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "proof": {
-    "mutants_run": 18,
-    "mutants_red": 18,
+    "mutants_run": 0,
+    "mutants_red": 0,
     "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 31
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 18,
+    "predicted_mutants_red": 18,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 31
   }
 }

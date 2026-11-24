@@ -151,7 +151,8 @@
         "20f",
         "20i"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-cfg-ignored",
@@ -160,7 +161,8 @@
       "red_rows": [
         "20e"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-case-sensitive",
@@ -169,7 +171,8 @@
       "red_rows": [
         "20d"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-whitespace-split",
@@ -180,7 +183,8 @@
         "20c",
         "20d"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-review-unscanned",
@@ -189,7 +193,8 @@
       "red_rows": [
         "20a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-handoff-unscanned",
@@ -198,7 +203,8 @@
       "red_rows": [
         "20a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-index-unscanned",
@@ -207,7 +213,8 @@
       "red_rows": [
         "20a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-rounds-unscanned",
@@ -216,7 +223,8 @@
       "red_rows": [
         "20c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-decisions-unscanned",
@@ -226,7 +234,8 @@
         "20f",
         "20g"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-answers-skipped",
@@ -236,7 +245,8 @@
         "20c",
         "20j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-default-seven",
@@ -245,7 +255,8 @@
       "red_rows": [
         "20a"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-public-flagged",
@@ -255,7 +266,8 @@
         "20i",
         "20j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-data-region-flagged",
@@ -264,7 +276,8 @@
       "red_rows": [
         "20h"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-prints-the-run",
@@ -273,7 +286,8 @@
       "red_rows": [
         "20b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-counts-fixed",
@@ -282,7 +296,8 @@
       "red_rows": [
         "20j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-skipped-fixed",
@@ -291,7 +306,8 @@
       "red_rows": [
         "20j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-no-not-here-note",
@@ -300,7 +316,8 @@
       "red_rows": [
         "20j"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-leak-wrong-file",
@@ -317,7 +334,8 @@
         "20h",
         "20i"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-leak-wrong-id",
@@ -334,7 +352,8 @@
         "20h",
         "20i"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-rsn-as-register",
@@ -343,7 +362,8 @@
       "red_rows": [
         "20f"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "20-register-always-private",
@@ -352,11 +372,12 @@
       "red_rows": [
         "20g"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "20a",
       "20b",
@@ -370,7 +391,8 @@
       "20j"
     ],
     "green_rows": [],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -381,7 +403,8 @@
         "red_tests": [
           "test_20a_run_of_leak_words_in_a_design_doc"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20a-seven",
@@ -389,7 +412,8 @@
         "red_tests": [
           "test_20a_run_of_leak_words_in_a_design_doc"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20a-file",
@@ -397,7 +421,8 @@
         "red_tests": [
           "test_20a_run_of_leak_words_in_a_design_doc"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20a2-seven",
@@ -407,7 +432,8 @@
           "test_20a_run_in_every_committed_file_kind_is_flagged[review]",
           "test_20a_run_in_every_committed_file_kind_is_flagged[handoff]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20a2-id",
@@ -417,7 +443,8 @@
           "test_20a_run_in_every_committed_file_kind_is_flagged[review]",
           "test_20a_run_in_every_committed_file_kind_is_flagged[handoff]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20a2-file",
@@ -427,7 +454,8 @@
           "test_20a_run_in_every_committed_file_kind_is_flagged[review]",
           "test_20a_run_in_every_committed_file_kind_is_flagged[handoff]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20b-shown",
@@ -435,7 +463,8 @@
         "red_tests": [
           "test_20b_answer_holds_no_word_of_the_run"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20c-id",
@@ -443,7 +472,8 @@
         "red_tests": [
           "test_20c_answer_text_in_a_round_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20c-twin",
@@ -451,7 +481,8 @@
         "red_tests": [
           "test_20c_answer_text_in_a_round_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20d-id",
@@ -462,7 +493,8 @@
           "test_20d_disguised_run_is_still_flagged[upper_case]",
           "test_20d_disguised_run_is_still_flagged[all_three]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20e-five",
@@ -470,7 +502,8 @@
         "red_tests": [
           "test_20e_leak_words_config_sets_the_run_length"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20e-six",
@@ -478,7 +511,8 @@
         "red_tests": [
           "test_20e_leak_words_config_sets_the_run_length"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20f-rsn",
@@ -486,7 +520,8 @@
         "red_tests": [
           "test_20f_reason_text_and_register_text_in_a_decisions_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20f-register",
@@ -494,7 +529,8 @@
         "red_tests": [
           "test_20f_reason_text_and_register_text_in_a_decisions_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20g-id",
@@ -502,7 +538,8 @@
         "red_tests": [
           "test_20g_committed_people_file_holding_a_source_run"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20g-register",
@@ -510,7 +547,8 @@
         "red_tests": [
           "test_20g_committed_people_file_holding_a_source_run"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20g-twin",
@@ -518,7 +556,8 @@
         "red_tests": [
           "test_20g_committed_people_file_holding_a_source_run"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20h-id",
@@ -526,7 +565,8 @@
         "red_tests": [
           "test_20h_page_data_region_is_skipped_text_outside_is_scanned"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20h-inside",
@@ -534,7 +574,8 @@
         "red_tests": [
           "test_20h_page_data_region_is_skipped_text_outside_is_scanned"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20i-public",
@@ -542,7 +583,8 @@
         "red_tests": [
           "test_20i_public_source_words_are_not_a_leak"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20i-twin",
@@ -550,7 +592,8 @@
         "red_tests": [
           "test_20i_public_source_words_are_not_a_leak"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20j-skipped",
@@ -558,7 +601,8 @@
         "red_tests": [
           "test_20j_counts_move_with_an_absent_private_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20j-scanned",
@@ -566,7 +610,8 @@
         "red_tests": [
           "test_20j_counts_move_with_an_absent_private_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "20j-note",
@@ -574,16 +619,22 @@
         "red_tests": [
           "test_20j_counts_move_with_an_absent_private_file"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "proof": {
-    "mutants_run": 21,
-    "mutants_red": 21,
+    "mutants_run": 0,
+    "mutants_red": 0,
     "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 24
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 21,
+    "predicted_mutants_red": 21,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 24
   }
 }

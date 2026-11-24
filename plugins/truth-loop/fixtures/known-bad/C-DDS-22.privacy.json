@@ -59,7 +59,8 @@
         "22b",
         "22c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "22-refusal-echo",
@@ -68,7 +69,8 @@
       "red_rows": [
         "22b"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     },
     {
       "name": "22-usage-echo",
@@ -77,7 +79,8 @@
       "red_rows": [
         "22c"
       ],
-      "outcome": "red"
+      "predicted_outcome": "red",
+      "outcome": "not_run"
     }
   ],
   "equivalent_mutants": [
@@ -89,14 +92,15 @@
     }
   ],
   "null_target": {
-    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
     "red_rows": [
       "22a",
       "22b",
       "22c"
     ],
     "green_rows": [],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
   "null_oracle": {
     "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
@@ -108,7 +112,8 @@
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22a-count",
@@ -117,7 +122,8 @@
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22a-words",
@@ -126,7 +132,8 @@
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
           "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b1-refusal",
@@ -134,7 +141,8 @@
         "red_tests": [
           "test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b1-hits",
@@ -142,7 +150,8 @@
         "red_tests": [
           "test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b2-refusal",
@@ -150,7 +159,8 @@
         "red_tests": [
           "test_22b_concern_text_not_starting_what_if_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b2-hits",
@@ -158,7 +168,8 @@
         "red_tests": [
           "test_22b_concern_text_not_starting_what_if_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b3-refusal",
@@ -166,7 +177,8 @@
         "red_tests": [
           "test_22b_decision_add_without_a_concern_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22b3-hits",
@@ -174,7 +186,8 @@
         "red_tests": [
           "test_22b_decision_add_without_a_concern_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22c-usage",
@@ -182,7 +195,8 @@
         "red_tests": [
           "test_22c_usage_error_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       },
       {
         "name": "22c-hits",
@@ -190,17 +204,23 @@
         "red_tests": [
           "test_22c_usage_error_prints_no_drawn_word"
         ],
-        "outcome": "red"
+        "predicted_outcome": "red",
+        "outcome": "not_run"
       }
     ],
-    "outcome": "red"
+    "predicted_outcome": "red",
+    "outcome": "not_run"
   },
-  "red_by_design": "rows 21c[D] and 22a[D] need dashboard.py and the starter page, which do not exist yet: they fail today by design, and the mutation sweeps and the null-target run deselect them",
+  "red_by_design": "row 22a[D] needs dashboard.py and the starter page (absent today), so it fails today by design; no mutation sweep or null-target run was made, so outcomes are not_run with predictions.",
   "proof": {
-    "mutants_run": 4,
-    "mutants_red": 3,
-    "mutants_equivalent": 1,
+    "mutants_run": 0,
+    "mutants_red": 0,
+    "mutants_equivalent": 0,
     "mutants_survived": 0,
-    "null_oracle_substitutions": 11
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 3,
+    "predicted_mutants_red": 3,
+    "predicted_mutants_equivalent": 1,
+    "predicted_null_oracle_substitutions": 11
   }
 }
