@@ -23,7 +23,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -31,7 +30,7 @@ import pytest
 
 import qa_kit as K
 import qa_proof as P
-from test_truth_gate_workflow import Stub, BASE_ARGS, scenario  # noqa: E402  explicit names only, never a test function
+from test_truth_gate_workflow import Stub, scenario  # noqa: E402  explicit names only, never a test function
 
 LANE = "chips"
 CLAIM = "C-STAGE-48"
