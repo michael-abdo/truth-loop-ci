@@ -1814,7 +1814,7 @@ def model_problems(mworld, mtree, fault, world, row, variant=None):
 
 
 def test_selftest_the_model_control_reads_yes_on_one_row(mworld, mtree):
-    """Self-test: the live path (DASHRUN, page reader, DOM double, verdict) on the MODEL says YES to the doc's D12 row."""
+    """@claim C-STAGE-48. Self-test: the live path (DASHRUN, page reader, DOM double, verdict) on the MODEL says YES to the doc's D12 row."""
     got = model_problems(mworld, mtree, None, "d12", "48a")
     assert got == [], got
 
@@ -1954,6 +1954,7 @@ def throws_as_expected(w, name, shim_text=None):
 
 @pytest.mark.parametrize("name", sorted(DOM_CASES))
 def test_selftest_dom_double_prints_what_a_browser_prints(domw, name):
+    """@claim C-STAGE-48. Self-test: the DOM double that reads the chip spans prints each case as a browser prints it."""
     script, body, want = DOM_CASES[name]
     got, _tree = dom_run(domw, script, body)
     assert got == want, "case %s: the double prints %r, a browser prints %r" % (name, got, want)
@@ -1961,6 +1962,7 @@ def test_selftest_dom_double_prints_what_a_browser_prints(domw, name):
 
 @pytest.mark.parametrize("name", sorted(DOM_THROWS))
 def test_selftest_dom_double_fails_loudly_on_a_page_error_or_a_limit(domw, name):
+    """@claim C-STAGE-48. Self-test: a page script that throws, or a member the double lacks, FAILS the read (never a quiet green)."""
     script, needle = DOM_THROWS[name]
     with pytest.raises(AssertionError) as ei:
         run_page(domw, dom_page(script))
@@ -1968,7 +1970,7 @@ def test_selftest_dom_double_fails_loudly_on_a_page_error_or_a_limit(domw, name)
 
 
 def test_selftest_dom_double_keeps_template_content_out_of_the_printed_tree(domw):
-    """The one span lives in the template, a clone sits under #host: the page paints one chip, never two."""
+    """@claim C-STAGE-48. The one span lives in the template, a clone sits under #host: the page paints one chip, never two."""
     script, body, _want = DOM_CASES["template"]
     _got, tree = dom_run(domw, script, body)
     assert chip_spans(tree) == {"zzz": [["green", "T"]]}
@@ -2004,6 +2006,7 @@ DOM_MUTANTS = {
 
 @pytest.mark.parametrize("name", sorted(DOM_MUTANTS))
 def test_selftest_dom_double_with_one_planted_fault_reads_no(domw, name):
+    """@claim C-STAGE-48. Self-test (R18): each planted fault in the DOM double turns its own case red, so the double can say NO."""
     old, new, kind, ref = DOM_MUTANTS[name]
     check = reads_as_expected if kind == "case" else throws_as_expected
     assert check(domw, ref), "control: the unplanted double must read yes on %s" % ref
@@ -2823,6 +2826,491 @@ def test_a_planted_edit_that_hits_nothing_or_twice_reads_as_an_error_for_claim_4
         planted_ns((judge_chips, "no such line in the verdict", "pass"))
     with pytest.raises(P.NullTarget):
         planted_ns((text_problems, "return", "pass"))
+
+
+# =========================================================================================================
+# Self-tests of the page readers (R18): the data-block reader and the tree helpers read hand-built pages and trees whose
+# answers are literals (the doc's data-block form, the chip span form, the two stage-name rules), never read from the code
+# under test. Each planted fault in a reader turns at least one case wrong, so the readers can say NO as well as YES.
+# =========================================================================================================
+def el(tag, attrs=None, *kids):
+    return {"t": tag, "a": dict(attrs or {}), "c": list(kids)}
+
+
+def tx(s):
+    return {"x": s}
+
+
+def chip_el(phase, status, text, cls="chip"):
+    return el("span", {"class": cls, "data-status": status, "data-chip-phase": phase}, tx(text))
+
+
+T_DOC = el("html", {}, el("head", {}, el("title", {}, tx("t"))),
+           el("body", {}, el("p", {}, tx("x")), el("div", {}, el("span", {}))))
+T_MIX = el("div", {}, tx("a"), el("script", {}, tx("S")), el("style", {}, tx("T")), el("b", {}, tx("c")))
+T_ATTR = el("div", {"id": "d1", "title": "T"}, tx("a"), el("script", {"type": "x"}, tx("QA")))
+T_SCOPE = el("body", {}, chip_el("staging", "green", "legend"),
+             el("table", {"id": "slug-table"},
+                el("tr", {}, el("td", {}, chip_el("staging", "red", "failed"), chip_el("mike-test", "grey", "not run")))))
+T_BARE = el("div", {}, chip_el("staging", "green", "passed"))
+T_NOT_CHIPS = el("div", {},
+                 el("div", {"class": "chip", "data-status": "green", "data-chip-phase": "staging"}, tx("passed")),
+                 el("span", {"class": "chips", "data-status": "green", "data-chip-phase": "staging"}, tx("passed")),
+                 el("span", {"class": "chip", "data-status": "green"}, tx("passed")),
+                 el("span", {"data-status": "green", "data-chip-phase": "staging"}, tx("passed")))
+T_CLASSES = el("div", {},
+               el("span", {"class": "big chip", "data-status": "amber", "data-chip-phase": "staging"},
+                  tx("  stale"), el("b", {}, tx(":  build")), tx(" changed\n")),
+               el("span", {"class": "chip", "data-chip-phase": "mike-test"}, el("script", {}, tx("var x")), tx("passed")))
+T_TWICE = el("div", {}, chip_el("staging", "green", "passed"), chip_el("staging", "amber", "stale"))
+T_PHASES = el("body", {},
+              el("table", {"id": "slug-table"},
+                 el("tr", {}, el("td", {}, chip_el("staging", "green", "x"), chip_el("staging", "red", "y")))),
+              chip_el("mike-test", "grey", "z"), el("div", {"data-chip-phase": "demo"}))
+T_W_CHECKS = el("p", {}, tx("qa-checks"))
+T_W_INSP = el("p", {}, tx("qa-checks-inspection"))
+T_W_BOTH = el("div", {}, el("li", {}, tx("qa-checks")), el("li", {}, tx("qa-checks-inspection")))
+T_W_SCRIPT = el("div", {}, el("script", {"id": "build-data"},
+                              tx('{"other_rows": ["qa-checks", "qa-checks-inspection"]}')), el("p", {}, tx("inspection")))
+T_W_SPLIT = el("p", {}, tx("qa-checks"), tx("-inspection"))
+NO_WORDS = {"qa-checks": False, "qa-checks-inspection": False}
+
+SCRIPT_B = b'<script type="application/json" id="build-data">{"y": 2}</script>'
+
+
+def blk(inner, before=b"", after=b""):
+    return b"<html>" + before + BEGIN + inner + END + after + b"</html>"
+
+
+PAGES = {
+    "ok": blk(b'\n<script type="application/json" id="build-data">{"slugs": [], "other_rows": ["qa-checks"]}</script>\n'),
+    "loose": blk(b"<script id='build-data' type=\"application/json\" data-x=\"1\">{\"a\": 1}</script>"),
+    "escaped-closer": blk(b'<script type="application/json" id="build-data">{"t": "<\\/script>x"}</script>'),
+    "other-script-first": blk(b'<script type="application/json" id="other">{"x": 1}</script>' + SCRIPT_B),
+    "script-then-another": blk(SCRIPT_B + b'<script id="other">{"x": 1}</script>'),
+    "multi-line": blk(b'<script type="application/json" id="build-data">{\n  "a": 1,\n  "b": [2,\n 3]\n}</script>'),
+    "utf-8": blk('<script type="application/json" id="build-data">{"t": "café"}</script>'.encode("utf-8")),
+    "none": b"<html></html>",
+    "two-begins": b"<html>" + BEGIN + SCRIPT_B + BEGIN + END + b"</html>",
+    "two-ends": b"<html>" + BEGIN + SCRIPT_B + END + END + b"</html>",
+    "end-before-begin": b"<html>" + END + BEGIN + SCRIPT_B + b"</html>",
+    "no-script": blk(b"<p>nothing</p>"),
+    "script-before-begin": SCRIPT_B + BEGIN + b"<p>x</p>" + END,
+    "script-after-end": BEGIN + b"<p>x</p>" + END + SCRIPT_B,
+    "bad-json": blk(b'<script type="application/json" id="build-data">{not json</script>'),
+}
+
+
+def _blk_fail(label, page, exc, needle):
+    return (label, lambda ns: ns["parse_block"](PAGES[page]), exc, needle)
+
+
+# (label, a call on a namespace holding the readers, the literal it must return)
+READER_CASES = [
+    ("walk-order", lambda ns: [n["t"] for n in ns["walk"](T_DOC)], ["html", "head", "title", "body", "p", "div", "span"]),
+    ("walk-text-node", lambda ns: list(ns["walk"](tx("x"))), []),
+    ("texts-and-attrs", lambda ns: list(ns["texts_and_attrs"](T_ATTR)), ["d1", "T", "a", "x", "QA"]),
+    ("texts-of-a-text-node", lambda ns: list(ns["texts_and_attrs"](tx("q"))), ["q"]),
+    ("text-skips-script-and-style", lambda ns: ns["text_of"](T_MIX), "ac"),
+    ("text-keeps-script-and-style-when-asked", lambda ns: ns["text_of"](T_MIX, False), "aSTc"),
+    ("collapse-runs", lambda ns: ns["collapse"]("  a \n\t b\r\n  c "), "a b c"),
+    ("collapse-nothing", lambda ns: ns["collapse"](" \n "), ""),
+    ("spans-in-table-only", lambda ns: ns["chip_spans"](T_SCOPE),
+     {"staging": [["red", "failed"]], "mike-test": [["grey", "not run"]]}),
+    ("spans-without-a-table", lambda ns: ns["chip_spans"](T_BARE), {"staging": [["green", "passed"]]}),
+    ("spans-need-a-span-tag", lambda ns: ns["chip_spans"](T_NOT_CHIPS), {}),
+    ("spans-collapse-the-text", lambda ns: ns["chip_spans"](T_CLASSES),
+     {"staging": [["amber", "stale: build changed"]], "mike-test": [[None, "passed"]]}),
+    ("spans-two-of-one-phase", lambda ns: ns["chip_spans"](T_TWICE),
+     {"staging": [["green", "passed"], ["amber", "stale"]]}),
+    ("phases-anywhere", lambda ns: ns["chip_phases"](T_PHASES), ["demo", "mike-test", "staging"]),
+    ("words-checks-only", lambda ns: ns["page_words"](T_W_CHECKS), {"qa-checks": True, "qa-checks-inspection": False}),
+    ("words-inspection-only", lambda ns: ns["page_words"](T_W_INSP), {"qa-checks": False, "qa-checks-inspection": True}),
+    ("words-both", lambda ns: ns["page_words"](T_W_BOTH), {"qa-checks": True, "qa-checks-inspection": True}),
+    ("words-not-in-the-data-block", lambda ns: ns["page_words"](T_W_SCRIPT), NO_WORDS),
+    ("words-split-over-two-text-nodes", lambda ns: ns["page_words"](T_W_SPLIT),
+     {"qa-checks": False, "qa-checks-inspection": True}),
+    ("block-ok", lambda ns: ns["parse_block"](PAGES["ok"]), {"slugs": [], "other_rows": ["qa-checks"]}),
+    ("block-loose-tag", lambda ns: ns["parse_block"](PAGES["loose"]), {"a": 1}),
+    ("block-escaped-closer", lambda ns: ns["parse_block"](PAGES["escaped-closer"]), {"t": "</script>x"}),
+    ("block-two-scripts-other-first", lambda ns: ns["parse_block"](PAGES["other-script-first"]), {"y": 2}),
+    ("block-script-then-another", lambda ns: ns["parse_block"](PAGES["script-then-another"]), {"y": 2}),
+    ("block-multi-line-json", lambda ns: ns["parse_block"](PAGES["multi-line"]), {"a": 1, "b": [2, 3]}),
+    ("block-utf-8", lambda ns: ns["parse_block"](PAGES["utf-8"]), {"t": "café"}),
+]
+MARKERS = "the page lacks its data markers"
+NOSCRIPT = "no script#build-data"
+READER_THROWS = [
+    _blk_fail("block-no-markers", "none", AssertionError, MARKERS),
+    _blk_fail("block-two-begins", "two-begins", AssertionError, MARKERS),
+    _blk_fail("block-two-ends", "two-ends", AssertionError, MARKERS),
+    _blk_fail("block-end-before-begin", "end-before-begin", AssertionError, MARKERS),
+    _blk_fail("block-no-script", "no-script", AssertionError, NOSCRIPT),
+    _blk_fail("block-script-before-begin", "script-before-begin", AssertionError, NOSCRIPT),
+    _blk_fail("block-script-after-end", "script-after-end", AssertionError, NOSCRIPT),
+    _blk_fail("block-bad-json", "bad-json", ValueError, ""),
+]
+READER_FUNCS = [walk, texts_and_attrs, text_of, collapse, chip_spans, chip_phases, page_words, parse_block]
+
+
+def reader_wrong(ns):
+    """The cases a namespace of readers gets wrong: a value other than the literal, a wrong or missing exception."""
+    wrong = []
+    for label, call, want in READER_CASES:
+        try:
+            got = call(ns)
+        except Exception as e:
+            wrong.append("%s (raised %s)" % (label, type(e).__name__))
+            continue
+        if got != want:
+            wrong.append("%s (read %r)" % (label, got))
+    for label, call, exc, needle in READER_THROWS:
+        try:
+            call(ns)
+        except exc as e:
+            if needle not in str(e):
+                wrong.append("%s (message %r)" % (label, str(e)[:60]))
+        except Exception as e:
+            wrong.append("%s (raised %s)" % (label, type(e).__name__))
+        else:
+            wrong.append("%s (raised nothing)" % label)
+    return wrong
+
+
+def reader_ns(fn=None, old=None, new=None):
+    """The readers re-executed from their source in one copy of this module's names; `fn` holds one planted edit."""
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in READER_FUNCS])
+
+
+def caught(wrong, label):
+    return any(w == label or w.startswith(label + " (") for w in wrong)
+
+
+_WALK_KIDS = '        yield node\n        for c in node["c"]:\n            yield from walk(c)'
+_WALK_KIDS_FIRST = '        for c in node["c"]:\n            yield from walk(c)\n        yield node'
+_PHASE_SET = 'sorted({n["a"]["data-chip-phase"] for n in walk(tree) if "data-chip-phase" in n["a"]})'
+_TAG_SCOPE = 'scope = next((n for n in walk(tree) if n["a"].get("id") == "slug-table"), tree)'
+_SPAN_ADD = 'out.setdefault(a["data-chip-phase"], []).append([a.get("data-status"), collapse(text_of(n))])'
+_ID_RE = r'''\bid=[\"']build-data[\"'][^>]*'''
+_JSON_RET = "return json.loads(m.group(1))"
+# (label, function, old source text found once, its replacement, the case that must read wrong)
+READER_PLANTS = [
+    ("walk-skips-the-children", walk, "yield from walk(c)", "continue", "walk-order"),
+    ("walk-runs-on-a-text-node", walk, 'if "t" in node:', "if True:", "walk-text-node"),
+    ("walk-yields-the-parent-last", walk, _WALK_KIDS, _WALK_KIDS_FIRST, "walk-order"),
+    ("texts-lose-the-attributes", texts_and_attrs, '    for v in node["a"].values():\n        yield v\n', "", "texts-and-attrs"),
+    ("texts-lose-the-text-nodes", texts_and_attrs, 'yield node["x"]\n        return', "return", "texts-of-a-text-node"),
+    ("texts-do-not-recurse", texts_and_attrs, "yield from texts_and_attrs(c)", "pass", "texts-and-attrs"),
+    ("text-keeps-scripts", text_of, 'if skip and node["t"] in ("script", "style"):', "if False:", "text-skips-script-and-style"),
+    ("text-skips-only-scripts", text_of, '("script", "style")', '("script",)', "text-skips-script-and-style"),
+    ("text-joins-with-spaces", text_of, '"".join(', '" ".join(', "text-skips-script-and-style"),
+    ("text-ignores-the-skip-flag", text_of, "if skip and node", "if node", "text-keeps-script-and-style-when-asked"),
+    ("text-drops-the-flag-below", text_of, "text_of(c, skip)", "text_of(c)", "text-keeps-script-and-style-when-asked"),
+    ("collapse-spaces-only", collapse, r'r"\s+"', 'r" +"', "collapse-runs"),
+    ("collapse-keeps-the-edges", collapse, ".strip()", "", "collapse-runs"),
+    ("collapse-glues-words", collapse, '" ", s', '"", s', "collapse-runs"),
+    ("spans-ignore-the-table", chip_spans, _TAG_SCOPE, "scope = tree", "spans-in-table-only"),
+    ("spans-take-any-tag", chip_spans, 'n["t"] == "span" and ', "", "spans-need-a-span-tag"),
+    ("spans-match-class-substrings", chip_spans, '"chip" in a.get("class", "").split()', '"chip" in a.get("class", "")',
+     "spans-need-a-span-tag"),
+    ("spans-need-no-phase", chip_spans, ' and "data-chip-phase" in a:', ":", "spans-need-a-span-tag"),
+    ("spans-keep-whitespace", chip_spans, "collapse(text_of(n))", "text_of(n)", "spans-collapse-the-text"),
+    ("spans-keep-script-text", chip_spans, "collapse(text_of(n))", "collapse(text_of(n, False))", "spans-collapse-the-text"),
+    ("spans-read-the-wrong-attribute", chip_spans, 'a.get("data-status")', 'a.get("data-phase")', "spans-in-table-only"),
+    ("spans-keep-only-the-last", chip_spans, _SPAN_ADD,
+     'out[a["data-chip-phase"]] = [[a.get("data-status"), collapse(text_of(n))]]', "spans-two-of-one-phase"),
+    ("phases-only-on-spans", chip_phases, 'if "data-chip-phase" in n["a"]}',
+     'if "data-chip-phase" in n["a"] and n["t"] == "span"}', "phases-anywhere"),
+    ("phases-with-repeats", chip_phases, _PHASE_SET, _PHASE_SET.replace("sorted({", "sorted([").replace("})", "])"),
+     "phases-anywhere"),
+    ("words-count-inspection-as-checks", page_words, "(?!-inspection)", "", "words-inspection-only"),
+    ("words-read-the-data-block", page_words, "text_of(tree)", "text_of(tree, False)", "words-not-in-the-data-block"),
+    ("words-take-a-fragment", page_words, '"qa-checks-inspection" in t}', '"inspection" in t}', "words-not-in-the-data-block"),
+    ("block-takes-a-second-begin", parse_block, "page.count(BEGIN) == 1", "page.count(BEGIN) >= 1", "block-two-begins"),
+    ("block-takes-a-second-end", parse_block, "page.count(END) == 1", "page.count(END) >= 1", "block-two-ends"),
+    ("block-takes-end-before-begin", parse_block, " and page.find(BEGIN) < page.find(END)", "", "block-end-before-begin"),
+    ("block-reads-outside-the-markers", parse_block,
+     'inner = page[page.find(BEGIN) + len(BEGIN):page.find(END)].decode("utf-8")', 'inner = page.decode("utf-8")',
+     "block-script-before-begin"),
+    ("block-takes-any-script", parse_block, _ID_RE, "", "block-two-scripts-other-first"),
+    ("block-takes-the-longest-script", parse_block, "(.*?)</script>", "(.*)</script>", "block-script-then-another"),
+    ("block-needs-one-line", parse_block, ", re.S)", ")", "block-multi-line-json"),
+    ("block-reads-the-whole-match", parse_block, "m.group(1)", "m.group(0)", "block-ok"),
+    ("block-reads-latin-1", parse_block, '.decode("utf-8")', '.decode("latin-1")', "block-utf-8"),
+    ("block-forgives-bad-json", parse_block, _JSON_RET,
+     "try:\n        return json.loads(m.group(1))\n    except ValueError:\n        return {}", "block-bad-json"),
+    ("block-no-script-check-gone", parse_block, 'assert m, "no script#build-data between the data markers"', "pass",
+     "block-no-script"),
+]
+
+
+def test_the_readers_read_every_literal_case_right_for_claim_48():
+    """@claim C-STAGE-48 the data-block reader and the tree helpers read every hand-built page and tree to its literal answer,
+    as written and when re-executed from their source (the control of the plant tests below)."""
+    assert reader_wrong(dict(globals())) == []
+    ns = reader_ns()
+    assert all(ns[f.__name__] is not f for f in READER_FUNCS)
+    assert reader_wrong(ns) == []
+
+
+def test_the_reader_cases_and_plants_are_listed_once_and_cover_every_reader_for_claim_48():
+    """@claim C-STAGE-48 each case and each plant has its own label, each plant names a case that exists, and every reader
+    function holds at least one plant."""
+    labels = [c[0] for c in READER_CASES] + [c[0] for c in READER_THROWS]
+    assert len(labels) == len(set(labels)) >= 33
+    plants = [p[0] for p in READER_PLANTS]
+    assert len(plants) == len(set(plants)) >= 36
+    assert all(p[4] in labels for p in READER_PLANTS)
+    assert {p[1].__name__ for p in READER_PLANTS} == {f.__name__ for f in READER_FUNCS}
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", READER_PLANTS, ids=[p[0] for p in READER_PLANTS])
+def test_a_planted_fault_in_a_page_reader_reads_wrong_on_its_case_for_claim_48(label, fn, old, new, case):
+    """@claim C-STAGE-48 the readers can be wrong: with this one guard of one reader planted away or loosened, the named case
+    reads wrong (a target found other than once raises NullTarget and fails the test)."""
+    wrong = reader_wrong(reader_ns(fn, old, new))
+    assert caught(wrong, case), "the readers with %s planted still read %s right (wrong: %s)" % (label, case, wrong[:4])
+
+
+def test_readers_that_read_nothing_read_wrong_on_every_case_that_names_something_for_claim_48():
+    """@claim C-STAGE-48 the null oracle of the readers: a copy whose helpers see no element, no text and no data block reads
+    wrong on every case whose literal names something, so no case lets an empty reader pass."""
+    ns = dict(globals())
+    ns.update(walk=lambda node: iter(()), texts_and_attrs=lambda node: iter(()), text_of=lambda node, skip=True: "",
+              collapse=lambda s: "", chip_spans=lambda tree: {}, chip_phases=lambda tree: [],
+              page_words=lambda tree: dict(NO_WORDS), parse_block=lambda page: {})
+    wrong = reader_wrong(ns)
+    empties = ([], {}, "", NO_WORDS)
+    quiet = [c[0] for c in READER_CASES if c[2] in empties]
+    named = [c[0] for c in READER_CASES if c[2] not in empties] + [c[0] for c in READER_THROWS]
+    assert len(quiet) <= 7 and len(named) >= 24
+    assert all(caught(wrong, label) for label in named), [label for label in named if not caught(wrong, label)]
+    assert not any(caught(wrong, label) for label in quiet), [label for label in quiet if caught(wrong, label)]
+
+
+def test_a_reader_plant_that_hits_nothing_or_twice_reads_as_an_error_for_claim_48():
+    """@claim C-STAGE-48 the null target of the reader plants: a text absent from the source, or found twice, raises."""
+    with pytest.raises(P.NullTarget):
+        reader_ns(walk, "no such line in the reader", "pass")
+    with pytest.raises(P.NullTarget):
+        reader_ns(collapse, "s", "t")
+
+
+# ---- snap_of on the page a real node run paints (MODEL_PAGE with a data block of the case) ----------------------------------
+E_GREEN = {"color": "green", "state": "passed", "reason": None, "text": "passed"}
+E_RED = {"color": "red", "state": "failed", "reason": None, "text": "failed"}
+E_GREY = {"color": "grey", "state": "not run", "reason": None, "text": "not run"}
+E_RED_ID = dict(E_RED, reason="QA-ACME-02")
+# the check id stays out of the page bytes (built at run time), so only the final tree can show it
+S_ID_TEXT = 'var i = document.createElement("i"); i.textContent = "QA-AC" + "ME-02"; document.body.appendChild(i);'
+S_ID_ATTR = 'var d = document.createElement("div"); d.setAttribute("title", "QA-AC" + "ME-03"); document.body.appendChild(d);'
+S_LEGEND = ('var s = document.createElement("span"); s.className = "chip"; s.setAttribute("data-status", "red"); '
+            's.setAttribute("data-chip-phase", "staging"); s.textContent = "legend"; document.body.appendChild(s);')
+S_DIV = ('var d = document.createElement("div"); d.setAttribute("data-chip-phase", "qa-checks"); '
+         "document.body.appendChild(d);")
+
+
+def snap_page(data, script=None):
+    """MODEL_PAGE with `data` as its data block, and one more page script when asked."""
+    text = MODEL_PAGE.replace('id="build-data">{}</script>', 'id="build-data">' + json.dumps(data) + "</script>")
+    assert text != MODEL_PAGE
+    if script:
+        assert text.count("</body>") == 1
+        text = text.replace("</body>", "<script>" + script + "</script>\n</body>")
+    return text.encode("utf-8")
+
+
+def _slug(**phases):
+    return {"slug": "acme", "phases": {k.replace("_", "-"): v for k, v in phases.items()}}
+
+
+NONE_BLOCK = {"staging": None, "mike-test": None}
+NO_SPANS = {"staging": [], "mike-test": []}
+EMPTY_SLUG = {"phases": [], "slugs": [{"slug": "acme"}]}
+# name: (the page, the observations a browser run of it must give: only the keys named here are compared)
+SNAP_CASES = {
+    "snap-full": (snap_page({"phases": ["staging", "mike-test"], "other_rows": ["qa-checks"],
+                             "slugs": [_slug(staging=E_GREEN, mike_test=E_GREY)]}),
+                  {"block": {"staging": E_GREEN, "mike-test": E_GREY},
+                   "spans": {"staging": [["green", "passed"]], "mike-test": [["grey", "not run"]]},
+                   "other_rows": ["qa-checks"], "words": {"qa-checks": True, "qa-checks-inspection": False},
+                   "qa_id": False, "chip_phases": ["mike-test", "staging"]}),
+    "snap-second-slug": (snap_page({"phases": ["staging"],
+                                    "slugs": [{"slug": "other", "phases": {"staging": E_RED}}, _slug(staging=E_GREEN)]}),
+                         {"block": {"staging": E_GREEN, "mike-test": None}, "other_rows": None}),
+    "snap-no-phases": (snap_page(EMPTY_SLUG),
+                       {"block": NONE_BLOCK, "spans": NO_SPANS, "chip_phases": [], "other_rows": None,
+                        "words": NO_WORDS, "qa_id": False}),
+    "snap-qa-id-text": (snap_page(EMPTY_SLUG, S_ID_TEXT), {"qa_id": True}),
+    "snap-qa-id-attr": (snap_page(EMPTY_SLUG, S_ID_ATTR), {"qa_id": True}),
+    "snap-qa-id-static": (snap_page({"phases": ["staging"], "slugs": [_slug(staging=E_RED_ID)]}), {"qa_id": True}),
+    "snap-chip-phases": (snap_page({"phases": ["staging", "mike-test", "demo"],
+                                    "slugs": [_slug(staging=E_GREEN, mike_test=E_GREY, demo=E_GREY)]}),
+                         {"spans": {"staging": [["green", "passed"]], "mike-test": [["grey", "not run"]]},
+                          "chip_phases": ["demo", "mike-test", "staging"]}),
+    "snap-legend-chip": (snap_page({"phases": ["staging"], "slugs": [_slug(staging=E_GREEN)]}, S_LEGEND),
+                         {"spans": {"staging": [["green", "passed"]], "mike-test": []}}),
+    "snap-chip-phase-on-a-div": (snap_page(EMPTY_SLUG, S_DIV), {"spans": NO_SPANS, "chip_phases": ["qa-checks"]}),
+    "snap-words-data-only": (snap_page(dict(EMPTY_SLUG, other_rows=[], note=["qa-checks", "qa-checks-inspection"])),
+                             {"words": NO_WORDS, "other_rows": []}),
+}
+SNAP_MISSING = snap_page({"phases": [], "slugs": [{"slug": "other"}]})
+SNAP_PAGES = {name: page for name, (page, _want) in SNAP_CASES.items()}
+SNAP_PAGES["snap-missing-slug"] = SNAP_MISSING
+
+
+@pytest.fixture(scope="module")
+def snap_trees(domw):
+    """The final tree of each case page, from one real node run each (the plant tests below reuse them)."""
+    return {name: run_page(domw, page) for name, page in SNAP_PAGES.items()}
+
+
+def snap_wrong(ns, trees, w=None):
+    """The snap cases a namespace reads wrong. `trees` (the node runs by case name) stands in for the node run when given."""
+    if trees is not None:
+        by_page = {SNAP_PAGES[name]: tree for name, tree in trees.items()}
+        ns["run_page"] = lambda _w, page, shim_text=None: by_page[page]
+    wrong = []
+    for name, (page, want) in SNAP_CASES.items():
+        try:
+            got = ns["snap_of"](w, page)
+        except Exception as e:
+            wrong.append("%s (raised %s)" % (name, type(e).__name__))
+            continue
+        bad = {k: got.get(k) for k in want if got.get(k) != want[k]}
+        if bad:
+            wrong.append("%s (read %r)" % (name, bad))
+    try:
+        ns["snap_of"](w, SNAP_MISSING)
+    except AssertionError as e:
+        if "the data block holds no slug 'acme'" not in str(e):
+            wrong.append("snap-missing-slug (message %r)" % str(e)[:60])
+    except Exception as e:
+        wrong.append("snap-missing-slug (raised %s)" % type(e).__name__)
+    else:
+        wrong.append("snap-missing-slug (raised nothing)")
+    return wrong
+
+
+def snap_ns(fn=None, old=None, new=None):
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in READER_FUNCS + [snap_of]])
+
+
+def test_snap_of_reads_the_page_a_node_run_paints_to_the_literal_observations_for_claim_48(domw, snap_trees):
+    """@claim C-STAGE-48 one observation of a real page (data block, chip spans, other_rows, the two words, the check-id scan,
+    every chip phase) equals the literal of each case, as written (real node runs) and re-executed from source; a page
+    without the slug fails with the slug named."""
+    assert len(SNAP_CASES) >= 10
+    assert snap_wrong(dict(globals()), None, domw) == []
+    assert snap_wrong(snap_ns(), snap_trees) == []
+
+
+SNAP_PLANTS = [
+    # (label, function, old source text found once, its replacement, the case that must read wrong)
+    ("snap-takes-the-first-slug", snap_of, 'if s.get("slug") == slug', "if True", "snap-second-slug"),
+    ("snap-id-scan-reads-no-tree", snap_of, ' or any("QA-ACME-" in s for s in texts_and_attrs(tree))', "", "snap-qa-id-text"),
+    ("snap-other-rows-key", snap_of, 'blk.get("other_rows")', 'blk.get("rows")', "snap-full"),
+    ("snap-words-constant", snap_of, "page_words(tree)", repr(NO_WORDS), "snap-full"),
+    ("snap-spans-empty", snap_of, "sp.get(ph, [])", "[]", "snap-full"),
+    ("snap-block-reads-one-phase", snap_of, '(row.get("phases") or {}).get(ph) for ph in CHIPS',
+     '(row.get("phases") or {}).get("staging") for ph in CHIPS', "snap-full"),
+    ("snap-chip-phases-empty", snap_of, "chip_phases(tree)", "[]", "snap-chip-phases"),
+    ("snap-missing-slug-check-gone", snap_of, 'assert row is not None, "the data block holds no slug %r" % slug', "pass",
+     "snap-missing-slug"),
+    ("snap-id-scan-loses-attributes", texts_and_attrs, '    for v in node["a"].values():\n        yield v\n', "", "snap-qa-id-attr"),
+    ("snap-id-scan-loses-text-nodes", texts_and_attrs, 'yield node["x"]\n        return', "return", "snap-qa-id-text"),
+    ("snap-spans-ignore-the-table", chip_spans, _TAG_SCOPE, "scope = tree", "snap-legend-chip"),
+    ("snap-phases-only-on-spans", chip_phases, 'if "data-chip-phase" in n["a"]}',
+     'if "data-chip-phase" in n["a"] and n["t"] == "span"}', "snap-chip-phase-on-a-div"),
+    ("snap-words-read-the-data-block", page_words, "text_of(tree)", "text_of(tree, False)", "snap-words-data-only"),
+]
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", SNAP_PLANTS, ids=[p[0] for p in SNAP_PLANTS])
+def test_a_planted_fault_under_snap_of_reads_wrong_on_a_real_page_for_claim_48(snap_trees, label, fn, old, new, case):
+    """@claim C-STAGE-48 the observation can be wrong: with this one guard of snap_of or of a reader below it planted away, the
+    named case (a page painted by a real node run) reads wrong."""
+    wrong = snap_wrong(snap_ns(fn, old, new), snap_trees)
+    assert caught(wrong, case), "snap_of with %s planted still reads %s right (wrong: %s)" % (label, case, wrong[:4])
+
+
+def test_the_snap_plants_have_unique_labels_and_name_a_case_that_exists_for_claim_48():
+    """@claim C-STAGE-48 each snap plant has its own label and names a case of the table (or the missing-slug case)."""
+    labels = [p[0] for p in SNAP_PLANTS]
+    assert len(labels) == len(set(labels)) >= 13
+    assert all(p[4] in SNAP_PAGES for p in SNAP_PLANTS)
+    assert {p[1].__name__ for p in SNAP_PLANTS} == {"snap_of", "texts_and_attrs", "chip_spans", "chip_phases", "page_words"}
+
+
+# ---- run_page and run_page_raw: a missing node, a failing double and a page error all read as an error --------------------
+SHIM_ERR = 'console.log(JSON.stringify({tree: {t: "html", a: {}, c: []}, errors: ["boom", "bang"]}));'
+SHIM_OK = 'console.log(JSON.stringify({tree: {t: "html", a: {}, c: []}, errors: []}));'
+RUN_PAGE_TXT = snap_page(EMPTY_SLUG)
+# (label, the shim text, the message the AssertionError holds; None = the call must return the tree)
+RUN_CASES = [
+    ("run-exit-3", "process.exit(3);", "the DOM double failed (exit 3)"),
+    ("run-not-json", 'console.log("not json");', "the DOM double failed (exit 0)"),
+    ("run-page-error", SHIM_ERR, "the page script threw: boom; bang"),
+    ("run-ok", SHIM_OK, None),
+]
+RUN_OK_TREE = {"t": "html", "a": {}, "c": []}
+
+
+def run_wrong(ns, w, monkeypatch):
+    """The run_page cases a namespace reads wrong (each failing case must raise an AssertionError holding its message)."""
+    wrong = []
+    for label, shim, needle in RUN_CASES:
+        try:
+            got = ns["run_page"](w, RUN_PAGE_TXT, shim_text=shim)
+        except AssertionError as e:
+            if needle is None or needle not in str(e):
+                wrong.append("%s (message %r)" % (label, str(e)[:70]))
+        except Exception as e:
+            wrong.append("%s (raised %s)" % (label, type(e).__name__))
+        else:
+            if needle is not None or got != RUN_OK_TREE:
+                wrong.append("%s (raised nothing, read %r)" % (label, got))
+    monkeypatch.setattr(shutil, "which", lambda name, *a, **k: None)
+    try:
+        ns["run_page"](w, RUN_PAGE_TXT)
+    except AssertionError as e:
+        if "node absent from PATH" not in str(e):
+            wrong.append("run-node-absent (message %r)" % str(e)[:70])
+    except Exception as e:
+        wrong.append("run-node-absent (raised %s)" % type(e).__name__)
+    else:
+        wrong.append("run-node-absent (raised nothing)")
+    finally:
+        monkeypatch.undo()
+    return wrong
+
+
+def run_ns(fn=None, old=None, new=None):
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in (run_page_raw, run_page)])
+
+
+RUN_PLANTS = [
+    ("run-ignores-the-exit-and-the-json", run_page, 'assert rc == 0 and out is not None, ', "assert True, ", "run-exit-3"),
+    ("run-ignores-the-page-errors", run_page, 'assert not out["errors"], ', "assert True, ", "run-page-error"),
+    ("run-returns-the-whole-output", run_page, 'return out["tree"]', "return out", "run-ok"),
+    ("run-raw-ignores-the-given-double", run_page_raw, "SHIM_JS if shim_text is None else shim_text", "SHIM_JS", "run-exit-3"),
+    ("run-raw-drops-the-node-check", run_page_raw, 'assert node, "node absent from PATH: red, never a skip"', "pass",
+     "run-node-absent"),
+]
+
+
+def test_run_page_fails_when_node_is_absent_the_double_fails_or_the_page_throws_for_claim_48(domw, monkeypatch):
+    """@claim C-STAGE-48 a missing node, a double that exits nonzero or prints no JSON, and a page error each raise an
+    AssertionError that names the cause (red, never a quiet pass), and a clean run returns the tree."""
+    assert run_wrong(dict(globals()), domw, monkeypatch) == []
+    assert run_wrong(run_ns(), domw, monkeypatch) == []
+
+
+@pytest.mark.parametrize("label,fn,old,new,case", RUN_PLANTS, ids=[p[0] for p in RUN_PLANTS])
+def test_a_planted_fault_in_the_page_runner_reads_wrong_on_its_case_for_claim_48(domw, monkeypatch, label, fn, old, new, case):
+    """@claim C-STAGE-48 the page runner can be wrong: with this one guard planted away, the named case reads wrong."""
+    wrong = run_wrong(run_ns(fn, old, new), domw, monkeypatch)
+    assert caught(wrong, case), "the page runner with %s planted still reads %s right (wrong: %s)" % (label, case, wrong[:4])
 
 
 SAMPLE_PATCHES = P.sample_patches(SCEN)
