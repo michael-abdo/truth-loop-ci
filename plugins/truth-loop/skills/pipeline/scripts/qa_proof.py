@@ -714,6 +714,35 @@ def R(name, act, exp, setup=(), mut=(), good=None, auto=True, **kw):
     return row
 
 
+def field_bads(exp, good):
+    """One mutant per key of `fields` the expectation pins: that key altered, the rest of `fields` whole.
+    (`auto_bads` leaves `fields` alone; a lane whose claims pin values read from disk wants this on top.)"""
+    bad = []
+    for k, v in (exp.get("fields") or {}).items():
+        if isinstance(v, bool):
+            nv = not v
+        elif isinstance(v, (int, float)):
+            nv = v + 1
+        elif isinstance(v, str):
+            nv = v + "x"
+        elif isinstance(v, list):
+            nv = (v[1:] + v[:1]) if len(v) > 1 and (v[1:] + v[:1]) != v else v + ["x"]
+        else:
+            nv = "other"
+        assert nv != v, "field_bads made no change for %r" % (k,)
+        flds = _dc(good.get("fields") or {})
+        flds[k] = nv
+        bad.append({"mutant": "auto:field-" + k, "obs": derive(good, {"fields": flds})})
+    return bad
+
+
+def RF(name, act, exp, **kw):
+    """R plus one mutant per pinned `fields` key."""
+    row = R(name, act, exp, **kw)
+    row["bad"] += field_bads(exp, row["good"][0]["obs"])
+    return row
+
+
 def scen(claim, lane, mutants, rows):
     return {"claim": claim, "lane": lane, "mutants": list(mutants), "rows": rows}
 

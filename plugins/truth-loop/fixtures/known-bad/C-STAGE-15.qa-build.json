@@ -1,0 +1,936 @@
+{
+ "claim": "C-STAGE-15",
+ "lane": "qa-build",
+ "mutants": [
+  "dv-from-br",
+  "spaced-separators",
+  "insertion-order-keys",
+  "rewrite-every-call",
+  "no-lf-dv-join",
+  "links-followed",
+  "dv-ignores-adapter-bytes",
+  "subfolders-not-walked"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "spaced-separators",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "2a3e279bc68981f7599f814cd150a4cd39d9e8d055acc163338f7f057537df6f",
+       "bj_size": 253
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "insertion-order-keys",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "schema",
+        "slug",
+        "environment",
+        "url",
+        "build_id",
+        "driver",
+        "driver_version"
+       ],
+       "bj_sha256": "aafba1886d08329c68819bb4ece35148ea1ec7b05f03c627b8038184a8664b10",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "no-lf-dv-join",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "54d624fd0e3d395789fdcb0e9ee165d94e0e3ba6d666e2ffd1429e7bbca1bd27",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "3e997692e4107010ff643a874fbd5bccc0c6ab9c4c9ca23a0e76acb902e062b7",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=54d624fd0e3d\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@x",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_size",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 242
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_keys",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url",
+        "build_id"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver_version",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@x",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver_version": "@PIN:DV@",
+     "bj_keys": [
+      "build_id",
+      "driver",
+      "driver_version",
+      "environment",
+      "schema",
+      "slug",
+      "url"
+     ],
+     "bj_sha256": "@PIN:BJ@",
+     "bj_size": 241
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_keys": [
+        "build_id",
+        "driver",
+        "driver_version",
+        "environment",
+        "schema",
+        "slug",
+        "url"
+       ],
+       "bj_sha256": "@PIN:BJ@",
+       "bj_size": 241
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15a",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "rewrite-every-call",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 1795000000000000000,
+       "bj_mtime_unchanged": false,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@x",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha_unchanged",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": false
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_mtime_unchanged",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": false,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_mtime_ns",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000001,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_mtime_ns": 978307200000000000,
+     "bj_mtime_unchanged": true,
+     "bj_sha256": "@PIN:BJ@",
+     "bj_sha_unchanged": true
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_mtime_ns": 978307200000000000,
+       "bj_mtime_unchanged": true,
+       "bj_sha256": "@PIN:BJ@",
+       "bj_sha_unchanged": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15b",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "qcrun",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1",
+     "--adapters",
+     "@OUT@/adapters"
+    ],
+    [
+     "utime",
+     ".truth/qa/acme/build.json",
+     978307200
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "dv-ignores-adapter-bytes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV_BANG@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=24ba5664f8b6\n",
+      "out_bytes": 54,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV_BANG@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=24ba5664f8b6x\n",
+      "out_bytes": 55,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver_version",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV_BANG@x"
+      },
+      "out": "build ok abcdef1234567890 driver_version=24ba5664f8b6\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver_version": "@PIN:DV_BANG@"
+    },
+    "first": "build ok abcdef1234567890 driver_version=24ba5664f8b6"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV_BANG@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=24ba5664f8b6\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15c",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "world": {
+    "bang": true
+   }
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "dv-from-br",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "0000000000000000000000000000000000000000000000000000000000000000",
+       "bj_sha256": "ca3c903500184fa6b2dc3e40e5fcab917a23589cd04effec62aa58a6a1713a8e"
+      },
+      "out": "build ok abcdef1234567890 driver_version=000000000000\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_sha256": "@PIN:BJ@x"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver_version",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@x",
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver_version": "@PIN:DV@",
+     "bj_sha256": "@PIN:BJ@"
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@",
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15d",
+   "setup": [
+    [
+     "brtext",
+     "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\",\"driver_version\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "subfolders-not-walked",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
+      },
+      "out": "build ok abcdef1234567890 driver_version=0863751449e0\n",
+      "out_bytes": 54,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
+      },
+      "out": "build ok abcdef1234567890 driver_version=0863751449e0x\n",
+      "out_bytes": 55,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver_version",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afecx"
+      },
+      "out": "build ok abcdef1234567890 driver_version=0863751449e0\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver_version": "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
+    },
+    "first": "build ok abcdef1234567890 driver_version=0863751449e0"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
+      },
+      "out": "build ok abcdef1234567890 driver_version=0863751449e0\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15e-file",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "adapter_file",
+     "sub/x.md",
+     "x\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "links-followed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "c42083807df293102888fa1afdb64f166258d401dd333a2b3529ac554873071b"
+      },
+      "out": "build ok abcdef1234567890 driver_version=c42083807df2\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\n",
+      "out_bytes": 54,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\n",
+      "out_bytes": 55,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver_version",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@x"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver_version": "@PIN:DV@"
+    },
+    "first": "build ok abcdef1234567890 driver_version=a0525dcd5b68"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver_version": "@PIN:DV@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\n",
+      "out_bytes": 54,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "15e-link",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "adapter_link",
+     "lnk",
+     "elsewhere",
+     "y.md",
+     "y\n"
+    ]
+   ]
+  }
+ ]
+}

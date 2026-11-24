@@ -1,0 +1,5007 @@
+{
+ "claim": "C-STAGE-16",
+ "lane": "qa-build",
+ "mutants": [
+  "bool-as-int-timeout",
+  "extra-keys-ignored",
+  "default-600",
+  "url-scheme-unchecked",
+  "bad-config-after-environment",
+  "reads-pipeline-toml",
+  "config-flag-ignored",
+  "default-path-fallback",
+  "non-positive-timeout-accepted",
+  "string-timeout-accepted",
+  "float-timeout-accepted",
+  "build-read-optional",
+  "empty-build-read-accepted",
+  "read-name-unchecked",
+  "schema-version-unchecked",
+  "missing-key-defaulted",
+  "wrong-type-accepted",
+  "missing-table-defaulted",
+  "parse-error-traceback",
+  "unknown-environment-as-bad-config",
+  "timeout-ignored",
+  "pc-reads-cfg",
+  "rewrites-pipeline-toml",
+  "default-path-read-despite-flag"
+ ],
+ "rows": [
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "extra-keys-ignored",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16a-top",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "insert_after",
+       "schema = \"truth-qa-config/1\"",
+       "extra = 1"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "extra-keys-ignored",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16a-env",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "insert_after",
+       "profile = \"acme-stage\"",
+       "region = \"x\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "extra-keys-ignored",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16a-staging",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "insert_after",
+       "timeout_s = 900",
+       "retries = 1"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "non-positive-timeout-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16b-zero",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = 0"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "non-positive-timeout-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16b-negative",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = -1"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "string-timeout-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16b-string",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = \"900\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "float-timeout-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16b-float",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = 1.5"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "bool-as-int-timeout",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16b-true",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = true"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "build-read-optional",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16c-deleted",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "delete",
+       "build_read = [{do = \"open\", at = \"/version\"}, {do = \"read\", target = \"Build\", as = \"build\"}]"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "empty-build-read-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16c-empty",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "build_read = [{do = \"open\", at = \"/version\"}, {do = \"read\", target = \"Build\", as = \"build\"}]",
+       "build_read = []"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "read-name-unchecked",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16c-as",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "as = \"build\"",
+       "as = \"version\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "url-scheme-unchecked",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16d-ftp",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "url = \"https://staging.acme.example.invalid\"",
+       "url = \"ftp://staging.acme.example.invalid\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "url-scheme-unchecked",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16d-bare",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "url = \"https://staging.acme.example.invalid\"",
+       "url = \"staging.acme.example.invalid\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "schema-version-unchecked",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16e",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "schema = \"truth-qa-config/1\"",
+       "schema = \"truth-qa-config/2\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "missing-key-defaulted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16g-profile",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "delete",
+       "profile = \"acme-stage\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "wrong-type-accepted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16g-data",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "data = \"synthetic\"",
+       "data = 1"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "missing-table-defaulted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16h-staging",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "delete",
+       "[staging]"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "missing-key-defaulted",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16h-environment",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "delete",
+       "environment = \"stage\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "parse-error-traceback",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "TOMLDecodeError\n",
+      "err_lines": 1,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16f",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "write",
+     ".truth/qa.toml",
+     "[environments"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "bad-config-after-environment",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xbad_config\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "bad_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16h-order",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "insert_after",
+       "schema = \"truth-qa-config/1\"",
+       "extra = 1"
+      ],
+      [
+       "replace",
+       "environment = \"stage\"",
+       "environment = \"prod\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "unknown-environment-as-bad-config",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_environment\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_environment",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_environment\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16i",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "environment = \"stage\"",
+       "environment = \"prod\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "default-600",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=600\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16j-default",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "delete",
+       "timeout_s = 900"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "timeout-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=30\n",
+      "out_bytes": 67,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=30\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=30\nbad_check QA-ACME-99\n",
+      "out_bytes": 88,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=30\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=30\n",
+      "out_bytes": 67,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16j-30",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "timeout_s = 900",
+       "timeout_s = 30"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "pcpair",
+    "toml"
+   ],
+   "bad": [
+    {
+     "mutant": "pc-reads-cfg",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": false,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "same_exit": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16k-toml",
+   "setup": []
+  },
+  {
+   "act": [
+    "pcpair",
+    "none"
+   ],
+   "bad": [
+    {
+     "mutant": "pc-reads-cfg",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": false,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "same_exit": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "same_exit": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16k-notoml",
+   "setup": []
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "reads-pipeline-toml",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": null,
+       "toml_kept": true
+      },
+      "out": "bad_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "rewrites-pipeline-toml",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": false
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@x",
+       "toml_kept": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-toml_kept",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": false
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_sha256": "@PIN:BJ@",
+     "toml_kept": true
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "toml_kept": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16l",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "write",
+     ".truth/pipeline.toml",
+     "not toml ["
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters",
+    "--config",
+    "@REPO@/conf/stage.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "config-flag-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": null
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@x"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_sha256": "@PIN:BJ@"
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16m-named",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "move",
+     ".truth/qa.toml",
+     "conf/stage.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters",
+    "--config",
+    "@REPO@/conf/stage.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "config-flag-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": null
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "default-path-read-despite-flag",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": null
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68x\ntimeout_s=900\n",
+      "out_bytes": 69,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@x"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_sha256": "@PIN:BJ@"
+    },
+    "stdout": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@"
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "16m-decoy",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "move",
+     ".truth/qa.toml",
+     "conf/stage.toml"
+    ],
+    [
+     "write",
+     ".truth/qa.toml",
+     "schema = \"truth-qa-config/1\"\n\n[environments.stage]\nurl = \"https://staging.acme.example.invalid\"\ndata = \"synthetic\"\nprofile = \"acme-stage\"\nbuild_read = [{do = \"open\", at = \"/version\"}, {do = \"read\", target = \"Build\", as = \"build\"}]\n\n[staging]\nenvironment = \"stage\"\ndriver = \"README\"\ntimeout_s = 900\n"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16m-decoy-alone",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "write",
+     ".truth/qa.toml",
+     "schema = \"truth-qa-config/1\"\n\n[environments.stage]\nurl = \"https://staging.acme.example.invalid\"\ndata = \"synthetic\"\nprofile = \"acme-stage\"\nbuild_read = [{do = \"open\", at = \"/version\"}, {do = \"read\", target = \"Build\", as = \"build\"}]\n\n[staging]\nenvironment = \"stage\"\ndriver = \"README\"\ntimeout_s = 900\n"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters",
+    "--config",
+    "@REPO@/conf/none.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "bj-written-before-check",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "default-path-fallback",
+     "obs": {
+      "absent_ok": false,
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/build.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_config\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "absent_ok": true,
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_config",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_config\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "16m-none",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  }
+ ]
+}
