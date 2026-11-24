@@ -2170,6 +2170,88 @@ def test_the_driver_modes_of_the_rows_are_modes_of_the_doc_and_each_reads_as_the
     assert blk["QA-ACME-01"] == honest["QA-ACME-01"] and blk["QA-ACME-03"] == honest["QA-ACME-03"]
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The live half seen from outside: which rows each live test starts, and what a tree with a tool missing does. QC and QO
+# stay absent at base; these guards read GREEN because the first one stops at the call that would start the rows and the
+# second one builds its own trees.
+# ---------------------------------------------------------------------------------------------------------
+def _record_live(monkeypatch):
+    """Stand-ins for the kit's `need` and the engine's `run_live` that write each call down and start nothing, so a live
+    test runs up to the point where it would start its rows. Returns (needs, runs)."""
+    needs, runs = [], []
+
+    def need(script, tree=None):
+        needs.append((script, tree))
+        return script
+
+    def run_live(tmp, scen, script, judge=None, extra_steps=None, extra_acts=None, only=None, tree=None):
+        runs.append({"claim": scen["claim"], "script": script, "only": only, "judge": judge, "tree": tree,
+                     "steps_ok": extra_steps is XSTEPS, "acts_ok": extra_acts is XACTS})
+
+    monkeypatch.setattr(K, "need", need)
+    monkeypatch.setattr(P, "run_live", run_live)
+    return needs, runs
+
+
+def _live_tests():
+    """The live tests of this file by name; the claim number sits in the name (`test_c_stage_<nn>_...`)."""
+    return {n: f for n, f in sorted(globals().items()) if n.startswith("test_c_stage_") and callable(f)}
+
+
+def test_the_live_tests_start_the_rows_of_their_claim_with_the_steps_and_acts_of_this_file_and_run_each_stored_row_once(
+        tmp_path, monkeypatch):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 each live test asks for QO in the tree under test and then hands the
+    engine QC with this file's steps and acts, no judge of its own and the real tree; the row lists of one claim do not overlap
+    and together make every row of the scenario and of the stored fixture (13 in one test, 34 in three, 35 in two); no list is
+    empty (an empty list would start every row)."""
+    needs, runs = _record_live(monkeypatch)
+    live = _live_tests()
+    assert collections.Counter(n.split("_")[3] for n in live) == {"13": 1, "34": 3, "35": 2}, sorted(live)
+    seen = collections.defaultdict(list)
+    for name, fn in live.items():
+        claim = "C-STAGE-" + name.split("_")[3]
+        n0, r0 = len(needs), len(runs)
+        fn(tmp_path)
+        assert needs[n0:] == [(QOS, None)], (name, needs[n0:])
+        assert len(runs) == r0 + 1, name
+        got = runs[-1]
+        assert (got["claim"], got["script"], got["tree"], got["judge"]) == (claim, QCS, None, None), (name, got)
+        assert got["steps_ok"] and got["acts_ok"], name
+        assert got["only"] is None or (isinstance(got["only"], list) and len(got["only"]) >= 1), (name, got["only"])
+        seen[claim] += [r["name"] for r in SCEN[claim]["rows"]] if got["only"] is None else got["only"]
+    assert sorted(seen) == sorted(SCEN)
+    for claim in sorted(SCEN):
+        names = [r["name"] for r in SCEN[claim]["rows"]]
+        assert len(set(names)) == len(names), claim
+        assert len(set(seen[claim])) == len(seen[claim]), (claim, "a row runs in two tests")
+        assert sorted(seen[claim]) == sorted(names), (claim, sorted(set(names) ^ set(seen[claim])))
+        assert [r["name"] for r in P.load(claim, LANE)["rows"]] == names, claim
+
+
+def _tree_with(tmp_path, name, *files):
+    """A folder that holds the named files, each empty: a tree of tools with some of them missing."""
+    d = tmp_path / name
+    d.mkdir()
+    for f in files:
+        (d / f).write_text("")
+    return str(d)
+
+
+def test_a_tree_without_qa_owner_or_without_qa_check_reads_red_with_the_name_of_the_missing_script_before_any_row_starts(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the live tests ask for both tools before a row starts: a tree with
+    no qa_owner.py fails with `script missing: qa_owner.py`, a tree with qa_owner.py and no qa_check.py fails with `script
+    missing: qa_check.py`, an empty tree fails on qa_owner.py first, and no world gets built in any of the three."""
+    cases = [("only-qc", (QCS,), QOS), ("only-qo", (QOS,), QCS), ("empty", (), QOS)]
+    for claim in sorted(SCEN):
+        for name, files, missing in cases:
+            tree = _tree_with(tmp_path, "tree-%s-%s" % (claim, name), *files)
+            run = tmp_path / ("run-%s-%s" % (claim, name))
+            run.mkdir()
+            with pytest.raises(AssertionError, match="script missing: " + re.escape(missing)):
+                _live(claim, run, tree=tree)
+            assert os.listdir(str(run)) == [], (claim, name, "a row started")
+
+
 # <<GUARDS: more below>>
 
 
