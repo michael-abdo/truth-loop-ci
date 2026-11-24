@@ -2991,6 +2991,211 @@ def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says
     assert {c[1] for c in cases} == {"c", "e", "f", "g"}
 
 
+def _swap(pairs):
+    """Put stand-ins under names in module dicts for one call; the list it returns undoes them (`_swap_back`)."""
+    old = [(d, n, d[n]) for d, n, _ in pairs]
+    for d, n, v in pairs:
+        d[n] = v
+    return old
+
+
+def _swap_back(old):
+    for d, n, v in reversed(old):
+        d[n] = v
+
+
+def test_claim_29_acts_prepare_in_the_docs_order_with_its_zones_and_compare_with_29a(tmp_path):
+    """@claim C-STAGE-29
+    the acts that measure claim 29 run PREP the way the doc's bullets write it: the command line of the doc's PREP
+    row, the first run under the no-write snapshot; 29d runs PREP again, once in each zone of its bullet, then the
+    fake driver in the bullet's mode and GS, then PREP once more, and each of its five fields says no to exactly the
+    runs that differ (bytes, not decoded text); the rows whose bullet names 29a's list (29c, 29e, 29g) compare with a
+    second REPO's G1 and PREP in the same scripts tree, read the check file from the REPO under test and hand the
+    sibling's own result to the reading; a sibling PREP that fails raises."""
+    doc = _doc()
+    # the words come from the doc, never from the acts: PREP's command line, the zones and the mode of 29d, the rows
+    # whose bullet names 29a's list
+    m = re.fullmatch(r"\| PREP \| `QO --repo REPO ([^`]+)` \|", _doc_line("| PREP | ", doc))
+    assert m, "the doc's PREP row changed its shape"
+    prep = m.group(1).split(" ")
+    assert prep == ["--slug", "acme", "prepare"], prep
+    bd = _doc_bullet(29, "d", doc)
+    zones = re.findall(r"TZ=([A-Za-z_]+(?:/[A-Za-z_]+)?)", bd)
+    mm = re.search(r"a second fake driver (\S+) and GS", bd)
+    assert zones == ["UTC", "Pacific/Auckland"] and mm and mm.group(1) == "all-ran", bd
+    mode = mm.group(1)
+    assert sorted(x for x in "abcdefg" if "29a's" in _doc_bullet(29, x, doc)) == ["c", "e", "g"], doc
+    cmp29 = ("c", "e", "g")
+    rows29 = {x: _row(29, "29" + x) for x in "abcdefg"}
+    variants = sorted(r["act"][1] for r in rows29.values() if r["act"][0] == "p29")
+    assert variants == ["a", "b", "c", "e", "f", "g"], variants
+    e29d = rows29["d"]["exp"]["fields"]
+    assert sorted(e29d) == ["after_rerun_equal", "all_exit_0", "rerun_green", "twice_equal", "tz_equal"], e29d
+    assert XACTS["p29"] is act_p29 and XACTS["p29d"] is act_p29d
+    G, KD, PD = globals(), K.__dict__, P.__dict__
+    # 29d: five PREP runs and the driver, GS and the run numbers between them, all stand-ins
+    GOOD, ODD = b"list \xff\n", b"list \xfe\n"  # equal text once decoded with "replace": only the bytes tell them apart
+    assert GOOD != ODD and GOOD.decode("utf-8", "replace") == ODD.decode("utf-8", "replace")
+    good = {"r1": (0, GOOD), "r2": (0, GOOD), "ru": (0, GOOD), "rn": (0, GOOD), "r3": (0, GOOD), "gs": 0,
+            "runs": [1, 2]}
+    cur, ev, made = {}, [], {}
+    label_of_zone = {zones[0]: "ru", zones[1]: "rn"}
+
+    def res_of(label, extra=False):
+        rc, out_b = cur[label]
+        r = K.Res(rc, out_b, b"")
+        if extra:
+            r.obs_extra = {"changed": {}, "fields": {}}
+            made["r1"] = r
+        return r
+
+    def observe_stub(w, args, with_repo=True, skip_mt=False, env=None):
+        ev.append(("observe", list(args), with_repo, skip_mt, env or None))
+        return res_of("r1", extra=True)
+
+    def qo_stub(w, args, with_repo=True, env=None):
+        key = tuple(sorted((env or {}).items()))
+        ev.append(("qo", list(args), with_repo, key))
+        zone = dict(key).get("TZ")
+        driven = any(e[0] == "driver" for e in ev)
+        return res_of(label_of_zone.get(zone) or ("r3" if driven else "r2"))
+
+    def driver_stub(w, mode="all-ran", over=None):
+        ev.append(("driver", mode, over))
+
+    def runs_stub(w):
+        return list(cur["runs"]) if any(e[0] == "driver" for e in ev) else [1]
+
+    def gs_stub():
+        ev.append(("gs",))
+        return K.Res(cur["gs"], b"", b"")
+
+    def gm_stub():
+        ev.append(("gm",))
+        return K.Res(0, b"", b"")
+
+    plain = ("qo", prep, True, ())
+    middle = sorted([plain] + [("qo", prep, True, (("TZ", z),)) for z in zones], key=repr)
+    cases = [
+        ("every run agrees", {}, ()),
+        # every PREP that fails fails with another non-zero code, so no reading of "exits 0" that tolerates some code passes
+        ("the first PREP fails", {"r1": (1, GOOD)}, ("all_exit_0",)),
+        ("the second PREP fails", {"r2": (2, GOOD)}, ("all_exit_0",)),
+        ("the PREP in the first zone fails", {"ru": (3, GOOD)}, ("all_exit_0",)),
+        ("the PREP in the second zone fails", {"rn": (4, GOOD)}, ("all_exit_0",)),
+        ("the PREP after the second driver run fails", {"r3": (255, GOOD)}, ("all_exit_0",)),
+        ("the second PREP prints other bytes", {"r2": (0, ODD)}, ("twice_equal",)),
+        ("the first zone prints other bytes", {"ru": (0, ODD)}, ("tz_equal",)),
+        ("the second zone prints other bytes", {"rn": (0, ODD)}, ("tz_equal",)),
+        ("both zones print the other bytes", {"ru": (0, ODD), "rn": (0, ODD)}, ("tz_equal",)),
+        ("the last PREP prints other bytes", {"r3": (0, ODD)}, ("after_rerun_equal",)),
+        ("the first PREP prints other bytes", {"r1": (0, ODD)}, ("twice_equal", "tz_equal", "after_rerun_equal")),
+        ("the second and the last PREP print the other bytes", {"r2": (0, ODD), "r3": (0, ODD)},
+         ("twice_equal", "after_rerun_equal")),
+        ("GS fails", {"gs": 1}, ("rerun_green",)),
+        ("GS fails with another code", {"gs": 2}, ("rerun_green",)),
+        ("GS fails with a third code", {"gs": 255}, ("rerun_green",)),
+        ("no RUN(2) after the driver", {"runs": [1]}, ("rerun_green",)),
+        ("RUN(3) but no RUN(2)", {"runs": [1, 3]}, ("rerun_green",)),
+    ]
+    undo = _swap([(G, "_observe", observe_stub), (G, "_qo_run", qo_stub), (KD, "fake_driver", driver_stub),
+                  (KD, "run_numbers", runs_stub)])
+    try:
+        for name, change, flips in cases:
+            cur.clear()
+            cur.update(good)
+            cur.update(change)
+            del ev[:]
+            r = act_p29d(types.SimpleNamespace(GS=gs_stub, GM=gm_stub))
+            assert len(ev) == 7 and ev[0] == ("observe", prep, True, False, None), (name, ev)
+            assert sorted(ev[1:4], key=repr) == middle, (name, ev)
+            assert ev[4:] == [("driver", mode, None), ("gs",), plain], (name, ev)
+            assert r is made["r1"], (name, "the act hands back the first run, the one under the no-write snapshot")
+            f = r.obs_extra["fields"]
+            assert sorted(f) == sorted(e29d), (name, f)
+            assert sorted(k for k in e29d if f[k] != e29d[k]) == sorted(flips), (name, f)
+    finally:
+        _swap_back(undo)
+    # 29a, 29b, 29c, 29e, 29f, 29g: one PREP, the reading of the list, and the sibling's list where the bullet names it
+    sibling = K.Res(0, b"the sibling's list\n", b"")
+    paths = {k: getattr(K.World, k) for k in ("CF", "SP", "DS", "CFG", "BR", "BJ", "RJ", "EJ", "RN", "MT", "QR")}
+
+    def read_stub(rel):
+        return ("bytes of " + rel).encode("utf-8")
+
+    world = types.SimpleNamespace(read=read_stub, **paths)
+
+    def observe2(w, args, with_repo=True, skip_mt=False, env=None):
+        ev.append(("observe", list(args), with_repo, skip_mt, env or None))
+        r = K.Res(0, b"the list\n", b"")
+        r.obs_extra = {"changed": {"c": 1}, "fields": {"pre": 1}}
+        made["r"] = r
+        return r
+
+    def sibling2(w, tag="base"):
+        ev.append(("sibling", w))
+        return sibling
+
+    def fields2(variant, r, cf_text, base=None):
+        ev.append(("fields29", variant, r, cf_text, base))
+        return {"var": variant}
+
+    undo = _swap([(G, "_observe", observe2), (G, "_sibling", sibling2), (G, "fields29", fields2)])
+    try:
+        for v in variants:
+            del ev[:]
+            r = act_p29(world, v)
+            kinds = [e[0] for e in ev]
+            assert kinds.count("observe") == 1 and kinds.count("fields29") == 1, (v, kinds)
+            assert next(e for e in ev if e[0] == "observe")[1:] == (prep, True, False, None), (v, ev)
+            fe = next(e for e in ev if e[0] == "fields29")
+            assert fe[1] == v and fe[2] is made["r"], (v, fe)
+            assert isinstance(fe[3], str) and fe[3] == "bytes of " + K.World.CF, (v, fe)
+            if v in cmp29:
+                sibs = [e for e in ev if e[0] == "sibling"]
+                assert len(sibs) == 1 and sibs[0][1] is world and fe[4] is sibling, (v, ev)
+            assert r is made["r"], (v, "the act hands back the run under the no-write snapshot")
+            assert r.obs_extra["fields"] == {"pre": 1, "var": v}, (v, r.obs_extra)
+            assert r.obs_extra["changed"] == {"c": 1}, (v, r.obs_extra)
+    finally:
+        _swap_back(undo)
+    # the sibling: a second REPO on CHECKS_A and the default config, G1 then PREP, in the scripts tree of the REPO under test
+    ref = K.make_world(str(tmp_path / "ref"))
+    main = types.SimpleNamespace(base=str(tmp_path / "main"), tree="tree-sentinel")
+    steps, listing = [], K.Res(0, b"list_sha256 " + b"0" * 64 + b"\n", b"")
+
+    def g1_stub(w2):
+        real = isinstance(w2, K.World)  # a stand-in for the REPO under test holds no check file to read
+        cfg = w2.read(w2.CFG) if real and w2.exists(w2.CFG) else None
+        steps.append(("g1", w2, w2.tree, w2.read(w2.CF) if real else None, cfg))
+
+    def prep_stub(w2):
+        steps.append(("prep", w2))
+        return listing
+
+    undo = _swap([(G, "st_g1", g1_stub), (PD, "qo_prep", prep_stub)])
+    try:
+        got = _sibling(main)
+    finally:
+        _swap_back(undo)
+    assert got is listing and [s[0] for s in steps] == ["g1", "prep"] and steps[0][1] is steps[1][1], steps
+    b2 = steps[0][1].base
+    assert b2 != main.base and not (b2 + os.sep).startswith(main.base + os.sep), "a second REPO beside the first"
+    assert not (main.base + os.sep).startswith(b2 + os.sep), "a second REPO beside the first"
+    assert steps[0][2] == "tree-sentinel", "the sibling runs the scripts of the REPO under test"
+    assert steps[0][3].decode("utf-8") == CHECKS_A and steps[0][3] == ref.read(ref.CF), "the sibling holds CHECKS_A"
+    assert steps[0][4] is not None and steps[0][4] == ref.read(ref.CFG), "the sibling holds the config of a default REPO"
+    for rc in (1, 2, 3, 255):
+        other = types.SimpleNamespace(base=str(tmp_path / ("other%d" % rc)), tree=None)
+        failed = K.Res(rc, b"", b"no")
+        undo = _swap([(G, "st_g1", lambda w2: None), (PD, "qo_prep", lambda w2: failed)])
+        try:
+            with pytest.raises(AssertionError):
+                _sibling(other)
+        finally:
+            _swap_back(undo)
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
