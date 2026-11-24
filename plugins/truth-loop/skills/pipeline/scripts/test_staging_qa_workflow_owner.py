@@ -2087,9 +2087,9 @@ def t_wait(mt=SIM_MT2, owner=LIST):
     return sim_T(e_front(False) + [dict(WAITING)], "mike-test", probes() + [prepare_call()], {}, owner, mt)
 
 
-def t_pass(rid=7, mt=SIM_MT, cf=SIM_CF, ring2=None, first=None, prev=None):
+def t_pass(rid=7, mt=SIM_MT, cf=SIM_CF, ring2=None, first=None, ids=(3, 4, 5)):
     """A later call that finds a pick for every id: one ring-2 gate, one new passing row."""
-    ents = e_front(False) + [en("mike-test", rid, "pass")]
+    ents = e_front(False, ids) + [en("mike-test", rid, "pass")]
     rows = {"mike-test": [rw(rid, "pass", first or r2first(cf), [(CFREL, cf), (BJREL, SIM_BJ), (MTREL, K.sha(mt))])]}
     return sim_T(ents, None, probes() + [prepare_call(), ring2_call(ring2)], rows, None, mt, cf)
 
@@ -2311,7 +2311,7 @@ def r42e():
 
 def x42f():
     cf2 = SIM_CF2
-    ents = [en("spec", 1, "pass", True), en("spec-inspection", 2, "pass", True)] + e_front(True, (9, 10, 11))[2:] + [dict(WAITING)]
+    ents = e_front(True, (9, 10, 11), cached_base=True) + [dict(WAITING)]
     T3 = sim_T(ents, "mike-test", calls_front(), dict(rows_front(cf2, (9, 10, 11), spec=False)), sim_list(word="reads"), None, cf2)
     return {"calls": [t1(), t_pass(7, SIM_MT), T3], "x": {"prep": LIST, "lh1": LIST_H, "mt_written": SIM_MT, "stale": dict(STALE_X)}}
 
@@ -2337,4 +2337,176 @@ def r42f():
         ("prepare call before the new staging gate after a change", "a prepare call comes before the new staging gate", order),
         ("prepare wrote a row", "rows written by that prepare call", wrote),
         ("no new staging gate after the reword", "no new staging gate after the reword", nogate),
+    ])
+
+
+# ---- C-STAGE-43: the stored rows --------------------------------------------------------------------------------------
+MUT43 = ["red row returned as waiting_for_owner", "red row returned as pass", "red row returned as stopped_at null",
+         "error names the first red id only", "error names a passing id", "owner_fail id dropped from error",
+         "ring 2 stops at the first red id", "cached entry hides the new row on a plain rerun",
+         "false-positive block keyed on build_id", "block no change lifts", "staging rerun over the failed ids only",
+         "block keyed on the check file alone", "old picks accepted after a check-file change"]
+SIM_BJ2, LIST_H2 = K.sha("build.json of the redeploy"), LIST_B.rstrip("\n").split("\n")[-1].split()[1]
+
+
+def mt_of(pairs):
+    """An MT text of the sim: one pick line per (id, answer)."""
+    return "".join('{"id":"%s","answer":"%s"}\n' % (i, a) for i, a in pairs)
+
+
+SIM_PICKS = {"43a": mt_of([("QA-ACME-01", "pass"), ("QA-ACME-02", "fail"), ("QA-ACME-03", "pass")]),
+             "43b": mt_of([("QA-ACME-01", "fail"), ("QA-ACME-02", "fail"), ("QA-ACME-03", "pass")]),
+             "43c": mt_of([("QA-ACME-03", "pass"), ("QA-ACME-02", "fail"), ("QA-ACME-01", "fail")])}
+
+
+def red_err(kinds):
+    """The error text of a red mike-test entry: each red id once, with the finding that names it."""
+    return "mike-test: " + "; ".join("%s %s" % (i, k) for i, k in sorted(kinds.items()))
+
+
+def build_call(ex=0):
+    return cl("relay", " ".join(py("qa_check.py", "--build", "--commit", "abcdef1")), ex=ex)
+
+
+def t_red(name, rid=7, ids=(3, 4, 5), cf=SIM_CF):
+    """A later call whose picks hold red ids: one failed ring-2 row, the entry that names it, the staging verdict read cached."""
+    kinds, pf = RED[name]
+    mt = SIM_PICKS[name]
+    ents = e_front(False, ids) + [en("mike-test", rid, "fail", False, red_err(kinds))]
+    lines = ["%s %s" % (k, i) for i, k in sorted(kinds.items())]
+    rows = {"mike-test": [rw(rid, "fail", r2first(cf, *pf), [(CFREL, cf), (BJREL, SIM_BJ), (MTREL, K.sha(mt))], lines)]}
+    return sim_T(ents, "mike-test", probes() + [prepare_call(), ring2_call()], rows, None, mt, cf)
+
+
+def x43(name, *more):
+    return {"calls": [t1(), t_red(name)] + list(more), "x": {"prep": LIST, "lh1": LIST_H, "mt_written": SIM_PICKS[name]}}
+
+
+def on(i, f):
+    """An edit of call i (0-based) of a stored X."""
+    return lambda X: f(X["calls"][i])
+
+
+def r43abc():
+    def last(T):
+        return T["returned"]["phases"][-1]
+
+    def as_waiting(T):
+        T["returned"]["phases"][-1] = dict(WAITING)
+
+    def as_pass(T):
+        last(T).update(status="pass", error=None)
+        T["returned"]["stopped_at"] = None
+
+    def only_first(T):
+        last(T).update(error=red_err({"QA-ACME-01": "false_positive"}))
+        T["rows"]["mike-test"][0]["lines"] = T["rows"]["mike-test"][0]["lines"][:1]
+
+    def err(T, kinds):
+        last(T).update(error=red_err(kinds))
+
+    return [
+        row("43a", x43("43a"), [
+            ("red row returned as waiting_for_owner", "the mike-test entry status", on(1, as_waiting)),
+            ("red row returned as pass", "the mike-test entry status", on(1, as_pass)),
+            ("red row returned as stopped_at null", "stopped_at", on(1, lambda T: T["returned"].update(stopped_at=None))),
+            ("error names a passing id", "ids found in the entry's error",
+             on(1, lambda T: err(T, {"QA-ACME-01": "false_positive", "QA-ACME-02": "false_positive"}))),
+            ("error names no red id", "ids found in the entry's error", on(1, lambda T: last(T).update(error="mike-test: red"))),
+            ("the staging verdict read fresh again", "driver steps", on(1, lambda T: T["calls"].insert(0, cl("driver", marks=[MARKS[2]])))),
+        ]),
+        row("43b", x43("43b"), [
+            ("error names the first red id only", "ids found in the entry's error",
+             on(1, lambda T: err(T, {"QA-ACME-01": "false_positive"}))),
+            ("ring 2 stops at the first red id", "finding lines", on(1, lambda T: T["rows"]["mike-test"][0].update(lines=T["rows"]["mike-test"][0]["lines"][:1]))),
+        ]),
+        row("43c", x43("43c"), [
+            ("owner_fail id dropped from error", "ids found in the entry's error", on(1, lambda T: err(T, {"QA-ACME-02": "false_positive"}))),
+            ("owner_fail finding line dropped", "finding lines", on(1, lambda T: T["rows"]["mike-test"][0].update(lines=["false_positive QA-ACME-02"]))),
+        ]),
+    ]
+
+
+def r43d():
+    def hide(T):
+        T["calls"] = [c for c in T["calls"] if c["cmd"] != " ".join(RING2)]
+        T["rows"]["mike-test"], T["delta"]["mike-test"] = [], 0
+        ent_of(T, "mike-test").update(row_id=7, skipped=True)
+
+    return row("43d", x43("43a", t_red("43a", rid=8)), [("cached entry hides the new row on a plain rerun", "call 3: mike-test rows written", on(2, hide))])
+
+
+def t_block(ids=(3, 4, 5), rid=15, cf=SIM_CF, bj=SIM_BJ2):
+    """A call after a red ring-2 row with nothing changed but the build: the staging gate reads the false-positive block."""
+    ents = e_front(False, ids)[:5] + [en("staging", rid, "fail")]
+    calls = probes()[:2] + [build_call(), cl("build-read", marks=[MARKS[3]]), cl("driver", marks=[MARKS[2]]),
+                            gate_call("staging", GS_INS, py("qa_check.py", "--ring", "1"))]
+    rows = {"staging": [rw(rid, "fail", "no_verdict false_positive_unaddressed QA-ACME-02", [(CFREL, cf), (BJREL, bj), (RJREL, SIM_RJ)])]}
+    return sim_T(ents, "staging", calls, rows, None, SIM_PICKS["43a"], cf, bj)
+
+
+def t_lifted(ids=(3, 4, 5), rid=15, cf=SIM_CF, bj=SIM_BJ2):
+    """A call after a red ring-2 row and a change the block names: the staging gate passes, the run waits for the owner again."""
+    ents = e_front(False, ids)[:5] + [en("staging", rid, "pass"), dict(WAITING)]
+    calls = probes()[:2] + [build_call(), cl("build-read", marks=[MARKS[3]]), cl("driver", marks=[MARKS[2]]),
+                            gate_call("staging", GS_INS, py("qa_check.py", "--ring", "1")), prepare_call()]
+    rows = {"staging": [rw(rid, "pass", r1first(cf), [(CFREL, cf), (BJREL, bj), (RJREL, SIM_RJ)])]}
+    return sim_T(ents, "mike-test", calls, rows, LIST, SIM_PICKS["43a"], cf, bj)
+
+
+def r43e():
+    def lifted(X):
+        X["calls"][2] = t_lifted()
+
+    return row("43e", x43("43a", t_block()), [("false-positive block keyed on build_id", "the staging row status", lifted)])
+
+
+def x43f():
+    cf2 = SIM_CF2
+    ents = e_front(True, (9, 10, 11), cached_base=True) + [dict(WAITING)]
+    T3 = sim_T(ents, "mike-test", calls_front(), rows_front(cf2, (9, 10, 11), spec=False), LIST_B, SIM_PICKS["43a"], cf2)
+    T4 = t_pass(13, SIM_MT, cf2, ids=(9, 10, 11))
+    X = x43("43a", T3, T4)
+    X["x"].update(lh2=LIST_H2, all_mt3=["fail"])
+    return X
+
+
+def r43f():
+    def blocked(X):
+        T = X["calls"][2]
+        ent_of(T, "staging").update(status="fail")
+        T["rows"]["staging"][0].update(status="fail", first="no_verdict false_positive_unaddressed QA-ACME-02")
+        T["returned"]["stopped_at"] = "staging"
+        drop_ent(T, "mike-test")
+
+    def old_picks(X):
+        T = X["calls"][2]
+        T["returned"]["stopped_at"] = None
+        T["returned"]["phases"][-1] = en("mike-test", 12, "pass")
+        T["calls"].append(ring2_call())
+        T["rows"]["mike-test"] = [rw(12, "pass", r2first(SIM_CF2), [(CFREL, SIM_CF2), (BJREL, SIM_BJ), (MTREL, K.sha(SIM_PICKS["43a"]))])]
+        T["delta"]["mike-test"] = 1
+        X["x"]["all_mt3"] = ["fail", "pass"]
+
+    return row("43f", x43f(), [
+        ("block no change lifts", "the staging row status", blocked),
+        ("staging rerun over the failed ids only", "the ids RJ lists", on(2, lambda T: T["files"].update(rj_ids=["QA-ACME-02"]))),
+        ("old picks accepted after a check-file change", "a mike-test row of status pass stands in the ledger", old_picks),
+        ("old picks accepted, the run goes on", "call 3: stopped_at", old_picks),
+        ("the new list reads like the first", "list_sha256 of PREP on the new file", lambda X: X["x"].update(lh2=LIST_H)),
+    ])
+
+
+def r43g():
+    def blocked(X):
+        X["calls"][2] = t_block()
+
+    def cached(T):
+        T["rows"]["staging"], T["delta"]["staging"] = [], 0
+        T["calls"] = [c for c in T["calls"] if c["kind"] != "driver"]
+        ent_of(T, "staging").update(skipped=True, row_id=5)
+
+    return row("43g", x43("43a", t_lifted()), [
+        ("block no change lifts", "the staging row status", blocked),
+        ("block keyed on the check file alone", "driver steps", on(2, cached)),
     ])
