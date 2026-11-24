@@ -1,0 +1,3481 @@
+{
+ "claim": "C-STAGE-12",
+ "lane": "qa-ring1",
+ "mutants": [
+  "check-hash-before-id-set",
+  "ids-as-sets",
+  "file-hash-from-header-only",
+  "ch-from-results-line",
+  "last-bad-id-named",
+  "id-set-before-file-hash",
+  "check-hash-before-file-hash",
+  "refuses-everything"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "id-set-before-file-hash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12a",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rjh",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "id-set-before-file-hash",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict file_hash",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12a-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rjh",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-before-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12b",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-before-id-set",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12b-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-before-file-hash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12c",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rjh",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "check-hash-before-file-hash",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict file_hash",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12c-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rjh",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-line-passes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12d-1",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12d-1-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "drop",
+     "QA-ACME-03"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "added-line-passes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12d-2",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "copy",
+     "QA-ACME-03",
+     "QA-ACME-99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12d-2-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "copy",
+     "QA-ACME-03",
+     "QA-ACME-99"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ids-as-sets",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_setx\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict id_set"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12d-3",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "dup",
+     "QA-ACME-02"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "ids-as-sets",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict id_set",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict id_set\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12d-3-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjx",
+     "dup",
+     "QA-ACME-02"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-from-results-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=ff2311dee706\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-02"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12e",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "expect_text = \"The status says Paid.\"",
+       "expect_text = \"The status reads Paid.\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-02",
+     "check_sha256",
+     "@PIN:CH2@"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-from-results-line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=ff2311dee706\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict check_hash QA-ACME-02",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-02\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12e-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "expect_text = \"The status says Paid.\"",
+       "expect_text = \"The status reads Paid.\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-02",
+     "check_sha256",
+     "@PIN:CH2@"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "last-bad-id-named",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-03\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "ch-from-results-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12f",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rj",
+     "QA-ACME-03",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "last-bad-id-named",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-03\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict check_hash QA-ACME-01",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict check_hash QA-ACME-01\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12f-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rj",
+     "QA-ACME-03",
+     "check_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "file-hash-from-header-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "12g",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "file-hash-from-header-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict file_hash",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "12g-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "refuses-everything",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 82,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "findings_none": true,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "12z",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "refuses-everything",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict file_hash\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "xqa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 1
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 0,
+    "gp": {
+     "checker.exit": 0,
+     "exit": 0,
+     "ok": true,
+     "status": "pass"
+    },
+    "report_first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05",
+    "row": {
+     "status": "pass"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "name": "12z-gs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  }
+ ]
+}

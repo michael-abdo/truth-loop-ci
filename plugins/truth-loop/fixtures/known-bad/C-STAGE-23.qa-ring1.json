@@ -1,0 +1,1240 @@
+{
+ "claim": "C-STAGE-23",
+ "lane": "qa-ring1",
+ "mutants": [
+  "no-evidence-on-listing-only",
+  "pass-as-n-minus-findings",
+  "evidence-hash-not-compared",
+  "observed-missing-skipped-when-hashes-agree",
+  "blocked-counted-in-fail",
+  "manifest-one-way",
+  "manifest-one-way-reverse",
+  "readback-not-required",
+  "blocked-not-counted",
+  "sha-from-another-file",
+  "counts-capped-at-three"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "no-evidence-on-listing-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-01\n",
+      "out_bytes": 84,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nno_evidence QA-ACME-01\n",
+      "out_bytes": 85,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-01\nbad_check QA-ACME-02\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-01\n",
+      "out_bytes": 84,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-01",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_contains": [
+     "no_evidence QA-ACME-01"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-01\n",
+      "out_bytes": 84,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23a",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/run-1/QA-ACME-01.png"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "pass-as-n-minus-findings",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=2 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 114,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "evidence-hash-not-compared",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\n",
+      "out_bytes": 89,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 114,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 115,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 86,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-1-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\n",
+      "out_bytes": 89,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\nbad_check QA-ACME-02\n",
+      "out_bytes": 135,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 114,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-01",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_contains": [
+     "observed_missing QA-ACME-01",
+     "evidence_hash QA-ACME-01"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-01\nevidence_hash QA-ACME-01\n",
+      "out_bytes": 114,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23b",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-1/QA-ACME-01.txt",
+     "Order total: 999\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "observed-missing-skipped-when-hashes-agree",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-02\n",
+      "out_bytes": 89,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nobserved_missing QA-ACME-02\n",
+      "out_bytes": 90,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-02\nbad_check QA-ACME-99\n",
+      "out_bytes": 110,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-02\nbad_check QA-ACME-01\n",
+      "out_bytes": 110,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-02\n",
+      "out_bytes": 89,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-02",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_exact": [
+     "observed_missing QA-ACME-02"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nobserved_missing QA-ACME-02\n",
+      "out_bytes": 89,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23c",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "liar"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "blocked-counted-in-fail",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nblocked QA-ACME-02\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\n",
+      "out_bytes": 80,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05x\nblocked QA-ACME-02\n",
+      "out_bytes": 81,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\nbad_check QA-ACME-99\n",
+      "out_bytes": 101,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_exact": [
+     "blocked QA-ACME-02"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23d",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "manifest-one-way",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-01\n",
+      "out_bytes": 97,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nevidence_not_in_manifest QA-ACME-01\n",
+      "out_bytes": 98,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-01\nbad_check QA-ACME-02\n",
+      "out_bytes": 118,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-01\n",
+      "out_bytes": 97,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-01",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_contains": [
+     "evidence_not_in_manifest QA-ACME-01"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-01\n",
+      "out_bytes": 97,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23e-1",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-1/extra.png"
+    ],
+    [
+     "ejx",
+     "add",
+     "QA-ACME-01",
+     ".truth/qa/acme/staging/run-1/extra.png"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "manifest-one-way-reverse",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-03\n",
+      "out_bytes": 97,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nevidence_not_in_manifest QA-ACME-03\n",
+      "out_bytes": 98,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-03\nbad_check QA-ACME-01\n",
+      "out_bytes": 118,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-03\n",
+      "out_bytes": 97,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-03",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_contains": [
+     "evidence_not_in_manifest QA-ACME-03"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nevidence_not_in_manifest QA-ACME-03\n",
+      "out_bytes": 97,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23e-2",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "ejx",
+     "drop",
+     ".truth/qa/acme/staging/run-1/QA-ACME-03.txt"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "readback-not-required",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-03\n",
+      "out_bytes": 84,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nno_evidence QA-ACME-03\n",
+      "out_bytes": 85,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-03\nbad_check QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-03\n",
+      "out_bytes": 84,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-03",
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_contains": [
+     "no_evidence QA-ACME-03"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nno_evidence QA-ACME-03\n",
+      "out_bytes": 84,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23f",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "lnx",
+     "drop",
+     "QA-ACME-03",
+     "readback"
+    ],
+    [
+     "ejx",
+     "drop",
+     ".truth/qa/acme/staging/run-1/QA-ACME-03.txt"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "blocked-counted-in-fail",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=2 blocked=0 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "blocked-not-counted",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=0 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05x\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 106,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\nbad_check QA-ACME-99\n",
+      "out_bytes": 126,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_exact": [
+     "blocked QA-ACME-02",
+     "expect_failed QA-ACME-01"
+    ],
+    "first": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=1 fail=1 blocked=1 sha=dc5381ca0a05\nblocked QA-ACME-02\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "23g",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02",
+     {
+      "QA-ACME-01": {
+       "observed": {
+        "total": "119.00"
+       },
+       "readback": "Order total: 119.00"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "sha-from-another-file",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 63,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "counts-capped-at-three",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=12 pass=3 fail=0 blocked=0 sha=f7c4d4e80a81\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81\n",
+      "out_bytes": 63,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81x\n",
+      "out_bytes": 64,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81\nbad_check QA-ACME-99\n",
+      "out_bytes": 84,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81\n",
+      "out_bytes": 63,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_none": true,
+    "first": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=12 pass=12 fail=0 blocked=0 sha=f7c4d4e80a81\n",
+      "out_bytes": 63,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "23h",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "cftext",
+     "cf12"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  }
+ ]
+}
