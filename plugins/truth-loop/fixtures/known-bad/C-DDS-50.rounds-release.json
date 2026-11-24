@@ -933,11 +933,45 @@
    "setup": "G4, release under the audit wrapper",
    "test": "test_50g_release_opens_no_socket",
    "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50h": {
+   "good": {
+    "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+    "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+    "rc": 0
+   },
+   "judge": "j50h",
+   "kw": {},
+   "red_answers": [
+    {
+     "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "rc": 1
+    },
+    {
+     "ann": null,
+     "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "rc": 0
+    },
+    {
+     "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "bob": "Packet for bob: no conflict is listed.",
+     "rc": 0
+    }
+   ],
+   "red_labels": [
+    "release exits 1 where 0 belongs",
+    "ann's file does not exist",
+    "bob's file does not hold CFL-01"
+   ],
+   "setup": "G4 up to its grade, conflict CFL-01 on VAL-ann-01 and VAL-bob-01 set to send, full DC, then release",
+   "test": "test_50h_a_for_review_conflict_puts_its_id_in_both_files",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
   }
  },
  "claim": "C-DDS-50",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "release",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "a stakeholder file missing a part (question, yes / no / question, intent, concern, picture)",
@@ -998,7 +1032,8 @@
     "50d",
     "50e",
     "50f",
-    "50g"
+    "50g",
+    "50h"
    ]
   },
   {
@@ -1008,6 +1043,13 @@
     "50a",
     "50b",
     "50e"
+   ]
+  },
+  {
+   "fault": "release writes a for-review conflict into one person's file only",
+   "name": "conflict-one-file",
+   "rows": [
+    "50h"
    ]
   }
  ],

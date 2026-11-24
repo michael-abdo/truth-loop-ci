@@ -653,7 +653,7 @@
  },
  "claim": "C-DDS-45",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "rounds-b",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "owner reported before ready",

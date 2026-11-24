@@ -303,7 +303,7 @@
  },
  "claim": "C-DDS-46",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "rounds-b",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "a page that differs from the starter",
