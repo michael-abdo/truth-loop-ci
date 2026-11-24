@@ -1,0 +1,954 @@
+{
+  "claim": "C-DDS-03",
+  "lane": "cli",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "clauses": [
+    "Two stdout lines",
+    "non-JSON",
+    "a missing key",
+    "`ok` true with exit 1",
+    "`exit` 0 on a process exit 1",
+    "an exit code of 3 or more",
+    "a Traceback",
+    "a failing DC group run that leaves the result file as it was"
+  ],
+  "why": "The shared exit contract is a pure judge over each call's exit, stdout and stderr, and the result file is read from disk, so planted Answers of every bad shape must read red and the plain shapes must read green.",
+  "rows": [
+    "03a",
+    "03b",
+    "03c",
+    "03d",
+    "03e"
+  ],
+  "cases": {
+    "03a": {
+      "setup": "the repo built through the G0 to G7 flow, every call of the flow kept with its exit code and output",
+      "call": "read every call of the flow one by one: the Answer line, its exit and ok keys, the process exit",
+      "twin": "the flow's own calls that exit 0 and 1 with a clean Answer stand as the clean side of each bad Answer",
+      "expected": "each Answer holds one line; exit equals the process exit; ok equals (exit == 0); the flow holds 30 or more calls",
+      "green": [
+        {
+          "name": "36 calls over the five scripts, every Answer clean",
+          "judge": "flow",
+          "n": 36
+        },
+        {
+          "name": "40 calls, the last five exit 1 with ok false",
+          "judge": "flow",
+          "n": 40,
+          "codes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "ok true beside exit 1",
+          "judge": "flow",
+          "plant": {
+            "at": 7,
+            "code": 1,
+            "out": "{\"ok\": true, \"exit\": 1}\n",
+            "err": ""
+          },
+          "fault": "ok True with exit 1"
+        },
+        {
+          "name": "exit 0 in the Answer beside process exit 1",
+          "judge": "flow",
+          "plant": {
+            "at": 7,
+            "code": 1,
+            "out": "{\"ok\": false, \"exit\": 0}\n",
+            "err": ""
+          },
+          "fault": "the Answer says exit 0, the process exit 1"
+        },
+        {
+          "name": "two Answer lines",
+          "judge": "flow",
+          "plant": {
+            "at": 2,
+            "code": 0,
+            "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+            "err": ""
+          },
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "a plain word on stdout",
+          "judge": "flow",
+          "plant": {
+            "at": 3,
+            "code": 0,
+            "out": "done\n",
+            "err": ""
+          },
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "an Answer with no exit key",
+          "judge": "flow",
+          "plant": {
+            "at": 4,
+            "code": 0,
+            "out": "{\"ok\": true}\n",
+            "err": ""
+          },
+          "fault": "the Answer has no integer exit"
+        },
+        {
+          "name": "an Answer with no ok key",
+          "judge": "flow",
+          "plant": {
+            "at": 4,
+            "code": 0,
+            "out": "{\"exit\": 0}\n",
+            "err": ""
+          },
+          "fault": "the Answer has no boolean ok"
+        },
+        {
+          "name": "ok written as the string true",
+          "judge": "flow",
+          "plant": {
+            "at": 5,
+            "code": 0,
+            "out": "{\"ok\": \"true\", \"exit\": 0}\n",
+            "err": ""
+          },
+          "fault": "the Answer has no boolean ok"
+        },
+        {
+          "name": "exit 3 in the flow",
+          "judge": "flow",
+          "plant": {
+            "at": 6,
+            "code": 3,
+            "out": "",
+            "err": ""
+          },
+          "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "a Traceback on stderr of an exit 0 call",
+          "judge": "flow",
+          "plant": {
+            "at": 4,
+            "code": 0,
+            "out": "{\"ok\": true, \"exit\": 0}\n",
+            "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+          },
+          "fault": "stderr holds Traceback"
+        },
+        {
+          "name": "one script never called",
+          "judge": "flow",
+          "skip": "SP",
+          "fault": "the flow never calls source_pin.py"
+        },
+        {
+          "name": "a flow of 20 calls",
+          "judge": "flow",
+          "n": 20,
+          "fault": "the flow holds only 20 calls"
+        },
+        {
+          "name": "every call exits 1",
+          "judge": "flow",
+          "n": 36,
+          "codes": [
+            1
+          ],
+          "fault": "fewer than 30 calls of the flow exited 0"
+        }
+      ]
+    },
+    "03b": {
+      "setup": "G2 built, then `CO value add --handle zed --text <nonce> --cite S-02#L1-2` with a handle the config lacks",
+      "call": "the refused call: read its exit, its one Answer line and the snapshot of the repo",
+      "twin": "the same call with the handle ann exits 0",
+      "expected": "exit 1; one Answer with ok false and exit 1; nothing written; the twin exits 0",
+      "green": [
+        {
+          "name": "exit 1, one refusal Answer, the snapshot unchanged",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with the handle ann exits 0 with one Answer",
+          "judge": "twin_refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "ok true beside exit 1",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": true, \"exit\": 1}\n",
+          "err": "",
+          "fault": "ok True with exit 1"
+        },
+        {
+          "name": "a constant {ok: true} Answer",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": true}\n",
+          "err": "",
+          "fault": "the Answer has no integer exit"
+        },
+        {
+          "name": "exit 0 in the Answer beside process exit 1",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 0}\n",
+          "err": "",
+          "fault": "the Answer says exit 0, the process exit 1"
+        },
+        {
+          "name": "the refused call exits 0",
+          "judge": "refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 1"
+        },
+        {
+          "name": "the refused call exits 2",
+          "judge": "refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown handle zed\n",
+          "fault": "exit 2, wanted 1"
+        },
+        {
+          "name": "the refused call exits 3",
+          "judge": "refusal",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "two Answer lines",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "a Traceback beside exit 1",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "stderr holds Traceback"
+        },
+        {
+          "name": "the refused call writes a file",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the twin exits 1 as well",
+          "judge": "twin_refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "the twin exits 1, wanted 0"
+        },
+        {
+          "name": "the twin exits 2",
+          "judge": "twin_refusal",
+          "code": 2,
+          "out": "",
+          "err": "usage: x\n",
+          "fault": "the twin exits 2, wanted 0"
+        }
+      ]
+    },
+    "03c": {
+      "setup": "G1 built, then one byte of `.truth/sources/S-02.txt` changed",
+      "call": "`DC --only sources`, then read the result file on disk (never the Answer) for groups.sources.ok",
+      "twin": "the byte restored: `DC --only sources` exits 0 and the file holds true",
+      "expected": "exit 1 with ok false and exit 1; the result file holds groups.sources.ok false; after the twin it holds true",
+      "green": [
+        {
+          "name": "DC --only sources exits 1 with one refusal Answer",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        },
+        {
+          "name": "the failing run left groups.sources.ok false",
+          "judge": "sources_ok",
+          "result": {
+            "schema": "truth-design-check/1",
+            "at": "2026-01-02T03:04:05Z",
+            "groups": {
+              "sources": {
+                "ok": false,
+                "fingerprint": "abababababababababababababababababababababababababababababababab"
+              }
+            }
+          },
+          "want": false
+        },
+        {
+          "name": "the clean rerun left groups.sources.ok true",
+          "judge": "sources_ok",
+          "result": {
+            "schema": "truth-design-check/1",
+            "at": "2026-01-02T03:04:05Z",
+            "groups": {
+              "sources": {
+                "ok": true,
+                "fingerprint": "abababababababababababababababababababababababababababababababab"
+              }
+            }
+          },
+          "want": true
+        },
+        {
+          "name": "the twin run exits 0 with one Answer",
+          "judge": "step",
+          "args": {
+            "want": 0
+          },
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the failing run left the result file as it was (still true)",
+          "judge": "sources_ok",
+          "result": {
+            "schema": "truth-design-check/1",
+            "at": "2026-01-02T03:04:05Z",
+            "groups": {
+              "sources": {
+                "ok": true,
+                "fingerprint": "abababababababababababababababababababababababababababababababab"
+              }
+            }
+          },
+          "want": false,
+          "fault": "the result file holds groups.sources.ok True, wanted false"
+        },
+        {
+          "name": "the failing run wrote no result file",
+          "judge": "sources_ok",
+          "result": {},
+          "want": false,
+          "fault": "the result file holds groups.sources.ok None, wanted false"
+        },
+        {
+          "name": "the failing run wrote the string false",
+          "judge": "sources_ok",
+          "result": {
+            "schema": "truth-design-check/1",
+            "at": "2026-01-02T03:04:05Z",
+            "groups": {
+              "sources": {
+                "ok": "false",
+                "fingerprint": "abababababababababababababababababababababababababababababababab"
+              }
+            }
+          },
+          "want": false,
+          "fault": "the result file holds groups.sources.ok 'false', wanted false"
+        },
+        {
+          "name": "the failing run wrote the verdict under another group",
+          "judge": "sources_ok",
+          "result": {
+            "groups": {
+              "register": {
+                "ok": false,
+                "fingerprint": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+              }
+            }
+          },
+          "want": false,
+          "fault": "the result file holds groups.sources.ok None, wanted false"
+        },
+        {
+          "name": "the clean rerun left false",
+          "judge": "sources_ok",
+          "result": {
+            "schema": "truth-design-check/1",
+            "at": "2026-01-02T03:04:05Z",
+            "groups": {
+              "sources": {
+                "ok": false,
+                "fingerprint": "abababababababababababababababababababababababababababababababab"
+              }
+            }
+          },
+          "want": true,
+          "fault": "the result file holds groups.sources.ok False, wanted true"
+        },
+        {
+          "name": "DC --only sources exits 0 on the changed byte",
+          "judge": "refusal",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 1"
+        },
+        {
+          "name": "a constant {ok: true} Answer beside exit 1",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": true}\n",
+          "err": "",
+          "fault": "the Answer has no integer exit"
+        },
+        {
+          "name": "ok true beside exit 1",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": true, \"exit\": 1}\n",
+          "err": "",
+          "fault": "ok is not false"
+        },
+        {
+          "name": "the failing run writes a stray file",
+          "judge": "refusal",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the twin run exits 1",
+          "judge": "step",
+          "args": {
+            "want": 0
+          },
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "fault": "exit 1, wanted 0"
+        }
+      ]
+    },
+    "03d": {
+      "setup": "the sweep: the G0 to G7 flow, one refused call, and the usage faults of every script, plus the exit of every call any earlier test made",
+      "call": "collect every exit code of the sweep and of the run",
+      "twin": "the sweep itself must reach exit 0, exit 1 and exit 2, so a run that never refuses reads red",
+      "expected": "no code outside 0, 1 and 2; every script shows both 0 and 2; the sweep shows 0, 1 and 2",
+      "green": [
+        {
+          "name": "30 calls over the exits 0, 1 and 2",
+          "judge": "exits",
+          "n": 30
+        },
+        {
+          "name": "30 calls and the run's exit set {0, 1, 2}",
+          "judge": "exits",
+          "n": 30,
+          "exits": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "one call exits 3",
+          "judge": "exits",
+          "n": 30,
+          "plant": {
+            "at": 3,
+            "code": 3,
+            "out": "",
+            "err": ""
+          },
+          "fault": "exit codes outside 0, 1 and 2 appeared"
+        },
+        {
+          "name": "one call exits 137",
+          "judge": "exits",
+          "n": 30,
+          "plant": {
+            "at": 0,
+            "code": 137,
+            "out": "",
+            "err": ""
+          },
+          "fault": "exit codes outside 0, 1 and 2 appeared"
+        },
+        {
+          "name": "an earlier test saw exit 4",
+          "judge": "exits",
+          "n": 30,
+          "exits": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "fault": "exit codes outside 0, 1 and 2 appeared"
+        },
+        {
+          "name": "the sweep never reaches exit 1",
+          "judge": "exits",
+          "n": 30,
+          "codes": [
+            0,
+            2
+          ],
+          "fault": "no call of the sweep exited 1"
+        },
+        {
+          "name": "the sweep never reaches exit 2",
+          "judge": "exits",
+          "n": 30,
+          "codes": [
+            0,
+            1
+          ],
+          "fault": "no call of the sweep exited 2"
+        },
+        {
+          "name": "one script never appears",
+          "judge": "exits",
+          "n": 30,
+          "skip": "RV",
+          "fault": "design_review.py: the sweep saw the exit codes []"
+        }
+      ]
+    },
+    "03e": {
+      "setup": "the same sweep as row 03d, plus every call any earlier test of the run made",
+      "call": "search stdout and stderr of every call for the word Traceback",
+      "twin": "the sweep itself must reach every script with an exit 0 or 1, so a script that fails to start reads red",
+      "expected": "no Traceback in any call; the sweep holds 100 or more calls; every script answers with exit 0 or 1",
+      "green": [
+        {
+          "name": "120 calls over exits 0 and 2, none holds a Traceback",
+          "judge": "traces",
+          "n": 120
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a Traceback on stderr of an exit 2 call",
+          "judge": "traces",
+          "n": 120,
+          "plant": {
+            "at": 5,
+            "code": 2,
+            "out": "",
+            "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+          },
+          "fault": "Traceback appeared in"
+        },
+        {
+          "name": "a Traceback on stderr of an exit 0 call",
+          "judge": "traces",
+          "n": 120,
+          "plant": {
+            "at": 6,
+            "code": 0,
+            "out": "{\"ok\": true, \"exit\": 0}\n",
+            "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+          },
+          "fault": "Traceback appeared in"
+        },
+        {
+          "name": "a Traceback on stdout",
+          "judge": "traces",
+          "n": 120,
+          "plant": {
+            "at": 7,
+            "code": 1,
+            "out": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+            "err": ""
+          },
+          "fault": "Traceback appeared in"
+        },
+        {
+          "name": "an earlier test saw a Traceback",
+          "judge": "traces",
+          "n": 120,
+          "traces": [
+            "design_cos.py open -> exit 1; stderr='Traceback (most recent call last)'"
+          ],
+          "fault": "Traceback appeared in"
+        },
+        {
+          "name": "the sweep holds only 60 calls",
+          "judge": "traces",
+          "n": 60,
+          "fault": "the sweep holds only 60 calls"
+        },
+        {
+          "name": "every call exits 2",
+          "judge": "traces",
+          "n": 120,
+          "codes": [
+            2
+          ],
+          "fault": "never answered with exit 0 or 1"
+        },
+        {
+          "name": "one script never appears",
+          "judge": "traces",
+          "n": 120,
+          "skip": "DC",
+          "fault": "design_check.py never answered with exit 0 or 1"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m03-two-stdout-lines",
+      "violation": "Two stdout lines",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "a command prints a second line, a progress note, after its Answer",
+      "outcome": {
+        "name": "two Answer lines",
+        "judge": "flow",
+        "plant": {
+          "at": 2,
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        "fault": "stdout is not one JSON object on one line"
+      }
+    },
+    {
+      "id": "m03-non-json",
+      "violation": "non-JSON",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "a command prints a plain word in place of the Answer",
+      "outcome": {
+        "name": "a plain word beside exit 1",
+        "judge": "refusal",
+        "code": 1,
+        "out": "refused\n",
+        "err": "",
+        "fault": "stdout is not one JSON object on one line"
+      }
+    },
+    {
+      "id": "m03-answer-array",
+      "violation": "non-JSON",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "a command prints a JSON array in place of an object",
+      "outcome": {
+        "name": "a JSON array",
+        "judge": "flow",
+        "plant": {
+          "at": 3,
+          "code": 0,
+          "out": "[0, 1]\n",
+          "err": ""
+        },
+        "fault": "stdout is not one JSON object on one line"
+      }
+    },
+    {
+      "id": "m03-missing-exit-key",
+      "violation": "a missing key",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "the Answer holds ok but never exit",
+      "outcome": {
+        "name": "a constant {ok: false} Answer beside exit 1",
+        "judge": "refusal",
+        "code": 1,
+        "out": "{\"ok\": false}\n",
+        "err": "",
+        "fault": "the Answer has no integer exit"
+      }
+    },
+    {
+      "id": "m03-missing-ok-key",
+      "violation": "a missing key",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "the Answer holds exit but never ok",
+      "outcome": {
+        "name": "an Answer with no ok key",
+        "judge": "flow",
+        "plant": {
+          "at": 4,
+          "code": 0,
+          "out": "{\"exit\": 0}\n",
+          "err": ""
+        },
+        "fault": "the Answer has no boolean ok"
+      }
+    },
+    {
+      "id": "m03-ok-true-on-exit-1",
+      "violation": "`ok` true with exit 1",
+      "rows": [
+        "03b",
+        "03c"
+      ],
+      "plant": "a refusal prints ok true with exit 1",
+      "outcome": {
+        "name": "ok true beside exit 1",
+        "judge": "refusal",
+        "code": 1,
+        "out": "{\"ok\": true, \"exit\": 1}\n",
+        "err": "",
+        "fault": "ok True with exit 1"
+      }
+    },
+    {
+      "id": "m03-constant-ok-true",
+      "violation": "`ok` true with exit 1",
+      "rows": [
+        "03a",
+        "03b",
+        "03c",
+        "03d",
+        "03e"
+      ],
+      "plant": "every command prints the constant line {\"ok\": true}",
+      "outcome": {
+        "name": "a constant {ok: true} Answer beside exit 1",
+        "judge": "refusal",
+        "code": 1,
+        "out": "{\"ok\": true}\n",
+        "err": "",
+        "fault": "the Answer has no integer exit"
+      }
+    },
+    {
+      "id": "m03-exit-0-in-answer",
+      "violation": "`exit` 0 on a process exit 1",
+      "rows": [
+        "03b",
+        "03c"
+      ],
+      "plant": "a refusal prints exit 0 in its Answer while the process exits 1",
+      "outcome": {
+        "name": "exit 0 in the Answer beside process exit 1",
+        "judge": "refusal",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 0}\n",
+        "err": "",
+        "fault": "the Answer says exit 0, the process exit 1"
+      }
+    },
+    {
+      "id": "m03-refusal-exits-0",
+      "violation": "`exit` 0 on a process exit 1",
+      "rows": [
+        "03b",
+        "03c",
+        "03d"
+      ],
+      "plant": "the refused call exits 0 with a refusal-looking Answer",
+      "outcome": {
+        "name": "the refused call exits 0",
+        "judge": "refusal",
+        "code": 0,
+        "out": "{\"ok\": false, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 1"
+      }
+    },
+    {
+      "id": "m03-exit-3",
+      "violation": "an exit code of 3 or more",
+      "rows": [
+        "03a",
+        "03d",
+        "03e"
+      ],
+      "plant": "an internal fault ends the process with exit 3",
+      "outcome": {
+        "name": "one call exits 3",
+        "judge": "exits",
+        "n": 30,
+        "plant": {
+          "at": 3,
+          "code": 3,
+          "out": "",
+          "err": ""
+        },
+        "fault": "exit codes outside 0, 1 and 2 appeared"
+      }
+    },
+    {
+      "id": "m03-exit-255",
+      "violation": "an exit code of 3 or more",
+      "rows": [
+        "03a",
+        "03d",
+        "03e"
+      ],
+      "plant": "an uncaught signal ends the process with exit 255",
+      "outcome": {
+        "name": "one call exits 255",
+        "judge": "exits",
+        "n": 30,
+        "plant": {
+          "at": 1,
+          "code": 255,
+          "out": "",
+          "err": ""
+        },
+        "fault": "exit codes outside 0, 1 and 2 appeared"
+      }
+    },
+    {
+      "id": "m03-traceback",
+      "violation": "a Traceback",
+      "rows": [
+        "03a",
+        "03b",
+        "03d",
+        "03e"
+      ],
+      "plant": "an uncaught exception prints a Traceback on stderr",
+      "outcome": {
+        "name": "a Traceback on stderr",
+        "judge": "traces",
+        "n": 120,
+        "plant": {
+          "at": 5,
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+        },
+        "fault": "Traceback appeared in"
+      }
+    },
+    {
+      "id": "m03-traceback-beside-answer",
+      "violation": "a Traceback",
+      "rows": [
+        "03a",
+        "03d",
+        "03e"
+      ],
+      "plant": "a command prints a good Answer and then a Traceback on stderr",
+      "outcome": {
+        "name": "a Traceback beside an Answer",
+        "judge": "traces",
+        "n": 120,
+        "plant": {
+          "at": 6,
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n"
+        },
+        "fault": "Traceback appeared in"
+      }
+    },
+    {
+      "id": "m03-group-run-leaves-result",
+      "violation": "a failing DC group run that leaves the result file as it was",
+      "rows": [
+        "03c"
+      ],
+      "plant": "DC writes its result file only when the group passes",
+      "outcome": {
+        "name": "the failing run left the result file as it was",
+        "judge": "sources_ok",
+        "result": {
+          "schema": "truth-design-check/1",
+          "at": "2026-01-02T03:04:05Z",
+          "groups": {
+            "sources": {
+              "ok": true,
+              "fingerprint": "abababababababababababababababababababababababababababababababab"
+            }
+          }
+        },
+        "want": false,
+        "fault": "the result file holds groups.sources.ok True, wanted false"
+      }
+    },
+    {
+      "id": "m03-group-run-writes-no-result",
+      "violation": "a failing DC group run that leaves the result file as it was",
+      "rows": [
+        "03c"
+      ],
+      "plant": "DC never writes a result file when a group fails",
+      "outcome": {
+        "name": "the failing run wrote no result file",
+        "judge": "sources_ok",
+        "result": {},
+        "want": false,
+        "fault": "the result file holds groups.sources.ok None"
+      }
+    },
+    {
+      "id": "m03-one-script-never-runs",
+      "violation": "an exit code of 3 or more",
+      "rows": [
+        "03a",
+        "03d",
+        "03e"
+      ],
+      "plant": "the sweep skips design_review.py, so the exit and Traceback checks read nothing of it",
+      "outcome": {
+        "name": "one script never appears",
+        "judge": "exits",
+        "n": 30,
+        "skip": "RV",
+        "fault": "design_review.py: the sweep saw the exit codes []"
+      }
+    }
+  ]
+}

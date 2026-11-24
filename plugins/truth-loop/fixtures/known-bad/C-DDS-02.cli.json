@@ -1,0 +1,1624 @@
+{
+  "claim": "C-DDS-02",
+  "lane": "cli",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "clauses": [
+    "A bad call that exits 0 or 1",
+    "prints JSON",
+    "prints a Traceback",
+    "two stderr lines",
+    "creates any file or folder (an early `.truth/.gitignore` included)",
+    "a documented repeatable flag refused"
+  ],
+  "why": "The shared command-line contract has one oracle, the usage triple plus a twin, so each row's judge must read the clean refusal green and every planted bad shape red: accepted, wrong exit, JSON, Traceback, two lines, a file.",
+  "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02f",
+    "02g",
+    "02h",
+    "02i",
+    "02j"
+  ],
+  "cases": {
+    "02a": {
+      "setup": "each script in the G state where its valid call passes",
+      "call": "add --bogus x to a valid call of each script, at the end and right after the repo flags; cut the last flag short",
+      "twin": "the valid call: exit other than 2 with one JSON line",
+      "expected": "exit 2, nothing on stdout, one stderr line, no file or folder; the valid call answers",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --bogus\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: unknown flag --bogus\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --bogus\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --bogus\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "an unknown flag is ignored and the call runs",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "a blank stderr line",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "   \n",
+          "fault": "the stderr line is blank"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02b": {
+      "setup": "each script in the G state where its valid call passes",
+      "call": "write --rep R in place of --repo R, and --sl acme in place of --slug acme",
+      "twin": "the valid call with the full flag names",
+      "expected": "an abbreviated flag gives the usage triple; argparse-style prefix matching reads red",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --rep (use --repo)\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: unknown flag --rep (use --repo)\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --rep (use --repo)\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --rep (use --repo)\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "--rep is read as --repo",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "--sl is read as --slug and the call refuses with exit 1",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02c": {
+      "setup": "each script in the G state where its valid call passes",
+      "call": "add a bare word after the sub-command, and one before the first flag",
+      "twin": "the valid call without the bare word",
+      "expected": "a bare argument gives the usage triple; a script that ignores stray words reads red",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unexpected argument 'bare'\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: unexpected argument 'bare'\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unexpected argument 'bare'\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unexpected argument 'bare'\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "the bare word is ignored and the call runs",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02d": {
+      "setup": "each script in the G state where its valid call passes",
+      "call": "append -h and --help, put them before --repo, and pass each alone as the only argument",
+      "twin": "the valid call without the help flag",
+      "expected": "help flags give the usage triple: no help text on stdout, exactly one stderr line",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: -h is not a flag of this script\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: -h is not a flag of this script\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: -h is not a flag of this script\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: -h is not a flag of this script\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "-h prints help on stdout and exits 0",
+          "judge": "usage",
+          "code": 0,
+          "out": "usage: design_cos.py --repo R --slug S <command>\n",
+          "err": "",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "--help prints a long help text on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: design_cos.py\n  --repo R\n  --slug S\n  --only X\n  --signoff\n",
+          "fault": "stderr holds 5 lines"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02e": {
+      "setup": "each script in the G state where its valid call passes; CO value add at G1 with the handle flag",
+      "call": "give --repo R twice, --slug twice, and --handle ann twice on CO value add",
+      "twin": "the valid call with each flag once",
+      "expected": "a repeated flag that the spec does not mark repeatable gives the usage triple; last-wins parsing reads red",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo given twice\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: --repo given twice\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo given twice\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo given twice\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "the second --repo wins and the call runs",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02f": {
+      "setup": "each script in the G state where its valid call passes",
+      "call": "leave the sub-command out on SP, CO, RO and RV; write frob as the sub-command; give DC the mode --frob",
+      "twin": "the valid call with a real sub-command or mode",
+      "expected": "a missing or unknown sub-command or mode gives the usage triple, never a Traceback",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: missing or unknown sub-command 'frob'\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: missing or unknown sub-command 'frob'\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: missing or unknown sub-command 'frob'\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: missing or unknown sub-command 'frob'\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "a missing sub-command raises KeyError",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "the unknown sub-command frob is a no-op",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02g": {
+      "setup": "each script in the G state where its valid call passes; a path that does not exist; a regular file",
+      "call": "leave --repo out, name the absent path, name the regular file",
+      "twin": "the valid call with the repo folder",
+      "expected": "a missing or bad --repo gives the usage triple and creates neither the path nor any file",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo names no folder of this machine\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: --repo names no folder of this machine\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo names no folder of this machine\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --repo names no folder of this machine\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "the absent repo path is created on the fly",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: unknown flag --bogus\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "a regular file named as the repo gives a Traceback",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02h": {
+      "setup": "CO, DC, RO and RV in the G state where their valid call passes",
+      "call": "leave --slug out; pass the slugs -S, a/b, .x and 'a b'",
+      "twin": "the valid call with the slug acme",
+      "expected": "a missing or bad --slug gives the usage triple; a slug that makes a path outside the repo reads red",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --slug is missing or not a plain word\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: --slug is missing or not a plain word\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --slug is missing or not a plain word\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --slug is missing or not a plain word\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "the slug a/b is accepted and a nested folder written",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02i": {
+      "setup": "CO value add at G1 and the last valued flag of every other form",
+      "call": "end the call with a flag that holds no value, for example --text as the last argument",
+      "twin": "the valid call with the value",
+      "expected": "a flag with no value gives the usage triple; reading it as an empty text reads red",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --text needs a value\n"
+        },
+        {
+          "name": "the twin exits 0 with one Answer line",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: --text needs a value\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --text needs a value\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --text needs a value\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "--text with no value is read as an empty text and a row is written",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "--text with no value raises IndexError",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nIndexError: list index\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "02j": {
+      "setup": "RO call at G3a, CO decision add at G2b, CO conflict reader-result at G3gc, RO start at G3, CO conflict agree at G2cs",
+      "call": "give each documented repeatable flag twice with valid values: --input, --concern, --value, --pair, --cause, --cite",
+      "twin": "this row is its own twin: the call itself must exit other than 2",
+      "expected": "exit 0 or 1 with one Answer line that keeps the exit contract; exit 2 on a second use reads red",
+      "green": [
+        {
+          "name": "exit 0 with one Answer",
+          "judge": "repeat",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "exit 1 with one refusal Answer",
+          "judge": "repeat",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the second --input is refused with the usage triple",
+          "judge": "repeat",
+          "code": 2,
+          "out": "",
+          "err": "usage: --input given twice\n",
+          "fault": "a documented repeatable flag given twice exits 2"
+        },
+        {
+          "name": "the second --cite is refused with a Traceback",
+          "judge": "repeat",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "stderr holds Traceback"
+        },
+        {
+          "name": "the call exits 3",
+          "judge": "repeat",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        },
+        {
+          "name": "two Answer lines",
+          "judge": "repeat",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "ok true with exit 1",
+          "judge": "repeat",
+          "code": 1,
+          "out": "{\"ok\": true, \"exit\": 1}\n",
+          "err": "",
+          "fault": "ok True with exit 1"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m02-unknown-flag-accepted",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02a",
+        "02f"
+      ],
+      "plant": "the script reads its flags with a loose parser that ignores an unknown flag, so --bogus x runs the call",
+      "outcome": {
+        "name": "an unknown flag is ignored and the call runs",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-abbreviation-accepted",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02a",
+        "02b"
+      ],
+      "plant": "argparse prefix matching stays on, so --rep is read as --repo",
+      "outcome": {
+        "name": "--rep is read as --repo",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-bad-call-exits-1",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i"
+      ],
+      "plant": "a bad call gets a refusal Answer and exit 1 in place of the usage triple",
+      "outcome": {
+        "name": "a bare word is refused with exit 1",
+        "judge": "usage",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+        "err": "",
+        "fault": "exit 1, wanted 2"
+      }
+    },
+    {
+      "id": "m02-json-on-stdout",
+      "violation": "prints JSON",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i"
+      ],
+      "plant": "the usage refusal prints an Answer on stdout beside exit 2",
+      "outcome": {
+        "name": "an Answer on stdout beside exit 2",
+        "judge": "usage",
+        "code": 2,
+        "out": "{\"ok\": false, \"exit\": 2}\n",
+        "err": "usage: -h is not a flag of this script\n",
+        "fault": "stdout not empty"
+      }
+    },
+    {
+      "id": "m02-help-on-stdout",
+      "violation": "prints JSON",
+      "rows": [
+        "02d"
+      ],
+      "plant": "-h prints the help text on stdout and exits 0",
+      "outcome": {
+        "name": "-h prints help on stdout and exits 0",
+        "judge": "usage",
+        "code": 0,
+        "out": "usage: design_cos.py --repo R --slug S <command>\n",
+        "err": "",
+        "fault": "stdout not empty"
+      }
+    },
+    {
+      "id": "m02-traceback",
+      "violation": "prints a Traceback",
+      "rows": [
+        "02f",
+        "02i"
+      ],
+      "plant": "a missing sub-command or a valueless flag reaches an uncaught KeyError",
+      "outcome": {
+        "name": "a Traceback on stderr",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+        "fault": "output holds 'Traceback'"
+      }
+    },
+    {
+      "id": "m02-two-stderr-lines",
+      "violation": "two stderr lines",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i"
+      ],
+      "plant": "the usage refusal prints the reason and then a second line that points at the manual",
+      "outcome": {
+        "name": "two stderr lines",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: unknown flag --bogus\nusage: see the skill for the full list\n",
+        "fault": "stderr holds 2 lines"
+      }
+    },
+    {
+      "id": "m02-no-stderr-line",
+      "violation": "two stderr lines",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i"
+      ],
+      "plant": "the usage refusal exits 2 and says nothing",
+      "outcome": {
+        "name": "no stderr line at all",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "",
+        "fault": "stderr holds 0 lines"
+      }
+    },
+    {
+      "id": "m02-early-gitignore",
+      "violation": "creates any file or folder (an early `.truth/.gitignore` included)",
+      "rows": [
+        "02a",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02i"
+      ],
+      "plant": "the script writes .truth/.gitignore before it parses its flags",
+      "outcome": {
+        "name": "a file written before the refusal",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: unknown flag --bogus\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m02-absent-repo-created",
+      "violation": "creates any file or folder (an early `.truth/.gitignore` included)",
+      "rows": [
+        "02g"
+      ],
+      "plant": "a --repo naming an absent path makes the folder, then fails",
+      "outcome": {
+        "name": "the absent repo path is created",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: --repo names no folder of this machine\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m02-slug-path-accepted",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02h"
+      ],
+      "plant": "the slug a/b passes and a nested folder appears",
+      "outcome": {
+        "name": "the slug a/b is accepted and written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-valueless-flag-read-empty",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02i"
+      ],
+      "plant": "a flag with no value as the last argument reads as an empty string",
+      "outcome": {
+        "name": "--text with no value is read as an empty text",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-repeated-repo-last-wins",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02e"
+      ],
+      "plant": "the second --repo replaces the first and the call runs",
+      "outcome": {
+        "name": "the second --repo wins",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m02-script-file-missing",
+      "violation": "A bad call that exits 0 or 1",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i",
+        "02j"
+      ],
+      "plant": "the script file does not exist, so python3 exits 2 with a can't open file line",
+      "outcome": {
+        "name": "the script file is missing",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+        "fault": "can't open file"
+      }
+    },
+    {
+      "id": "m02-repeatable-flag-refused",
+      "violation": "a documented repeatable flag refused",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i",
+        "02j"
+      ],
+      "plant": "RO call refuses a second --input with the usage triple",
+      "outcome": {
+        "name": "the second --input is refused",
+        "judge": "repeat",
+        "code": 2,
+        "out": "",
+        "err": "usage: --input given twice\n",
+        "fault": "a documented repeatable flag given twice exits 2"
+      }
+    },
+    {
+      "id": "m02-twin-refused",
+      "violation": "a documented repeatable flag refused",
+      "rows": [
+        "02a",
+        "02b",
+        "02c",
+        "02d",
+        "02e",
+        "02f",
+        "02g",
+        "02h",
+        "02i"
+      ],
+      "plant": "the valid twin call is refused with the usage triple as well, so the call never passes",
+      "outcome": {
+        "name": "the twin is refused with exit 2",
+        "judge": "twin_usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: the call is refused\n",
+        "fault": "the twin exits 2 as well"
+      }
+    }
+  ]
+}
