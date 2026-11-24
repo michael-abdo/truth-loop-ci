@@ -46,7 +46,9 @@ if HERE not in sys.path:
 
 import qa_kit as K  # noqa: E402
 import qa_proof as P  # noqa: E402
-from test_gate_phase import TIMEOUT, WORKFLOW, read_text  # noqa: E402  explicit names only, never a test function
+from test_gate_phase import (TIMEOUT, WORKFLOW, read_text, workflow_ledger_problems,  # noqa: E402  explicit names only,
+                             workflow_text_problems, node_check_text)  # never a test function
+from test_gate_phase import fixture as gate_fixture  # noqa: E402
 from test_gate_phase_workflow import workflow_body  # noqa: E402  explicit names only, never a test function
 
 LANE = "workflow-b"
@@ -1424,3 +1426,270 @@ def J44h(X, final=True):
 
 def run_44h(base):
     return run_each(base, [({"spec": spec_red()}, {"tier": t}, {}) for t in "BC"], J44h)
+
+
+# =====================================================================================================================
+# C-STAGE-45: with no qa arg the workflow stays today's (R-STAGE-33; E-STAGE-10, E-STAGE-11)
+#   45a..45g  the seven no-truth rows of C-TRUTH-21, PW against PW0 through one W-stub, nine record fields
+#   45h       every other row the existing workflow tests run (r3, r4, r5, the 5a and 5d sweeps, the truth rows)
+#   45i       meta.phases: PW0's four entries plus four, no free variable      45j  the existing tests stay as they were
+#   45k       every line PW adds outside meta sits under a qa branch
+# =====================================================================================================================
+FIELDS_45 = ("threw", "threw_name", "returned", "calls", "phases", "logs", "file_table", "ledger", "workflow_calls")
+H45_GROUPS = ("tg", "r3", "r4", "r5", "r5a", "r5d")  # the truth rows first: a change inside the Truth block shows early
+H45_FLOORS = {"tg": 170, "r3": 7, "r4": 98, "r5": 33, "r5a": 42, "r5d": 49}  # half of today's counts: a group that shrinks reads red
+H45_CAP = 12  # problems listed per row
+
+
+def old_suites():
+    """The existing workflow test modules, imported by explicit name and never collected from here."""
+    import test_gate_phase_workflow as g3
+    import test_gate_phase_r4_workflow as g4
+    import test_gate_phase_r5_workflow as g5
+    import test_truth_gate_workflow as tg
+    return g3, g4, g5, tg
+
+
+def clip(x, n=150):
+    s = x if isinstance(x, str) else json.dumps(x, sort_keys=True, ensure_ascii=False, default=str)
+    return s if len(s) <= n else "%s...(%d chars)" % (s[:n], len(s))
+
+
+def first_diff(a, b):
+    """Where two texts first differ, as a window of each: full strings are compared, never hashes."""
+    n = min(len(a), len(b))
+    i = next((k for k in range(n) if a[k] != b[k]), n)
+    return "first difference at offset %d: PW %r, PW0 %r" % (i, a[max(0, i - 15):i + 45], b[max(0, i - 15):i + 45])
+
+
+def val_diff(a, b):
+    if isinstance(a, str) and isinstance(b, str):
+        return first_diff(a, b)
+    return "PW %s, PW0 %s" % (clip(a), clip(b))
+
+
+def rec_problems(rp, r0, tag):
+    """PW's record against PW0's: the record keys, `returned` key by key, `calls` call by call and field by field."""
+    out = []
+    if set(rp) != set(r0):
+        out.append("%s: record keys differ (only PW: %s; only PW0: %s)" % (tag, sorted(set(rp) - set(r0)), sorted(set(r0) - set(rp))))
+    for k in sorted(set(rp) & set(r0)):
+        a, b = rp[k], r0[k]
+        if a == b:
+            continue
+        if k == "returned" and isinstance(a, dict) and isinstance(b, dict):
+            if set(a) != set(b):
+                out.append("%s: returned keys differ (only PW: %s; only PW0: %s)" % (tag, sorted(set(a) - set(b)), sorted(set(b) - set(a))))
+            for kk in sorted(set(a) & set(b)):
+                if a[kk] != b[kk]:
+                    out.append("%s: returned.%s differs: %s" % (tag, kk, val_diff(a[kk], b[kk])))
+        elif k == "calls" and isinstance(a, list) and isinstance(b, list):
+            if len(a) != len(b):
+                out.append("%s: PW makes %d agent calls, PW0 makes %d" % (tag, len(a), len(b)))
+            for i, (ca, cb) in enumerate(zip(a, b)):
+                if ca == cb:
+                    continue
+                if isinstance(ca, dict) and isinstance(cb, dict):
+                    for f in sorted(set(ca) | set(cb)):
+                        if ca.get(f, ABSENT) != cb.get(f, ABSENT):
+                            out.append("%s: call %d field %s differs: %s" % (tag, i, f, val_diff(ca.get(f), cb.get(f))))
+                else:
+                    out.append("%s: call %d differs: %s" % (tag, i, val_diff(ca, cb)))
+        else:
+            out.append("%s: %s differs: %s" % (tag, k, val_diff(a, b)))
+    return out
+
+
+def base_shape_problems(r0, tag, want=None, fields=False):
+    """PW0's own record holds the shape the base gives (tautology note: two empty records of a failed stub match): the
+    named stop and call count when the fixture names them, else non-empty `calls` or a deliberate throw."""
+    p = Pr()
+    if fields:
+        miss = [f for f in FIELDS_45 if f not in r0]
+        p.ok(not miss, "%s: the record lacks the field(s) %s" % (tag, miss))
+    calls = r0.get("calls") or []
+    deliberate = r0.get("threw") is not None and r0.get("threw_name") not in NOT_DELIBERATE
+    if want is not None:
+        ret = r0.get("returned") if isinstance(r0.get("returned"), dict) else {}
+        p.eq(ret.get("stopped_at", ABSENT), want["stopped_at"], tag + ": stopped_at")
+        p.eq(len(calls), want["agent_calls"], tag + ": agent calls")
+    else:
+        p.ok(bool(calls) or deliberate, "%s: no agent call and no deliberate throw (threw %r, %r)" % (tag, r0.get("threw"), r0.get("threw_name")))
+    return p.p
+
+
+# ---- 45a..45g: the seven no-truth rows of C-TRUTH-21 ---------------------------------------------------------------
+LETTERS_45 = "abcdefg"
+
+
+def tg_row_45(letter):
+    """The `row` run of C-TRUTH-21 row 21<letter> (its `pair` run passes `truth` and belongs to 45h)."""
+    tg = old_suites()[3]
+    rows = [r for r in gate_fixture(tg.FIX_21)["rows"] if r.get("row") == "21" + letter]
+    assert len(rows) == 1, "C-TRUTH-21 names one row 21%s, found %d" % (letter, len(rows))
+    runs = dict(tg.runs_of(rows[0]))
+    assert "row" in runs, "C-TRUTH-21 row 21%s has no plain run" % letter
+    return runs["row"]
+
+
+_STUBS = {}
+
+
+def stub_for(d):
+    tg = old_suites()[3]
+    key = str(d)
+    if key not in _STUBS:
+        _STUBS[key] = tg.Stub(d)
+    return _STUBS[key]
+
+
+def run_45ag(d, letter, pw, pw0):
+    """One row: PW and PW0 through one stub with the same scenario. X = both records and the base's own stop and count."""
+    need_node()
+    sub = tg_row_45(letter)
+    st = stub_for(d)
+    rp, _ = st.run(sub, pw)
+    r0, _ = st.run(sub, pw0)
+    return {"pw": rp, "pw0": r0, "want": dict(sub["expect"]["same_as_base"])}
+
+
+def J45ag(X, final=True):
+    p = Pr()
+    p.p.extend(base_shape_problems(X["pw0"], "PW0", want=X.get("want"), fields=True))
+    p.p.extend(rec_problems(X["pw"], X["pw0"], "PW vs PW0")[:H45_CAP])
+    return p.p
+
+
+J45a = J45b = J45c = J45d = J45e = J45f = J45g = J45ag
+
+
+# ---- 45h: every other row the existing workflow tests run -----------------------------------------------------------
+def tg_runner(sub):
+    def run(d, text, label):
+        return stub_for(d).run(sub, text)[0]
+    return run
+
+
+def r3_runner(fix, sc):
+    def run(d, text, label):
+        return old_suites()[0].run_harness(d, fix, sc, text, label)[0]
+    return run
+
+
+def r4_runner(data, sc):
+    def run(d, text, label):
+        return old_suites()[1].run_harness_r4(d, data, sc, text, label)[0]
+    return run
+
+
+def r5_runner(base, sc):
+    def run(d, text, label):
+        return old_suites()[2].run_harness_r5(d, base, sc, text, label)[0]
+    return run
+
+
+def h45_items(group):
+    """[(id, run)] of one group; each item calls the existing test's own harness with that test's own scenario."""
+    g3, g4, g5, tg = old_suites()
+    items = []
+    if group == "tg":
+        for fix in (tg.FIX_21, tg.FIX_22, tg.FIX_23, tg.FIX_25, tg.FIX_27, tg.FIX_28):
+            for n, r in enumerate(gate_fixture(fix)["rows"]):
+                for label, sub in tg.runs_of(r):
+                    if fix == tg.FIX_21 and label == "row":
+                        continue  # 45a..45g run these seven
+                    items.append(("%s/%d.%s" % (fix, n, label), tg_runner(sub)))
+    elif group == "r3":
+        for fix in (g3.FIX_25, g3.FIX_26):
+            for n, prm in enumerate(g3.scenario_params(fix)):
+                sc, target = prm.values
+                if target == "workflow":
+                    items.append(("%s/%d" % (fix, n), r3_runner(fix, sc)))
+    elif group == "r4":
+        for fix in (g4.FIX_25, g4.FIX_32):
+            data = gate_fixture(fix)
+            for n, prm in enumerate(g4.r4_params(fix)):
+                sc, target = prm.values
+                if target == "workflow":
+                    items.append(("%s/%d" % (fix, n), r4_runner(data, sc)))
+        for n, prm in enumerate(g4.r4_params(g4.FIX_26)):
+            sc, target = prm.values
+            if target == "workflow":
+                data, src = g4.source_scenario(sc)
+                items.append(("%s/%d" % (g4.FIX_26, n), r4_runner(data, src)))
+    elif group == "r5":
+        for fix in (g5.FIX_25, g5.FIX_32):
+            base = gate_fixture(fix)["harness_base_args_r5"]
+            for n, prm in enumerate(g5.r5_params(fix)):
+                sc, target = prm.values
+                if target == "workflow":
+                    items.append(("%s/%d" % (fix, n), r5_runner(base, sc)))
+        for n, prm in enumerate(g5.r5_params(g5.FIX_26)):
+            sc, target = prm.values
+            if target == "workflow":
+                base, own = g5.resolve_26(sc)
+                items.append(("%s/%d" % (g5.FIX_26, n), r5_runner(base, own)))
+    elif group == "r5a":
+        sweep = gate_fixture(g5.FIX_26)["round4_paths_5a"]
+        for n, e in enumerate(gate_fixture(g5.R4_FIX_26)["harness_scenarios_r4"]):
+            data = gate_fixture(e["source"])
+            src = {s["name"]: s for s in data["harness_scenarios_r4"]}[e["scenario"]]
+            sc = {**src, "name": e["name"], "expect": dict(sweep["expect"])}
+            items.append(("5a/%d" % n, r5_runner(data["harness_base_args_r4"], sc)))
+    elif group == "r5d":
+        sweep = gate_fixture(g5.FIX_25)["sweep_5d"]
+        for n, (fix, name) in enumerate(g5.sweep_5d_items()):
+            base, sc = g5.sweep_source(fix, name)
+            items.append(("5d/%d" % n, r5_runner(base, {**sc, "expect": dict(sweep["expect"])})))
+    else:
+        raise AssertionError("unknown 45h group %r" % group)
+    return items
+
+
+_H45_ITEMS = {}
+_H45_ORACLE = {}  # (folder, group, id) -> PW0's record: PW0 never changes, so one run per item serves every text
+_LABEL = [0]
+
+
+def next_label():
+    _LABEL[0] += 1
+    return "h%d" % _LABEL[0]
+
+
+def run_45h(d, pw, pw0, groups=H45_GROUPS, first_red=False):
+    """X for J45h: per group the records of PW and of PW0 (PW0 cached) for every item. first_red stops at the first item
+    whose records differ (a partial X: the floors are not judged)."""
+    need_node()
+    X = {"groups": {}, "floors": {}, "partial": bool(first_red)}
+    for g in groups:
+        if g not in _H45_ITEMS:
+            _H45_ITEMS[g] = h45_items(g)
+        recs = []
+        X["groups"][g] = recs
+        X["floors"][g] = H45_FLOORS[g]
+        for iid, run in _H45_ITEMS[g]:
+            key = (str(d), g, iid)
+            if key not in _H45_ORACLE:
+                _H45_ORACLE[key] = run(d, pw0, next_label())
+            rp = run(d, pw, next_label())
+            recs.append({"id": iid, "pw": rp, "pw0": _H45_ORACLE[key]})
+            if first_red and rec_problems(rp, _H45_ORACLE[key], iid):
+                return X
+    return X
+
+
+def J45h(X, final=True):
+    p = Pr()
+    for g, recs in X["groups"].items():
+        if final and not X.get("partial"):
+            p.ok(len(recs) >= X["floors"][g], "45h: group %s ran %d items, the floor is %d" % (g, len(recs), X["floors"][g]))
+        bad = 0
+        for r in recs:
+            q = base_shape_problems(r["pw0"], "%s %s PW0" % (g, r["id"])) + rec_problems(r["pw"], r["pw0"], "%s %s" % (g, r["id"]))
+            if q:
+                bad += 1
+                if len(p.p) < H45_CAP:
+                    p.p.extend(q[:2])
+        if bad:
+            p.p.append("45h: group %s: %d of %d items differ from PW0" % (g, bad, len(recs)))
+    return p.p
