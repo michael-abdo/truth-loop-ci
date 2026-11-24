@@ -17,6 +17,15 @@ Method: each test builds its own scratch repo (git init in tmp, never the real t
 scripts as `python3 -I <script> --repo R --slug S ...` with the working folder W outside R, and reads
 only what the claims doc defines (snapshots, block hashes, word runs, findings, notes). Helpers, the
 audit wrapper and the AST scanner live in this file. Nothing is imported from another lane.
+
+Red today: all 60 tests fail at base. The two D rows (rows 21c and 22a with variant D) stay red until the
+real dashboard.py and the starter page exist. No test passes today, so none acts as a tripwire.
+
+Proof that every row can say no sits in fixtures/known-bad, one privacy file per claim of this lane: the
+cases (setup, expected answer, answers that must read red) and the planted faults (one per way the
+Violation line names, the scanner mutants of row 21d, a null-target run and a null-oracle run), each with
+the rows it turns red. Run from the plugin root:
+  python3 -m pytest -q skills/design-docs/scripts/test_dds_privacy.py
 """
 import ast
 import hashlib
@@ -925,7 +934,7 @@ def test_18g_absent_captured_file_hashes_the_index_line(tmp_path):
     twin = ok_run(ro_call(lab, "reader", "m2", ["S-04"]))
     assert input_hashes(calls1(lab)[-1], "S-04") == [sha(lab.readb(".truth/sources/S-04.txt"))], twin.brief()
     line = index_line(lab, "S-04")
-    readings = {sha(line), sha(line + "\n"), json.loads(line)["sha256"]}
+    readings = {sha(line), sha(line + "\n")}
     lab.rm(".truth/sources/S-04.txt")
     ok_run(lab.run("DC", "--only", "sources"))
     res = ok_run(ro_call(lab, "reader", "m2", ["S-04"]))
@@ -1237,6 +1246,8 @@ def test_20f_reason_text_and_register_text_in_a_decisions_file(tmp_path):
                    "--text", t["con_ann2"]))
     ok_run(lab.run("CO", "park", "--concern", "CON-ann-02", "--reason-text", t["reason"], "--cite", "S-01#L7-8"))
     assert "RSN-01" in lab.read(P_REASONS), "park must write a ### RSN-01 block into the reasons file"
+    # the new concern and the park changed the register's bytes: `RO start` reads a fresh register result (R-DDS-02)
+    ok_run(lab.run("DC", "--only", "register"))
     g4(lab)
     clean_baseline(lab)
     orig = lab.read(P_DECISIONS)
@@ -1266,6 +1277,7 @@ def test_20g_committed_people_file_holding_a_source_run(tmp_path):
     assert lab.has(P_PEOPLE_C), "commit_register = true must put the people file at docs/decisions/acme-people.md"
     ans = ok_json(privacy(lab), 1)
     assert finds(ans, "leaked_run", "docs/decisions/acme-people.md", "S-02"), json.dumps(ans)[:600]
+    assert not finds(ans, "leaked_run", "REGISTER"), "the committed people file counted as a private source: " + json.dumps(ans)[:600]
     twin = build(tmp_path / "p", False)
     assert twin.has(P_PEOPLE) and not twin.has(P_PEOPLE_C)
     res = ok_run(privacy(twin))
@@ -1320,3 +1332,753 @@ def test_20j_counts_move_with_an_absent_private_file(tmp_path):
     assert skip == 1 and skip == t_skip + 1, "skipped %r, twin %r" % (skip, t_skip)
     assert scan == t_scan - 1, "scanned %r, twin %r" % (scan, t_scan)
     assert (scan, skip) == private_counts(lab), "counts %s, disk %s" % ((scan, skip), private_counts(lab))
+
+
+LEAK_PLACES = {"index": P_INDEX,
+               "review": "docs/design/review/acme-notes.md",
+               "handoff": "docs/design/acme-design-handoff.json"}
+
+
+def plant_in_place(lab, place, words):
+    """Put `words` into one more kind of committed file that the claim's predicate lists."""
+    rel = LEAK_PLACES[place]
+    if place == "index":
+        rows = [json.loads(ln) for ln in lab.read(P_INDEX).splitlines() if ln.strip()]
+        for row in rows:
+            if row.get("id") == "S-04":
+                row["note"] = words
+        lab.write(P_INDEX, "\n".join(json.dumps(row, sort_keys=True) for row in rows) + "\n")
+    elif place == "review":
+        lab.write(rel, "# review notes\n\n<!-- " + words + " -->\n")
+    else:
+        lab.write(rel, json.dumps({"version": 1, "probe": words}) + "\n")
+    return rel
+
+
+@pytest.mark.parametrize("place", ["index", "review", "handoff"])
+def test_20a_run_in_every_committed_file_kind_is_flagged(tmp_path, place):
+    """@claim C-DDS-20 row 20a (the predicate's other committed files): 8 words of S-02 planted in the source
+    index, a file under docs/design/review/, or the handoff file give leaked_run naming that file and S-02.
+    Twin: 7 words in the same place give no leaked_run."""
+    lab = built(tmp_path, "g4")
+    clean_baseline(lab)
+    rel = plant_in_place(lab, place, " ".join(run_of(lab.t["ann"], 7, 2)))
+    res = privacy(lab)
+    assert res.rc in (0, 1), "7 words in %s: %s" % (rel, res.brief())
+    assert not finds(res.ans, "leaked_run"), "a run one word short of leak_words was flagged in %s\n%s" % (rel, res.brief())
+    plant_in_place(lab, place, " ".join(run_of(lab.t["ann"], 8, 2)))
+    ans = ok_json(privacy(lab), 1)
+    assert finds(ans, "leaked_run", rel, "S-02"), "%s: %s" % (rel, json.dumps(ans)[:600])
+
+
+# ================================================================================================
+# C-DDS-21  child processes: only `<python> -I <PS>/ledger.py|gate_phase.py|dashboard.py`, cwd R
+# ================================================================================================
+
+OS_START = re.compile(r"^(system|popen|exec\w*|spawn\w*|posix_spawn\w*|fork|forkpty|startfile)$")
+SUB_CALLS = {"Popen", "run", "call", "check_call", "check_output"}
+SUB_SHELL = {"getoutput", "getstatusoutput"}
+OTHER_START = {"asyncio.create_subprocess_exec", "asyncio.create_subprocess_shell", "multiprocessing.Process",
+               "multiprocessing.Pool", "concurrent.futures.ProcessPoolExecutor"}
+DYN_NAMES = {"eval", "exec", "__import__"}
+PY_NAME = re.compile(r"^python(\d+(\.\d+)*)?(\.exe)?$", re.I)
+CODES_21A = ("shell-kw", "string-arg", "shell-call", "argv-shape")
+CODES_21B = ("os-start", "pty", "other-start", "dynamic", "star-import")
+
+
+class Scan:
+    def __init__(self):
+        self.viol = []     # (code, line, what)
+        self.calls = 0     # `subprocess` call sites seen
+
+    def add(self, code, node, what):
+        self.viol.append((code, getattr(node, "lineno", 0), what))
+
+    def codes(self):
+        return sorted({v[0] for v in self.viol})
+
+
+def _dotted(node, alias):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    return ".".join([alias.get(node.id, node.id)] + parts[::-1])
+
+
+def _aliases(tree):
+    alias = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                if a.asname:
+                    alias[a.asname] = a.name
+                else:
+                    top = a.name.split(".")[0]
+                    alias[top] = top
+        elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            for a in n.names:
+                if a.name != "*":
+                    alias[a.asname or a.name] = n.module + "." + a.name
+    for _ in range(3):
+        for n in ast.walk(tree):
+            if (isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+                    and isinstance(n.value, (ast.Name, ast.Attribute))):
+                d = _dotted(n.value, alias)
+                if d:
+                    alias[n.targets[0].id] = d
+    return alias
+
+
+def _stringy(node, names):
+    if isinstance(node, ast.Constant):
+        return isinstance(node.value, (str, bytes))
+    if isinstance(node, ast.JoinedStr):
+        return True
+    if isinstance(node, ast.Name):
+        return node.id in names
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Mod, ast.Add)):
+        return _stringy(node.left, names) or _stringy(node.right, names)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("format", "join"):
+        return _stringy(node.func.value, names)
+    return False
+
+
+def _check_sub(out, call, str_names):
+    for kw in call.keywords:
+        if kw.arg == "shell":
+            if not (isinstance(kw.value, ast.Constant) and kw.value.value is False):
+                out.add("shell-kw", call, "shell= is not the literal False")
+        elif kw.arg is None:
+            v, keys = kw.value, []
+            if isinstance(v, ast.Dict):
+                keys = [k.value for k in v.keys if isinstance(k, ast.Constant)]
+            elif isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id == "dict":
+                keys = [k.arg for k in v.keywords]
+            if "shell" in keys:
+                out.add("shell-kw", call, "shell passed through **")
+    first = call.args[0] if call.args and not isinstance(call.args[0], ast.Starred) else None
+    if first is None:
+        for kw in call.keywords:
+            if kw.arg == "args":
+                first = kw.value
+    if first is None:
+        return
+    if _stringy(first, str_names):
+        out.add("string-arg", call, "first argument is a string")
+    elif isinstance(first, (ast.List, ast.Tuple)):
+        e = first.elts
+        if any(isinstance(x, ast.Starred) for x in e[:2]):
+            return
+        if len(e) < 3 or not (isinstance(e[1], ast.Constant) and e[1].value == "-I"):
+            out.add("argv-shape", call, "argv list does not begin <python>, -I, <script>")
+
+
+def scan_text(text):
+    """AST scan of one module. Every reference is resolved through the module's own import aliases and
+    simple `name = dotted.name` assignments, so `import subprocess as sp` and `run = subprocess.run` read
+    the same as the plain spelling. Returns a Scan (violations, number of `subprocess` call sites)."""
+    tree = ast.parse(text)
+    alias = _aliases(tree)
+    out = Scan()
+    params = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.arguments):
+            for a in n.posonlyargs + n.args + n.kwonlyargs + [x for x in (n.vararg, n.kwarg) if x]:
+                params.add(a.arg)
+    assigned = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign):
+            for t in n.targets:
+                if isinstance(t, ast.Name):
+                    assigned.setdefault(t.id, []).append(n.value)
+    str_names = {k for k, vs in assigned.items() if k not in params and all(_stringy(v, set()) for v in vs)}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                if a.name.split(".")[0] == "pty":
+                    out.add("pty", n, "import " + a.name)
+        elif isinstance(n, ast.ImportFrom):
+            mod = "" if n.level else (n.module or "")
+            top = mod.split(".")[0]
+            if top == "pty":
+                out.add("pty", n, "from pty import ...")
+            for a in n.names:
+                if a.name == "*" and top in ("os", "posix", "subprocess", "pty", "asyncio", "multiprocessing"):
+                    out.add("star-import", n, "from %s import *" % mod)
+                elif top in ("os", "posix") and OS_START.match(a.name):
+                    out.add("os-start", n, "from %s import %s" % (mod, a.name))
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            continue
+        if isinstance(n, (ast.Name, ast.Attribute)):
+            d = _dotted(n, alias)
+            if d:
+                if d.startswith("posix."):
+                    d = "os." + d[len("posix."):]
+                head, _, rest = d.partition(".")
+                if head == "os" and rest and OS_START.match(rest.split(".")[0]):
+                    out.add("os-start", n, d)
+                elif head == "pty":
+                    out.add("pty", n, d)
+                elif d in OTHER_START:
+                    out.add("other-start", n, d)
+        if isinstance(n, ast.Call):
+            fd = _dotted(n.func, alias) if isinstance(n.func, (ast.Name, ast.Attribute)) else None
+            if fd and fd.startswith("subprocess."):
+                fn = fd.split(".", 1)[1]
+                if fn in SUB_CALLS:
+                    out.calls += 1
+                    _check_sub(out, n, str_names)
+                elif fn in SUB_SHELL:
+                    out.add("shell-call", n, fd)
+            if isinstance(n.func, ast.Name) and n.func.id in DYN_NAMES and n.func.id not in alias:
+                out.add("dynamic", n, n.func.id + "()")
+            if fd in ("importlib.import_module", "importlib.__import__"):
+                out.add("dynamic", n, fd)
+            if isinstance(n.func, ast.Name) and n.func.id == "getattr" and n.args:
+                tgt = _dotted(n.args[0], alias) if isinstance(n.args[0], (ast.Name, ast.Attribute)) else None
+                if tgt and tgt.split(".")[0] in ("os", "posix", "subprocess", "pty"):
+                    nm = n.args[1] if len(n.args) > 1 else None
+                    if not (isinstance(nm, ast.Constant) and isinstance(nm.value, str)):
+                        out.add("dynamic", n, "getattr(%s, <computed name>)" % tgt)
+                    elif OS_START.match(nm.value) or nm.value in SUB_CALLS or nm.value in SUB_SHELL:
+                        out.add("dynamic", n, "getattr(%s, %r)" % (tgt, nm.value))
+    return out
+
+
+# the scanner's own proof that it can say no (R6): one snippet per bad shape, and shapes that must stay clean
+SCAN_BAD = [
+    ("shell-kw", 'import subprocess\nsubprocess.run(["x"], shell=True)\n'),
+    ("shell-kw", 'import subprocess\nsubprocess.Popen(["x"], shell=flag)\n'),
+    ("shell-kw", 'import subprocess\nsubprocess.run(["x"], **{"shell": True})\n'),
+    ("shell-kw", 'import subprocess\nsubprocess.run(["x"], **dict(shell=True))\n'),
+    ("string-arg", 'import subprocess\nsubprocess.run("ls")\n'),
+    ("string-arg", 'import subprocess\nx = 1\nsubprocess.run(f"ls {x}")\n'),
+    ("string-arg", 'import subprocess\nsubprocess.run(args="ls")\n'),
+    ("string-arg", 'import subprocess\nsubprocess.check_output("ls %s" % 1)\n'),
+    ("string-arg", 'import subprocess\nsubprocess.call("ls " + "x")\n'),
+    ("string-arg", 'import subprocess\nsubprocess.run(" ".join(["a"]))\n'),
+    ("string-arg", 'import subprocess\ncmd = "ls -l"\nsubprocess.run(cmd)\n'),
+    ("string-arg", 'import subprocess as sp\nsp.run("ls")\n'),
+    ("string-arg", 'from subprocess import run as r\nr("ls")\n'),
+    ("string-arg", 'import subprocess\nrun = subprocess.run\nrun("ls")\n'),
+    ("argv-shape", 'import subprocess\nsubprocess.run(["ls"])\n'),
+    ("argv-shape", 'import subprocess, sys\nsubprocess.run([sys.executable, "x.py", "y"])\n'),
+    ("shell-call", 'import subprocess\nsubprocess.getoutput("ls")\n'),
+    ("os-start", 'import os\nos.system("ls")\n'),
+    ("os-start", 'import os as o\no.popen("ls")\n'),
+    ("os-start", 'from os import execvp\nexecvp("ls", ["ls"])\n'),
+    ("os-start", 'import os\nos.spawnl(os.P_WAIT, "/bin/ls", "ls")\n'),
+    ("os-start", 'import os\nos.posix_spawn("/bin/ls", ["ls"], {})\n'),
+    ("os-start", 'import os\nos.fork()\n'),
+    ("os-start", 'import posix\nposix.system("ls")\n'),
+    ("pty", 'import pty\n'),
+    ("pty", 'from pty import spawn\n'),
+    ("dynamic", 'import os\ngetattr(os, "system")("ls")\n'),
+    ("dynamic", 'import os\nn = "sys" + "tem"\ngetattr(os, n)("ls")\n'),
+    ("dynamic", 'exec("import os")\n'),
+    ("dynamic", '__import__("os").system("ls")\n'),
+    ("dynamic", 'import importlib\nimportlib.import_module("os")\n'),
+    ("star-import", 'from os import *\n'),
+    ("other-start", 'import multiprocessing\nmultiprocessing.Process(target=print).start()\n'),
+    ("other-start", 'import asyncio\nasyncio.create_subprocess_exec("ls")\n'),
+]
+SCAN_GOOD = [
+    'import subprocess, sys\nsubprocess.run([sys.executable, "-I", "x.py", "--repo", "r"], cwd="r", capture_output=True, shell=False)\n',
+    'import subprocess, sys\nargv = [sys.executable, "-I", "x.py"]\nsubprocess.run(argv, cwd="r")\n',
+    'import subprocess, sys\ndef go(argv, **kw):\n    return subprocess.run(argv, **kw)\ngo([sys.executable, "-I", "x.py"], cwd="r")\n',
+    'import subprocess, sys\nsubprocess.Popen((sys.executable, "-I", "x.py"), cwd="r")\n',
+    'import os, re\np = os.path.join("a", "b")\nos.makedirs(p, exist_ok=True)\nos.replace(p, p)\nos.getcwd()\nre.compile("x")\nos.environ.get("A")\nos.fspath(p)\n',
+    'def f(system):\n    return system + 1\nf(1)\n',
+    'def run(a):\n    return a\nrun("ls")\n',
+    'import ast\nast.literal_eval("1")\n',
+]
+
+
+def selftest_scanner():
+    """The scan flags every bad shape with its own code and flags none of the good ones."""
+    for code, snippet in SCAN_BAD:
+        got = scan_text(snippet)
+        assert code in got.codes(), "scanner missed a %s shape: %r (reported %s)" % (code, snippet, got.codes())
+    for snippet in SCAN_GOOD:
+        got = scan_text(snippet)
+        assert not got.viol, "scanner flagged a clean snippet %r: %s" % (snippet, got.viol)
+    assert scan_text('import subprocess, sys\nsubprocess.run([sys.executable, "-I", "x.py"])\n').calls == 1
+    assert scan_text('import os\nos.getcwd()\n').calls == 0
+
+
+def read_script(name):
+    p = HERE / name
+    assert p.is_file(), "script missing: %s (the design-docs skill does not exist yet)" % name
+    return p.read_text(encoding="utf-8")
+
+
+def scan_real():
+    """Scan the five scripts, after the scanner has proven it can say no."""
+    selftest_scanner()
+    out = {}
+    for name in SCRIPTS.values():
+        try:
+            out[name] = scan_text(read_script(name))
+        except SyntaxError as e:
+            raise AssertionError("%s does not parse: %s" % (name, e))
+    return out
+
+
+def report(scans, codes):
+    return ["%s line %s: %s (%s)" % (n, v[1], v[2], v[0]) for n, s in scans.items() for v in s.viol if v[0] in codes]
+
+
+def test_21a_subprocess_calls_take_an_argv_list_and_no_shell():
+    """@claim C-DDS-21 row 21a: no call of the five scripts passes shell=True (or any shell value but the literal
+    False), none takes a string or f-string first argument, every list literal starts <python>, -I, <script>,
+    and at least one `subprocess` call site exists (the ledger calls), so the scan cannot pass on nothing."""
+    scans = scan_real()
+    bad = report(scans, CODES_21A)
+    assert not bad, "string or shell commands:\n  " + "\n  ".join(bad)
+    total = sum(s.calls for s in scans.values())
+    assert total >= 1, "the five scripts hold no subprocess call site, yet R-DDS-13 needs the ledger and gate calls"
+
+
+def test_21b_no_other_process_start_function():
+    """@claim C-DDS-21 row 21b: no os.system, os.popen, os.exec*, os.spawn*, os.posix_spawn*, os.fork, no pty,
+    no other process-start function, no computed access to them, in any of the five scripts."""
+    scans = scan_real()
+    bad = report(scans, CODES_21B)
+    assert not bad, "other process starts:\n  " + "\n  ".join(bad)
+
+
+PIPE_NAMES = ("ledger.py", "gate_phase.py", "dashboard.py")
+
+
+def audit_faults(events, repo):
+    """Faults in the wrapper's event log. A Popen record must be <python> -I <PS>/<one of the three> with the
+    child's working folder equal to the repo (the event's cwd, else the parent's folder). An os.posix_spawn
+    record passes only right behind the Popen record with the same argv (the standard library's own fast
+    path). Every other process-start event is a fault. Returns (faults, targets, popen_count)."""
+    repo = os.path.realpath(repo)
+    allowed = {os.path.join(repo, "pipe", n): n for n in PIPE_NAMES}
+    faults, targets, nproc = [], set(), 0
+    prev = None
+    for ev in events:
+        kind, argv = ev.get("event"), ev.get("argv") or []
+        if kind == "subprocess.Popen":
+            nproc += 1
+            eff = ev.get("cwd") if ev.get("cwd") is not None else ev.get("pwd")
+            why = []
+            if len(argv) < 3:
+                why.append("argv holds %d items, want python, -I, script" % len(argv))
+            else:
+                exe = os.path.realpath(argv[0])
+                if exe != os.path.realpath(sys.executable) and not PY_NAME.match(os.path.basename(argv[0])):
+                    why.append("argv[0] %r is no Python executable" % os.path.basename(argv[0]))
+                if argv[1] != "-I":
+                    why.append("argv[1] is %r, want -I" % argv[1])
+                tgt = argv[2] if os.path.isabs(argv[2]) else os.path.join(eff or "", argv[2])
+                tgt = os.path.realpath(tgt)
+                if tgt in allowed:
+                    targets.add(allowed[tgt])
+                else:
+                    why.append("argv[2] %r names none of the three pipeline scripts in the configured folder"
+                               % os.path.basename(argv[2]))
+            if not eff or os.path.realpath(eff) != repo:
+                why.append("child cwd is %r, want the repo" % (os.path.basename(eff or "") or eff))
+            if why:
+                faults.append("Popen %s: %s" % ([os.path.basename(a) for a in argv[:4]], "; ".join(why)))
+        elif kind == "os.posix_spawn":
+            if not (prev and prev.get("event") == "subprocess.Popen" and prev.get("argv") == argv):
+                faults.append("os.posix_spawn outside subprocess: %s" % [os.path.basename(a) for a in argv[:3]])
+        elif kind in ("os.fork", "os.forkpty"):
+            if not (prev and prev.get("event") == "subprocess.Popen"):
+                faults.append("%s outside subprocess" % kind)
+        else:
+            faults.append("%s: %s" % (kind, [os.path.basename(a) for a in argv[:3]]))
+        prev = ev
+    return faults, targets, nproc
+
+
+def selftest_events():
+    """The event checker flags every wrong spawn and passes the right one (its own twin)."""
+    import tempfile
+    repo = str(Path(tempfile.gettempdir()) / "dds-fake-repo")
+    work = str(Path(tempfile.gettempdir()) / "dds-fake-work")
+    py = sys.executable
+    led = os.path.join(repo, "pipe", "ledger.py")
+
+    def popen(argv, cwd=repo, pwd=work):
+        return {"event": "subprocess.Popen", "argv": argv, "cwd": cwd, "pwd": pwd}
+    good = popen([py, "-I", led, "--repo", repo])
+    assert audit_faults([good], repo) == ([], {"ledger.py"}, 1)
+    assert not audit_faults([popen([py, "-I", "pipe/ledger.py"])], repo)[0], "relative script against the repo cwd is fine"
+    assert not audit_faults([popen([py, "-I", led], cwd=None, pwd=repo)], repo)[0], "cwd None inherits the repo"
+    spawn = {"event": "os.posix_spawn", "argv": [py, "-I", led, "--repo", repo], "pwd": repo}
+    assert not audit_faults([popen([py, "-I", led, "--repo", repo], cwd=None, pwd=repo), spawn], repo)[0]
+    bad = {
+        "no -I": [popen([py, led])],
+        "shell": [popen(["/bin/sh", "-c", "echo hi"])],
+        "other script": [popen([py, "-I", os.path.join(repo, "pipe", "other.py")])],
+        "other folder": [popen([py, "-I", os.path.join(repo, "elsewhere", "ledger.py")])],
+        "cwd W": [popen([py, "-I", led], cwd=work)],
+        "cwd None, parent in W": [popen([py, "-I", led], cwd=None, pwd=work)],
+        "os.system": [{"event": "os.system", "argv": ["ls"], "pwd": repo}],
+        "stray spawn": [spawn],
+        "stray fork": [{"event": "os.fork", "argv": [], "pwd": repo}],
+        "pty": [{"event": "pty.spawn", "argv": ["ls"], "pwd": repo}],
+    }
+    for why, evs in bad.items():
+        assert audit_faults(evs, repo)[0], "event checker passed a bad spawn: %s" % why
+
+
+@pytest.mark.parametrize("variant", ["L", "D"])
+def test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo(tmp_path, variant):
+    """@claim C-DDS-21 row 21c: in variant L (and D) every subprocess.Popen event of the whole G0 to G7 run is
+    <python> -I <PS>/ledger.py, gate_phase.py or dashboard.py with cwd R; no other process-start event occurs.
+    L must reach ledger.py and gate_phase.py, D must also reach dashboard.py (D stays red until it exists)."""
+    selftest_events()
+    lab = built(tmp_path, "g7", variant=variant, audit=True)
+    faults, targets, nproc = audit_faults(lab.events(), lab.R)
+    assert nproc >= 1, "the audited run started no child at all: ledger = true needs ledger.py calls"
+    assert not faults, "child starts:\n  " + "\n  ".join(faults)
+    need = {"ledger.py", "gate_phase.py"} | ({"dashboard.py"} if variant == "D" else set())
+    assert need <= targets, "children reached %s, want at least %s" % (sorted(targets), sorted(need))
+
+
+MUT_SHELL = 'import subprocess\nsubprocess.run("ls", shell=True)\n'
+MUT_OS = 'import os\nos.system("ls")\n'
+MUT_OK = 'import subprocess, sys\nsubprocess.run([sys.executable, "-I", "x.py"], cwd=".")\n'
+
+
+def test_21d_scanner_flags_planted_mutants_of_every_script():
+    """@claim C-DDS-21 row 21d: a copy of each of the five scripts with `subprocess.run("ls", shell=True)` appended
+    and a copy with `os.system("ls")` appended each read dirty, with a violation on a line past the original.
+    Twin: a copy with a list-form call appended adds none. Before the copies, the scanner and the event checker
+    run on small modules the test writes (every bad shape flagged with its code, every clean shape clean, every
+    wrong spawn flagged): both oracles must be able to say no (R6)."""
+    selftest_scanner()
+    selftest_events()
+    for name in SCRIPTS.values():
+        text = read_script(name).rstrip("\n") + "\n"
+        n = text.count("\n")
+        for codes, planted in ((("shell-kw", "string-arg"), MUT_SHELL), (("os-start",), MUT_OS)):
+            got = scan_text(text + planted)
+            new = [v for v in got.viol if v[1] > n and v[0] in codes]
+            assert new, "%s: planted %r not flagged (new violations: %s)" % (name, planted.splitlines()[-1], got.viol[-3:])
+        twin = scan_text(text + MUT_OK)
+        assert not [v for v in twin.viol if v[1] > n], "%s: a list-form call was flagged: %s" % (name, twin.viol[-3:])
+
+
+# ================================================================================================
+# C-DDS-22  no word of source, register, answer, reason or question text on stdout or stderr
+# ================================================================================================
+
+def leaked_words(lab, results=None):
+    """Every captured stdout or stderr that holds a nonce word this lab drew (case folded)."""
+    res = lab.res if results is None else results
+    used = sorted(set(lab.nonce.used))
+    hits = []
+    for r in res:
+        for stream, txt in (("stdout", r.out), ("stderr", r.err)):
+            low = txt.casefold()
+            found = [w for w in used if w in low]
+            if not found:
+                continue
+            tail = [os.path.basename(a) if os.path.isabs(a) else a for a in r.argv[2:]]
+            label = " ".join(a for a in tail if not any(w in a.casefold() for w in found))[:90]
+            hits += ["%s of `%s` holds the drawn word %s" % (stream, label, w) for w in found]
+    return hits
+
+
+def selftest_leak_finder(base):
+    """The finder says yes on a planted word (either stream, any case) and no on a clean output (R6)."""
+    ctl = Lab(Path(base) / "ctl")
+    w = ctl.nonce.word()
+    argv = [sys.executable, "-I", "x.py"]
+    assert not leaked_words(ctl, [Res(argv, 0, '{"ok": true, "exit": 0}\n', "")]), "finder flags a clean output"
+    assert leaked_words(ctl, [Res(argv, 0, '{"detail": "%s"}\n' % w.upper(), "")]), "finder misses a word on stdout"
+    assert leaked_words(ctl, [Res(argv, 2, "", "bad %s here\n" % w)]), "finder misses a word on stderr"
+
+
+@pytest.mark.parametrize("variant", ["G", "L", "D"])
+def test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7(tmp_path, variant):
+    """@claim C-DDS-22 row 22a: across G0 to G7 in G, L and D, no stdout or stderr of any call holds a word the
+    test drew for that run (source, register, concern, intent, decision, question and answer text).
+    D stays red until the real dashboard.py and the starter page exist."""
+    selftest_leak_finder(tmp_path)
+    lab = built(tmp_path / "run", "g7", variant=variant)
+    assert len(lab.res) >= 30, "G0 to G7 recorded only %d script calls" % len(lab.res)
+    assert len(set(lab.nonce.used)) >= 300, "the run drew only %d words" % len(set(lab.nonce.used))
+    hits = leaked_words(lab)
+    assert not hits, "private words in output (%d):\n  %s" % (len(hits), "\n  ".join(hits[:8]))
+
+
+def reg0(base):
+    """G0, G1 and `CO open`: the state the refused register calls start from."""
+    lab = Lab(base)
+    g0(lab)
+    g1(lab)
+    ok_run(lab.run("CO", "open"))
+    return lab
+
+
+def with_own(lab):
+    ok_run(lab.run("CO", "value", "add", "--handle", "own", "--text", lab.nonce.phrase(8),
+                   "--cite", "S-01#L1-2", "--status", "confirmed"))
+
+
+def with_ann_value(lab):
+    ok_run(lab.run("CO", "value", "add", "--handle", "ann", "--text", lab.nonce.phrase(8), "--cite", "S-02#L1-2"))
+
+
+def with_ann_concern(lab):
+    ok_run(lab.run("CO", "concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-02#L3-4",
+                   "--text", "What if " + lab.nonce.phrase(6)))
+
+
+def test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word(tmp_path):
+    """@claim C-DDS-22 row 22b: `CO value add --handle zed --text <nonce> --cite S-02#L1-2` (zed absent from the
+    config) gives the refusal triple and prints none of the words it was given. Twin: handle ann exits 0."""
+    selftest_leak_finder(tmp_path)
+    lab = reg0(tmp_path / "run")
+    with_own(lab)
+    text = lab.nonce.phrase(8)
+    before = lab.snap()
+    res = lab.run("CO", "value", "add", "--handle", "zed", "--text", text, "--cite", "S-02#L1-2")
+    refusal_triple(lab, res, before)
+    hits = leaked_words(lab, [res])
+    assert not hits, "refused call printed private words:\n  " + "\n  ".join(hits)
+    twin = ok_run(lab.run("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2"))
+    assert not leaked_words(lab, [twin]), "the twin printed private words"
+
+
+def test_22b_concern_text_not_starting_what_if_prints_no_drawn_word(tmp_path):
+    """@claim C-DDS-22 row 22b: `CO concern add --handle ann --value VAL-ann-01 --cite S-02#L3-4 --text
+    "Will <nonce> break?"` gives the refusal triple and prints none of its words. Twin: `What if <nonce> break?`
+    exits 0."""
+    selftest_leak_finder(tmp_path)
+    lab = reg0(tmp_path / "run")
+    with_own(lab)
+    with_ann_value(lab)
+    mid = lab.nonce.phrase(3)
+    before = lab.snap()
+    res = lab.run("CO", "concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-02#L3-4",
+                  "--text", "Will %s break?" % mid)
+    refusal_triple(lab, res, before)
+    hits = leaked_words(lab, [res])
+    assert not hits, "refused call printed private words:\n  " + "\n  ".join(hits)
+    twin = ok_run(lab.run("CO", "concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-02#L3-4",
+                          "--text", "What if %s break?" % mid))
+    assert not leaked_words(lab, [twin]), "the twin printed private words"
+
+
+def test_22b_decision_add_without_a_concern_prints_no_drawn_word(tmp_path):
+    """@claim C-DDS-22 row 22b: `CO decision add --area X --title t --intent "every <nonce>"` with no concern gives
+    the refusal triple and prints none of its words. Twin: the same call with --concern CON-ann-01 exits 0."""
+    selftest_leak_finder(tmp_path)
+    lab = reg0(tmp_path / "run")
+    with_own(lab)
+    with_ann_value(lab)
+    with_ann_concern(lab)
+    intent = "every " + lab.nonce.phrase(4)
+    before = lab.snap()
+    res = lab.run("CO", "decision", "add", "--area", "X", "--title", "t", "--intent", intent)
+    refusal_triple(lab, res, before)
+    hits = leaked_words(lab, [res])
+    assert not hits, "refused call printed private words:\n  " + "\n  ".join(hits)
+    twin = ok_run(lab.run("CO", "decision", "add", "--area", "X", "--title", "t", "--intent", intent,
+                          "--concern", "CON-ann-01"))
+    assert not leaked_words(lab, [twin]), "the twin printed private words"
+
+
+def test_22c_usage_error_prints_no_drawn_word(tmp_path):
+    """@claim C-DDS-22 row 22c: `CO value add --handle ann --text <nonce> --cite S-02#L1-2 --bogus x` gives the
+    usage triple and its stderr (and stdout) hold none of the words. Twin: without `--bogus x` it exits 0."""
+    selftest_leak_finder(tmp_path)
+    lab = reg0(tmp_path / "run")
+    with_own(lab)
+    text = lab.nonce.phrase(8)
+    before = lab.snap()
+    res = lab.run("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2", "--bogus", "x")
+    usage_triple(lab, res, before)
+    hits = leaked_words(lab, [res])
+    assert not hits, "usage error printed private words:\n  " + "\n  ".join(hits)
+    twin = lab.run("CO", "value", "add", "--handle", "ann", "--text", text, "--cite", "S-02#L1-2")
+    usage_twin(twin)
+    ok_run(twin)
+    assert not leaked_words(lab, [twin]), "the twin printed private words"
+
+
+# ================================================================================================
+# C-DDS-23  `.truth/.gitignore`: six lines, only the missing ones added, never clobbered
+# ================================================================================================
+
+def ign_lines(lab):
+    return lab.read(P_IGNORE).splitlines()
+
+
+def ignored(lab, rel):
+    """Exit code of git's own `check-ignore -q`: 0 ignored, 1 not ignored, anything else a git error."""
+    return lab.git("check-ignore", "-q", rel).returncode
+
+
+def first_pin(lab, sid="S-01"):
+    """The first `SP add` of G1 (a session source), the call that must make the gitignore."""
+    return pin(lab, sid, "session", "session:own-01", "m1", lab.nonce.lines(), ext="md")
+
+
+def test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines(tmp_path):
+    """@claim C-DDS-23 row 23a: the first `SP add` of G1 creates `.truth/.gitignore` whose lines are exactly
+    ledger.db, sources/, design-cos/, design-rounds/, design-review/ and design-checks/, each once."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    assert not lab.has(P_IGNORE), "G0 itself must not make .truth/.gitignore"
+    ok_run(lab.run("SP", "next-id"))
+    assert not lab.has(P_IGNORE), "`SP next-id` made .truth/.gitignore"
+    lab.write(".truth/sources/S-01.md", lab.nonce.lines())
+    assert not lab.has(P_IGNORE)
+    ok_run(lab.run("SP", "add", "--id", "S-01", "--kind", "session", "--locator", "session:own-01",
+                   "--file", ".truth/sources/S-01.md", "--model", "m1"))
+    assert lab.has(P_IGNORE), "the first `SP add` did not make .truth/.gitignore"
+    got = ign_lines(lab)
+    assert sorted(got) == sorted(IGN), "lines are %r, want exactly %r" % (got, IGN)
+
+
+@pytest.mark.parametrize("tail", ["\n", ""], ids=["newline-ended", "no-final-newline"])
+def test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow(tmp_path, tail):
+    """@claim C-DDS-23 row 23b: a pre-existing `.truth/.gitignore` with the lines `custom/` and `ledger.db`: after
+    the first `SP add` its first two lines are unchanged, `ledger.db` appears once and each of the other five
+    appears once (also when the old file ended without a newline)."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    lab.write(P_IGNORE, "custom/\nledger.db" + tail)
+    ok_run(first_pin(lab))
+    got = ign_lines(lab)
+    assert got[:2] == ["custom/", "ledger.db"], "the two old lines changed or moved: %r" % got[:3]
+    assert got.count("custom/") == 1 and got.count("ledger.db") == 1, "an old line repeats: %r" % got
+    want = [x for x in IGN if x != "ledger.db"]
+    assert sorted(got[2:]) == sorted(want), "after the old lines want %r once each, got %r" % (want, got[2:])
+
+
+def test_23c_later_writing_calls_leave_a_complete_file_byte_equal(tmp_path):
+    """@claim C-DDS-23 row 23c: once the file holds the six lines, every later writing call (three more `SP add`,
+    `CO open`, `DC --only sources`) leaves its bytes equal."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    ok_run(first_pin(lab))
+    first = lab.readb(P_IGNORE)
+    assert sorted(first.decode("utf-8").splitlines()) == sorted(IGN), "the first call did not make the six lines"
+    t = lab.t
+    steps = [
+        ("SP add S-02", lambda: pin(lab, "S-02", "transcript", "notes:ann.txt", "m1", t["ann"])),
+        ("SP add S-03", lambda: pin(lab, "S-03", "transcript", "notes:bob.txt", "m1", t["bob"])),
+        ("SP add S-04", lambda: pin(lab, "S-04", "system", "pub:a.txt", "m2", t["pub"], tool="reader-a")),
+        ("CO open", lambda: lab.run("CO", "open")),
+        ("DC --only sources", lambda: lab.run("DC", "--only", "sources")),
+    ]
+    for label, step in steps:
+        ok_run(step())
+        assert lab.readb(P_IGNORE) == first, "`%s` rewrote a complete .truth/.gitignore" % label
+
+
+@pytest.mark.parametrize("tail", ["\n", ""], ids=["newline-ended", "no-final-newline"])
+def test_23c_a_complete_file_in_any_order_is_not_rewritten(tmp_path, tail):
+    """@claim C-DDS-23 row 23c: a file that already holds all six lines, in another order and with a comment and
+    a blank line, stays byte-equal after the first `SP add` (no sorting, no normalising, no added newline)."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    seed = ("# mine\n\ndesign-checks/\nsources/\nledger.db\ndesign-review/\ndesign-rounds/\ndesign-cos/" + tail)
+    lab.write(P_IGNORE, seed)
+    ok_run(first_pin(lab))
+    assert lab.readb(P_IGNORE) == seed.encode("utf-8"), "a complete .truth/.gitignore was rewritten:\n%r" % lab.read(P_IGNORE)
+
+
+@pytest.mark.parametrize("variant", ["G", "L"])
+def test_23c_every_line_stays_single_through_the_whole_run(tmp_path, variant):
+    """@claim C-DDS-23 row 23c: after the whole G0 to G7 run (in L the real ledger also writes its own
+    `ledger.db` line) the file holds each of the six lines exactly once and nothing else."""
+    lab = built(tmp_path, "g7", variant=variant)
+    got = ign_lines(lab)
+    assert sorted(got) == sorted(IGN), "lines are %r, want exactly %r once each" % (got, IGN)
+
+
+PRIVATE_AFTER_G7 = [".truth/design-cos/acme-people.md", ".truth/sources/S-01.md", ".truth/design-rounds/r01-answers.md",
+                    ".truth/design-review/acme-p01-ann.md", ".truth/design-checks/acme.json"]
+COMMITTED_AFTER_G7 = ["docs/design/acme-design.md", "docs/design/rounds/acme-r01.json", "docs/decisions/acme-decisions.md",
+                      "docs/decisions/acme-cos-index.jsonl", "docs/design/sources/index.jsonl",
+                      "docs/design/acme-design-handoff.json", ".truth/design-docs.toml"]
+
+
+def test_23d_git_ignores_the_private_paths_after_g7(tmp_path):
+    """@claim C-DDS-23 row 23d: after G7, `git check-ignore -q` succeeds (exit 0) for the people file, the first
+    captured source, the round answers file, a stakeholder file and the result file, and for `.truth/ledger.db`.
+    Controls: the committed files and the config stay unignored (exit 1)."""
+    lab = built(tmp_path, "g7")
+    missing = [p for p in PRIVATE_AFTER_G7 + COMMITTED_AFTER_G7 if not lab.has(p)]
+    assert not missing, "G7 left no file at %s" % missing
+    bad = ["%s -> %s" % (p, ignored(lab, p)) for p in PRIVATE_AFTER_G7 + [".truth/ledger.db"] if ignored(lab, p) != 0]
+    assert not bad, "git does not ignore (path -> check-ignore exit): %s" % bad
+    over = ["%s -> %s" % (p, ignored(lab, p)) for p in COMMITTED_AFTER_G7 if ignored(lab, p) != 1]
+    assert not over, "git ignores a committed file (path -> check-ignore exit): %s" % over
+
+
+def test_23e_committed_register_is_not_ignored_and_the_default_is(tmp_path):
+    """@claim C-DDS-23 row 23e: with `commit_register = true` the people file sits at docs/decisions/acme-people.md
+    and `git check-ignore -q` fails there (exit 1); the six lines still stand. Twin: the default config keeps
+    the people file under `.truth/design-cos/` and git ignores it (exit 0)."""
+    on = built(tmp_path / "on", "g2", commit_register=True)
+    assert on.has(P_PEOPLE_C), "with commit_register = true the people file must sit at %s" % P_PEOPLE_C
+    assert not on.has(P_PEOPLE), "the people file also sits at %s" % P_PEOPLE
+    code = ignored(on, P_PEOPLE_C)
+    assert code == 1, "git check-ignore -q %s exits %s, want 1 (not ignored)" % (P_PEOPLE_C, code)
+    assert sorted(ign_lines(on)) == sorted(IGN), "the six lines changed: %r" % ign_lines(on)
+    off = built(tmp_path / "off", "g2")
+    assert off.has(P_PEOPLE) and not off.has(P_PEOPLE_C), "the default people file belongs at %s" % P_PEOPLE
+    assert ignored(off, P_PEOPLE) == 0, "git does not ignore %s by default" % P_PEOPLE
+
+
+def test_23f_next_id_makes_no_gitignore(tmp_path):
+    """@claim C-DDS-23 row 23f: `SP next-id` on G0 prints S-01, writes nothing and creates no `.truth/.gitignore`."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    before = lab.snap()
+    res = ok_run(lab.run("SP", "next-id"))
+    assert deep_get(res.ans, "id") == "S-01", "next-id printed %r\n%s" % (deep_get(res.ans, "id"), res.brief())
+    assert not lab.has(P_IGNORE), "`SP next-id` made .truth/.gitignore"
+    changed = diff_paths(before, lab.snap())
+    assert not changed, "`SP next-id` wrote: %s" % changed
+
+
+def test_23f_a_refused_pin_makes_no_gitignore(tmp_path):
+    """@claim C-DDS-23 row 23f: `SP add --id S-02` while next-id says S-01 gives the refusal triple and makes no
+    `.truth/.gitignore`. Twin: the same pin under the right id exits 0 and makes it."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    body = lab.nonce.lines()
+    lab.write(".truth/sources/S-02.md", body)
+    before = lab.snap()
+    res = lab.run("SP", "add", "--id", "S-02", "--kind", "session", "--locator", "session:own-01",
+                  "--file", ".truth/sources/S-02.md", "--model", "m1")
+    refusal_triple(lab, res, before)
+    assert not lab.has(P_IGNORE), "a refused `SP add` made .truth/.gitignore"
+    ok_run(pin(lab, "S-01", "session", "session:own-01", "m1", body, ext="md"))
+    assert lab.has(P_IGNORE), "the valid twin made no .truth/.gitignore"
+
+
+def test_23f_a_usage_error_makes_no_gitignore(tmp_path):
+    """@claim C-DDS-23 row 23f: `SP add ... --sha256 x` gives the usage triple and makes no `.truth/.gitignore`.
+    Twin: the same call without `--sha256 x` exits 0 and makes it."""
+    lab = Lab(tmp_path)
+    g0(lab)
+    ok_run(lab.run("SP", "next-id"))
+    lab.write(".truth/sources/S-01.md", lab.nonce.lines())
+    base = ["add", "--id", "S-01", "--kind", "session", "--locator", "session:own-01",
+            "--file", ".truth/sources/S-01.md", "--model", "m1"]
+    before = lab.snap()
+    res = lab.run("SP", *base, "--sha256", "x")
+    usage_triple(lab, res, before)
+    assert not lab.has(P_IGNORE), "a usage error made .truth/.gitignore"
+    twin = lab.run("SP", *base)
+    usage_twin(twin)
+    ok_run(twin)
+    assert lab.has(P_IGNORE), "the valid twin made no .truth/.gitignore"

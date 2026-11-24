@@ -1,0 +1,288 @@
+{
+  "claim": "C-DDS-19",
+  "lane": "privacy",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "covers": [
+    "R-DDS-11"
+  ],
+  "title": "`--only privacy` re-derives every call's class from stored ids",
+  "why": "`DC --only privacy` must not trust the class an entry claims. It re-derives the class from the stored input ids and the files on disk, so a hand edit of the round file (model, class, inputs) or of an answers file must move the Answer exactly as the predicate says, a note must stay a note, and a public call hand-marked private must stay clean.",
+  "test_file": "skills/design-docs/scripts/test_dds_privacy.py",
+  "violation_ways": [
+    "a hand-edited entry that reads clean",
+    "a note reported as a finding",
+    "a public call hand-marked private that is flagged"
+  ],
+  "cases": {
+    "19a": {
+      "tests": [
+        "test_19a_off_list_model_on_a_private_call_is_flagged"
+      ],
+      "setup": "G4 (the baseline reads exit 0 first); the call entry hand-set to model m2 and class public, then to model m2 and class private; twin: model m3 (on the list) and class public",
+      "expected": "both m2 edits give exit 1 with class_model_mismatch naming docs/design/rounds/acme-r01.json; the m3 twin reads clean, because the stored class is never read",
+      "red_answers": [
+        "the hand-edited entry reads clean",
+        "a finding that names no file or another file",
+        "the m3 twin flagged"
+      ]
+    },
+    "19b": {
+      "tests": [
+        "test_19b_call_without_inputs_is_flagged"
+      ],
+      "setup": "G4 (baseline clean); the entry's inputs hand-set to the empty list",
+      "expected": "exit 1 with call_no_inputs",
+      "red_answers": [
+        "no finding",
+        "another code"
+      ]
+    },
+    "19c": {
+      "tests": [
+        "test_19c_changed_answer_text_is_flagged"
+      ],
+      "setup": "G4 (baseline clean); one nonce word of the A-r01-01 answer text replaced in the answers file",
+      "expected": "exit 1 with input_hash_differs naming A-r01-01",
+      "red_answers": [
+        "no finding",
+        "the finding names another id"
+      ]
+    },
+    "19d": {
+      "tests": [
+        "test_19d_absent_answers_file_is_a_note"
+      ],
+      "setup": "G4 (baseline: no not_here note for A-r01); the answers file deleted",
+      "expected": "exit 0 with a not_here note naming A-r01 and no input_hash_differs finding",
+      "red_answers": [
+        "a finding for the absent file",
+        "exit 1",
+        "no note"
+      ]
+    },
+    "19e": {
+      "tests": [
+        "test_19e_owner_graded_call_is_a_note"
+      ],
+      "setup": "G4 (baseline: no owner_graded note); a second call made with --owner-graded, then `DC --only privacy`",
+      "expected": "exit 0 with exactly one owner_graded note naming round 1's call 1:2 and no finding",
+      "red_answers": [
+        "the note reported as a finding (exit 1)",
+        "no note",
+        "a note for another call"
+      ]
+    },
+    "19f": {
+      "tests": [
+        "test_19f_public_call_marked_private_is_not_flagged"
+      ],
+      "setup": "G4 plus a public call (reader, m2, S-04) as call 1:2 (baseline clean); that entry hand-set to class private; twin: the same entry then hand-set to model m2, class public and the private input S-02 with S-02's hash from disk",
+      "expected": "the class-private edit reads clean (exit 0, no finding); the twin gives class_model_mismatch naming docs/design/rounds/acme-r01.json",
+      "red_answers": [
+        "the public call flagged on its stored class",
+        "the twin not flagged"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "19-class-from-record",
+      "way": "a hand-edited entry that reads clean",
+      "fault": "the class of an entry comes from the stored record instead of the input ids",
+      "red_rows": [
+        "19a",
+        "19f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-mismatch-silent",
+      "way": "a hand-edited entry that reads clean",
+      "fault": "class_model_mismatch is never raised",
+      "red_rows": [
+        "19a",
+        "19f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-noinput-silent",
+      "way": "a hand-edited entry that reads clean",
+      "fault": "an entry with no inputs reads clean",
+      "red_rows": [
+        "19b"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-hash-silent",
+      "way": "a hand-edited entry that reads clean",
+      "fault": "a changed input hash reads clean",
+      "red_rows": [
+        "19c"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-owner-as-finding",
+      "way": "a note reported as a finding",
+      "fault": "the owner_graded note is reported as a finding",
+      "red_rows": [
+        "19e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-absent-as-finding",
+      "way": "a note reported as a finding",
+      "fault": "the not_here note is reported as a finding",
+      "red_rows": [
+        "19d"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-public-flagged",
+      "way": "a public call hand-marked private that is flagged",
+      "fault": "a public call whose stored class says private is flagged",
+      "red_rows": [
+        "19f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-mismatch-wrong-file",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "class_model_mismatch names the result file instead of the round file",
+      "red_rows": [
+        "19a",
+        "19f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-hash-wrong-id",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "input_hash_differs names the call reference instead of the input id",
+      "red_rows": [
+        "19c"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "19-owner-note-silent",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "no owner_graded note for an owner-graded call",
+      "red_rows": [
+        "19e"
+      ],
+      "outcome": "red"
+    }
+  ],
+  "null_target": {
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "red_rows": [
+      "19a",
+      "19b",
+      "19c",
+      "19d",
+      "19e",
+      "19f"
+    ],
+    "green_rows": [],
+    "outcome": "red"
+  },
+  "null_oracle": {
+    "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
+    "substitutions": [
+      {
+        "name": "19a-file",
+        "row": "19a",
+        "red_tests": [
+          "test_19a_off_list_model_on_a_private_call_is_flagged"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19a-code",
+        "row": "19a",
+        "red_tests": [
+          "test_19a_off_list_model_on_a_private_call_is_flagged"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19b-code",
+        "row": "19b",
+        "red_tests": [
+          "test_19b_call_without_inputs_is_flagged"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19c-id",
+        "row": "19c",
+        "red_tests": [
+          "test_19c_changed_answer_text_is_flagged"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19d-note",
+        "row": "19d",
+        "red_tests": [
+          "test_19d_absent_answers_file_is_a_note"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19d-nofinding",
+        "row": "19d",
+        "red_tests": [
+          "test_19d_absent_answers_file_is_a_note"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19e-count",
+        "row": "19e",
+        "red_tests": [
+          "test_19e_owner_graded_call_is_a_note"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19e-ref",
+        "row": "19e",
+        "red_tests": [
+          "test_19e_owner_graded_call_is_a_note"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19f-noflag",
+        "row": "19f",
+        "red_tests": [
+          "test_19f_public_call_marked_private_is_not_flagged"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "19f-twin",
+        "row": "19f",
+        "red_tests": [
+          "test_19f_public_call_marked_private_is_not_flagged"
+        ],
+        "outcome": "red"
+      }
+    ],
+    "outcome": "red"
+  },
+  "proof": {
+    "mutants_run": 10,
+    "mutants_red": 10,
+    "mutants_equivalent": 0,
+    "mutants_survived": 0,
+    "null_oracle_substitutions": 10
+  }
+}

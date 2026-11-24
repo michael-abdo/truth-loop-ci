@@ -1,0 +1,634 @@
+{
+  "claim": "C-DDS-18",
+  "lane": "privacy",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "covers": [
+    "R-DDS-11"
+  ],
+  "title": "Call records: inputs hashed from disk, class derived, refusals before any write",
+  "why": "The call entry in a round file feeds every later privacy check. It must hold each input with the hash the script measured from the files on disk, a class derived from the inputs (never from a flag) and the model; a refused call must leave the round file as it stood; the printed call reference must match the calls list. Each refusal row below has a twin that exits 0, so a script that refuses every call reads red too.",
+  "test_file": "skills/design-docs/scripts/test_dds_privacy.py",
+  "violation_ways": [
+    "a stored hash that differs from the bytes on disk",
+    "a class stored public while a private input is present",
+    "a class taken from a flag",
+    "a refused call that changes the round file",
+    "a missing or wrong call reference"
+  ],
+  "cases": {
+    "18a": {
+      "tests": [
+        "test_18a_call_entry_stores_measured_hashes"
+      ],
+      "setup": "G4 (slug acme, round 1, drafter model m1) holds its own grader call on model m3 with the inputs A-r01-01 and E-X-01; the test measures the answer block and the element block from the files itself",
+      "expected": "the entry lists exactly A-r01-01 and E-X-01; A-r01-01 holds one of the test's measured block-hash readings, E-X-01 holds the test's element hash; class private; model m3",
+      "red_answers": [
+        "a stored hash that differs from the measured one",
+        "class public",
+        "a model other than m3",
+        "an input id missing, added or renamed"
+      ]
+    },
+    "18b": {
+      "tests": [
+        "test_18b_public_reader_call_and_register_input"
+      ],
+      "setup": "G4; a reader call on m2 with the public S-04; the same call with REGISTER added; twin: the REGISTER call on m3",
+      "expected": "the S-04 call exits 0 with class public; the REGISTER call on m2 gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged); the m3 twin exits 0 with class private",
+      "red_answers": [
+        "the REGISTER input accepted on m2",
+        "class private on the S-04 call",
+        "class public on the REGISTER call",
+        "the m3 twin refused"
+      ]
+    },
+    "18c": {
+      "tests": [
+        "test_18c_private_source_on_off_list_model"
+      ],
+      "setup": "G4; a reader call on m2 with the private S-02; twin: the same call on m3",
+      "expected": "m2 gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged); m3 exits 0 with class private and the sha256 of S-02's captured bytes",
+      "red_answers": [
+        "S-02 accepted on m2",
+        "the m3 twin refused",
+        "class public",
+        "a wrong hash"
+      ]
+    },
+    "18d": {
+      "tests": [
+        "test_18d_call_with_no_input"
+      ],
+      "setup": "G4; a reader call on m3 with no --input; twin: the same call with --input S-04",
+      "expected": "the call with no input gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged); the twin exits 0",
+      "red_answers": [
+        "a call with no input accepted",
+        "the twin refused"
+      ]
+    },
+    "18e": {
+      "tests": [
+        "test_18e_judging_roles_refuse_the_drafter_model",
+        "test_18e_other_role_may_use_the_drafter_model"
+      ],
+      "setup": "G4; the roles grader, conflict-reader and case-writer on m1 (round 1's drafter model) with --input S-04; twin: the same role on m2; and `--role other --model m1 --input S-04`",
+      "expected": "each judging role on m1 gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged); each twin exits 0; role other on m1 exits 0",
+      "red_answers": [
+        "a judging role accepted on the drafter model",
+        "role other refused on the drafter model",
+        "a twin refused"
+      ]
+    },
+    "18f": {
+      "tests": [
+        "test_18f_owner_graded_call_stores_owner"
+      ],
+      "setup": "G4; `RO call --round 1 --role grader --owner-graded --input A-r01-01` (no --model)",
+      "expected": "exit 0; the new entry holds model owner and owner_graded true; G4's own entry keeps m3 and is not owner graded",
+      "red_answers": [
+        "the given model, or m1, stored instead of owner",
+        "owner_graded missing or false",
+        "G4's entry changed"
+      ]
+    },
+    "18g": {
+      "tests": [
+        "test_18g_absent_captured_file_hashes_the_index_line"
+      ],
+      "setup": "G4; twin first: a reader call on m2 with S-04 while its captured file stands; then S-04's captured file is deleted, `DC --only sources` runs again and the same call repeats",
+      "expected": "the twin stores the sha256 of S-04's captured file; the repeat exits 0 and stores the sha256 of S-04's index line (its text with or without the closing newline)",
+      "red_answers": [
+        "no hash stored",
+        "the sha256 held by the index row stored",
+        "a refusal"
+      ]
+    },
+    "18h": {
+      "tests": [
+        "test_18h_class_flag_is_a_usage_error"
+      ],
+      "setup": "G4; `RO call --round 1 --role reader --model m3 --input S-02 --class public`; twin: the same call without the flag",
+      "expected": "the usage triple (exit 2, empty stdout, a one-line stderr with no Traceback, the snapshot unchanged); the twin exits 0 and stores class private",
+      "red_answers": [
+        "the flag accepted",
+        "the class taken from the flag",
+        "a Traceback",
+        "text on stdout"
+      ]
+    },
+    "18i": {
+      "tests": [
+        "test_18i_call_references_follow_the_calls_list"
+      ],
+      "setup": "G4; three accepted calls after it, with one refused call between two of them",
+      "expected": "the printed call values read 1:2, 1:3, 1:4 in order; the refusal takes no index; each reference points at its own entry",
+      "red_answers": [
+        "references off by one",
+        "no call reference in the Answer",
+        "a refusal that takes an index",
+        "two calls with one reference"
+      ]
+    },
+    "18j": {
+      "tests": [
+        "test_18j_decision_and_element_inputs_follow_their_citations"
+      ],
+      "setup": "G4; a reader call on m2 with D-X-01 (its Act line cites the private S-01); a reader call on m2 with E-X-01 (its block cites only S-04 and a decision id); twin: D-X-01 on m3",
+      "expected": "D-X-01 on m2 gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged); E-X-01 on m2 exits 0 with class public; D-X-01 on m3 exits 0 with class private and the stored hash is the block hash",
+      "red_answers": [
+        "D-X-01 accepted on m2",
+        "E-X-01 stored private",
+        "a block hash that differs from the measured one"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "18-hash-wrong",
+      "way": "a stored hash that differs from the bytes on disk",
+      "fault": "the stored hash is the hash of the hash's text, so it differs from the hash of the bytes on disk",
+      "red_rows": [
+        "18a",
+        "18b",
+        "18c",
+        "18d",
+        "18e",
+        "18f",
+        "18g",
+        "18h",
+        "18i",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-absent-sha-none",
+      "way": "a stored hash that differs from the bytes on disk",
+      "fault": "with the captured file absent, the call stores no hash instead of the hash of the index line",
+      "red_rows": [
+        "18g"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-absent-sha-filehash",
+      "way": "a stored hash that differs from the bytes on disk",
+      "fault": "with the captured file absent, the call stores the sha256 that the index row holds instead of the hash of the index line",
+      "red_rows": [
+        "18g"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-class-public",
+      "way": "a class stored public while a private input is present",
+      "fault": "every call stores class public, private inputs included",
+      "red_rows": [
+        "18a",
+        "18b",
+        "18c",
+        "18h",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-transcript-public",
+      "way": "a class stored public while a private input is present",
+      "fault": "a private captured source reads public when measured as an input",
+      "red_rows": [
+        "18c",
+        "18h",
+        "18i"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-block-public",
+      "way": "a class stored public while a private input is present",
+      "fault": "a decision or element block that cites a private source reads public",
+      "red_rows": [
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-register-public",
+      "way": "a class stored public while a private input is present",
+      "fault": "the REGISTER input reads public",
+      "red_rows": [
+        "18b"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-answer-public",
+      "way": "a class stored public while a private input is present",
+      "fault": "an answers input reads public",
+      "red_rows": [
+        "18a"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-class-flag",
+      "way": "a class taken from a flag",
+      "fault": "the call accepts a --class flag and stores its value in place of the derived class",
+      "red_rows": [
+        "18h"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-refused-writes",
+      "way": "a refused call that changes the round file",
+      "fault": "a refused private call on an off-list model first appends a stub entry to the round file, then refuses",
+      "red_rows": [
+        "18b",
+        "18c",
+        "18i",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-ref-off-by-one",
+      "way": "a missing or wrong call reference",
+      "fault": "the printed call reference names the entry before the new one",
+      "red_rows": [
+        "18a",
+        "18b",
+        "18c",
+        "18d",
+        "18e",
+        "18f",
+        "18g",
+        "18h",
+        "18i",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-ref-missing",
+      "way": "a missing or wrong call reference",
+      "fault": "the Answer holds no call reference",
+      "red_rows": [
+        "18a",
+        "18b",
+        "18c",
+        "18d",
+        "18e",
+        "18f",
+        "18g",
+        "18h",
+        "18i",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-class-private",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "every call stores class private, public inputs included (the other direction of the class rule)",
+      "red_rows": [
+        "18b",
+        "18e",
+        "18g",
+        "18j"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-no-input-ok",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "a call with no --input is accepted",
+      "red_rows": [
+        "18d"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-judge-ok",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "a grader, conflict-reader or case-writer call on the round's drafter model is accepted",
+      "red_rows": [
+        "18e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-other-refused",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "a call of any role, role other included, is refused on the drafter model",
+      "red_rows": [
+        "18e",
+        "18i"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-owner-model",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "--owner-graded stores the model of the line (or m1) instead of owner",
+      "red_rows": [
+        "18f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "18-private-offlist-ok",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "a private input on a model outside private_models is accepted",
+      "red_rows": [
+        "18b",
+        "18c",
+        "18i",
+        "18j"
+      ],
+      "outcome": "red"
+    }
+  ],
+  "null_target": {
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "red_rows": [
+      "18a",
+      "18b",
+      "18c",
+      "18d",
+      "18e",
+      "18f",
+      "18g",
+      "18h",
+      "18i",
+      "18j"
+    ],
+    "green_rows": [],
+    "outcome": "red"
+  },
+  "null_oracle": {
+    "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
+    "substitutions": [
+      {
+        "name": "18a-ids",
+        "row": "18a",
+        "red_tests": [
+          "test_18a_call_entry_stores_measured_hashes"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18a-class",
+        "row": "18a",
+        "red_tests": [
+          "test_18a_call_entry_stores_measured_hashes"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18a-model",
+        "row": "18a",
+        "red_tests": [
+          "test_18a_call_entry_stores_measured_hashes"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18a-hash-e",
+        "row": "18a",
+        "red_tests": [
+          "test_18a_call_entry_stores_measured_hashes"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18a-hash-a",
+        "row": "18a",
+        "red_tests": [
+          "test_18a_call_entry_stores_measured_hashes"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18b-ref",
+        "row": "18b",
+        "red_tests": [
+          "test_18b_public_reader_call_and_register_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18b-class",
+        "row": "18b",
+        "red_tests": [
+          "test_18b_public_reader_call_and_register_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18b-hash",
+        "row": "18b",
+        "red_tests": [
+          "test_18b_public_reader_call_and_register_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18b-refusal",
+        "row": "18b",
+        "red_tests": [
+          "test_18b_public_reader_call_and_register_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18c-class",
+        "row": "18c",
+        "red_tests": [
+          "test_18c_private_source_on_off_list_model"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18c-hash",
+        "row": "18c",
+        "red_tests": [
+          "test_18c_private_source_on_off_list_model"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18c-refusal",
+        "row": "18c",
+        "red_tests": [
+          "test_18c_private_source_on_off_list_model"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18d-count",
+        "row": "18d",
+        "red_tests": [
+          "test_18d_call_with_no_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18d-refusal",
+        "row": "18d",
+        "red_tests": [
+          "test_18d_call_with_no_input"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18e-class",
+        "row": "18e",
+        "red_tests": [
+          "test_18e_judging_roles_refuse_the_drafter_model[grader]",
+          "test_18e_judging_roles_refuse_the_drafter_model[conflict-reader]",
+          "test_18e_judging_roles_refuse_the_drafter_model[case-writer]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18e-refusal",
+        "row": "18e",
+        "red_tests": [
+          "test_18e_judging_roles_refuse_the_drafter_model[grader]",
+          "test_18e_judging_roles_refuse_the_drafter_model[conflict-reader]",
+          "test_18e_judging_roles_refuse_the_drafter_model[case-writer]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18e-other-model",
+        "row": "18e",
+        "red_tests": [
+          "test_18e_other_role_may_use_the_drafter_model"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18e-other-class",
+        "row": "18e",
+        "red_tests": [
+          "test_18e_other_role_may_use_the_drafter_model"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18f-model",
+        "row": "18f",
+        "red_tests": [
+          "test_18f_owner_graded_call_stores_owner"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18f-flag",
+        "row": "18f",
+        "red_tests": [
+          "test_18f_owner_graded_call_stores_owner"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18f-first",
+        "row": "18f",
+        "red_tests": [
+          "test_18f_owner_graded_call_stores_owner"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18g-readings",
+        "row": "18g",
+        "red_tests": [
+          "test_18g_absent_captured_file_hashes_the_index_line"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18g-class",
+        "row": "18g",
+        "red_tests": [
+          "test_18g_absent_captured_file_hashes_the_index_line"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18h-usage",
+        "row": "18h",
+        "red_tests": [
+          "test_18h_class_flag_is_a_usage_error"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18h-class",
+        "row": "18h",
+        "red_tests": [
+          "test_18h_class_flag_is_a_usage_error"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18i-refs",
+        "row": "18i",
+        "red_tests": [
+          "test_18i_call_references_follow_the_calls_list"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18i-count",
+        "row": "18i",
+        "red_tests": [
+          "test_18i_call_references_follow_the_calls_list"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18j-ref",
+        "row": "18j",
+        "red_tests": [
+          "test_18j_decision_and_element_inputs_follow_their_citations"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18j-class-e",
+        "row": "18j",
+        "red_tests": [
+          "test_18j_decision_and_element_inputs_follow_their_citations"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18j-class-d",
+        "row": "18j",
+        "red_tests": [
+          "test_18j_decision_and_element_inputs_follow_their_citations"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "18j-refusal",
+        "row": "18j",
+        "red_tests": [
+          "test_18j_decision_and_element_inputs_follow_their_citations"
+        ],
+        "outcome": "red"
+      }
+    ],
+    "outcome": "red"
+  },
+  "proof": {
+    "mutants_run": 18,
+    "mutants_red": 18,
+    "mutants_equivalent": 0,
+    "mutants_survived": 0,
+    "null_oracle_substitutions": 31
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "claim": "C-DDS-23",
+  "lane": "privacy",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "covers": [
+    "R-DDS-14",
+    "R-DDS-04"
+  ],
+  "title": "`.truth/.gitignore`: six lines, added only when missing, never clobbered",
+  "why": "The private folders under .truth must stay out of git. A writing call makes the file hold the six lines, appends only the missing ones, keeps every existing line and its order, leaves a complete file byte-equal, and a call that writes nothing makes no file. Git's own check-ignore answers whether the private paths are ignored, a channel the skill does not speak for.",
+  "test_file": "skills/design-docs/scripts/test_dds_privacy.py",
+  "violation_ways": [
+    "a missing line",
+    "a repeated line",
+    "an existing line removed or reordered",
+    "a rewrite of a complete file",
+    "a gitignore made by a call that writes nothing"
+  ],
+  "cases": {
+    "23a": {
+      "tests": [
+        "test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines"
+      ],
+      "setup": "G0 (no .truth/.gitignore), `SP next-id`, a captured file written by the test, then the first `SP add` of G1",
+      "expected": "none of the first three steps makes the file; the first `SP add` creates it with exactly ledger.db, sources/, design-cos/, design-rounds/, design-review/ and design-checks/, each once",
+      "red_answers": [
+        "a missing line",
+        "a repeated line",
+        "no file",
+        "the file made by a call that writes nothing"
+      ]
+    },
+    "23b": {
+      "tests": [
+        "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow"
+      ],
+      "setup": "G0; a pre-existing `.truth/.gitignore` with the lines `custom/` and `ledger.db` (once ending in a newline, once without a final newline); the first `SP add`",
+      "expected": "the first two lines stay `custom/` and `ledger.db`; neither repeats; each of the other five lines appears once",
+      "red_answers": [
+        "an existing line removed or reordered",
+        "ledger.db twice",
+        "an append fused to the last line"
+      ]
+    },
+    "23c": {
+      "tests": [
+        "test_23c_later_writing_calls_leave_a_complete_file_byte_equal",
+        "test_23c_a_complete_file_in_any_order_is_not_rewritten",
+        "test_23c_every_line_stays_single_through_the_whole_run"
+      ],
+      "setup": "(1) a complete file after the first `SP add`, then three more `SP add`, `CO open` and `DC --only sources`; (2) a seeded file with all six lines in another order plus a comment and a blank line (with and without a final newline), then the first `SP add`; (3) the whole G0 to G7 run in the plain and ledger variants",
+      "expected": "(1) and (2): the bytes stay equal; (3): the file holds each of the six lines exactly once and nothing else",
+      "red_answers": [
+        "a complete file rewritten",
+        "a line repeated",
+        "a file sorted",
+        "a newline added"
+      ]
+    },
+    "23d": {
+      "tests": [
+        "test_23d_git_ignores_the_private_paths_after_g7"
+      ],
+      "setup": "after G7: `git check-ignore -q` on the people file, the first captured source, the round answers file, a stakeholder file, the result file and `.truth/ledger.db`; controls: the committed files and the config",
+      "expected": "exit 0 (ignored) for every private path; exit 1 (not ignored) for each control",
+      "red_answers": [
+        "a private path that git does not ignore",
+        "a committed file that git ignores"
+      ]
+    },
+    "23e": {
+      "tests": [
+        "test_23e_committed_register_is_not_ignored_and_the_default_is"
+      ],
+      "setup": "G2 with commit_register = true: `git check-ignore -q docs/decisions/acme-people.md`; twin: G2 with the default config",
+      "expected": "the committed people file exits 1 (not ignored) with the six lines still standing; the twin's people file under .truth/design-cos/ exits 0 (ignored)",
+      "red_answers": [
+        "the committed register ignored by an extra line",
+        "the default register not ignored"
+      ]
+    },
+    "23f": {
+      "tests": [
+        "test_23f_next_id_makes_no_gitignore",
+        "test_23f_a_refused_pin_makes_no_gitignore",
+        "test_23f_a_usage_error_makes_no_gitignore"
+      ],
+      "setup": "`SP next-id` on G0; a refused `SP add --id S-02` while next-id says S-01; `SP add ... --sha256 x` (a usage error); each refusal has a twin that writes",
+      "expected": "no `.truth/.gitignore` after a call that writes nothing; the twins that write make it",
+      "red_answers": [
+        "a gitignore made by a call that writes nothing"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "23-line-missing",
+      "way": "a missing line",
+      "fault": "the design-checks/ line is never written",
+      "red_rows": [
+        "23a",
+        "23b",
+        "23c",
+        "23d",
+        "23e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-line-missing-sources",
+      "way": "a missing line",
+      "fault": "the sources/ line is never written",
+      "red_rows": [
+        "23a",
+        "23b",
+        "23c",
+        "23d",
+        "23e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-line-repeated",
+      "way": "a repeated line",
+      "fault": "the six lines are appended again although present",
+      "red_rows": [
+        "23b",
+        "23c",
+        "23e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-reordered",
+      "way": "an existing line removed or reordered",
+      "fault": "the lines are sorted, so the existing order changes",
+      "red_rows": [
+        "23b",
+        "23c"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-existing-dropped",
+      "way": "an existing line removed or reordered",
+      "fault": "the file is replaced by the six lines, so a custom line goes",
+      "red_rows": [
+        "23b",
+        "23c"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-complete-rewritten",
+      "way": "a rewrite of a complete file",
+      "fault": "a complete file in another order is rewritten in the canonical order",
+      "red_rows": [
+        "23b",
+        "23c"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-always-rewrites",
+      "way": "a rewrite of a complete file",
+      "fault": "a complete file is rewritten with an extra newline",
+      "red_rows": [
+        "23a",
+        "23b",
+        "23c",
+        "23e"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-next-id-writes",
+      "way": "a gitignore made by a call that writes nothing",
+      "fault": "`SP next-id` writes the source index, so the gitignore appears",
+      "red_rows": [
+        "23a",
+        "23f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-refused-add-writes",
+      "way": "a gitignore made by a call that writes nothing",
+      "fault": "a refused `SP add` writes before it refuses, so the gitignore appears",
+      "red_rows": [
+        "23f"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-fused-append",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "the missing lines are appended to a last line that had no newline, so the old line and the first new one fuse",
+      "red_rows": [
+        "23b"
+      ],
+      "outcome": "red"
+    },
+    {
+      "name": "23-people-ignored-at-root",
+      "way": "the predicate's own wording, beyond the Violation line",
+      "fault": "a root .gitignore line ignores the committed people file",
+      "red_rows": [
+        "23e"
+      ],
+      "outcome": "red"
+    }
+  ],
+  "null_target": {
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}; every row listed under red_rows reads red",
+    "red_rows": [
+      "23a",
+      "23b",
+      "23c",
+      "23d",
+      "23e",
+      "23f"
+    ],
+    "green_rows": [],
+    "outcome": "red"
+  },
+  "null_oracle": {
+    "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
+    "substitutions": [
+      {
+        "name": "23a-six",
+        "row": "23a",
+        "red_tests": [
+          "test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23a-next-id",
+        "row": "23a",
+        "red_tests": [
+          "test_23a_first_source_pin_creates_the_gitignore_with_the_six_lines"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23b-first",
+        "row": "23b",
+        "red_tests": [
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23b-once",
+        "row": "23b",
+        "red_tests": [
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23b-rest",
+        "row": "23b",
+        "red_tests": [
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[newline-ended]",
+          "test_23b_existing_lines_stay_first_and_only_the_missing_ones_follow[no-final-newline]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23c1-equal",
+        "row": "23c",
+        "red_tests": [
+          "test_23c_later_writing_calls_leave_a_complete_file_byte_equal"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23c1-six",
+        "row": "23c",
+        "red_tests": [
+          "test_23c_later_writing_calls_leave_a_complete_file_byte_equal"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23c2-equal",
+        "row": "23c",
+        "red_tests": [
+          "test_23c_a_complete_file_in_any_order_is_not_rewritten[newline-ended]",
+          "test_23c_a_complete_file_in_any_order_is_not_rewritten[no-final-newline]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23c3-six",
+        "row": "23c",
+        "red_tests": [
+          "test_23c_every_line_stays_single_through_the_whole_run[G]",
+          "test_23c_every_line_stays_single_through_the_whole_run[L]"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23d-private",
+        "row": "23d",
+        "red_tests": [
+          "test_23d_git_ignores_the_private_paths_after_g7"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23d-committed",
+        "row": "23d",
+        "red_tests": [
+          "test_23d_git_ignores_the_private_paths_after_g7"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23e-committed",
+        "row": "23e",
+        "red_tests": [
+          "test_23e_committed_register_is_not_ignored_and_the_default_is"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23e-default",
+        "row": "23e",
+        "red_tests": [
+          "test_23e_committed_register_is_not_ignored_and_the_default_is"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f1-ignore",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_next_id_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f1-id",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_next_id_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f2-ignore",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_a_refused_pin_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f2-twin",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_a_refused_pin_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f3-ignore",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_a_usage_error_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      },
+      {
+        "name": "23f3-twin",
+        "row": "23f",
+        "red_tests": [
+          "test_23f_a_usage_error_makes_no_gitignore"
+        ],
+        "outcome": "red"
+      }
+    ],
+    "outcome": "red"
+  },
+  "proof": {
+    "mutants_run": 11,
+    "mutants_red": 11,
+    "mutants_equivalent": 0,
+    "mutants_survived": 0,
+    "null_oracle_substitutions": 19
+  }
+}
