@@ -655,6 +655,16 @@ def step_gate(i):
 
 
 @oracle
+def no_new_under(i):
+    """No file path under `prefix` exists after that did not exist before."""
+    if "before" not in i or "after" not in i or not i.get("prefix"):
+        return "no snapshots or prefix given"
+    new = sorted(f for f in i["after"]["files"]
+                 if f.startswith(i["prefix"]) and f not in i["before"]["files"])
+    return ("new file(s) under %s: %s" % (i["prefix"], new)) if new else None
+
+
+@oracle
 def names_ans(i):
     a = _ans(i)
     if a is None:
@@ -1449,7 +1459,7 @@ def test_35f_none_reference_to_a_missing_block(mk):
 # ---------------------------------------------------------------- C-DDS-36
 @pytest.mark.parametrize("step", ["ready", "release", "signoff", "handoff"])
 def test_36a_no_elements_blocks_every_gate(mk, step):
-    """@claim C-DDS-36 — row 36a: with no element, ready, signoff and handoff exit 1 naming no_elements; release stops at the step gate (exit 2, naming ready); each writes nothing."""
+    """@claim C-DDS-36 — row 36a: with no element, ready, signoff and handoff exit 1 naming no_elements; release exits 1 with a no_elements finding (the stale ready mark may be named too) and writes no new file under docs/design/review/; each writes no packet or manifest."""
     if step == "ready":
         r = build(mk, 2)
         r.w(DOC, "# acme design\n")
@@ -1463,7 +1473,7 @@ def test_36a_no_elements_blocks_every_gate(mk, step):
         r.w(DOC, "# acme design\n")
         r.full_dc()
         before = r.snap()
-        res, absent = r.rv("release"), [packet(1)]
+        res, absent = r.rv("release"), [packet(1), MANIFEST]
     else:
         r = build(mk, 5)
         r.w(DOC, "# acme design\n")
@@ -1471,9 +1481,12 @@ def test_36a_no_elements_blocks_every_gate(mk, step):
         before = r.snap()
         res, absent = r.dc("--" + step), [MANIFEST, packet(2)]
     if step == "release":
-        # The design doc changed, so the ready mark is stale and step 4 is open. The step gate
-        # (R-DDS-02) refuses with exit 2 before any exit-1 check runs (spec section 4, Q4).
-        chk("step_gate", res=res.d(), before=before, after=r.snap(), step="ready")
+        # The design doc changed, so the ready mark is stale. A stale mark is an exit-1 check, not a
+        # step gate (spec lines 552 to 561), so release exits 1 and its findings name no_elements.
+        # They may name the stale mark too; no order is fixed, so none is asserted.
+        a = answer(res)
+        chk("finding", code=res.code, answer=a, find="no_elements")
+        chk("no_new_under", before=before, after=r.snap(), prefix="docs/design/review/")
     else:
         a = answer(res)
         chk("refusal", res=res.d(), before=before, after=r.snap())
