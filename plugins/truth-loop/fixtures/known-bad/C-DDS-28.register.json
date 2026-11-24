@@ -149,6 +149,16 @@
       "must_read_red": [
         "a hand-written waived line whose hash or whose reason id does not resolve accepted as a waive"
       ]
+    },
+    "28n": {
+      "tests": [
+        "test_c_dds_28n_a_forged_waiver_does_not_clear_the_count_or_require_gate"
+      ],
+      "setup": "Two gates: (count) G0 to G2 with four concerns and (require) G0 to G2 with two concerns after `CO dim require`; each shows `dimensions_missing` first, then one real `CO dim waive --reason-text ... --cite S-01#L7-8` as the twin (exit 0 on `DC --only register`); then the waived line in DIMENSIONS replaced by a hand-written line of the right shape: (a) a 64-hex hash that matches no block of the reasons file, (b) a hash with an id (`RSN-77`) that names no block, (c) the real hash and id with the location `other/path.md#RSN-01` in place of the reasons file; each checked with `DC --only register`; the real line restored between.",
+      "expected": "for (a), (b) and (c) on each gate: exit 1, the Answer ok false with exit 1, a finding dimensions_missing; the twin and the restored file exit 0.",
+      "must_read_red": [
+        "a hand-written waived line whose hash, reason id or location does not resolve accepted as a waive by the count-triggered or the require gate"
+      ]
     }
   },
   "mutants": [
@@ -374,6 +384,15 @@
       ]
     },
     {
+      "name": "m28_waived_ref_checked_only_in_off_switch_branch",
+      "kind": "violation",
+      "fault": "the waived record's RSN block and block hash are checked only in the dim_trigger = 0 / off-switch branch; the count-triggered gate and the `CO dim require` gate accept any line that matches the waived regex, or ignore the location part",
+      "violation_item": "waived line with an unresolved hash or reason id accepted",
+      "rows_red": [
+        "28n"
+      ]
+    },
+    {
       "name": "m28_waive_text_in_file",
       "kind": "violation",
       "fault": "the waive reason text written to the dimensions file",
@@ -471,7 +490,8 @@
         "28b",
         "28c",
         "28d",
-        "28h"
+        "28h",
+        "28n"
       ]
     },
     {
@@ -496,8 +516,8 @@
   "sweep": {
     "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
     "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
-    "mutants_listed": 33,
-    "killed": 31,
+    "mutants_listed": 34,
+    "killed": 32,
     "survived_beyond_claim": [
       "m28_offprivate_case_writer_ok",
       "m28_wrong_role_call_ok"
