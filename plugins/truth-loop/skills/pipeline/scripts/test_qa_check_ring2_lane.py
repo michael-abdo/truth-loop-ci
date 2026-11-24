@@ -1971,6 +1971,205 @@ def test_act_gmx_reads_true_on_two_empty_first_lines_so_the_stored_report_first_
     assert all(r["exp"].get("report_first") for r in _gmx_rows())
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Guards, part 3: the rows reach the engine. A row names each step and its act by a word and hands them arguments. An
+# unknown word raises (a row that cannot run FAILS, never skips), but a word the engine owns that this file also names
+# would run the wrong handler, and an argument a handler drops would leave a row weaker than it reads. The engine's own
+# source gives its kinds, so a kind that moves there reads red here. All offline: no QC and no QO runs.
+# ---------------------------------------------------------------------------------------------------------
+def _engine_kinds(fn):
+    """The kinds one dispatcher of the engine names: every `kind == "<word>"` of its source."""
+    return set(re.findall(r'kind == "(\w+)"', inspect.getsource(fn)))
+
+
+def _all_rows():
+    rows = [(claim, row) for claim in SCEN for row in _rows(claim)]
+    assert rows, "no stored row at all"
+    return rows
+
+
+def test_the_kinds_this_file_lists_as_the_engines_exist_there_and_no_step_or_act_of_the_file_takes_one_of_those_names():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 each setup kind and each act kind this file lists as built in stands in
+    the engine's own dispatchers, and no step or act of this file carries the name of one: the engine tries its own act kinds
+    before a lane's (a lane act with an engine name would never run) and a lane's own steps before its own (a lane step with an
+    engine name would shadow the engine's)."""
+    steps, acts = _engine_kinds(P.step), _engine_kinds(P.act_obs)
+    assert BUILTIN_STEPS and BUILTIN_ACTS
+    assert BUILTIN_STEPS <= steps, sorted(BUILTIN_STEPS - steps)
+    assert BUILTIN_ACTS <= acts, sorted(BUILTIN_ACTS - acts)
+    assert not set(XSTEPS) & steps, sorted(set(XSTEPS) & steps)
+    assert not set(XACTS) & acts, sorted(set(XACTS) & acts)
+
+
+def test_every_step_and_act_a_stored_row_names_has_a_handler_and_every_handler_of_this_file_has_a_row():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 a row whose step or act names a word no handler knows would raise when
+    it runs; here each word of every stored row stands in the engine's dispatchers or in XSTEPS and XACTS, and each handler of
+    XSTEPS and XACTS is named by at least one row (a handler no row names hides a typo in the row that should have used it)."""
+    steps = _engine_kinds(P.step) | set(XSTEPS)
+    acts = _engine_kinds(P.act_obs) | set(XACTS)
+    used_steps, used_acts = set(), set()
+    for _claim, row in _all_rows():
+        for st in row["setup"]:
+            assert st[0] in steps, "%s: no handler for the step %r" % (row["name"], st[0])
+            used_steps.add(st[0])
+        assert row["act"][0] in acts, "%s: no handler for the act %r" % (row["name"], row["act"][0])
+        used_acts.add(row["act"][0])
+    assert set(XSTEPS) <= used_steps, sorted(set(XSTEPS) - used_steps)
+    assert set(XACTS) <= used_acts, sorted(set(XACTS) - used_acts)
+
+
+# (fewest, most) arguments each built-in setup step reads after its name, as the engine's `step` reads them (a[0], a[1] ...).
+_ARITY = {"cf": (1, 1), "sp": (1, 1), "write": (2, 2), "outwrite": (2, 2), "move": (2, 2), "linkout": (2, 2),
+          "build": (0, 1), "br": (1, 1), "driver": (1, 2), "rj": (3, 3), "rjh": (2, 2), "qcrun": (0, 99),
+          "gs": (0, 0), "gm": (0, 0), "gl": (0, 0), "prep": (0, 0), "p3": (0, 0)}
+
+
+def test_each_step_of_a_stored_row_hands_its_handler_the_arguments_it_takes():
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 a built-in step gets the number of arguments the engine reads (`cf` one
+    list of edits, `driver` a mode word, `build`, `prep` and `p3` none: the engine drops what it does not read, so an extra
+    argument would pass for a setup the row never makes), and each step of this file binds to its handler's signature (a
+    wrong count would fail late, inside the live run)."""
+    assert set(_ARITY) == BUILTIN_STEPS
+    for _claim, row in _all_rows():
+        for st in row["setup"]:
+            kind, args = st[0], st[1:]
+            if kind in XSTEPS:
+                try:
+                    inspect.signature(XSTEPS[kind]).bind(None, *args)
+                except TypeError as e:
+                    raise AssertionError("%s: step %r: %s" % (row["name"], kind, e))
+                continue
+            lo, hi = _ARITY[kind]
+            assert lo <= len(args) <= hi, "%s: step %r takes %d to %d arguments, the row gives %d" % (
+                row["name"], kind, lo, hi, len(args))
+            if kind == "cf":
+                assert isinstance(args[0], list) and args[0], "%s: cf takes a list of edits" % row["name"]
+            if kind == "driver":
+                assert isinstance(args[0], str), "%s: driver takes a mode word" % row["name"]
+
+
+def test_each_act_of_a_stored_row_carries_the_arguments_its_runner_passes_on(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 `same` rows carry `--slug acme --same-set`, every `ring2s` row and every
+    direct `qc` row `--slug acme --ring 2`, and `gm`, `gm35` and `gmx` carry none (the engine calls GM bare and the two GM acts
+    of this file drop what they get, so a word written there would pass for a check never made); the acts of this file bind to
+    their runners, and each name a row lists in `snap` is a path of the world."""
+    want = {"same": SAME, "ring2s": RING2, "qc": RING2, "gm": [], "gm35": [], "gmx": []}
+    w = _mini(tmp_path, "snap")
+    for _claim, row in _all_rows():
+        kind, args = row["act"][0], row["act"][1:]
+        assert kind in want, "%s: the act %r has no stored argument list" % (row["name"], kind)
+        assert args == want[kind], "%s: act %r carries %r, expected %r" % (row["name"], kind, args, want[kind])
+        if kind in XACTS:
+            inspect.signature(XACTS[kind]).bind(None, *args)
+        for name in row.get("snap", []):
+            assert os.path.isdir(getattr(w, name)), "%s: snap names %r, which is no folder of the world" % (row["name"], name)
+
+
+def test_a_step_or_an_act_with_a_word_nobody_handles_raises_so_a_typo_in_a_row_reads_red(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the engine raises on a step word or an act word it does not know (a lane
+    word reaches the lane's handler only through the tables the live test hands over), also through `exec_row` on a hand-made
+    row: a typo in a stored row fails the row, it never skips it."""
+    w = _mini(tmp_path, "typo")
+    with pytest.raises(AssertionError, match="unknown setup step 'nope'"):
+        P.step(w, ["nope"])
+    with pytest.raises(AssertionError, match="unknown setup step 'g1'"):
+        P.step(w, ["g1"])
+    with pytest.raises(AssertionError, match="unknown act 'nope'"):
+        P.act_obs(w, ["nope"], extra=XACTS)
+    with pytest.raises(AssertionError, match="unknown act 'same'"):
+        P.act_obs(w, ["same"] + SAME)
+    row = {"name": "typo-step", "setup": [["nope"]], "act": ["same"] + SAME}
+    with pytest.raises(AssertionError, match="unknown setup step 'nope'"):
+        P.exec_row(tmp_path, row, XSTEPS, XACTS)
+    row = {"name": "typo-act", "setup": [], "act": ["sam"] + SAME}
+    with pytest.raises(AssertionError, match="unknown act 'sam'"):
+        P.exec_row(tmp_path, row, XSTEPS, XACTS)
+
+
+def test_the_gate_acts_of_this_file_are_counted_like_gm_by_the_engine():
+    """@claim C-STAGE-34 @claim C-STAGE-35 `gm35` and `gmx` run GM, so the engine counts mike-test rows around them and reads GP's
+    JSON from their stdout as it does for `gm`; the direct acts (`same`, `ring2s`, `qc`) count no row; and every stored row
+    with a gate act pins the row count in its expectation (`delta`)."""
+    assert P.STAGE_OF["gm"] == P.STAGE_OF["gm35"] == P.STAGE_OF["gmx"] == "mike-test"
+    assert {"gm", "gm35", "gmx"} <= P.GATE_KINDS
+    assert not {"same", "ring2s", "qc"} & (set(P.STAGE_OF) | P.GATE_KINDS)
+    gate_rows = [row for _c, row in _all_rows() if row["act"][0] in P.GATE_KINDS]
+    assert {r["act"][0] for r in gate_rows} == {"gm", "gm35", "gmx"}
+    for row in gate_rows:
+        assert "delta" in row["exp"], "%s: a GM row must pin the number of rows it adds" % row["name"]
+
+
+def test_the_worlds_the_rows_ask_for_hold_the_checks_in_the_order_and_the_count_the_doc_names(tmp_path):
+    """@claim C-STAGE-34 @claim C-STAGE-35 only two rows ask for a world of their own: 34m (CF with the QA-ACME-02 table first, so
+    the ids read 02, 01, 03 and CF order differs from sorted order) and 35e (CF = CHECKS_12: twelve ids); their stored
+    arguments reach `make_world` through `world_kwargs`, and every other row runs on the default CF with 01, 02, 03."""
+    own = {row["name"]: row["world"] for _c, row in _all_rows() if "world" in row}
+    assert sorted(own) == ["34m-cf-order-not-sorted", "35e-twelve-checks"], sorted(own)
+    for name, world in own.items():
+        kw = P.world_kwargs(world)
+        inspect.signature(K.make_world).bind(str(tmp_path / name), **kw)
+        w = K.make_world(str(tmp_path / name), **kw)
+        ids = list(K.ch_map(w.read(w.CF).decode("utf-8")))
+        if name.startswith("34m"):
+            assert world == {"checks": {"blocks": [2, 1, 3]}}
+            assert ids == ["QA-ACME-02", "QA-ACME-01", "QA-ACME-03"] and ids != sorted(ids), ids
+            assert w.read(w.CF) == K.checks_text(blocks=[2, 1, 3]).encode("utf-8")
+        else:
+            assert ids == ["QA-ACME-%02d" % i for i in range(1, 13)], ids
+            assert w.read(w.CF) == K.checks_12_text().encode("utf-8")
+    w = K.make_world(str(tmp_path / "default"))
+    assert list(K.ch_map(w.read(w.CF).decode("utf-8"))) == ["QA-ACME-01", "QA-ACME-02", "QA-ACME-03"]
+
+
+_DRIVER_MODES = ("all-ran", "one-expect-fail", "blocked-02")
+_HONEST = {"QA-ACME-01": "Order total: 120.00\n", "QA-ACME-02": "Status: Paid\n", "QA-ACME-03": "Item count: 3\n"}
+
+
+def _doc_mode(mode):
+    """The doc's line for one fake-driver mode: the bullet of the honest run or a row of the mode table."""
+    for ln in _doc().split("\n"):
+        if ln.startswith("- %s (" % mode) or ln.startswith("| %s |" % mode):
+            return ln
+    raise AssertionError("claims doc: no fake-driver mode %r" % mode)
+
+
+def _driven(tmp_path, mode):
+    """The kit's fake driver in one mode on a hand-made world: the results lines and the readback texts, both by id."""
+    w = _mini(tmp_path, "drv-" + mode)
+    assert K.fake_driver(w, mode) == 1
+    lines = {ln["id"]: ln for ln in json.loads(w.read(w.RJ).decode("utf-8"))["results"]}
+    reads = {cid: w.read(ln["evidence"][1]["path"]).decode("utf-8") for cid, ln in lines.items()}
+    return lines, reads
+
+
+def test_the_driver_modes_of_the_rows_are_modes_of_the_doc_and_each_reads_as_the_doc_says(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the rows name exactly three fake-driver modes, `all-ran`, `one-expect-fail`
+    and `blocked-02`, each with a line in the doc (the bullet of the honest run or a row of the mode table); the kit's driver
+    reads any other word like the honest run, so a typo in a row would pass for it. On a hand-made world the honest run writes
+    the three readbacks of the doc, one-expect-fail changes only the first check (observed total 119.00) and blocked-02 only
+    the second (blocked, the reason `sign-in needs a human`, observed status null, readback `Sign in required`)."""
+    named = sorted({st[1] for _c, row in _all_rows() for st in row["setup"] if st[0] == "driver"})
+    assert named == sorted(_DRIVER_MODES), named
+    for text in _HONEST.values():
+        assert text.strip() in _doc_mode("all-ran")
+    assert "119.00" in _doc_mode("one-expect-fail")
+    assert all(s in _doc_mode("blocked-02") for s in ("`blocked`", "`sign-in needs a human`", "Sign in required"))
+    honest, reads = _driven(tmp_path, "all-ran")
+    assert reads == _HONEST
+    assert {c: ln["status"] for c, ln in honest.items()} == dict.fromkeys(_HONEST, "ran")
+    assert {c: ln["observed"] for c, ln in honest.items()} == {
+        "QA-ACME-01": {"total": "120.00"}, "QA-ACME-02": {"status": "Paid"}, "QA-ACME-03": {"count": "3"}}
+    one, reads = _driven(tmp_path, "one-expect-fail")
+    assert reads == dict(_HONEST, **{"QA-ACME-01": "Order total: 119.00\n"})
+    assert (one["QA-ACME-01"]["status"], one["QA-ACME-01"]["observed"]) == ("ran", {"total": "119.00"})
+    assert one["QA-ACME-02"] == honest["QA-ACME-02"] and one["QA-ACME-03"] == honest["QA-ACME-03"]
+    blk, reads = _driven(tmp_path, "blocked-02")
+    assert reads == dict(_HONEST, **{"QA-ACME-02": "Sign in required\n"})
+    b2 = blk["QA-ACME-02"]
+    assert (b2["status"], b2["reason"], b2["observed"]) == ("blocked", "sign-in needs a human", {"status": None})
+    assert blk["QA-ACME-01"] == honest["QA-ACME-01"] and blk["QA-ACME-03"] == honest["QA-ACME-03"]
+
+
 # <<GUARDS: more below>>
 
 
