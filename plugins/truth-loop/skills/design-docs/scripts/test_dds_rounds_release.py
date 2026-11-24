@@ -262,9 +262,9 @@ def region(b):
     return b[b.index(BEGIN) + len(BEGIN): b.index(END)]
 
 
-def starter_bytes(label=False):
+def starter_bytes(label=False, tag="x"):
     rect = '<rect data-element="E-X-01" data-phase="design-signoff"%s/>' % (' data-label="a"' if label else "")
-    return ("<!doctype html>\n<html><body>\n" + BEGIN.decode() + "\n"
+    return ("<!doctype html>\n<!-- starter " + tag + " -->\n<html><body>\n" + BEGIN.decode() + "\n"
             '<script type="application/json" id="build-data">{}</script>\n' + END.decode() + "\n"
             '<svg id="p1">' + rect + "</svg>\n</body></html>\n").encode()
 
@@ -379,7 +379,7 @@ class Rig:
                 assert src.is_file(), "the plugin starter page does not exist yet"
                 self.starter = src.read_bytes()
             else:
-                self.starter = starter_bytes(layout == "label")
+                self.starter = starter_bytes(layout == "label", self.n.word())
             self.scripts = make_layout(self.base, "lay", self.starter)
         self.qi, self.ci, self.el, self.t = {}, {}, {}, {}
         self.pics = ["p1"]
@@ -463,10 +463,12 @@ class Rig:
         self.dc("--only", "sources", expect=0)
 
     # ---- G2
-    def g2(self):
+    def g2(self, confirmed=False):
+        """G2; `confirmed` adds the ann and bob values --status confirmed with their transcript cites (row 50c twin)."""
         n, t = self.n, self.t
         self.ok("co", "open")
-        for h, cite, status in (("own", "S-01#L1-2", "confirmed"), ("ann", "S-02#L1-2", None), ("bob", "S-03#L1-2", None)):
+        sv = "confirmed" if confirmed else None
+        for h, cite, status in (("own", "S-01#L1-2", "confirmed"), ("ann", "S-02#L1-2", sv), ("bob", "S-03#L1-2", sv)):
             t["VAL-%s-01" % h] = n.phrase()
             a = ["value", "add", "--handle", h, "--text", t["VAL-%s-01" % h], "--cite", cite]
             self.ok("co", *(a + ["--status", status] if status else a))
@@ -1186,3 +1188,298 @@ def test_45h_ready_beats_owner(tmp_path):
     rig.finish(1)
     bad = j_stop(stop_obs(rig, "--owner-stop"), "ready")
     assert not bad, explain("45h", bad)
+
+
+# ============================================================================= C-DDS-46 · pictures
+def try_(fn, *a):
+    try:
+        return fn(*a)
+    except (AssertionError, ValueError):
+        return None
+
+
+def txt(path):
+    """A file's text with its bytes untouched (no newline translation), or None when it does not exist."""
+    p = Path(path)
+    return p.read_bytes().decode("utf-8") if p.exists() else None
+
+
+def members(o, key):
+    """Values of the members keyed `key`, at any depth."""
+    return [x[key] for x in walk(o) if isinstance(x, dict) and key in x]
+
+
+def packet(rig, n=1):
+    p = rig.p("%s/acme-p%02d.json" % (REVIEW_REL, n))
+    return jread(p) if p.exists() else None
+
+
+@judge
+def j46a(o):
+    p = []
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    if o["page"] is None:
+        p.append("no page file")
+    elif o["page"] != o["starter"]:
+        p.append("the page differs from the starter")
+    return p
+
+
+@judge
+def j46d(o):
+    p = []
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    after, before, f = ((o[k] or "").encode("utf-8") for k in ("after", "before", "f"))
+    out_a, out_f = try_(strip_page, after), try_(strip_page, f)
+    if out_a is None or out_a != out_f:
+        p.append("the page outside the region differs from F outside it")
+    ra, rb = try_(region, after), try_(region, before)
+    if ra is None or ra != rb:
+        p.append("the bytes between the markers differ from the bytes before the call")
+    return p
+
+
+RECT = b'<rect data-element="E-X-01" data-phase="design-signoff"%s/>'
+
+
+def lay_rig(tmp, name, label=False):
+    """G1 to G3 in a layout copy (invented starter), then round 1's start: pictures run after RO start (spec 0.2)."""
+    rig = Rig(Path(tmp) / name, layout="label" if label else "inv")
+    rig.g1(); rig.g2(); rig.g3()
+    rig.start(1)
+    return rig
+
+
+def init_page(rig):
+    rig.ok("ro", "page", "init")
+    return rig.p(PAGE_REL).read_bytes()
+
+
+def page_set(rig, name, data):
+    f = rig.work / name
+    put(f, data)
+    return rig.r("ro", "page", "set", "--from", str(f))
+
+
+def set_refusal(rig, name, data):
+    """One page set call that must be refused: the refusal triple (the page stays byte-equal inside the snapshot)."""
+    before = rig.snap()
+    return obs(page_set(rig, name, data), before, rig.snap())
+
+
+def test_46a_page_init_copies_the_starter_byte_for_byte(tmp_path):
+    """@claim C-DDS-46 row 46a: page init exits 0 and the page's bytes equal the starter's."""
+    rig = lay_rig(tmp_path, "a")
+    res = rig.r("ro", "page", "init")
+    o = {"rc": res.rc, "page": txt(rig.p(PAGE_REL)), "starter": rig.starter.decode("utf-8")}
+    bad = JUDGES["j46a"](o)
+    assert not bad, explain("46a", bad)
+
+
+def test_46b_a_second_init_is_refused(tmp_path):
+    """@claim C-DDS-46 row 46b: a second page init gives the refusal triple and the page stays byte-equal."""
+    rig = lay_rig(tmp_path, "b")
+    init_page(rig)
+    before = rig.snap()
+    o = obs(rig.r("ro", "page", "init"), before, rig.snap())
+    bad = j_refusal(o)
+    assert not bad, explain("46b", bad)
+
+
+def test_46c_a_missing_starter_is_refused(tmp_path):
+    """@claim C-DDS-46 row 46c: no starter in the layout copy and no page: init is refused and no page exists."""
+    rig = lay_rig(tmp_path, "c")
+    starter = rig.scripts.parents[1] / "pipeline" / "templates" / "build-dashboard.html"
+    assert starter.is_file(), "setup: the layout copy holds no starter"
+    starter.unlink()
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.r("ro", "page", "init"), page=PAGE_REL)
+    bad = j_refusal(o, no_file=("page",))
+    assert not bad, explain("46c", bad)
+    put(starter, rig.starter)                     # twin: the starter back in place
+    twin = rig.r("ro", "page", "init")
+    assert twin.rc == 0, "46c twin: init with the starter back: " + twin.brief()
+
+
+def test_46d_page_set_keeps_the_region_and_takes_the_rest(tmp_path):
+    """@claim C-DDS-46 row 46d: F has a decoy in its region and a new rect outside it: the page takes the outside, keeps the region."""
+    rig = lay_rig(tmp_path, "d")
+    page = init_page(rig)
+    f = page.replace(b"{}", b'{"x":1}', 1).replace(b"</svg>", RECT % b"" + b"</svg>", 1)
+    assert region(f) != region(page) and strip_page(f) != strip_page(page), "setup: F must differ in both parts"
+    res = page_set(rig, "F.html", f)
+    o = {"rc": res.rc, "before": page.decode("utf-8"), "f": f.decode("utf-8"), "after": txt(rig.p(PAGE_REL))}
+    bad = JUDGES["j46d"](o)
+    assert not bad, explain("46d", bad)
+
+
+def test_46e_a_new_data_name_is_refused(tmp_path):
+    """@claim C-DDS-46 row 46e: F adds data-status to a rect: the refusal triple; the same F without it exits 0."""
+    rig = lay_rig(tmp_path, "e")
+    page = init_page(rig)
+    bad_f = page.replace(b"</svg>", RECT % b' data-status="green"' + b"</svg>", 1)
+    ok_f = page.replace(b"</svg>", RECT % b"" + b"</svg>", 1)
+    bad = j_refusal(set_refusal(rig, "bad.html", bad_f))
+    assert not bad, explain("46e", bad)
+    twin = page_set(rig, "ok.html", ok_f)
+    assert twin.rc == 0, "46e twin: the same F without data-status: " + twin.brief()
+
+
+def test_46f_a_page_without_exactly_one_marker_pair_is_refused(tmp_path):
+    """@claim C-DDS-46 row 46f: F with two begin markers, and F with no marker: each gives the refusal triple."""
+    rig = lay_rig(tmp_path, "f")
+    page = init_page(rig)
+    two = page.replace(b"</body>", BEGIN + b"\n</body>", 1)
+    none = page.replace(BEGIN, b"").replace(END, b"")
+    assert two.count(BEGIN) == 2 and none.count(BEGIN) == 0 and none.count(END) == 0, "setup: the two bad pages"
+    for name, f in (("two.html", two), ("none.html", none)):
+        bad = j_refusal(set_refusal(rig, name, f))
+        assert not bad, explain("46f " + name, bad)
+    twin = page_set(rig, "ok.html", page.replace(b"</svg>", RECT % b"" + b"</svg>", 1))
+    assert twin.rc == 0, "46f twin: a page with one marker pair: " + twin.brief()
+
+
+def test_46g_a_dropped_data_name_is_refused(tmp_path):
+    """@claim C-DDS-46 row 46g: the starter's rect holds data-label: F without it is refused; F keeping it exits 0."""
+    rig = lay_rig(tmp_path, "g", label=True)
+    page = init_page(rig)
+    assert b'data-label="a"' in page, "setup: the page holds data-label"
+    dropped = page.replace(b' data-label="a"', b"")
+    kept = page.replace(b"</svg>", RECT % b' data-label="a"' + b"</svg>", 1)
+    bad = j_refusal(set_refusal(rig, "dropped.html", dropped))
+    assert not bad, explain("46g", bad)
+    twin = page_set(rig, "kept.html", kept)
+    assert twin.rc == 0, "46g twin: F keeping data-label: " + twin.brief()
+
+
+# ============================================================================= C-DDS-47 · the lint
+def lint_is(v, want):
+    return isinstance(v, dict) and set(v) == {"exit", "faults"} and all(type(x) is int for x in v.values()) and v == want
+
+
+@judge
+def j47a(o):
+    p, vals = [], members(o["round"], "lint")
+    if not any(lint_is(v, o["want"]) for v in vals):
+        p.append("the round file holds lint %r, wanted %r" % (vals, o["want"]))
+    want = ["--repo", P(o["R"]), "--page", P(PAGE_REL), "--lint"]
+    if not any(argv_equal(c, want, o["R"]) for c in o["calls"]):
+        p.append("no dashboard call has the exact lint argv (%d calls)" % len(o["calls"]))
+    return p
+
+
+@judge
+def j47b(o):
+    vals = [v for v in members(o["round"], "lint") if isinstance(v, dict)]
+    if len(vals) != 1:
+        return ["the round file holds %d lint objects, wanted 1" % len(vals)]
+    e = vals[0].get("exit")
+    if type(e) is not int or e != 1 or e != o["own"]:
+        return ["lint.exit is %r and the real lint exited %r (both must be 1)" % (e, o["own"])]
+    return []
+
+
+@judge
+def j47c(o):
+    p, h = [], o["handoff"]
+    if members(o["round"], "lint") != [None]:
+        p.append("the round file's lint is %r, wanted null" % (members(o["round"], "lint"),))
+    if o["release_rc"] != 0:
+        p.append("release exit %s, wanted 0" % o["release_rc"])
+    if not linted(o["packet"], False):
+        p.append("the packet does not say page_linted false")
+    if h["rc"] != 1:
+        p.append("handoff exit %s, wanted 1" % h["rc"])
+    if not isinstance(h.get("answer"), dict) or h["answer"].get("ok") is not False:
+        p.append("handoff Answer lacks ok false")
+    if holds_text(h.get("answer"), "arg_line"):
+        p.append("handoff prints arg_line")
+    return p
+
+
+@judge
+def j47d_block(o):
+    p = j_refusal({"rc": o["rc"], "answer": o["answer"]})
+    if o["review"]:
+        p.append("files under docs/design/review/: %r" % (o["review"],))
+    return p
+
+
+@judge
+def j47d_pass(o):
+    p = []
+    if o["rc"] != 0:
+        p.append("exit %s, wanted 0" % o["rc"])
+    if not linted(o["packet"], True):
+        p.append("the packet does not say page_linted true")
+    return p
+
+
+def lint_flow(tmp, name, code, faults):
+    """L with an invented starter and a dashboard spy whose --lint exits `code` (n = faults), then the page flow."""
+    rig = Rig(Path(tmp) / name, ledger=True, layout="inv")
+    rig.dash_spy(code, faults)
+    rig.page_flow()
+    return rig
+
+
+def test_47a_round_two_stores_the_lints_real_exit_and_count(tmp_path):
+    """@claim C-DDS-47 row 47a: a spy lint exits 1 with n = 2, then exits 0 with n = 0: round 2 stores each, the call argv is exact."""
+    for name, code, n in (("bad", 1, 2), ("good", 0, 0)):
+        rig = lint_flow(tmp_path, name, code, n)
+        o = {"R": str(rig.R), "want": {"exit": code, "faults": n}, "round": jread(rig.rf(2)),
+             "calls": [c["argv"] for c in read_log(rig.dlog)]}
+        bad = JUDGES["j47a"](o)
+        assert not bad, explain("47a " + name, bad)
+
+
+def test_47b_the_stored_exit_equals_the_real_lints_exit(tmp_path):
+    """@claim C-DDS-47 row 47b [D]: the real dashboard.py lints a page holding an unknown element: round 2 stores that exit."""
+    rig = Rig(tmp_path, ledger=True, layout="real")          # fails while the starter or dashboard.py does not exist
+    rig.g1(); rig.g2(); rig.g3()
+    rig.start(1)
+    rig.page_init()                                           # init, gate sources, the real dashboard run, page set with pe
+    page = rig.p(PAGE_REL).read_bytes()
+    f = page.replace(BEGIN, b'<svg id="p9"><rect data-element="E-X-09" data-phase="design-signoff"/></svg>\n' + BEGIN, 1)
+    put(rig.work / "F-p9.html", f)
+    rig.ok("ro", "page", "set", "--from", str(rig.work / "F-p9.html"))
+    rig.dc()                                                  # full DC: the exit stays unread
+    own = subprocess.run([sys.executable, str(rig.R / "pipe" / "dashboard.py"), "--repo", str(rig.R), "--page", PAGE_REL,
+                          "--lint"], capture_output=True, text=True, cwd=rig.work)
+    same = rig.p(PAGE_REL).read_bytes()
+    rig.start(True)                                           # the second start (round 2)
+    assert rig.p(PAGE_REL).read_bytes() == same, "setup: the page changed between the lint and the start"
+    o = {"round": jread(rig.rf(2)), "own": own.returncode}
+    bad = JUDGES["j47b"](o)
+    assert not bad, explain("47b", bad)
+
+
+def test_47c_no_dashboard_script_means_lint_null_and_no_handoff(tmp_path):
+    """@claim C-DDS-47 row 47c: no ledger and no pipeline_scripts key: lint null, release exits 0 and says page_linted false, handoff exits 1."""
+    rig = Rig(tmp_path, layout="inv")
+    rig.page_flow()
+    r2 = jread(rig.rf(2))
+    res = rig.release()
+    pk = packet(rig)
+    if res.rc == 0 and pk is not None:
+        rig.g6()
+    h = rig.dc("--handoff-dashboard")
+    o = {"round": r2, "release_rc": res.rc, "packet": pk, "handoff": {"rc": h.rc, "answer": h.answer}}
+    bad = JUDGES["j47c"](o)
+    assert not bad, explain("47c", bad)
+
+
+def test_47d_a_failing_lint_blocks_release_and_a_passing_one_does_not(tmp_path):
+    """@claim C-DDS-47 row 47d: the spy lint exits 1 throughout: release exits 1 and writes nothing; exits 0 throughout: release writes page_linted true."""
+    rig = lint_flow(tmp_path, "bad", 1, 1)
+    res = rig.release()
+    o = {"rc": res.rc, "answer": res.answer, "review": rig.review_files()}
+    bad = JUDGES["j47d_block"](o)
+    assert not bad, explain("47d failing lint", bad)
+    twin = lint_flow(tmp_path, "good", 0, 0)
+    res = twin.release()
+    o = {"rc": res.rc, "packet": packet(twin)}
+    bad = JUDGES["j47d_pass"](o)
+    assert not bad, explain("47d passing lint", bad)
