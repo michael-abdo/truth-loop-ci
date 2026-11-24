@@ -17,11 +17,12 @@ GREEN today because they run the verdict code over stored data and the kit's own
 Run:   nice -n 19 python3 -m pytest -q test_qa_check_ring2_lane.py -p no:cacheprovider --basetemp=<dir>
 Regen: python3 test_qa_check_ring2_lane.py --regen
 """
+import ast
 import collections
+import inspect
 import json
 import os
 import re
-import shutil
 
 import pytest
 
@@ -1245,6 +1246,210 @@ def test_the_reword_of_this_file_is_the_docs_reword_with_the_docs_hashes():
     for h in (K.PIN["FH"], K.PIN["FH_REWORD"], K.PIN["CH2_REWORD"], K.PIN["CH2"]):
         assert h in doc, h
     assert "`%s` changed from `The status says Paid.` to `The status reads Paid.`" % "expect_text" in _doc_line("short(FH) = ")
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Guards, part 3: every setup step of the lane runs against stand-ins at the tool boundary (a recorded call of QC, GS,
+# GM or QO that leaves in the world what the real tool would and answers what the test says). So a slip in the glue
+# (a wrong flag, a count off by one, a message that names the wrong step) reads red here, and a step that raises on a
+# broken setup raises with the words the lane relies on. No QC and no QO runs: they read GREEN today.
+# ---------------------------------------------------------------------------------------------------------
+def _res(rc=0, out="", err=""):
+    return K.Res(rc, out.encode("utf-8"), err.encode("utf-8"))
+
+
+class Rec:
+    """A stand-in for one tool call of a World (`w.qc`, `w.GS`, `w.GM`, `w.qo`). It records the arguments and the BR
+    bytes on disk at the call, runs `on_call(w, *args)` (what the real tool would leave in the world), and answers the
+    next of `results` (the last one again once they run out)."""
+
+    def __init__(self, w, *results, on_call=None):
+        self.w = w
+        self.results = results or (_res(),)
+        self.on_call = on_call
+        self.calls, self.br = [], []
+
+    def __call__(self, *args, **kw):
+        self.calls.append(list(args))
+        self.br.append(self.w.read(self.w.BR) if self.w.exists(self.w.BR) else None)
+        if self.on_call is not None:
+            self.on_call(self.w, *args)
+        return self.results[min(len(self.calls), len(self.results)) - 1]
+
+
+_GATE_INPUTS = {"staging": lambda w: [w.CF, w.BJ, w.RJ, w.EJ], "mike-test": lambda w: [w.CF, w.BJ, w.MT]}
+
+
+def _gate_rows(stage, *statuses, report=None):
+    """`on_call` of a stand-in for GS or GM: one gate row per status, written by the ledger tool over the inputs the
+    doc names for that stage (what the real gate would add)."""
+    def hook(w, *args):
+        for st in statuses:
+            _lg_gate(w, stage, st, _GATE_INPUTS[stage](w), report=report)
+    return hook
+
+
+def _doc_words(prefix, tool):
+    """The words the doc writes after `<tool> --repo REPO` in the first backticked command of the line that starts with
+    `prefix`."""
+    words = _doc_line(prefix).split("`")[1].split()
+    assert words[:3] == [tool, "--repo", "REPO"], words
+    return words[3:]
+
+
+def _g1_world(tmp_path, name, b1=None, gs_result=None, gs_rows=("pass",)):
+    """A mini world with stand-ins for B1 (`w.qc`) and GS; `seen` records what stood on disk when GS ran."""
+    w = _mini(tmp_path, name)
+    seen = {}
+
+    def at_gs(w, *args):
+        seen["runs"] = K.run_numbers(w)
+        seen["schema"] = json.loads(w.read(w.RJ).decode("utf-8"))["header"]["schema"]
+        _gate_rows("staging", *gs_rows)(w)
+
+    w.qc = Rec(w, b1 or _res())
+    w.GS = Rec(w, gs_result or _res(), on_call=at_gs)
+    return w, seen
+
+
+def test_step_g1_runs_b1_then_the_all_ran_driver_then_gs_once(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 G1, the first step of nearly every row, makes the green staging the doc
+    names: B1 with BR mode ok and the doc's argv, the fake driver in mode all-ran (its run folder and an RJ with the
+    results schema stand when GS runs), GS exactly once, and one staging row with status pass."""
+    w, seen = _g1_world(tmp_path, "right")
+    st_g1(w)
+    assert w.qc.calls == [P.fill(_doc_words("B1 = `QC --repo REPO", "QC"), w)]
+    assert w.qc.br == [K.BR_TEXT["ok"].encode("utf-8")]
+    assert w.GS.calls == [[]]
+    assert seen == {"runs": [1], "schema": "truth-qa-results/1"}
+    assert [x["status"] for x in w.ledger_rows("staging")] == ["pass"]
+    assert "a green staging: B1, the fake driver in mode all-ran, then GS" in _doc_line("| G1 |")
+
+
+_G1_RED = [
+    ("b1-exits-3", dict(b1=_res(3, "no")), "G1: B1 exited 3", False),
+    ("gs-exits-1-with-a-fail-row", dict(gs_result=_res(1), gs_rows=("fail",)), "G1: GS exited 1", True),
+    ("gs-exits-0-with-a-fail-row", dict(gs_rows=("fail",)), "G1: not one staging row with pass", True),
+    ("gs-exits-0-and-writes-no-row", dict(gs_rows=()), "G1: not one staging row with pass", True),
+    ("gs-exits-0-and-writes-two-pass-rows", dict(gs_rows=("pass", "pass")), "G1: not one staging row with pass", True),
+]
+
+
+@pytest.mark.parametrize("name,kw,msg,gs_runs", _G1_RED, ids=[c[0] for c in _G1_RED])
+def test_step_g1_raises_where_its_green_staging_does_not_hold(tmp_path, name, kw, msg, gs_runs):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 G1 never goes on past a staging that is not green: a B1 that exits non-zero stops
+    it before GS runs; a GS that exits non-zero, adds a fail row, adds no row or adds two rows stops it with the words of the
+    broken step (a setup that cannot run FAILS the row, never skips it)."""
+    w, _seen = _g1_world(tmp_path, name, **kw)
+    with pytest.raises(AssertionError, match=re.escape(msg)):
+        st_g1(w)
+    assert len(w.GS.calls) == (1 if gs_runs else 0)
+
+
+def test_step_b2_runs_b1_with_commit_1234567_and_br_mode_other(tmp_path):
+    """@claim C-STAGE-34 B2 (rows 34h and 34j4, 34j5) is the doc's B1 with commit `1234567` and BR mode other, run once; a B1 that exits
+    non-zero stops the step with `B2 exited <rc>`."""
+    w = _mini(tmp_path, "b2")
+    w.qc = Rec(w)
+    st_b2(w)
+    assert w.qc.calls == [P.fill(_doc_words("- B2 = `QC --repo REPO", "QC"), w)]
+    assert w.qc.calls[0][w.qc.calls[0].index("--commit") + 1] == "1234567"
+    assert w.qc.br == [K.BR_TEXT["other"].encode("utf-8")]
+    bad = _mini(tmp_path, "b2-exits-3")
+    bad.qc = Rec(bad, _res(3, "no"))
+    with pytest.raises(AssertionError, match="B2 exited 3"):
+        st_b2(bad)
+
+
+@pytest.mark.parametrize("step,status", [(st_gs_ok, "pass"), (st_gs_fail, "fail")], ids=["gs_ok", "gs_fail"])
+def test_steps_gs_ok_and_gs_fail_demand_one_more_staging_row_of_their_status(tmp_path, step, status):
+    """@claim C-STAGE-13 @claim C-STAGE-34 `gs_ok` and `gs_fail` (rows 13b, 34b, 34e, 34h ...) run GS once and demand exactly one MORE staging row,
+    and that row with the wanted status: an older row of the same status does not stand in for it, no new row, two new
+    rows and a row of the other status each raise."""
+    other = "fail" if status == "pass" else "pass"
+    right = _mini(tmp_path, "right")
+    st_hpr(right)
+    right.GS = Rec(right, _res(0 if status == "pass" else 1), on_call=_gate_rows("staging", status))
+    step(right)
+    assert right.GS.calls == [[]] and len(right.ledger_rows("staging")) == 2
+    for name, rows, old in (("no-new-row", (), False), ("no-new-row-and-an-old-row-of-the-status", (), True),
+                            ("two-new-rows", (status, status), False), ("the-other-status", (other,), False)):
+        w = _mini(tmp_path, name)
+        if old:
+            _lg_gate(w, "staging", status, _GATE_INPUTS["staging"](w))
+        w.GS = Rec(w, _res(), on_call=_gate_rows("staging", *rows))
+        with pytest.raises(AssertionError, match="wanted one more staging row with status %s" % status):
+            step(w)
+
+
+def test_step_gm_ok_demands_exit_0_and_exactly_one_mike_test_row_with_pass(tmp_path):
+    """@claim C-STAGE-13 the `gm_ok` step (row 13a: GM with one mike-test row, status pass) runs GM once; a GM that exits non-zero
+    stops it with `GM exited <rc>`, and one that leaves no row, a fail row or two pass rows stops it with the words
+    `not one mike-test row with pass`."""
+    w = _mini(tmp_path, "right")
+    w.GM = Rec(w, _res(0), on_call=_gate_rows("mike-test", "pass"))
+    st_gm_ok(w)
+    assert w.GM.calls == [[]] and [x["status"] for x in w.ledger_rows("mike-test")] == ["pass"]
+    for name, rc, rows, msg in (("exit-1-with-a-fail-row", 1, ("fail",), "GM exited 1"),
+                                ("exit-0-with-a-fail-row", 0, ("fail",), "GM: not one mike-test row with pass"),
+                                ("exit-0-and-no-row", 0, (), "GM: not one mike-test row with pass"),
+                                ("exit-0-and-two-pass-rows", 0, ("pass", "pass"), "GM: not one mike-test row with pass")):
+        v = _mini(tmp_path, name)
+        v.GM = Rec(v, _res(rc), on_call=_gate_rows("mike-test", *rows))
+        with pytest.raises(AssertionError, match=re.escape(msg)):
+            st_gm_ok(v)
+
+
+def _pick_argv(w, cid, ans, note=None):
+    """PICK(id, a) as the doc's table row writes it: the placeholders filled from the world, `--note <text>` last and only
+    when a case gives one."""
+    parts = _doc_line("| PICK(id, a) |").split("`")
+    assert parts[3].split()[0] == "--note", parts
+    words = parts[1].split()
+    assert words[:3] == ["QO", "--repo", "REPO"], words
+    cf = w.read(w.CF)
+    fill = {"<id>": cid, "<a>": ans, "<FH>": K.fh(cf), "<CH(id)>": K.ch_map(cf.decode("utf-8"))[cid], "<LH>": w.lh}
+    return [fill.get(x, x) for x in words[3:]] + (["--note", note] if note else [])
+
+
+def test_step_pick_passes_the_flags_the_doc_names_in_the_doc_order(tmp_path):
+    """@claim C-STAGE-34 @claim C-STAGE-35 PICK(id, a) (the picks of rows 34m, 35b-35e) calls QO once with the doc's argv: `record --id <id> --answer <a>
+    --checks-sha256 <FH> --check-sha256 <CH(id)> --build-id abcdef1234567890 --list-sha256 <LH> --session s1`, FH and CH of the
+    file now on disk, LH of the latest PREP, and `--note <text>` last and only when a case gives a note; a QO that exits
+    non-zero stops the step with `PICK <id> <answer> exited <rc>`."""
+    w = _mini(tmp_path, "pick")
+    w.lh = "ab" * 32
+    w.qo = Rec(w)
+    st_pick(w, "QA-ACME-02", "fail", "wrong status")
+    st_pick(w, "QA-ACME-01", "pass")
+    assert w.qo.calls == [_pick_argv(w, "QA-ACME-02", "fail", "wrong status"), _pick_argv(w, "QA-ACME-01", "pass")]
+    first, second = w.qo.calls
+    assert first[-2:] == ["--note", "wrong status"] and "--note" not in second
+    assert first[first.index("--list-sha256") + 1] == w.lh and first[first.index("--build-id") + 1] == K.BUILD_ID
+    assert first[first.index("--checks-sha256") + 1] == K.PIN["FH"] and first[first.index("--check-sha256") + 1] == K.PIN["CH2"]
+    flags = [x for x in first if x.startswith("--")]
+    assert flags == re.findall(r"--[a-z0-9-]+", _doc_line("| PICK(id, a) |").split("`")[1])[1:] + ["--note"]
+    bad = _mini(tmp_path, "pick-exits-2")
+    bad.lh = "ab" * 32
+    bad.qo = Rec(bad, _res(2, "no"))
+    with pytest.raises(AssertionError, match=r"PICK QA-ACME-01 pass exited 2"):
+        st_pick(bad, "QA-ACME-01", "pass")
+
+
+def test_step_picks12_picks_pass_for_every_id_of_the_twelve_check_file_in_its_order(tmp_path):
+    """@claim C-STAGE-35 `picks12` (row 35e: CF = CHECKS_12, PICK pass for each of the twelve ids) calls QO twelve times, one id each in the order
+    of the file, answer pass, FH of the twelve-check file (not the three-check FH) and CH of that id in that file."""
+    w = _mini(tmp_path, "twelve", checks=K.checks_12_text())
+    w.lh = "cd" * 32
+    w.qo = Rec(w)
+    st_picks12(w)
+    ids = list(K.ch_map(K.checks_12_text()))
+    assert len(ids) == 12 and len(w.qo.calls) == 12
+    assert [c[c.index("--id") + 1] for c in w.qo.calls] == ids
+    assert w.qo.calls == [_pick_argv(w, cid, "pass") for cid in ids]
+    assert {c[c.index("--answer") + 1] for c in w.qo.calls} == {"pass"}
+    assert {c[c.index("--checks-sha256") + 1] for c in w.qo.calls} == {K.fh(K.checks_12_text())}
+    assert K.fh(K.checks_12_text()) != K.PIN["FH"]
 
 
 # <<GUARDS: more below>>
