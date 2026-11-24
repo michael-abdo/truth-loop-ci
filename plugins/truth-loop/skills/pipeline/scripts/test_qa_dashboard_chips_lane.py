@@ -117,7 +117,7 @@ SHIM_JS = r'''"use strict";
 const fs = require("fs");
 const vm = require("vm");
 const errors = [];
-const note = (e) => { errors.push(String((e && e.stack) ? e.stack.split("\n").slice(0, 3).join(" | ") : e)); };
+const note = (e) => { errors.push(String(e && typeof e.message === "string" ? (e.name || "Error") + ": " + e.message : e)); };
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
 function unent(s) {
@@ -593,20 +593,30 @@ main().then(out, (e) => { note(e); out(); });
 '''
 
 
-def run_page(w, page):
-    """Run the page script in the DOM double. Returns the final tree. A script error (a member the double lacks, or
-    a real bug of the page) FAILS here, so a limit of the double never turns into a quiet pass."""
+def run_page_raw(w, page, shim_text=None):
+    """Run the DOM double on a page: (exit code, parsed output or None, the raw result). No assertion here.
+    `shim_text` = a planted copy of the double (the self-tests of the double only)."""
     shim = os.path.join(w.tmp, "dom_shim.js")
     with open(shim, "w", encoding="utf-8") as f:
-        f.write(SHIM_JS)
+        f.write(SHIM_JS if shim_text is None else shim_text)
     src = os.path.join(w.tmp, "page.html")
     with open(src, "wb") as f:
         f.write(page)
     node = shutil.which("node")
     assert node, "node absent from PATH: red, never a skip"
     r = K.run_cmd([node, shim, src], w.cwd, w.env(), timeout=60)
-    assert r.rc == 0, "the DOM double failed (exit %s): %s" % (r.rc, (r.err or r.out)[-600:])
-    out = json.loads(r.out)
+    try:
+        out = json.loads(r.out) if r.rc == 0 else None
+    except ValueError:
+        out = None
+    return r.rc, out, r
+
+
+def run_page(w, page, shim_text=None):
+    """Run the page script in the DOM double. Returns the final tree. A script error (a member the double lacks, or
+    a real bug of the page) FAILS here, so a limit of the double never turns into a quiet pass."""
+    rc, out, r = run_page_raw(w, page, shim_text)
+    assert rc == 0 and out is not None, "the DOM double failed (exit %s): %s" % (rc, (r.err or r.out)[-600:])
     assert not out["errors"], "the page script threw: %s" % "; ".join(out["errors"])[:900]
     return out["tree"]
 
@@ -1773,3 +1783,196 @@ def test_selftest_the_model_control_reads_yes_on_one_row(mworld, mtree):
     """Self-test: the live path (DASHRUN, page reader, DOM double, verdict) on the MODEL says YES to the doc's D12 row."""
     got = model_problems(mworld, mtree, None, "d12", "48a")
     assert got == [], got
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Self-tests of the DOM double. Every expected string below comes from the HTML and DOM standards (what a browser prints),
+# never from the double. Each load-bearing behavior also carries a planted fault of the double (DOM_MUTANTS): the same page
+# run on the faulted double must NOT read as expected, so these checks can say NO.
+# ---------------------------------------------------------------------------------------------------------
+OUT_JS = 'var o=document.getElementById("out");function out(s){o.textContent=o.textContent?o.textContent+","+s:s;}'
+
+
+def dom_page(script, body=""):
+    return ('<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body><div id="out"></div>'
+            "<script>" + OUT_JS + "</script>" + body + "<script>" + script + "</script></body></html>").encode("utf-8")
+
+
+@pytest.fixture(scope="module")
+def domw(tmp_path_factory):
+    return K.World(tmp_path_factory.mktemp("dom"))
+
+
+def dom_run(w, script, body="", shim_text=None):
+    """(the text of #out, the final tree) of one page in the double."""
+    tree = run_page(w, dom_page(script, body), shim_text)
+    node = next(n for n in walk(tree) if n["a"].get("id") == "out")
+    return text_of(node, skip=False), tree
+
+
+_LI4 = '<ul id="u"><li id="a"></li><li id="b"></li><li id="c"></li><li id="d"></li></ul>'
+_CLICK = ('var c=document.getElementById("c"),p=document.getElementById("p");'
+          'p.addEventListener("click",function(){out("p");});'
+          'document.addEventListener("click",function(){out("d");});'
+          'window.addEventListener("click",function(){out("w");});')
+# name: (script, body, what a browser prints)
+DOM_CASES = {
+    "lifecycle-listeners": (
+        'out("S:"+document.readyState);'
+        'document.addEventListener("readystatechange",function(){out("R:"+document.readyState);});'
+        'document.addEventListener("DOMContentLoaded",function(){out("D");});'
+        'window.addEventListener("DOMContentLoaded",function(){out("WD");});'
+        'window.addEventListener("load",function(){out("L");});',
+        "", "S:loading,R:interactive,D,WD,R:complete,L"),
+    "lifecycle-handlers": (
+        'document.onreadystatechange=function(){out("OR:"+document.readyState);};window.onload=function(){out("OL");};',
+        "", "OR:interactive,OR:complete,OL"),
+    "microtasks": ('out("S");Promise.resolve().then(function(){out("P");});out("A");', "", "S,A,P"),
+    "async-timer": ('(async function(){out("a1");await new Promise(function(r){setTimeout(r,5);});out("a2");})();out("sync");',
+                    "", "a1,sync,a2"),
+    "timers-order": ('setTimeout(function(){out("a");},10);setTimeout(function(){out("b");},5);'
+                     'setTimeout(function(){out("c");},10);', "", "b,a,c"),
+    "timer-clear": ('var t=setTimeout(function(){out("x");},5);clearTimeout(t);setTimeout(function(){out("y");},6);', "", "y"),
+    "nth": ('function ids(s){return Array.prototype.map.call(document.querySelectorAll(s),function(e){return e.id;}).join("");}'
+            'out(ids("li:nth-child(odd)"));out(ids("li:nth-child(even)"));out(ids("li:nth-child(2n+2)"));'
+            'out(ids("li:nth-child(3)"));out(ids("li:nth-child(-n+2)"));out(ids("li:nth-last-child(1)"));'
+            'out(ids("li:first-of-type"));out(ids("li:last-of-type"));out(ids("li:nth-of-type(2)"));'
+            'out(document.querySelector(":root").localName);', _LI4, "ac,bd,bd,c,ab,d,a,d,b,html"),
+    "insert-adjacent": (
+        '''var d=document.getElementById("d");
+d.insertAdjacentHTML("beforebegin",'<p id="pp">0</p>');d.insertAdjacentHTML("afterbegin","<i>1</i>");
+d.insertAdjacentHTML("beforeend","<i>2</i>");d.insertAdjacentHTML("afterend","<p>3</p>");
+out(document.getElementById("w").innerHTML);''',
+        '<div id="w"><div id="d"><b>x</b></div></div>',
+        '<p id="pp">0</p><div id="d"><i>1</i><b>x</b><i>2</i></div><p>3</p>'),
+    "replace-with": ('var h=document.getElementById("h"),b=document.getElementById("b"),s1=h.innerHTML;'
+                     'b.replaceWith("Z",document.createElement("i"));out(s1+"|"+h.innerHTML);',
+                     '<div id="h">a<b id="b">B</b>c</div>', 'a<b id="b">B</b>c|aZ<i></i>c'),
+    "before-after": ('var b2=document.getElementById("b2");b2.before("x");b2.after("y",document.createElement("u"));'
+                     'out(document.getElementById("h2").innerHTML);',
+                     '<div id="h2"><b id="b2">B</b></div>', 'x<b id="b2">B</b>y<u></u>'),
+    "template": ('var t=document.getElementById("t"),host=document.getElementById("host");'
+                 'out(document.querySelectorAll("span").length);host.appendChild(t.content.cloneNode(true));'
+                 'out(document.querySelectorAll("span").length);out(t.content.querySelectorAll("span").length);',
+                 '<template id="t"><span class="chip" data-status="green" data-chip-phase="zzz">T</span></template>'
+                 '<div id="host"></div>', "0,1,1"),
+    "svg-ns": ('var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 1 1");'
+               'out(s.localName+":"+s.isConnected+":"+s.attributes.length);document.body.appendChild(s);out(s.isConnected);',
+               "", "svg:false:1,true"),
+    "base64": ('out(btoa("hi")+atob("aGk="));', "", "aGk=hi"),
+    "current-script": ('out(document.currentScript.tagName);'
+                       'window.addEventListener("load",function(){out(String(document.currentScript));});', "", "SCRIPT,null"),
+    "bool-props": ('var i=document.createElement("input");i.disabled=true;out(i.disabled+":"+i.hasAttribute("disabled"));'
+                   'i.disabled=false;out(i.disabled);', "", "true:true,false"),
+    "insertbefore-throws": ('try{document.body.insertBefore(document.createElement("p"),document.createElement("q"));out("no");}'
+                            'catch(e){out("threw");}', "", "threw"),
+    "storage": ('localStorage.setItem("k","v");out(localStorage.getItem("k")+":"+localStorage.getItem("nope"));', "", "v:null"),
+    "scripts-not-run": ('out("end");', '<script type="application/json">out("json");</script><script src="x.js">out("src");</script>',
+                        "end"),
+    "click-bubbles": (_CLICK + 'c.addEventListener("click",function(){out("c");});c.click();',
+                      '<div id="p"><button id="c"></button></div>', "c,p,d,w"),
+    "click-stop": (_CLICK + 'c.addEventListener("click",function(e){out("c");e.stopPropagation();});c.click();',
+                   '<div id="p"><button id="c"></button></div>', "c"),
+    "kitchen": ('var k=document.getElementById("k"),p2=document.getElementById("p2");'
+                'k.classList.add("c");k.classList.remove("a");k.classList.toggle("d");out(k.className);'
+                'out(k.dataset.fooBar);k.dataset.bazQux="2";out(k.getAttribute("data-baz-qux"));'
+                'out(p2.getAttribute("title"));out(p2.textContent);out(p2.closest("#k").id);'
+                'out(String(document.getElementById("s").matches("div > span")));'
+                'out(document.querySelectorAll("p + p").length+"/"+document.querySelectorAll("p ~ span").length+"/"'
+                '+document.querySelectorAll("[title^=t]").length+"/"+document.querySelectorAll("div p:not(#p1)").length);',
+                '<div id="k" class="a b" data-foo-bar="1"><p id="p1">x</p><p id="p2" title="t&amp;u">y &lt;z&gt;</p>'
+                '<span id="s"></span></div>', "b c d,1,2,t&u,y <z>,k,true,1/1/1/1"),
+}
+# (script, a piece of the message): a page that throws, rejects, or reaches a member or selector the double lacks FAILS
+DOM_THROWS = {
+    "throw": ('throw new Error("bad-thing");', "bad-thing"),
+    "reject": ('Promise.reject(new Error("boom"));', "boom"),
+    "pseudo-without-element": ('document.querySelector("a:hover");', "unsupported pseudo-class :hover"),
+    "nth-argument": ('document.querySelector("li:nth-child(foo)");', "unsupported nth argument"),
+    "missing-method": ('document.body.noSuchMethod();', "noSuchMethod"),
+    "no-network": ('fetch("x");', "fetch"),
+    "bad-position": ('document.getElementById("out").insertAdjacentHTML("sideways","<i></i>");', "bad position"),
+    "open-bracket": ('document.querySelector("a[");', "bad selector"),
+}
+
+
+def dom_outcome(w, script, body="", shim_text=None):
+    """What the double did on one page: its printed #out text and the errors it noted. A double that DIED (a bad planted
+    edit, a syntax slip) FAILS here: a planted fault counts as caught only when the faulted double ran to the end."""
+    rc, out, r = run_page_raw(w, dom_page(script, body), shim_text)
+    assert rc == 0 and out is not None, "the double itself died (exit %s): %s" % (rc, (r.err or r.out)[-300:])
+    node = next((n for n in walk(out["tree"]) if n["a"].get("id") == "out"), None)
+    assert node is not None, "the page lost its #out"
+    return text_of(node, skip=False), out["errors"]
+
+
+def reads_as_expected(w, name, shim_text=None):
+    script, body, want = DOM_CASES[name]
+    printed, errors = dom_outcome(w, script, body, shim_text)
+    return not errors and printed == want
+
+
+def throws_as_expected(w, name, shim_text=None):
+    script, needle = DOM_THROWS[name]
+    _printed, errors = dom_outcome(w, script, "", shim_text)
+    return any(needle in e for e in errors)
+
+
+@pytest.mark.parametrize("name", sorted(DOM_CASES))
+def test_selftest_dom_double_prints_what_a_browser_prints(domw, name):
+    script, body, want = DOM_CASES[name]
+    got, _tree = dom_run(domw, script, body)
+    assert got == want, "case %s: the double prints %r, a browser prints %r" % (name, got, want)
+
+
+@pytest.mark.parametrize("name", sorted(DOM_THROWS))
+def test_selftest_dom_double_fails_loudly_on_a_page_error_or_a_limit(domw, name):
+    script, needle = DOM_THROWS[name]
+    with pytest.raises(AssertionError) as ei:
+        run_page(domw, dom_page(script))
+    assert "the page script threw" in str(ei.value) and needle in str(ei.value), str(ei.value)[:400]
+
+
+def test_selftest_dom_double_keeps_template_content_out_of_the_printed_tree(domw):
+    """The one span lives in the template, a clone sits under #host: the page paints one chip, never two."""
+    script, body, _want = DOM_CASES["template"]
+    _got, tree = dom_run(domw, script, body)
+    assert chip_spans(tree) == {"zzz": [["green", "T"]]}
+    assert chip_phases(tree) == ["zzz"]
+
+
+# (old text that occurs exactly once in SHIM_JS, its planted replacement, kind, the case it must break)
+DOM_MUTANTS = {
+    "no-bubbling": ('if (ev.bubbles && !ev._stop && up) up.dispatchEvent(ev);', 'if (false && up) up.dispatchEvent(ev);', "case", "click-bubbles"),
+    "stop-ignored": ('stopPropagation() { this._stop = true; }', 'stopPropagation() {}', "case", "click-stop"),
+    "dcl-misses-window": ('DOC.dispatchEvent(new Ev("DOMContentLoaded", { bubbles: true }));', 'DOC.dispatchEvent(new Ev("DOMContentLoaded"));', "case", "lifecycle-listeners"),
+    "no-on-handlers": ('const h = this["on" + ev.type];', 'const h = null;', "case", "lifecycle-handlers"),
+    "timers-by-id": ('timers.sort((a, b) => a.t - b.t || a.id - b.id);', 'timers.sort((a, b) => a.id - b.id);', "case", "timers-order"),
+    "clear-is-noop": ('clearTimeout: (id) => { const i = timers.findIndex((x) => x.id === id); if (i >= 0) timers.splice(i, 1); },', 'clearTimeout: () => {},', "case", "timer-clear"),
+    "even-reads-odd": ('if (a === "even") return idx % 2 === 0;', 'if (a === "even") return idx % 2 === 1;', "case", "nth"),
+    "an-plus-b-sign": ('const q = (idx - B) / A;', 'const q = (idx + B) / A;', "case", "nth"),
+    "template-visible": ('if (t.localName === "template" && t.childNodes.length) {', 'if (false) {', "case", "template"),
+    "afterend-lands-before": ('this.parentNode.insertBefore(node, this.nextSibling);', 'this.parentNode.insertBefore(node, this);', "case", "insert-adjacent"),
+    "matches-false": ('matches(s) { return matchesSel(this, s); }', 'matches(s) { return false; }', "case", "kitchen"),
+    "lt-stays-escaped": ('lt: "<",', 'lt: "&lt;",', "case", "kitchen"),
+    "btoa-hex": ('btoa: (s) => Buffer.from(String(s), "latin1").toString("base64"),', 'btoa: (s) => Buffer.from(String(s), "latin1").toString("hex"),', "case", "base64"),
+    "current-script-kept": ('DOC.currentScript = null;', '', "case", "current-script"),
+    "always-connected": ('get isConnected() { for (let x = this; x; x = x.parentNode) if (x === DOC) return true; return false; }', 'get isConnected() { return true; }', "case", "svg-ns"),
+    "bool-prop-ignored": ('set(v) { this.toggleAttribute(k.toLowerCase(), !!v); }', 'set(v) {}', "case", "bool-props"),
+    "insertbefore-lenient": ('if (ref && ref.parentNode !== this) throw new Error("insertBefore: reference is not a child");', '', "case", "insertbefore-throws"),
+    "storage-empty": ('getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null),', 'getItem: () => null,', "case", "storage"),
+    "json-script-runs": ('if (ty !== "" && ty !== "text/javascript" && ty !== "application/javascript" && ty !== "module") continue;', '', "case", "scripts-not-run"),
+    "src-script-runs": ('if (s.hasAttribute("src")) continue;', '', "case", "scripts-not-run"),
+    "pseudo-checked-late": ('if (!PSEUDOS.has(m.v)) throw new Error("unsupported pseudo-class :" + m.v);', '', "throw", "pseudo-without-element"),
+    "rejections-ignored": ('process.on("unhandledRejection", (e) => note(e));', 'process.on("unhandledRejection", () => {});', "throw", "reject"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(DOM_MUTANTS))
+def test_selftest_dom_double_with_one_planted_fault_reads_no(domw, name):
+    old, new, kind, ref = DOM_MUTANTS[name]
+    check = reads_as_expected if kind == "case" else throws_as_expected
+    assert check(domw, ref), "control: the unplanted double must read yes on %s" % ref
+    shim = P.edit_once(SHIM_JS, old, new)  # NullTarget (an AssertionError) when the target does not occur once
+    assert shim != SHIM_JS
+    assert not check(domw, ref, shim), "the double with the fault %r still reads as a browser does on %s" % (name, ref)
