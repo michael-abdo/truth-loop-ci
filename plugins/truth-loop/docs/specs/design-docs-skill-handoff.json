@@ -23,7 +23,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
-      "sha256": "6579d58c8c912615896cf897c442f1ee8deb5d3989a1800ca8dc5cc90ab1ff04"
+      "sha256": "85d1e1322f3ee509e104219603eb69187013bb08c493b26a46b4f317fd521561"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
@@ -1179,7 +1179,7 @@
     "tests": "sonnet",
     "review": "haiku"
   },
-  "tests_worktree_head": "d97bb0ae466302c39494bea55ff18cf016385efe",
+  "tests_worktree_head": "96a6c23e691bc6dc20aeac9eba6dbfa3d033abfb",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "52f80338a440b44309cb7eb868b350dbe13f9619af517b1c6fc683d68ae4d939",
