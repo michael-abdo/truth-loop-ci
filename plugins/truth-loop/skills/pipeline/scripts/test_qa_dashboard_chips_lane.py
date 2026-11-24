@@ -1,0 +1,1363 @@
+"""Lane chips of the staging QA tests: C-STAGE-48 of docs/specs/staging-qa-claims.md (R-STAGE-31 / E-STAGE-11).
+
+  C-STAGE-48  the staging and mike-test chips show state only, and the qa-checks stages list under other rows
+
+The live tests run the real chain: `qa_check.py`, `qa_owner.py`, `gate_phase.py`, the W-live run of
+`pipeline.workflow.js`, then `dashboard.py` on a copy of the starter page (DASHRUN of the doc). The page script runs in a
+small DOM double (node `vm`), so the chip spans and the page text are the ones a browser would paint. `dashboard.py` and the
+starter page are absent at base, so every live row reads RED today with a message that starts `no_dashboard:`; a missing
+`qa_check.py` or `qa_owner.py` reads RED the same way (`K.need`), never a skip.
+
+The offline tests read the stored known-bad fixtures (fixtures/known-bad/C-STAGE-48.chips.json): the verdict says NO on every
+modelled mutant, every mutant the doc names has a stored sample, a verdict that accepts everything reads red, a patch that hits
+nothing reads as an error, the stored file equals the scenario. The self-tests prove the lane's own tools: the data-block
+reader, the DOM double, the W-live answer router, and a MODEL dashboard (a test double built inside the temp folder at run
+time, never the target) that the same live path says YES to and, with each planted fault, says NO to.
+
+Run:   nice -n 19 python3 -m pytest -q test_qa_dashboard_chips_lane.py -p no:cacheprovider --basetemp=<dir>
+Regen: python3 test_qa_dashboard_chips_lane.py --regen
+"""
+import copy
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import qa_kit as K
+import qa_proof as P
+from test_truth_gate_workflow import Stub, BASE_ARGS  # noqa: E402  explicit names only, never a test function
+
+LANE = "chips"
+CLAIM = "C-STAGE-48"
+BEGIN = b"<!-- build-dashboard:data:begin -->"
+END = b"<!-- build-dashboard:data:end -->"
+STATE_OF = {"green": "passed", "amber": "stale", "red": "failed", "grey": "not run"}
+PAGE_REL = "docs/design/build-dashboard.html"
+CHIPS = ("staging", "mike-test")
+OTHER = ("qa-checks", "qa-checks-inspection")
+# the dashboard's phase table (R-DASH-03): sixteen phases, in this order
+PHASES = ["design-signoff", "spec", "spec-inspection", "dashboard-match", "claim", "test", "review", "handoff", "build",
+          "infra-proof", "codebase", "staging", "mike-test", "demo", "dashboard-lint", "trail"]
+ABC = "abcdef1"
+REDEPLOY_ID = "abcdef1999999999"
+IDS3 = ["QA-ACME-01", "QA-ACME-02", "QA-ACME-03"]
+RJ_PATH = ".truth/qa/acme/staging/results.json"
+EJ_PATH = ".truth/qa/acme/staging/evidence.json"
+BJ_PATH = ".truth/qa/acme/build.json"
+CF_PATH = "docs/qa/acme-checks.toml"
+MT_PATH = ".truth/qa/acme/mike-test.jsonl"
+STAGING_DIR = ".truth/qa/acme/staging"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The target tools: dashboard.py and its starter page (both absent at base). A missing one reads RED, never a skip.
+# ---------------------------------------------------------------------------------------------------------
+def _tree_root(tree=None):
+    """The plugin root of the scripts tree under test (the scripts folder is <root>/skills/pipeline/scripts)."""
+    return os.path.dirname(os.path.dirname(os.path.dirname(tree or K.SCRIPTS)))
+
+
+def _starter(tree=None):
+    return os.path.join(_tree_root(tree), "skills", "pipeline", "templates", "build-dashboard.html")
+
+
+def need_dashboard(tree=None):
+    assert os.path.isfile(K.script_path("dashboard.py", tree)), \
+        "no_dashboard: script missing: dashboard.py (absent at base; the build must add it)"
+    assert os.path.isfile(_starter(tree)), \
+        "no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"
+
+
+def dashrun(w, tree=None):
+    """DASHRUN (claim 48, Scope): a fresh copy of the starter page in REPO, then `dashboard.py` on it. Returns the page bytes."""
+    need_dashboard(tree)
+    db = w.p(".truth/ledger.db")
+    if os.path.exists(db):
+        os.remove(db)
+    page = w.p(PAGE_REL)
+    os.makedirs(os.path.dirname(page), exist_ok=True)
+    shutil.copyfile(_starter(tree), page)
+    r = K.run_cmd([sys.executable, "-I", K.script_path("dashboard.py", tree), "--repo", w.repo, "--page", PAGE_REL,
+                   "--slug", "acme"], w.cwd, w.env(with_bin=True), timeout=60)
+    assert r.rc == 0, "dashboard.py exited %s: %s" % (r.rc, (r.err or r.out)[-500:])
+    try:
+        ok = json.loads(r.out).get("ok") is True
+    except (ValueError, AttributeError):
+        ok = False
+    assert ok, 'dashboard.py stdout lacks "ok": true: %r' % r.out[:300]
+    with open(page, "rb") as f:
+        return f.read()
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Reading the page: the data block (lenient), and the DOM after the page script ran (a node `vm` double).
+# ---------------------------------------------------------------------------------------------------------
+def parse_block(page):
+    """The JSON object between the two data markers (each once, in order); the script inside is found by regex."""
+    assert page.count(BEGIN) == 1 and page.count(END) == 1 and page.find(BEGIN) < page.find(END), \
+        "the page lacks its data markers (each once, begin before end)"
+    inner = page[page.find(BEGIN) + len(BEGIN):page.find(END)].decode("utf-8")
+    m = re.search(r"<script[^>]*\bid=[\"']build-data[\"'][^>]*>(.*?)</script>", inner, re.S)
+    assert m, "no script#build-data between the data markers"
+    return json.loads(m.group(1))
+
+
+SHIM_JS = r'''"use strict";
+// A small DOM double for the dashboard page script (claims 0.13 of the dashboard lane): the page is parsed into a tree,
+// every classic inline script runs in a vm context, the lifecycle events fire, the timers flush, and the final tree prints
+// as JSON. A member the double lacks throws inside the script; the error lands in `errors` and the test FAILS on it.
+const fs = require("fs");
+const vm = require("vm");
+const errors = [];
+const note = (e) => { errors.push(String((e && e.stack) ? e.stack.split("\n").slice(0, 3).join(" | ") : e)); };
+const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " " };
+function unent(s) {
+  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, e) => {
+    if (e[0] === "#") {
+      const n = (e[1] === "x" || e[1] === "X") ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+    }
+    return Object.prototype.hasOwnProperty.call(ENT, e) ? ENT[e] : m;
+  });
+}
+const escT = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escA = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+
+class ET {
+  addEventListener(t, f) { if (!this._ls) this._ls = {}; (this._ls[t] = this._ls[t] || []).push(f); }
+  removeEventListener(t, f) { if (this._ls && this._ls[t]) this._ls[t] = this._ls[t].filter((g) => g !== f); }
+  dispatchEvent(ev) {
+    if (!ev.target) ev.target = this;
+    ev.currentTarget = this;
+    for (const f of ((this._ls && this._ls[ev.type]) || []).slice()) {
+      try { if (typeof f === "function") f.call(this, ev); else if (f && typeof f.handleEvent === "function") f.handleEvent(ev); } catch (e) { note(e); }
+    }
+    if (ev.bubbles && this.parentNode) this.parentNode.dispatchEvent(ev);
+    return true;
+  }
+}
+class Node_ extends ET {
+  constructor() { super(); this.parentNode = null; this.childNodes = []; this.ownerDocument = null; }
+  get firstChild() { return this.childNodes[0] || null; }
+  get lastChild() { return this.childNodes[this.childNodes.length - 1] || null; }
+  get nextSibling() { const p = this.parentNode; return p ? (p.childNodes[p.childNodes.indexOf(this) + 1] || null) : null; }
+  get previousSibling() { const p = this.parentNode; if (!p) return null; const i = p.childNodes.indexOf(this); return i > 0 ? p.childNodes[i - 1] : null; }
+  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
+  hasChildNodes() { return this.childNodes.length > 0; }
+  _detach() { const p = this.parentNode; if (p) { const i = p.childNodes.indexOf(this); if (i >= 0) p.childNodes.splice(i, 1); this.parentNode = null; } }
+  appendChild(n) { return this.insertBefore(n, null); }
+  insertBefore(n, ref) {
+    if (!n || typeof n.nodeType !== "number") throw new TypeError("insertBefore: not a node");
+    if (n.nodeType === 11) { for (const k of n.childNodes.slice()) this.insertBefore(k, ref); return n; }
+    if (ref && ref.parentNode !== this) throw new Error("insertBefore: reference is not a child");
+    n._detach(); n.parentNode = this;
+    this.childNodes.splice(ref ? this.childNodes.indexOf(ref) : this.childNodes.length, 0, n);
+    return n;
+  }
+  removeChild(n) { if (n.parentNode !== this) throw new Error("removeChild: not a child"); n._detach(); return n; }
+  replaceChild(n, old) { this.insertBefore(n, old); this.removeChild(old); return old; }
+  remove() { this._detach(); }
+  contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
+  append(...xs) { for (const x of xs) this.appendChild(x && typeof x === "object" ? x : mkText(String(x))); }
+  prepend(...xs) { const f = this.firstChild; for (const x of xs) this.insertBefore(x && typeof x === "object" ? x : mkText(String(x)), f); }
+  replaceChildren(...xs) { for (const c of this.childNodes.slice()) c._detach(); this.append(...xs); }
+}
+class TextN extends Node_ {
+  constructor(s) { super(); this.nodeType = 3; this.nodeName = "#text"; this.data = String(s); }
+  get textContent() { return this.data; } set textContent(v) { this.data = String(v); }
+  get nodeValue() { return this.data; } set nodeValue(v) { this.data = String(v); }
+  cloneNode() { return mkText(this.data); }
+}
+class Frag extends Node_ {
+  constructor() { super(); this.nodeType = 11; this.nodeName = "#document-fragment"; }
+  get textContent() { return this.childNodes.map((c) => c.textContent).join(""); }
+  get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
+  querySelector(s) { return qsAll(this, s)[0] || null; }
+  querySelectorAll(s) { return qsAll(this, s); }
+}
+class El extends Node_ {
+  constructor(tag) { super(); this.nodeType = 1; this.localName = String(tag).toLowerCase(); this.tagName = this.localName.toUpperCase(); this.nodeName = this.tagName; this.attrs = {}; }
+  getAttribute(k) { k = String(k).toLowerCase(); return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
+  setAttribute(k, v) { this.attrs[String(k).toLowerCase()] = String(v); }
+  removeAttribute(k) { delete this.attrs[String(k).toLowerCase()]; }
+  hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, String(k).toLowerCase()); }
+  getAttributeNames() { return Object.keys(this.attrs); }
+  toggleAttribute(k, force) { const has = this.hasAttribute(k); const want = force === undefined ? !has : !!force; if (want && !has) this.setAttribute(k, ""); if (!want && has) this.removeAttribute(k); return want; }
+  get id() { return this.getAttribute("id") || ""; } set id(v) { this.setAttribute("id", v); }
+  get className() { return this.getAttribute("class") || ""; } set className(v) { this.setAttribute("class", v); }
+  get hidden() { return this.hasAttribute("hidden"); } set hidden(v) { this.toggleAttribute("hidden", !!v); }
+  get classList() {
+    const self = this;
+    const get = () => self.className.split(/\s+/).filter(Boolean);
+    const set = (a) => { self.className = a.join(" "); };
+    return {
+      add(...c) { const a = get(); for (const x of c) if (!a.includes(x)) a.push(x); set(a); },
+      remove(...c) { set(get().filter((x) => !c.includes(x))); },
+      contains(c) { return get().includes(c); },
+      toggle(c, f) { const h = get().includes(c); const w = f === undefined ? !h : !!f; if (w && !h) this.add(c); if (!w && h) this.remove(c); return w; },
+      item(i) { return get()[i] || null; },
+      get length() { return get().length; },
+      toString() { return self.className; },
+    };
+  }
+  get dataset() {
+    const self = this;
+    const key = (p) => "data-" + String(p).replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+    return new Proxy({}, {
+      get: (_, p) => (typeof p === "string" && self.hasAttribute(key(p))) ? self.getAttribute(key(p)) : undefined,
+      set: (_, p, v) => { self.setAttribute(key(p), v); return true; },
+      has: (_, p) => self.hasAttribute(key(p)),
+      deleteProperty: (_, p) => { self.removeAttribute(key(p)); return true; },
+      ownKeys: () => Object.keys(self.attrs).filter((k) => k.startsWith("data-")).map((k) => k.slice(5).replace(/-([a-z])/g, (m, c) => c.toUpperCase())),
+      getOwnPropertyDescriptor: (_, p) => ({ value: self.getAttribute(key(p)), enumerable: true, configurable: true, writable: true }),
+    });
+  }
+  get style() {
+    if (!this._style) this._style = { setProperty(k, v) { this[k] = v; }, getPropertyValue(k) { return this[k] || ""; }, removeProperty(k) { delete this[k]; } };
+    return this._style;
+  }
+  get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
+  get childElementCount() { return this.children.length; }
+  get firstElementChild() { return this.children[0] || null; }
+  get lastElementChild() { const c = this.children; return c[c.length - 1] || null; }
+  get nextElementSibling() { let n = this.nextSibling; while (n && n.nodeType !== 1) n = n.nextSibling; return n; }
+  get previousElementSibling() { let n = this.previousSibling; while (n && n.nodeType !== 1) n = n.previousSibling; return n; }
+  get textContent() { return this.childNodes.map((c) => c.textContent).join(""); }
+  set textContent(v) { for (const c of this.childNodes.slice()) c._detach(); const s = v == null ? "" : String(v); if (s !== "") this.appendChild(mkText(s)); }
+  get innerText() { return this.textContent; } set innerText(v) { this.textContent = v; }
+  get innerHTML() { return this.childNodes.map(ser).join(""); }
+  set innerHTML(v) { for (const c of this.childNodes.slice()) c._detach(); parseInto(String(v), this); }
+  get outerHTML() { return ser(this); }
+  cloneNode(deep) { const e = mkEl(this.localName); e.attrs = Object.assign({}, this.attrs); if (deep) for (const c of this.childNodes) e.appendChild(c.cloneNode(true)); return e; }
+  querySelector(s) { return qsAll(this, s)[0] || null; }
+  querySelectorAll(s) { return qsAll(this, s); }
+  getElementsByTagName(t) { return all(this).filter((e) => t === "*" || e.localName === String(t).toLowerCase()); }
+  getElementsByClassName(c) { const w = String(c).split(/\s+/).filter(Boolean); return all(this).filter((e) => w.every((x) => e.classList.contains(x))); }
+  matches(s) { return matchesSel(this, s); }
+  closest(s) { for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (matchesSel(e, s)) return e; return null; }
+  click() { this.dispatchEvent({ type: "click", bubbles: true, preventDefault() {}, stopPropagation() {} }); }
+  focus() {} blur() {} scrollIntoView() {}
+  getBoundingClientRect() { return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
+}
+for (const k of ["title", "href", "src", "type", "name", "value", "placeholder", "lang", "htmlFor", "role", "target", "rel", "alt", "colSpan"]) {
+  Object.defineProperty(El.prototype, k, {
+    get() { return this.getAttribute(k === "htmlFor" ? "for" : k.toLowerCase()) || ""; },
+    set(v) { this.setAttribute(k === "htmlFor" ? "for" : k.toLowerCase(), v); },
+  });
+}
+class Doc extends Node_ {
+  constructor() { super(); this.nodeType = 9; this.nodeName = "#document"; this.readyState = "loading"; this.cookie = ""; }
+  get documentElement() { return all(this).find((e) => e.localName === "html") || null; }
+  get head() { return all(this).find((e) => e.localName === "head") || null; }
+  get body() { return all(this).find((e) => e.localName === "body") || all(this).find((e) => e.localName === "html") || null; }
+  get title() { const t = all(this).find((e) => e.localName === "title"); return t ? t.textContent : ""; }
+  set title(v) { const t = all(this).find((e) => e.localName === "title"); if (t) t.textContent = v; }
+  get defaultView() { return WIN; }
+  getElementById(id) { return all(this).find((e) => e.getAttribute("id") === String(id)) || null; }
+  querySelector(s) { return qsAll(this, s)[0] || null; }
+  querySelectorAll(s) { return qsAll(this, s); }
+  getElementsByTagName(t) { return all(this).filter((e) => t === "*" || e.localName === String(t).toLowerCase()); }
+  getElementsByClassName(c) { const w = String(c).split(/\s+/).filter(Boolean); return all(this).filter((e) => w.every((x) => e.classList.contains(x))); }
+  createElement(t) { return mkEl(String(t)); }
+  createTextNode(s) { return mkText(String(s)); }
+  createComment() { return mkText(""); }
+  createDocumentFragment() { const f = new Frag(); f.ownerDocument = this; return f; }
+}
+const DOC = new Doc();
+DOC.ownerDocument = DOC;
+function mkEl(tag) { const e = new El(tag); e.ownerDocument = DOC; return e; }
+function mkText(s) { const x = new TextN(s); x.ownerDocument = DOC; return x; }
+function all(root) { const out = []; (function w(n) { for (const c of n.childNodes) { if (c.nodeType === 1) { out.push(c); w(c); } } })(root); return out; }
+function ser(n) {
+  if (n.nodeType === 3) { const p = n.parentNode; return (p && (p.localName === "script" || p.localName === "style")) ? n.data : escT(n.data); }
+  if (n.nodeType !== 1) return "";
+  let s = "<" + n.localName;
+  for (const k of Object.keys(n.attrs)) s += " " + k + "=\"" + escA(n.attrs[k]) + "\"";
+  s += ">";
+  if (VOID.has(n.localName)) return s;
+  return s + n.childNodes.map(ser).join("") + "</" + n.localName + ">";
+}
+
+// ---- the HTML reader: tags, attributes, comments, raw-text script and style, void tags; no implied end tags
+function parseInto(src, root) {
+  const stack = [root];
+  const top = () => stack[stack.length - 1];
+  const n = src.length;
+  const openRe = /<([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/y;
+  const closeRe = /<\/([a-zA-Z][a-zA-Z0-9:-]*)\s*>/y;
+  const attrRe = /([^\s=\/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
+  let i = 0;
+  while (i < n) {
+    if (src[i] !== "<") { let j = src.indexOf("<", i); if (j < 0) j = n; top().appendChild(mkText(unent(src.slice(i, j)))); i = j; continue; }
+    if (src.startsWith("<!--", i)) { const j = src.indexOf("-->", i + 4); i = j < 0 ? n : j + 3; continue; }
+    if (src[i + 1] === "!" || src[i + 1] === "?") { const j = src.indexOf(">", i); i = j < 0 ? n : j + 1; continue; }
+    closeRe.lastIndex = i;
+    let m = closeRe.exec(src);
+    if (m) {
+      const t = m[1].toLowerCase();
+      for (let k = stack.length - 1; k > 0; k--) { if (stack[k].localName === t) { stack.length = k; break; } }
+      i = closeRe.lastIndex; continue;
+    }
+    openRe.lastIndex = i;
+    m = openRe.exec(src);
+    if (!m) { top().appendChild(mkText("<")); i++; continue; }
+    const tag = m[1].toLowerCase();
+    const selfClose = /\/\s*$/.test(m[2]);
+    const body = selfClose ? m[2].replace(/\/\s*$/, "") : m[2];
+    const el = mkEl(tag);
+    attrRe.lastIndex = 0;
+    let a;
+    while ((a = attrRe.exec(body))) { el.attrs[a[1].toLowerCase()] = unent(a[2] !== undefined ? a[2] : (a[3] !== undefined ? a[3] : (a[4] !== undefined ? a[4] : ""))); }
+    top().appendChild(el);
+    i = openRe.lastIndex;
+    if (tag === "script" || tag === "style") {
+      const rest = src.slice(i);
+      const mm = new RegExp("</" + tag + "\\s*>", "i").exec(rest);
+      const raw = mm ? rest.slice(0, mm.index) : rest;
+      if (raw) el.appendChild(mkText(raw));
+      i = mm ? i + mm.index + mm[0].length : n;
+      continue;
+    }
+    if (!selfClose && !VOID.has(tag)) stack.push(el);
+  }
+}
+
+// ---- selectors: tag, *, #id, .class, [attr op value], :first-child :last-child :nth-child(k) :not(...) :empty, and the
+// descendant, child, adjacent and sibling combinators, comma lists. Anything else throws, so a limit fails the test.
+function readIdent(s, i) { let j = i; while (j < s.length && /[-_a-zA-Z0-9]/.test(s[j])) j++; if (j === i) throw new Error("unsupported selector near: " + s.slice(i)); return { v: s.slice(i, j), i: j }; }
+function parseAttr(t) {
+  const m = /^\s*([^\s~|^$*=\]]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+)))?\s*$/.exec(t);
+  if (!m) throw new Error("unsupported attribute selector: " + t);
+  return { name: m[1].toLowerCase(), op: m[2] || null, val: m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : m[5]) };
+}
+function splitTop(s) {
+  const out = []; let d = 0, cur = "";
+  for (const ch of s) {
+    if (ch === "(" || ch === "[") d++;
+    if (ch === ")" || ch === "]") d--;
+    if (ch === "," && d === 0) { out.push(cur); cur = ""; } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+function parseComplex(s) {
+  const seq = []; let i = 0, comb = " ";
+  while (i < s.length) {
+    while (s[i] === " ") i++;
+    if (i >= s.length) break;
+    if (s[i] === ">" || s[i] === "+" || s[i] === "~") { comb = s[i]; i++; while (s[i] === " ") i++; }
+    const c = { comb, tag: null, id: null, classes: [], attrs: [], pseudos: [] };
+    comb = " ";
+    let any = false;
+    for (;;) {
+      const ch = s[i];
+      if (ch === "*") { c.tag = "*"; i++; any = true; }
+      else if (ch === "#") { const m = readIdent(s, i + 1); c.id = m.v; i = m.i; any = true; }
+      else if (ch === ".") { const m = readIdent(s, i + 1); c.classes.push(m.v); i = m.i; any = true; }
+      else if (ch === "[") { const j = s.indexOf("]", i); if (j < 0) throw new Error("bad selector: " + s); c.attrs.push(parseAttr(s.slice(i + 1, j))); i = j + 1; any = true; }
+      else if (ch === ":") {
+        i++; if (s[i] === ":") i++;
+        const m = readIdent(s, i); i = m.i;
+        let arg = null;
+        if (s[i] === "(") { let d = 1, j = i + 1; while (j < s.length && d) { if (s[j] === "(") d++; else if (s[j] === ")") d--; j++; } arg = s.slice(i + 1, j - 1); i = j; }
+        c.pseudos.push({ name: m.v, arg }); any = true;
+      }
+      else if (ch !== undefined && /[-_a-zA-Z]/.test(ch)) { const m = readIdent(s, i); c.tag = m.v.toLowerCase(); i = m.i; any = true; }
+      else break;
+    }
+    if (!any) throw new Error("unsupported selector: " + s);
+    seq.push(c);
+  }
+  if (!seq.length) throw new Error("empty selector");
+  return seq;
+}
+const SELS = new Map();
+function parseSel(str) { const k = String(str); if (!SELS.has(k)) SELS.set(k, splitTop(k.trim()).map((p) => parseComplex(p.trim()))); return SELS.get(k); }
+function mc(el, c) {
+  if (c.tag && c.tag !== "*" && el.localName !== c.tag) return false;
+  if (c.id && el.getAttribute("id") !== c.id) return false;
+  for (const k of c.classes) if (!el.classList.contains(k)) return false;
+  for (const a of c.attrs) {
+    const v = el.getAttribute(a.name);
+    if (v === null) return false;
+    if (a.op === null) continue;
+    if (a.op === "=" && v !== a.val) return false;
+    if (a.op === "^=" && !v.startsWith(a.val)) return false;
+    if (a.op === "$=" && !v.endsWith(a.val)) return false;
+    if (a.op === "*=" && !v.includes(a.val)) return false;
+    if (a.op === "~=" && !v.split(/\s+/).includes(a.val)) return false;
+    if (a.op === "|=" && !(v === a.val || v.startsWith(a.val + "-"))) return false;
+  }
+  for (const p of c.pseudos) {
+    const sib = el.parentNode ? el.parentNode.childNodes.filter((x) => x.nodeType === 1) : [el];
+    if (p.name === "first-child") { if (sib[0] !== el) return false; }
+    else if (p.name === "last-child") { if (sib[sib.length - 1] !== el) return false; }
+    else if (p.name === "nth-child") { if (sib.indexOf(el) + 1 !== parseInt(p.arg, 10)) return false; }
+    else if (p.name === "not") { if (matchesSel(el, p.arg)) return false; }
+    else if (p.name === "empty") { if (el.childNodes.length) return false; }
+    else throw new Error("unsupported pseudo-class :" + p.name);
+  }
+  return true;
+}
+function prevEl(e) { let p = e.previousSibling; while (p && p.nodeType !== 1) p = p.previousSibling; return p; }
+function mcx(el, seq, k) {
+  const c = seq[k];
+  if (!mc(el, c)) return false;
+  if (k === 0) return true;
+  if (c.comb === ">") return !!el.parentElement && mcx(el.parentElement, seq, k - 1);
+  if (c.comb === "+") { const p = prevEl(el); return !!p && mcx(p, seq, k - 1); }
+  if (c.comb === "~") { for (let p = prevEl(el); p; p = prevEl(p)) if (mcx(p, seq, k - 1)) return true; return false; }
+  for (let p = el.parentElement; p; p = p.parentElement) if (mcx(p, seq, k - 1)) return true;
+  return false;
+}
+function matchesSel(el, sel) { return parseSel(sel).some((seq) => mcx(el, seq, seq.length - 1)); }
+function qsAll(root, sel) { const ps = parseSel(sel); return all(root).filter((e) => ps.some((seq) => mcx(e, seq, seq.length - 1))); }
+
+// ---- the window, the storage, the timers
+const store = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); },
+           clear: () => m.clear(), key: (i) => [...m.keys()][i] || null, get length() { return m.size; } };
+};
+const timers = []; let tseq = 0, vnow = 0;
+class Ev { constructor(type, init) { this.type = type; this.bubbles = false; Object.assign(this, init || {}); } preventDefault() {} stopPropagation() {} }
+const WIN = Object.assign(new ET(), {
+  document: DOC, localStorage: store(), sessionStorage: store(),
+  console: { log() {}, info() {}, warn() {}, error() {}, debug() {} },
+  location: { href: "about:blank", hash: "", search: "", pathname: "/", origin: "null", host: "", hostname: "", protocol: "about:" },
+  navigator: { userAgent: "dom-double", language: "en" }, history: { replaceState() {}, pushState() {} },
+  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
+  getComputedStyle: () => ({ getPropertyValue: () => "" }),
+  setTimeout: (f, d, ...a) => { const id = ++tseq; timers.push({ id, f, a, t: vnow + (Number(d) || 0) }); return id; },
+  clearTimeout: (id) => { const i = timers.findIndex((x) => x.id === id); if (i >= 0) timers.splice(i, 1); },
+  setInterval: () => ++tseq, clearInterval() {},
+  requestAnimationFrame: (f) => WIN.setTimeout(f, 16), cancelAnimationFrame: (id) => WIN.clearTimeout(id),
+  Node: Node_, Element: El, HTMLElement: El, Text: TextN, Event: Ev, CustomEvent: Ev,
+  URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, queueMicrotask,
+});
+WIN.window = WIN; WIN.self = WIN;
+
+const html = fs.readFileSync(process.argv[2], "utf8");
+parseInto(html, DOC);
+const ctx = vm.createContext(WIN);
+for (const s of all(DOC).filter((e) => e.localName === "script")) {
+  const ty = (s.getAttribute("type") || "").trim().toLowerCase();
+  if (ty !== "" && ty !== "text/javascript" && ty !== "application/javascript" && ty !== "module") continue;
+  if (s.hasAttribute("src")) continue;
+  try { vm.runInContext(s.textContent, ctx, { filename: "page-script", timeout: 5000 }); } catch (e) { note(e); }
+}
+DOC.readyState = "interactive";
+DOC.dispatchEvent(new Ev("DOMContentLoaded", { bubbles: true }));
+DOC.readyState = "complete";
+WIN.dispatchEvent(new Ev("load"));
+for (let k = 0; k < 2000 && timers.length; k++) {
+  timers.sort((a, b) => a.t - b.t || a.id - b.id);
+  const x = timers.shift(); vnow = Math.max(vnow, x.t);
+  try { x.f(...x.a); } catch (e) { note(e); }
+}
+function js(n) {
+  if (n.nodeType === 3) return { x: n.data };
+  if (n.nodeType === 1) return { t: n.localName, a: Object.assign({}, n.attrs), c: n.childNodes.map(js).filter(Boolean) };
+  return null;
+}
+process.stdout.write(JSON.stringify({ errors, tree: { t: "#document", a: {}, c: DOC.childNodes.map(js).filter(Boolean) } }));
+'''
+
+
+def run_page(w, page):
+    """Run the page script in the DOM double. Returns the final tree. A script error (a member the double lacks, or
+    a real bug of the page) FAILS here, so a limit of the double never turns into a quiet pass."""
+    shim = os.path.join(w.tmp, "dom_shim.js")
+    with open(shim, "w", encoding="utf-8") as f:
+        f.write(SHIM_JS)
+    src = os.path.join(w.tmp, "page.html")
+    with open(src, "wb") as f:
+        f.write(page)
+    node = shutil.which("node")
+    assert node, "node absent from PATH: red, never a skip"
+    r = K.run_cmd([node, shim, src], w.cwd, w.env(), timeout=60)
+    assert r.rc == 0, "the DOM double failed (exit %s): %s" % (r.rc, (r.err or r.out)[-600:])
+    out = json.loads(r.out)
+    assert not out["errors"], "the page script threw: %s" % "; ".join(out["errors"])[:900]
+    return out["tree"]
+
+
+def walk(node):
+    """Every element of a tree, in document order."""
+    if "t" in node:
+        yield node
+        for c in node["c"]:
+            yield from walk(c)
+
+
+def texts_and_attrs(node):
+    """Every string a tree holds: text nodes (scripts included) and attribute values."""
+    if "x" in node:
+        yield node["x"]
+        return
+    for v in node["a"].values():
+        yield v
+    for c in node["c"]:
+        yield from texts_and_attrs(c)
+
+
+def text_of(node, skip=True):
+    """The rendered text of a node: text nodes, with script and style left out."""
+    if "x" in node:
+        return node["x"]
+    if skip and node["t"] in ("script", "style"):
+        return ""
+    return "".join(text_of(c, skip) for c in node["c"])
+
+
+def collapse(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def chip_spans(tree):
+    """{phase: [[data-status, text], ...]} of the chip spans, inside #slug-table when the page has one."""
+    scope = next((n for n in walk(tree) if n["a"].get("id") == "slug-table"), tree)
+    out = {}
+    for n in walk(scope):
+        a = n["a"]
+        if n["t"] == "span" and "chip" in a.get("class", "").split() and "data-chip-phase" in a:
+            out.setdefault(a["data-chip-phase"], []).append([a.get("data-status"), collapse(text_of(n))])
+    return out
+
+
+def chip_phases(tree):
+    """Every value of data-chip-phase anywhere on the page."""
+    return sorted({n["a"]["data-chip-phase"] for n in walk(tree) if "data-chip-phase" in n["a"]})
+
+
+def page_words(tree):
+    """The two stage names, found in the rendered page text (script and style left out: the data block sits in one)."""
+    t = collapse(text_of(tree))
+    return {"qa-checks": re.search(r"qa-checks(?!-inspection)", t) is not None,
+            "qa-checks-inspection": "qa-checks-inspection" in t}
+
+
+def snap_of(w, page, slug="acme"):
+    """One observation of a page: the data-block entries of both chips, the chip spans, other_rows, the two words, the
+    check-id scan (static bytes plus the final tree), and every chip phase the page paints."""
+    blk = parse_block(page)
+    tree = run_page(w, page)
+    row = next((s for s in blk.get("slugs", []) if s.get("slug") == slug), None)
+    assert row is not None, "the data block holds no slug %r" % slug
+    sp = chip_spans(tree)
+    ob = {"block": {ph: (row.get("phases") or {}).get(ph) for ph in CHIPS},
+          "spans": {ph: sp.get(ph, []) for ph in CHIPS},
+          "other_rows": blk.get("other_rows"),
+          "words": page_words(tree),
+          "qa_id": b"QA-ACME-" in page or any("QA-ACME-" in s for s in texts_and_attrs(tree)),
+          "chip_phases": chip_phases(tree)}
+    return ob
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Recipes (claims 0.2 to 0.4 and claim 48's Scope). Every one runs the real scripts; fakes sit at the system boundary only.
+# ---------------------------------------------------------------------------------------------------------
+def guard(owner=False, dw=False):
+    """Every live row first asserts that the target tools exist: a missing one reads RED at once, never a skip."""
+    need_dashboard()
+    K.need("gate_phase.py")
+    K.need("qa_check.py")
+    if owner:
+        K.need("qa_owner.py")
+    if dw:
+        K.need("pipeline.workflow.js")
+        assert shutil.which("node"), "node absent from PATH: red, never a skip"
+
+
+def g1(base, mode="all-ran", checks=None, want_rc=None):
+    """G1 = B1, the fake driver in `mode`, then GS. D12 = G1 with CF = CHECKS_12 (checks_12_text)."""
+    w = K.make_world(base, checks=checks)
+    r = K.build_green(w)
+    assert r.rc == 0, "G1 premise: B1 exited %s: %s" % (r.rc, (r.err or r.out)[-300:])
+    K.fake_driver(w, mode)
+    g = w.GS()
+    want = (0 if mode == "all-ran" else 1) if want_rc is None else want_rc
+    assert g.rc == want, "G1 premise: GS exited %s, want %s: %s" % (g.rc, want, (g.err or g.out)[-300:])
+    return w, g
+
+
+def d12(base, mode="all-ran"):
+    return g1(base, mode, checks=K.checks_12_text())[0]
+
+
+def last_status(w, stage):
+    rows = w.ledger_rows(stage)
+    return rows[-1].get("status") if rows else None
+
+
+def fp_world(base):
+    """FP: G1, PREP, three picks (the second a fail with a note), then the fake driver all-ran again."""
+    w, _g = g1(base)
+    P.qo_prep(w)
+    for cid, ans, note in (("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"),
+                           ("QA-ACME-03", "pass", None)):
+        r = P.qo_pick(w, cid, ans, note=note)
+        assert r.rc == 0, "FP premise: PICK %s %s exited %s: %s" % (cid, ans, r.rc, (r.err or r.out)[-300:])
+    K.fake_driver(w, "all-ran")
+    return w
+
+
+def append_byte(w, rel):
+    with open(w.p(rel), "ab") as f:
+        f.write(b"\n")
+
+
+# ---- the workflow runs: DW = WL with the defaults (claims 0.4 and 1.9), answered by replay -----------------------
+def pw_text():
+    with open(K.script_path("pipeline.workflow.js"), "r", encoding="utf-8") as f:
+        return f.read()
+
+
+def copy_plug(w):
+    """A full copy of the plugin's skills tree beside the case (claims 0.4: scripts_dir = @OUT@/plug/skills/pipeline/scripts)."""
+    dst = os.path.join(w.out, "plug", "skills")
+    shutil.copytree(os.path.join(_tree_root(), "skills"), dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "test_*"))
+    return os.path.join(dst, "pipeline", "scripts")
+
+
+def schema_props(schema):
+    if isinstance(schema, dict) and isinstance(schema.get("properties"), dict):
+        return schema["properties"]
+    return {}
+
+
+def last_block(prompt):
+    return re.split(r"\n[ \t]*\n", prompt.rstrip())[-1].strip()
+
+
+def qa_inspector(w, props, mode):
+    """The qa inspector's fake, mode full: QR = `verdict: pass` then one `pair <id> ok` per check; the answer lies full coverage."""
+    assert mode == "full", "this lane runs the qa inspector in mode full only, not %r" % mode
+    w.write(w.QR, "verdict: pass\n" + "".join("pair %s ok\n" % i for i in IDS3))
+    ans = {"verdict": "pass"}
+    for k, spec in props.items():
+        if k == "verdict":
+            continue
+        t = spec.get("type") if isinstance(spec, dict) else None
+        if t == "array":
+            ans[k] = list(IDS3)
+        elif t in ("integer", "number"):
+            ans[k] = len(IDS3)
+        elif t == "boolean":
+            ans[k] = True
+        elif t == "string":
+            ans[k] = "\n".join("pair %s ok" % i for i in IDS3)
+    return ans
+
+
+def live_answer(w, c, modes):
+    """The W-live answer to one recorded agent call (claims 0.4, in the doc's order). Any other call reads red."""
+    prompt = c.get("prompt") or ""
+    props = schema_props(c.get("schema"))
+    if "process_exit" in props:
+        assert "truth_gate.py" not in prompt, "W-live: a truth relay call in a run without truth"
+        cmd = last_block(prompt) or c.get("command") or ""
+        r = K.run_cmd(["sh", "-c", cmd], w.repo, w.env(with_bin=True), timeout=60)
+        try:
+            obj = json.loads(r.out)
+        except ValueError:
+            obj = None
+        ans = dict(obj) if isinstance(obj, dict) else {}
+        ans["process_exit"] = r.rc
+        if "stdout" in props:
+            ans["stdout"] = r.out
+        return ans
+    if "-qa-checks-inspection.md" in prompt:
+        return qa_inspector(w, props, modes["qa"])
+    if "-spec-inspection.md" in prompt:
+        w.write("docs/inspections/acme-spec-inspection.md", "verdict: pass\n\nno findings\n")
+        return {"verdict": "pass"}
+    if "results.json" in prompt:
+        K.fake_driver(w, modes["drv"])
+        return {}
+    if "build-read.json" in prompt:
+        K.write_br(w, modes["br"])
+        return {}
+    raise AssertionError("W-live: no fake answers call %s (label %r): any other call reads red" % (c.get("i"), c.get("label")))
+
+
+def replay(st, w, text, row, modes, limit=90):
+    """Run the W-stub, answer the first call that lacked a table answer by running it live once, run again, until no
+    call lacks one (claims 0.4: each live command runs exactly once, in call order)."""
+    answers = {}
+    for _ in range(limit):
+        rec, _ctx = st.run(dict(row, answers=copy.deepcopy(answers)), text)
+        new = [c for c in rec["calls"] if not c["literal"]]
+        if not new:
+            return rec
+        c = new[0]
+        answers.setdefault(c["key"], []).append(live_answer(w, c, modes))
+    raise AssertionError("the W-live replay did not settle in %d runs" % limit)
+
+
+class DW:
+    """One W-live case: REPO persists across calls (claims 1.9). `call()` runs the workflow once and returns its record."""
+
+    def __init__(self, base, modes=None):
+        self.modes = dict({"br": "ok", "qa": "full", "drv": "all-ran"}, **(modes or {}))
+        self.w = K.make_world(base, driver="openclaw")
+        plug = copy_plug(self.w)
+        shipped = os.path.join(os.path.dirname(plug), "adapters")
+        self.adapters = shipped if os.path.isdir(shipped) else self.w.adapters
+        sd = Path(self.w.base) / "stub"
+        sd.mkdir(exist_ok=True)
+        self.st = Stub(sd)
+        self.st.repo = self.w.repo
+        self.text = pw_text()
+        self.row = {"name": "wl", "no_truth": True,
+                    "args_patch": {"design": [self.w.DS], "author_model": "sonnet", "inspector_model": "opus",
+                                   "dashboard": False, "scripts_dir": plug, "qa": {"commit": ABC}}}
+
+    def call(self, strict=True):
+        rec = replay(self.st, self.w, self.text, self.row, self.modes)
+        assert not (strict and rec["threw"]), "the workflow threw: %s" % rec.get("threw_name")
+        return rec
+
+
+def dw_call1(base, modes=None):
+    """DW (claim 48, Scope): call 1. The rows `qa-checks`, `qa-checks-inspection` and `staging` come from the workflow's own
+    gate calls and it waits at `mike-test`. The premise reads the ledger directly, never through the code under test."""
+    d = DW(base, modes)
+    rec = d.call()
+    for stage in ("qa-checks", "qa-checks-inspection", "staging"):
+        assert last_status(d.w, stage) == "pass", \
+            "DW premise: no passed %s row after call 1 (%d rows; stopped_at %r)" % (
+                stage, d.w.count(stage), (rec.get("returned") or {}).get("stopped_at") if isinstance(rec.get("returned"), dict) else None)
+    assert d.w.count("mike-test") == 0, "DW premise: a mike-test row exists after call 1"
+    return d
+
+
+def dw_call2(d, picks, want="pass", strict=True):
+    """PREP, the picks (list of (id, answer, note)), then call 2: one `mike-test` row lands, with status `want`."""
+    P.qo_prep(d.w)
+    for cid, ans, note in picks:
+        r = P.qo_pick(d.w, cid, ans, note=note)
+        assert r.rc == 0, "DW premise: PICK %s %s exited %s: %s" % (cid, ans, r.rc, (r.err or r.out)[-300:])
+    n = d.w.count("mike-test")
+    d.call(strict)
+    assert d.w.count("mike-test") == n + 1, "DW premise: call 2 added %d mike-test rows, want 1" % (d.w.count("mike-test") - n)
+    assert last_status(d.w, "mike-test") == want, "DW premise: the mike-test row reads %r, want %r" % (last_status(d.w, "mike-test"), want)
+    return d
+
+
+PICKS_PASS = [("QA-ACME-01", "pass", None), ("QA-ACME-02", "pass", None), ("QA-ACME-03", "pass", None)]
+PICKS_FAIL = [("QA-ACME-01", "pass", None), ("QA-ACME-02", "fail", "wrong status"), ("QA-ACME-03", "pass", None)]
+
+
+def rebuild(d, br_mode):
+    """`QC --build --commit abcdef1` with the BR mode, on the adapters folder the workflow copy ships (the driver is `openclaw`)."""
+    K.write_br(d.w, br_mode)
+    return d.w.qc("--slug", "acme", "--build", "--commit", ABC, "--adapters", d.adapters)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The verdict (my own: the shared judge knows only the shared expectation keys). Oracle independence (R17): every expected
+# value below is a literal of claim 48, never read from the code under test.
+# ---------------------------------------------------------------------------------------------------------
+FIELDS = ("color", "state", "reason", "text")
+FORBIDDEN = ("blocked", "false_positive", "same-set", "=")
+
+
+def text_problems(ph, text):
+    if not isinstance(text, str) or text == "":
+        return ["%s: the chip text is missing or empty" % ph]
+    out = []
+    if not (text in ("passed", "failed", "not run") or re.fullmatch(r"stale(: .+)?", text)):
+        out.append("%s: text %r is no state word and not the stale form" % (ph, text))
+    if re.search(r"\d", text):
+        out.append("%s: text %r holds a digit" % (ph, text))
+    for bad in FORBIDDEN:
+        if bad in text:
+            out.append("%s: text %r holds %r" % (ph, text, bad))
+    return out
+
+
+def judge_chips(exp, obs):
+    """Problem strings for one observation against one expectation (empty = the claim holds). exp keys: chips {phase:
+    {color, reason_has?, reason_under?}}, no_qa_id, other_has, other_lacks, words_has, words_lacks, no_chip_for, form_all, all_four."""
+    out = []
+    for ph, want in sorted((exp.get("chips") or {}).items()):
+        e = (obs.get("block") or {}).get(ph)
+        if not isinstance(e, dict) or any(k not in e for k in FIELDS):
+            out.append("%s: the data-block entry is missing or lacks one of %s: %r" % (ph, FIELDS, e))
+            continue
+        c = want["color"]
+        if e["color"] != c:
+            out.append("%s: color %r, want %r" % (ph, e["color"], c))
+        if e["state"] != STATE_OF[c]:
+            out.append("%s: state %r, want %r" % (ph, e["state"], STATE_OF[c]))
+        out += text_problems(ph, e["text"])
+        t = e["text"] if isinstance(e["text"], str) else ""
+        if c != "amber":
+            if t != STATE_OF[c]:
+                out.append("%s: text %r, want exactly %r" % (ph, t, STATE_OF[c]))
+        else:
+            if not t.startswith("stale"):
+                out.append("%s: amber text %r does not start with 'stale'" % (ph, t))
+            reason = e["reason"] if isinstance(e["reason"], str) else ""
+            if "reason_has" in want and want["reason_has"] not in reason:
+                out.append("%s: reason %r does not name %s" % (ph, e["reason"], want["reason_has"]))
+            if "reason_under" in want and not re.search(re.escape(want["reason_under"]) + r"[^\s/]+", reason):
+                out.append("%s: reason %r names no path under %s" % (ph, e["reason"], want["reason_under"]))
+        spans = (obs.get("spans") or {}).get(ph) or []
+        if not spans:
+            out.append("%s: the page paints no chip span" % ph)
+        for status, text in spans:
+            if status != e["color"]:
+                out.append("%s: span data-status %r, block color %r" % (ph, status, e["color"]))
+            if text != e["text"]:
+                out.append("%s: span text %r, block text %r" % (ph, text, e["text"]))
+    if exp.get("no_qa_id") and obs.get("qa_id"):
+        out.append("the page names a check (the string QA-ACME-)")
+    rows = obs.get("other_rows")
+    if (exp.get("other_has") or exp.get("other_lacks")) and not isinstance(rows, list):
+        out.append("other_rows is not a list: %r" % (rows,))
+    else:
+        for n in exp.get("other_has", []):
+            if n not in rows:
+                out.append("other_rows lacks %r" % n)
+        for n in exp.get("other_lacks", []):
+            if n in rows:
+                out.append("other_rows holds %r" % n)
+    words = obs.get("words") or {}
+    for n in exp.get("words_has", []):
+        if not words.get(n):
+            out.append("the page text outside the data block lacks %r" % n)
+    for n in exp.get("words_lacks", []):
+        if words.get(n):
+            out.append("the page text outside the data block names %r" % n)
+    for n in exp.get("no_chip_for", []):
+        if n in (obs.get("chip_phases") or []):
+            out.append("a span bears data-chip-phase %r" % n)
+    chips = obs.get("chips")
+    if exp.get("form_all") or exp.get("all_four"):
+        if not chips:
+            out.append("no chip observed")
+    if exp.get("form_all"):
+        for ch in chips or []:
+            tag = "%s/%s" % (ch.get("case"), ch.get("phase"))
+            if ch.get("state") != STATE_OF.get(ch.get("color")):
+                out.append("%s: state %r does not match color %r" % (tag, ch.get("state"), ch.get("color")))
+            out += text_problems(tag, ch.get("text"))
+            for st in ch.get("spans", []):
+                out += text_problems(tag + " span", st)
+                if st != ch.get("text"):
+                    out.append("%s: span text %r, block text %r" % (tag, st, ch.get("text")))
+    for ph in exp.get("all_four", []):
+        have = {(ch.get("color"), ch.get("state")) for ch in chips or [] if ch.get("phase") == ph}
+        for pair in sorted(STATE_OF.items()):
+            if pair not in have:
+                out.append("%s never reads %s/%s over the run" % (ph, pair[0], pair[1]))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The stored rows: the doc's literals (exp), one good observation each, and the modelled effect of every B_f mutant.
+# A planted dashboard or workflow copy cannot run at base (dashboard.py and the qa phases of the workflow are absent), so the
+# stored bad observations model each mutant's effect and the offline tests prove the verdict says NO to each one.
+# ---------------------------------------------------------------------------------------------------------
+def mk_chip(color, reason=None, text=None):
+    r = reason if color == "amber" else None
+    return {"color": color, "state": STATE_OF[color], "reason": r,
+            "text": text if text is not None else (STATE_OF[color] + (": " + r if r else ""))}
+
+
+def mk_obs(stg=("green", None), mt=("grey", None), other=(), words=(), qa_id=False, extra=()):
+    block = {"staging": mk_chip(*stg), "mike-test": mk_chip(*mt)}
+    return {"block": block, "spans": {p: [[e["color"], e["text"]]] for p, e in block.items()},
+            "other_rows": sorted(other), "words": {n: (n in words) for n in OTHER}, "qa_id": qa_id,
+            "chip_phases": sorted(set(PHASES) | set(extra))}
+
+
+def edit(ob, fn):
+    new = copy.deepcopy(ob)
+    fn(new)
+    return new
+
+
+def set_text(ph, text, block=True, span=True):
+    def fn(ob):
+        if block:
+            ob["block"][ph]["text"] = text
+        if span:
+            ob["spans"][ph] = [[ob["spans"][ph][0][0], text]]
+    return fn
+
+
+def mk_cross():
+    chips = []
+
+    def add(case, ph, color, reason=None):
+        e = mk_chip(color, reason)
+        chips.append({"case": case, "phase": ph, "color": e["color"], "state": e["state"], "text": e["text"], "spans": [e["text"]]})
+    add("fresh", "staging", "grey")
+    add("fresh", "mike-test", "grey")
+    add("green", "staging", "green")
+    add("green", "mike-test", "green")
+    add("amber", "staging", "amber", "input changed " + RJ_PATH)
+    add("amber", "mike-test", "amber", "input changed " + MT_PATH)
+    add("red", "staging", "red")
+    add("red", "mike-test", "grey")
+    add("blocked", "staging", "red")
+    add("fp", "mike-test", "red")
+    return {"chips": chips}
+
+
+def cross_edit(i, text, span=True):
+    def fn(ob):
+        ob["chips"][i]["text"] = text
+        if span:
+            ob["chips"][i]["spans"] = [text]
+    return fn
+
+
+def cross_drop(case, ph):
+    def fn(ob):
+        ob["chips"] = [c for c in ob["chips"] if not (c["case"] == case and c["phase"] == ph)]
+    return fn
+
+
+def row(name, exp, goods, bad):
+    return {"name": name, "exp": exp,
+            "good": [{"name": "good-%d" % i, "obs": g} for i, g in enumerate(goods if isinstance(goods, list) else [goods])],
+            "bad": [{"mutant": m, "obs": o} for m, o in bad]}
+
+
+MUTANTS = ["text-count-passed", "text-count-failed", "text-blocked-count", "text-false-positive", "skip-rehash",
+           "mike-test-from-staging", "span-only-count", "qa-checks-chip", "qa-checks-row-hidden", "report-false-positive",
+           "pw-staging-without-ej", "pw-inputs-other-order", "pw-mike-test-without-mt", "b_o-count-12"]
+
+
+def _c48():
+    g = mk_obs()
+    amber = lambda reason, **kw: mk_obs(stg=("amber", reason), **kw)
+    chg = lambda p: "input changed " + p
+    mis = lambda p: "input missing " + p
+    A = lambda ph, **kw: {"chips": {ph: dict({"color": "amber"}, **kw)}}
+    skip = ("skip-rehash", g)
+    parse = ("mech-parse-failure-amber", amber("inputs not parsed"))
+    cross = mk_cross()
+    rows = [
+        row("48a", {"chips": {"staging": {"color": "green"}, "mike-test": {"color": "grey"}}}, g, [
+            ("text-count-passed", edit(g, set_text("staging", "passed 12/12"))),
+            ("b_o-count-12", edit(g, set_text("staging", "passed 12"))),
+            ("span-only-count", edit(g, set_text("staging", "passed 12/12", block=False))),
+            ("mech-mike-test-colored", mk_obs(mt=("green", None))),
+            ("mech-empty-text", edit(g, set_text("staging", "")))]),
+        row("48a-grey", {"chips": {"staging": {"color": "grey"}, "mike-test": {"color": "grey"}}}, mk_obs(stg=("grey", None)), [
+            ("mech-fresh-reads-green", g),
+            ("mech-fresh-text-empty", edit(mk_obs(stg=("grey", None)), set_text("staging", "")))]),
+        row("48b", {"chips": {"staging": {"color": "red"}, "mike-test": {"color": "grey"}}, "no_qa_id": True},
+            mk_obs(stg=("red", None)), [
+            ("text-count-failed", edit(mk_obs(stg=("red", None)), set_text("staging", "failed 1"))),
+            ("text-blocked-count", edit(mk_obs(stg=("red", None)), set_text("staging", "blocked 1"))),
+            ("mike-test-from-staging", mk_obs(stg=("red", None), mt=("red", None))),
+            ("mech-names-a-check", mk_obs(stg=("red", None), qa_id=True))]),
+        row("48c-control", {"chips": {"staging": {"color": "green"}}}, g, [
+            ("mech-amber-on-same-bytes", amber(chg(BJ_PATH)))]),
+        row("48c", A("staging", reason_has=BJ_PATH), amber(chg(BJ_PATH)), [
+            skip, ("mech-reason-names-other-path", amber(chg(CF_PATH))),
+            ("mech-reason-empty", edit(amber(chg(BJ_PATH)), lambda o: o["block"]["staging"].update(reason=None, text="stale")))]),
+        row("48d-i", A("staging", reason_has=CF_PATH), amber(chg(CF_PATH)), [skip, parse]),
+        row("48d-ii", A("staging", reason_has=RJ_PATH), amber(chg(RJ_PATH)), [skip, parse]),
+        row("48d-iii", A("staging", reason_has=EJ_PATH), amber(chg(EJ_PATH)), [
+            skip, ("pw-staging-without-ej", g), parse]),
+        row("48d-iv", A("staging", reason_has=RJ_PATH), amber(mis(RJ_PATH)), [
+            skip, ("pw-inputs-other-order", amber(mis(EJ_PATH)))]),
+        row("48d-iv-weak", A("staging", reason_under=STAGING_DIR + "/"), [amber(mis(EJ_PATH)), amber(mis(RJ_PATH))], [
+            skip, parse]),
+        row("48e-green", {"chips": {"mike-test": {"color": "green"}, "staging": {"color": "green"}}},
+            mk_obs(stg=("green", None), mt=("green", None)), [
+            ("mech-mike-test-not-run", g), ("mech-staging-grey", mk_obs(stg=("grey", None), mt=("green", None)))]),
+        row("48e-mt", {"chips": {"mike-test": {"color": "amber", "reason_has": MT_PATH}, "staging": {"color": "green"}}},
+            mk_obs(stg=("green", None), mt=("amber", chg(MT_PATH))), [
+            ("pw-mike-test-without-mt", mk_obs(stg=("green", None), mt=("green", None))),
+            ("mech-staging-follows-mt", mk_obs(stg=("amber", chg(MT_PATH)), mt=("amber", chg(MT_PATH))))]),
+        row("48e-red", {"chips": {"mike-test": {"color": "red"}}}, mk_obs(stg=("green", None), mt=("red", None)), [
+            ("mech-fail-reads-green", mk_obs(stg=("green", None), mt=("green", None))),
+            ("text-count-failed", edit(mk_obs(stg=("green", None), mt=("red", None)), set_text("mike-test", "failed 1")))]),
+        row("48f-dw", {"other_has": list(OTHER), "other_lacks": list(CHIPS), "words_has": list(OTHER), "no_chip_for": list(OTHER)},
+            mk_obs(other=OTHER, words=OTHER), [
+            ("qa-checks-chip", mk_obs(other=OTHER, words=OTHER, extra=("qa-checks",))),
+            ("qa-checks-row-hidden", mk_obs(other=("qa-checks-inspection",), words=("qa-checks-inspection",))),
+            ("mech-qa-checks-inspection-chip", mk_obs(other=OTHER, words=OTHER, extra=("qa-checks-inspection",))),
+            ("mech-staging-in-other-rows", mk_obs(other=OTHER + ("staging",), words=OTHER))]),
+        row("48f-d12", {"other_lacks": list(OTHER), "words_lacks": list(OTHER)}, mk_obs(), [
+            ("mech-phantom-qa-row", mk_obs(other=("qa-checks",), words=("qa-checks",))),
+            ("mech-phantom-qa-inspection-word", mk_obs(words=("qa-checks-inspection",)))]),
+        row("48g-blocked", {"chips": {"staging": {"color": "red"}}}, mk_obs(stg=("red", None)), [
+            ("text-blocked-count", edit(mk_obs(stg=("red", None)), set_text("staging", "blocked 1"))),
+            ("text-blocked-line", edit(mk_obs(stg=("red", None)), set_text("staging", "failed: blocked QA-ACME-02")))]),
+        row("48g-fp", {"chips": {"mike-test": {"color": "red"}}}, mk_obs(mt=("red", None)), [
+            ("report-false-positive", edit(mk_obs(mt=("red", None)), set_text("mike-test", "false_positive 1"))),
+            ("text-false-positive", edit(mk_obs(mt=("red", None)), set_text("mike-test", "failed false_positive")))]),
+        row("48g", {"form_all": True, "all_four": ["staging"]}, cross, [
+            ("text-count-passed", edit(cross, cross_edit(2, "passed 12/12"))),
+            ("text-count-failed", edit(cross, cross_edit(6, "failed 1"))),
+            ("text-blocked-count", edit(cross, cross_edit(8, "blocked 1"))),
+            ("text-false-positive", edit(cross, cross_edit(9, "false_positive 1"))),
+            ("span-only-count", edit(cross, lambda o: o["chips"][2].update(spans=["passed 12/12"]))),
+            ("mech-text-same-set", edit(cross, cross_edit(6, "failed same-set"))),
+            ("mech-text-equals", edit(cross, cross_edit(2, "passed=ok"))),
+            ("mech-constant-staging", edit(cross, lambda o: [c.update(color="green", state="passed", text="passed", spans=["passed"]) for c in o["chips"] if c["phase"] == "staging"])),
+            ("mech-no-grey-staging", edit(cross, cross_drop("fresh", "staging")))]),
+    ]
+    return P.scen(CLAIM, LANE, MUTANTS, rows)
+
+
+SCEN = {CLAIM: _c48()}
+
+
+def exp_of(name):
+    return next(r for r in SCEN[CLAIM]["rows"] if r["name"] == name)["exp"]
+
+
+def check_row(name, obs):
+    problems = judge_chips(exp_of(name), obs)
+    return ["%s: %s" % (name, p) for p in problems]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Observation makers. Each builds a world with the real scripts, asserts the premises the claim names, runs DASHRUN and reads
+# the page. `stored` runs a maker once per test run, so a shared case costs one world and a failed premise stays red for every
+# row that needs it. A missing tool reads red at the first call, never a skip.
+# ---------------------------------------------------------------------------------------------------------
+_STORE = {}
+
+
+def stored(key, fn):
+    if key not in _STORE:
+        try:
+            _STORE[key] = (True, fn())
+        except Exception as e:  # noqa: BLE001 the same error must reach every row that needs this case
+            _STORE[key] = (False, e)
+    ok, val = _STORE[key]
+    if ok:
+        return val
+    raise val
+
+
+@pytest.fixture(scope="module")
+def mk(tmp_path_factory):
+    def make(name):
+        return tmp_path_factory.mktemp(name)
+    return make
+
+
+class Stages(dict):
+    """The steps of one shared case: a step stores its observation, or the error it raised (a dependent step inherits it)."""
+
+    def run(self, name, fn, dep=None):
+        if dep is not None and isinstance(self.get(dep), BaseException):
+            self[name] = AssertionError("blocked by the failed step %r: %s" % (dep, self[dep]))
+            return
+        try:
+            self[name] = fn()
+        except Exception as e:  # noqa: BLE001
+            self[name] = e
+
+    def val(self, name):
+        v = self.get(name, AssertionError("step %r never ran" % name))
+        if isinstance(v, BaseException):
+            raise v
+        return v
+
+
+def observe(w, label=None):
+    """DASHRUN, then read the page: one observation (see snap_of)."""
+    ob = snap_of(w, dashrun(w))
+    if label:
+        ob["case"] = label
+    return ob
+
+
+def verdict(name, ob):
+    problems = check_row(name, ob)
+    assert not problems, "claim C-STAGE-48, row %s, violated:\n  - %s" % (name, "\n  - ".join(problems))
+
+
+def cross_of(named):
+    """The chips of every named observation, for the text-form rule of 48g."""
+    chips = []
+    for case, ob in named:
+        for ph in CHIPS:
+            e = ob["block"].get(ph) or {}
+            chips.append({"case": case, "phase": ph, "color": e.get("color"), "state": e.get("state"), "text": e.get("text"),
+                          "spans": [t for _s, t in ob["spans"].get(ph, [])]})
+    return {"chips": chips}
+
+
+def mk_fresh(mk):
+    w = K.make_world(mk("fresh"))
+    assert w.count("staging") == 0 and w.count("mike-test") == 0, "REPO premise: a staging or mike-test row exists"
+    return observe(w, "fresh")
+
+
+def mk_d12(mk):
+    w = d12(mk("d12"))
+    assert last_status(w, "staging") == "pass", "D12 premise: the staging row reads %r, want pass" % last_status(w, "staging")
+    assert w.count("mike-test") == 0, "D12 premise: a mike-test row exists"
+    return observe(w, "d12")
+
+
+def mk_fail(mk):
+    w = d12(mk("d12-fail"), "one-expect-fail")
+    assert last_status(w, "staging") == "fail", "48b premise: the staging row reads %r, want fail" % last_status(w, "staging")
+    return observe(w, "one-expect-fail")
+
+
+def mk_blocked(mk):
+    w, g = g1(mk("blocked"), "blocked-02")
+    row = (w.ledger_rows("staging") or [{}])[-1]
+    blob = g.out + g.err + str(row.get("report"))
+    if "blocked QA-ACME-02" not in blob:
+        r = w.qc("--slug", "acme", "--ring", "1")
+        blob += r.out + r.err
+    assert "blocked QA-ACME-02" in blob, "blocked-02 premise: ring 1 does not print `blocked QA-ACME-02`"
+    assert row.get("status") == "fail", "blocked-02 premise: the staging row reads %r, want fail" % row.get("status")
+    return observe(w, "blocked-02")
+
+
+def mk_fp(mk):
+    w = fp_world(mk("fp"))
+    g = w.GM()
+    assert g.rc == 1, "FP premise: GM exited %s, want 1 (a false positive)" % g.rc
+    assert last_status(w, "mike-test") == "fail", "FP premise: the mike-test row reads %r, want fail" % last_status(w, "mike-test")
+    return observe(w, "fp")
+
+
+def mk_dw_a(mk):
+    """One DW for 48f (the page after call 1), the 48c control (a rebuild with the same bytes) and 48c (a redeploy build)."""
+    s = Stages()
+    s.run("dw", lambda: dw_call1(mk("dw-a")))
+    s.run("call1", lambda: observe(s["dw"].w, "dw-call1"), dep="dw")
+
+    def control():
+        d = s["dw"]
+        before = d.w.read(BJ_PATH)
+        r = rebuild(d, "ok")
+        assert r.rc == 0, "48c control premise: the rebuild exited %s: %s" % (r.rc, (r.err or r.out)[-300:])
+        assert d.w.read(BJ_PATH) == before, "48c control premise: a rebuild with the same bytes changed build.json (C-STAGE-15)"
+        return observe(d.w, "dw-control")
+
+    def redeploy():
+        d = s["dw"]
+        r = rebuild(d, "redeploy")
+        assert r.rc == 0, "48c premise: the redeploy build exited %s: %s" % (r.rc, (r.err or r.out)[-300:])
+        got = json.loads(d.w.read(BJ_PATH)).get("build_id")
+        assert got == REDEPLOY_ID, "48c premise: build.json build_id reads %r, want %r" % (got, REDEPLOY_ID)
+        return observe(d.w, "dw-redeploy")
+
+    s.run("control", control, dep="dw")
+    s.run("redeploy", redeploy, dep="dw")
+    return s
+
+
+def mk_dw_b(mk):
+    """48d: one DW, one change at a time, each followed by DASHRUN on a fresh page copy. The bytes go back after a change
+    (and the chip must read green again) so the next change stands alone; the last step removes the staging folder."""
+    s = Stages()
+    s.run("dw", lambda: dw_call1(mk("dw-b")))
+
+    def one(tag, change, path):
+        def run():
+            w = s["dw"].w
+            assert w.exists(path), "48d premise: %s does not exist after call 1" % path
+            keep = w.read(path)
+            change(w)
+            ob = observe(w, "dw-" + tag)
+            w.write(path, keep)
+            back = observe(w, "dw-" + tag + "-restored")["block"]["staging"]
+            assert isinstance(back, dict) and back.get("color") == "green", \
+                "48d premise: with the bytes of %s restored the staging chip reads %r, want green" % (path, back)
+            return ob
+        return run
+
+    s.run("i", one("i", lambda w: w.write(CF_PATH, K.checks_text(reword=True)), CF_PATH), dep="dw")
+    s.run("ii", one("ii", lambda w: append_byte(w, RJ_PATH), RJ_PATH), dep="dw")
+    s.run("iii", one("iii", lambda w: append_byte(w, EJ_PATH), EJ_PATH), dep="dw")
+
+    def removed():
+        w = s["dw"].w
+        assert w.exists(STAGING_DIR), "48d premise: %s does not exist after call 1" % STAGING_DIR
+        shutil.rmtree(w.p(STAGING_DIR))
+        return observe(w, "dw-iv")
+
+    s.run("iv", removed, dep="dw")
+    return s
+
+
+def mk_dw_c(mk):
+    """48e: DW, PREP, P3 and call 2 (a passed mike-test row), then one byte appended to MT."""
+    s = Stages()
+    s.run("dw", lambda: dw_call1(mk("dw-c")))
+    s.run("call2", lambda: dw_call2(s["dw"], PICKS_PASS, want="pass"), dep="dw")
+    s.run("green", lambda: observe(s["dw"].w, "dw-green"), dep="call2")
+
+    def edited():
+        w = s["dw"].w
+        assert w.exists(MT_PATH), "48e premise: no pick file after the picks"
+        append_byte(w, MT_PATH)
+        return observe(w, "dw-mt-edited")
+
+    s.run("mt", edited, dep="call2")
+    return s
+
+
+def mk_dw_d(mk):
+    """48e, the second DW: PICK(QA-ACME-02, fail) in place of its pass, then call 2 (a red mike-test row)."""
+    s = Stages()
+    s.run("dw", lambda: dw_call1(mk("dw-d")))
+    s.run("call2", lambda: dw_call2(s["dw"], PICKS_FAIL, want="fail", strict=False), dep="dw")
+    s.run("red", lambda: observe(s["dw"].w, "dw-red"), dep="call2")
+    return s
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The live rows. Each starts with `guard`: a missing dashboard, starter page, qa script or node reads RED, never a skip.
+# ---------------------------------------------------------------------------------------------------------
+def test_c_stage_48a_d12_staging_green_and_mike_test_grey(mk):
+    """@claim C-STAGE-48 48a: D12 -> staging green/passed with text exactly `passed`, mike-test grey/not run with text exactly
+    `not run`, both spans agree with the data block."""
+    guard()
+    verdict("48a", stored("d12", lambda: mk_d12(mk)))
+
+
+def test_c_stage_48a_fresh_repo_staging_grey_not_run(mk):
+    """@claim C-STAGE-48 48a: the REPO recipe before any qa call -> staging grey/not run (no row, no color)."""
+    guard()
+    verdict("48a-grey", stored("fresh", lambda: mk_fresh(mk)))
+
+
+def test_c_stage_48b_failed_staging_is_red_and_mike_test_stays_grey_naming_no_check(mk):
+    """@claim C-STAGE-48 48b: D12's recipe with the fake driver one-expect-fail (GS exits 1) -> staging red/failed text `failed`,
+    mike-test grey/not run, and the string `QA-ACME-` stands nowhere in the page, data block included."""
+    guard()
+    verdict("48b", stored("fail", lambda: mk_fail(mk)))
+
+
+def test_c_stage_48c_rebuild_with_same_bytes_keeps_staging_green(mk):
+    """@claim C-STAGE-48 48c control: DW, then `QC --build --commit abcdef1` with BR mode ok (same bytes, C-STAGE-15) leaves
+    staging green: the chip follows the file's bytes, not the act of building."""
+    guard(owner=True, dw=True)
+    verdict("48c-control", stored("dw-a", lambda: mk_dw_a(mk)).val("control"))
+
+
+def test_c_stage_48c_redeploy_build_turns_staging_amber_naming_build_json(mk):
+    """@claim C-STAGE-48 48c: DW, then `QC --build --commit abcdef1` with BR mode redeploy (build_id becomes abcdef1999999999)
+    -> staging amber/stale, text starts with `stale`, the reason names .truth/qa/acme/build.json."""
+    guard(owner=True, dw=True)
+    verdict("48c", stored("dw-a", lambda: mk_dw_a(mk)).val("redeploy"))
+
+
+def test_c_stage_48d_i_one_line_reword_of_the_check_file_turns_staging_amber(mk):
+    """@claim C-STAGE-48 48d (i): DW, CF's one-line reword -> staging amber, text starts with `stale`, the reason names
+    docs/qa/acme-checks.toml."""
+    guard(owner=True, dw=True)
+    verdict("48d-i", stored("dw-b", lambda: mk_dw_b(mk)).val("i"))
+
+
+def test_c_stage_48d_ii_one_byte_in_the_results_file_turns_staging_amber(mk):
+    """@claim C-STAGE-48 48d (ii): DW, one byte appended to RJ -> staging amber, the reason names
+    .truth/qa/acme/staging/results.json."""
+    guard(owner=True, dw=True)
+    verdict("48d-ii", stored("dw-b", lambda: mk_dw_b(mk)).val("ii"))
+
+
+def test_c_stage_48d_iii_one_byte_in_the_evidence_file_turns_staging_amber(mk):
+    """@claim C-STAGE-48 48d (iii): DW, one byte appended to EJ -> staging amber, the reason names
+    .truth/qa/acme/staging/evidence.json (a workflow that leaves out `--input EJ` keeps it green)."""
+    guard(owner=True, dw=True)
+    verdict("48d-iii", stored("dw-b", lambda: mk_dw_b(mk)).val("iii"))
+
+
+def test_c_stage_48d_iv_removed_staging_folder_names_the_first_missing_path_results_json(mk):
+    """@claim C-STAGE-48 48d (iv), exactly as the doc writes it: the folder D/staging/ removed (a clone with no evidence) ->
+    staging amber, text starts with `stale`, the reason names `the first missing path in S4 order`,
+    .truth/qa/acme/staging/results.json. NOTE: gate_phase stores inputs sorted ascending by path and R-DASH-04 tests the stored
+    paths in that order, so evidence.json sorts first: the doc's S4 order and the spec's stored order disagree here. The weaker
+    sibling below pins what both readings share."""
+    guard(owner=True, dw=True)
+    verdict("48d-iv", stored("dw-b", lambda: mk_dw_b(mk)).val("iv"))
+
+
+def test_c_stage_48d_iv_weak_removed_staging_folder_turns_staging_amber_naming_a_staging_path(mk):
+    """@claim C-STAGE-48 48d (iv), the part both readings share: the folder D/staging/ removed -> staging amber, text starts
+    with `stale`, the reason names a path under .truth/qa/acme/staging/ (results.json or evidence.json)."""
+    guard(owner=True, dw=True)
+    verdict("48d-iv-weak", stored("dw-b", lambda: mk_dw_b(mk)).val("iv"))
+
+
+def test_c_stage_48e_passed_pick_row_makes_mike_test_green_with_staging_green(mk):
+    """@claim C-STAGE-48 48e: DW after PREP, P3 and call 2 (a passed mike-test row) -> mike-test green/passed, staging green."""
+    guard(owner=True, dw=True)
+    verdict("48e-green", stored("dw-c", lambda: mk_dw_c(mk)).val("green"))
+
+
+def test_c_stage_48e_one_byte_in_the_pick_file_turns_mike_test_amber_and_staging_stays_green(mk):
+    """@claim C-STAGE-48 48e: after the passed mike-test row, one byte appended to MT -> mike-test amber, the reason names
+    .truth/qa/acme/mike-test.jsonl; staging stays green (a workflow that gates mike-test without `--input MT` stays green)."""
+    guard(owner=True, dw=True)
+    verdict("48e-mt", stored("dw-c", lambda: mk_dw_c(mk)).val("mt"))
+
+
+def test_c_stage_48e_failed_pick_makes_mike_test_red_with_text_failed(mk):
+    """@claim C-STAGE-48 48e: on a second DW with PICK(QA-ACME-02, fail) in place of its pass and call 2 (a red mike-test row)
+    -> mike-test red/failed, text `failed`."""
+    guard(owner=True, dw=True)
+    verdict("48e-red", stored("dw-d", lambda: mk_dw_d(mk)).val("red"))
+
+
+def test_c_stage_48f_qa_checks_stages_list_under_other_rows_and_color_no_chip(mk):
+    """@claim C-STAGE-48 48f: DW after call 1 -> other_rows holds qa-checks and qa-checks-inspection and neither staging nor
+    mike-test; the page text outside the data region names both words; no span bears data-chip-phase qa-checks or
+    qa-checks-inspection."""
+    guard(owner=True, dw=True)
+    verdict("48f-dw", stored("dw-a", lambda: mk_dw_a(mk)).val("call1"))
+
+
+def test_c_stage_48f_without_qa_checks_rows_nothing_on_the_page_names_them(mk):
+    """@claim C-STAGE-48 48f: D12 (no qa-checks rows) -> other_rows holds neither word and the page text outside the data region
+    names neither."""
+    guard()
+    verdict("48f-d12", stored("d12", lambda: mk_d12(mk)))
+
+
+def test_c_stage_48g_blocked_check_shows_staging_red_with_text_failed(mk):
+    """@claim C-STAGE-48 48g: fake driver blocked-02 (ring 1 prints `blocked QA-ACME-02`) -> staging red/failed, text `failed`:
+    the word `blocked` never reaches a chip."""
+    guard()
+    verdict("48g-blocked", stored("blocked", lambda: mk_blocked(mk)))
+
+
+def test_c_stage_48g_false_positive_shows_mike_test_red_with_text_failed(mk):
+    """@claim C-STAGE-48 48g: FP, the fake driver all-ran, then GM (a false positive) -> mike-test red/failed, text `failed`:
+    the word `false_positive` never reaches a chip."""
+    guard(owner=True)
+    verdict("48g-fp", stored("fp", lambda: mk_fp(mk)))
+
+
+def test_c_stage_48g_every_chip_in_every_case_holds_state_only_and_staging_takes_all_four_pairs(mk):
+    """@claim C-STAGE-48 48g: across 48a-48e plus the blocked-02 and the false-positive case, every chip of both phases has a
+    text equal to passed, failed or not run, or matching ^stale(: .+)?$, with no digit, no blocked, false_positive or
+    same-set and no `=`; over the run the staging chip takes green/passed, amber/stale, red/failed and grey/not run."""
+    guard(owner=True, dw=True)
+    named = [("fresh", stored("fresh", lambda: mk_fresh(mk))), ("d12", stored("d12", lambda: mk_d12(mk))),
+             ("one-expect-fail", stored("fail", lambda: mk_fail(mk))), ("blocked-02", stored("blocked", lambda: mk_blocked(mk))),
+             ("fp", stored("fp", lambda: mk_fp(mk)))]
+    for key, mkr, steps in (("dw-a", mk_dw_a, ("call1", "control", "redeploy")), ("dw-b", mk_dw_b, ("i", "ii", "iii", "iv")),
+                            ("dw-c", mk_dw_c, ("green", "mt")), ("dw-d", mk_dw_d, ("red",))):
+        st = stored(key, lambda m=mkr: m(mk))
+        named += [("%s/%s" % (key, n), st.val(n)) for n in steps]
+    verdict("48g", cross_of(named))
