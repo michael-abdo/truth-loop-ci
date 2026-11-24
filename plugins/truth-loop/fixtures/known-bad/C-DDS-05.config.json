@@ -134,7 +134,7 @@
       ]
     },
     "05b": {
-      "setup": "Wrong types: ledger = 1, max_rounds = 2.0, read_tools = 'reader-a', signs = 'some', commit_register = 'yes', commit_answers = 1. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "setup": "Wrong types: ledger = 1, max_rounds = 2.0, read_tools = 'reader-a', commit_register = 'yes', commit_answers = 1. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
       "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
       "red": [
         {
@@ -259,13 +259,12 @@
         "ledger = 1",
         "max_rounds = 2.0",
         "read_tools is a string",
-        "signs = some",
         "commit_register = yes",
         "commit_answers = 1"
       ]
     },
     "05c": {
-      "setup": "Out of bounds: leak_words = 5, max_rounds = 0, max_no = 0, dim_trigger = -1, dim_trigger = 'never'. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "setup": "Out of bounds: leak_words = 5, max_rounds = 0, max_no = 0, dim_trigger = -1, dim_trigger = 'never', signs = 'some' (not all and not a list of ids). The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
       "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
       "red": [
         {
@@ -391,7 +390,8 @@
         "max_rounds = 0",
         "max_no = 0",
         "dim_trigger = -1",
-        "dim_trigger = never"
+        "dim_trigger = never",
+        "signs = some"
       ]
     },
     "05d": {
@@ -912,7 +912,7 @@
     },
     "05h": {
       "setup": "Boundary values: dim_trigger = 0, dim_trigger = 'off', dim_trigger = 1 (chain to the g2a state); max_rounds = 1, max_no = 1, leak_words = 6 (chain to the g5 state); then a config holding only schema and [owner], run with SP next-id and DC --only sources.",
-      "expect": "Every call exits other than 2 and prints one JSON line (the boundary value loads, the minimal config loads).",
+      "expect": "Every call exits 0 with one JSON line whose ok is true (the boundary value loads, the minimal config loads).",
       "labels": [
         "dim_trigger = 0",
         "dim_trigger = \"off\"",
@@ -925,48 +925,48 @@
       ],
       "red": [
         {
-          "oracle": "twin",
+          "oracle": "ok",
           "exit": 2,
           "stdout": "",
           "stderr": "",
           "note": "a boundary value refused with exit 2"
         },
         {
-          "oracle": "twin",
+          "oracle": "ok",
           "exit": 0,
           "stdout": "",
           "stderr": "",
           "note": "exit 0 but no JSON line"
         },
         {
-          "oracle": "twin",
+          "oracle": "ok",
           "exit": 0,
           "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
           "stderr": "",
           "note": "two JSON lines"
         },
         {
-          "oracle": "twin",
+          "oracle": "ok",
           "exit": null,
           "stdout": "",
           "stderr": "",
           "note": "timeout (no exit code)"
+        },
+        {
+          "oracle": "ok",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "exit 1 with one JSON line: a refusal of a boundary value"
         }
       ],
       "green": [
         {
-          "oracle": "twin",
+          "oracle": "ok",
           "exit": 0,
           "stdout": "{\"ok\": true, \"exit\": 0}\n",
           "stderr": "",
           "note": "exit 0 with one JSON line"
-        },
-        {
-          "oracle": "twin",
-          "exit": 1,
-          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
-          "stderr": "",
-          "note": "exit 1 with one JSON line"
         }
       ]
     },

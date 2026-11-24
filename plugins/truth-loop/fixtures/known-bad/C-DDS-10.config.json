@@ -2,7 +2,7 @@
   "claim": "C-DDS-10",
   "lane": "config",
   "doc": "docs/specs/design-docs-skill-claims.md",
-  "why": "Known-bad LOG and ledger states for the standalone claim: a ledger field filled while standalone, a backfill that skips, doubles or reorders, a repeat that adds rows or LOG lines.",
+  "why": "Known-bad LOG and ledger states for the standalone claim: a ledger field filled while standalone, a backfill that skips, doubles or reorders, a repeat that adds a ledger row or appends no reply line.",
   "cases": {
     "10a": {
       "setup": "G1 to G6 with ledger = false and no pipeline script anywhere under the repo, under the audit wrapper.",
@@ -158,40 +158,8 @@
     },
     "10b": {
       "setup": "After 10a: ledger = true, pipeline_scripts = 'pipe' with real copies; a repeat of ann's identical RV record; the ledger read through the real ledger.py log.",
-      "expect": "Exactly two signoff rows for E-X-01, ann then bob, both yes; LOG gains two ledger lines whose ledger_row equal those ids and no second reply line.",
+      "expect": "Exactly two signoff rows for E-X-01, ann then bob, both yes; LOG gains two ledger lines whose ledger_row equal those ids and one further reply line (three in all).",
       "red": [
-        {
-          "oracle": "rows10",
-          "log": [
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "ann",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "bob",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 2
-            }
-          ],
-          "signoffs": [
-            {
-              "id": 2,
-              "element_id": "E-X-01",
-              "owner": "bob",
-              "verdict": "yes"
-            }
-          ],
-          "note": "backfill skipped ann's reply"
-        },
         {
           "oracle": "rows10",
           "log": [
@@ -220,6 +188,96 @@
           ],
           "signoffs": [
             {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "want": 3,
+          "note": "the repeat appended no reply line"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "want": 3,
+          "note": "ann's row missing"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "signoffs": [
+            {
               "id": 2,
               "element_id": "E-X-01",
               "owner": "bob",
@@ -232,7 +290,165 @@
               "verdict": "yes"
             }
           ],
+          "want": 3,
           "note": "bob's row before ann's (reordered)"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "no"
+            }
+          ],
+          "want": 3,
+          "note": "bob's verdict changed to no"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 1
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 2
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "want": 3,
+          "note": "the repeat added two reply lines"
+        },
+        {
+          "oracle": "rows10",
+          "log": [
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "bob",
+              "verdict": "yes",
+              "ledger_row": null
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 7
+            },
+            {
+              "kind": "ledger",
+              "ledger_row": 8
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
+            }
+          ],
+          "signoffs": [
+            {
+              "id": 1,
+              "element_id": "E-X-01",
+              "owner": "ann",
+              "verdict": "yes"
+            },
+            {
+              "id": 2,
+              "element_id": "E-X-01",
+              "owner": "bob",
+              "verdict": "yes"
+            }
+          ],
+          "want": 3,
+          "note": "ledger lines name rows 7 and 8"
         },
         {
           "oracle": "rows10",
@@ -262,6 +478,13 @@
             {
               "kind": "ledger",
               "ledger_row": 3
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
             }
           ],
           "signoffs": [
@@ -284,140 +507,8 @@
               "verdict": "yes"
             }
           ],
-          "note": "ann's row doubled"
-        },
-        {
-          "oracle": "rows10",
-          "log": [
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "ann",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "bob",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 1
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 2
-            }
-          ],
-          "signoffs": [
-            {
-              "id": 1,
-              "element_id": "E-X-01",
-              "owner": "ann",
-              "verdict": "yes"
-            },
-            {
-              "id": 2,
-              "element_id": "E-X-01",
-              "owner": "bob",
-              "verdict": "no"
-            }
-          ],
-          "note": "a verdict changed"
-        },
-        {
-          "oracle": "rows10",
-          "log": [
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "ann",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "bob",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "ann",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 1
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 2
-            }
-          ],
-          "signoffs": [
-            {
-              "id": 1,
-              "element_id": "E-X-01",
-              "owner": "ann",
-              "verdict": "yes"
-            },
-            {
-              "id": 2,
-              "element_id": "E-X-01",
-              "owner": "bob",
-              "verdict": "yes"
-            }
-          ],
-          "note": "the repeat added a second reply line"
-        },
-        {
-          "oracle": "rows10",
-          "log": [
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "ann",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "reply",
-              "element": "E-X-01",
-              "handle": "bob",
-              "verdict": "yes",
-              "ledger_row": null
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 7
-            },
-            {
-              "kind": "ledger",
-              "ledger_row": 8
-            }
-          ],
-          "signoffs": [
-            {
-              "id": 1,
-              "element_id": "E-X-01",
-              "owner": "ann",
-              "verdict": "yes"
-            },
-            {
-              "id": 2,
-              "element_id": "E-X-01",
-              "owner": "bob",
-              "verdict": "yes"
-            }
-          ],
-          "note": "ledger lines name ids that are not the rows' ids"
+          "want": 3,
+          "note": "a third ann row and a third ledger line"
         }
       ],
       "green": [
@@ -445,6 +536,13 @@
             {
               "kind": "ledger",
               "ledger_row": 2
+            },
+            {
+              "kind": "reply",
+              "element": "E-X-01",
+              "handle": "ann",
+              "verdict": "yes",
+              "ledger_row": null
             }
           ],
           "signoffs": [
@@ -461,51 +559,436 @@
               "verdict": "yes"
             }
           ],
-          "note": "two rows in order, two ledger lines, two reply lines"
+          "want": 3,
+          "note": "two rows in order, two ledger lines, and ann's repeat adds one reply line (three in all)"
         }
       ]
     },
     "10c": {
-      "setup": "A second repeat of the same record after 10b; ledger rows and LOG bytes compared before and after.",
-      "expect": "Row count and LOG bytes unchanged.",
+      "setup": "A first repeat of ann's identical RV record with the ledger on, then a second; the signoff rows and ledger lines compared between the two states, and the reply lines counted.",
+      "expect": "The second repeat appends one more reply line; the signoff rows and ledger lines stay as they were.",
       "red": [
         {
-          "oracle": "same",
+          "oracle": "repeat10",
           "a": {
-            "rows": 2,
-            "log": "sha-before"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
           },
           "b": {
-            "rows": 3,
-            "log": "sha-after"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 3
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              },
+              {
+                "id": 3,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              }
+            ]
           },
-          "note": "a repeat added a row and a LOG line"
+          "note": "a repeat added a ledger row and a reply line"
         },
         {
-          "oracle": "same",
+          "oracle": "repeat10",
           "a": {
-            "rows": 2,
-            "log": "sha-before"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
           },
           "b": {
-            "rows": 2,
-            "log": "sha-after"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
           },
-          "note": "a repeat added a LOG line only"
+          "note": "a repeat added a ledger line only"
+        },
+        {
+          "oracle": "repeat10",
+          "a": {
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
+          },
+          "b": {
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
+          },
+          "note": "a repeat appended no reply line"
         }
       ],
       "green": [
         {
-          "oracle": "same",
+          "oracle": "repeat10",
           "a": {
-            "rows": 2,
-            "log": "sha-before"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
           },
           "b": {
-            "rows": 2,
-            "log": "sha-before"
+            "log": [
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "bob",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 1
+              },
+              {
+                "kind": "ledger",
+                "ledger_row": 2
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              },
+              {
+                "kind": "reply",
+                "element": "E-X-01",
+                "handle": "ann",
+                "verdict": "yes",
+                "ledger_row": null
+              }
+            ],
+            "signoffs": [
+              {
+                "id": 1,
+                "element_id": "E-X-01",
+                "owner": "ann",
+                "verdict": "yes"
+              },
+              {
+                "id": 2,
+                "element_id": "E-X-01",
+                "owner": "bob",
+                "verdict": "yes"
+              }
+            ]
           },
-          "note": "idempotent repeat"
+          "note": "a repeat appended one reply line and nothing else"
         }
       ]
     }
@@ -557,9 +1040,9 @@
       ]
     },
     {
-      "id": "m10-repeat-adds-reply-line",
-      "fault": "A repeat of an identical record adds a second reply line.",
-      "way": "or a repeat that adds rows or LOG lines",
+      "id": "m10-repeat-no-reply-line",
+      "fault": "A repeat of an identical record appends no reply line.",
+      "way": "or a repeat that adds a ledger row or appends no reply line",
       "turns_red": [
         "10b",
         "10c"
@@ -568,7 +1051,7 @@
     {
       "id": "m10-repeat-not-idempotent",
       "fault": "Every record walks the whole LOG again and adds rows.",
-      "way": "or a repeat that adds rows or LOG lines",
+      "way": "or a repeat that adds a ledger row or appends no reply line",
       "turns_red": [
         "10c"
       ]
