@@ -1561,11 +1561,17 @@ def test_row_12a_index_keys(repo):
 
 def test_row_12b_hash_and_size_from_the_file(repo):
     """@claim C-DDS-12 — row 12b: each line's sha256 and bytes equal the test's own reading of its captured
-    file."""
+    file: five plain files plus a sixth (S-06) with accented letters and one CRLF line end, so a size counted in
+    characters or a text-mode read shows."""
     all_kinds(repo)
-    faults = judge_index_hashes({"text": repo.index_text(), "captured": repo.captured()})
-    if len(repo.captured()) != 5:
-        faults.append("the test holds fewer than 5 captured files")
+    odd = "caf\u00e9 au lait at the corner stall\r\ncr\u00e8me br\u00fbl\u00e9e for the long table\n"
+    repo.pin("session", "session:own-02", "md", odd, model="m1", expect_id="S-06")
+    held = repo.captured()
+    faults = judge_index_hashes({"text": repo.index_text(), "captured": held})
+    if len(held) != 6:
+        faults.append("the test holds fewer than 6 captured files")
+    elif len(held["S-06"]) == len(held["S-06"].decode("utf-8")) or b"\r\n" not in held["S-06"]:
+        faults.append("the sixth captured file lost its accented letters or its CRLF line end")
     verdict(faults, what="row 12b")
 
 
