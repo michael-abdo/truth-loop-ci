@@ -542,6 +542,7 @@ def python3_path():
 
 
 def gate_sources(repo, cfg, slug):
+    repo = os.path.abspath(repo)  # the driver runs with cwd=repo, so a relative path would resolve twice
     if not cfg["ledger"]:
         raise Usage("--gate needs ledger = true in the config")
     inputs = direct_files(repo, "docs/design", ".md")
@@ -570,6 +571,9 @@ def gate_sources(repo, cfg, slug):
         ans = json.loads(out)
     except ValueError:
         raise Usage("the gate driver answer is not JSON")
+    if (not isinstance(ans, dict) or ans.get("exit") != proc.returncode
+            or ans.get("ok") != (proc.returncode == 0)):
+        raise Usage("the gate driver answer does not match its exit code")
     return proc.returncode, ans
 
 
