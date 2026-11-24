@@ -2,7 +2,7 @@
   "claim": "C-DDS-14",
   "lane": "sources",
   "doc": "docs/specs/design-docs-skill-claims.md",
-  "why": "Known-bad records for claim C-DDS-14 (a cite needs its captured file; a fresh clone fails closed; rows 14a to 14d). Each check names a judge of the test file and holds good records that must read green and red records that must read red through that same judge. The red records are what a faulty command would print: a cite to an absent file accepted, a refusal that names neither the code source_not_here nor the id, a gated command that runs on a fresh clone before any check, the review log changed by a refusal. The mutants plant one fault per clause of the claim's Violation line, plus a null-target stub (exit 0, a bare ok true) and a null-oracle (a wrong expected value read against a good record). The claim's scope also lists the grade override of the revision-rounds script; the claims doc defines no row for it, so no record covers it. Invented names only.",
+  "why": "Known-bad records for claim C-DDS-14 (a cite needs its captured file; a fresh clone fails closed; rows 14a to 14e). Each check names a judge of the test file and holds good records that must read green and red records that must read red through that same judge. The red records are what a faulty command would print: a cite to an absent file accepted, a refusal that names neither the code source_not_here nor the id, a gated command that runs on a fresh clone before any check, the review log changed by a refusal. The mutants plant one fault per clause of the claim's Violation line, plus a null-target stub (exit 0, a bare ok true) and a null-oracle (a wrong expected value read against a good record). The claim's scope also lists the grade override of the revision-rounds script; row 14e covers it with the call form that the claims doc gives in its row 43e. Invented names only.",
   "cases": {
     "14a": {
       "setup": "With S-01's captured file deleted and DC --only sources rerun (exit 0), six owner and CO calls (value add owner confirmed, decision confirm, park, dim waive, conflict act, concern confirm) each give the refusal triple with the Answer naming source_not_here and S-01; with the file restored and DC rerun, the same six calls exit 0.",
@@ -206,6 +206,41 @@
           ]
         }
       ]
+    },
+    "14e": {
+      "setup": "In a round holding the grade miss on Q-r01-01, with S-01's captured file deleted and DC --only sources rerun, RO grade (grade match, --override, a reason text, cite S-01#L7-8) gives the refusal triple naming source_not_here and S-01; with the file restored and DC rerun, the same call exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "kw": {"need": ["source_not_here", "S-01"]},
+          "good": [
+            {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}
+          ],
+          "red": [
+            {"why": "accepted: exit 0 with ok true", "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}},
+            {"why": "a usage exit 2 with empty stdout where the refusal triple belongs", "rec": {"rc": 2, "err": "one reason line\n"}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 1 with ok true in the Answer", "rec": {"rc": 1, "ans": {"ok": true, "exit": 1}}},
+            {"why": "the snapshot moved during the refusal", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}, "same": false}},
+            {"why": "the Answer does not name source_not_here", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
+            {"why": "the Answer does not name S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["refused"]}}},
+            {"why": "the refusal names the code and S-02, not S-01", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}},
+            {"why": "the refusal names S-01 but not the code", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "missing_source", "detail": "S-01: no file"}]}}},
+            {"why": "the refusal names neither the code nor the id", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": "", "id": "", "code": "source_not_here", "detail": "a cited source is not here"}]}}}
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {"rc": 0, "ans": {"ok": true, "exit": 0}}
+          ],
+          "red": [
+            {"why": "the twin is refused: exit 1", "rec": {"rc": 1, "ans": {"ok": false, "exit": 1}}},
+            {"why": "the missing-script line at exit 2", "rec": {"rc": 2, "err": "python3: can't open file 'design_round.py': [Errno 2] No such file or directory\n"}},
+            {"why": "exit 0 with ok false", "rec": {"rc": 0, "ans": {"ok": false, "exit": 0}}}
+          ]
+        }
+      ]
     }
   },
   "mutants": [
@@ -271,6 +306,22 @@
       "violation": "a refusal that does not name `source_not_here` and the id",
       "reads": [
         {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "notes": ["a cited file is missing"]}}}
+      ]
+    },
+    {
+      "id": "override-accepts-an-absent-cite",
+      "row": "14e",
+      "violation": "A cite to an absent file accepted",
+      "reads": [
+        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true, "exit": 0}}}
+      ]
+    },
+    {
+      "id": "override-refusal-names-the-wrong-source",
+      "row": "14e",
+      "violation": "a refusal that does not name `source_not_here` and the id",
+      "reads": [
+        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-02.txt", "id": "S-02", "code": "source_not_here", "detail": "S-02: the captured file is not here"}]}}}
       ]
     },
     {
@@ -356,6 +407,15 @@
       ]
     },
     {
+      "id": "null-target-override",
+      "row": "14e",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-01"]}, "rec": {"rc": 0, "ans": {"ok": true}}},
+        {"judge": "ok", "rec": {"rc": 0, "ans": {"ok": true}}}
+      ]
+    },
+    {
       "id": "null-oracle-need",
       "row": "14a",
       "violation": "null oracle: the expected value replaced by a wrong one",
@@ -385,6 +445,14 @@
       "violation": "null oracle: the expected value replaced by a wrong one",
       "reads": [
         {"judge": "unchanged", "rec": {"before": ["", 0], "after": ["{\"element\":\"E-X-01\",\"handle\":\"ann\",\"verdict\":\"yes\"}\n", 0]}}
+      ]
+    },
+    {
+      "id": "null-oracle-override",
+      "row": "14e",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {"judge": "refusal", "kw": {"need": ["source_not_here", "S-09"]}, "rec": {"rc": 1, "ans": {"ok": false, "exit": 1, "findings": [{"file": ".truth/sources/S-01.md", "id": "S-01", "code": "source_not_here", "detail": "S-01: the captured file is not here"}]}}}
       ]
     }
   ]

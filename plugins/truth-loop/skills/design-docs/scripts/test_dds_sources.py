@@ -1166,7 +1166,9 @@ class Repo:
         for group in ("sources", "register", "elements"):
             need(self.dc("--only", group), f"DC --only {group} after the element")
 
-    def _g4(self):
+    def round_to_grade(self, grade):
+        """G4's steps up to its grade call, the grade being `grade` (row 43e of the claims doc reads G4 with the
+        grade miss); returns the grader call id the Answer printed."""
         need(self.ro("start", "--drafter-model", "m1", "--cause", "S-04#L1-2"), "RO start")
         need(self.ro("question", "add", "--round", "1", "--element", "E-X-01", "--kind", "restate",
                      "--text", phrase()), "RO question add")
@@ -1174,8 +1176,13 @@ class Repo:
              "RO answer")
         call = need(self.ro("call", "--round", "1", "--role", "grader", "--model", "m3", "--input", "A-r01-01",
                             "--input", "E-X-01"), "RO call")
-        need(self.ro("grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01", "--grade", "match",
-                     "--call", str(call.get("call", "1:1")), "--support", "L1-2"), "RO grade")
+        call_id = str(call.get("call", "1:1"))
+        need(self.ro("grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01", "--grade", grade,
+                     "--call", call_id, "--support", "L1-2"), f"RO grade ({grade})")
+        return call_id
+
+    def _g4(self):
+        self.round_to_grade("match")
         need(self.dc(), "DC (full) before ready")
         need(self.ro("ready", "--round", "1"), "RO ready")
         need(self.dc(), "DC (full) after ready")
@@ -1998,6 +2005,26 @@ def test_row_14d_decide_refuses_an_absent_captured_file(repo):
     verdict(faults, o, twin, what="row 14d")
 
 
+def test_row_14e_grade_override_refuses_an_absent_captured_file(repo):
+    """@claim C-DDS-14 — row 14e (the claim's scope item RO grade --override; the call form is row 43e's): in a round
+    holding the grade miss on Q-r01-01, with S-01's captured file deleted and DC --only sources rerun (exit 0),
+    RO grade with the grade match, --override, a reason text and the cite S-01#L7-8 gives the refusal triple
+    naming source_not_here and S-01; with the file restored and DC rerun, the same call exits 0."""
+    repo.build(3)
+    call_id = repo.round_to_grade("miss")
+    args = ["grade", "--round", "1", "--question", "Q-r01-01", "--answer", "A-r01-01", "--grade", "match",
+            "--call", call_id, "--support", "L1-2", "--override", "--reason-text", phrase(),
+            "--cite", "S-01#L7-8"]
+    rel = ".truth/sources/S-01.md"
+    data = delete_capture_and_recheck(repo, rel)
+    o = repo.ro(*args)
+    faults = tag("RO grade --override with a cite", judge_refusal(o, ("source_not_here", "S-01")))
+    restore_capture_and_recheck(repo, rel, data)
+    twin = repo.ro(*args)
+    faults += tag("twin with the file restored", judge_ok(twin))
+    verdict(faults, o, twin, what="row 14e")
+
+
 # --------------------------------------------------------------------------------------------------------------
 # claim 15: the check result file (R-DDS-09)
 # --------------------------------------------------------------------------------------------------------------
@@ -2531,7 +2558,7 @@ JUDGES = {
     "driver_skip": lambda rec, kw: judge_driver_skip({**kw, **rec}),
 }
 
-ROW_LETTERS = {11: "abcdefghij", 12: "abcdefgh", 13: "abcdefgh", 14: "abcd", 15: "abcdef", 16: "abcde",
+ROW_LETTERS = {11: "abcdefghij", 12: "abcdefgh", 13: "abcdefgh", 14: "abcde", 15: "abcdef", 16: "abcde",
                17: "abcdefgh"}
 MIN_PLANTED = {11: 4, 12: 9, 13: 5, 14: 3, 15: 5, 16: 5, 17: 5}
 FIXTURE_KEYS = ["cases", "claim", "doc", "lane", "mutants", "why"]
@@ -2681,7 +2708,7 @@ def test_dds_13_known_bad_reads_red():
 
 
 def test_dds_14_known_bad_reads_red():
-    """@claim C-DDS-14 — B_f for rows 14a to 14d: every stored known-bad record reads red, every stored good record
+    """@claim C-DDS-14 — B_f for rows 14a to 14e: every stored known-bad record reads red, every stored good record
     reads green, and every planted fault of the claim's Violation line (with the null-target and null-oracle
     mutants) turns its row red."""
     replay(14)
