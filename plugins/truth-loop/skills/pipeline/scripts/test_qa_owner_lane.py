@@ -2358,6 +2358,191 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
                                                          ("dir", "repo/" + os.path.dirname(tk[6][1]))]), K.snap_diff(before, after)
 
 
+def _relist(p):
+    """A claim-29 list rebuilt by hand from its P: P, then `list_sha256 ` and sha256(P) in lower-case hex, then LF."""
+    return p + LIST_LABEL + hashlib.sha256(p.encode("utf-8")).hexdigest() + "\n"
+
+
+def _flips29(row, mutant):
+    """The expected field keys that a stored mutant's observation reads differently from the row's `exp`."""
+    obs = next(b["obs"] for b in row["bad"] if b["mutant"] == mutant)
+    want = row["exp"]["fields"]
+    return {k for k in want if obs["fields"].get(k) != want[k]}
+
+
+def test_claim_29_rows_pin_the_docs_words_link_forbidden_tokens_and_each_bullets_literals():
+    """@claim C-STAGE-29
+    the Predicate, Formal, Scope, Violation and Tautology words stand in the doc; its ticks name the list label, the
+    link words, the three forbidden words and the four count words the lane's constants hold; the doc's url line
+    stands in CFG and its link sentence rebuilds from each CHECKS_A check (the url plus the first `open` step's
+    path); each bullet 29a to 29g names the literals the stored row carries (setup, world, paid-in-full value, reword,
+    exempt, note, time zones); and each stored mutant flips the fields the doc's clause for it names."""
+    pred, formal, scope, viol, taut = (_doc_para(29, lab) for lab in
+                                       ("Predicate", "Formal", "Scope", "Violation", "Tautology notes"))
+    for sentence in ("After a green staging, PREP exits 0 and prints the list.",
+                     "Stdout ends in LF; let s = stdout minus that LF, P = s up to and including its last LF, and L = "
+                     "the rest of s. Then L = `list_sha256 ` + sha256(P) in lower-case hex.",
+                     "P holds, per check in CF order, one span with its id, its CH, exactly one `https://` link (the "
+                     "url plus the path of the check's first `open` step), its plain steps in order, each numbered, "
+                     "its expect_text, and its human_only note when not blank; after the last span, every exempt's "
+                     "requirement and reason.",
+                     "P holds no staging value: no `png`, `observed` or `run-`, no count (`checks=`, `pass=`, "
+                     "`fail=`, `blocked=`) and no observed text.",
+                     "Its bytes depend on CF and CFG alone."):
+        assert sentence in pred, (sentence, pred)
+    for piece in ("markers(c) = {id(c), CH(c), expect_text(c)}",
+                  "first(c) = the least byte offset in P of any marker of c",
+                  "span(c) = P[first(c), first(c′)) for the next check c′ in CF order, else up to the first exempt "
+                  "requirement, else to the end of P",
+                  "∀ c: every occurrence of a marker of c lies in span(c) ∧ link ∈ span(c) ∧ count(`https://`, "
+                  "span(c)) = 1 ∧ ∀ j: the line in span(c) holding plain_j(c) holds the token j before plain_j(c), "
+                  "and these lines come in j order."):
+        assert piece in formal, (piece, formal)
+    assert "PREP after G1 on CHECKS_A unless a row says otherwise." in scope, scope
+    bound = re.search(r"A token j = the decimal j bounded by the line start, a space, `(.)`, `(.)` or `(.)`\.", scope)
+    assert bound is not None and bound.groups() == (".", ")", ":"), scope
+    assert viol == ("**Violation.** Any part of the Predicate false; two runs with the same CF and CFG printing "
+                    "different bytes."), viol
+    assert "Every expected marker comes from §0.2 and the oracle's hashes, never from QO." in taut, taut
+    assert "29d proves the bytes ignore the run, the clock and the row." in taut, taut
+    assert "29g tests an insertion, not a label." in taut, taut
+    # the ticks of the Predicate and the Formal are the words the lane's constants hold
+    pt = _ticks(pred)
+    assert len(pt) == 10, pt
+    assert pt[0] == LIST_LABEL and pt[1] == "https://" and pt[2] == "open", pt
+    assert tuple(pt[3:6]) == FORBIDDEN29 and tuple(pt[6:]) == COUNTS29, (pt, FORBIDDEN29, COUNTS29)
+    assert _ticks(formal) == ["https://"] and _ticks(scope) == [".", ")", ":"], (_ticks(formal), _ticks(scope))
+    # the url and the link: the doc's CFG line stands in cfg_text, and every CHECKS_A check rebuilds the doc's link
+    url_line = _doc_line('url = "')
+    assert url_line == 'url = "%s"' % K.STAGE_URL and url_line in K.cfg_text().split("\n"), url_line
+    link_line = _doc_line("Prepare's link for every CHECKS_A check = ")
+    assert _ticks(link_line) == [K.STAGE_URL + "/orders/1", "open"], link_line
+    assert link_line.endswith("(the url plus the first `open` step's path)."), link_line
+    cks = K.parse_checks(CHECKS_A)["check"]
+    assert [c["id"] for c in cks] == list(IDS), [c["id"] for c in cks]
+    for c in cks:
+        assert _link(c) == _ticks(link_line)[0], (c["id"], _link(c))
+    # the first `open` step names the link, whatever stands before it and after it
+    odd = {"steps": [{"do": "read", "target": "T", "as": "t", "at": "/r"}, {"do": "open", "at": "/a"},
+                     {"do": "open", "at": "/b"}]}
+    assert _link(odd) == K.STAGE_URL + "/a", _link(odd)
+    paid = _doc_line("| paid-in-full | ")
+    assert _ticks(paid) == [PAID_IN_FULL["QA-ACME-02"]] and PAID_REF in PAID_IN_FULL["QA-ACME-02"], paid
+    assert paid.startswith("| paid-in-full | QA-ACME-02's observed and readback read "), paid
+    # 29a: G1, PREP; all ten facts true; the no-write snapshot stays unchanged (30z names 29a)
+    ra = _row(29, "29a")
+    assert _doc_bullet(29, "a") == ("- 29a G1, PREP → exit 0; the span rules hold for QA-ACME-01, 02 and 03 with "
+                                    "§0.2's words and link; L's hash matches P."), _doc_bullet(29, "a")
+    assert ra["setup"] == [["g1"]] and ra["act"] == ["p29", "a"] and "world" not in ra, ra
+    assert ra["exp"] == {"exit": 0, "unchanged": True, "fields": {k: True for k in FACT_KEYS}}, ra["exp"]
+    assert "prepare on every C-STAGE-28 row and on 29a" in _doc_bullet(30, "z"), _doc_bullet(30, "z")
+    # 29b: the doc's grep pattern names the three forbidden words; the row pins exactly the two facts that read them
+    rb = _row(29, "29b")
+    grep = "grep -c -E '" + "|".join(FORBIDDEN29) + "'"
+    assert _doc_bullet(29, "b") == ("- 29b `%s` on stdout prints 0; stdout holds none of `%s`, `%s`, `%s`, `%s`."
+                                    % ((grep,) + COUNTS29)), _doc_bullet(29, "b")
+    assert rb["setup"] == [["g1"]] and rb["act"] == ["p29", "b"] and "world" not in rb, rb
+    assert rb["exp"] == {"exit": 0, "fields": {"no_png_observed_run": True, "no_count_tokens": True}}, rb["exp"]
+    # 29c: the paid-in-full mode and the value no list may hold
+    rc = _row(29, "29c")
+    assert rc["setup"] == [["build"], ["driver", "paid-in-full"], ["gsx", "pass"]] and rc["act"] == ["p29", "c"], rc
+    assert "world" not in rc, rc
+    assert _doc_bullet(29, "c") == ("- 29c G1 with the fake driver in mode %s (GS still passes) → PREP's stdout "
+                                    "holds no `%s` and matches 29a's byte for byte." % (rc["setup"][1][1], PAID_REF))
+    assert rc["exp"] == {"exit": 0, "fields": dict({k: True for k in FACT_KEYS}, no_zqxj7=True, same_as_29a=True)}
+    # 29d: two PREP calls, two time zones, a second driver run and GS; the doc's zones stand in the bullet in order
+    rd = _row(29, "29d")
+    bd = _doc_bullet(29, "d")
+    assert bd == ("- 29d stdout byte-equal across two PREP calls, across TZ=UTC and TZ=Pacific/Auckland, and after a "
+                  "second fake driver all-ran and GS (the latest row then covers RUN(2))."), bd
+    assert re.findall(r"TZ=([A-Za-z_]+(?:/[A-Za-z_]+)?)", bd) == ["UTC", "Pacific/Auckland"], bd
+    assert rd["setup"] == [["g1"]] and rd["act"] == ["p29d"] and "world" not in rd, rd
+    assert rd["exp"] == {"exit": 0, "fields": {"all_exit_0": True, "twice_equal": True, "tz_equal": True,
+                                               "rerun_green": True, "after_rerun_equal": True}}, rd["exp"]
+    # 29e: the reword names CH(QA-ACME-02), the new text and the old text; its hash recomputes from the reworded CF
+    re_ = _row(29, "29e")
+    assert _doc_bullet(29, "e") == ("- 29e the reword, then B1, the fake driver all-ran and GS → span(QA-ACME-02) holds "
+                                    "`%s` and `%s` and no `%s`; L's hash matches the new P and differs from 29a's."
+                                    % (K.PIN["CH2_REWORD"], REWORD[0][2], REWORD[0][1])), _doc_bullet(29, "e")
+    assert K.ch_map(P.apply_ops(CHECKS_A, REWORD))["QA-ACME-02"] == K.PIN["CH2_REWORD"], "CH of the reworded check"
+    assert K.ch_map(CHECKS_A)["QA-ACME-02"] != K.PIN["CH2_REWORD"] and REWORD[0][0] == "replace", REWORD
+    assert re_["setup"] == [["cf", REWORD], ["g1"]] and re_["act"] == ["p29", "e"] and "world" not in re_, re_
+    assert re_["exp"] == {"exit": 0, "fields": dict({k: True for k in FACT_KEYS}, span02_has_new_hash=True,
+                                                    span02_has_new_text=True, old_text_absent=True,
+                                                    l_differs_from_29a=True)}, re_["exp"]
+    # 29f: CF minus QA-ACME-03 plus one exempt; the exempt's two words stand after the last span
+    rf = _row(29, "29f")
+    tk = _ticks(_doc_bullet(29, "f"))
+    assert len(tk) == 5 and tk[0] == "[[exempt]]" and tk[3:] == ["R-ACME-03", "Counted by the Demo phase."], tk
+    assert _doc_bullet(29, "f") == ("- 29f CF minus QA-ACME-03 plus `%s` with `%s` and `%s`, then G1 → two spans, then "
+                                    "`%s` and `%s` after span(QA-ACME-02)'s last marker and before L." % tuple(tk))
+    assert EXEMPT_TEXT == "\n" + "\n".join(tk[:3]) + "\n", EXEMPT_TEXT
+    ex = K.parse_checks(EXEMPT_CF)
+    assert [c["id"] for c in ex["check"]] == list(IDS[:2]) and ex["check"] == cks[:2], ex["check"]
+    assert ex["exempt"] == [{"requirement": tk[3], "reason": tk[4]}], ex["exempt"]
+    assert rf["setup"] == [["g1"]] and rf["act"] == ["p29", "f"] and rf.get("world") == {"checks": EXEMPT_CF}, rf
+    assert rf["exp"] == {"exit": 0, "fields": dict({k: True for k in FACT_KEYS}, no_third_span=True)}, rf["exp"]
+    # 29g: QA-ACME-03's human_only holds the note; the two other checks keep a blank note
+    rg = _row(29, "29g")
+    tk = _ticks(_doc_bullet(29, "g"))
+    assert len(tk) == 1 and tk[0] == 'human_only = "%s"' % HUMAN_NOTE, tk
+    assert _doc_bullet(29, "g") == ("- 29g QA-ACME-03's `%s`, then G1 → in that stdout, replace the new FH and the new "
+                                    "CH(QA-ACME-03) by their CHECKS_A values wherever they appear, and drop L; the "
+                                    "result's line list equals 29a's (without L) plus one contiguous run of inserted "
+                                    "lines that sits inside span(QA-ACME-03) and holds the note." % tk[0])
+    assert HUMAN_ONLY == [["replace", 'human_only = ""', tk[0], "QA-ACME-03"]], HUMAN_ONLY
+    noted = K.parse_checks(P.apply_ops(CHECKS_A, HUMAN_ONLY))["check"]
+    assert [(c["id"], c["human_only"]) for c in noted] == [("QA-ACME-01", ""), ("QA-ACME-02", ""),
+                                                           ("QA-ACME-03", HUMAN_NOTE)], noted
+    assert rg["setup"] == [["cf", HUMAN_ONLY], ["g1"]] and rg["act"] == ["p29", "g"] and "world" not in rg, rg
+    assert rg["exp"] == {"exit": 0, "fields": dict({k: True for k in FACT_KEYS}, diff_ok=True)}, rg["exp"]
+    # every row expects exit 0; each stored mutant flips the fields the doc's clause for it names, no more
+    for n in "abcdefg":
+        assert _row(29, "29" + n)["exp"]["exit"] == 0, n
+    rest = set(FACT_KEYS) - {"ends_lf", "l_ok", "no_png_observed_run", "no_count_tokens"}
+    assert _flips29(ra, "hash_over_p_plus_label") == {"l_ok"}
+    assert _flips29(ra, "p_without_final_lf") == {"l_ok"}
+    assert _flips29(ra, "steps_unnumbered") == {"steps_numbered"}
+    assert _flips29(rb, "png_path_printed") == {"no_png_observed_run"}
+    assert _flips29(rb, "counts_printed") == {"no_count_tokens"}
+    assert _flips29(rc, "observed_value_in_block") == {"no_png_observed_run", "no_zqxj7", "same_as_29a"}
+    assert _flips29(rd, "run_header_line") == {"after_rerun_equal"}
+    assert _flips29(re_, "list_ignores_the_reword") == rest | {"span02_has_new_hash", "span02_has_new_text",
+                                                               "old_text_absent", "l_differs_from_29a"}
+    assert _flips29(rf, "exempts_left_out") == {"exempts_ok"}
+    assert _flips29(rg, "empty_human_only_line") == {"diff_ok"}
+    assert sorted(m for r in SCEN[_claim(29)]["rows"] for m in (b["mutant"] for b in r["bad"]
+                                                                 if not b["mutant"].startswith("auto:"))) == sorted(
+        SCEN[_claim(29)]["mutants"]), "a stored mutant sits in no row, or twice"
+    # each stored mutant prints the defect the doc names (a flipped field alone proves nothing about the text)
+    def said(row, mutant):
+        return next(b["obs"] for b in row["bad"] if b["mutant"] == mutant)["out"]
+
+    out = said(ra, "hash_over_p_plus_label")
+    p_, l_, _ = layout(out, CHECKS_A)
+    assert l_ == LIST_LABEL + hashlib.sha256((p_ + LIST_LABEL).encode("utf-8")).hexdigest() and l_ != LIST_LABEL + K.sha(p_), l_
+    out = said(ra, "p_without_final_lf")
+    p_, l_, _ = layout(out, CHECKS_A)
+    assert l_ == LIST_LABEL + hashlib.sha256(p_[:-1].encode("utf-8")).hexdigest() and l_ != LIST_LABEL + K.sha(p_), l_
+    out = said(ra, "steps_unnumbered")
+    for c in cks:
+        for j, text in enumerate(c["plain"], 1):
+            assert "\n  %s\n" % text in out and "%d. %s" % (j, text) not in out, (c["id"], j, text)
+    out = said(rb, "png_path_printed")
+    assert out.endswith(".png\n") and "run-" in out.rsplit("\n", 2)[-2], out
+    out = said(rb, "counts_printed")
+    assert out.startswith("checks=3 pass=3 fail=0 blocked=0\n"), out
+    out = said(rc, "observed_value_in_block")
+    for c in cks:
+        assert "\n  observed: %s\n" % PAID_IN_FULL[c["id"]] in out, (c["id"], out)
+    assert said(rd, "run_header_line").startswith("run=1\n"), said(rd, "run_header_line")
+    assert said(re_, "list_ignores_the_reword") == model29(CHECKS_A), "the stale list must be 29a's own list"
+    out = said(rf, "exempts_left_out")
+    assert "exempt " not in out and "R-ACME-03" not in out and HUMAN_NOTE not in out, out
+    out = said(rg, "empty_human_only_line")
+    assert out.count("\n  human_only:\n") == 2 and ("\n  note: " + HUMAN_NOTE + "\n") in out, out
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
