@@ -1,0 +1,2021 @@
+{
+  "claim": "C-DDS-61",
+  "lane": "cli",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "clauses": [
+    "An off-list value that exits 0 or 1",
+    "writes a line, a row or a file",
+    "prints a traceback",
+    "a listed value refused"
+  ],
+  "why": "Each of the ten closed lists has one oracle, the usage triple for an off-list word plus a twin with a listed word, so a planted word that runs, exits 1, writes first, raises, or a listed word that gets refused must read red.",
+  "rows": [
+    "61a",
+    "61b",
+    "61c",
+    "61d",
+    "61e",
+    "61f",
+    "61g",
+    "61h",
+    "61i",
+    "61j"
+  ],
+  "cases": {
+    "61a": {
+      "setup": "state G1f5: intake built, with the S-05 file written and not yet pinned",
+      "call": "`SP add --kind memo` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `session` exits other than 2 with one JSON line",
+      "expected": "`memo` gives the usage triple and leaves the snapshot unchanged; `session` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: SP add --kind memo is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with session exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with session exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: SP add --kind memo is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: SP add --kind memo is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: SP add --kind memo is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "memo is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "memo is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "memo writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: SP add --kind memo is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word session is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: SP add --kind memo is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "an unknown kind is stored as a source line before the check",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61b": {
+      "setup": "state G3s: revision rounds begun, RO start run with drafter model m1",
+      "call": "`RO call --role judge` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `other` exits other than 2 with one JSON line",
+      "expected": "`judge` gives the usage triple and leaves the snapshot unchanged; `other` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with other exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with other exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RO call --role judge is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "judge is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "judge is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "judge writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word other is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO call --role judge is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the unlisted role judge is read as a reader and the call runs",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0, \"call\": \"1:1\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the listed role other is refused because the check never listed it",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: --role other is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61c": {
+      "setup": "state G2: the people step closed with decision D-X-01",
+      "call": "`CO value add --status maybe` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `proposed` exits other than 2 with one JSON line",
+      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `proposed` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with proposed exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with proposed exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "maybe is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "maybe is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "maybe writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word proposed is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO value add --status maybe is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the status maybe is stored on a value row",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61d": {
+      "setup": "state G2: the people step closed with decision D-X-01",
+      "call": "`CO conflict add --kind other` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `value` exits other than 2 with one JSON line",
+      "expected": "`other` gives the usage triple and leaves the snapshot unchanged; `value` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with value exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with value exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "other is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "other is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "other writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word value is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict add --kind other is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the kind other is stored on a conflict row",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0, \"id\": \"CFL-01\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61e": {
+      "setup": "state G2cf: state G2 plus an open conflict CFL-01",
+      "call": "`CO conflict act --act drop` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `send` exits other than 2 with one JSON line",
+      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `send` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with send exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with send exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "drop is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "drop is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "drop writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word send is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: CO conflict act --act drop is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the act drop closes the conflict",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61f": {
+      "setup": "state G3q: a started round holding the question Q-r01-01",
+      "call": "`RO answer --kind note` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `answer` exits other than 2 with one JSON line",
+      "expected": "`note` gives the usage triple and leaves the snapshot unchanged; `answer` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO answer --kind note is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with answer exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with answer exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RO answer --kind note is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO answer --kind note is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO answer --kind note is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "note is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "note is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "note writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO answer --kind note is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word answer is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO answer --kind note is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the kind note is stored as an answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0, \"id\": \"A-r01-01\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61g": {
+      "setup": "state G3c: a round with the answer A-r01-01 and the grader call 1:1",
+      "call": "`RO grade --grade good` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `match` exits other than 2 with one JSON line",
+      "expected": "`good` gives the usage triple and leaves the snapshot unchanged; `match` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with match exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with match exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RO grade --grade good is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "good is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "good is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "good writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word match is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO grade --grade good is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the grade good is stored on the question",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61h": {
+      "setup": "state G5: the packet P-acme-01 released to the reviewers",
+      "call": "`RV record --verdict maybe` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `yes` exits other than 2 with one JSON line",
+      "expected": "`maybe` gives the usage triple and leaves the snapshot unchanged; `yes` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with yes exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with yes exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "maybe is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "maybe is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "maybe writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word yes is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the verdict maybe is written to the review log",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61i": {
+      "setup": "state G5n: state G5 plus the no verdict of ann",
+      "call": "`RV decide --act drop` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `defend` exits other than 2 with one JSON line",
+      "expected": "`drop` gives the usage triple and leaves the snapshot unchanged; `defend` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with defend exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with defend exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RV decide --act drop is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "drop is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "drop is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "drop writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word defend is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RV decide --act drop is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the act drop is written as a decision",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    },
+    "61j": {
+      "setup": "state G3s: revision rounds begun, RO start run",
+      "call": "`RO question add --kind quiz` with the rest of the call valid, then read the exit, the streams and the snapshot",
+      "twin": "the same call with `restate` exits other than 2 with one JSON line",
+      "expected": "`quiz` gives the usage triple and leaves the snapshot unchanged; `restate` answers with one JSON line and an exit of 0 or 1",
+      "green": [
+        {
+          "name": "the usage triple: exit 2, empty stdout, one stderr line, the snapshot unchanged",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\n"
+        },
+        {
+          "name": "the twin with restate exits 0 with one Answer",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": ""
+        },
+        {
+          "name": "the twin with restate exits 1 with one refusal Answer",
+          "judge": "twin_usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": ""
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the bad call is accepted: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the bad call is refused with exit 1 and an Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "an Answer on stdout beside exit 2",
+          "judge": "usage",
+          "code": 2,
+          "out": "{\"ok\": false, \"exit\": 2}\n",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\n",
+          "fault": "stdout not empty"
+        },
+        {
+          "name": "a Traceback on stderr",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+          "fault": "output holds 'Traceback'"
+        },
+        {
+          "name": "two stderr lines",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\nusage: see the manual for the full list\n",
+          "fault": "stderr holds 2 lines"
+        },
+        {
+          "name": "no stderr line at all",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "",
+          "fault": "stderr holds 0 lines"
+        },
+        {
+          "name": "a file written before the refusal",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the script file is missing",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "python3: can't open file 'design_cos.py': [Errno 2] No such file or directory\n",
+          "fault": "can't open file"
+        },
+        {
+          "name": "quiz is accepted and a row is written: exit 0 with an Answer",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "quiz is refused as a domain fault: exit 1 with a refusal Answer",
+          "judge": "usage",
+          "code": 1,
+          "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+          "err": "",
+          "fault": "exit 1, wanted 2"
+        },
+        {
+          "name": "quiz writes its line, then the usage refusal follows",
+          "judge": "usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\n",
+          "changed": true,
+          "fault": "the snapshot changed"
+        },
+        {
+          "name": "the listed word restate is refused with the usage triple",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: RO question add --kind quiz is not one of the listed words\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the kind quiz is stored as a question",
+          "judge": "usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0, \"id\": \"Q-r01-01\"}\n",
+          "err": "",
+          "changed": true,
+          "fault": "exit 0, wanted 2"
+        },
+        {
+          "name": "the twin is refused with exit 2 as well",
+          "judge": "twin_usage",
+          "code": 2,
+          "out": "",
+          "err": "usage: the flag is refused\n",
+          "fault": "the twin exits 2 as well"
+        },
+        {
+          "name": "the twin prints two Answer lines",
+          "judge": "twin_usage",
+          "code": 0,
+          "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "err": "",
+          "fault": "stdout is not one JSON object on one line"
+        },
+        {
+          "name": "the twin exits 3",
+          "judge": "twin_usage",
+          "code": 3,
+          "out": "",
+          "err": "boom\n",
+          "fault": "exit 3, outside 0, 1 and 2"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m61-source-kind-memo-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61a"
+      ],
+      "plant": "SP add takes any kind word and pins the source",
+      "outcome": {
+        "name": "the kind memo is accepted and a source line written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-role-judge-exit-1",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61b"
+      ],
+      "plant": "RO call answers an unlisted role with a refusal Answer and exit 1",
+      "outcome": {
+        "name": "the role judge is refused with exit 1",
+        "judge": "usage",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+        "err": "",
+        "fault": "exit 1, wanted 2"
+      }
+    },
+    {
+      "id": "m61-status-maybe-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61c"
+      ],
+      "plant": "CO value add stores any status word",
+      "outcome": {
+        "name": "the status maybe is accepted and a value row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-conflict-kind-other-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61d"
+      ],
+      "plant": "CO conflict add stores any kind word",
+      "outcome": {
+        "name": "the kind other is accepted and a conflict row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-conflict-act-drop-exit-1",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61e"
+      ],
+      "plant": "CO conflict act answers an unlisted act with exit 1",
+      "outcome": {
+        "name": "the act drop is refused with exit 1",
+        "judge": "usage",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+        "err": "",
+        "fault": "exit 1, wanted 2"
+      }
+    },
+    {
+      "id": "m61-answer-kind-note-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61f"
+      ],
+      "plant": "RO answer stores any kind word",
+      "outcome": {
+        "name": "the kind note is accepted and an answer row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-grade-good-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61g"
+      ],
+      "plant": "RO grade stores any grade word",
+      "outcome": {
+        "name": "the grade good is accepted and a grade row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-verdict-maybe-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61h"
+      ],
+      "plant": "RV record writes a LOG line for any verdict word",
+      "outcome": {
+        "name": "the verdict maybe is accepted and a LOG line written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-decide-act-drop-exit-1",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61i"
+      ],
+      "plant": "RV decide answers an unlisted act with exit 1",
+      "outcome": {
+        "name": "the act drop is refused with exit 1",
+        "judge": "usage",
+        "code": 1,
+        "out": "{\"ok\": false, \"exit\": 1, \"error\": \"a rule refused the call\"}\n",
+        "err": "",
+        "fault": "exit 1, wanted 2"
+      }
+    },
+    {
+      "id": "m61-question-kind-quiz-accepted",
+      "violation": "An off-list value that exits 0 or 1",
+      "rows": [
+        "61j"
+      ],
+      "plant": "RO question add stores any kind word",
+      "outcome": {
+        "name": "the kind quiz is accepted and a question row written",
+        "judge": "usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "changed": true,
+        "fault": "exit 0, wanted 2"
+      }
+    },
+    {
+      "id": "m61-row-written-before-check",
+      "violation": "writes a line, a row or a file",
+      "rows": [
+        "61c",
+        "61f",
+        "61j"
+      ],
+      "plant": "the row lands in the file first and the word check runs after it",
+      "outcome": {
+        "name": "a row is written, then the usage refusal follows",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: CO value add --status maybe is not one of the listed words\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m61-log-line-before-check",
+      "violation": "writes a line, a row or a file",
+      "rows": [
+        "61h",
+        "61i"
+      ],
+      "plant": "the review log gains its line first and the verdict check runs after it",
+      "outcome": {
+        "name": "a LOG line is written, then the usage refusal follows",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m61-file-before-check",
+      "violation": "writes a line, a row or a file",
+      "rows": [
+        "61a",
+        "61b"
+      ],
+      "plant": "a file or index line appears first and the word check runs after it",
+      "outcome": {
+        "name": "a file is written, then the usage refusal follows",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: SP add --kind memo is not one of the listed words\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m61-index-line-before-check",
+      "violation": "writes a line, a row or a file",
+      "rows": [
+        "61d",
+        "61e"
+      ],
+      "plant": "the decisions index gains a line first and the word check runs after it",
+      "outcome": {
+        "name": "an index line is written, then the usage refusal follows",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: CO conflict add --kind other is not one of the listed words\n",
+        "changed": true,
+        "fault": "the snapshot changed"
+      }
+    },
+    {
+      "id": "m61-traceback-on-unlisted-word",
+      "violation": "prints a traceback",
+      "rows": [
+        "61g",
+        "61i"
+      ],
+      "plant": "the unlisted word reaches a dictionary lookup and raises KeyError",
+      "outcome": {
+        "name": "a Traceback on stderr",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+        "fault": "output holds 'Traceback'"
+      }
+    },
+    {
+      "id": "m61-traceback-on-unlisted-role",
+      "violation": "prints a traceback",
+      "rows": [
+        "61b"
+      ],
+      "plant": "the unlisted role reaches a role table and raises KeyError",
+      "outcome": {
+        "name": "a Traceback on stderr beside exit 2",
+        "judge": "usage",
+        "code": 2,
+        "out": "",
+        "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+        "fault": "output holds 'Traceback'"
+      }
+    },
+    {
+      "id": "m61-listed-role-other-refused",
+      "violation": "a listed value refused",
+      "rows": [
+        "61b"
+      ],
+      "plant": "the role list the script holds leaves out other",
+      "outcome": {
+        "name": "the listed role other is refused with exit 2",
+        "judge": "twin_usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: RO call --role judge is not one of the listed words\n",
+        "fault": "the twin exits 2 as well"
+      }
+    },
+    {
+      "id": "m61-listed-verdict-no-refused",
+      "violation": "a listed value refused",
+      "rows": [
+        "61h"
+      ],
+      "plant": "the verdict list the script holds leaves out one of its two words",
+      "outcome": {
+        "name": "the listed verdict is refused with exit 2",
+        "judge": "twin_usage",
+        "code": 2,
+        "out": "",
+        "err": "usage: RV record --verdict maybe is not one of the listed words\n",
+        "fault": "the twin exits 2 as well"
+      }
+    },
+    {
+      "id": "m61-listed-word-raises",
+      "violation": "a listed value refused",
+      "rows": [
+        "61a",
+        "61e"
+      ],
+      "plant": "a listed word reaches code that raises, so the call dies with a Traceback",
+      "outcome": {
+        "name": "the listed word raises a Traceback",
+        "judge": "twin_usage",
+        "code": 1,
+        "out": "",
+        "err": "Traceback (most recent call last):\n  File \"design_cos.py\", line 41, in main\n    run(args)\nKeyError: 'slug'\n",
+        "fault": "stderr holds Traceback"
+      }
+    },
+    {
+      "id": "m61-listed-word-exit-3",
+      "violation": "a listed value refused",
+      "rows": [
+        "61e"
+      ],
+      "plant": "a listed word reaches an internal fault and the process exits 3",
+      "outcome": {
+        "name": "the listed word exits 3",
+        "judge": "twin_usage",
+        "code": 3,
+        "out": "",
+        "err": "boom\n",
+        "fault": "exit 3, outside 0, 1 and 2"
+      }
+    },
+    {
+      "id": "m61-listed-word-two-answer-lines",
+      "violation": "a listed value refused",
+      "rows": [
+        "61f",
+        "61g"
+      ],
+      "plant": "the listed word prints its Answer twice",
+      "outcome": {
+        "name": "the listed word prints two Answer lines",
+        "judge": "twin_usage",
+        "code": 0,
+        "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+        "err": "",
+        "fault": "stdout is not one JSON object on one line"
+      }
+    }
+  ]
+}

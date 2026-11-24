@@ -1,0 +1,853 @@
+{
+  "claim": "C-DDS-01",
+  "lane": "cli",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "clauses": [
+    "A step missing",
+    "doubled",
+    "out of order",
+    "a step section naming another step's script",
+    "the rerun, owner-session or workflow sentence missing",
+    "a script file missing",
+    "a stray file at the skill root",
+    "a deny-list word in the skill"
+  ],
+  "why": "SKILL.md and the skill folder are plain text and file names, so the judges can read planted layouts: each row's judge must read the plausible layout green and every planted layout red for the named reason.",
+  "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g"
+  ],
+  "cases": {
+    "01a": {
+      "setup": "a SKILL.md built from the spec's phase table: one heading per step, numbered or not, in any letter case",
+      "call": "read the ATX headings outside code fences; drop numbering, emphasis and case; compare the names, in file order, with the seven step names",
+      "twin": "the same text with the plant undone: the seven headings in order, each once, reads green",
+      "expected": "the plausible text reads green; a missing, doubled, swapped, renamed or extra step heading reads red for 'the step headings'",
+      "green": [
+        {
+          "name": "seven step headings in order, each once",
+          "judge": "text",
+          "row": "01a"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a step missing: people",
+          "judge": "text",
+          "row": "01a",
+          "op": "drop_heading:people",
+          "fault": "the step headings"
+        },
+        {
+          "name": "a step doubled: ready",
+          "judge": "text",
+          "row": "01a",
+          "op": "dup_heading:ready",
+          "fault": "the step headings"
+        },
+        {
+          "name": "two steps out of order: intake and people",
+          "judge": "text",
+          "row": "01a",
+          "op": "swap:intake|people",
+          "fault": "the step headings"
+        },
+        {
+          "name": "an eighth numbered section",
+          "judge": "text",
+          "row": "01a",
+          "op": "extra_numbered",
+          "fault": "the step headings"
+        },
+        {
+          "name": "a step renamed so that it names no step",
+          "judge": "text",
+          "row": "01a",
+          "op": "rename:ready|Finish",
+          "fault": "the step headings"
+        }
+      ]
+    },
+    "01b": {
+      "setup": "a SKILL.md with one section per step; the test holds the scripts, sub-commands, check flags and closing check of each phase-table row as constants",
+      "call": "split each step section into sentences; collect the script names of the section; look for each sub-command after its script, each check flag, the closing check",
+      "twin": "the same text with the plant undone reads green",
+      "expected": "each section names exactly the scripts of its own step, every sub-command, the check flags and the closing check; a foreign script, a renamed sub-command, a renamed closing check or a missing section reads red",
+      "green": [
+        {
+          "name": "every step section names its scripts, sub-commands and closing check",
+          "judge": "text",
+          "row": "01b"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the people section names the intake script",
+          "judge": "text",
+          "row": "01b",
+          "op": "foreign:people|source_pin.py",
+          "fault": "names the scripts"
+        },
+        {
+          "name": "a sub-command renamed: stop-check",
+          "judge": "text",
+          "row": "01b",
+          "op": "replace:design_round.py stop-check|design_round.py stop",
+          "fault": "sub-command 'stop-check'"
+        },
+        {
+          "name": "the closing check of people renamed",
+          "judge": "text",
+          "row": "01b",
+          "op": "replace:design_check.py --only register|design_check.py --only people",
+          "fault": "the closing check"
+        },
+        {
+          "name": "the handoff section missing",
+          "judge": "text",
+          "row": "01b",
+          "op": "drop_heading:handoff",
+          "fault": "handoff: no section"
+        }
+      ]
+    },
+    "01c": {
+      "setup": "a SKILL.md that tells the agent to rerun the sources check after each act",
+      "call": "split the text into sentences; look for one sentence holding both 'after each act' and 'design_check.py --only sources'",
+      "twin": "the same text with the plant undone reads green",
+      "expected": "one sentence holds both phrases; the rule missing, or its two phrases split over two sentences, reads red",
+      "green": [
+        {
+          "name": "one sentence holds both phrases",
+          "judge": "text",
+          "row": "01c"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the rerun rule missing",
+          "judge": "text",
+          "row": "01c",
+          "op": "drop_line:after each act",
+          "fault": "no sentence holds both"
+        },
+        {
+          "name": "the rerun sentence loses the check name",
+          "judge": "text",
+          "row": "01c",
+          "op": "replace:rerun `design_check.py --only sources` and read|rerun the check and read",
+          "fault": "no sentence holds both"
+        },
+        {
+          "name": "the two phrases sit in two sentences",
+          "judge": "text",
+          "row": "01c",
+          "op": "replace:After each act, rerun `design_check.py --only sources` and read its Answer before the next act.|After each act, read the Answer. Later, run `design_check.py --only sources`.",
+          "fault": "no sentence holds both"
+        }
+      ]
+    },
+    "01d": {
+      "setup": "a SKILL.md that says the owner answers in the session and that no step is a workflow script",
+      "call": "split the text into sentences; look for one with 'owner' and 'session', and one with 'workflow script' together with no, not or never",
+      "twin": "the same text with the plant undone reads green",
+      "expected": "both sentences exist; either one missing, or the workflow sentence turned positive, reads red",
+      "green": [
+        {
+          "name": "the owner-session and the workflow sentences",
+          "judge": "text",
+          "row": "01d"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "the owner-session sentence missing",
+          "judge": "text",
+          "row": "01d",
+          "op": "drop_line:The owner answers in the session",
+          "fault": "'owner' and 'session'"
+        },
+        {
+          "name": "the workflow sentence missing",
+          "judge": "text",
+          "row": "01d",
+          "op": "drop_line:workflow script",
+          "fault": "'workflow script'"
+        },
+        {
+          "name": "the workflow sentence turned positive",
+          "judge": "text",
+          "row": "01d",
+          "op": "replace:No step is a workflow script.|A step is a workflow script.",
+          "fault": "'workflow script'"
+        }
+      ]
+    },
+    "01e": {
+      "setup": "the folder skills/design-docs/scripts/ and a SKILL.md that names the five scripts as added through the loop",
+      "call": "list the scripts folder for the five script names; look for one sentence holding 'claims, tests, review and handoff loop'",
+      "twin": "the same folder and text with the plant undone read green",
+      "expected": "all five scripts exist and the loop sentence exists; a missing script file or a missing loop sentence reads red",
+      "green": [
+        {
+          "name": "all five scripts in the folder",
+          "judge": "files",
+          "names": [
+            "source_pin.py",
+            "design_cos.py",
+            "design_check.py",
+            "design_round.py",
+            "design_review.py",
+            "test_dds_cli.py"
+          ]
+        },
+        {
+          "name": "the loop sentence",
+          "judge": "text",
+          "row": "01e"
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "design_review.py missing",
+          "judge": "files",
+          "names": [
+            "source_pin.py",
+            "design_cos.py",
+            "design_check.py",
+            "design_round.py"
+          ],
+          "fault": "lacks design_review.py"
+        },
+        {
+          "name": "source_pin.py and design_cos.py missing",
+          "judge": "files",
+          "names": [
+            "design_check.py",
+            "design_round.py",
+            "design_review.py"
+          ],
+          "fault": "lacks design_cos.py, source_pin.py"
+        },
+        {
+          "name": "an empty scripts folder",
+          "judge": "files",
+          "names": [],
+          "fault": "lacks"
+        },
+        {
+          "name": "the loop sentence missing",
+          "judge": "text",
+          "row": "01e",
+          "op": "drop_line:claims, tests, review and handoff loop",
+          "fault": "claims, tests, review and handoff loop"
+        },
+        {
+          "name": "the loop sentence reworded",
+          "judge": "text",
+          "row": "01e",
+          "op": "replace:claims, tests, review and handoff loop|claims and tests loop",
+          "fault": "claims, tests, review and handoff loop"
+        }
+      ]
+    },
+    "01f": {
+      "setup": "the skill root folder, listed with hidden entries",
+      "call": "list the root; compare the sorted names with exactly SKILL.md and scripts",
+      "twin": "the root holding only SKILL.md and scripts reads green",
+      "expected": "exactly two entries, SKILL.md and scripts; a stray file, a hidden entry, a missing SKILL.md or a missing scripts folder reads red",
+      "green": [
+        {
+          "name": "SKILL.md and scripts only",
+          "judge": "root",
+          "names": [
+            "scripts",
+            "SKILL.md"
+          ]
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a stray README at the root",
+          "judge": "root",
+          "names": [
+            "SKILL.md",
+            "scripts",
+            "README.md"
+          ],
+          "fault": "the skill root holds"
+        },
+        {
+          "name": "a hidden entry at the root",
+          "judge": "root",
+          "names": [
+            "SKILL.md",
+            "scripts",
+            ".hidden-note"
+          ],
+          "fault": "the skill root holds"
+        },
+        {
+          "name": "a second folder at the root",
+          "judge": "root",
+          "names": [
+            "SKILL.md",
+            "scripts",
+            "templates"
+          ],
+          "fault": "the skill root holds"
+        },
+        {
+          "name": "SKILL.md missing",
+          "judge": "root",
+          "names": [
+            "scripts"
+          ],
+          "fault": "the skill root holds"
+        },
+        {
+          "name": "scripts missing",
+          "judge": "root",
+          "names": [
+            "SKILL.md"
+          ],
+          "fault": "the skill root holds"
+        }
+      ]
+    },
+    "01g": {
+      "setup": "the plugin, and a layout copy holding only the skill's SKILL.md and five scripts, run through the agnostic check; then the first entry of the deny list appended to the copy's SKILL.md",
+      "call": "run the plugin's agnostic check on the plugin, on the clean copy and on the copy with the entry appended",
+      "twin": "the clean copy exits 0 with a non-empty scan; the copy with the entry appended exits 1 with a hit in SKILL.md",
+      "expected": "exit 0 on the plugin and the clean copy, each with an empty hit list and a non-empty scan; exit 1 on the planted copy with a hit in SKILL.md",
+      "green": [
+        {
+          "name": "clean plugin, clean copy, planted copy with a hit in SKILL.md",
+          "judge": "agnostic",
+          "base": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/SKILL.md",
+                  "line": 31,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "red_outcomes": [
+        {
+          "name": "a deny-list word in the skill: the plugin run exits 1",
+          "judge": "agnostic",
+          "base": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/SKILL.md",
+                  "line": 31,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/SKILL.md",
+                  "line": 31,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ],
+          "fault": "exits 1 on the plugin, wanted 0"
+        },
+        {
+          "name": "the planted twin passes: the check cannot fail on this folder",
+          "judge": "agnostic",
+          "base": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "fault": "wanted 1"
+        },
+        {
+          "name": "the planted copy exits 1 with a hit outside SKILL.md",
+          "judge": "agnostic",
+          "base": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/scripts/design_cos.py",
+                  "line": 3,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ],
+          "fault": "without a hit in SKILL.md"
+        },
+        {
+          "name": "the clean copy scans no file",
+          "judge": "agnostic",
+          "base": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 0,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/SKILL.md",
+                  "line": 31,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ],
+          "fault": "without a clean, non-empty scan"
+        },
+        {
+          "name": "the plugin run exits 2",
+          "judge": "agnostic",
+          "base": [
+            2,
+            null
+          ],
+          "clean": [
+            0,
+            {
+              "ok": true,
+              "exit": 0,
+              "files_scanned": 41,
+              "entries": 6,
+              "hits": []
+            }
+          ],
+          "bad": [
+            1,
+            {
+              "ok": false,
+              "exit": 1,
+              "files_scanned": 8,
+              "entries": 6,
+              "hits": [
+                {
+                  "file": "skills/design-docs/SKILL.md",
+                  "line": 31,
+                  "entry": "planted-entry",
+                  "text": "a planted line"
+                }
+              ]
+            }
+          ],
+          "fault": "exits 2 on the plugin, wanted 0"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m01-step-missing",
+      "violation": "A step missing",
+      "rows": [
+        "01a"
+      ],
+      "plant": "SKILL.md drops the people heading, so six steps remain",
+      "outcome": {
+        "name": "a step missing: people",
+        "judge": "text",
+        "row": "01a",
+        "op": "drop_heading:people",
+        "fault": "the step headings"
+      }
+    },
+    {
+      "id": "m01-step-doubled",
+      "violation": "doubled",
+      "rows": [
+        "01a"
+      ],
+      "plant": "SKILL.md repeats the ready heading",
+      "outcome": {
+        "name": "a step doubled: ready",
+        "judge": "text",
+        "row": "01a",
+        "op": "dup_heading:ready",
+        "fault": "the step headings"
+      }
+    },
+    {
+      "id": "m01-step-out-of-order",
+      "violation": "out of order",
+      "rows": [
+        "01a"
+      ],
+      "plant": "SKILL.md puts the people heading before the intake heading",
+      "outcome": {
+        "name": "two steps out of order",
+        "judge": "text",
+        "row": "01a",
+        "op": "swap:intake|people",
+        "fault": "the step headings"
+      }
+    },
+    {
+      "id": "m01-foreign-script",
+      "violation": "a step section naming another step's script",
+      "rows": [
+        "01b"
+      ],
+      "plant": "the people section also names source_pin.py",
+      "outcome": {
+        "name": "the people section names the intake script",
+        "judge": "text",
+        "row": "01b",
+        "op": "foreign:people|source_pin.py",
+        "fault": "names the scripts"
+      }
+    },
+    {
+      "id": "m01-subcommand-renamed",
+      "violation": "a step section naming another step's script",
+      "rows": [
+        "01b"
+      ],
+      "plant": "the revision rounds section names design_round.py stop instead of stop-check",
+      "outcome": {
+        "name": "a sub-command renamed",
+        "judge": "text",
+        "row": "01b",
+        "op": "replace:design_round.py stop-check|design_round.py stop",
+        "fault": "sub-command 'stop-check'"
+      }
+    },
+    {
+      "id": "m01-rerun-sentence-missing",
+      "violation": "the rerun, owner-session or workflow sentence missing",
+      "rows": [
+        "01c"
+      ],
+      "plant": "SKILL.md has no 'after each act' sentence",
+      "outcome": {
+        "name": "the rerun rule missing",
+        "judge": "text",
+        "row": "01c",
+        "op": "drop_line:after each act",
+        "fault": "no sentence holds both"
+      }
+    },
+    {
+      "id": "m01-owner-session-sentence-missing",
+      "violation": "the rerun, owner-session or workflow sentence missing",
+      "rows": [
+        "01d"
+      ],
+      "plant": "SKILL.md never says the owner answers in the session",
+      "outcome": {
+        "name": "the owner-session sentence missing",
+        "judge": "text",
+        "row": "01d",
+        "op": "drop_line:The owner answers in the session",
+        "fault": "'owner' and 'session'"
+      }
+    },
+    {
+      "id": "m01-workflow-sentence-missing",
+      "violation": "the rerun, owner-session or workflow sentence missing",
+      "rows": [
+        "01d"
+      ],
+      "plant": "SKILL.md never says no step is a workflow script",
+      "outcome": {
+        "name": "the workflow sentence missing",
+        "judge": "text",
+        "row": "01d",
+        "op": "drop_line:workflow script",
+        "fault": "'workflow script'"
+      }
+    },
+    {
+      "id": "m01-script-file-missing",
+      "violation": "a script file missing",
+      "rows": [
+        "01e"
+      ],
+      "plant": "design_review.py does not exist in skills/design-docs/scripts/",
+      "outcome": {
+        "name": "design_review.py missing",
+        "judge": "files",
+        "names": [
+          "source_pin.py",
+          "design_cos.py",
+          "design_check.py",
+          "design_round.py"
+        ],
+        "fault": "lacks design_review.py"
+      }
+    },
+    {
+      "id": "m01-loop-sentence-missing",
+      "violation": "a script file missing",
+      "rows": [
+        "01e"
+      ],
+      "plant": "SKILL.md never says the scripts came through the claims, tests, review and handoff loop",
+      "outcome": {
+        "name": "the loop sentence missing",
+        "judge": "text",
+        "row": "01e",
+        "op": "drop_line:claims, tests, review and handoff loop",
+        "fault": "claims, tests, review and handoff loop"
+      }
+    },
+    {
+      "id": "m01-stray-root-file",
+      "violation": "a stray file at the skill root",
+      "rows": [
+        "01f"
+      ],
+      "plant": "a README.md sits beside SKILL.md",
+      "outcome": {
+        "name": "a stray README at the root",
+        "judge": "root",
+        "names": [
+          "SKILL.md",
+          "scripts",
+          "README.md"
+        ],
+        "fault": "the skill root holds"
+      }
+    },
+    {
+      "id": "m01-deny-word-in-skill",
+      "violation": "a deny-list word in the skill",
+      "rows": [
+        "01g"
+      ],
+      "plant": "SKILL.md holds a deny-list entry, so the agnostic check exits 1 on the plugin",
+      "outcome": {
+        "name": "the plugin run exits 1",
+        "judge": "agnostic",
+        "base": [
+          1,
+          {
+            "ok": false,
+            "exit": 1,
+            "files_scanned": 8,
+            "entries": 6,
+            "hits": [
+              {
+                "file": "skills/design-docs/SKILL.md",
+                "line": 31,
+                "entry": "planted-entry",
+                "text": "a planted line"
+              }
+            ]
+          }
+        ],
+        "clean": [
+          0,
+          {
+            "ok": true,
+            "exit": 0,
+            "files_scanned": 41,
+            "entries": 6,
+            "hits": []
+          }
+        ],
+        "bad": [
+          1,
+          {
+            "ok": false,
+            "exit": 1,
+            "files_scanned": 8,
+            "entries": 6,
+            "hits": [
+              {
+                "file": "skills/design-docs/SKILL.md",
+                "line": 31,
+                "entry": "planted-entry",
+                "text": "a planted line"
+              }
+            ]
+          }
+        ],
+        "fault": "exits 1 on the plugin, wanted 0"
+      }
+    },
+    {
+      "id": "m01-agnostic-check-cannot-fail",
+      "violation": "a deny-list word in the skill",
+      "rows": [
+        "01g"
+      ],
+      "plant": "the planted copy passes: the check reads no file of the skill folder",
+      "outcome": {
+        "name": "the planted twin passes",
+        "judge": "agnostic",
+        "base": [
+          0,
+          {
+            "ok": true,
+            "exit": 0,
+            "files_scanned": 41,
+            "entries": 6,
+            "hits": []
+          }
+        ],
+        "clean": [
+          0,
+          {
+            "ok": true,
+            "exit": 0,
+            "files_scanned": 41,
+            "entries": 6,
+            "hits": []
+          }
+        ],
+        "bad": [
+          0,
+          {
+            "ok": true,
+            "exit": 0,
+            "files_scanned": 41,
+            "entries": 6,
+            "hits": []
+          }
+        ],
+        "fault": "wanted 1"
+      }
+    }
+  ]
+}
