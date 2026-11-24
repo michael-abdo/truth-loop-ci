@@ -1086,6 +1086,9 @@ def test_44g_a_missing_group_reads_not_ok(tmp_path):
     o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
     bad = JUDGES["j44g"](o)
     assert not bad, explain("44g", bad)
+    rig.dc(expect=0)                                  # twin: the other four groups run, so every group is present
+    twin = rig.ready(1)
+    assert twin.rc == 0 and rig.mark() is not None, "44g twin: ready with every group present: " + twin.brief()
 
 
 # ============================================================================= C-DDS-45 · the owner loop
@@ -1219,14 +1222,19 @@ def test_45e_no_stop_writes_a_mark_a_row_or_a_packet(tmp_path):
         "stall": lambda: (lambda r: (second_round(r, False), r)[1])(round1_miss(tmp_path, "stall", ledger=True)),
         "owner": lambda: round1_miss(tmp_path, "owner", ledger=True),
     }
+    stop_of = {"cap": ((), "cap"), "stall": ((), "stall"), "owner": (("--owner-stop",), "owner")}
     for name, build in flows.items():
         rig = build()
         seed_ledger(rig)
-        same = []
+        same, words = [], {}
         for flags in ((), ("--owner-stop",)):
             o = stop_obs(rig, *flags)
             same.append(o["same"])
             assert o["rc"] == 0, "%s stop-check %s: %s" % (name, flags, o["err"][:200])
+            words[flags] = o["answer"].get("stop") if isinstance(o["answer"], dict) else None
+        flags, word = stop_of[name]
+        assert words[flags] == word, "45e %s: stop-check reads %r, wanted %r: the state holds no stop, so the check proves nothing" % (
+            name, words[flags], word)
         o = {"mark": rig.mark() is not None, "rows": rig.rows(), "review": rig.review_files(), "same": same}
         bad = JUDGES["j45e"](o)
         assert not bad, explain("45e " + name, bad)
@@ -2105,6 +2113,7 @@ def test_50g_release_opens_no_socket(tmp_path):
     rig.g4()
     w = rig.wrapper()
     res = rig.r("rv", "release", wrapper=w)
+    assert stake_files(rig), "50g: release wrote no stakeholder file, so a quiet run proves nothing"
     o = {"rc": res.rc, "events": [e[0] for e in read_log(rig.audit)]}
     bad = JUDGES["j50g"](o)
     assert not bad, explain("50g", bad)
