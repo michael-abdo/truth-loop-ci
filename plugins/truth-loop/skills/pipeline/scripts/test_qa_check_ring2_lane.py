@@ -2324,6 +2324,65 @@ def test_every_test_of_this_file_cites_its_claims_and_each_claim_has_a_live_test
         assert len(marks) == 1 and marks[0].args == ("claim", sorted(SCEN)), n
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The live path of one row, end to end, with a stand-in for the tool: the stand-in prints one canned line and implements
+# nothing of the claims. It lets the real chain (`_live`, the engine's row runner, this file's act and oracle, the
+# snapshot and the stored expectation) reach a verdict, so the guards show that chain reads clean on the doc's answer and
+# red on each slip, and that a setup step that cannot run raises. Once the real tools exist the live tests run on them.
+# ---------------------------------------------------------------------------------------------------------
+_STUB_QC = (
+    "import os, sys\n"
+    "argv = sys.argv[1:]\n"
+    "repo = argv[argv.index('--repo') + 1]\n"
+    "if '--build' in argv:\n"
+    "    sys.stderr.write('stub: no build\\n')\n"
+    "    sys.exit(3)\n"
+    "%(extra)s\n"
+    "sys.stdout.write(%(line)r)\n"
+    "sys.exit(%(rc)d)\n"
+)
+_ROW13C2 = "13c2-no-staging-row"
+
+
+def _stub_tree(tmp_path, name, line="no_row staging\n", rc=2, extra=""):
+    """A tree of two files under `tmp_path`: an empty qa_owner.py and a qa_check.py that exits 3 on `--build` and otherwise
+    runs the one statement `extra` (when given), prints the canned `line` and exits `rc`."""
+    d = tmp_path / name
+    d.mkdir()
+    (d / QOS).write_text("")
+    (d / QCS).write_text(_STUB_QC % {"extra": extra, "line": line, "rc": rc})
+    return str(d)
+
+
+def test_row_13c2_runs_through_the_live_path_and_reads_clean_on_the_doc_line_and_red_on_each_slip(tmp_path):
+    """@claim C-STAGE-13 row 13c2 (no staging row) on a canned stand-in for QC: the line `no_row staging`, exit 2 and nothing
+    written read clean; another stage in the line, exit 1, an empty stdout, a folder made in TMPDIR and a file made in REPO
+    each read red, and the failure names the row."""
+    _live("C-STAGE-13", tmp_path / "w-right", only=[_ROW13C2], tree=_stub_tree(tmp_path, "right"))
+    slips = [
+        ("other-stage", dict(line="no_row mike-test\n"), "stdout 'no_row mike-test"),
+        ("exit-1", dict(rc=1), "exit 1 != 2"),
+        ("empty-stdout", dict(line=""), "stdout '' !="),
+        ("tmp-folder", dict(extra="os.makedirs(os.path.join(os.environ['TMPDIR'], 'qa-same-set'))"), "snapshot changed"),
+        ("repo-file", dict(extra="open(os.path.join(repo, 'ledger.db'), 'w').write('x')"), "snapshot changed"),
+    ]
+    for name, kw, msg in slips:
+        with pytest.raises(AssertionError) as ei:
+            _live("C-STAGE-13", tmp_path / ("w-" + name), only=[_ROW13C2], tree=_stub_tree(tmp_path, name, **kw))
+        text = str(ei.value)
+        assert "1 of 1 rows failed" in text and _ROW13C2 in text and msg in text, (name, text[:400])
+
+
+def test_a_row_whose_setup_cannot_run_raises_with_the_message_of_the_step_and_is_never_dropped(tmp_path):
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the first row of each claim that starts with G1, run on a stand-in whose
+    QC exits 3 on `--build`, raises `G1: B1 exited 3` out of the live path (the test reads red; no row is skipped or counted)."""
+    tree = _stub_tree(tmp_path, "no-build")
+    for claim in sorted(SCEN):
+        row = next(r["name"] for r in SCEN[claim]["rows"] if r.get("setup") and r["setup"][0][0] == "g1")
+        with pytest.raises(AssertionError, match="G1: B1 exited 3"):
+            _live(claim, tmp_path / ("w-" + claim), only=[row], tree=tree)
+
+
 # <<GUARDS: more below>>
 
 
