@@ -157,6 +157,26 @@
           "note": "bytes kept"
         }
       ]
+    },
+    "06d": {
+      "setup": "sha256 of skills/pipeline/scripts/pipeline_config.py, read at the start and the end of the file's run, against a constant fixed in the test file (the digest of the base commit's blob), never against HEAD.",
+      "expect": "Equal.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": "sha256-of-base-blob",
+          "b": "sha256-after-the-file-was-edited-and-committed",
+          "note": "a committed edit moves HEAD with it, the constant stays"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": "sha256-of-base-blob",
+          "b": "sha256-of-base-blob",
+          "note": "bytes kept"
+        }
+      ]
     }
   },
   "mutants": [
@@ -190,7 +210,8 @@
       "way": "or a changed pipeline_config.py",
       "turns_red": [
         "06b",
-        "06c"
+        "06c",
+        "06d"
       ]
     },
     {

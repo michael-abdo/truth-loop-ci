@@ -139,6 +139,16 @@
         "a case-writer call on a model off private_models accepted at the call",
         "a refused call that still wrote an entry"
       ]
+    },
+    "28m": {
+      "tests": [
+        "test_c_dds_28m_a_waived_line_whose_reference_does_not_resolve_is_no_waive"
+      ],
+      "setup": "G0 to G2 with `dim_trigger` at zero (and again with the trigger off), one real `CO dim waive --reason-text ... --cite S-01#L7-8` as the twin (exit 0 on `DC --only register`); then the waived line in DIMENSIONS replaced by a hand-written line of the right shape: (a) a 64-hex hash that matches no block of the reasons file, (b) a hash with an id (`RSN-77`) that names no block; each checked with `DC --only register`; the real line restored between.",
+      "expected": "for (a) and (b): exit 1, the Answer ok false with exit 1, a finding trigger_off_unwaived; the twin and the restored file exit 0.",
+      "must_read_red": [
+        "a hand-written waived line whose hash or whose reason id does not resolve accepted as a waive"
+      ]
     }
   },
   "mutants": [
@@ -159,7 +169,8 @@
         "28h",
         "28i",
         "28j",
-        "28l"
+        "28l",
+        "28m"
       ]
     },
     {
@@ -355,11 +366,12 @@
     },
     {
       "name": "m28_waive_hash_unchecked",
-      "kind": "beyond-claim",
+      "kind": "violation",
       "fault": "a waive whose hash differs from its block accepted",
-      "violation_item": "free-text waive accepted",
-      "rows_red": [],
-      "why_it_survives": "`DC --only register` accepting a waived line whose hash differs from its block: claim 28 fixes only the shape (hash plus location; free text exits 1); resolving the hash belongs to claim 32 and to hand-written lines"
+      "violation_item": "waived line with an unresolved hash or reason id accepted",
+      "rows_red": [
+        "28m"
+      ]
     },
     {
       "name": "m28_waive_text_in_file",
@@ -485,11 +497,10 @@
     "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
     "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
     "mutants_listed": 33,
-    "killed": 30,
+    "killed": 31,
     "survived_beyond_claim": [
       "m28_offprivate_case_writer_ok",
-      "m28_wrong_role_call_ok",
-      "m28_waive_hash_unchecked"
+      "m28_wrong_role_call_ok"
     ]
   }
 }

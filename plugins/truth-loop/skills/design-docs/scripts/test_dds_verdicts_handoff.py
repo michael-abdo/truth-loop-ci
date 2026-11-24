@@ -2326,9 +2326,9 @@ def without_confirm_members(v):
     return v
 
 
-def confirm_world(world):
+def confirm_world(world, confirms2="ann"):
     """Plain G with two elements whose Confirms lines differ: E-X-01 cites D-X-01 (ann and bob) with `Confirms (draft): ann, bob`;
-    E-X-02 cites D-X-02 (ann only) with `Confirms (draft): ann`, and bob signs for E-X-02 (`signs = ["E-X-02"]`), so bob holds a sign-off
+    E-X-02 cites D-X-02 (ann only) with `Confirms (draft): <confirms2>` (default ann), and bob signs for E-X-02 (`signs = ["E-X-02"]`), so bob holds a sign-off
     state on E-X-02 and no Confirms entry there.  Every required yes recorded on P-acme-01, then DC --signoff and DC --handoff."""
     w = world()
     w.g0()
@@ -2338,7 +2338,7 @@ def confirm_world(world):
     w.write(".truth/design-docs.toml", cfg.replace(old, 'handle = "bob"\nrole = "lead"\nsigns = ["E-X-02"]'))
     w.g1()
     w.g2(d2=True)
-    doc = w.element_block("E-X-01", "t", "D-X-01", "ann, bob") + "\n" + w.element_block("E-X-02", "u", "D-X-02", "ann")
+    doc = w.element_block("E-X-01", "t", "D-X-01", "ann, bob") + "\n" + w.element_block("E-X-02", "u", "D-X-02", confirms2)
     w.write("docs/design/%s-design.md" % w.slug, doc)
     w.elements = ["E-X-01", "E-X-02"]
     for mode in ("sources", "register", "elements"):
@@ -2383,6 +2383,53 @@ def test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_ke
                 assert holds(st, "yes"), "59j: %s's state on %s does not hold yes: %r" % (h, el, st)
                 assert holds(st, lines[h]), "59j: %s's state on %s does not hold its LOG line number %d: %r" % (h, el, lines[h], st)
                 assert not holds(st, lines[other]), "59j: %s's state on %s holds %d, the other handle's LOG line: %r" % (h, el, lines[other], st)
+
+
+def cut_ids(v, ids):
+    """A deep copy of v without the members and list entries whose value is one of the objects in ids (found by identity)."""
+    if isinstance(v, dict):
+        return {k: cut_ids(x, ids) for k, x in v.items() if id(x) not in ids}
+    if isinstance(v, list):
+        return [cut_ids(x, ids) for x in v if id(x) not in ids]
+    return v
+
+
+def standing_handles(item, packet_id, handles=("ann", "bob", "own")):
+    """The handles that stand alone (a string value, or a member key, equal to the handle) in an element item once every member whose key holds `confirm`
+    and every sign-off state (an object holding the handle and the packet id) is cut away.  No key name of the people list is assumed."""
+    pruned = without_confirm_members(item)
+    cut = {id(st) for h in handles for st in states_of(pruned, h, packet_id)}
+    pruned = cut_ids(pruned, cut)
+    found = set()
+    for n in iter_nodes(pruned):
+        if isinstance(n, str) and n in handles:
+            found.add(n)
+        elif isinstance(n, dict):
+            found |= {k for k in n if k in handles}
+    return found
+
+
+@pytest.mark.parametrize("confirms2,case", [("ann, bob", "subset"), ("ann", "equal")], ids=["subset", "equal"])
+def test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners(world, confirms2, case):
+    """@claim C-DDS-59  row 59k (new; plain G, two elements, as 59j): E-X-02 cites D-X-02, whose one concern CON-ann-01 belongs to ann.  With E-X-02's draft
+    `Confirms (draft): ann, bob` (the concern owners are a strict subset of the Confirms handles) and, as the twin, `Confirms (draft): ann` (equal to the owners),
+    the handles that stand alone in E-X-02's item (a string value or a member key equal to the handle), once every member whose key holds `confirm` and every
+    sign-off state is cut away, are exactly the concern owners, ann: bob never stands there, and an item with no such handles fails.  E-X-01 (owners ann and bob)
+    holds both.  The claim's `concern ids and handles` names no key, so the oracle reads no key name."""
+    w = confirm_world(world, confirms2)
+    m = manifest_of(w)
+    pid = "P-%s-01" % w.slug
+    item2 = element_item(m, "E-X-02", w.doc_hash("E-X-02"))
+    members = confirm_members(item2)
+    want_confirms = {"ann", "bob"} if case == "subset" else {"ann"}
+    got_confirms = {h for h in ("ann", "bob", "own") if any(names_word(x, h) for x in members)}
+    assert got_confirms == want_confirms, "59k: test bug: the Confirms members of E-X-02 name %s, wanted %s" % (sorted(got_confirms), sorted(want_confirms))
+    assert holds(item2, "CON-ann-01") and not holds(item2, "CON-bob-01"), "59k: the item of E-X-02 does not hold exactly its concern CON-ann-01: %r" % (item2,)
+    got = standing_handles(item2, pid)
+    assert got == {"ann"}, "59k (%s): the handles standing in E-X-02's item outside its Confirms members and sign-off states are %s, the concern owners are ['ann']: %r" % (case, sorted(got), item2)
+    item1 = element_item(m, "E-X-01", w.doc_hash("E-X-01"))
+    got1 = standing_handles(item1, pid)
+    assert got1 == {"ann", "bob"}, "59k: the handles standing in E-X-01's item are %s, the concern owners are ['ann', 'bob']: %r" % (sorted(got1), item1)
 
 
 # =============================================================================================
@@ -2606,3 +2653,71 @@ def test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs(wo
     failing_check(w, "60k (dimension record file path changed)", "field_differs", dims)
     w.write(rel, good)
     w.ok(w.dc("--handoff", "--check"), "60k twin (the manifest restored after the file edit)")
+
+
+HANDOFF_FINDINGS = ("doc_changed", "element_unknown", "element_missing", "field_differs")
+
+
+def leaf_paths(v, path=()):
+    """(path, value) of every JSON leaf (not a dict or list) in v; a path is a tuple of keys and list indexes."""
+    if isinstance(v, dict):
+        for k, x in v.items():
+            yield from leaf_paths(x, path + (k,))
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            yield from leaf_paths(x, path + (i,))
+    else:
+        yield path, v
+
+
+def leaf_changed(x):
+    """A different leaf of the same kind where there is one: a flipped bool, a number plus one, a string with a suffix; null becomes a string."""
+    if isinstance(x, bool):
+        return not x
+    if isinstance(x, (int, float)):
+        return x + 1
+    if isinstance(x, str):
+        return x + "x"
+    return "x"
+
+
+def with_leaf(m, path, new):
+    """A deep copy of m with the leaf at path replaced by new."""
+    c = json.loads(json.dumps(m))
+    node = c
+    for k in path[:-1]:
+        node = node[k]
+    node[path[-1]] = new
+    return c
+
+
+def test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding(world):
+    """@claim C-DDS-60  row 60l (new; plain G7; the list of fields is not closed, the check compares entry by entry): each leaf of the manifest changed one at a time
+    except top-level `version` (that one gives the usage triple, row 60f) gives exit 1 with one of doc_changed, element_unknown, element_missing or field_differs and the
+    snapshot unchanged; an unknown top-level field added by hand gives exit 1 with field_differs; the untouched file is the twin and exits 0 (before, after and between)."""
+    w = world().build("g7")
+    rel = MANIFEST_REL % w.slug
+    good = w.read(rel)
+    m = json.loads(good)
+    w.ok(w.dc("--handoff", "--check"), "60l twin (the untouched manifest)")
+    leaves = [(p, x) for p, x in leaf_paths(m) if p != ("version",)]
+    assert len(leaves) >= 10, "60l: test bug: only %d leaves besides version in the manifest: %r" % (len(leaves), m)
+    cases = [("an unknown top-level field", dict(m, zz_unlisted_field="x"), ("field_differs",))]
+    cases += [("the leaf at %s (%r)" % ("/".join(map(str, p)), x), with_leaf(m, p, leaf_changed(x)), HANDOFF_FINDINGS) for p, x in leaves]
+    faults = []
+    for what, bad, codes in cases:
+        assert bad != m, "60l: test bug: %s did not change the manifest" % what
+        put_manifest(w, bad)
+        before = w.snap()
+        r = w.dc("--handoff", "--check")
+        a = r.ans
+        if r.rc != 1 or a is None or a.get("ok") is not False or a.get("exit") != 1:
+            faults.append("%s: wanted exit 1 with an ok:false Answer: %s" % (what, r.brief()))
+        elif not any(isinstance(f, dict) and f.get("code") in codes for f in a.get("findings") or []):
+            faults.append("%s: no finding among %s: %r" % (what, list(codes), a.get("findings")))
+        same, why = w.same_snap(before)
+        if not same:
+            faults.append("%s: %s" % (what, why))
+        w.write(rel, good)
+    assert not faults, "60l: %d of %d changes were not found:\n  %s" % (len(faults), len(cases), "\n  ".join(faults[:8]))
+    w.ok(w.dc("--handoff", "--check"), "60l twin (the manifest restored)")

@@ -1332,6 +1332,42 @@ def test_c_dds_28i_an_off_switch_needs_a_valid_waive(w, top):
     assert_clear(w.dc("--only", "register"), "trigger_off_unwaived")
 
 
+@pytest.mark.parametrize("top", ["dim_trigger = 0\n", 'dim_trigger = "off"\n'], ids=["zero", "off"])
+@pytest.mark.parametrize("fault", ["wrong-hash", "absent-block"])
+def test_c_dds_28m_a_waived_line_whose_reference_does_not_resolve_is_no_waive(w, top, fault):
+    """@claim C-DDS-28 -- 28m (new; reads 28 with C-DDS-32's definition, "a reference is valid when that block exists and
+    its block hash equals the stated hash"): with `dim_trigger = 0`, and with `"off"`, a hand-written waived line of the
+    right shape that holds a hash that is no hash of its RSN block, and one that names an RSN id the reasons file lacks,
+    each make DC --only register exit 1 with trigger_off_unwaived; twin: the real `dim waive` line (and the same line
+    restored) gives no such finding."""
+    w.g0(top=top).g1().g2(check=False)
+    w.must("CO", "dim", "waive", "--reason-text", w.reason(), "--cite", "S-01#L7-8")
+    found = waived_strings(w.R)
+    assert len(found) == 1, "expected exactly one waived string in the dimensions file, found %d" % len(found)
+    good = found[0]
+    m = re.fullmatch(r"waived: ([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})", good)
+    assert m, "test bug: the real waived string does not read hash + location: %r" % good
+    assert_clear(w.dc("--only", "register"), "trigger_off_unwaived")  # twin: the real waive clears the off switch
+    if fault == "wrong-hash":
+        block = reg_block(w.R, m.group(3), REASONS)
+        wrong = sha("not the hash of the block " + w.nw(3))
+        assert wrong not in block_hashes(block), "test bug: the made-up hash equals a block hash"
+        bad = "waived: %s %s#%s" % (wrong, m.group(2), m.group(3))
+    else:
+        absent = "RSN-77"
+        assert block_lines(read(w.R, REASONS), absent, 3) is None, "test bug: the reasons file holds %s" % absent
+        bad = "waived: %s %s#%s" % (m.group(1), m.group(2), absent)
+    assert re.fullmatch(r"waived: [0-9a-f]{64} \S+#RSN-[0-9]{2,}", bad), "test bug: the forged line has the wrong shape: %r" % bad
+    path = w.R / DIMENSIONS
+    text = path.read_text(encoding="utf-8")
+    assert text.count(good) == 1
+    path.write_text(text.replace(good, bad), encoding="utf-8")
+    assert waived_strings(w.R) == [bad], "test bug: the forged line is not the only waived string"
+    assert_red(w.dc("--only", "register"), "trigger_off_unwaived")
+    path.write_text(text, encoding="utf-8")
+    assert_clear(w.dc("--only", "register"), "trigger_off_unwaived")  # twin: the real line restored
+
+
 def test_c_dds_28j_waive_is_the_owners_act(w):
     """@claim C-DDS-28 -- 28j: `dim waive ... --cite S-05#L1-2` (a session of another handle) gives the refusal
     triple; twin: the owner's S-01 exits 0."""
