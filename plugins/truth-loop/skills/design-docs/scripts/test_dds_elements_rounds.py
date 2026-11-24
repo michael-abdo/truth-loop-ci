@@ -1960,7 +1960,7 @@ def test_40e_open_items_by_id(mk):
 
 
 def test_40f_picture_tags_added_and_moved(mk):
-    """@claim C-DDS-40 — row 40f: part (3) lists two swapped data-element tags as moved and a new one as added; two data-ring tags added before round 5 and swapped before round 6 are listed as moved (no cause: no element changes)."""
+    """@claim C-DDS-40 — row 40f: part (3) lists two swapped data-element tags as moved and a new one as added; two data-ring tags added before round 5 and swapped before round 6 are listed as moved (the picture changed, so each start takes the default cause)."""
     r = build(mk, 4)
     r.w(PAGE, page_html(rect(E1), rect(E2)))
     r.must(next_round(r), "RO start round 2")
@@ -1973,9 +1973,9 @@ def test_40f_picture_tags_added_and_moved(mk):
     r.must(next_round(r), "RO start round 4")
     chk("part_line", page=r.r(rpage(4)), part=3, ids=["E-X-03"], state="added", others=["moved", "removed"])
     r.w(PAGE, page_html(rect(E2), rect(E1), rect("E-X-03"), ring("R1"), ring("R2")))
-    r.must(next_round(r, cause=None), "RO start round 5")
+    r.must(next_round(r), "RO start round 5")
     r.w(PAGE, page_html(rect(E2), rect(E1), rect("E-X-03"), ring("R2"), ring("R1")))
-    r.must(next_round(r, cause=None), "RO start round 6")
+    r.must(next_round(r), "RO start round 6")
     page = r.r(rpage(6))
     chk("part_line", page=page, part=3, ids=["R1"], state="moved", others=["added", "removed"])
     chk("part_line", page=page, part=3, ids=["R2"], state="moved", others=["added", "removed"])
