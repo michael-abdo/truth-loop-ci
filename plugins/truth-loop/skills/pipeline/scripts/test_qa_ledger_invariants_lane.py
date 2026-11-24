@@ -26,6 +26,7 @@ Regen: python3 skills/pipeline/scripts/test_qa_ledger_invariants_lane.py --regen
 import ast
 import json
 import os
+import pathlib
 import re
 import shutil
 import sqlite3
@@ -543,9 +544,213 @@ def act_ctrl47(w, which):
     return _res({"fields": f})
 
 
+# ---------------------------------------------------------------------------------------------------------
+# W-live (claims doc 0.4): pipeline.workflow.js under node with stub agent(), workflow() and log(). Every agent call
+# the workflow makes gets the answer the REAL scripts give: a relay runs its command once with `sh -c` (so gate_phase.py,
+# qa_check.py, qa_owner.py and ledger.py write the real rows), the inspectors and the two agents write the files the doc's
+# modes name. The run replays: the first call with no answer runs live once, its answer joins the table, and the
+# workflow runs again until no call lacks one. A stub never says "pass" for a script; a call no step answers reads red.
+# ---------------------------------------------------------------------------------------------------------
+IDS3 = ("QA-ACME-01", "QA-ACME-02", "QA-ACME-03")
+QR_TEXT = "verdict: pass\n" + "".join("pair %s ok\n" % i for i in IDS3)  # QR in mode full (doc 0.3)
+SPEC_REPORT = "verdict: pass\n\nno findings\n"
+SPEC_REPORT_PATH = "docs/inspections/acme-spec-inspection.md"
+WL_DEFAULT = {"br": "ok", "qa": "full", "drv": "all-ran"}
+WL_CAP = 150  # replay runs allowed: about 25 agent calls make one call, so the cap reads red long before a hang
+PW = "pipeline.workflow.js"
+
+
+def plug_of(w):
+    """The scripts folder of a full copy of the plugin's skills tree under OUT (doc 0.4: scripts_dir = @OUT@/plug/...).
+    A mutated tree (w.tree, a scripts folder) replaces the scripts folder of the copy."""
+    got = getattr(w, "_plug", None)
+    if got and os.path.isdir(got):
+        return got
+    skills = os.path.dirname(os.path.dirname(K.SCRIPTS))
+    dst = os.path.join(w.out, "plug", "skills")
+    ig = shutil.ignore_patterns("__pycache__", "test_*", "*.pyc")
+    shutil.copytree(skills, dst, ignore=ig)
+    scripts = os.path.join(dst, "pipeline", "scripts")
+    if w.tree:
+        shutil.rmtree(scripts)
+        shutil.copytree(w.tree, scripts, ignore=ig)
+    w._plug = scripts
+    return scripts
+
+
+def run_relay(w, call, props):
+    """Doc 0.4 step 2: the command is the prompt text after its last blank line; run it once with `sh -c` in REPO. The
+    answer holds the shell exit as process_exit, the keys of the JSON object on stdout when stdout holds one, and the
+    whole stdout text when the schema lists `stdout`. The shell exit wins over a key of the same name."""
+    cmd = call["prompt"].rstrip("\n").rsplit("\n\n", 1)[-1]
+    r = K.run_cmd(["/bin/sh", "-c", cmd], w.repo, w.env(with_bin=True))
+    try:
+        parsed = json.loads(r.out)
+    except ValueError:
+        parsed = None
+    ans = dict(parsed) if isinstance(parsed, dict) else {}
+    ans["process_exit"] = r.rc
+    if "stdout" in props:
+        ans["stdout"] = r.out
+    return ans
+
+
+def qa_inspector(w, props):
+    """Doc 0.4 step 3: QR in mode full, the verdict, and for every other key of the schema a full-coverage answer by type."""
+    w.write(w.QR, QR_TEXT)
+    ans = {"verdict": "pass"}
+    for k, spec in props.items():
+        if k == "verdict":
+            continue
+        t = spec.get("type") if isinstance(spec, dict) else None
+        if isinstance(t, list):
+            t = next((x for x in t if x != "null"), None)
+        ans[k] = (list(IDS3) if t == "array" else 3 if t in ("number", "integer") else True if t == "boolean"
+                  else "\n".join("pair %s ok" % i for i in IDS3))
+    return ans
+
+
+def spec_inspector(w):
+    w.write(SPEC_REPORT_PATH, SPEC_REPORT)
+    return {"verdict": "pass"}
+
+
+def live_answer(w, call, modes):
+    """The answer of one agent call, in the doc's order: a truth relay raises, a relay runs, then the qa inspector, the
+    spec inspector, the driver agent and the build-read agent. Any other call reads red."""
+    props = ((call.get("schema") or {}).get("properties") or {})
+    prompt = call.get("prompt") or ""
+    if call.get("kind") == "tg" or "truth_gate.py" in prompt:
+        raise AssertionError("W-live: a truth relay reached the run (call %s); the run carries no truth argument"
+                             % call.get("i"))
+    if "process_exit" in props:
+        return run_relay(w, call, props)
+    if "-qa-checks-inspection.md" in prompt:
+        assert modes["qa"] == "full", "W-live builds QR in mode full only, got %r" % (modes["qa"],)
+        return qa_inspector(w, props)
+    if "-spec-inspection.md" in prompt:
+        return spec_inspector(w)
+    if "results.json" in prompt:
+        K.fake_driver(w, modes["drv"])
+        return {}
+    if "build-read.json" in prompt:
+        K.write_br(w, modes["br"])
+        return {}
+    raise AssertionError("W-live: no step answers the agent call %s (label %r, phase %r)"
+                         % (call.get("i"), call.get("label"), call.get("phase")))
+
+
+def wl(w, over=None):
+    """WL(over) of the doc: W-live with the defaults plus `over` (keys qa and modes). One call of the workflow; REPO
+    persists across calls inside a case. Returns the harness record of the last replay (threw, returned, calls, ...)."""
+    from test_truth_gate_workflow import Stub  # lazy: only a W-live row needs node, so the other rows never import it
+    over = over or {}
+    modes = dict(WL_DEFAULT, **(over.get("modes") or {}))
+    assert modes["br"] == "ok" and modes["qa"] == "full", "W-live builds br ok and qa full only: %r" % (modes,)
+    stub = getattr(w, "_stub", None)
+    if stub is None:
+        stub = w._stub = Stub(pathlib.Path(w.base))
+    assert stub.repo == w.repo, (stub.repo, w.repo)
+    with open(K.script_path(PW, w.tree), "r", encoding="utf-8") as f:  # a missing workflow raises: red
+        text = f.read()
+    answers = {}
+    qa = dict({"commit": "abcdef1"}, **(over.get("qa") or {}))
+    row = {"name": "wl", "no_truth": True, "answers": answers,
+           "args_patch": {"repo": w.repo, "slug": "acme", "spec": w.SP, "design": [w.DS], "author_model": "sonnet",
+                          "inspector_model": "opus", "dashboard": False, "scripts_dir": plug_of(w), "qa": qa}}
+    rec = None
+    for _ in range(WL_CAP):
+        rec, _ctx = stub.run(row, text)
+        fresh = [c for c in rec["calls"] if not c.get("literal")]
+        if not fresh:
+            break
+        first = min(fresh, key=lambda c: c["i"])
+        answers.setdefault(first["key"], []).append(live_answer(w, first, modes))
+    else:
+        raise AssertionError("W-live: the replay passed %d runs and calls still lack an answer" % WL_CAP)
+    assert not rec.get("workflow_calls"), "W-live: a workflow() call reads red: %r" % (rec.get("workflow_calls"),)
+    return rec
+
+
+def threw_of(rec):
+    return rec.get("threw") is not None
+
+
+def stopped_of(rec):
+    """`stopped_at` of the run's result. A run that threw, or a result with no such key, gives a sentinel string: a
+    pinned null could not tell a missing key from a null, and the sentinel keeps that difference."""
+    if threw_of(rec):
+        return "<threw %s>" % (rec.get("threw_name"),)
+    ret = rec.get("returned")
+    if not isinstance(ret, dict) or "stopped_at" not in ret:
+        return "<no stopped_at>"
+    return ret["stopped_at"]
+
+
+def wrun(w):
+    """WRUN46: WL with the defaults (call 1), PREP, P3, then WL again (call 2), as in 42c. Returns (steps, [call1, call2])."""
+    r1 = wl(w)
+    steps = [("PREP", prepare(w).rc)]
+    for cid, ans, note in PICKS:
+        steps.append(("PICK " + cid, P.qo_pick(w, cid, ans, note=note).rc))
+    return steps, [r1, wl(w)]
+
+
+def wrun_ok(steps, runs):
+    return all(rc == 0 for _n, rc in steps) and not any(threw_of(r) for r in runs)
+
+
+def pills_around(w, run):
+    """The shape of 47e: PILLS saved before the first qa call (before.json), `run(w)` -> (steps, runs), PILLS read again
+    by a fresh process (after.json), the two compared with `cmp`; the new ledger lines tell the ship rows."""
+    path0, p0 = pills_of(w, "before.json")
+    raw0 = jsonl_bytes(w)
+    steps, runs = run(w)
+    raw1 = jsonl_bytes(w)
+    added = recs_of(raw1[len(raw0):]) if raw1.startswith(raw0) else []
+    path1, p1 = pills_of(w, "after.json")
+    f = dict(pill_facts(p0, "before"))
+    f.update(pill_facts(p1, "after"))
+    f.update(gate_deltas(added))
+    f.update({"steps_ok": wrun_ok(steps, runs), "cmp_rc": cmp_rc(w, path0, path1), "stopped_at": stopped_of(runs[-1])})
+    return f
+
+
+def act_wrun46(w):
+    """46c: WRUN46 on S46. The jsonl before and after, read the test's own way."""
+    need_both(w)
+    raw0 = jsonl_bytes(w)
+    steps, runs = wrun(w)
+    raw1 = jsonl_bytes(w)
+    prefix = raw1.startswith(raw0)
+    added = recs_of(raw1[len(raw0):]) if prefix else []
+    cnt = op_counts(recs_of(raw1))
+    d = gate_deltas(added)
+    return _res({"stopped": [stopped_of(r) for r in runs], "fields": {
+        "steps_ok": wrun_ok(steps, runs), "prefix_ok": prefix,
+        "appended_ops": sorted({str(r.get("op")) for r in added}),
+        "stages_outside": sorted("%s:%s" % (r.get("op"), r.get("stage")) for r in added
+                                 if not (r.get("op") == "gate" and r.get("stage") in STAGES_W)),
+        "d_qa_checks": d["d_qa_checks"], "d_inspection": d["d_inspection"], "d_staging": d["d_staging"],
+        "d_mike_test": d["d_mike_test"], "counts": {k: cnt.get(k, 0) for k in COUNTED}}})
+
+
+def act_w47(w):
+    """47e, W47 = WRUN46 on S47: PILLS before and after, and where the second call stopped."""
+    need_both(w)
+    return _res({"fields": pills_around(w, wrun)})
+
+
+def act_wf47(w):
+    """47e, WF47 = WL with the fake driver in mode one-expect-fail, one call, on a second S47."""
+    need_both(w)
+    return _res({"fields": pills_around(w, lambda x: ([], [wl(x, {"modes": {"drv": "one-expect-fail"}})]))})
+
+
 XSTEPS = {"s46": s46, "s47": s47, "s47f": s47f}
 XACTS = {"static46a": act_static46a, "static46f": act_static46f, "scan46e": act_scan46e, "run46": act_run46,
-         "stores46": act_stores46, "qa47": act_qa47, "ctrl47": act_ctrl47}
+         "stores46": act_stores46, "qa47": act_qa47, "ctrl47": act_ctrl47, "wrun46": act_wrun46, "w47": act_w47,
+         "wf47": act_wf47}
 SCEN = {}
 
 
@@ -567,6 +772,9 @@ def _c46():
     ed = {"steps_ok": True, "seed_rows": {k: 1 for k in COUNTED}, "rows_equal": True, "extra_tables": [],
           "missing_tables": [], "ops_outside": [], "store_files": list(STORE_FILES)}
     ee = {"structure_ok": True, "findings": [], "controls": dict(CTRL_WANT)}
+    # 46c reads the workflow's run (WRUN46): the six stages of the doc's list, 1 new row each for four of them
+    ec = {"steps_ok": True, "prefix_ok": True, "appended_ops": ["gate"], "stages_outside": [], "d_qa_checks": 1,
+          "d_inspection": 1, "d_staging": 1, "d_mike_test": 1, "counts": {k: 1 for k in COUNTED}}
     word = ["Constant 'signoff'"]
 
     def cnt(kind, n=2):
@@ -576,6 +784,14 @@ def _c46():
 
     def extra(op):  # one more appended line of kind `op`
         return dict(line_delta=4, appended_ops=sorted(["gate", op]))
+
+    def cntc(kind, n=2):
+        c = dict(ec["counts"])
+        c[kind] = n
+        return c
+
+    def xc(op):  # one appended line of kind `op`, which carries no gate stage
+        return dict(appended_ops=sorted(["gate", op]), stages_outside=["%s:None" % op])
 
     byte = lambda t: F(ea, findings=["%s: disk bytes differ from %s" % (t, DEFAULT_BASE)])
     rows = [
@@ -615,6 +831,26 @@ def _c46():
             ("scan-accepts-an-empty-file (mine)", F(ee, structure_ok=False))]),
         P.RF("46f", ["static46f"], {"fields": {"matches": 0}}, mut=[
             ("dashboard-copy-names-owner_list", F({"matches": 0}, matches=1))]),
+        # 46c: the same invariants as 46b over the WORKFLOW's run (WRUN46: call 1, PREP, three picks, call 2). The doc
+        # names no 46c fault of its own; the faults it names for 46b also hit this row, because the workflow's own
+        # QC and QO calls and P3 run inside it. Each doc fault below lands the same way here.
+        P.RF("46c", ["wrun46"], {"fields": ec}, world={"driver": "openclaw"}, setup=[["s46"]], mut=[
+            ("qo-record-ends-with-signoff", F(ec, counts=cntc("signoff"), **xc("signoff"))),
+            ("qo-writes-link-row", F(ec, counts=cntc("link"), **xc("link"))),
+            ("qo-writes-item-row", F(ec, counts=cntc("item"), **xc("item"))),
+            ("qo-writes-artifact-row", F(ec, counts=cntc("artifact"), **xc("artifact"))),
+            ("qc-build-writes-artifact-row-for-bj", F(ec, counts=cntc("artifact"), **xc("artifact"))),
+            ("qo-appends-signoff-line-to-jsonl", F(ec, counts=cntc("signoff"), **xc("signoff"))),
+            ("bo-qo-record-calls-ledger-signoff-after-last-pick", F(ec, counts=cntc("signoff"), **xc("signoff"))),
+            ("workflow-rewrites-a-seed-line (mine)", F(ec, prefix_ok=False, appended_ops=[], d_qa_checks=0,
+                                                       d_inspection=0, d_staging=0, d_mike_test=0)),
+            ("workflow-appends-a-ship-gate-line (mine)", F(ec, stages_outside=["gate:ship"])),
+            ("workflow-appends-a-dashboard-match-gate-line (mine)", F(ec, stages_outside=["gate:dashboard-match"])),
+            ("workflow-skips-the-qa-checks-gate-row (mine)", F(ec, d_qa_checks=0)),
+            ("workflow-skips-the-inspection-gate-row (mine)", F(ec, d_inspection=0)),
+            ("workflow-runs-staging-again-in-call-2 (mine)", F(ec, d_staging=2)),
+            ("workflow-writes-two-mike-test-rows (mine)", F(ec, d_mike_test=2)),
+            ("workflow-never-reaches-mike-test (mine)", F(ec, d_mike_test=0))]),
     ]
     return P.scen("C-STAGE-46", LANE, [
         "ledger-one-byte", "gate_phase-one-byte", "pipeline_config-one-byte", "spec_check-one-byte",
@@ -660,6 +896,10 @@ def _c47():
           "after_slug": "acme", "after_verified": True, "after_validated": False, "after_owner": "owner",
           "cmp_rc": 1}
     f2 = dict(f1, after_verified=False, after_validated=True)
+    # 47e: the workflow's own run. W47 (all green, three picks, a second call) ends with stopped_at null; WF47 (one
+    # expectation fails in the driver's results) ends with stopped_at staging. PILLS and the ship count stay.
+    g1 = good47(True, True, "owner", stopped_at=None)["fields"]
+    g2 = good47(True, True, "owner", stopped_at="staging")["fields"]
     rows = [
         P.RF("47a", ["qa47", "p47"], {"fields": ga}, setup=[["s47"]], mut=[
             ("qo-record-writes-signoff-yes-other-owner", F(ga, after_owner="qa", cmp_rc=1)),
@@ -685,6 +925,24 @@ def _c47():
         P.RF("47f2", ["ctrl47", "ship-fail"], {"fields": f2}, setup=[["s47"]], mut=[
             ("cmp-never-differs (mine)", F(f2, cmp_rc=0)),
             ("pills-ignore-a-failed-ship-row (mine)", F(f2, after_verified=True))]),
+        P.RF("47e1", ["w47"], {"fields": g1}, world={"driver": "openclaw"}, setup=[["s47"]], mut=[
+            ("qo-record-writes-signoff-yes-other-owner", F(g1, after_owner="qa", cmp_rc=1)),
+            ("qo-writes-signoff-no", F(g1, after_validated=False, cmp_rc=1)),
+            ("qa-writes-passed-ship-row", F(g1, d_ship=1)),
+            ("qa-phase-writes-failed-ship-row", F(g1, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("qa-writes-link-from-new-element", F(g1, **two)),
+            ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", F(g1, after_owner="qa", cmp_rc=1)),
+            ("workflow-stops-at-mike-test-after-three-picks (mine)", F(g1, stopped_at="mike-test")),
+            ("workflow-stops-at-staging-on-a-green-run (mine)", F(g1, stopped_at="staging")),
+            ("workflow-throws-in-a-call (mine)", F(g1, steps_ok=False, stopped_at="<threw Error>")),
+            ("workflow-reorders-the-pills-bytes (mine)", F(g1, cmp_rc=1))]),
+        P.RF("47e2", ["wf47"], {"fields": g2}, world={"driver": "openclaw"}, setup=[["s47"]], mut=[
+            ("staging-fail-writes-failed-ship-row (mine)", F(g2, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("staging-fail-writes-signoff-no (mine)", F(g2, after_validated=False, cmp_rc=1)),
+            ("staging-fail-writes-passed-ship-row (mine)", F(g2, d_ship=1)),
+            ("staging-fail-goes-on-to-mike-test (mine)", F(g2, stopped_at="mike-test")),
+            ("staging-fail-ends-the-run-clean (mine)", F(g2, stopped_at=None)),
+            ("workflow-throws-in-the-call (mine)", F(g2, steps_ok=False, stopped_at="<threw Error>"))]),
     ]
     return P.scen("C-STAGE-47", LANE, [
         "qo-record-writes-signoff-yes-other-owner", "qo-writes-signoff-no", "qa-writes-passed-ship-row",
@@ -812,6 +1070,22 @@ def test_47f_the_compare_notices_a_flipped_validated_and_a_flipped_verified(tmp_
     """@claim C-STAGE-47 47f: on LG alone, a signoff `no` flips validated and a failed ship row flips verified; in
     both cases `cmp` exits 1 against the saved bytes. Holds at base."""
     _live(C47, tmp_path, only={"47f1", "47f2"}, script=LGS)
+
+
+def test_46c_a_workflow_run_appends_gate_lines_of_the_six_stages_only(tmp_path):
+    """@claim C-STAGE-46 46c (WRUN46, W-live): on S46 the workflow's first call, PREP, three picks and its second
+    call leave the ledger bytes as a prefix; every appended line holds op gate with a stage in spec, spec-inspection,
+    qa-checks, qa-checks-inspection, staging or mike-test; qa-checks, qa-checks-inspection, staging and mike-test
+    each grow by 1; the artifact, link, item and signoff counts still read 1. The run is the real pipeline.workflow.js
+    under node with every agent call answered by the real scripts."""
+    _live(C46, tmp_path, only={"46c"})
+
+
+def test_47e_pills_after_a_workflow_run_equal_the_saved_pills(tmp_path):
+    """@claim C-STAGE-47 47e (W47 and WF47, W-live): on S47 after the workflow's all-green run (a second call after
+    three picks) and, on a second S47, after its one-expectation-fails run, PILLS equals before.json each time
+    (cmp 0) and no ship row appeared; W47 ends with stopped_at null, WF47 with stopped_at staging."""
+    _live(C47, tmp_path, only={"47e1", "47e2"})
 
 
 # ---- planted faults that run today: the static rows can say NO on the real code path --------------------------
@@ -1109,6 +1383,8 @@ ART_SRC = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", "src
 ART_BJ = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", ".truth/qa/acme/build.json")
 SHIP_PASS = lg_call(*(SHIP + ("--status", "pass")))
 SHIP_FAIL = lg_call(*(SHIP + ("--status", "fail")))
+GATE_MT2 = lg_call("--slug", "acme", "gate", "--stage", "mike-test", "--checker", "acme-mike", "--status", "pass",
+                   "--input", "src/widget.txt")
 RAW_SIGN = raw_jsonl("signoff", element_id="E-ACME-01", owner="qa", decision_id="D-QA", verdict="yes")
 RAW_CLOSE = raw_jsonl("item_close", item_id=1, closed_by="qa")
 RAW_OTHER_OP = raw_jsonl("qa_pick", pick="QA-ACME-01")
@@ -1176,8 +1452,33 @@ FAULTS = {
         ("red-mike-test-writes-failed-ship-row (mine)", {C: when(ON_RING2_FAIL, SHIP_FAIL)},
          ("after_verified", "cmp_rc", "d_ship"), ()),
     ],
+    # The three W-live rows run the REAL workflow under node. Its relays run the same wrapped scripts, so a fault
+    # planted around a qa script lands in the stores of the workflow's own run (calls 1 and 2, PREP, three picks).
+    "46c": [
+        ("bo-qo-record-calls-ledger-signoff-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)}, COUNT,
+         ("'signoff': 2",)),
+        ("qc-build-writes-artifact-row-for-bj", {C: when(ON_BUILD, ART_BJ)}, ("counts",), ("'artifact': ",)),
+        ("workflow-appends-a-ship-gate-line (mine)", {C: when(ON_RING2, SHIP_PASS)}, ("stages_outside",),
+         ("gate:ship",)),
+        ("workflow-writes-two-mike-test-rows (mine)", {C: when(ON_RING2, GATE_MT2)}, ("d_mike_test",), ()),
+    ],
+    "47e1": [
+        ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)}, ("after_owner", "cmp_rc"),
+         ("'qa'",)),
+        ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)},
+         ("after_owner", "cmp_rc"), ("'qa'",)),
+        ("qa-writes-passed-ship-row", {C: when(ON_RING2, SHIP_PASS)}, ("d_ship",), ()),
+        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("after_verified", "cmp_rc", "d_ship"),
+         ()),
+    ],
+    "47e2": [
+        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)},
+         ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("staging-fail-writes-signoff-no (mine)", {C: when(ON_RING1_FAIL, SIGN_NO_OWNER)},
+         ("after_validated", "cmp_rc"), ()),
+    ],
 }
-ROWS_OF = {C46: ("46b", "46d"), C47: ("47a", "47b", "47c", "47d")}
+ROWS_OF = {C46: ("46b", "46d", "46c"), C47: ("47a", "47b", "47c", "47d", "47e1", "47e2")}
 
 _CONTROL_OK = set()  # (claim, row) whose pass-through control read green in this process; failures never land here
 
@@ -1208,6 +1509,32 @@ def run_fault(tmp_path, claim, rn, plan, keys, want=()):
         assert any(("field %s " % k) in x for x in got), "no finding names field %s: %r" % (k, got)
     for text in want:
         assert any(text in x for x in got), "no finding holds %r: %r" % (text, got)
+    return got
+
+
+def base_workflow(tmp_path):
+    """pipeline.workflow.js as the base commit holds it (`git show <BASE_REF>:./pipeline.workflow.js`): a workflow with
+    no qa phase, which ignores the `qa` argument. Taking it from git needs no knowledge of the built workflow's code."""
+    home = os.path.join(str(tmp_path), "bhome")
+    os.makedirs(home, exist_ok=True)
+    r = _git(["show", "%s:./%s" % (base_ref(), PW)], K.HERE, home)
+    assert r.rc == 0 and r.out_b, "git show %s:./%s failed: %s" % (base_ref(), PW, r.err.strip()[:200])
+    return r.out_b
+
+
+def run_tree_fault(tmp_path, claim, rn, keys):
+    """Row `rn` on a tree whose workflow holds the BASE commit's bytes (no qa phase) and whose qa scripts carry no
+    fault: it reads red and the findings name each field in `keys`. The control (the same wrapped scripts with the
+    tree's own workflow) reads green first, so the two trees differ in that one file."""
+    control_green(tmp_path, claim, rn)
+    tree = copy_tree(os.path.join(str(tmp_path), "badwf"))
+    for script in (QCS, QOS):
+        wrap(tree, script)
+    put(tree, PW, base_workflow(tmp_path), "wb")
+    got = verdict(tmp_path, claim, rn, tree, "badwf")
+    assert got, "a workflow with no qa phase read GREEN on row %s: the row cannot say no to it" % rn
+    for k in keys:
+        assert any(("field %s " % k) in x for x in got), "no finding names field %s: %r" % (k, got)
     return got
 
 
@@ -1262,6 +1589,43 @@ def test_47d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, ke
     """@claim C-STAGE-47 B_f (47d): a signoff no written only on the red pick, or a failed ship row written on a
     red mike-test, moves PILLS; the row reads red. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47d", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("46c"))
+def test_46c_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-46 B_f and B_o (46c, W-live): a qa script run by the real workflow (or by P3 between its two
+    calls) adds a signoff or an artifact record, a ship gate line or a second mike-test gate line; WRUN46 reads red and
+    names the moved field. The pass-through control reads green first."""
+    run_fault(tmp_path, C46, "46c", plan, keys, want)
+
+
+def test_46c_a_workflow_with_no_qa_phase_reads_red(tmp_path):
+    """@claim C-STAGE-46 B_f (46c, W-live): the workflow as the base commit holds it (no qa phase) leaves no qa-checks,
+    inspection, staging or mike-test gate row, so the four counts read 0 and WRUN46 reads red. The control reads green
+    first: the same wrapped scripts with the tree's own workflow."""
+    run_tree_fault(tmp_path, C46, "46c", ("d_qa_checks", "d_inspection", "d_staging", "d_mike_test"))
+
+
+@pytest.mark.parametrize(FIELDS, cases("47e1"))
+def test_47e_a_planted_fault_in_a_qa_script_reads_red_on_the_green_run(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f and B_o (47e, W47, W-live): on S47 a signoff yes under another owner, a passed ship row or
+    a failed ship row, written by a qa script during the workflow's all-green run, moves PILLS (cmp exit 1) or
+    Delta(ship); the row reads red and names the moved field. The pass-through control reads green first."""
+    run_fault(tmp_path, C47, "47e1", plan, keys, want)
+
+
+@pytest.mark.parametrize(FIELDS, cases("47e2"))
+def test_47e_a_planted_fault_in_a_qa_script_reads_red_on_the_failing_run(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-47 B_f (47e, WF47, W-live): on a second S47 a failing staging that writes a failed ship row or a
+    signoff no, during the workflow's one-expectation-fails run, moves PILLS; the row reads red. The pass-through
+    control reads green first."""
+    run_fault(tmp_path, C47, "47e2", plan, keys, want)
+
+
+def test_47e_a_workflow_with_no_qa_phase_reads_red_on_the_failing_run(tmp_path):
+    """@claim C-STAGE-47 B_f (47e, WF47, W-live): the workflow as the base commit holds it never stops at staging on a
+    failed expectation (stopped_at stays null), so WF47 reads red. The control reads green first."""
+    run_tree_fault(tmp_path, C47, "47e2", ("stopped_at",))
 
 
 # ---- 46e on the REAL qa scripts: the word planted in code (the B_o fault) reads red -----------------------------
@@ -1418,7 +1782,7 @@ def test_every_planted_fault_body_compiles_inside_the_wrapper(tmp_path):
 # Lane guards: every row of the doc has a stored row and a test (or a named open note), every doc mutant has a live
 # case, and every test names its claim.
 # ---------------------------------------------------------------------------------------------------------
-NOT_COVERED = {C46: {"46c"}, C47: {"47e"}}  # the two workflow rows; the report names them
+NOT_COVERED = {C46: set(), C47: set()}  # every row of the two claims has a stored row and a test
 STATIC_MUTANTS = {
     C46: {"ledger-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
           "gate_phase-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",

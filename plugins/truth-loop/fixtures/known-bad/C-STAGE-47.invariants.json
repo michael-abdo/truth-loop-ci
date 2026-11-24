@@ -3957,6 +3957,1480 @@
      "s47"
     ]
    ]
+  },
+  {
+   "act": [
+    "w47"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-writes-signoff-yes-other-owner",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "qa",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-signoff-no",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": false,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-writes-passed-ship-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-phase-writes-failed-ship-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": false,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-writes-link-from-new-element",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": null,
+       "after_owner": null,
+       "after_pills": 2,
+       "after_slug": null,
+       "after_validated": null,
+       "after_verified": null,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "bo-qo-record-calls-ledger-signoff-yes-after-last-pick",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "qa",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-stops-at-mike-test-after-three-picks (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "mike-test"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-stops-at-staging-on-a-green-run (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-throws-in-a-call (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": false,
+       "stopped_at": "<threw Error>"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-reorders-the-pills-bytes (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": false,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-cmp_rc",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_ship",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_pills",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 2,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_element",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01x",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_slug",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acmex",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_verified",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": false,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_validated",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": false,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_owner",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "ownerx",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_pills",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 2,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_element",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01x",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_slug",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acmex",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_verified",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": false,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_validated",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": false,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_owner",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "ownerx",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stopped_at",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "after_element": "E-ACME-01",
+     "after_owner": "owner",
+     "after_pills": 1,
+     "after_slug": "acme",
+     "after_validated": true,
+     "after_verified": true,
+     "before_element": "E-ACME-01",
+     "before_owner": "owner",
+     "before_pills": 1,
+     "before_slug": "acme",
+     "before_validated": true,
+     "before_verified": true,
+     "cmp_rc": 0,
+     "d_ship": 0,
+     "steps_ok": true,
+     "stopped_at": null
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "47e1",
+   "setup": [
+    [
+     "s47"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  },
+  {
+   "act": [
+    "wf47"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-fail-writes-failed-ship-row (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": false,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "staging-fail-writes-signoff-no (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": false,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "staging-fail-writes-passed-ship-row (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "staging-fail-goes-on-to-mike-test (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "mike-test"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "staging-fail-ends-the-run-clean (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-throws-in-the-call (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": false,
+       "stopped_at": "<threw Error>"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": false,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-cmp_rc",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 1,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_ship",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 1,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_pills",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 2,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_element",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01x",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_slug",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acmex",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_verified",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": false,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_validated",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": false,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_owner",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "ownerx",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_pills",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 2,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_element",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01x",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_slug",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acmex",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_verified",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": false,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_validated",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": false,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-after_owner",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "ownerx",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stopped_at",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "stagingx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "after_element": "E-ACME-01",
+     "after_owner": "owner",
+     "after_pills": 1,
+     "after_slug": "acme",
+     "after_validated": true,
+     "after_verified": true,
+     "before_element": "E-ACME-01",
+     "before_owner": "owner",
+     "before_pills": 1,
+     "before_slug": "acme",
+     "before_validated": true,
+     "before_verified": true,
+     "cmp_rc": 0,
+     "d_ship": 0,
+     "steps_ok": true,
+     "stopped_at": "staging"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "after_element": "E-ACME-01",
+       "after_owner": "owner",
+       "after_pills": 1,
+       "after_slug": "acme",
+       "after_validated": true,
+       "after_verified": true,
+       "before_element": "E-ACME-01",
+       "before_owner": "owner",
+       "before_pills": 1,
+       "before_slug": "acme",
+       "before_validated": true,
+       "before_verified": true,
+       "cmp_rc": 0,
+       "d_ship": 0,
+       "steps_ok": true,
+       "stopped_at": "staging"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "47e2",
+   "setup": [
+    [
+     "s47"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
   }
  ]
 }
