@@ -1486,3 +1486,157 @@ def test_47d_a_failing_lint_blocks_release_and_a_passing_one_does_not(tmp_path):
     o = {"rc": res.rc, "packet": packet(twin)}
     bad = JUDGES["j47d_pass"](o)
     assert not bad, explain("47d passing lint", bad)
+
+
+# ============================================================================= C-DDS-48 · the release gate
+def uniq(items):
+    """Drop repeats of one object: items_of can return the same dict twice (the Item rule counts it once)."""
+    seen, out = set(), []
+    for x in items:
+        if id(x) not in seen:
+            seen.add(id(x))
+            out.append(x)
+    return out
+
+
+def stake_files(rig):
+    d = rig.p(STAKE_REL)
+    return sorted(str(p.relative_to(rig.R)) for p in d.rglob("*") if p.is_file()) if d.exists() else []
+
+
+def rev_obs(rig, before, res):
+    """A release refusal: the triple plus every file under both review folders."""
+    o = obs(res, before, rig.snap())
+    o["review"] = rig.review_files()
+    o["stake"] = stake_files(rig)
+    return o
+
+
+@judge
+def j48(o, *, code=None, groups=()):
+    """Refusal triple, each listed group named by a finding of `code`, and nothing under the review folders."""
+    p = j_refusal(o)
+    for g in groups:
+        if not finding(o.get("answer"), code, g):
+            p.append("no %s finding names %s" % (code, g))
+    if o.get("review"):
+        p.append("files under docs/design/review/: %r" % (o["review"],))
+    if o.get("stake"):
+        p.append("files under .truth/design-review/: %r" % (o["stake"],))
+    return p
+
+
+def released(res, what):
+    """A twin release: exit 0 and one JSON line."""
+    assert res.rc == 0 and res.answer is not None, "%s: release: %s" % (what, res.brief())
+
+
+def test_48a_a_missing_group_is_named_for_each_of_the_four(tmp_path):
+    """@claim C-DDS-48 row 48a: the result file holds only sources: release exits 1 with group_missing naming the other four, no file."""
+    rig = fresh(tmp_path, "a")
+    rig.g4()
+    rig.p(RESULT_REL).unlink()
+    rig.dc("--only", "sources", expect=0)
+    assert list(groups_of(rig)) == ["sources"], "setup: the result file holds %r" % list(groups_of(rig))
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o, code="group_missing", groups=("privacy", "register", "elements", "rounds"))
+    assert not bad, explain("48a", bad)
+    rig.dc(expect=0)                              # twin: a full DC puts all five groups back
+    released(rig.release(), "48a twin")
+    assert packet(rig) is not None, "48a twin: no packet"
+
+
+def test_48b_a_failed_group_reads_not_ok_for_release_though_ready_passed(tmp_path):
+    """@claim C-DDS-48 row 48b: 8 words of S-02 planted in notes.md after the grade: release exits 1, group_not_ok names privacy."""
+    rig = fresh(tmp_path, "bad")
+    rig.round1()
+    put(rig.p("docs/design/notes.md"), eight_words(rig.p(".truth/sources/S-02.txt")) + "\n")
+    full = rig.dc()
+    g = groups_of(rig)
+    assert full.rc == 1 and g["privacy"]["ok"] is False and g["register"]["ok"] and g["sources"]["ok"], \
+        "setup: full DC rc %s groups %r" % (full.rc, {k: v.get("ok") for k, v in g.items()})
+    ready = rig.ready(1)
+    assert ready.rc == 0, "setup: ready needs only register and sources: " + ready.brief()
+    rig.dc()                                      # the closing full DC: exit 1 (privacy), unread
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o, code="group_not_ok", groups=("privacy",))
+    assert not bad, explain("48b", bad)
+    twin = fresh(tmp_path, "twin")                # twin: the same flow with harmless words in notes.md
+    twin.round1()
+    put(twin.p("docs/design/notes.md"), twin.n.phrase() + "\n")
+    twin.finish(1)
+    released(twin.release(), "48b twin")
+
+
+def test_48c_one_changed_byte_of_the_round_page_reads_stale(tmp_path):
+    """@claim C-DDS-48 row 48c: one byte of r01-page.md changed: release exits 1, group_stale names rounds, no file."""
+    rig = fresh(tmp_path, "c")
+    rig.g4()
+    page = rig.p(".truth/design-rounds/r01-page.md")
+    assert page.is_file(), "setup: the round page does not exist"
+    keep = page.read_bytes()
+    flip_byte(page)
+    assert page.read_bytes() != keep, "setup: the byte did not change"
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o, code="group_stale", groups=("rounds",))
+    assert not bad, explain("48c", bad)
+    page.write_bytes(keep)                        # twin: the page bytes come back
+    released(rig.release(), "48c twin")
+
+
+def test_48d_a_design_doc_changed_after_ready_blocks_release(tmp_path):
+    """@claim C-DDS-48 row 48d: one byte of the design doc changed and a fresh full DC: release exits 1 and writes no file."""
+    rig = fresh(tmp_path, "d")
+    rig.g4()
+    doc = rig.p(DOC_REL)
+    keep = doc.read_bytes()
+    flip_byte(doc)
+    assert doc.read_bytes() != keep, "setup: the byte did not change"
+    rig.dc()                                      # exit 0 or 1: unread
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o)
+    assert not bad, explain("48d", bad)
+    doc.write_bytes(keep)                         # twin: the doc bytes come back and a full DC runs
+    rig.dc(expect=0)
+    released(rig.release(), "48d twin")
+
+
+def test_48e_a_failing_design_ready_row_blocks_release(tmp_path):
+    """@claim C-DDS-48 row 48e: in L the real gate driver appends a fail row on a one-input set: release exits 1, no file."""
+    rig = Rig(tmp_path, ledger=True)
+    rig.g1(); rig.g2(); rig.g3()
+    rig.g4()
+    drv = subprocess.run([sys.executable, "-I", str(rig.p("pipe/gate_phase.py")), "--repo", str(rig.R), "--slug", SLUG,
+                          "--stage", "design-ready", "--input", DOC_REL, "--", sys.executable, "-I", "-c",
+                          "import sys; sys.exit(1)"], capture_output=True, text=True, cwd=rig.R)
+    assert drv.returncode == 1 and stages(rig, "design-ready")[-1:] == ["fail"], \
+        "setup: the driver exited %s, statuses %r, stderr %r" % (drv.returncode, stages(rig, "design-ready"), drv.stderr[:200])
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o)
+    assert not bad, explain("48e", bad)
+    twin = Rig(tmp_path / "twin", ledger=True)    # twin: the same repo state without the fail row
+    twin.g1(); twin.g2(); twin.g3()
+    twin.g4()
+    released(twin.release(), "48e twin")
+
+
+def test_48f_no_ready_mark_gives_the_usage_triple(tmp_path):
+    """@claim C-DDS-48 row 48f: G4 with the mark deleted: release exits 2, prints nothing, one stderr line, no change."""
+    rig = fresh(tmp_path, "f")
+    rig.g4()
+    mark = rig.p(MARK_REL)
+    keep = mark.read_bytes()
+    mark.unlink()
+    before = rig.snap()
+    res = rig.release()
+    o = obs(res, before, rig.snap())
+    bad = JUDGES["j_usage"](o)
+    assert not bad, explain("48f", bad)
+    mark.write_bytes(keep)                        # twin: the mark bytes come back
+    twin = rig.release()
+    assert twin.rc == 0 and twin.answer is not None, "48f twin: " + twin.brief()
