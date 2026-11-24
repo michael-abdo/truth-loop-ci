@@ -1193,7 +1193,7 @@ def m_qc(*flags):
     return ["python3", "-I", S_M + "/qa_check.py", "--repo", R_M, "--slug", SLUG] + list(flags)
 
 
-def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None):
+def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None, report=None):
     """One conforming gate_phase.py command, in the form of the base workflow's relays."""
     t = ["python3", "-I", S_M + "/gate_phase.py", "--repo", R_M, "--slug", SLUG, "--stage", stage]
     if force:
@@ -1204,7 +1204,7 @@ def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None):
         t.append("--resume-only")
     if inspect:
         t += ["--inspection", "--model", inspect["model"], "--independent-of", inspect["by"], "--status", inspect["status"],
-              "--report-file", posixpath.join(R_M, QR_REL), "--expect-input-hash", inspect["hash"],
+              "--report-file", posixpath.join(R_M, report or QR_REL), "--expect-input-hash", inspect["hash"],
               "--expect-input-stamp", inspect["stamp"]]
     if tail:
         t += ["--"] + list(tail)
@@ -2254,3 +2254,595 @@ def test_c_stage_38b_the_stems_come_from_the_adapters_folder_without_readme(tmp_
     _drv_edit("Follow the adapter file", "Follow the Other-Driver adapter file")(mr)
     assert ban_facts(mr, stems=adapter_stems(None, folder=str(d)))["banned_hits"] == ["agent:other-driver"]
     assert ban_facts(model38(), stems=adapter_stems(None, folder=str(d)))["banned_hits"] == []
+
+
+# =====================================================================================================
+# C-STAGE-39  the four qa phases run in the spec's order, and any earlier stop ends the run before staging
+# =====================================================================================================
+M_FILES[K.World.DS] = b"design"  # the second input of the spec gate
+S_T = "@OUT@/plug/skills/truth-telling/scripts"
+FORMULA_ERR = "pipeline: dashboard: false needs a spec with no formula; the formula probe did not answer no_formulas"
+INSS_PROMPT = ("Use your maximum reasoning depth. You did NOT write this spec; inspect it (I2). Read the spec and the design, "
+               "then write your report to docs/inspections/acme-spec-inspection.md: the first line reads verdict: pass or "
+               "verdict: fail")
+INS_SS = [K.World.SP, K.World.DS]
+SPEC_TAIL = ["python3", "-I", S_M + "/spec_check.py", "--spec", K.World.SP, "--design", K.World.DS]
+TRUTH_PH = ("claim", "test", "review", "handoff")
+NAMES39A = ["spec", "spec-inspection", "qa-checks", "qa-checks-inspection", "dashboard-match", "staging", "mike-test"]
+ADDED39 = list(QSTAGES)
+STOPS39 = {"n_qcall_build": 0, "n_drv": 0, "n_gate_staging": 0, "n_mike_test_entries": 0}  # after any earlier stop
+NOQA39 = {"n_qcall_all": 0, "n_insq": 0, "n_new_entries": 0}  # a stop before the qa phases
+ORDER39 = ("head", "spec", "spec_ins", "qa", "dash", "truth", "staging")
+OFLAGS39 = ("spec", "dash", "truth")  # the flags PW0 reads
+WORLDS39 = {"a": {}, "b": {"truth": True}, "c1": {"dash": "live"}, "c2": {"dash": "canned"},
+            "c3": {"dash": "canned", "truth": True}, "d1": {"spec": "empty"}, "d2": {"spec": "nopf"},
+            "d3": {"spec": "empty", "dash": "live"}, "e": {"lint": "fail"}, "f1": {"ins": "fail"}, "f2": {"ins": "fail"},
+            "g0": {"build": "no_codebase_row"}, "gbr": {"build": "build_mismatch"}, "h": {"staging": "fail"}}
+
+
+class B39:
+    """One modelled world, built from the call forms of the base workflow and the order R-STAGE-29 gives. The flags of
+    `w` plant the world (a red lint, a refused build ...); `q` plants one fault of a B_f mutant; qa=False builds the
+    oracle (the same world with no qa phase)."""
+
+    def __init__(self, w, qa=True, **q):
+        self.w, self.qa, self.q = dict(w), qa, q
+        self.calls, self.rows, self.entries = [], [], []
+        self.stop = self.threw = self.owner = None
+
+    def add_row(self, stage, status, ins, **kw):
+        self.rows.append(m_row(stage, status, ins, **kw))
+        return 100 + len(self.rows) - 1
+
+    def entry(self, phase, rid=None, status=None, skipped=False, error=None):
+        self.entries.append(m_entry(phase, rid, status, skipped, error))
+
+    def go(self, stage):
+        """A red phase stops the run, unless the mutant lets it go on."""
+        if stage in self.q.get("go_on", ()):
+            return True
+        self.stop = stage
+        return False
+
+    def seg_head(self):
+        w = self.w
+        if w.get("dash", "false") != "false":
+            return True
+        empty = w.get("spec") == "empty"
+        if self.qa and self.q.get("qa_call_first"):
+            self.calls.append(m_relay(" ".join(m_qc("--lint")), "qa-checks"))
+        err = "zero_requirements: the spec holds no requirement" if empty else "no_formulas: no Formula: line in " + K.World.SP
+        self.calls.append(m_relay(" ".join(["python3", "-I", S_M + "/dashboard_match.py", "--spec", K.World.SP]), "formula-probe",
+                                  answer={"process_exit": 2, "ok": False, "exit": 2, "error": err}))
+        if empty:
+            self.threw = FORMULA_ERR
+            return False
+        return True
+
+    def seg_spec(self):
+        bad = self.w.get("spec", "ok") != "ok"
+        st = "fail" if bad else "pass"
+        self.calls.append(m_relay(m_gp("spec", INS_SS, SPEC_TAIL), "spec"))
+        self.entry("spec", self.add_row("spec", st, INS_SS), st)
+        return not bad or self.go("spec")
+
+    def seg_spec_ins(self):
+        self.calls += [m_relay(m_gp("spec-inspection", INS_SS, resume=True), "spec-inspection:resume"),
+                       m_agent(INSS_PROMPT, "spec-inspector", model="opus"),
+                       m_relay(m_gp("spec-inspection", INS_SS, inspect={"model": "opus", "by": "sonnet", "status": "pass",
+                                                                         "hash": H11, "stamp": T11}, report=SS_REL),
+                               "spec-inspection")]
+        self.entry("spec-inspection", self.add_row("spec-inspection", "pass", INS_SS, model="opus", checker="inspection"), "pass")
+        return True
+
+    def seg_qa(self):
+        if not self.qa:
+            return True
+        lint, ins = self.w.get("lint", "pass"), self.w.get("ins", "pass")
+        self.calls.append(m_relay(m_gp("qa-checks", INS2, resume=True), "qa-checks"))
+        rid = 10
+        if not self.q.get("qc_no_row"):
+            self.calls.append(m_relay(m_gp("qa-checks", INS2, m_qc("--lint")), "qa-checks"))
+            rid = self.add_row("qa-checks", lint, INS2, checker="qa_check")
+        self.entry("qa-checks", rid, lint)
+        if lint != "pass" and not self.go("qa-checks"):
+            return False
+        self.calls += [m_relay(m_gp("qa-checks-inspection", INS2, resume=True), "qa-checks-inspection"),
+                       m_agent(INSQ_PROMPT, "qa-inspector", model="opus"),
+                       m_relay(m_gp("qa-checks-inspection", INS2, inspect={"model": "opus", "by": "sonnet", "status": ins,
+                                                                            "hash": H11, "stamp": T11}), "qa-checks-inspection")]
+        self.entry("qa-checks-inspection", self.add_row("qa-checks-inspection", ins, INS2, model="opus", checker="inspection"), ins)
+        return ins == "pass" or self.go("qa-checks-inspection")
+
+    def seg_dash(self):
+        d = self.w.get("dash", "false")
+        if d == "false":
+            self.entry("dashboard-match", None, "not_run")
+            return True
+        sp = K.World.SP
+        self.calls.append(m_relay(" ".join(["python3", "-I", S_M + "/gate_phase.py", "--repo", R_M, "--slug", SLUG, "--stage",
+                                            "dashboard-match", "--force", "--input", sp, "--pin-input", sp, "--", "python3", "-I",
+                                            S_M + "/dashboard_match.py", "--spec", sp, "--max-age", "1"]), "dashboard-match"))
+        if d == "canned":
+            self.entry("dashboard-match", 704, "pass")
+            return True
+        self.entry("dashboard-match", self.add_row("dashboard-match", "fail", [sp], checker="dashboard_match"), "fail")
+        return self.go("dashboard-match")
+
+    def seg_truth(self):
+        if not self.w.get("truth"):
+            return True
+        for i, ph in enumerate(TRUTH_PH):
+            self.calls.append(m_relay(" ".join(["python3", "-I", S_T + "/truth_gate.py", "drive", ph, "--resume-only",
+                                                "--repo", R_M, "--slug", SLUG]), "truth:" + ph))
+            self.entry(ph, 505 + i, "pass", True)
+        return True
+
+    def seg_staging(self):
+        """The qa tail: build read, --build, the probe, the driver, the gate, prepare. It ends the run (a refusal, a red
+        row, or the wait for the owner), so it returns False whenever it ran."""
+        q, w = self.q, self.w
+        if not self.qa or ("tail_when" in q and not q["tail_when"](w)):
+            return True
+        build, st = w.get("build"), w.get("staging", "pass")
+        ins_s = [K.World.CF, K.World.BJ, K.World.RJ, K.World.EJ]
+        step = {"brd": m_agent(BRD38, "build-read"), "bld": m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"),
+                "drv": m_agent(DRV38, "driver")}
+        seq = q.get("staging_order", ("brd", "bld"))
+        self.calls += [step[x] for x in seq]
+        gate = m_relay(m_gp("staging", ins_s, m_qc("--ring", "1"), force=True), "staging")
+        if build:
+            if q.get("gate_after_refusal"):
+                self.calls.append(gate)
+            if q.get("swallow_refusal"):
+                self.entry("staging", None, "pass", error="build refused: " + build)
+                self.entry("mike-test", error="waiting_for_owner")
+                self.stop, self.owner = "mike-test", OWNER_M
+            else:
+                self.entry("staging", None, None, error="build refused: " + build)
+                self.stop = "staging"
+            return False
+        self.calls.append(m_relay(m_gp("staging", ins_s, resume=True), "staging"))
+        if "drv" not in seq:
+            self.calls.append(step["drv"])
+        no_row = q.get("staging_no_row")
+        if not no_row:
+            self.calls.append(gate)
+        self.entry("staging", 12 if no_row else self.add_row("staging", st, ins_s), st)
+        mike = m_entry("mike-test", error="waiting_for_owner")
+        prepare = m_relay(" ".join(["python3", "-I", S_M + "/qa_owner.py", "prepare", "--repo", R_M, "--slug", SLUG]), "owner")
+        if st != "pass":
+            if q.get("prepare_on_red"):
+                self.calls.append(prepare)
+                self.owner = OWNER_M
+            if q.get("mike_test_after_red"):
+                self.entries.append(mike)
+            self.stop = "mike-test" if q.get("mike_test_after_red") else "staging"
+            return False
+        self.calls.append(prepare)
+        self.owner = OWNER_M
+        self.entries.insert(len(self.entries) - 1, mike) if q.get("mike_test_first") else self.entries.append(mike)
+        self.stop = "mike-test"
+        return False
+
+    def finish(self):
+        for name in self.q.get("order", ORDER39):
+            if not getattr(self, "seg_" + name)():
+                break
+        mr = MRun(self.calls, self.entries, self.stop, dict(M_FILES), self.rows)
+        ret = mr.rec["returned"]
+        ret["models"] = {"inspector": "opus", "author": "sonnet"}
+        if self.threw:
+            mr.rec.update(returned=None, threw=self.threw, threw_name="Error")
+            return mr
+        if self.owner is not None:
+            ret["owner_list"] = self.owner
+        q = self.q
+        for e in ret["phases"]:
+            if q.get("entry_extra_key") and e["phase"] == "staging":
+                e["detail"] = "x"
+            if q.get("entry_missing_key") and e["phase"] == "mike-test":
+                del e["error"]
+            if q.get("misspell") and e["phase"] == "qa-checks-inspection":
+                e["phase"] = "qa-check-inspection"
+        if q.get("ret_extra_key"):
+            ret["qa"] = {"commit": COMMIT}
+        return mr
+
+
+def oracle39(name):
+    """O of a world: the same world as PW0 runs it (no qa phase, no qa flag)."""
+    return B39({k: v for k, v in WORLDS39[name].items() if k in OFLAGS39}, qa=False).finish()
+
+
+def model39(name, others=False, **q):
+    """The run a conforming PW leaves in world `name`, beside its oracle (`.oracle`), the NOQA twin (`.noqa`) and, for
+    39i, the runs of every other world (`.others`)."""
+    mr = B39(WORLDS39[name], **q).finish()
+    mr.tag, mr.oracle, mr.noqa = name, oracle39(name), oracle39("a")
+    if others:
+        mr.others = []
+        for n in WORLDS39:
+            if n != name:
+                o = B39(WORLDS39[n]).finish()
+                o.tag = n
+                mr.others.append((n, o))
+    return mr
+
+
+# the faults of the B_f list (and the Violation line), as flags of the builder
+MQ39 = {"qa-phases-after-dashboard-match": {"order": ("head", "spec", "spec_ins", "dash", "qa", "truth", "staging")},
+        "qa-tail-in-has-truth-only": {"tail_when": lambda w: bool(w.get("truth"))},
+        "qa-tail-in-dashboard-false-only": {"tail_when": lambda w: w.get("dash", "false") == "false"},
+        "qa-tail-skipped-with-truth": {"tail_when": lambda w: not w.get("truth")},
+        "staging-before-truth-phases": {"order": ("head", "spec", "spec_ins", "qa", "dash", "staging", "truth")},
+        "staging-after-red-qa-checks": {"go_on": ("qa-checks",)},
+        "staging-after-red-inspection": {"go_on": ("qa-checks-inspection",)},
+        "staging-after-red-dashboard-match": {"go_on": ("dashboard-match",)},
+        "qa-after-red-spec": {"go_on": ("spec",)},
+        "build-after-driver": {"staging_order": ("brd", "drv", "bld")},
+        "build-before-build-read": {"staging_order": ("bld", "brd")},
+        "driver-before-build-read": {"staging_order": ("drv", "brd", "bld")},
+        "refusal-swallowed-into-pass": {"swallow_refusal": True},
+        "staging-gate-after-refusal": {"gate_after_refusal": True},
+        "prepare-after-red-staging": {"prepare_on_red": True},
+        "mike-test-after-red-staging": {"mike_test_after_red": True},
+        "extra-key-in-entry": {"entry_extra_key": True},
+        "entry-key-missing": {"entry_missing_key": True},
+        "extra-key-in-result": {"ret_extra_key": True},
+        "mike-test-before-staging": {"mike_test_first": True},
+        "misspelled-phase-name": {"misspell": True},
+        "staging-pass-with-no-row": {"staging_no_row": True},
+        "qa-checks-pass-with-no-row": {"qc_no_row": True},
+        "qa-call-before-formula-probe": {"qa_call_first": True}}
+MUTANTS39 = sorted(MQ39)
+
+
+# ---- the facts of claim 39, read from a live Run and from a modelled one alike
+def tup39(e):
+    """An entry on the four keys the claim compares (row_id aside)."""
+    return [e.get("phase"), e.get("status"), e.get("skipped"), e.get("error")]
+
+
+def gate_order(run):
+    """The --stage values of the gate_phase.py relays that are no probe, in CALLS order (GATE of 1.9)."""
+    out = []
+    for c in run.CALLS:
+        if run.is_relay(c):
+            t = run.tok(c)
+            head = t[:t.index("--")] if "--" in t else t
+            if run.has_script(head, "gate_phase.py") and "--resume-only" not in head:
+                out += [head[i + 1] for i in range(len(head) - 1) if head[i] == "--stage"]
+    return out
+
+
+def order_facts(run):
+    """Inside staging: BRD first, QCALL(--build) second, DRV last (the first BRD step against the first build call)."""
+    at = {id(c): i for i, c in enumerate(run.CALLS)}
+    brd, bld, drv = ([at[id(c)] for c in xs] for xs in (run.BRD(), run.QCALL("--build"), run.DRV()))
+    return {"brd_lt_build": bool(brd and bld) and min(brd) < min(bld), "build_lt_drv": bool(bld and drv) and max(bld) < min(drv)}
+
+
+def row_ok39(run, stage):
+    """The stage's one entry names the one new ledger row of that stage."""
+    e, rows = run.entry(stage), run.new_rows(stage)
+    return e is not None and len(rows) == 1 and e.get("row_id") == rows[0]["id"]
+
+
+def facts39(run):
+    o = run.oracle
+    on, names = o.entry_names(), run.entry_names()
+    kt, ot = [tup39(e) for e in run.entries if e.get("phase") in on], [tup39(e) for e in o.entries]
+    want = []
+    for n in on:
+        want.append(n)
+        if n == "spec-inspection":
+            want += ["qa-checks", "qa-checks-inspection"]
+    want += ["staging", "mike-test"]
+    ol = (run.RET or {}).get("owner_list")
+    f = {"stopped_at": run.stopped_at, "oracle_stopped_at": o.stopped_at, "names": names,
+         "added_names": [n for n in names if n not in on],
+         "vs_oracle": "equal" if kt == ot else "differs",
+         "vs_oracle_prefix": "equal" if kt and kt == ot[:len(kt)] else "differs", "names_vs_oracle": names == want,
+         "gate_order": gate_order(run), "n_qcall_build": len(run.QCALL("--build")),
+         "n_qcall_all": len([c for c in run.CALLS if run.is_relay(c) and run.has_script(run.tok(c), "qa_check.py")]),
+         "n_insq": len(run.INSQ()), "n_drv": len(run.DRV()), "n_brd": len(run.BRD()), "n_gate_staging": len(run.GATE("staging")),
+         "n_qocall_prepare": len(run.QOCALL("prepare")), "n_new_entries": len([n for n in names if n in QSTAGES]),
+         "ret_null": run.RET is None, "owner_list_is_str": isinstance(ol, str),
+         "threw_same_as_oracle": run.threw is not None and run.threw == o.threw and run.threw_name == o.threw_name,
+         "staging_is_pass": (run.entry("staging") or {}).get("status") == "pass"}
+    f.update(order_facts(run))
+    for name in ("spec", "qa-checks", "qa-checks-inspection", "dashboard-match", "staging", "mike-test"):
+        f.update(entry_facts(run, name))
+    for stage in ("qa-checks", "qa-checks-inspection", "staging"):
+        k = stage.replace("-", "_")
+        f["delta_" + k] = run.delta(stage)
+        f[k + "_row_ok"] = row_ok39(run, stage)
+    return f
+
+
+def facts39i(run):
+    """39i: the result's keys against the NOQA twin's, and the keys of every entry of every world."""
+    r, n = run.RET or {}, run.noqa.RET or {}
+    bad, count = [], 0
+    for tag, rn in [(run.tag, run)] + list(run.others):
+        for e in rn.entries:
+            count += 1
+            if sorted(e) != ENTRY_KEYS:
+                bad.append("%s:%s:%s" % (tag, e.get("phase"), ",".join(sorted(e))))
+    on = run.noqa.entry_names()
+    return {"ret_extra": sorted(set(r) - set(n)), "ret_missing": sorted(set(n) - set(r)),
+            "slug_eq": r.get("slug") == n.get("slug"), "spec_eq": r.get("spec") == n.get("spec"),
+            "models_eq": "models" in r and r.get("models") == n.get("models"),
+            "added_names": [x for x in run.entry_names() if x not in on], "bad_entry_keys": bad,
+            "n_worlds": 1 + len(run.others), "n_entries_checked": count}
+
+
+def exp39(row):
+    if row == "a":
+        return {"eq": {"stopped_at": "mike-test", "names": NAMES39A, "dashboard_match_status": "not_run",
+                       "mike_test_error": "waiting_for_owner", "vs_oracle": "equal", "added_names": ADDED39,
+                       "qa_checks_status": "pass", "qa_checks_inspection_status": "pass", "staging_status": "pass",
+                       "delta_qa_checks": 1, "delta_qa_checks_inspection": 1, "delta_staging": 1},
+                "true": ["qa_checks_row_ok", "qa_checks_inspection_row_ok", "staging_row_ok"],
+                "order": {"gate_order": ["spec", "spec-inspection", "qa-checks", "qa-checks-inspection", "staging"]}}
+    if row == "order":
+        return {"true": ["brd_lt_build", "build_lt_drv"], "ge": {"n_brd": 1, "n_qcall_build": 1, "n_drv": 1}}
+    if row == "b":
+        return {"eq": {"stopped_at": "mike-test", "vs_oracle": "equal", "added_names": ADDED39}, "true": ["names_vs_oracle"],
+                "has": {"names": list(TRUTH_PH)}}
+    if row == "c1":
+        return {"eq": dict(STOPS39, stopped_at="dashboard-match", dashboard_match_status="fail", vs_oracle="equal",
+                           n_staging_entries=0,
+                           names=["spec", "spec-inspection", "qa-checks", "qa-checks-inspection", "dashboard-match"])}
+    if row == "c2":
+        return {"eq": {"stopped_at": "mike-test", "names": NAMES39A, "dashboard_match_status": "pass", "vs_oracle": "equal",
+                       "added_names": ADDED39}, "true": ["names_vs_oracle"]}
+    if row == "c3":
+        return {"eq": {"stopped_at": "mike-test", "dashboard_match_status": "pass", "vs_oracle": "equal", "added_names": ADDED39},
+                "true": ["names_vs_oracle"], "has": {"names": list(TRUTH_PH)}}
+    if row == "d1":
+        return {"eq": dict(NOQA39), "true": ["ret_null", "threw_same_as_oracle"]}
+    if row in ("d2", "d3"):
+        return {"eq": dict(NOQA39, stopped_at="spec", oracle_stopped_at="spec", names=["spec"], spec_status="fail",
+                           vs_oracle="equal")}
+    if row == "e":
+        return {"eq": dict(STOPS39, stopped_at="qa-checks", names=["spec", "spec-inspection", "qa-checks"],
+                           qa_checks_status="fail", n_qa_checks_inspection_entries=0, n_insq=0, delta_qa_checks=1,
+                           n_staging_entries=0, vs_oracle_prefix="equal"), "true": ["qa_checks_row_ok"]}
+    if row == "f":
+        return {"eq": dict(STOPS39, stopped_at="qa-checks-inspection", qa_checks_status="pass",
+                           qa_checks_inspection_status="fail",
+                           names=["spec", "spec-inspection", "qa-checks", "qa-checks-inspection"]), "ge": {"n_insq": 1}}
+    if row in ("g0", "gbr"):
+        return {"eq": {"stopped_at": "staging", "staging_row_id": None, "delta_staging": 0, "n_drv": 0, "n_gate_staging": 0,
+                       "n_mike_test_entries": 0, "n_staging_entries": 1},
+                "has": {"staging_error": ["no_codebase_row" if row == "g0" else "build_mismatch"]},
+                "false": ["staging_is_pass"], "ge": {"n_qcall_build": 1}}
+    if row == "h":
+        return {"eq": {"stopped_at": "staging", "staging_status": "fail", "delta_staging": 1, "n_mike_test_entries": 0,
+                       "n_qocall_prepare": 0}, "true": ["staging_row_ok"], "false": ["owner_list_is_str"]}
+    return {"eq": {"ret_extra": ["owner_list"], "ret_missing": [], "bad_entry_keys": [], "added_names": ADDED39},
+            "true": ["slug_eq", "spec_eq", "models_eq"], "ge": {"n_worlds": 14, "n_entries_checked": 60}}
+
+
+def Qm(world, **q):
+    return _become(lambda: model39(world, **q))
+
+
+def _c39():
+    def mu(world, *names, **kw):
+        return [(n, Qm(world, **dict(MQ39[n], **kw))) for n in names]
+
+    rows = [MR("39a", exp39("a"), lambda: model39("a"), facts39,
+               mu("a", "qa-phases-after-dashboard-match", "qa-tail-in-has-truth-only", "mike-test-before-staging",
+                  "misspelled-phase-name", "staging-pass-with-no-row", "qa-checks-pass-with-no-row")),
+            MR("39a-order", exp39("order"), lambda: model39("a"), facts39,
+               mu("a", "build-after-driver", "build-before-build-read", "driver-before-build-read")),
+            MR("39b", exp39("b"), lambda: model39("b"), facts39,
+               mu("b", "staging-before-truth-phases", "qa-tail-skipped-with-truth", "qa-phases-after-dashboard-match",
+                  "mike-test-before-staging", "misspelled-phase-name")),
+            MR("39c1", exp39("c1"), lambda: model39("c1"), facts39,
+               mu("c1", "qa-phases-after-dashboard-match", "staging-after-red-dashboard-match", "misspelled-phase-name")),
+            MR("39c2", exp39("c2"), lambda: model39("c2"), facts39,
+               mu("c2", "qa-tail-in-has-truth-only", "qa-tail-in-dashboard-false-only", "qa-phases-after-dashboard-match",
+                  "mike-test-before-staging")),
+            MR("39c3", exp39("c3"), lambda: model39("c3"), facts39,
+               mu("c3", "qa-tail-in-dashboard-false-only", "qa-tail-skipped-with-truth", "staging-before-truth-phases")),
+            MR("39d1", exp39("d1"), lambda: model39("d1"), facts39, mu("d1", "qa-call-before-formula-probe")),
+            MR("39d2", exp39("d2"), lambda: model39("d2"), facts39, mu("d2", "qa-after-red-spec")),
+            MR("39d3", exp39("d3"), lambda: model39("d3"), facts39, mu("d3", "qa-after-red-spec")),
+            MR("39e", exp39("e"), lambda: model39("e"), facts39, mu("e", "staging-after-red-qa-checks")),
+            MR("39f", exp39("f"), lambda: model39("f1"), facts39, mu("f1", "staging-after-red-inspection")),
+            MR("39g0", exp39("g0"), lambda: model39("g0"), facts39,
+               mu("g0", "build-after-driver", "driver-before-build-read", "refusal-swallowed-into-pass",
+                  "staging-gate-after-refusal")),
+            MR("39gbr", exp39("gbr"), lambda: model39("gbr"), facts39,
+               mu("gbr", "build-after-driver", "refusal-swallowed-into-pass", "staging-gate-after-refusal")),
+            MR("39h", exp39("h"), lambda: model39("h"), facts39,
+               mu("h", "prepare-after-red-staging", "mike-test-after-red-staging")),
+            MR("39i", exp39("i"), lambda: model39("a", others=True), facts39i,
+               mu("a", "extra-key-in-entry", "entry-key-missing", "extra-key-in-result", "misspelled-phase-name", others=True))]
+    return SC("C-STAGE-39", MUTANTS39, rows)
+
+
+SCEN["C-STAGE-39"] = _c39()
+
+
+# ---- live: one W-live run per world and one PW0 oracle run per world, shared by the tests that read them
+NOPF39 = "\n".join(l for l in K.SPEC_A.split("\n") if not l.startswith("Pass/fail:"))
+RED_LINT39 = K.SPEC_A.replace("Pass/fail: the order page total reads 120.00",
+                              "Pass/fail: the order page total reads 120.00 (edited)")
+
+
+def _sp39(text):
+    def setup(case):
+        case.w.write(case.w.SP, text)
+    return setup
+
+
+def _repo0(case):
+    """REPO0 of 0.2: the recipe without the codebase seed (the ledger starts empty, row ids start at 1)."""
+    case.w.lg("init")
+
+
+# world -> (over, modes, dash_ok, setup, world_kw)
+LIVE39 = {"a": ({}, {}, False, None, {}),
+          "b": ({"truth": "A"}, {}, False, None, {}),
+          "c1": ({"dashboard": True}, {}, False, None, {}),
+          "c2": ({"dashboard": True}, {}, True, None, {}),
+          "c3": ({"dashboard": True, "truth": "A"}, {}, True, None, {}),
+          "d1": ({}, {}, False, _sp39(""), {}),
+          "d2": ({}, {}, False, _sp39(NOPF39), {}),
+          "d3": ({"dashboard": True}, {}, False, _sp39(""), {}),
+          "e": ({}, {}, False, _sp39(RED_LINT39), {}),
+          "f1": ({}, {"qa": "omit-fail"}, False, None, {}),
+          "f2": ({}, {"qa": "bad-02"}, False, None, {}),
+          "g0": ({}, {}, False, _repo0, {"ledger": False}),
+          "gbr": ({}, {"br": "other"}, False, None, {}),
+          "h": ({}, {"drv": "one-expect-fail"}, False, None, {})}
+OWN_ORACLE39 = ("a", "b", "c1", "c2", "c3", "d1", "d2", "d3")  # the other worlds share a's O (PW0 ignores their edit and modes)
+
+
+def _case39(factory, prefix, tag):
+    wk = LIVE39[tag][4]
+    case = Case(factory.mktemp(prefix + tag), prefix + tag, **wk)
+    if LIVE39[tag][3]:
+        LIVE39[tag][3](case)
+    return case
+
+
+def oracle39_live(factory, tag):
+    """O of 1.9 for the world `tag`: PW0's own run (git show of the base text) with the same args minus qa."""
+    own = tag if tag in OWN_ORACLE39 else "a"
+    key = json.dumps(["39-oracle", own])
+    if key not in _SHARED:
+        over, modes, dash_ok = LIVE39[own][:3]
+        o = _case39(factory, "o39", own).run(over=dict(over, qa=ABSENT), modes=modes, text=pw0_text(), dash_ok=dash_ok)
+        assert_run_clean(o)
+        _SHARED[key] = o
+    return _SHARED[key]
+
+
+def live39(factory, tag):
+    key = json.dumps(["39", tag])
+    if key not in _SHARED:
+        over, modes, dash_ok = LIVE39[tag][:3]
+        run = _case39(factory, "w39", tag).run(over=over, modes=modes, dash_ok=dash_ok)
+        assert_run_clean(run)
+        run.tag = tag
+        run.oracle = oracle39_live(factory, tag)
+        _SHARED[key] = run
+    return _SHARED[key]
+
+
+def noqa39_live(factory):
+    """NOQA of 1.9: the code under test with the qa arg absent, on a fresh REPO."""
+    key = json.dumps(["39-noqa"])
+    if key not in _SHARED:
+        run = _case39(factory, "n39", "a").run(over={"qa": ABSENT})
+        assert_run_clean(run)
+        _SHARED[key] = run
+    return _SHARED[key]
+
+
+def live39i(factory):
+    a = live39(factory, "a")
+    a.noqa = noqa39_live(factory)
+    a.others = [(t, live39(factory, t)) for t in sorted(LIVE39) if t != "a"]
+    return a
+
+
+def test_c_stage_39_the_world_tables_name_the_same_worlds():
+    """@claim C-STAGE-39 the live worlds and the modelled worlds carry the same names, so the stored data and the live
+    tests read one set of scenarios."""
+    assert sorted(LIVE39) == sorted(WORLDS39)
+    assert set(OWN_ORACLE39) <= set(LIVE39)
+
+
+def test_c_stage_39a_the_defaults_run_the_four_phases_in_the_specs_order(tmp_path_factory):
+    """@claim C-STAGE-39 the defaults (tier A, dashboard false, no truth) give seven entries: spec, spec-inspection,
+    qa-checks, qa-checks-inspection, dashboard-match (not_run), staging, mike-test; stopped_at mike-test with error
+    waiting_for_owner; the gate calls run in order spec, spec-inspection, qa-checks, qa-checks-inspection, staging; one
+    new row each for qa-checks, qa-checks-inspection and staging, and each pass entry names its own row; the entries
+    that PW0 shows hold the same phase, status, skipped and error; the added entries read exactly the four qa names."""
+    check_row("39a", exp39("a"), live39(tmp_path_factory, "a"), facts39)
+
+
+def test_c_stage_39a_inside_staging_the_build_read_comes_first_then_build_then_the_driver(tmp_path_factory):
+    """@claim C-STAGE-39 on 39a's run the build-read step comes before the --build call, which comes before the driver
+    step (the first BRD call against the first --build call; the last --build call against the first driver call)."""
+    check_row("39a-order", exp39("order"), live39(tmp_path_factory, "a"), facts39)
+
+
+def test_c_stage_39b_with_truth_staging_follows_the_last_truth_entry(tmp_path_factory):
+    """@claim C-STAGE-39 truth TRUTH_A (the W-live fake answers every truth probe with a resume hit): the entries read
+    O's entries in order with qa-checks and qa-checks-inspection right after spec-inspection and staging, mike-test
+    after the last truth entry; stopped_at mike-test; the filtered entries equal O's."""
+    check_row("39b", exp39("b"), live39(tmp_path_factory, "b"), facts39)
+
+
+@pytest.mark.parametrize("tag", ["c1", "c2", "c3"])
+def test_c_stage_39c_the_dashboard_arg_moves_nothing_but_a_red_dashboard_stops_before_staging(tmp_path_factory, tag):
+    """@claim C-STAGE-39 dashboard true. c1: the live checker on SPEC_A answers exit 2 no_formulas, the dashboard-match
+    row reads fail, stopped_at dashboard-match, the four earlier entries stand, and no --build call, no driver step,
+    no staging gate and no staging or mike-test entry follow. c2: DASH_OK (a canned pass) with no truth gives
+    mike-test. c3: DASH_OK with TRUTH_A gives the same, with staging after the truth entries."""
+    check_row("39" + tag, exp39(tag), live39(tmp_path_factory, tag), facts39)
+
+
+def test_c_stage_39d_i_an_emptied_spec_ends_the_qa_run_exactly_as_it_ends_the_base_run(tmp_path_factory):
+    """@claim C-STAGE-39 SP emptied before the run, dashboard false (the default). The claims doc says stopped_at spec,
+    but with dashboard false the formula probe meets zero_requirements (not no_formulas) and PW0 throws before any spec
+    gate (measured on PW0: RET null, one call). The row reads what the claim means: the qa run ends the way O ends
+    (same throw, same message), no qa call, no qa-inspector step and no qa entry. Doc defect flagged in the report."""
+    check_row("39d1", exp39("d1"), live39(tmp_path_factory, "d1"), facts39)
+
+
+@pytest.mark.parametrize("tag", ["d2", "d3"])
+def test_c_stage_39d_ii_a_spec_stop_ends_the_run_with_no_qa_call_and_no_qa_entry(tmp_path_factory, tag):
+    """@claim C-STAGE-39 a spec gate that reads fail ends the qa run as it ends O: stopped_at spec, the one spec entry
+    equal to O's, no qa entry, no qa_check.py call, no qa-inspector step. d2 = NOPF (no Pass/fail line), dashboard false;
+    d3 = SP emptied, dashboard true (the doc's literal emptied SP, where the probe never runs)."""
+    check_row("39" + tag, exp39(tag), live39(tmp_path_factory, tag), facts39)
+
+
+def test_c_stage_39e_a_red_qa_checks_row_stops_the_run_there(tmp_path_factory):
+    """@claim C-STAGE-39 RED_LINT: stopped_at qa-checks; the qa-checks entry reads fail with a row_id that names its
+    row (one new row); no qa-checks-inspection entry and no inspector step; no --build call, no driver step, no staging
+    gate, no staging or mike-test entry. The entries that O shows are a prefix of O's (the run stops before O's later
+    ones; the doc says "equals O's phases", read here as the prefix for a stopped run)."""
+    check_row("39e", exp39("e"), live39(tmp_path_factory, "e"), facts39)
+
+
+@pytest.mark.parametrize("tag", ["f1", "f2"])
+def test_c_stage_39f_a_red_inspection_row_stops_the_run_there(tmp_path_factory, tag):
+    """@claim C-STAGE-39 modes.qa omit-fail (f1) and bad-02 (f2): the inspection row reads fail; stopped_at
+    qa-checks-inspection; its entry reads fail, the qa-checks entry reads pass; no --build call, no driver step, no
+    staging gate, no staging or mike-test entry."""
+    check_row("39" + tag, exp39("f"), live39(tmp_path_factory, tag), facts39)
+
+
+@pytest.mark.parametrize("tag", ["g0", "gbr"])
+def test_c_stage_39g_a_refused_build_ends_the_run_at_staging_with_no_row(tmp_path_factory, tag):
+    """@claim C-STAGE-39 g0 = REPO0 (no codebase row): the --build call refuses no_codebase_row. gbr = the seed with
+    modes.br other: the refusal reads build_mismatch. Either way stopped_at staging, one staging entry whose row_id is
+    null and whose error holds the reason word, no staging row, no driver step, no staging gate, no mike-test entry,
+    and the staging entry does not read pass."""
+    check_row("39" + tag, exp39(tag), live39(tmp_path_factory, tag), facts39)
+
+
+def test_c_stage_39h_a_red_staging_row_stops_the_run_and_the_owner_receives_nothing(tmp_path_factory):
+    """@claim C-STAGE-39 modes.drv one-expect-fail: the staging row reads fail; stopped_at staging; the staging entry
+    reads fail and names its one new row; no mike-test entry; no qa_owner.py prepare call; owner_list does not read as
+    a string."""
+    check_row("39h", exp39("h"), live39(tmp_path_factory, "h"), facts39)
+
+
+def test_c_stage_39i_the_qa_arg_adds_the_owner_list_and_the_four_entries_and_changes_no_other_key(tmp_path_factory):
+    """@claim C-STAGE-39 over 39a's run and its NOQA twin (the code under test with the qa arg absent): the result gains
+    the key owner_list and loses none; slug, spec and models equal the twin's; the added entries read the four qa names;
+    every entry of every run of the fourteen worlds holds exactly the keys phase, row_id, status, skipped and error.
+    The pin reads the predicate's "adds the key owner_list" (stronger than the row's "subset of"); today the base ignores
+    qa, so the key stays absent and the row reads red."""
+    check_row("39i", exp39("i"), live39i(tmp_path_factory), facts39i)
