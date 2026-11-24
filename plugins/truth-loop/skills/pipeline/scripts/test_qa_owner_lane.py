@@ -16,6 +16,7 @@ scenario. They hold at base and read GREEN: they exercise the verdicts, never th
 Run:   nice -n 19 python3 -m pytest -q test_qa_owner_lane.py -p no:cacheprovider --basetemp=<dir>
 Regen: python3 test_qa_owner_lane.py --regen
 """
+import ast
 import datetime
 import hashlib
 import inspect
@@ -869,10 +870,12 @@ def _c31():
             rows.append(refuse("31k-" + name, code, one3, argv, cut_back,
                                *([rec] if name in ("31a-ok", "31f-other", "31h-zeros") else []), repeat=True))
 
-    only = {"ok": [rec, code_not_first, argparse_choices, mt_made], "Pass": [records("answer_lowercased")],
+    only = {"ok": [rec, code_not_first, argparse_choices, mt_made], "title-case": [records("answer_lowercased")],
             "pass-space": [records("answer_stripped")]}
-    for tag, ans in (("ok", "ok"), ("Pass", "Pass"), ("yes", "yes"), ("PASS", "PASS"), ("pass-space", "pass "),
-                     ("empty", "")):
+    # a row name stays lowercase: the engine makes one folder per name, and a file system that ignores case would
+    # give two names that differ only in case one folder
+    for tag, ans in (("ok", "ok"), ("title-case", "Pass"), ("yes", "yes"), ("all-caps", "PASS"),
+                     ("pass-space", "pass "), ("empty", "")):
         add("31a-" + tag, "bad_answer", set31, pick(answer=ans), *only.get(tag, []), k=True)
     absent = records("no_note_tests_absence_only", "fail")
     add("31b-no-note", "no_note", set31, pick(answer="fail"), recf)
@@ -1648,6 +1651,167 @@ def test_claim_31_codes_stand_in_the_docs_order_and_each_row_expects_the_code_th
     for r, b in swapped:
         later = K31[max(K31.index(_row31_code(r)) + 1, K31.index("unknown_id"))]
         assert b["obs"]["rc"] == 2 and b["obs"]["out"].split()[0] == later, (r["name"], b["obs"]["out"])
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Static resolution of the stored rows. At base the live tests stop at K.need, so a typo in a step kind, an act kind,
+# a word count, a placeholder, a world key or a driver mode would stay hidden until QO and QC exist, and then read as
+# a false red. These guards resolve every name of every stored row against the harness today, never running QO.
+# ---------------------------------------------------------------------------------------------------------
+ROW_KEYS = {"name", "act", "exp", "setup", "good", "bad", "world", "snap", "ignore", "absent_path"}  # what exec_row reads
+ROW_NEEDS = {"name", "act", "exp", "good", "bad"}
+ENGINE_STEP_KINDS = set(re.findall(r'kind == "(\w+)"', inspect.getsource(P.step)))
+ENGINE_ACT_KINDS = set(re.findall(r'kind == "(\w+)"', inspect.getsource(P.act_obs)))
+ENGINE_STEP_ARGS = {"cf": (1, 1), "write": (2, 2), "build": (0, 1), "driver": (1, 2), "p3": (0, 0)}  # P.step's words (lo, hi)
+FILLS_ITSELF = {"write": (1,), "rm": (0,), "append": (1,)}  # the setup words a step fills (the engine fills none of a setup)
+LH_ACTS = ("qox", "qoxr", "rec", "recb")  # the acts that fill @LH@ in their argv from the PREP of the setup
+PLACEHOLDER = re.compile(r"@[A-Z][A-Z0-9_]*(?::[A-Z0-9_]+)?@")
+# what a setup step leaves for the next ones: BJ, RJ with EJ, a passing staging row, the PREP hash, MT
+LEAVES = {"bj": {"build", "g1", "b2"}, "rj": {"driver", "g1"}, "green": {"g1", "hpr"}, "lh": {"prep", "p3"},
+          "mt": {"pick", "p3", "hl"}}
+NEEDS = {"driver": ("bj",), "gsx": ("rj",), "hpr": ("bj", "rj"), "prep": ("green",), "p3": ("green",), "pick": ("lh",),
+         "mtedit": ("mt",)}
+FILE_NEEDS = {K.World.BJ: "bj", K.World.RJ: "rj", K.World.EJ: "rj"}  # `rm` and `append` name a file an earlier step made
+
+
+def _strings(x):
+    """Every string of a nested list, tuple or dict (keys and values)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield from _strings(k)
+            yield from _strings(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from _strings(v)
+
+
+def _holds(x):
+    """The placeholders (`@LH@`, `@PIN:CH1@` ...) a nested value names."""
+    return [m for s in _strings(x) for m in PLACEHOLDER.findall(s)]
+
+
+def _binds(fn, *args, **kw):
+    """True when `fn(*args, **kw)` fits fn's signature (the call itself never runs)."""
+    try:
+        inspect.signature(fn).bind(*args, **kw)
+    except TypeError:
+        return False
+    return True
+
+
+def test_every_stored_row_names_only_steps_acts_placeholders_and_worlds_the_harness_resolves():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    every row resolves before any tool exists: each setup step names a step of this lane or one of the five engine steps
+    with the number of words the handler takes; each act names an act of this lane or an engine act; a lane handler
+    never hides an engine one but `prep`; a placeholder is one the engine or the lane fills (`@LH@` only in an act that
+    fills it, after a PREP of the setup); the world binds to K.make_world; no step reads a file or a hash that no
+    earlier step left; each row name carries its claim number, uses lowercase letters, digits and hyphens only (one folder
+    per name on a file system that ignores case) and stands once; every step and act of the lane has a row."""
+    assert ENGINE_STEP_KINDS >= set(ENGINE_STEP_ARGS) and ENGINE_ACT_KINDS >= {"qo", "qor"}, (ENGINE_STEP_KINDS, ENGINE_ACT_KINDS)
+    assert not set(XACTS) & ENGINE_ACT_KINDS, "a lane act hides an engine act: %s" % sorted(set(XACTS) & ENGINE_ACT_KINDS)
+    assert set(XSTEPS) & ENGINE_STEP_KINDS == {"prep"}, sorted(set(XSTEPS) & ENGINE_STEP_KINDS)  # the one deliberate overlap
+    steps_used, acts_used = set(), set()
+    for n in CLAIMS:
+        names = set()
+        for r in SCEN[_claim(n)]["rows"]:
+            name, act = r["name"], r["act"]
+            assert set(r) <= ROW_KEYS and ROW_NEEDS <= set(r), (name, sorted(set(r) ^ ROW_KEYS))
+            m = re.fullmatch(r"(\d\d)([a-z])[a-z0-9-]*", name)
+            assert m and int(m.group(1)) == n and name not in names, name
+            names.add(name)  # lowercase only: the engine makes one folder per name (a file system may ignore case)
+            assert _binds(K.make_world, "base", **P.world_kwargs(r.get("world", {}))), (name, r.get("world"))
+            have = set()
+            for st in r.get("setup", []):
+                assert isinstance(st, list) and st and isinstance(st[0], str), (name, st)
+                kind, words = st[0], st[1:]
+                steps_used.add(kind)
+                if kind in XSTEPS:
+                    assert _binds(XSTEPS[kind], object(), *words), (name, "the step of this lane takes other words", st)
+                else:
+                    assert kind in ENGINE_STEP_ARGS, (name, "no step of this lane, no engine step it vetted", st)
+                    assert ENGINE_STEP_ARGS[kind][0] <= len(words) <= ENGINE_STEP_ARGS[kind][1], (name, st)
+                for i, word in enumerate(words):
+                    assert not _holds(word) or i in FILLS_ITSELF.get(kind, ()), (name, "the step fills no placeholder in word", i, st)
+                need = set(NEEDS.get(kind, ()))
+                if kind in ("rm", "append") and words and words[0] in FILE_NEEDS:
+                    need.add(FILE_NEEDS[words[0]])
+                assert need <= have, (name, "the step reads what no earlier step left", st, sorted(need - have))
+                have |= {key for key, kinds in LEAVES.items() if kind in kinds}
+                if kind == "gsx" and words == ["pass"]:
+                    have.add("green")
+            assert isinstance(act, list) and act and isinstance(act[0], str), (name, act)
+            acts_used.add(act[0])
+            if act[0] in XACTS:
+                assert _binds(XACTS[act[0]], object(), *act[1:]), (name, "the act of this lane takes other words", act)
+            else:
+                assert act[0] in ENGINE_ACT_KINDS, (name, "no act of this lane, no engine act", act)
+            for part, val in (("act", act), ("exp", r["exp"])):
+                for ph in _holds(val):
+                    pin = re.fullmatch(r"@PIN:([A-Z0-9_]+)@", ph)
+                    fills = ph in ("@REPO@", "@OUT@") or bool(pin and pin.group(1) in K.PIN)
+                    fills = fills or (ph == "@LH@" and part == "act" and act[0] in LH_ACTS and "lh" in have)
+                    assert fills, (name, part, "the placeholder is filled by no one", ph)
+            for part, val in (("world", r.get("world", {})), ("good", r["good"]), ("bad", r["bad"])):
+                assert not _holds(val), (name, part, _holds(val))
+    assert set(XSTEPS) - steps_used == {"moveout"}, sorted(set(XSTEPS) - steps_used)  # 33i's act runs it, no row names it
+    assert "st_moveout(w)" in inspect.getsource(act_a33i)
+    assert set(XACTS) <= acts_used, sorted(set(XACTS) - acts_used)
+
+
+def _doc_driver_modes():
+    """The modes the claims doc lists for the fake driver: the all-ran item and the rows of its table (a cell
+    `verdict-key-1 to -4` stands for four)."""
+    lines = _doc().split("\n")
+    at = lines.index(_doc_line("The fake driver: a test function"))
+    end = lines.index(_doc_line("The qa inspector's fake (workflow runs)"))
+    assert 0 < at < end, (at, end)
+    modes = set()
+    for ln in lines[at:end]:
+        m = re.match(r"- ([a-z][a-z0-9-]*) \(", ln) or re.match(r"\| ([a-z][a-z0-9 -]*) \|", ln)
+        if m:
+            span = re.fullmatch(r"(.+-)(\d) to -(\d)", m.group(1))
+            modes |= {span.group(1) + str(k) for k in range(int(span.group(2)), int(span.group(3)) + 1)} if span else {m.group(1)}
+    return modes
+
+
+def test_every_driver_mode_a_row_names_stands_in_the_claims_doc_and_in_the_kits_driver():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    each mode of a `driver` step is a mode the claims doc lists (its all-ran item or a row of its mode table) and, but
+    for all-ran, one K.fake_driver names; the kit never validates a mode, so a typo would build the honest run and
+    read as a false red once the tools exist."""
+    modes = {st[1] for n in CLAIMS for r in SCEN[_claim(n)]["rows"] for st in r.get("setup", []) if st[0] == "driver"}
+    listed = _doc_driver_modes()
+    assert modes and modes <= listed, (sorted(modes), sorted(listed))
+    src = inspect.getsource(K.fake_driver)
+    assert all('"%s"' % mode in src for mode in modes - {"all-ran"}), (sorted(modes), "a mode the kit's driver never names")
+
+
+def test_this_file_holds_no_path_of_this_machine_and_cites_no_claim_but_its_six():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    no string constant of this file starts with a root folder of this machine or holds its home, temp, plugin or
+    working folder; no line of its text (a comment too) names one of those folders or a piece of a machine path the
+    fixture guard cannot see; every claim id it names lies in the lane's six, and each of the six stands in it."""
+    with open(__file__, encoding="utf-8") as fp:
+        src = fp.read()
+    strings = [n.value for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Constant) and isinstance(n.value, str)]
+    assert len(strings) > 200, len(strings)
+    assert P.no_abs_path(strings) == [], P.no_abs_path(strings)
+    starts, inside = P.machine_prefixes()
+    assert not [p for p in inside if p in src], [p for p in inside if p in src]
+    pieces = ("/Us" + "ers/", "/pri" + "vate/", "/Vol" + "umes/", "/op" + "t/homebrew", "claude-" + "502")
+    assert not [p for p in pieces if p in src], [p for p in pieces if p in src]
+    ids = set(re.findall(r"\bC-[A-Za-z0-9]+-[A-Za-z0-9]+", src))
+    assert ids == {_claim(n) for n in CLAIMS}, sorted(ids ^ {_claim(n) for n in CLAIMS})
+
+
+def test_the_past_time_the_lane_gives_mt_and_the_ledger_reads_as_the_year_2001():
+    """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
+    PAST, the age the test gives MT and the ledger before it measures a call, equals 2001-01-01 00:00:00 UTC, so any
+    write of a call moves st_mtime_ns by decades and the no-write pins can say NO."""
+    stamp = datetime.datetime.fromtimestamp(PAST, datetime.timezone.utc)
+    assert stamp.isoformat() == "2001-01-01T00:00:00+00:00", stamp.isoformat()
 
 
 # @@PART8@@

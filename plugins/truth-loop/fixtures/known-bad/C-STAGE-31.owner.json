@@ -636,7 +636,7 @@
      }
     }
    ],
-   "name": "31a-Pass",
+   "name": "31a-title-case",
    "setup": [
     [
      "g1"
@@ -872,7 +872,7 @@
      }
     }
    ],
-   "name": "31k-31a-Pass",
+   "name": "31k-31a-title-case",
    "setup": [
     [
      "g1"
@@ -1394,7 +1394,7 @@
      }
     }
    ],
-   "name": "31a-PASS",
+   "name": "31a-all-caps",
    "setup": [
     [
      "g1"
@@ -1630,7 +1630,7 @@
      }
     }
    ],
-   "name": "31k-31a-PASS",
+   "name": "31k-31a-all-caps",
    "setup": [
     [
      "g1"
