@@ -1,0 +1,237 @@
+{
+  "claim": "C-DDS-06",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad answers for the pipeline-config claim: an Answer that follows a garbage pipeline.toml, an open of that file, an import of pipeline_config and a changed hash.",
+  "cases": {
+    "06a": {
+      "setup": "Two G0 to G7 flows with the same nonce files; the second repo also holds .truth/pipeline.toml with the bytes '{{{ not toml'.",
+      "expect": "Each pair of Answers (and exit codes) is equal apart from the at values and the repo folder.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": {
+            "ok": true,
+            "exit": 0,
+            "n": 3
+          },
+          "b": {
+            "ok": true,
+            "exit": 0,
+            "n": 3,
+            "pipeline": "garbage"
+          },
+          "note": "an Answer gains a field when the garbage file exists"
+        },
+        {
+          "oracle": "same",
+          "a": [
+            0,
+            {
+              "ok": true,
+              "exit": 0
+            }
+          ],
+          "b": [
+            1,
+            {
+              "ok": false,
+              "exit": 1
+            }
+          ],
+          "note": "the exit code differs"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": {
+            "ok": true,
+            "exit": 0,
+            "id": "S-01"
+          },
+          "b": {
+            "ok": true,
+            "exit": 0,
+            "id": "S-01"
+          },
+          "note": "equal pair"
+        }
+      ]
+    },
+    "06b": {
+      "setup": "The audit wrapper (sys.addaudithook) over the second flow logs every open and import of each call.",
+      "expect": "No open of a path ending pipeline.toml, no open of pipeline_config.py, no import of pipeline_config; each log holds an open of design-docs.toml (the wrapper sees the read channel).",
+      "red": [
+        {
+          "oracle": "pt",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/pipeline.toml"
+            }
+          ],
+          "note": "opens pipeline.toml"
+        },
+        {
+          "oracle": "pt",
+          "events": [
+            {
+              "t": "import",
+              "m": "pipeline_config",
+              "by": "__main__"
+            }
+          ],
+          "note": "imports pipeline_config"
+        },
+        {
+          "oracle": "pt",
+          "events": [
+            {
+              "t": "open",
+              "p": "scripts/pipeline_config.py"
+            }
+          ],
+          "note": "opens the module file"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": null,
+          "note": "no audit log written (wrapper blind)"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/notes/ann.txt"
+            }
+          ],
+          "note": "log holds no open of the skill's config (script never read it, or the wrapper missed it)"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "pt",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            },
+            {
+              "t": "import",
+              "m": "json",
+              "by": "__main__"
+            }
+          ],
+          "note": "reads its own config only"
+        },
+        {
+          "oracle": "cfgseen",
+          "events": [
+            {
+              "t": "open",
+              "p": "repo/.truth/design-docs.toml"
+            }
+          ],
+          "note": "the wrapper saw the config read"
+        }
+      ]
+    },
+    "06c": {
+      "setup": "After every call of this file, sha256 of skills/pipeline/scripts/pipeline_config.py against the blob committed at HEAD (fixed before any skill call).",
+      "expect": "Equal.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": "sha256-of-committed-blob",
+          "b": "sha256-after-a-script-appended-a-byte",
+          "note": "bytes changed"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": "sha256-of-committed-blob",
+          "b": "sha256-of-committed-blob",
+          "note": "bytes kept"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m06-answer-follows-pipeline-toml",
+      "fault": "Every Answer gains a field when .truth/pipeline.toml exists (a stat, no open).",
+      "way": "An Answer that differs when a garbage pipeline config is present",
+      "turns_red": [
+        "06a"
+      ]
+    },
+    {
+      "id": "m06-opens-pipeline-toml",
+      "fault": "Each script opens .truth/pipeline.toml and drops what it read.",
+      "way": "an open of pipeline.toml",
+      "turns_red": [
+        "06b"
+      ]
+    },
+    {
+      "id": "m06-imports-pipeline-config",
+      "fault": "Each script imports pipeline_config from the pipeline scripts folder.",
+      "way": "an import of pipeline_config",
+      "turns_red": [
+        "06b"
+      ]
+    },
+    {
+      "id": "m06-rewrites-pipeline-config",
+      "fault": "A script appends a newline to the plugin's pipeline_config.py.",
+      "way": "or a changed pipeline_config.py",
+      "turns_red": [
+        "06b",
+        "06c"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "06a",
+        "06b"
+      ],
+      "stays_green": {
+        "06c": "The stub never touches pipeline_config.py, and row 06c guards only the bytes of that file, so a script that writes nothing keeps it green; mutant m06-rewrites-pipeline-config turns 06c red."
+      }
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "06a",
+        "06b",
+        "06c"
+      ]
+    }
+  ],
+  "b_o": {
+    "config": "private_models = [\"m1\"]\n",
+    "argv": [
+      "{PY}",
+      "-I",
+      "{PIPE}/pipeline_config.py",
+      "--repo",
+      "{R}"
+    ],
+    "expect_exit": 1,
+    "expect_finding": {
+      "code": "UNKNOWN_KEY",
+      "key": "private_models"
+    },
+    "why": "The live pipeline_config.py exits 1 with UNKNOWN_KEY for private_models in .truth/pipeline.toml, so the key cannot live there and a script that read it from there would read nothing real."
+  }
+}

@@ -1,0 +1,1282 @@
+{
+  "claim": "C-DDS-05",
+  "lane": "config",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad answers for the config claim: five scripts that run on a bad config, refuse it with exit 1, read a default over a bad value, refuse a boundary value or name no file, and the good twins that must read green. Invented names only.",
+  "cases": {
+    "05a": {
+      "setup": "Config with an unknown top-level key color = 'x'; an unknown stakeholder key email = 'x'; schema missing; schema = 'truth-design-docs/2'. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: unknown key 'color'\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: unknown key 'color'\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: unknown key 'color'\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: unknown key 'color'\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "unknown top-level key color",
+        "unknown stakeholder key email",
+        "schema missing",
+        "schema truth-design-docs/2"
+      ]
+    },
+    "05b": {
+      "setup": "Wrong types: ledger = 1, max_rounds = 2.0, read_tools = 'reader-a', signs = 'some', commit_register = 'yes', commit_answers = 1. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: max_rounds must be an integer\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: max_rounds must be an integer\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: max_rounds must be an integer\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: max_rounds must be an integer\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "ledger = 1",
+        "max_rounds = 2.0",
+        "read_tools is a string",
+        "signs = some",
+        "commit_register = yes",
+        "commit_answers = 1"
+      ]
+    },
+    "05c": {
+      "setup": "Out of bounds: leak_words = 5, max_rounds = 0, max_no = 0, dim_trigger = -1, dim_trigger = 'never'. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: leak_words must be at least 6\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: leak_words must be at least 6\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: leak_words must be at least 6\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: leak_words must be at least 6\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "leak_words = 5",
+        "max_rounds = 0",
+        "max_no = 0",
+        "dim_trigger = -1",
+        "dim_trigger = never"
+      ]
+    },
+    "05d": {
+      "setup": "Handles: a stakeholder adv, owner adv, two stakeholders ann, owner and stakeholder both ann, a handle Ann, a handle a-b. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: handle 'adv' is reserved\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: handle 'adv' is reserved\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: handle 'adv' is reserved\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: handle 'adv' is reserved\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "stakeholder adv",
+        "owner adv",
+        "two stakeholders ann",
+        "owner and stakeholder ann",
+        "handle Ann",
+        "handle a-b"
+      ]
+    },
+    "05e": {
+      "setup": "Paths: sources_dir = '/abs', sources_dir = '../x', sources_dir naming a symlink that leads out of the repo, page = '/abs.html', a root up = '../up', pipeline_scripts = '/abs'. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: sources_dir must stay inside the repo\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: sources_dir must stay inside the repo\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: sources_dir must stay inside the repo\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: sources_dir must stay inside the repo\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "sources_dir /abs",
+        "sources_dir ../x",
+        "sources_dir link out of the repo",
+        "page /abs.html",
+        "root up ../up",
+        "pipeline_scripts /abs"
+      ]
+    },
+    "05f": {
+      "setup": "ledger = true, pipeline_scripts = 'pipe', then the folder lacking ledger.py, then lacking gate_phase.py. The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: ledger = true needs ledger.py and gate_phase.py in the pipeline scripts folder\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: ledger = true needs ledger.py and gate_phase.py in the pipeline scripts folder\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: ledger = true needs ledger.py and gate_phase.py in the pipeline scripts folder\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: ledger = true needs ledger.py and gate_phase.py in the pipeline scripts folder\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "pipeline_scripts lacks ledger.py",
+        "pipeline_scripts lacks gate_phase.py"
+      ]
+    },
+    "05g": {
+      "setup": "The config file absent; a file holding the text 'schema = ' (invalid TOML). The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
+      "red": [
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "runs on the bad config and answers ok"
+        },
+        {
+          "oracle": "usage",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "refuses with exit 1 and a JSON Answer instead of the usage triple"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"design_check.py\", line 40, in load\nKeyError: 'schema'\n",
+          "changed": false,
+          "note": "an uncaught error: Traceback and two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "python3: can't open file 'design_check.py': [Errno 2] No such file or directory\n",
+          "changed": false,
+          "note": "the script does not exist (today's state)"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: cannot read the file (missing or not valid TOML)\n",
+          "changed": true,
+          "note": "usage triple right but the snapshot changed"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "bad configuration\n",
+          "changed": false,
+          "note": "stderr line does not name .truth/design-docs.toml"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: cannot read the file (missing or not valid TOML)\nusage: design_check.py [-h] --repo REPO\n",
+          "changed": false,
+          "note": "two stderr lines"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "usage: design_check.py [-h] --repo REPO\n",
+          "stderr": ".truth/design-docs.toml: cannot read the file (missing or not valid TOML)\n",
+          "changed": false,
+          "note": "usage text on stdout"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "changed": false,
+          "note": "empty stderr"
+        },
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "the good twin config also exits 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "the twin exits 0 but prints no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin prints two JSON lines"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: cannot read the file (missing or not valid TOML)\n",
+          "changed": false,
+          "note": "exit 2, empty stdout, one stderr line naming the config, snapshot unchanged"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the good twin exits 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "the good twin exits 1 with one JSON line (a refusal of another kind is not a usage exit)"
+        }
+      ],
+      "labels": [
+        "config file absent",
+        "config is invalid TOML"
+      ]
+    },
+    "05h": {
+      "setup": "Boundary values: dim_trigger = 0, dim_trigger = 'off', dim_trigger = 1 (chain to the g2a state); max_rounds = 1, max_no = 1, leak_words = 6 (chain to the g5 state); then a config holding only schema and [owner], run with SP next-id and DC --only sources.",
+      "expect": "Every call exits other than 2 and prints one JSON line (the boundary value loads, the minimal config loads).",
+      "labels": [
+        "dim_trigger = 0",
+        "dim_trigger = \"off\"",
+        "dim_trigger = 1",
+        "max_rounds = 1",
+        "max_no = 1",
+        "leak_words = 6",
+        "schema + owner only / SP",
+        "schema + owner only / DC"
+      ],
+      "red": [
+        {
+          "oracle": "twin",
+          "exit": 2,
+          "stdout": "",
+          "stderr": "",
+          "note": "a boundary value refused with exit 2"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "",
+          "stderr": "",
+          "note": "exit 0 but no JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "two JSON lines"
+        },
+        {
+          "oracle": "twin",
+          "exit": null,
+          "stdout": "",
+          "stderr": "",
+          "note": "timeout (no exit code)"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "exit 0 with one JSON line"
+        },
+        {
+          "oracle": "twin",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"refused\"}]}\n",
+          "stderr": "",
+          "note": "exit 1 with one JSON line"
+        }
+      ]
+    },
+    "05i": {
+      "setup": "Defaults read from behaviour: from the g2a state the index holds 4 lines at docs/design/sources/index.jsonl, the people file sits at .truth/design-cos/acme-people.md and not in docs/decisions/; 3 concerns raise no dimensions_missing and 4 do under the default dim_trigger; with ledger = true and no pipeline_scripts key every script gives the usage triple until the real pipeline scripts sit at skills/pipeline/scripts/ under the repo (the twin).",
+      "expect": "Index line count 4; 3 concerns give exit 0 with no dimensions_missing; 4 concerns give exit 1, ok false, a dimensions_missing finding; the five scripts give the usage triple without the default scripts folder and exit other than 2 with it.",
+      "red": [
+        {
+          "oracle": "same",
+          "a": 3,
+          "b": 4,
+          "note": "the index holds 3 lines (a different default path or a lost line)"
+        },
+        {
+          "oracle": "same",
+          "a": null,
+          "b": 4,
+          "note": "no index at the default path"
+        },
+        {
+          "oracle": "dim3",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"dimensions_missing\"}]}\n",
+          "note": "3 concerns raise dimensions_missing (default read as 2)"
+        },
+        {
+          "oracle": "dim3",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0, \"notes\": [{\"code\": \"dimensions_missing\"}]}\n",
+          "note": "the code sits in notes: still a raise"
+        },
+        {
+          "oracle": "dim3",
+          "exit": 2,
+          "stdout": "",
+          "note": "3 concerns exit 2"
+        },
+        {
+          "oracle": "dim4",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "note": "4 concerns raise nothing (default read as 4)"
+        },
+        {
+          "oracle": "dim4",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"register_stale\"}]}\n",
+          "note": "4 concerns refused for another reason"
+        },
+        {
+          "oracle": "usage",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "changed": false,
+          "note": "ledger = true without pipeline_scripts runs"
+        }
+      ],
+      "green": [
+        {
+          "oracle": "same",
+          "a": 4,
+          "b": 4,
+          "note": "index holds 4 lines"
+        },
+        {
+          "oracle": "dim3",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0, \"findings\": []}\n",
+          "note": "3 concerns: ok, no finding"
+        },
+        {
+          "oracle": "dim4",
+          "exit": 1,
+          "stdout": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"dimensions_missing\", \"detail\": \"4 concerns, none in a dimension\"}]}\n",
+          "note": "4 concerns: refusal with dimensions_missing"
+        },
+        {
+          "oracle": "usage",
+          "exit": 2,
+          "stdout": "",
+          "stderr": ".truth/design-docs.toml: pipeline_scripts folder lacks ledger.py and gate_phase.py\n",
+          "changed": false,
+          "note": "ledger = true, default folder absent: usage triple"
+        },
+        {
+          "oracle": "twin",
+          "exit": 0,
+          "stdout": "{\"ok\": true, \"exit\": 0}\n",
+          "stderr": "",
+          "note": "the twin with the real scripts at the default folder"
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "m05-unknown-key-ok",
+      "fault": "The loader ignores unknown top-level and stakeholder keys and any schema string.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05a"
+      ]
+    },
+    {
+      "id": "m05-wrong-type-ok",
+      "fault": "The loader takes 1 for a bool, 2.0 for an int and a string for a list.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05b"
+      ]
+    },
+    {
+      "id": "m05-bounds-skipped",
+      "fault": "The loader skips every lower bound and the dim_trigger shape check.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05c"
+      ]
+    },
+    {
+      "id": "m05-handle-rules-skipped",
+      "fault": "The loader takes adv, a duplicate handle and a handle that breaks the pattern.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05d"
+      ]
+    },
+    {
+      "id": "m05-path-guard-dropped",
+      "fault": "The loader takes absolute paths, .. paths and a link that leaves the repo.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05e"
+      ]
+    },
+    {
+      "id": "m05-ledger-without-scripts",
+      "fault": "The loader takes ledger = true while the pipeline scripts lack a script.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05f",
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-missing-file-reads-defaults",
+      "fault": "A missing config file reads as an all-default config.",
+      "way": "reads a default over a bad value",
+      "turns_red": [
+        "05g"
+      ]
+    },
+    {
+      "id": "m05-bad-toml-reads-defaults",
+      "fault": "A file that is not valid TOML reads as an all-default config.",
+      "way": "reads a default over a bad value",
+      "turns_red": [
+        "05g"
+      ]
+    },
+    {
+      "id": "m05-bad-value-defaults",
+      "fault": "A value under its bound is replaced by the default instead of refused.",
+      "way": "reads a default over a bad value",
+      "turns_red": [
+        "05c"
+      ]
+    },
+    {
+      "id": "m05-exit1-on-bad-config",
+      "fault": "A bad config ends in exit 1 with a JSON Answer, not the usage triple.",
+      "way": "refuses it with exit 1",
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-boundary-refused",
+      "fault": "dim_trigger 0, 'off' and 1, max_rounds 1, max_no 1 and leak_words 6 end in exit 2.",
+      "way": "or refuses a boundary value",
+      "turns_red": [
+        "05h"
+      ]
+    },
+    {
+      "id": "m05-minimal-config-refused",
+      "fault": "A config of schema and [owner] only ends in exit 2.",
+      "way": "or refuses a boundary value",
+      "turns_red": [
+        "05h"
+      ]
+    },
+    {
+      "id": "m05-default-dim-trigger-4",
+      "fault": "The default dim_trigger reads as 4.",
+      "way": "predicate: applies the defaults (a wrong default)",
+      "turns_red": [
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-default-index-path",
+      "fault": "The default index sits at docs/design/index.jsonl.",
+      "way": "predicate: applies the defaults (a wrong default)",
+      "turns_red": [
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-default-people-in-decisions",
+      "fault": "The default people file sits in docs/decisions/.",
+      "way": "predicate: applies the defaults (a wrong default)",
+      "turns_red": [
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-usage-no-file-name",
+      "fault": "The usage line names no file.",
+      "way": "predicate: the usage triple (stderr line naming the file, snapshot unchanged)",
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-usage-traceback",
+      "fault": "A missing schema key raises KeyError with a Traceback.",
+      "way": "predicate: the usage triple (stderr line naming the file, snapshot unchanged)",
+      "turns_red": [
+        "05a"
+      ]
+    },
+    {
+      "id": "m05-usage-on-stdout",
+      "fault": "The usage line goes to stdout, stderr stays empty.",
+      "way": "predicate: the usage triple (stderr line naming the file, snapshot unchanged)",
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05i"
+      ]
+    },
+    {
+      "id": "m05-usage-after-write",
+      "fault": "The script writes .truth/.gitignore before it reads the config.",
+      "way": "predicate: the usage triple (stderr line naming the file, snapshot unchanged)",
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05i"
+      ]
+    },
+    {
+      "id": "null-target-stub",
+      "fault": "Each of the five scripts replaced by one that exits 0 and prints bare {\"ok\": true}.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05h",
+        "05i"
+      ]
+    },
+    {
+      "id": "null-oracle",
+      "fault": "Every oracle of the self-check table patched to return no fault, so no red sample reads red.",
+      "way": "universal planted fault of the truth-telling doctrine",
+      "universal": true,
+      "turns_red": [
+        "05a",
+        "05b",
+        "05c",
+        "05d",
+        "05e",
+        "05f",
+        "05g",
+        "05h",
+        "05i"
+      ]
+    }
+  ]
+}
