@@ -969,11 +969,171 @@
    "setup": "G4 up to its grade, the result file deleted, DC --only sources, then ready",
    "test": "test_44g_a_missing_group_reads_not_ok",
    "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44h": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "no_required_signer",
+       "id": "E-X-01"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"no_required_signer\", \"id\": \"E-X-01\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44h",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "id": "elements"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"elements\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "no_required_signer",
+        "id": "E-X-01"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"no_required_signer\", \"id\": \"E-X-01\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": null,
+     "err": "design_round.py: no result file\n",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 2,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "exit 0: the none: element read as signed, a mark written",
+    "exit 1 for a missing group: no_required_signer never names E-X-01",
+    "a refusal with a mark on disk",
+    "exit 2 (usage) where exit 1 belongs"
+   ],
+   "setup": "G1 and G2, then E-X-01 with its last line none: (a reason hash and the reasons file, no config signer), round 1, full DC, then ready",
+   "test": "test_44h_a_none_line_without_a_signer_refuses_ready",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44i": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44i",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": null,
+     "err": "design_round.py: no result file\n",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 2,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "exit 0: the ungraded picture read as graded, a mark written",
+    "a refusal with a mark on disk",
+    "exit 2 (usage) where exit 1 belongs"
+   ],
+   "setup": "G1 to G3 in a layout copy with an invented starter, RO start, RO page init, E-X-01 graded, a picture question for p1 asked but not graded, full DC, then ready",
+   "test": "test_44i_an_ungraded_picture_refuses_ready",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
   }
  },
  "claim": "C-DDS-44",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "rounds-b",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "a mark written with an element ungraded",
@@ -1021,7 +1181,9 @@
     "44d",
     "44e",
     "44f",
-    "44g"
+    "44g",
+    "44h",
+    "44i"
    ]
   },
   {
@@ -1030,6 +1192,20 @@
    "rows": [
     "44b",
     "44c"
+   ]
+  },
+  {
+   "fault": "ready writes a mark for an element whose last line is none: with no config signer",
+   "name": "no-signer-passes",
+   "rows": [
+    "44h"
+   ]
+  },
+  {
+   "fault": "ready writes a mark while a picture question is still ungraded",
+   "name": "picture-ungraded-passes",
+   "rows": [
+    "44i"
    ]
   }
  ],

@@ -1,20 +1,20 @@
-"""Tests for claims C-DDS-44 to C-DDS-51: the rounds-b and release doc lanes, folded into one file.
+"""Tests for claims C-DDS-44 to C-DDS-51: the rounds-release doc lane, in one file.
 
 Claims and rows
-  C-DDS-44  ready cuts a mark only at full coverage, at the hashes now on disk   rows 44a to 44g
+  C-DDS-44  ready cuts a mark only at full coverage, at the hashes now on disk   rows 44a to 44i
   C-DDS-45  the owner loop stops on four rules and never forwards                rows 45a to 45h
   C-DDS-46  page init copies the starter once; page set splices the region       rows 46a to 46g
   C-DDS-47  the lint: advice in rounds, a block at release, null without a script rows 47a to 47d
   C-DDS-48  the release gate: five fresh groups, a current mark, a passing lint  rows 48a to 48f
   C-DDS-49  the packet: frozen by hash, one entry per element                    rows 49a to 49e
-  C-DDS-50  one file per stakeholder plus a draft note, nothing sent             rows 50a to 50g
+  C-DDS-50  one file per stakeholder plus a draft note, nothing sent             rows 50a to 50h
   C-DDS-51  element self-links before any packet file                            rows 51a to 51d, plus one live case (B_o)
 Rows of other claims appear as "row 43e", with no id: this file names only the ids above.
 
 How the tests work
-  * The design-docs skill holds five scripts: source_pin.py, design_cos.py, design_check.py, design_round.py
+  * The design-docs skill names five scripts: source_pin.py, design_cos.py, design_check.py, design_round.py
     and design_review.py. Each test runs them as `python3 -I <script>` subprocesses on a temp git repo. The
-    tests import none of them. The skill does not exist when this file lands, so every row test fails.
+    tests import none of them. None of the five exists when this file lands, so every row test fails.
   * Each test builds the state its row names (G0 to G6 of the claims doc, section 0.2) through the real CLIs.
     The test computes every expected byte itself: sha256 of a design block, of the stripped page, of the index
     and of the round file; the words of a private file; the argv of a gate or link call (R17). It never reads
@@ -34,7 +34,7 @@ Evidence floor (claims doc, section 0.4)
   E2 (audit log) for 50.
 
 Known-bad evidence (R6, R18)
-  fixtures/known-bad/<claim id>.<lane>.json, one per claim; lane rounds-b for 44 to 47, release for 48 to 51.
+  fixtures/known-bad/<claim id>.<lane>.json, one per claim; lane rounds-release for 44 to 51.
   Each case holds a row's setup, what the row reads today, one good observation and the known-bad
   observations (B_f) that must read red. The B_f test of each claim feeds them to the same judge functions
   the row tests use and demands good = green, every bad = red. C-DDS-51 also names one live case (B_o):
@@ -50,9 +50,8 @@ Hooks for a throwaway proof (a mutation or reference run, never part of the repo
   DDS_SCRIPTS_DIR  folder that holds the five scripts (default: this file's folder)
   DDS_PIPE_SRC     pipeline skill folder to copy pipe/ from (default: skills/pipeline)
 
-Claims map. The header of the claims doc lists test_dds_rounds_b.py and test_dds_release.py. This one file
-replaces both, so the map command needs `--tests skills/design-docs/scripts/test_dds_rounds_release.py`
-in their place.
+Claims map. The header of the claims doc lists this file, test_dds_rounds_release.py, as the one test file of the
+rounds-release lane.
 
 Run, from the plugin root:
   nice -n 19 python3 -m pytest -q skills/design-docs/scripts/test_dds_rounds_release.py -p no:cacheprovider
@@ -174,6 +173,17 @@ def holds_num(o, n):
             return True
         if isinstance(x, str) and x in (str(n), "L%d" % n):
             return True
+    return False
+
+
+def holds_round(o, n):
+    """Holds a round: a key with round in its name whose value is n (bool is no number), or its text, L, r or zero-padded form."""
+    forms = (n, str(n), "L%d" % n, "%02d" % n, "r%02d" % n)
+    for x in walk(o):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if "round" in k and isinstance(v, (int, str)) and not isinstance(v, bool) and v in forms:
+                    return True
     return False
 
 
@@ -615,7 +625,7 @@ class Rig:
             self.page_set_pe()
 
     def dash_run(self):
-        res = subprocess.run([sys.executable, str(self.R / "pipe" / "dashboard.py"), "--repo", str(self.R), "--page",
+        res = subprocess.run([sys.executable, "-I", str(self.R / "pipe" / "dashboard.py"), "--repo", str(self.R), "--page",
                               PAGE_REL, "--slug", SLUG], capture_output=True, text=True, cwd=self.work)
         assert res.returncode == 0, "real dashboard.py: rc %s %r" % (res.returncode, res.stderr[:300])
 
@@ -782,7 +792,12 @@ def load_fixture(claim, lane):
     return json.loads(p.read_text("utf-8"))
 
 
-def check_bf(claim, lane, judges):
+def row_ids(prefix, last):
+    """The row ids of one claim: the prefix and each letter from a to last."""
+    return ["%s%s" % (prefix, chr(c)) for c in range(ord("a"), ord(last) + 1)]
+
+
+def check_bf(claim, lane, judges, rows):
     """B_f self-check: the judge of every fixture case reads its known-bad observations as RED and its good one as green."""
     fx = load_fixture(claim, lane)
     assert fx["claim"] == claim and fx["lane"] == lane and fx["cases"], "fixture shape"
@@ -791,6 +806,9 @@ def check_bf(claim, lane, judges):
         assert m["name"] and m["fault"] and m["rows"], "mutant shape: %r" % (m,)
         for r in m["rows"]:
             assert re.match(r"^[0-9]{2}[a-z]$", r), "mutant %s names a bad row %r" % (m["name"], r)
+            assert r in rows, "mutant %s names row %r, not a row of this claim" % (m["name"], r)
+    covered = {k.split("_")[0] for k in fx["cases"]}
+    assert covered == set(rows), "cases cover %s, rows are %s" % (sorted(covered), sorted(rows))
     for row, case in sorted(fx["cases"].items()):
         judge = judges[case["judge"]]
         kw = case.get("kw", {})
@@ -832,12 +850,12 @@ def member_nums(o, key):
 
 
 def null_page_hash(o):
-    """The page hash reads JSON null: a member keyed for the page (never page_linted) holds null, or holds an object
-    whose own hash member (a key with sha or hash in it) holds null."""
+    """The page hash reads JSON null: a member keyed page, or keyed page with sha or hash in its name, holds null, or
+    holds an object whose own sha or hash member holds null."""
     for x in walk(o):
         if isinstance(x, dict):
             for k, v in x.items():
-                if "page" not in k or k == "page_linted":
+                if not (k == "page" or ("page" in k and ("sha" in k or "hash" in k))):
                     continue
                 if v is None:
                     return True
@@ -911,7 +929,7 @@ def j44b(o):
         return p + ["no mark file"]
     if m.get("schema") != "truth-design-ready/1":
         p.append("schema is %r" % (m.get("schema"),))
-    if not holds_num(m, 1):
+    if not holds_round(m, 1):
         p.append("mark does not hold round 1")
     if not any(holds_text(i, e["doc"]) for i in items_of(m, DOC_REL)):
         p.append("no item of the design doc holds its sha256")
@@ -984,6 +1002,18 @@ JUDGES["j44a"] = lambda o: j_refusal(o, must_name=("E-X-02",), no_file=("mark",)
 JUDGES["j44g"] = lambda o: j_refusal(o, no_file=("mark",))
 
 
+@judge
+def j44h(o):
+    """Ready refused: a no_required_signer finding names E-X-01, and no mark is written."""
+    p = j_refusal(o, no_file=("mark",))
+    if not finding(o.get("answer"), "no_required_signer", "E-X-01"):
+        p.append("no no_required_signer finding names E-X-01")
+    return p
+
+
+JUDGES["j44i"] = lambda o: j_refusal(o, no_file=("mark",))
+
+
 def rel_hashes(rig):
     return {"doc": sha_f(rig.p(DOC_REL)), "index": sha_f(rig.p(IDX_REL)), "round": sha_f(rig.rf(1))}
 
@@ -1050,6 +1080,10 @@ def test_44d_a_failed_gate_row_stops_the_mark(tmp_path):
     o = obs(res, exists=exists_map(rig, mark=MARK_REL), statuses=stages(rig, "design-ready"))
     bad = JUDGES["j44d"](o)
     assert not bad, explain("44d", bad)
+    rig.p("docs/design/notes.md").unlink()                    # twin: the private words gone
+    rig.dc(expect=0)
+    twin = rig.ready(1)
+    assert twin.rc == 0 and rig.mark() is not None, "44d twin: ready with the words gone: " + twin.brief()
 
 
 def test_44e_driver_exit_2_comes_back_as_ready_exit_2(tmp_path):
@@ -1064,7 +1098,7 @@ def test_44e_driver_exit_2_comes_back_as_ready_exit_2(tmp_path):
     assert not bad, explain("44e", bad)
     shutil.copyfile(rig.realpipe / "gate_phase.py", rig.p("pipe/gate_phase.py"))   # twin: the real driver back in place
     twin = rig.ready(1)
-    assert twin.rc != 2 and twin.answer is not None, "44e twin: ready with the real driver: " + twin.brief()
+    assert twin.rc == 0 and rig.mark() is not None, "44e twin: ready with the real driver: " + twin.brief()
 
 
 def test_44f_an_owner_override_counts_as_coverage(tmp_path):
@@ -1097,6 +1131,54 @@ def test_44g_a_missing_group_reads_not_ok(tmp_path):
     rig.dc(expect=0)                                  # twin: the other four groups run, so every group is present
     twin = rig.ready(1)
     assert twin.rc == 0 and rig.mark() is not None, "44g twin: ready with every group present: " + twin.brief()
+
+
+def test_44h_a_none_line_without_a_signer_refuses_ready(tmp_path):
+    """@claim C-DDS-44 row 44h: an element whose last line is none: <reason hash> <file location>, with no config signer:
+    ready exits 1 naming E-X-01 with no_required_signer, and writes no mark."""
+    rig = Rig(tmp_path / "h")
+    rig.g1(); rig.g2()
+    text = rig.n.phrase()
+    put(rig.p(".truth/design-cos/acme-reasons.md"), "### RSN-01\n" + text + "\n")
+    h = sha_b(("\n".join(["### RSN-01", text])).encode())    # the reason block: its lines joined by newlines (spec, reason rule)
+    lines = rig.element_text("E-X-01", "t").split("\n")
+    lines[-1] = "none: %s .truth/design-cos/acme-reasons.md#RSN-01" % h
+    rig.write_doc(["\n".join(lines)])
+    rig.dc("--only", "sources", expect=0)
+    rig.dc("--only", "register", expect=0)
+    rig.round1()
+    rig.dc()                                                  # full DC: the exit stays unread
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
+    bad = JUDGES["j44h"](o)
+    assert not bad, explain("44h", bad)
+    twin = fresh(tmp_path, "twin")                            # twin: a normal element, Confirms (draft): ann, bob
+    twin.round1()
+    twin.finish(1)
+    assert twin.mark() is not None, "44h twin: ready with a signed element writes no mark"
+
+
+def test_44i_an_ungraded_picture_refuses_ready(tmp_path):
+    """@claim C-DDS-44 row 44i: in a layout copy, a picture question for p1 asked and never graded: ready exits 1, no mark."""
+    rig = Rig(tmp_path / "i", layout="inv")
+    rig.g1(); rig.g2(); rig.g3()
+    rig.start(1)
+    rig.page_init()
+    rig.qa(1, "E-X-01")
+    rig.qa(1, picture="p1", upto="question")
+    rig.dc()                                                  # full DC: the exit stays unread
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
+    bad = JUDGES["j44i"](o)
+    assert not bad, explain("44i", bad)
+    twin = Rig(tmp_path / "twin", layout="inv")               # twin: the picture graded as well
+    twin.g1(); twin.g2(); twin.g3()
+    twin.start(1)
+    twin.page_init()
+    twin.qa(1, "E-X-01")
+    twin.qa(1, picture="p1")
+    twin.finish(1)
+    assert twin.mark() is not None, "44i twin: ready with the picture graded writes no mark"
 
 
 # ============================================================================= C-DDS-45 · the owner loop
@@ -1531,7 +1613,7 @@ def test_47b_the_stored_exit_equals_the_real_lints_exit(tmp_path):
     put(rig.work / "F-p9.html", f)
     rig.ok("ro", "page", "set", "--from", str(rig.work / "F-p9.html"))
     rig.dc()                                                  # full DC: the exit stays unread
-    own = subprocess.run([sys.executable, str(rig.R / "pipe" / "dashboard.py"), "--repo", str(rig.R), "--page", PAGE_REL,
+    own = subprocess.run([sys.executable, "-I", str(rig.R / "pipe" / "dashboard.py"), "--repo", str(rig.R), "--page", PAGE_REL,
                           "--lint"], capture_output=True, text=True, cwd=rig.work)
     same = rig.p(PAGE_REL).read_bytes()
     rig.start(True)                                           # the second start (round 2)
@@ -1548,8 +1630,8 @@ def test_47c_no_dashboard_script_means_lint_null_and_no_handoff(tmp_path):
     r2 = jread(rig.rf(2))
     res = rig.release()
     pk = packet(rig)
-    if res.rc == 0 and pk is not None:
-        rig.g6()
+    assert res.rc == 0 and pk is not None, "setup: release wrote no packet: " + res.brief()
+    rig.g6()
     h = rig.dc("--handoff-dashboard")
     o = {"round": r2, "release_rc": res.rc, "packet": pk, "handoff": {"rc": h.rc, "answer": h.answer}}
     bad = JUDGES["j47c"](o)
@@ -2039,6 +2121,20 @@ def j50g(o):
     return p
 
 
+@judge
+def j50h(o):
+    """A for-review conflict: release exits 0 and each person's file holds CFL-01."""
+    p = []
+    if o["rc"] != 0:
+        p.append("release exit %s, wanted 0" % o["rc"])
+    for who in ("ann", "bob"):
+        if o[who] is None:
+            p.append("no acme-p01-%s.md" % who)
+        elif "CFL-01" not in o[who]:
+            p.append("acme-p01-%s.md does not hold CFL-01" % who)
+    return p
+
+
 def test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture(tmp_path):
     """@claim C-DDS-50 row 50a: G5: acme-p01-ann.md holds E-X-01, its intent and her concern words, the question and the yes / no / question line; after the page flow it holds p1."""
     rig = fresh(tmp_path, "a")
@@ -2120,11 +2216,26 @@ def test_50g_release_opens_no_socket(tmp_path):
     rig = fresh(tmp_path, "g")
     rig.g4()
     w = rig.wrapper()
+    # The audit wraps only the release script: interpreters it starts run outside the wrapper.
     res = rig.r("rv", "release", wrapper=w)
     assert stake_files(rig), "50g: release wrote no stakeholder file, so a quiet run proves nothing"
     o = {"rc": res.rc, "events": [e[0] for e in read_log(rig.audit)]}
     bad = JUDGES["j50g"](o)
     assert not bad, explain("50g", bad)
+
+
+def test_50h_a_for_review_conflict_puts_its_id_in_both_files(tmp_path):
+    """@claim C-DDS-50 row 50h: a conflict CFL-01 on both people's values, set to send: a full DC, then release exits 0
+    and each person's file holds CFL-01."""
+    rig = fresh(tmp_path, "h")
+    rig.g4()
+    rig.conflict()
+    rig.ok("co", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", rig.n.phrase(), "--cite", "S-01#L5-6")
+    rig.dc(expect=0)
+    res = rig.release()
+    o = {"rc": res.rc, "ann": stake(rig, "ann"), "bob": stake(rig, "bob")}
+    bad = JUDGES["j50h"](o)
+    assert not bad, explain("50h", bad)
 
 
 # ============================================================================= C-DDS-51 · the element self-links
@@ -2261,7 +2372,9 @@ def test_51d_no_packet_file_exists_at_any_link_call(tmp_path):
     log = rig.spy("ledger.py")
     res = rig.release()
     assert res.rc == 0, "setup: release in L: " + res.brief()
-    o = {"calls": read_log(log), "count": 2}
+    n_el = len(re.findall(r"^####\s+(E-[A-Z0-9]+-\d+)\b", rig.p(DOC_REL).read_text("utf-8"), re.M))
+    assert n_el == 2, "setup: the design doc holds %d element headings, wanted 2" % n_el
+    o = {"calls": read_log(log), "count": n_el}
     bad = JUDGES["j51d"](o)
     assert not bad, explain("51d", bad)
 
@@ -2291,42 +2404,42 @@ def test_51_b_o_the_real_ledger_refuses_a_decision_link(tmp_path):
 # Each known-bad fixture stores recorded observations. The judges of the rows above must read every one of them red
 # and the stored good one green. These tests run no script, so they hold today; the row tests carry the red.
 def test_44_bf_the_judges_read_the_known_bad_ready_observations_red():
-    """@claim C-DDS-44 B_f: rows 44a to 44g: every stored known-bad observation reads red."""
-    check_bf("C-DDS-44", "rounds-b", JUDGES)
+    """@claim C-DDS-44 B_f: rows 44a to 44i: every stored known-bad observation reads red."""
+    check_bf("C-DDS-44", "rounds-release", JUDGES, row_ids("44", "i"))
 
 
 def test_45_bf_the_judges_read_the_known_bad_owner_loop_observations_red():
     """@claim C-DDS-45 B_f: rows 45a to 45h: every stored known-bad observation reads red."""
-    check_bf("C-DDS-45", "rounds-b", JUDGES)
+    check_bf("C-DDS-45", "rounds-release", JUDGES, row_ids("45", "h"))
 
 
 def test_46_bf_the_judges_read_the_known_bad_picture_observations_red():
     """@claim C-DDS-46 B_f: rows 46a to 46g: every stored known-bad observation reads red."""
-    check_bf("C-DDS-46", "rounds-b", JUDGES)
+    check_bf("C-DDS-46", "rounds-release", JUDGES, row_ids("46", "g"))
 
 
 def test_47_bf_the_judges_read_the_known_bad_lint_observations_red():
     """@claim C-DDS-47 B_f: rows 47a to 47d: every stored known-bad observation reads red."""
-    check_bf("C-DDS-47", "rounds-b", JUDGES)
+    check_bf("C-DDS-47", "rounds-release", JUDGES, row_ids("47", "d"))
 
 
 def test_48_bf_the_judges_read_the_known_bad_release_gate_observations_red():
     """@claim C-DDS-48 B_f: rows 48a to 48f: every stored known-bad observation reads red."""
-    check_bf("C-DDS-48", "release", JUDGES)
+    check_bf("C-DDS-48", "rounds-release", JUDGES, row_ids("48", "f"))
 
 
 def test_49_bf_the_judges_read_the_known_bad_packet_observations_red():
     """@claim C-DDS-49 B_f: rows 49a to 49e: every stored known-bad observation reads red."""
-    check_bf("C-DDS-49", "release", JUDGES)
+    check_bf("C-DDS-49", "rounds-release", JUDGES, row_ids("49", "e"))
 
 
 def test_50_bf_the_judges_read_the_known_bad_stakeholder_file_observations_red():
-    """@claim C-DDS-50 B_f: rows 50a to 50g: every stored known-bad observation reads red."""
-    check_bf("C-DDS-50", "release", JUDGES)
+    """@claim C-DDS-50 B_f: rows 50a to 50h: every stored known-bad observation reads red."""
+    check_bf("C-DDS-50", "rounds-release", JUDGES, row_ids("50", "h"))
 
 
 def test_51_bf_the_judges_read_the_known_bad_self_link_observations_red():
     """@claim C-DDS-51 B_f: rows 51a to 51d: every stored known-bad observation reads red; the fixture also names the live case."""
-    check_bf("C-DDS-51", "release", JUDGES)
-    fx = load_fixture("C-DDS-51", "release")
+    check_bf("C-DDS-51", "rounds-release", JUDGES, row_ids("51", "d"))
+    fx = load_fixture("C-DDS-51", "rounds-release")
     assert fx["b_o"]["expect_exit"] == 2 and "decision:" in fx["b_o"]["command"], "the fixture names no live case"

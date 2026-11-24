@@ -511,7 +511,7 @@
  },
  "claim": "C-DDS-47",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "rounds-b",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "round start never runs the lint",

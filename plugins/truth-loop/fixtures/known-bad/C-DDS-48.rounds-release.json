@@ -624,7 +624,7 @@
  },
  "claim": "C-DDS-48",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "release",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "a packet written past a missing group",
@@ -659,13 +659,6 @@
    "name": "packet-past-failed-design-ready",
    "rows": [
     "48e"
-   ]
-  },
-  {
-   "fault": "a packet written past a failed lint (the row sits in claim 47)",
-   "name": "packet-past-failed-lint",
-   "rows": [
-    "47d"
    ]
   },
   {

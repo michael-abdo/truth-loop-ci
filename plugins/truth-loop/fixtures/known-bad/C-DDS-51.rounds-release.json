@@ -989,7 +989,7 @@
  },
  "claim": "C-DDS-51",
  "doc": "docs/specs/design-docs-skill-claims.md",
- "lane": "release",
+ "lane": "rounds-release",
  "mutants": [
   {
    "fault": "a missing link row",
