@@ -265,6 +265,10 @@ def _sibling(w, tag="base"):
 # ---------------------------------------------------------------------------------------------------------
 FACT_KEYS = ("ends_lf", "l_ok", "spans_ok", "markers_in_spans", "one_link_each", "steps_numbered", "notes_ok",
              "exempts_ok", "no_png_observed_run", "no_count_tokens")
+LIST_LABEL = "list_sha256 "  # the words L opens with (claims doc 29, Predicate)
+FORBIDDEN29 = ("png", "observed", "run-")  # the staging words P never holds (29's Predicate and 29b)
+COUNTS29 = ("checks=", "pass=", "fail=", "blocked=")  # the count words P never holds (29's Predicate and 29b)
+PAID_REF = "ZQXJ7"  # a value the paid-in-full mode makes (the doc's 0.3 table) that 29c finds nowhere in PREP's output
 
 
 def _link(c):
@@ -278,15 +282,19 @@ def _has_token(pre, j):
 
 
 def _steps_ok(span, plain):
+    """The Formal's last clause: the line holding plain_j holds the token j before plain_j, and these lines come in j
+    order. Two steps may share a line when they stand in j order on it (the claim names lines, not one step per line)."""
     lines = span.split("\n")
-    last = -1
+    last = (-1, -1)  # the line and the end column of the step before
     for j, text in enumerate(plain, 1):
         idx = next((i for i, ln in enumerate(lines) if text in ln), None)
-        if idx is None or idx <= last:
+        if idx is None:
             return False
-        if not _has_token(lines[idx][:lines[idx].index(text)], j):
+        col = lines[idx].index(text)
+        lo = last[1] if idx == last[0] else 0  # on a shared line the token stands between the two steps
+        if (idx, col) < last or not _has_token(lines[idx][lo:col], j):
             return False
-        last = idx
+        last = (idx, col + len(text))
     return True
 
 
@@ -319,9 +327,9 @@ def facts29(out, cf_text):
     f = {k: False for k in FACT_KEYS}
     f["ends_lf"] = out.endswith("\n")
     p, l, spans = layout(out, cf_text)
-    f["l_ok"] = f["ends_lf"] and l == "list_sha256 " + K.sha(p)
-    f["no_png_observed_run"] = re.search(r"png|observed|run-", out) is None
-    f["no_count_tokens"] = not any(t in out for t in ("checks=", "pass=", "fail=", "blocked="))
+    f["l_ok"] = f["ends_lf"] and l == LIST_LABEL + K.sha(p)
+    f["no_png_observed_run"] = not any(t in out for t in FORBIDDEN29)  # grep -c -E 'png|observed|run-' prints 0
+    f["no_count_tokens"] = not any(t in out for t in COUNTS29)
     if spans is None:
         return f
     f["spans_ok"] = all(b > a for a, b in spans.values())
@@ -367,29 +375,34 @@ def g_diff_ok(out, cf_text, base_out):
     return False
 
 
-def act_p29(w, variant):
-    """PREP once, read the list (29a, b, c, e, f, g); the sibling REPO supplies 29a's stdout where a row compares."""
-    r = _observe(w, S + ["prepare"])
-    cf_text = w.read(w.CF).decode("utf-8")
-    f = r.obs_extra["fields"]
-    f.update(facts29(r.out, cf_text))
-    if variant in ("c", "e", "g"):
-        base = _sibling(w)
+def fields29(variant, r, cf_text, base=None):
+    """Every field one 29 row pins, read from one stdout. `r` stands for the run (it needs `out`, `err` and `out_b`);
+    `base` stands for 29a's run, which rows c, e and g compare with. The live act and the stored mutants both take their
+    fields through this one function, so a fixture and a real run read the claim the same way."""
+    f = facts29(r.out, cf_text)
     if variant == "c":
-        f["no_zqxj7"] = "ZQXJ7" not in r.out + r.err
+        f["no_zqxj7"] = PAID_REF not in r.out  # 29c names PREP's stdout, so stderr stays out of this field
         f["same_as_29a"] = r.out_b == base.out_b
     elif variant == "e":
-        _p, _l, spans = layout(r.out, cf_text)
+        p, l, spans = layout(r.out, cf_text)
         a, b = spans["QA-ACME-02"] if spans else (0, 0)
-        span = _p[a:b]
-        f["span02_has_new_hash"] = K.PIN["CH2_REWORD"] in span
-        f["span02_has_new_text"] = "The status reads Paid." in span
+        f["span02_has_new_hash"] = K.PIN["CH2_REWORD"] in p[a:b]
+        f["span02_has_new_text"] = "The status reads Paid." in p[a:b]
         f["old_text_absent"] = "The status says Paid." not in r.out
-        f["l_differs_from_29a"] = layout(r.out, cf_text)[1] != layout(base.out, K.checks_text())[1]
+        f["l_differs_from_29a"] = l != layout(base.out, K.checks_text())[1]
     elif variant == "f":
         f["no_third_span"] = "QA-ACME-03" not in r.out and all(i in r.out for i in IDS[:2])
     elif variant == "g":
         f["diff_ok"] = g_diff_ok(r.out, cf_text, base.out)
+    return f
+
+
+def act_p29(w, variant):
+    """PREP once, read the list (29a, b, c, e, f, g); the sibling REPO supplies 29a's stdout where a row compares."""
+    r = _observe(w, S + ["prepare"])
+    cf_text = w.read(w.CF).decode("utf-8")
+    base = _sibling(w) if variant in ("c", "e", "g") else None
+    r.obs_extra["fields"].update(fields29(variant, r, cf_text, base))
     return r
 
 
@@ -693,8 +706,8 @@ def model29(cf_text, fault=None, run=1):
     if fault != "exempts_left_out":
         lines += ["exempt %s: %s" % (e["requirement"], e["reason"]) for e in cf.get("exempt", [])]
     p = "".join(x + "\n" for x in lines)
-    h = K.sha(p + "list_sha256 " if fault == "hash_over_p_plus_label" else p[:-1] if fault == "p_without_final_lf" else p)
-    return p + "list_sha256 " + h + "\n"
+    h = K.sha(p + LIST_LABEL if fault == "hash_over_p_plus_label" else p[:-1] if fault == "p_without_final_lf" else p)
+    return p + LIST_LABEL + h + "\n"
 
 
 def _c29():
@@ -703,12 +716,15 @@ def _c29():
     base = model29(CHECKS_A)
     cf_g = P.apply_ops(CHECKS_A, HUMAN_ONLY)
 
-    def meas(exp, name, out, cf=CHECKS_A, **extra):
-        """A mutant that prints `out`; the fields the row pins are the claim's reading of that text."""
-        f = facts29(out, cf)
+    def run(out):
+        return types.SimpleNamespace(out=out, err="", out_b=out.encode("utf-8"))
+
+    def meas(exp, name, out, variant, cf=CHECKS_A, against=None):
+        """A mutant that prints `out`; the fields the row pins are the claim's reading of that text, taken through the
+        `fields29` the live act uses. `against` stands for 29a's stdout where the row compares with it."""
+        f = fields29(variant, run(out), cf, against and run(against))
         fl = dict(exp["fields"])
         fl.update({k: f[k] for k in f if k in fl})
-        fl.update(extra)
         return (name, {"rc": 0, "out": out, "fields": fl})
 
     e29a = {"exit": 0, "unchanged": True, "fields": dict(allt)}
@@ -725,28 +741,29 @@ def _c29():
     gbad = model29(cf_g, "empty_human_only_line")
     rows = [
         mk("29a", ["p29", "a"], e29a, g1,
-           [meas(e29a, "hash_over_p_plus_label", model29(CHECKS_A, "hash_over_p_plus_label")),
-            meas(e29a, "p_without_final_lf", model29(CHECKS_A, "p_without_final_lf")),
-            meas(e29a, "steps_unnumbered", model29(CHECKS_A, "steps_unnumbered"))]),
+           [meas(e29a, "hash_over_p_plus_label", model29(CHECKS_A, "hash_over_p_plus_label"), "a"),
+            meas(e29a, "p_without_final_lf", model29(CHECKS_A, "p_without_final_lf"), "a"),
+            meas(e29a, "steps_unnumbered", model29(CHECKS_A, "steps_unnumbered"), "a")]),
         mk("29b", ["p29", "b"], e29b, g1,
-           [meas(e29b, "png_path_printed", base + RUN1 + "/QA-ACME-01.png\n"),
-            meas(e29b, "counts_printed", "checks=3 pass=3 fail=0 blocked=0\n" + base)]),
+           [meas(e29b, "png_path_printed", base + RUN1 + "/QA-ACME-01.png\n", "b"),
+            meas(e29b, "counts_printed", "checks=3 pass=3 fail=0 blocked=0\n" + base, "b")]),
         mk("29c", ["p29", "c"], e29c, [["build"], ["driver", "paid-in-full"], ["gsx", "pass"]],
-           [meas(e29c, "observed_value_in_block", paid, no_zqxj7="ZQXJ7" not in paid, same_as_29a=paid == base)]),
+           [meas(e29c, "observed_value_in_block", paid, "c", against=base)]),
         mk("29d", ["p29d"], e29d, g1,
            [("run_header_line", {"rc": 0, "out": r1, "fields": mf(e29d, after_rerun_equal=(r1 == r2))})]),
-        mk("29e", ["p29", "e"], e29e, [["cf", REWORD]] + g1, []),
+        mk("29e", ["p29", "e"], e29e, [["cf", REWORD]] + g1,
+           [meas(e29e, "list_ignores_the_reword", base, "e", P.apply_ops(CHECKS_A, REWORD), against=base)]),
         mk("29f", ["p29", "f"], e29f, g1,
-           [meas(e29f, "exempts_left_out", model29(EXEMPT_CF, "exempts_left_out"), EXEMPT_CF)],
+           [meas(e29f, "exempts_left_out", model29(EXEMPT_CF, "exempts_left_out"), "f", EXEMPT_CF)],
            world={"checks": EXEMPT_CF}),
         mk("29g", ["p29", "g"], e29g, [["cf", HUMAN_ONLY]] + g1,
-           [meas(e29g, "empty_human_only_line", gbad, cf_g,
-                 diff_ok=g_diff_ok(gbad, cf_g, model29(CHECKS_A, "empty_human_only_line")))]),
+           [meas(e29g, "empty_human_only_line", gbad, "g", cf_g,
+                 against=model29(CHECKS_A, "empty_human_only_line"))]),
     ]
     return P.scen("C-STAGE-29", LANE,
                   ["hash_over_p_plus_label", "p_without_final_lf", "steps_unnumbered", "observed_value_in_block",
                    "run_header_line", "exempts_left_out", "empty_human_only_line", "png_path_printed",
-                   "counts_printed"], rows)
+                   "counts_printed", "list_ignores_the_reword"], rows)
 
 
 # --- C-STAGE-30 -------------------------------------------------------------------------------------------

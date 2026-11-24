@@ -10,7 +10,8 @@
   "exempts_left_out",
   "empty_human_only_line",
   "png_path_printed",
-  "counts_printed"
+  "counts_printed",
+  "list_ignores_the_reword"
  ],
  "rows": [
   {
@@ -1089,6 +1090,32 @@
     "e"
    ],
    "bad": [
+    {
+     "mutant": "list_ignores_the_reword",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ends_lf": true,
+       "exempts_ok": false,
+       "l_differs_from_29a": false,
+       "l_ok": true,
+       "markers_in_spans": false,
+       "no_count_tokens": true,
+       "no_png_observed_run": true,
+       "notes_ok": false,
+       "old_text_absent": false,
+       "one_link_each": false,
+       "span02_has_new_hash": false,
+       "span02_has_new_text": false,
+       "spans_ok": false,
+       "steps_numbered": false
+      },
+      "out": "QA-ACME-01 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\n  1. Open order 1.\n  2. Read the order total.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The total reads 120.00.\nQA-ACME-02 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\n  1. Open order 1.\n  2. Read the status.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The status says Paid.\nQA-ACME-03 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\n  1. Open order 1.\n  2. Click Items.\n  3. Count the items.\n  open https://staging.acme.example.invalid/orders/1\n  expect: The order holds 3 items.\nlist_sha256 26a75952ef092b0da7a4f5f9ae6111b9b36c669d0d5b2d49235d577c51edde85\n",
+      "out_bytes": 711,
+      "rc": 0
+     }
+    },
     {
      "mutant": "auto:wrong-exit",
      "obs": {
