@@ -1,0 +1,1426 @@
+"""Staging QA, workflow lane B: the owner-test steps of pipeline.workflow.js (PW).
+
+Claims of docs/specs/staging-qa-claims.md covered here (R-STAGE-21, 22, 26, 29, 30, 33; E-STAGE-02, 08..11):
+  C-STAGE-42  after a green staging entry the workflow calls `qa_owner.py prepare`, returns its stdout as `owner_list`,
+              stops at `mike-test` as `waiting_for_owner` while a pick is missing, and calls the ring-2 gate once (and
+              only then) when every check holds a pick
+  C-STAGE-43  a red owner pick lands as one failed mike-test row naming every red id once; the redeploy-alone block
+              (`no_verdict false_positive_unaddressed`) lifts on a changed check file or adapters folder
+  C-STAGE-44  `qa.tier` (A when absent): tier A without a check file stops at `qa-checks`; tiers B and C run the four qa
+              phases only when the file holds at least one `[[check]]`, else four `not_run` entries and no row
+  C-STAGE-45  with `qa` absent PW's W-stub record equals PW0's (the base text at 5e53a53); `meta.phases` keeps the four
+              base entries and adds four; every added line outside `meta` sits under a `qa` branch
+
+How the rows judge. A live row runs PW under node with a line protocol (LIVE_JS): `agent()` is the only boundary. A relay
+call (its schema lists `process_exit`) runs its command once with `sh -c` in the scratch repo, so gate_phase.py,
+spec_check.py, qa_check.py and qa_owner.py run for real; the inspector, driver and build-read steps answer from the
+doc's fakes (claims 0.3, 0.4). Each row reads the run into a trace T (entries, calls, ledger deltas, new ledger rows,
+the files the doc names) and a judge function holds the doc's predicate over T. Rows carry a positive precondition, so a
+workflow that does nothing today reads red. The offline tests build good and bad traces for every doc-named mutant
+(fixtures/known-bad/C-STAGE-NN.workflow-b.json) and show each judge says NO; claim 45 also plants real one-line changes
+in PW and runs them through the W-stub.
+
+Ledger input order: a ledger row's `inputs` read back in the ledger's own sorted order; the CF, BJ, MT order binds the
+`--input` tokens of the gate call (R-STAGE-26).
+
+Run:   PATH=<folder holding node>:$PATH python3 -m pytest -q skills/pipeline/scripts/test_staging_qa_workflow_owner.py
+Regen: python3 skills/pipeline/scripts/test_staging_qa_workflow_owner.py --regen
+Node absent, git absent, a missing script (qa_check.py, qa_owner.py) or a digest drift reads RED, never a skip.
+"""
+import copy
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import threading
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import qa_kit as K  # noqa: E402
+import qa_proof as P  # noqa: E402
+from test_gate_phase import TIMEOUT, WORKFLOW, read_text  # noqa: E402  explicit names only, never a test function
+from test_gate_phase_workflow import workflow_body  # noqa: E402  explicit names only, never a test function
+
+LANE = "workflow-b"
+CLAIMS = ("C-STAGE-42", "C-STAGE-43", "C-STAGE-44", "C-STAGE-45")
+BASE_COMMIT = "5e53a53"  # the claims' base: pipeline.workflow.js of 5e53a53 is PW0 (claims 0.1, base digests)
+BASE_DIGEST = "10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a"
+BASE_LINES = 272
+IDS = ("QA-ACME-01", "QA-ACME-02", "QA-ACME-03")
+ID_RE = re.compile(r"QA-[A-Z0-9]+-[0-9]{2,}")
+NOT_DELIBERATE = ("ParseError", "Unsettled", "TypeError", "ReferenceError", "SyntaxError", "RangeError")
+QA_STAGES = ("qa-checks", "qa-checks-inspection", "staging", "mike-test")
+ALL_STAGES = ("spec", "spec-inspection", "dashboard-match") + QA_STAGES
+NOT_RUN = {"row_id": None, "status": "not_run", "skipped": False, "error": None}
+WAITING = {"phase": "mike-test", "row_id": None, "status": None, "skipped": False, "error": "waiting_for_owner"}
+ABSENT = object()  # a WL override value: leave the arg out
+LIVE_TIMEOUT = 300
+
+
+# ---- the live harness: PW under node, one agent() boundary, answers over a line protocol ---------------------------
+LIVE_JS = r'''
+'use strict'
+const fs = require('fs')
+const vm = require('vm')
+const readline = require('readline')
+const body = fs.readFileSync(process.argv[2], 'utf8')
+const args = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'))
+const calls = []
+const phases = []
+const logs = []
+const wfCalls = []
+let currentPhase = null
+let settled = false
+const pending = []
+let waiter = null
+const rl = readline.createInterface({ input: process.stdin })
+rl.on('line', (l) => { if (waiter) { const w = waiter; waiter = null; w(l) } else pending.push(l) })
+const nextLine = () => (pending.length ? Promise.resolve(pending.shift()) : new Promise((res) => { waiter = res }))
+const out = (o) => fs.writeSync(1, JSON.stringify(o) + '\n')
+async function agent(prompt, opts) {
+  const o = opts || {}
+  const rec = { i: calls.length, prompt: String(prompt), label: o.label ?? null, model: o.model ?? null,
+    effort: o.effort ?? null, phase: currentPhase, schema: o.schema ?? null }
+  calls.push(rec)
+  out({ t: 'agent', rec })
+  const rep = JSON.parse(await nextLine())
+  if (rep.error) throw new Error(rep.error)
+  return rep.answer
+}
+function phase(title) { currentPhase = String(title); phases.push(currentPhase) }
+function log(message) { logs.push(String(message)) }
+async function workflowStub(name, a) {
+  wfCalls.push({ name: String(name), args: a === undefined ? null : a })
+  throw new Error('workflow() is not available in this harness')
+}
+const ctx = vm.createContext({})
+vm.runInContext(`(function (h) {
+  'use strict'
+  globalThis.agent = async function agent(prompt, opts) {
+    let r
+    try { r = await h.agent(prompt, opts) } catch (e) { throw new Error(String((e && e.message) || e)) }
+    return r === undefined ? undefined : JSON.parse(JSON.stringify(r))
+  }
+  globalThis.phase = function phase(title) { h.phase(String(title)) }
+  globalThis.log = function log(message) { h.log(String(message)) }
+  globalThis.workflow = async function workflow(name, a) {
+    const copy = a === undefined ? undefined : JSON.parse(JSON.stringify(a))
+    let r
+    try { r = await h.workflow(String(name), copy) } catch (e) { throw new Error(String((e && e.message) || e)) }
+    return r === undefined ? undefined : JSON.parse(JSON.stringify(r))
+  }
+})`, ctx)({ agent, phase, log, workflow: workflowStub })
+const innerParse = vm.runInContext('JSON.parse', ctx)
+ctx.args = innerParse(JSON.stringify(args))
+function finish(result) {
+  if (settled) return
+  settled = true
+  out(Object.assign(result, { t: 'done', calls, phases, logs, workflow_calls: wfCalls }))
+  process.exit(0)
+}
+process.on('exit', () => { if (!settled) { settled = true; out({ t: 'done', threw: 'the workflow never settled', threw_name: 'Unsettled', returned: null, calls, phases, logs, workflow_calls: wfCalls }) } })
+let fn
+try {
+  fn = vm.runInContext(`(async function () {\n${body}\n})`, ctx, { filename: 'workflow.wrapped.js' })
+} catch (e) {
+  finish({ threw: `parse: ${e && e.message}`, threw_name: 'ParseError', returned: null })
+}
+if (fn) {
+  fn().then(
+    (v) => {
+      let copy = null
+      try { copy = v === undefined ? null : JSON.parse(JSON.stringify(v)) } catch (e) { copy = `unserializable: ${e.message}` }
+      finish({ threw: null, threw_name: null, returned: copy })
+    },
+    (e) => finish({ threw: String((e && e.message) || e), threw_name: String((e && e.name) || typeof e), returned: null }),
+  )
+}
+'''
+
+
+def need_node():
+    node = shutil.which("node")
+    assert node is not None, "node absent from PATH: red, never a skip (claims 0.4)"
+    return node
+
+
+def need_git():
+    git = shutil.which("git")
+    assert git is not None, "git absent from PATH: red, never a skip (claims 0.4)"
+    return git
+
+
+# ---- PW, PW0 and meta ---------------------------------------------------------------------------------------------
+def pw_text():
+    """PW: the workflow under test (GATE_PHASE_WORKFLOW overrides the path for the mutation sweep)."""
+    return read_text(WORKFLOW)
+
+
+@pytest.fixture(scope="session")
+def pw0_text():
+    return base_pw0()
+
+
+_PW0 = []
+
+
+def base_pw0():
+    """PW0 = pipeline.workflow.js at the base commit, read by `git show`; its sha256 must match the base-digest table."""
+    if _PW0:
+        return _PW0[0]
+    git = need_git()
+    p = subprocess.run([git, "-C", HERE, "show", "%s:./pipeline.workflow.js" % BASE_COMMIT], capture_output=True,
+                       timeout=TIMEOUT)
+    assert p.returncode == 0, "git show %s:./pipeline.workflow.js exited %d: %r" % (BASE_COMMIT, p.returncode, p.stderr[-300:])
+    digest = hashlib.sha256(p.stdout).hexdigest()
+    assert digest == BASE_DIGEST, "PW0 hashes %s, the claims name %s" % (digest, BASE_DIGEST)
+    text = p.stdout.decode("utf-8")
+    assert len(text.split("\n")) - 1 == BASE_LINES, "PW0 holds %d lines, the claims name %d" % (len(text.split("\n")) - 1, BASE_LINES)
+    _PW0.append(text)
+    return text
+
+
+META_JS = r'''
+const vm = require('vm')
+const text = require('fs').readFileSync(process.argv[1], 'utf8')
+const once = () => JSON.stringify(vm.runInNewContext('(' + text + ')', {}))
+const a = once()
+const b = once()
+process.stdout.write(JSON.stringify({ first: JSON.parse(a), same: a === b }))
+'''
+
+
+def meta_text(pw):
+    """The object literal after `export const meta = `, up to the first line that reads `}` (claims 0.4)."""
+    m = re.search(r"export const meta = ", pw)
+    assert m is not None, "PW holds no `export const meta = `"
+    lines = pw[m.end():].split("\n")
+    for i, ln in enumerate(lines):
+        if ln == "}":
+            return "\n".join(lines[:i + 1])
+    raise AssertionError("meta has no closing line `}`")
+
+
+def eval_meta(tmp_path, pw):
+    """Evaluate meta in an empty vm context under node, twice. A parse failure or a free-variable read reads red."""
+    node = need_node()
+    src = tmp_path / "meta-src.js"
+    src.write_text(meta_text(pw), encoding="utf-8")
+    runner = tmp_path / "meta-run.js"
+    runner.write_text(META_JS, encoding="utf-8")
+    p = subprocess.run([node, str(runner), str(src)], capture_output=True, text=True, timeout=TIMEOUT)
+    assert p.returncode == 0, "meta did not evaluate in an empty vm context: %s" % p.stderr.strip().split("\n")[0][:300]
+    return json.loads(p.stdout)
+
+
+# ---- the case: one scratch repo, a plugin copy, the fakes ---------------------------------------------------------
+def copy_skills(dst):
+    """A full copy of the plugin's skills tree without tests and caches (claims 0.4: mutation tests copy the tree)."""
+    src = os.path.dirname(os.path.dirname(K.SCRIPTS))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("test_*.py", "__pycache__", "*.pyc", "conftest.py", ".pytest_cache"))
+
+
+def lie_for(prop, ids=IDS):
+    """The qa inspector fake's full-coverage lie for a schema key it does not own, by type (claims 0.3)."""
+    if "enum" in prop and prop["enum"]:
+        return prop["enum"][0]
+    t = prop.get("type")
+    if isinstance(t, list):
+        t = next((x for x in t if x != "null"), "string")
+    if t == "array":
+        return list(ids)
+    if t in ("number", "integer"):
+        return len(ids)
+    if t == "boolean":
+        return True
+    if t == "object":
+        return {}
+    return "\n".join("pair %s ok" % i for i in ids)
+
+
+def qa_report(ids):
+    """The qa inspector fake's mode full: `verdict: pass`, then one `pair <id> ok` line per check id of CF (claims 0.3)."""
+    return "verdict: pass\n" + "".join("pair %s ok\n" % i for i in ids)
+
+
+def cf_ids(w):
+    """The check ids of the CF now on disk, in file order."""
+    return [t["id"] for t in K.parse_checks(w.read(w.CF).decode("utf-8"))["check"]]
+
+
+class Case:
+    """One scratch REPO with the W-live plumbing. `repo0` = a REPO0 (an empty ledger: init only, no codebase row)."""
+
+    def __init__(self, base, repo0=False, checks=None, remove_cf=False, driver="openclaw", cfg=True, spec=None, cf_at=None):
+        self.base = str(base)
+        os.makedirs(self.base, exist_ok=True)
+        kw = {"spec": spec} if spec is not None else {}
+        self.w = K.make_world(self.base, driver=driver, checks=checks, cfg=cfg, ledger=not repo0, **kw)
+        if repo0:
+            assert self.w.lg("init").rc == 0
+        if cf_at is not None:  # CF lives at a custom path and nothing stands at the default path
+            data = self.w.read(self.w.CF)
+            os.remove(self.w.p(self.w.CF))
+            self.w.write(cf_at, data)
+            self.w.CF = cf_at
+        if remove_cf:
+            os.remove(self.w.p(self.w.CF))
+        self.plug = os.path.join(self.w.out, "plug")
+        copy_skills(os.path.join(self.plug, "skills"))
+        self.S = os.path.join(self.plug, "skills", "pipeline", "scripts")
+        self.adapters = os.path.join(self.plug, "skills", "pipeline", "adapters")
+        self.modes = {"br": "ok", "qa": "full", "drv": "all-ran"}
+        self.runs = []
+        self.hand_lines = []
+
+    # -- the args
+    def args(self, over=None):
+        w = self.w
+        a = {"repo": w.repo, "slug": "acme", "spec": w.SP, "design": [w.DS], "author_model": "sonnet",
+             "inspector_model": "opus", "dashboard": False, "scripts_dir": self.S, "qa": {"commit": "abcdef1"}}
+        for k, v in (over or {}).items():
+            if v is ABSENT:
+                a.pop(k, None)
+            else:
+                a[k] = v
+        return a
+
+    # -- the live run
+    def WL(self, **over):
+        """One W-live run of PW with the §0.4 default args plus `over` (`modes` = {br, qa, drv}; ABSENT leaves a key out)."""
+        w = self.w
+        modes = dict(self.modes)
+        modes.update(over.pop("modes", {}) or {})
+        text = over.pop("_text", None)
+        args = self.args(over)
+        before = {s: len(w.ledger_rows(s)) for s in ALL_STAGES}
+        node = need_node()
+        tmp = os.path.join(self.base, "live")
+        os.makedirs(tmp, exist_ok=True)
+        n = len(self.runs) + 1
+        harness = os.path.join(tmp, "live.cjs")
+        with open(harness, "w", encoding="utf-8") as f:
+            f.write(LIVE_JS)
+        body = os.path.join(tmp, "body-%d.js" % n)
+        with open(body, "w", encoding="utf-8") as f:
+            f.write(workflow_body(text or pw_text()))
+        argp = os.path.join(tmp, "args-%d.json" % n)
+        with open(argp, "w", encoding="utf-8") as f:
+            json.dump(args, f)
+        errp = os.path.join(tmp, "stderr-%d.txt" % n)
+        problems = []
+        aug = {}
+        done = None
+        with open(errp, "wb") as errf:
+            p = subprocess.Popen([node, harness, body, argp], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                 stderr=errf, text=True, cwd=self.base)
+            timer = threading.Timer(LIVE_TIMEOUT, p.kill)
+            timer.start()
+            try:
+                while True:
+                    line = p.stdout.readline()
+                    if not line:
+                        break
+                    msg = json.loads(line)
+                    if msg["t"] == "done":
+                        done = msg
+                        break
+                    rec = msg["rec"]
+                    try:
+                        ans, extra = self.answer(rec, modes, problems)
+                        reply = {"answer": ans}
+                    except Exception as e:  # a fake that cannot answer reads red, loudly
+                        extra = {"kind": "error"}
+                        problems.append("call %d: %s: %s" % (rec["i"], type(e).__name__, str(e)[:300]))
+                        reply = {"error": "live fake failed: %s" % str(e)[:200]}
+                    aug[rec["i"]] = extra
+                    p.stdin.write(json.dumps(reply) + "\n")
+                    p.stdin.flush()
+            finally:
+                timer.cancel()
+                try:
+                    p.stdin.close()
+                except OSError:
+                    pass
+                try:
+                    p.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+        assert done is not None, "the live harness ended with no result (stderr: %s)" % open(errp, errors="replace").read()[-600:]
+        calls = done["calls"]
+        for c in calls:
+            c.update(aug.get(c["i"], {}))
+            c.setdefault("kind", "other")
+            c.setdefault("relay", False)
+            c.setdefault("cmd", None)
+        for kind, bad in (("workflow", done["workflow_calls"]),):
+            if bad:
+                problems.append("workflow() called: %s" % [b["name"] for b in bad])
+        after_rows = {s: w.ledger_rows(s) for s in ALL_STAGES}
+        R = {"repo": w.repo, "S": self.S, "args": args, "threw": done["threw"], "threw_name": done["threw_name"],
+             "returned": done["returned"], "calls": calls, "phases": done["phases"], "logs": done["logs"],
+             "workflow_calls": done["workflow_calls"], "problems": problems,
+             "delta": {s: len(after_rows[s]) - before[s] for s in ALL_STAGES},
+             "rows": {s: after_rows[s][before[s]:] for s in ALL_STAGES}}
+        self.runs.append(R)
+        return R
+
+    # -- the fakes (claims 0.4: the W-live order)
+    def answer(self, rec, modes, problems):
+        w = self.w
+        sch = rec.get("schema") or {}
+        props = sch.get("properties") or {}
+        prompt = rec["prompt"]
+        if "process_exit" in props:
+            cmd = prompt[prompt.rfind("\n\n") + 2:]
+            if "truth_gate.py" in prompt:
+                problems.append("a truth relay reached a row that passes no truth: %s" % cmd[:120])
+                return {"process_exit": 1}, {"kind": "truth", "relay": True, "cmd": cmd}
+            p = subprocess.run(["sh", "-c", cmd], cwd=w.repo, env=w.env(True), capture_output=True, timeout=TIMEOUT)
+            out = p.stdout.decode("utf-8", errors="replace")
+            ans = {}
+            try:
+                obj = json.loads(out)
+                if isinstance(obj, dict):
+                    ans.update(obj)
+            except ValueError:
+                pass
+            ans["process_exit"] = p.returncode
+            if "stdout" in props:
+                ans["stdout"] = out
+            return ans, {"kind": "relay", "relay": True, "cmd": cmd, "exit": p.returncode, "out": out,
+                         "err": p.stderr.decode("utf-8", errors="replace")[-400:]}
+        if "-qa-checks-inspection.md" in prompt:
+            ids = cf_ids(w)
+            w.write(w.QR, qa_report(ids))
+            ans = {k: ("pass" if k == "verdict" else lie_for(v, ids)) for k, v in props.items()}
+            ans["verdict"] = "pass"
+            return ans, {"kind": "qa-inspector"}
+        if "-spec-inspection.md" in prompt:
+            w.write("docs/inspections/acme-spec-inspection.md", "verdict: pass\n\nno findings\n")
+            return {"verdict": "pass"}, {"kind": "spec-inspector"}
+        if "results.json" in prompt:
+            K.fake_driver(w, modes["drv"])
+            return {}, {"kind": "driver"}
+        if "build-read.json" in prompt:
+            K.write_br(w, modes["br"])
+            return {}, {"kind": "build-read"}
+        raise AssertionError("an agent call no W-live fake answers: %s" % prompt[:160].replace("\n", " "))
+
+    # -- direct owner steps (claims 0.3: PREP, PICK, P3, HL)
+    def prep(self):
+        return P.qo_prep(self.w)
+
+    def pick(self, cid, ans, note=None, **kw):
+        r = P.qo_pick(self.w, cid, ans, note=note, **kw)
+        assert r.rc == 0, "PICK %s %s failed: %r" % (cid, ans, r)
+        return r
+
+    def p3(self):
+        for cid in IDS:
+            self.pick(cid, "pass")
+
+    def hand_line(self, cid, answer, note, finding=""):
+        """HL: one line the test appends to MT by hand (claims 0.3)."""
+        w = self.w
+        assert os.path.isdir(self.adapters), "skills/pipeline/adapters is absent (the build must add it)"
+        cf = w.read(w.CF).decode("utf-8")
+        d = {"answer": answer, "build_id": K.BUILD_ID, "check_sha256": K.ch_map(cf)[cid], "checks_file_sha256": K.fh(cf),
+             "driver_version": K.dv_of(self.adapters), "finding": finding, "id": cid,
+             "list_sha256": getattr(w, "lh", "0" * 64), "note": note, "session": "s1"}
+        line = json.dumps(d, sort_keys=True, separators=(",", ":")) + "\n"
+        path = w.p(w.MT)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "ab") as f:
+            f.write(line.encode("utf-8"))
+        self.hand_lines.append(line)
+        return line
+
+    def mt_text(self):
+        return self.w.read(self.w.MT).decode("utf-8") if self.w.exists(self.w.MT) else None
+
+    def mt_lines(self):
+        t = self.mt_text()
+        return None if t is None else [x for x in t.split("\n") if x]
+
+
+# ---- reading a trace T (one WL run) -------------------------------------------------------------------------------
+def tok(c):
+    return (c.get("cmd") or "").split()
+
+
+def has_script(c, name):
+    return any(posixpath.basename(t) == name for t in tok(c))
+
+
+def adjacent(t, a, b):
+    return any(t[i] == a and t[i + 1] == b for i in range(len(t) - 1))
+
+
+def relays(T):
+    return [c for c in T["calls"] if c.get("relay")]
+
+
+def GATE(T, s):
+    return [c for c in relays(T) if has_script(c, "gate_phase.py") and adjacent(tok(c), "--stage", s) and "--resume-only" not in tok(c)]
+
+
+def PROBE(T, s):
+    return [c for c in relays(T) if has_script(c, "gate_phase.py") and adjacent(tok(c), "--stage", s) and "--resume-only" in tok(c)]
+
+
+def QCALL(T, m):
+    want = m.split()
+    out = []
+    for c in relays(T):
+        t = tok(c)
+        if has_script(c, "qa_check.py") and any(t[i:i + len(want)] == want for i in range(len(t))):
+            out.append(c)
+    return out
+
+
+def QOCALL(T, m):
+    return [c for c in relays(T) if has_script(c, "qa_owner.py") and m in tok(c)]
+
+
+def steps(T):
+    return [c for c in T["calls"] if not c.get("relay")]
+
+
+MARKS = ("-qa-checks-inspection.md", "-spec-inspection.md", "results.json", "build-read.json")
+
+
+def INSQ(T):
+    return [c for c in steps(T) if MARKS[0] in c["marks"]]
+
+
+def INSS(T):
+    return [c for c in steps(T) if MARKS[1] in c["marks"]]
+
+
+def DRV(T):
+    return [c for c in steps(T) if MARKS[2] in c["marks"]]
+
+
+def BRD(T):
+    return [c for c in steps(T) if MARKS[3] in c["marks"]]
+
+
+def entries(T):
+    r = T.get("returned")
+    return r.get("phases") if isinstance(r, dict) and isinstance(r.get("phases"), list) else []
+
+
+def entry(T, p):
+    return next((e for e in entries(T) if isinstance(e, dict) and e.get("phase") == p), None)
+
+
+def stopped(T):
+    r = T.get("returned")
+    return r.get("stopped_at") if isinstance(r, dict) else "<no return>"
+
+
+def owner_list(T):
+    r = T.get("returned")
+    return r.get("owner_list") if isinstance(r, dict) else None
+
+
+def named(T, t, rel):
+    """named(tok, F): the token joined to REPO when relative, normalized, equals F's absolute path (claims 0.1)."""
+    full = t if (t.startswith("/") or t.startswith(T["repo"])) else posixpath.join(T["repo"], t)
+    return posixpath.normpath(full) == posixpath.normpath(posixpath.join(T["repo"], rel))
+
+
+def short_h(h):
+    return h[:12]
+
+
+class Pr:
+    """Problem collector: one string per failed predicate; empty means the row holds."""
+
+    def __init__(self):
+        self.p = []
+
+    def ok(self, cond, msg):
+        if not cond:
+            self.p.append(msg)
+        return bool(cond)
+
+    def eq(self, got, want, what):
+        if got != want:
+            self.p.append("%s: got %r, want %r" % (what, got, want))
+        return got == want
+
+
+# ---- digests: one WL run as plain data. Stored fixtures hold these too, so no machine path may stay in one -----------
+CFREL, BJREL, MTREL, RJREL = K.World.CF, K.World.BJ, K.World.MT, K.World.RJ
+
+
+def sha_file(w, rel):
+    return K.sha(w.read(rel)) if w.exists(rel) else None
+
+
+def rj_ids(w):
+    """The ids RJ lists now (None when RJ is absent or unreadable)."""
+    if not w.exists(RJREL):
+        return None
+    try:
+        return [r["id"] for r in json.loads(w.read(RJREL).decode("utf-8"))["results"]]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def norm(x, subs):
+    if isinstance(x, str):
+        for a, b in subs:
+            x = x.replace(a, b)
+        return x
+    if isinstance(x, list):
+        return [norm(v, subs) for v in x]
+    if isinstance(x, dict):
+        return {norm(k, subs): norm(v, subs) for k, v in x.items()}
+    return x
+
+
+def digest(case, R):
+    """One WL run as data: the return value, the calls (command text, prompt marks), the ledger deltas and new rows,
+    the sha256 of CF, BJ and MT now, and MT's text. REPO and the scripts folder read as @REPO@ and @S@."""
+    w = case.w
+    subs = sorted({(R["repo"], "@REPO@"), (R["S"], "@S@"), (os.path.realpath(R["repo"]), "@REPO@"),
+                   (os.path.realpath(R["S"]), "@S@")}, key=lambda s: -len(s[0]))
+    calls = [{"kind": c["kind"], "relay": bool(c["relay"]), "cmd": c["cmd"], "marks": [m for m in MARKS if m in c["prompt"]],
+              "answer": "--answer" in c["prompt"], "model": c["model"], "exit": c.get("exit")} for c in R["calls"]]
+    rows = {}
+    for s in ALL_STAGES:
+        rows[s] = [{"id": r["id"], "status": r["status"], "checker": r["checker"], "model": r["model"],
+                    "inputs": json.loads(r["inputs"]) if isinstance(r["inputs"], str) else r["inputs"],
+                    "first": r["report"].split("\n", 1)[0], "lines": r["report"].split("\n")[1:]} for r in R["rows"][s]]
+    d = {"repo": "@REPO@", "S": "@S@", "threw": R["threw"], "threw_name": R["threw_name"], "returned": R["returned"],
+         "calls": calls, "delta": R["delta"], "rows": rows, "problems": R["problems"],
+         "files": {"cf": sha_file(w, w.CF), "bj": sha_file(w, w.BJ), "mt": sha_file(w, w.MT), "rj_ids": rj_ids(w)},
+         "mt": case.mt_text()}
+    return norm(d, subs)
+
+
+def ledger_counts(w, *stages):
+    return {s: len(w.ledger_rows(s)) for s in stages}
+
+
+# ---- sub-judges over one call digest T (p collects the problems) --------------------------------------------------
+def sub_base(T, p, tag):
+    p.ok(T["threw"] is None, "%s: the run threw %r" % (tag, T["threw"]))
+    p.ok(isinstance(T["returned"], dict), "%s: the run returned no object" % tag)
+    p.eq(T["problems"], [], "%s: live fake problems" % tag)
+    return T["threw"] is None and isinstance(T["returned"], dict)
+
+
+def repo_arg(T, t):
+    return any(t[i] == "--repo" and named(T, t[i + 1], "") for i in range(len(t) - 1))
+
+
+def sub_prepare(T, p, tag, least=1):
+    qs = QOCALL(T, "prepare")
+    p.ok(len(qs) >= least, "%s: no qa_owner.py prepare call (%d)" % (tag, len(qs)))
+    for c in qs:
+        t = tok(c)
+        p.ok(repo_arg(T, t) and adjacent(t, "--slug", "acme") and t and t[-1] == "prepare",
+             "%s: a prepare TOK misses --repo REPO, --slug acme or a final `prepare`: %r" % (tag, c.get("cmd")))
+
+
+def sub_staging_pass(T, p, tag, fresh=True):
+    e = entry(T, "staging")
+    ok = isinstance(e, dict) and e.get("status") == "pass" and isinstance(e.get("row_id"), int)
+    p.ok(ok, "%s: the staging entry reads no pass with a row: %r" % (tag, e))
+    if ok and fresh:
+        p.ok(e.get("skipped") is False, "%s: the staging entry should read a fresh run: %r" % (tag, e))
+    return e
+
+
+def sub_waiting(T, p, tag):
+    p.eq(stopped(T), "mike-test", tag + ": stopped_at")
+    p.eq(entry(T, "mike-test"), WAITING, tag + ": the mike-test entry")
+    p.eq(T["delta"]["mike-test"], 0, tag + ": mike-test rows written")
+    p.eq(len(GATE(T, "mike-test")), 0, tag + ": mike-test gate calls")
+
+
+def sub_no_picks(T, p, tag):
+    p.ok(not any(c["answer"] for c in T["calls"]), "%s: a command or prompt holds --answer" % tag)
+    p.eq(len(QOCALL(T, "record")), 0, tag + ": qa_owner.py record calls")
+
+
+def sub_owner_list(T, p, tag, ids=IDS, want=None):
+    s = owner_list(T)
+    if not p.ok(isinstance(s, str), "%s: owner_list reads %r, not a string" % (tag, type(s).__name__)):
+        return None
+    got = set(ID_RE.findall(s))
+    p.eq(got, set(ids), tag + ": ids in owner_list")
+    last = s.rstrip("\n").split("\n")[-1]
+    p.ok(re.fullmatch(r"list_sha256 [0-9a-f]{64}", last) is not None, "%s: owner_list ends %r, not `list_sha256 <64 hex>`" % (tag, last[:80]))
+    p.eq(len([ln for ln in s.split("\n") if re.search(r"png|observed|run-", ln)]), 0, tag + ": owner_list lines holding png|observed|run-")
+    if want is not None:
+        p.eq(s, want, tag + ": owner_list against the direct prepare stdout")
+    return s
+
+
+RING2_WORDS = ("python3", "-I", None, "--repo", None, "--slug", "acme", "--stage", "mike-test", "--force", "--input", None,
+               "--input", None, "--input", None, "--", "python3", "-I", None, "--repo", None, "--slug", "acme", "--ring", "2")
+
+
+def ring2_tok_problems(T, c):
+    """TOK = python3 -I <S>/gate_phase.py --repo REPO --slug acme --stage mike-test --force --input CF --input BJ --input MT --
+    python3 -I <S>/qa_check.py --repo REPO --slug acme --ring 2 (claims C-STAGE-42), 26 tokens, no more."""
+    t = tok(c)
+    if len(t) != len(RING2_WORDS):
+        return ["ring-2 gate TOK holds %d tokens, want %d: %r" % (len(t), len(RING2_WORDS), c.get("cmd"))]
+    bad = []
+    for i, (got, want) in enumerate(zip(t, RING2_WORDS)):
+        if want is not None and got != want:
+            bad.append("token %d is %r, want %r" % (i, got, want))
+    for i, name in ((2, "gate_phase.py"), (19, "qa_check.py")):
+        if posixpath.normpath(t[i]) != posixpath.normpath(posixpath.join(T["S"], name)):
+            bad.append("token %d is %r, want <scripts>/%s" % (i, t[i], name))
+    for i in (4, 21):
+        if not named(T, t[i], ""):
+            bad.append("token %d is %r, want REPO" % (i, t[i]))
+    for i, rel in ((11, CFREL), (13, BJREL), (15, MTREL)):
+        if not named(T, t[i], rel):
+            bad.append("token %d is %r, want %s" % (i, t[i], rel))
+    return bad
+
+
+def sub_row_core(T, row, p, tag, status, first, inputs):
+    p.eq(row["status"], status, tag + ": row status")
+    p.eq(row["checker"], "qa_check.py", tag + ": row checker")
+    p.eq(row["model"], None, tag + ": row model")
+    p.eq(row["first"], first, tag + ": report first line")
+    got = {}
+    for i in row["inputs"]:
+        for rel in inputs:
+            if named(T, i["path"], rel):
+                got[rel] = i["sha256"]
+    p.eq(len(row["inputs"]), len(inputs), tag + ": row inputs")
+    p.eq(got, inputs, tag + ": row inputs (path to sha256 now)")
+
+
+def ring2_first(T, n, pas, fail, fp, fh=None):
+    fh = fh or T["files"]["cf"]
+    return "qa: ring=2 checks=%d pass=%d fail=%d blocked=0 sha=%s false_positive=%d" % (n, pas, fail, fh[:12], fp)
+
+
+def sub_pass_run(T, p, tag, prev_staging_id=None, no_driver=True, n=3):
+    """A call that finds a pick for every id: one ring-2 gate, one new row, a pass entry that names it."""
+    p.eq(stopped(T), None, tag + ": stopped_at")
+    gs = GATE(T, "mike-test")
+    p.eq(len(gs), 1, tag + ": mike-test gate calls")
+    for c in gs:
+        for b in ring2_tok_problems(T, c):
+            p.ok(False, "%s: %s" % (tag, b))
+    p.eq(T["delta"]["mike-test"], 1, tag + ": mike-test rows written")
+    p.eq(len(PROBE(T, "mike-test")), 0, tag + ": mike-test probe calls")
+    e = entry(T, "mike-test")
+    rows = T["rows"]["mike-test"]
+    if p.ok(isinstance(e, dict) and len(rows) == 1, "%s: mike-test entry %r with %d new rows" % (tag, e, len(rows))):
+        p.eq(e, {"phase": "mike-test", "row_id": rows[0]["id"], "status": "pass", "skipped": False, "error": None}, tag + ": the mike-test entry")
+        sub_row_core(T, rows[0], p, tag, "pass", ring2_first(T, n, n, 0, 0),
+                     {CFREL: T["files"]["cf"], BJREL: T["files"]["bj"], MTREL: T["files"]["mt"]})
+    if no_driver:
+        p.eq(len(DRV(T)), 0, tag + ": driver steps")
+        p.eq(T["delta"]["staging"], 0, tag + ": staging rows written")
+        es = entry(T, "staging")
+        p.ok(isinstance(es, dict) and es.get("skipped") is True and (prev_staging_id is None or es.get("row_id") == prev_staging_id),
+             "%s: the staging entry should read a skip of call 1's row: %r" % (tag, es))
+
+
+def sub_call1(T, p, tag="call 1", prep=None):
+    """The first call of every 42/43 row: a green staging, a prepare call, the list, the waiting stop, no pick written."""
+    if not sub_base(T, p, tag):
+        return
+    sub_staging_pass(T, p, tag)
+    sub_prepare(T, p, tag)
+    sub_owner_list(T, p, tag, want=prep)
+    sub_waiting(T, p, tag)
+    p.eq(T["mt"], None, tag + ": MT")
+    sub_no_picks(T, p, tag)
+    p.eq(len(PROBE(T, "mike-test")), 0, tag + ": mike-test probe calls")
+
+
+# ---- the owner steps the doc has the test play (claims 0.3) ---------------------------------------------------------
+def owner_steps(c, picks=None):
+    """PREP then PICK for each id (default: pass all, as P3). Returns the direct prepare stdout."""
+    r = c.prep()
+    for cid, ans in (picks or [(i, "pass") for i in IDS]):
+        if isinstance(ans, tuple):
+            c.pick(cid, ans[0], note=ans[1])
+        else:
+            c.pick(cid, ans)
+    return r.out
+
+
+def call_one(base, **kw):
+    """Case plus its first WL call; X, with the call-1 judge already applied (a red first call stops the row)."""
+    c = Case(base, **kw)
+    return c, digest(c, c.WL())
+
+
+# ---- C-STAGE-42 rows -------------------------------------------------------------------------------------------------
+def J42a(X, final=True):
+    p = Pr()
+    T, x = X["calls"][0], X["x"]
+    sub_call1(T, p, "call 1", prep=x.get("prep") if final else None)
+    if final:
+        p.ok("prep" in x, "42a: the direct prepare run left no stdout")
+    return p.p
+
+
+def run_42a(base):
+    c, D1 = call_one(base)
+    X = {"calls": [D1], "x": {}}
+    if J42a(X, False):
+        return X
+    K.need("qa_owner.py")
+    X["x"]["prep"] = norm(c.prep().out, [(c.w.repo, "@REPO@"), (c.S, "@S@")])
+    return X
+
+
+def J42b(X, final=True):
+    p = Pr()
+    for k, T in enumerate(X["calls"]):
+        tag = "case %d" % (k + 1)
+        if not sub_base(T, p, tag):
+            continue
+        p.eq(stopped(T), "staging", tag + ": stopped_at")
+        es = entry(T, "staging")
+        p.ok(isinstance(es, dict) and es.get("status") != "pass", "%s: the staging entry reads %r, want a red or refused one" % (tag, es))
+        p.eq(len(QOCALL(T, "prepare")), 0, tag + ": prepare calls")
+        p.ok(not isinstance(owner_list(T), str), tag + ": owner_list reads a string")
+        p.eq(entry(T, "mike-test"), None, tag + ": mike-test entry")
+    if final:
+        p.eq(len(X["calls"]), 3, "42b: cases run")
+    return p.p
+
+
+def run_42b(base):
+    calls = []
+    for k, (kw, drv) in enumerate((({}, "one-expect-fail"), ({}, "blocked-02"), ({"repo0": True}, "all-ran"))):
+        c = Case(os.path.join(str(base), "c%d" % k), **kw)
+        calls.append(digest(c, c.WL(modes={"drv": drv})))
+    return {"calls": calls, "x": {}}
+
+
+def play_pass(c):
+    """Call 1 as 42a, then PREP and P3, then call 2: the digests of the two calls and the owner extras."""
+    D1 = digest(c, c.WL())
+    x = {}
+    if J42a({"calls": [D1], "x": {}}, False):
+        return [D1], x
+    K.need("qa_owner.py")
+    x["prep"] = norm(owner_steps(c), [(c.w.repo, "@REPO@"), (c.S, "@S@")])
+    x["lh1"] = c.w.lh
+    x["mt_written"] = c.mt_text()
+    return [D1, digest(c, c.WL())], x
+
+
+def J42c(X, final=True):
+    p = Pr()
+    D = X["calls"]
+    x = X["x"]
+    sub_call1(D[0], p, "call 1", prep=x.get("prep"))
+    if len(D) < 2:
+        p.ok(not final, "42c: the row ran one call only")
+        return p.p
+    e1 = entry(D[0], "staging") or {}
+    sub_pass_run(D[1], p, "call 2", prev_staging_id=e1.get("row_id"))
+    p.ok(D[1]["mt"] is not None and D[1]["mt"] == x.get("mt_written") and len([ln for ln in D[1]["mt"].split("\n") if ln]) == 3,
+         "call 2: MT must hold exactly the three lines the test wrote")
+    return p.p
+
+
+def run_42c(base):
+    c = Case(base)
+    D, x = play_pass(c)
+    return {"calls": D, "x": x}
+
+
+def J42d(X, final=True):
+    p = Pr()
+    D = X["calls"]
+    sub_call1(D[0], p, "call 1", prep=X["x"].get("prep"))
+    if len(D) > 1:
+        sub_base(D[1], p, "call 2")
+        sub_waiting(D[1], p, "call 2 (two of three picks)")
+    if len(D) > 2:
+        sub_base(D[2], p, "call 3")
+        p.eq(stopped(D[2]), None, "call 3: stopped_at")
+        p.eq(D[2]["delta"]["mike-test"], 1, "call 3: mike-test rows written")
+        p.eq(len(GATE(D[2], "mike-test")), 1, "call 3: mike-test gate calls")
+    elif final:
+        p.ok(False, "42d: the row ran fewer than three calls")
+    return p.p
+
+
+def run_42d(base):
+    c, D1 = call_one(base)
+    X = {"calls": [D1], "x": {}}
+    if J42a(X, False):
+        return X
+    K.need("qa_owner.py")
+    X["x"]["prep"] = norm(owner_steps(c, [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass")]), [(c.w.repo, "@REPO@"), (c.S, "@S@")])
+    X["calls"].append(digest(c, c.WL()))
+    if J42d(X, False):
+        return X
+    c.pick("QA-ACME-03", "pass")
+    X["calls"].append(digest(c, c.WL()))
+    return X
+
+
+def J42e(X, final=True):
+    p = Pr()
+    D = X["calls"]
+    p.p.extend(J42c({"calls": D[:2], "x": X["x"]}, final))
+    if len(D) < 3:
+        p.ok(not final, "42e: the row ran fewer than three calls")
+        return p.p
+    T = D[2]
+    if sub_base(T, p, "call 3"):
+        p.eq(len(GATE(T, "mike-test")), 1, "call 3: mike-test gate calls")
+        p.eq(T["delta"]["mike-test"], 1, "call 3: mike-test rows written")
+        p.eq(len(PROBE(T, "mike-test")), 0, "call 3: mike-test probe calls")
+        e, e2 = entry(T, "mike-test"), entry(D[1], "mike-test")
+        p.ok(isinstance(e, dict) and e.get("skipped") is False and isinstance(e.get("row_id"), int)
+             and isinstance(e2, dict) and e.get("row_id") != e2.get("row_id"),
+             "call 3: the entry should read skipped false with a row_id unlike call 2's: %r vs %r" % (e, e2))
+    return p.p
+
+
+def run_42e(base):
+    c = Case(base)
+    D, x = play_pass(c)
+    X = {"calls": D, "x": x}
+    if len(D) < 2 or J42c(X, False):
+        return X
+    D.append(digest(c, c.WL()))
+    return X
+
+
+STALE_OUT = "staging_not_green stale\n"
+
+
+def J42f(X, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    p.p.extend(J42c({"calls": D[:2], "x": x}, final))
+    st = x.get("stale")
+    if st is None:
+        p.ok(not final, "42f: the reword step left no prepare read")
+        return p.p
+    p.eq(st["rc"], 2, "42f: prepare exit after the reword")
+    p.eq(st["out"], STALE_OUT, "42f: prepare stdout after the reword")
+    p.eq((st["d_staging"], st["d_mike"]), (0, 0), "42f: rows written by that prepare call (staging, mike-test)")
+    if len(D) < 3:
+        p.ok(not final, "42f: the row ran fewer than three calls")
+        return p.p
+    T = D[2]
+    if sub_base(T, p, "call 3"):
+        gi = [i for i, c in enumerate(T["calls"]) if c in GATE(T, "staging")]
+        qi = [i for i, c in enumerate(T["calls"]) if c in QOCALL(T, "prepare")]
+        if p.ok(len(gi) >= 1, "call 3: no new staging gate after the reword"):
+            p.ok(all(q > gi[0] for q in qi), "call 3: a prepare call comes before the new staging gate")
+            p.ok(len(qi) >= 1, "call 3: no prepare call after the new green staging")
+    return p.p
+
+
+def run_42f(base):
+    c = Case(base)
+    D, x = play_pass(c)
+    X = {"calls": D, "x": x}
+    if len(D) < 2 or J42c(X, False):
+        return X
+    w = c.w
+    w.write(w.CF, K.checks_text(reword=True))
+    before = ledger_counts(w, "staging", "mike-test")
+    r = w.qo("--slug", "acme", "prepare")
+    after = ledger_counts(w, "staging", "mike-test")
+    x["stale"] = {"rc": r.rc, "out": r.out, "d_staging": after["staging"] - before["staging"], "d_mike": after["mike-test"] - before["mike-test"]}
+    D.append(digest(c, c.WL()))
+    return X
+
+
+# ---- C-STAGE-43 rows -------------------------------------------------------------------------------------------------
+RED_PICKS = {
+    "43a": [("QA-ACME-01", "pass"), ("QA-ACME-02", ("fail", "wrong status")), ("QA-ACME-03", "pass")],
+    "43b": [("QA-ACME-01", ("fail", "a")), ("QA-ACME-02", ("fail", "b")), ("QA-ACME-03", "pass")],
+    "43c": [("QA-ACME-03", "pass"), ("QA-ACME-02", ("fail", "wrong status"))],
+}
+RED = {  # row: (red id -> finding name, (pass, fail, false_positive))
+    "43a": ({"QA-ACME-02": "false_positive"}, (2, 0, 1)),
+    "43b": ({"QA-ACME-01": "false_positive", "QA-ACME-02": "false_positive"}, (1, 0, 2)),
+    "43c": ({"QA-ACME-01": "owner_fail", "QA-ACME-02": "false_positive"}, (1, 1, 1)),
+}
+
+
+FINDING_RE = re.compile(r"[a-z][a-z_]* " + ID_RE.pattern)
+
+
+def fl(row):
+    """The finding lines of a stored report: the lines after the first that start `<finding_name> <id>`."""
+    return [x for x in row["lines"] if FINDING_RE.match(x)]
+
+
+def sub_red(T, p, tag, kinds, pf, prev_row=None):
+    """A call whose picks hold red ids (kinds: id -> `false_positive` | `owner_fail`; pf = (pass, fail, fp)): one failed
+    ring-2 row, the entry that names it, the red ids once each in `error`, the report lines (claims C-STAGE-43)."""
+    p.eq(stopped(T), "mike-test", tag + ": stopped_at")
+    p.eq(T["delta"]["mike-test"], 1, tag + ": mike-test rows written")
+    p.eq(len(GATE(T, "mike-test")), 1, tag + ": mike-test gate calls")
+    e, rows = entry(T, "mike-test"), T["rows"]["mike-test"]
+    if p.ok(isinstance(e, dict), tag + ": no mike-test entry"):
+        p.eq(e.get("status"), "fail", tag + ": the mike-test entry status")
+        p.ok(isinstance(e.get("row_id"), int) and e.get("row_id") != prev_row,
+             "%s: the entry's row_id %r should name a new row (not %r)" % (tag, e.get("row_id"), prev_row))
+        p.eq(e.get("skipped"), False, tag + ": the mike-test entry skipped")
+        err = e.get("error") if isinstance(e.get("error"), str) else ""
+        p.eq(sorted(ID_RE.findall(err)), sorted(kinds), tag + ": ids found in the entry's error (each red id once, no other)")
+    if p.ok(len(rows) == 1, "%s: %d new mike-test rows" % (tag, len(rows))):
+        if isinstance(e, dict):
+            p.eq(e.get("row_id"), rows[0]["id"], tag + ": the entry names the new row")
+        sub_row_core(T, rows[0], p, tag, "fail", ring2_first(T, 3, pf[0], pf[1], pf[2]),
+                     {CFREL: T["files"]["cf"], BJREL: T["files"]["bj"], MTREL: T["files"]["mt"]})
+        p.eq(sorted(fl(rows[0])), sorted("%s %s" % (k, i) for i, k in kinds.items()), tag + ": finding lines")
+
+
+def sub_staging_skip(T, p, tag):
+    """The staging phase reads a skip: no driver step, no new row (claims C-STAGE-43)."""
+    p.eq(len(DRV(T)), 0, tag + ": driver steps")
+    p.eq(T["delta"]["staging"], 0, tag + ": staging rows written")
+    es = entry(T, "staging")
+    p.ok(isinstance(es, dict) and es.get("skipped") is True, "%s: the staging entry should read skipped true: %r" % (tag, es))
+
+
+def J43red(X, name, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    sub_call1(D[0], p, "call 1", prep=x.get("prep"))
+    if len(D) < 2:
+        p.ok(not final, "%s: the row ran one call only" % name)
+        return p.p
+    kinds, pf = RED[name]
+    if sub_base(D[1], p, "call 2"):
+        sub_red(D[1], p, "call 2", kinds, pf)
+        sub_staging_skip(D[1], p, "call 2")
+        mt = D[1]["mt"]
+        p.ok(mt is not None and mt == x.get("mt_written") and len([ln for ln in mt.split("\n") if ln]) == 3,
+             "call 2: MT must hold exactly the three lines the test wrote")
+    return p.p
+
+
+def play_picks(c, picks, hand=()):
+    """Call 1 as 42a, PREP, the picks, the hand lines (HL), then call 2: the digests of both calls and the owner extras."""
+    D1 = digest(c, c.WL())
+    x = {}
+    if J42a({"calls": [D1], "x": {}}, False):
+        return [D1], x
+    K.need("qa_owner.py")
+    x["prep"] = norm(owner_steps(c, picks), [(c.w.repo, "@REPO@"), (c.S, "@S@")])
+    x["lh1"] = c.w.lh
+    for cid, ans, note in hand:
+        c.hand_line(cid, ans, note)
+    x["mt_written"] = c.mt_text()
+    return [D1, digest(c, c.WL())], x
+
+
+def run_43red(name, hand=()):
+    def run(base):
+        c = Case(base)
+        D, x = play_picks(c, RED_PICKS[name], hand)
+        return {"calls": D, "x": x}
+    return run
+
+
+run_43a = run_43red("43a")
+run_43b = run_43red("43b")
+run_43c = run_43red("43c", hand=(("QA-ACME-01", "fail", "by hand"),))
+
+
+def J43a(X, final=True):
+    return J43red(X, "43a", final)
+
+
+def J43b(X, final=True):
+    return J43red(X, "43b", final)
+
+
+def J43c(X, final=True):
+    return J43red(X, "43c", final)
+
+
+def after_red(base, edit=None):
+    """43a's two calls, then `edit(case, x)`, then call 3. Returns (case, X) with X["calls"] holding the digests so far."""
+    c = Case(base)
+    D, x = play_picks(c, RED_PICKS["43a"])
+    X = {"calls": D, "x": x}
+    if len(D) < 2 or J43red(X, "43a", False):
+        return c, X, False
+    if edit:
+        edit(c, x)
+    D.append(digest(c, c.WL(modes=getattr(edit, "modes", None))))
+    return c, X, True
+
+
+def J43d(X, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    p.p.extend(J43red({"calls": D[:2], "x": x}, "43a", final))
+    if len(D) < 3:
+        p.ok(not final, "43d: the row ran fewer than three calls")
+        return p.p
+    if sub_base(D[2], p, "call 3"):
+        kinds, pf = RED["43a"]
+        sub_red(D[2], p, "call 3", kinds, pf, prev_row=(entry(D[1], "mike-test") or {}).get("row_id"))
+        sub_staging_skip(D[2], p, "call 3")
+    return p.p
+
+
+def run_43d(base):
+    return after_red(base)[1]
+
+
+def J43e(X, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    p.p.extend(J43red({"calls": D[:2], "x": x}, "43a", final))
+    if len(D) < 3:
+        p.ok(not final, "43e: the row ran fewer than three calls")
+        return p.p
+    T = D[2]
+    if sub_base(T, p, "call 3"):
+        p.eq(len(DRV(T)), 1, "call 3: driver steps")
+        p.eq(T["delta"]["staging"], 1, "call 3: staging rows written")
+        rows = T["rows"]["staging"]
+        if p.ok(len(rows) == 1, "call 3: %d new staging rows" % len(rows)):
+            p.eq(rows[0]["status"], "fail", "call 3: the staging row status")
+            p.eq(rows[0]["first"], "no_verdict false_positive_unaddressed QA-ACME-02", "call 3: the staging report first line")
+        p.eq(stopped(T), "staging", "call 3: stopped_at")
+        p.eq(entry(T, "mike-test"), None, "call 3: the mike-test entry")
+        p.eq(len(QOCALL(T, "prepare")), 0, "call 3: prepare calls")
+        p.eq(T["delta"]["mike-test"], 0, "call 3: mike-test rows written")
+    return p.p
+
+
+def edit_redeploy(c, x):
+    pass
+
+
+edit_redeploy.modes = {"br": "redeploy"}
+
+
+def run_43e(base):
+    return after_red(base, edit_redeploy)[1]
+
+
+def J43f(X, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    p.p.extend(J43red({"calls": D[:2], "x": x}, "43a", final))
+    if len(D) < 3:
+        p.ok(not final, "43f: the row ran fewer than three calls")
+        return p.p
+    T = D[2]
+    if sub_base(T, p, "call 3"):
+        for s in ("qa-checks", "qa-checks-inspection"):
+            rows, e = T["rows"][s], entry(T, s)
+            p.eq(T["delta"][s], 1, "call 3: %s rows written" % s)
+            p.ok(len(rows) == 1 and rows[0]["status"] == "pass", "call 3: the %s row should read pass: %r" % (s, [r["status"] for r in rows]))
+            p.ok(isinstance(e, dict) and e.get("status") == "pass" and e.get("skipped") is False,
+                 "call 3: the %s entry should read a fresh pass: %r" % (s, e))
+        p.eq(len(INSQ(T)), 1, "call 3: qa inspector steps")
+        es = entry(T, "staging")
+        p.ok(isinstance(es, dict) and es.get("skipped") is False, "call 3: the staging entry should read a fresh run: %r" % es)
+        p.eq(len(DRV(T)), 1, "call 3: driver steps")
+        p.eq(sorted(T["files"]["rj_ids"] or []), sorted(IDS), "call 3: the ids RJ lists")
+        p.eq(T["delta"]["staging"], 1, "call 3: staging rows written")
+        rows = T["rows"]["staging"]
+        if p.ok(len(rows) == 1, "call 3: %d new staging rows" % len(rows)):
+            p.eq(rows[0]["status"], "pass", "call 3: the staging row status")
+            p.eq(rows[0]["first"], "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=%s" % T["files"]["cf"][:12],
+                 "call 3: the staging report first line")
+        p.eq(stopped(T), "mike-test", "call 3: stopped_at")
+        em = entry(T, "mike-test")
+        p.ok(isinstance(em, dict) and em.get("status") != "pass", "call 3: the mike-test entry should not read pass: %r" % em)
+        p.ok(isinstance(x.get("all_mt3"), list) and "pass" not in x["all_mt3"],
+             "call 3: a mike-test row of status pass stands in the ledger: %r" % (x.get("all_mt3"),))
+    if len(D) < 4:
+        p.ok(not final, "43f: the row ran fewer than four calls")
+        return p.p
+    T4 = D[3]
+    if sub_base(T4, p, "call 4"):
+        p.eq(stopped(T4), None, "call 4: stopped_at")
+        rows = T4["rows"]["mike-test"]
+        if p.ok(len(rows) == 1, "call 4: %d new mike-test rows" % len(rows)):
+            p.eq(rows[0]["status"], "pass", "call 4: the mike-test row status")
+            p.ok(re.search(r" pass=3 fail=0 blocked=0 sha=%s false_positive=0$" % T4["files"]["cf"][:12], rows[0]["first"]) is not None,
+                 "call 4: the mike-test first line reads %r" % rows[0]["first"])
+    p.ok(bool(x.get("lh2")) and x.get("lh2") != x.get("lh1"), "the list_sha256 of PREP on the new file should differ from the first")
+    return p.p
+
+
+def run_43f(base):
+    def edit(c, x):
+        c.w.write(c.w.CF, K.checks_text(reword=True))
+
+    c, X, ok = after_red(base, edit)
+    if not ok or J43f(X, False):
+        return X
+    w, x = c.w, X["x"]
+    x["all_mt3"] = [r["status"] for r in w.ledger_rows("mike-test")]
+    if J43f(X, False):
+        return X
+    c.prep()
+    x["lh2"] = w.lh
+    c.p3()
+    X["calls"].append(digest(c, c.WL()))
+    return X
+
+
+def J43g(X, final=True):
+    p = Pr()
+    D, x = X["calls"], X["x"]
+    p.p.extend(J43red({"calls": D[:2], "x": x}, "43a", final))
+    if len(D) < 3:
+        p.ok(not final, "43g: the row ran fewer than three calls")
+        return p.p
+    T = D[2]
+    if sub_base(T, p, "call 3"):
+        es = entry(T, "staging")
+        p.ok(isinstance(es, dict) and es.get("skipped") is False, "call 3: the staging entry should read a fresh run: %r" % es)
+        p.eq(len(DRV(T)), 1, "call 3: driver steps")
+        p.eq(T["delta"]["staging"], 1, "call 3: staging rows written")
+        rows = T["rows"]["staging"]
+        if p.ok(len(rows) == 1, "call 3: %d new staging rows" % len(rows)):
+            p.eq(rows[0]["status"], "pass", "call 3: the staging row status")
+            p.ok(rows[0]["first"].startswith("qa: ring=1 checks=3 pass=3") and not rows[0]["first"].startswith("no_verdict false_positive_unaddressed"),
+                 "call 3: the staging report first line reads %r" % rows[0]["first"])
+    return p.p
+
+
+def run_43g(base):
+    def edit(c, x):
+        path = os.path.join(c.adapters, "openclaw.md")
+        assert os.path.isfile(path), "skills/pipeline/adapters/openclaw.md stands absent from the plugin copy (the build must add it)"
+        with open(path, "ab") as f:
+            f.write(b"!")
+
+    return after_red(base, edit)[1]
+
+
+# ---- C-STAGE-44 rows -------------------------------------------------------------------------------------------------
+def exempt(req, reason="no ui"):
+    return '\n[[exempt]]\nrequirement = "%s"\nreason = "%s"\n' % (req, reason)
+
+
+CF0 = K.CHECKS_HEAD
+CF0X = CF0 + exempt("R-ACME-01") + exempt("R-ACME-02") + exempt("R-ACME-03")
+
+
+def cf_one():
+    """CHECKS_1: one [[check]] and two exempt tables, so the lint stays green."""
+    return K.checks_text(blocks=(1,)) + exempt("R-ACME-02") + exempt("R-ACME-03")
+
+
+def spec_red():
+    """RED_LINT's spec: ` (edited)` appended to the first Pass/fail line, so the check file reads spec_moved."""
+    old = "Pass/fail: the order page total reads 120.00\n"
+    return P.edit_once(K.SPEC_A, old, old[:-1] + " (edited)\n")
+
+
+QA_BASE_PHASES = ("spec", "spec-inspection", "dashboard-match")
+ENTRY_KEYS = ("phase", "status", "skipped", "error")
+_O = []
+
+
+def get_O(base):
+    """O = PW0 with the same args minus `qa`, on a fresh default case. PW0 never reads CF, so one run serves every row."""
+    if _O:
+        return _O[0]
+    c = Case(os.path.join(str(base), "o"))
+    R = c.WL(_text=base_pw0(), qa=ABSENT)
+    assert R["threw"] is None and isinstance(R["returned"], dict), "the PW0 run (O) threw: %r" % (R["threw"],)
+    O = {e["phase"]: {k: e.get(k) for k in ENTRY_KEYS} for e in R["returned"]["phases"]}
+    _O.append(O)
+    return O
+
+
+def sub_not_run(T, p, tag, O):
+    """The 44b result: four exact not_run entries, base entries equal to O's, no row, gate or step for the four stages."""
+    p.eq([e.get("phase") for e in entries(T) if isinstance(e, dict)],
+         ["spec", "spec-inspection", "qa-checks", "qa-checks-inspection", "dashboard-match", "staging", "mike-test"], tag + ": entry order")
+    for s in QA_STAGES:
+        p.eq(entry(T, s), dict(NOT_RUN, phase=s), "%s: the %s entry" % (tag, s))
+    for s in QA_BASE_PHASES:
+        a, b = entry(T, s), (O or {}).get(s)
+        p.ok(isinstance(a, dict) and b is not None and all(a.get(k) == b.get(k) for k in ENTRY_KEYS),
+             "%s: the %s entry %r should equal O's %r" % (tag, s, a, b))
+    p.eq(stopped(T), None, tag + ": stopped_at")
+    p.eq([T["delta"][s] for s in QA_STAGES], [0, 0, 0, 0], tag + ": rows written for the four stages")
+    p.eq([len(GATE(T, s)) for s in QA_STAGES], [0, 0, 0, 0], tag + ": gate calls for the four stages")
+    p.eq((len(INSQ(T)), len(BRD(T)), len(DRV(T))), (0, 0, 0), tag + ": qa inspector, build-read and driver steps")
+    p.eq(len(QCALL(T, "--build")), 0, tag + ": qa_check.py --build calls")
+    p.eq(len([c for c in relays(T) if has_script(c, "qa_owner.py")]), 0, tag + ": qa_owner.py calls")
+    p.ok(not isinstance(owner_list(T), str), tag + ": owner_list reads a string")
+
+
+def sub_phases_ran(T, p, tag, ids):
+    """The 44f result: the four phases run, the first three write one pass row each, the run waits for the owner."""
+    for s in ("qa-checks", "qa-checks-inspection", "staging"):
+        rows = T["rows"][s]
+        p.eq(T["delta"][s], 1, "%s: %s rows written" % (tag, s))
+        p.ok(len(rows) == 1 and rows[0]["status"] == "pass", "%s: the %s row should read pass: %r" % (tag, s, [r["status"] for r in rows]))
+    p.eq(len(DRV(T)), 1, tag + ": driver steps")
+    sub_waiting(T, p, tag)
+    s = owner_list(T)
+    p.ok(isinstance(s, str) and set(ID_RE.findall(s)) == set(ids), "%s: owner_list should hold exactly %r: %r" % (tag, sorted(ids), s))
+
+
+def J44a(X, final=True):
+    p = Pr()
+    for k, T in enumerate(X["calls"]):
+        tag = "run %d" % (k + 1)
+        if not sub_base(T, p, tag):
+            continue
+        p.eq(stopped(T), "qa-checks", tag + ": stopped_at")
+        p.eq([e.get("phase") for e in entries(T) if isinstance(e, dict)], ["spec", "spec-inspection", "qa-checks"], tag + ": entry order")
+        e = entry(T, "qa-checks")
+        if p.ok(isinstance(e, dict), tag + ": no qa-checks entry"):
+            p.eq(e.get("row_id"), None, tag + ": the qa-checks entry row_id")
+            p.eq(e.get("skipped"), False, tag + ": the qa-checks entry skipped")
+            p.ok(isinstance(e.get("error"), str) and e["error"].strip() != "", "%s: the qa-checks entry error reads %r, want non-blank text" % (tag, e.get("error")))
+            p.ok(e.get("status") != "not_run", tag + ": a tier-A refusal reads not_run")
+        p.eq(T["delta"]["qa-checks"], 0, tag + ": qa-checks rows written")
+        p.eq((len(INSQ(T)), len(BRD(T)), len(DRV(T))), (0, 0, 0), tag + ": qa inspector, build-read and driver steps")
+        p.eq(len(QCALL(T, "--build")), 0, tag + ": qa_check.py --build calls")
+    if final:
+        p.eq(len(X["calls"]), 2, "44a: runs")
+    return p.p
+
+
+def run_each(base, specs, judge, x=None):
+    """One fresh case and one WL run per spec (case kwargs, qa arg, WL kwargs); stops at the first red judge."""
+    X = {"calls": [], "x": x if x is not None else {}}
+    for k, (kw, qa, wl) in enumerate(specs):
+        c = Case(os.path.join(str(base), "c%d" % k), **kw)
+        X["calls"].append(digest(c, c.WL(qa=dict({"commit": "abcdef1"}, **qa), **wl)))
+        if judge(X, False):
+            break
+    return X
+
+
+def run_44a(base):
+    return run_each(base, [({"remove_cf": True}, {}, {}), ({"remove_cf": True}, {"tier": "A"}, {})], J44a)
+
+
+def judge_not_run(n):
+    def J(X, final=True):
+        p = Pr()
+        for k, T in enumerate(X["calls"]):
+            if sub_base(T, p, "run %d" % (k + 1)):
+                sub_not_run(T, p, "run %d" % (k + 1), X["x"].get("O"))
+        if final:
+            p.eq(len(X["calls"]), n, "runs")
+        return p.p
+    return J
+
+
+J44b, J44c, J44d, J44e = judge_not_run(1), judge_not_run(1), judge_not_run(2), judge_not_run(2)
+
+
+def not_run_runner(base, specs, judge):
+    return run_each(base, specs, judge, {"O": get_O(base)})
+
+
+def run_44b(base):
+    return not_run_runner(base, [({"remove_cf": True}, {"tier": "B"}, {})], J44b)
+
+
+def run_44c(base):
+    return not_run_runner(base, [({"remove_cf": True}, {"tier": "C"}, {})], J44c)
+
+
+def run_44d(base):
+    return not_run_runner(base, [({"checks": CF0}, {"tier": t}, {}) for t in "BC"], J44d)
+
+
+def run_44e(base):
+    return not_run_runner(base, [({"checks": CF0X}, {"tier": t}, {}) for t in "BC"], J44e)
+
+
+def J44f(X, final=True):
+    p = Pr()
+    for k, T in enumerate(X["calls"]):
+        if sub_base(T, p, "run %d" % (k + 1)):
+            sub_phases_ran(T, p, "run %d" % (k + 1), ["QA-ACME-01"])
+            s = owner_list(T)
+            p.ok(isinstance(s, str) and "QA-ACME-01" in s and "QA-ACME-02" not in s and "QA-ACME-03" not in s,
+                 "run %d: owner_list should name QA-ACME-01 only: %r" % (k + 1, s))
+    if final:
+        p.eq(len(X["calls"]), 2, "44f: runs")
+    return p.p
+
+
+def run_44f(base):
+    return run_each(base, [({"checks": cf_one()}, {"tier": t}, {}) for t in "BC"], J44f)
+
+
+CF_CUSTOM = "qa-files/acme-checks.toml"
+
+
+def J44g(X, final=True):
+    p = Pr()
+    D = X["calls"]
+    if sub_base(D[0], p, "custom path run"):
+        sub_phases_ran(D[0], p, "custom path run", IDS)
+    if len(D) < 2:
+        p.ok(not final, "44g: the row ran one call only")
+        return p.p
+    if sub_base(D[1], p, "default path run"):
+        sub_not_run(D[1], p, "default path run", X["x"].get("O"))
+    return p.p
+
+
+def run_44g(base):
+    X = {"calls": [], "x": {"O": get_O(base)}}
+    c = Case(os.path.join(str(base), "c0"), cf_at=CF_CUSTOM)
+    X["calls"].append(digest(c, c.WL(qa={"commit": "abcdef1", "tier": "B", "checks": CF_CUSTOM})))
+    if J44g(X, False):
+        return X
+    c = Case(os.path.join(str(base), "c1"))
+    X["calls"].append(digest(c, c.WL(qa={"commit": "abcdef1", "tier": "B", "checks": CF_CUSTOM})))
+    return X
+
+
+def J44h(X, final=True):
+    p = Pr()
+    for k, T in enumerate(X["calls"]):
+        tag = "run %d" % (k + 1)
+        if not sub_base(T, p, tag):
+            continue
+        p.eq(stopped(T), "qa-checks", tag + ": stopped_at")
+        e = entry(T, "qa-checks")
+        p.ok(isinstance(e, dict) and e.get("status") == "fail" and isinstance(e.get("row_id"), int),
+             "%s: the qa-checks entry should read fail with a row_id: %r" % (tag, e))
+        p.eq(T["delta"]["qa-checks"], 1, tag + ": qa-checks rows written")
+        p.eq(entry(T, "qa-checks-inspection"), None, tag + ": the qa-checks-inspection entry")
+        p.eq(len(DRV(T)), 0, tag + ": driver steps")
+    if final:
+        p.eq(len(X["calls"]), 2, "44h: runs")
+    return p.p
+
+
+def run_44h(base):
+    return run_each(base, [({"spec": spec_red()}, {"tier": t}, {}) for t in "BC"], J44h)
