@@ -763,11 +763,16 @@ def member_nums(o, key):
 
 
 def null_page_hash(o):
-    """A member whose key names the page (never page_linted) holds JSON null."""
+    """The page hash reads JSON null: a member keyed for the page (never page_linted) holds null, or holds an object
+    whose own hash member (a key with sha or hash in it) holds null."""
     for x in walk(o):
         if isinstance(x, dict):
             for k, v in x.items():
-                if "page" in k and k != "page_linted" and v is None:
+                if "page" not in k or k == "page_linted":
+                    continue
+                if v is None:
+                    return True
+                if isinstance(v, dict) and any(("sha" in kk or "hash" in kk) and vv is None for kk, vv in v.items()):
                     return True
     return False
 
@@ -1611,7 +1616,7 @@ def test_48e_a_failing_design_ready_row_blocks_release(tmp_path):
     rig.g1(); rig.g2(); rig.g3()
     rig.g4()
     drv = subprocess.run([sys.executable, "-I", str(rig.p("pipe/gate_phase.py")), "--repo", str(rig.R), "--slug", SLUG,
-                          "--stage", "design-ready", "--input", DOC_REL, "--", sys.executable, "-I", "-c",
+                          "--stage", "design-ready", "--input", DOC_REL, "--force", "--", sys.executable, "-I", "-c",
                           "import sys; sys.exit(1)"], capture_output=True, text=True, cwd=rig.R)
     assert drv.returncode == 1 and stages(rig, "design-ready")[-1:] == ["fail"], \
         "setup: the driver exited %s, statuses %r, stderr %r" % (drv.returncode, stages(rig, "design-ready"), drv.stderr[:200])
@@ -1640,3 +1645,182 @@ def test_48f_no_ready_mark_gives_the_usage_triple(tmp_path):
     mark.write_bytes(keep)                        # twin: the mark bytes come back
     twin = rig.release()
     assert twin.rc == 0 and twin.answer is not None, "48f twin: " + twin.brief()
+
+
+# ============================================================================= C-DDS-49 · the packet
+def entry(pk, eid, bh):
+    """The items of an element id that also hold the test's block hash (spec words: 'appears once' means one)."""
+    return [x for x in uniq(items_of(pk, eid)) if holds_text(x, bh)]
+
+
+def nonce_in(text):
+    """The nonce words (10 letters this run made up) a text holds."""
+    return {w for w in words_of(text or "") if w in Nonce._used}
+
+
+@judge
+def j49a(o):
+    pk, p = o["packet"], []
+    if not isinstance(pk, dict):
+        return ["no packet file"]
+    if pk.get("schema") != "truth-design-packet/1":
+        p.append("schema is %r, wanted truth-design-packet/1" % (pk.get("schema"),))
+    if not uniq(items_of(pk, "P-acme-01")):
+        p.append("no id P-acme-01")
+    ent = entry(pk, "E-X-01", o["bh"])
+    if len(ent) != 1:
+        p.append("%d entries of E-X-01 hold the test's block hash, wanted 1" % len(ent))
+    elif handles_in(ent[0]) != {"ann", "bob"}:
+        p.append("stakeholders %s, wanted ann and bob" % sorted(handles_in(ent[0])))
+    if not [x for x in uniq(items_of(pk, DOC_REL)) if holds_text(x, o["doc_sha"])]:
+        p.append("no item of %s holds the test's sha256" % DOC_REL)
+    if not null_page_hash(pk):
+        p.append("the page hash does not read JSON null")
+    if not holds_text(pk, "S-04"):
+        p.append("no cited source id S-04")
+    if not linted(pk, False):
+        p.append("page_linted is not false")
+    return p
+
+
+@judge
+def j49b(o):
+    """o: packet_text and private = {label: [nonce words of that private file]}; each label needs words (no vacuous pass)."""
+    if not o.get("packet_text"):
+        return ["no packet file"]
+    p, pw = [], set(words_of(o["packet_text"]))
+    for label, ws in sorted(o["private"].items()):
+        if not ws:
+            p.append("%s holds no nonce word, so the check proves nothing" % label)
+        hit = sorted(set(ws) & pw)
+        if hit:
+            p.append("the packet holds %d nonce word(s) of %s" % (len(hit), label))
+    return p
+
+
+@judge
+def j49c(o):
+    p = []
+    if o["p1_after"] != o["p1_before"]:
+        p.append("acme-p01.json changed after the second release")
+    pk = o["p2"]
+    if not isinstance(pk, dict):
+        return p + ["no acme-p02.json"]
+    if not uniq(items_of(pk, "P-acme-02")):
+        p.append("no id P-acme-02")
+    ent = entry(pk, "E-X-01", o["bh_new"])
+    if len(ent) != 1:
+        p.append("%d entries of E-X-01 hold the edited block's hash, wanted 1" % len(ent))
+    return p
+
+
+@judge
+def j49d(o):
+    """o: the packet and the privacy Answer of the run with S-03.txt deleted, and the twin's packet (S-03 present)."""
+    p = []
+    pk, dc, tw = o["packet"], o["dc"], o["twin"]
+    if not isinstance(pk, dict) or not isinstance(tw, dict):
+        return ["a packet is missing"]
+    sk, sc = set(member_nums(pk, "skipped")), set(member_nums(pk, "scanned"))
+    tsc = set(member_nums(tw, "scanned"))
+    if sk != {1}:
+        p.append("skipped is %s, wanted 1" % sorted(sk))
+    if len(sc) != 1 or len(tsc) != 1 or min(sc) != min(tsc) - 1:
+        p.append("scanned %s, the twin's %s: wanted one less" % (sorted(sc), sorted(tsc)))
+    if sk != set(member_nums(dc, "skipped")) or sc != set(member_nums(dc, "scanned")):
+        p.append("the packet's counts %s differ from the privacy Answer's %s" % (
+            (sorted(sk), sorted(sc)), (sorted(member_nums(dc, "skipped")), sorted(member_nums(dc, "scanned")))))
+    return p
+
+
+@judge
+def j49e(o):
+    pk, p = o["packet"], []
+    if not isinstance(pk, dict):
+        return ["no packet file"]
+    ent = entry(pk, "E-X-02", o["bh"])
+    if len(ent) != 1:
+        return ["%d entries of E-X-02 hold the test's block hash, wanted 1" % len(ent)]
+    if handles_in(ent[0]) != {"ann", "bob"}:
+        p.append("stakeholders %s, wanted ann and bob" % sorted(handles_in(ent[0])))
+    return p
+
+
+def test_49a_the_packet_holds_its_parts_from_the_tests_own_reads(tmp_path):
+    """@claim C-DDS-49 row 49a: G5 packet: schema, id, one E-X-01 entry with the test's hash and [ann, bob], the doc sha256, null page hash, S-04, page_linted false."""
+    rig = fresh(tmp_path, "a")
+    rig.g4()
+    rig.g5()
+    doc = rig.p(DOC_REL)
+    o = {"packet": packet(rig), "bh": block_hash(doc, "E-X-01"), "doc_sha": sha_f(doc)}
+    bad = JUDGES["j49a"](o)
+    assert not bad, explain("49a", bad)
+
+
+def test_49b_the_packet_holds_no_private_word(tmp_path):
+    """@claim C-DDS-49 row 49b: no nonce word of a private captured file, the people file or the reasons file reaches the packet."""
+    rig = fresh(tmp_path, "b")
+    n = rig.n
+    rig.ok("co", "concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-02#L7-8",
+           "--text", "What if " + n.phrase())
+    rig.ok("co", "park", "--concern", "CON-ann-02", "--reason-text", n.words(5), "--cite", "S-01#L7-8")
+    rig.g4()
+    rig.g5()
+    priv = {"captured": set(), "people file": nonce_in(txt(rig.p(".truth/design-cos/acme-people.md"))),
+            "reasons file": nonce_in(txt(rig.p(".truth/design-cos/acme-reasons.md")))}
+    for rel in (".truth/sources/S-01.md", ".truth/sources/S-02.txt", ".truth/sources/S-03.txt"):
+        priv["captured"] |= nonce_in(txt(rig.p(rel)))
+    o = {"packet_text": txt(rig.p(REVIEW_REL + "/acme-p01.json")), "private": {k: sorted(v) for k, v in priv.items()}}
+    bad = JUDGES["j49b"](o)
+    assert not bad, explain("49b", bad)
+
+
+def test_49c_an_earlier_packet_stays_byte_equal(tmp_path):
+    """@claim C-DDS-49 row 49c: after G5 an edit and a next round, a second release writes acme-p02.json and acme-p01.json stays byte-equal."""
+    rig = fresh(tmp_path, "c")
+    rig.g4()
+    rig.g5()
+    first = txt(rig.p(REVIEW_REL + "/acme-p01.json"))
+    assert first, "setup: acme-p01.json does not exist"
+    rig.edit_why("E-X-01")
+    bh_new = block_hash(rig.p(DOC_REL), "E-X-01")
+    rig.next_round(2, regrade=("E-X-01",))
+    res = rig.release()
+    assert res.rc == 0, "setup: the second release: " + res.brief()
+    o = {"p1_before": first, "p1_after": txt(rig.p(REVIEW_REL + "/acme-p01.json")), "p2": packet(rig, 2), "bh_new": bh_new}
+    bad = JUDGES["j49c"](o)
+    assert not bad, explain("49c", bad)
+
+
+def test_49d_the_counts_come_from_the_scan_and_an_absent_file_is_skipped(tmp_path):
+    """@claim C-DDS-49 row 49d: S-03.txt deleted: skipped is 1, scanned one less than the twin's, both equal a fresh privacy Answer's."""
+    rig = fresh(tmp_path, "d")
+    rig.g4()
+    rig.p(".truth/sources/S-03.txt").unlink()
+    full = rig.dc()
+    assert full.rc == 0, "setup: the full DC with S-03.txt absent: " + full.brief()
+    priv = rig.dc("--only", "privacy", expect=0)
+    rig.g5()
+    twin = fresh(tmp_path, "twin")
+    twin.g4()
+    twin.g5()
+    o = {"packet": packet(rig), "dc": priv.answer, "twin": packet(twin)}
+    bad = JUDGES["j49d"](o)
+    assert not bad, explain("49d", bad)
+
+
+def test_49e_a_config_signer_joins_the_confirms_handles(tmp_path):
+    """@claim C-DDS-49 row 49e: E-X-02 reaches only ann and bob signs it by config: its entry lists exactly ann and bob."""
+    rig = fresh(tmp_path, "e", bob_signs=["E-X-02"])
+    rig.t["D-X-02"] = "every " + rig.n.phrase()
+    rig.ok("co", "decision", "add", "--area", "X", "--title", "u", "--intent", rig.t["D-X-02"], "--concern", "CON-ann-01")
+    rig.ok("co", "decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L7-8")
+    rig.write_doc([rig.element_text("E-X-01", "t"), rig.element_text("E-X-02", "u", cites="D-X-02", confirms="ann")])
+    for grp in ("sources", "register", "elements"):
+        rig.dc("--only", grp, expect=0)
+    rig.round1(("E-X-01", "E-X-02"))
+    rig.finish(1)
+    rig.g5()
+    o = {"packet": packet(rig), "bh": block_hash(rig.p(DOC_REL), "E-X-02")}
+    bad = JUDGES["j49e"](o)
+    assert not bad, explain("49e", bad)
