@@ -1,0 +1,4283 @@
+{
+ "claim": "C-DASH-29",
+ "note": "good: the spec's scope run (runners r, e, u, loc; slug A with infra:r, infra:e, review and claim rows, an open item written under slug B, a closed item) plus one run per config that cannot be read (slug P holds a passing infra:r row, slug F a failed one). The two doctored bases hold a config of r alone whose returned info a wrapper changed. Stored blocks keep the infra-proof chip of each slug; the spy lines are whole; each base stores its view (R-DASH-03: the --slug args, or every slug of a replayed row), never read from the block. Each case is a base plus a patch; the verdict must name exactly the tag in expect. The base slug_flag_a is the scope run plus a passing infra:r lint row of slug C (id 6), run with --slug A: its view is [A], so only A's calls are required and the block shows A alone (case o3 is a build that ignores the flag).",
+ "good": {
+  "R": "$R",
+  "exit": 0,
+  "config": {
+   "readable": true,
+   "runners": {
+    "t": "ci-hosted",
+    "r": {
+     "kind": "ci-hosted",
+     "workflow": ".github/workflows/r.yml",
+     "proof": [
+      "lint",
+      "canary"
+     ]
+    },
+    "e": {
+     "kind": "self-hosted-ephemeral",
+     "workflow": ".github/workflows/e.yml",
+     "infra": "infra/e",
+     "proof": [
+      "lint"
+     ]
+    },
+    "u": {
+     "proof": [
+      "lint"
+     ]
+    },
+    "loc": {
+     "kind": "local"
+    }
+   }
+  },
+  "rows": {
+   "gate": [
+    {
+     "id": 1,
+     "slug": "A",
+     "stage": "review",
+     "checker": "chk",
+     "status": "pass",
+     "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+     "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:32"
+    },
+    {
+     "id": 2,
+     "slug": "A",
+     "stage": "claim",
+     "checker": "chk",
+     "status": "pass",
+     "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+     "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:32"
+    },
+    {
+     "id": 3,
+     "slug": "A",
+     "stage": "infra:r",
+     "checker": "lint",
+     "status": "pass",
+     "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:32"
+    },
+    {
+     "id": 4,
+     "slug": "A",
+     "stage": "infra:r",
+     "checker": "canary",
+     "status": "pass",
+     "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:32"
+    },
+    {
+     "id": 5,
+     "slug": "A",
+     "stage": "infra:e",
+     "checker": "lint",
+     "status": "pass",
+     "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+     "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:32"
+    }
+   ],
+   "item": [
+    {
+     "id": 1,
+     "slug": "B",
+     "gate_id": 3,
+     "text": "open finding on the lint proof of A",
+     "status": "open",
+     "closed_by": null,
+     "at": "2026-11-23T16:12:32"
+    },
+    {
+     "id": 2,
+     "slug": "A",
+     "gate_id": 1,
+     "text": "a finding that gets closed",
+     "status": "closed",
+     "closed_by": "me",
+     "at": "2026-11-23T16:12:32"
+    }
+   ]
+  },
+  "view": [
+   "A",
+   "B"
+  ],
+  "spy": [
+   {
+    "args": {
+     "gate_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 1,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "review",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 2,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "claim",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 3,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "canary",
+       "id": 4,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 5,
+       "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:e",
+       "status": "pass"
+      }
+     ],
+     "item_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": null,
+       "gate_id": 3,
+       "id": 1,
+       "slug": "B",
+       "status": "open",
+       "text": "open finding on the lint proof of A"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": "me",
+       "gate_id": 1,
+       "id": 2,
+       "slug": "A",
+       "status": "closed",
+       "text": "a finding that gets closed"
+      }
+     ],
+     "name": "r",
+     "repo": "$R",
+     "slug": "A",
+     "tbl": {
+      "kind": "ci-hosted",
+      "proof": [
+       "lint",
+       "canary"
+      ],
+      "workflow": ".github/workflows/r.yml"
+     },
+     "used_by": []
+    },
+    "col_empty": true,
+    "col_exact": true,
+    "col_seen": false,
+    "info": {
+     "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "data": null,
+     "files": [
+      ".github/workflows/r.yml"
+     ],
+     "kind": "ci-hosted",
+     "proofs": {
+      "canary": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 4,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "status": "pass",
+       "verdict": "pass"
+      },
+      "lint": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 3,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "status": "pass",
+       "verdict": "open"
+      }
+     },
+     "proven": false,
+     "used_by": []
+    },
+    "returned": {
+     "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "data": null,
+     "files": [
+      ".github/workflows/r.yml"
+     ],
+     "kind": "ci-hosted",
+     "proofs": {
+      "canary": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 4,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "status": "pass",
+       "verdict": "pass"
+      },
+      "lint": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 3,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "status": "pass",
+       "verdict": "open"
+      }
+     },
+     "proven": false,
+     "used_by": []
+    }
+   },
+   {
+    "args": {
+     "gate_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 1,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "review",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 2,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "claim",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 3,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "canary",
+       "id": 4,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 5,
+       "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:e",
+       "status": "pass"
+      }
+     ],
+     "item_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": null,
+       "gate_id": 3,
+       "id": 1,
+       "slug": "B",
+       "status": "open",
+       "text": "open finding on the lint proof of A"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": "me",
+       "gate_id": 1,
+       "id": 2,
+       "slug": "A",
+       "status": "closed",
+       "text": "a finding that gets closed"
+      }
+     ],
+     "name": "e",
+     "repo": "$R",
+     "slug": "A",
+     "tbl": {
+      "infra": "infra/e",
+      "kind": "self-hosted-ephemeral",
+      "proof": [
+       "lint"
+      ],
+      "workflow": ".github/workflows/e.yml"
+     },
+     "used_by": []
+    },
+    "col_empty": true,
+    "col_exact": true,
+    "col_seen": false,
+    "info": {
+     "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+     "data": null,
+     "files": [
+      ".github/workflows/e.yml",
+      "infra/e/main.sh"
+     ],
+     "kind": "self-hosted-ephemeral",
+     "proofs": {
+      "lint": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 5,
+       "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "status": "pass",
+       "verdict": "pass"
+      }
+     },
+     "proven": true,
+     "used_by": []
+    },
+    "returned": {
+     "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+     "data": null,
+     "files": [
+      ".github/workflows/e.yml",
+      "infra/e/main.sh"
+     ],
+     "kind": "self-hosted-ephemeral",
+     "proofs": {
+      "lint": {
+       "at": "2026-11-23T16:12:32",
+       "gate_id": 5,
+       "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "status": "pass",
+       "verdict": "pass"
+      }
+     },
+     "proven": true,
+     "used_by": []
+    }
+   },
+   {
+    "args": {
+     "gate_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 1,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "review",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "chk",
+       "id": 2,
+       "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "claim",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 3,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "canary",
+       "id": 4,
+       "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:r",
+       "status": "pass"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "checker": "lint",
+       "id": 5,
+       "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+       "model": null,
+       "report": null,
+       "slug": "A",
+       "stage": "infra:e",
+       "status": "pass"
+      }
+     ],
+     "item_rows": [
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": null,
+       "gate_id": 3,
+       "id": 1,
+       "slug": "B",
+       "status": "open",
+       "text": "open finding on the lint proof of A"
+      },
+      {
+       "at": "2026-11-23T16:12:32",
+       "closed_by": "me",
+       "gate_id": 1,
+       "id": 2,
+       "slug": "A",
+       "status": "closed",
+       "text": "a finding that gets closed"
+      }
+     ],
+     "name": "u",
+     "repo": "$R",
+     "slug": "A",
+     "tbl": {
+      "proof": [
+       "lint"
+      ]
+     },
+     "used_by": []
+    },
+    "col_empty": true,
+    "col_exact": true,
+    "col_seen": false,
+    "info": {
+     "current_hash": null,
+     "data": null,
+     "files": [],
+     "kind": null,
+     "proofs": {
+      "lint": {
+       "at": null,
+       "gate_id": null,
+       "input_hash": null,
+       "status": null,
+       "verdict": "unknown"
+      }
+     },
+     "proven": false,
+     "used_by": []
+    },
+    "returned": {
+     "current_hash": null,
+     "data": null,
+     "files": [],
+     "kind": null,
+     "proofs": {
+      "lint": {
+       "at": null,
+       "gate_id": null,
+       "input_hash": null,
+       "status": null,
+       "verdict": "unknown"
+      }
+     },
+     "proven": false,
+     "used_by": []
+    }
+   }
+  ],
+  "block": {
+   "slugs": [
+    {
+     "slug": "A",
+     "phases": {
+      "infra-proof": {
+       "color": "amber",
+       "reason": "proof has open findings",
+       "state": "stale",
+       "text": "stale: proof has open findings (r/lint)"
+      }
+     }
+    },
+    {
+     "slug": "B",
+     "phases": {
+      "infra-proof": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      }
+     }
+    }
+   ]
+  },
+  "unreadable": {
+   "missing": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "directory": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "mode_000": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "toml_error": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "not_utf8": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "no_runners": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   },
+   "runners_int": {
+    "pass": {
+     "exit": 0,
+     "chip": {
+      "color": "amber",
+      "reason": "no config",
+      "state": "stale",
+      "text": "stale: no config"
+     },
+     "calls": 0,
+     "stderr": ""
+    },
+    "fail": {
+     "exit": 0,
+     "chip": {
+      "color": "red",
+      "reason": null,
+      "state": "failed",
+      "text": "failed"
+     },
+     "calls": 0,
+     "stderr": ""
+    }
+   }
+  }
+ },
+ "bases": {
+  "proven_false_all_pass": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:34"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:34"
+     }
+    ],
+    "item": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "gate_rows": [
+       {
+        "at": "2026-11-23T16:12:34",
+        "checker": "lint",
+        "id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:34",
+        "checker": "canary",
+        "id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       }
+      ],
+      "item_rows": [],
+      "name": "r",
+      "repo": "$R",
+      "slug": "A",
+      "tbl": {
+       "kind": "ci-hosted",
+       "proof": [
+        "lint",
+        "canary"
+       ],
+       "workflow": ".github/workflows/r.yml"
+      },
+      "used_by": []
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     },
+     "returned": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (r)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "proven_true_lint_stale": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:34"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:34"
+     }
+    ],
+    "item": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "gate_rows": [
+       {
+        "at": "2026-11-23T16:12:34",
+        "checker": "lint",
+        "id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:34",
+        "checker": "canary",
+        "id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       }
+      ],
+      "item_rows": [],
+      "name": "r",
+      "repo": "$R",
+      "slug": "A",
+      "tbl": {
+       "kind": "ci-hosted",
+       "proof": [
+        "lint",
+        "canary"
+       ],
+       "workflow": ".github/workflows/r.yml"
+      },
+      "used_by": []
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     },
+     "returned": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 2,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:34",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "stale"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof stale",
+        "state": "stale",
+        "text": "stale: proof stale (r/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "slug_flag_a": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted",
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     },
+     "e": {
+      "kind": "self-hosted-ephemeral",
+      "workflow": ".github/workflows/e.yml",
+      "infra": "infra/e",
+      "proof": [
+       "lint"
+      ]
+     },
+     "u": {
+      "proof": [
+       "lint"
+      ]
+     },
+     "loc": {
+      "kind": "local"
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "review",
+      "checker": "chk",
+      "status": "pass",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "claim",
+      "checker": "chk",
+      "status": "pass",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 3,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 4,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 5,
+      "slug": "A",
+      "stage": "infra:e",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+      "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 6,
+      "slug": "C",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:32"
+     }
+    ],
+    "item": [
+     {
+      "id": 1,
+      "slug": "B",
+      "gate_id": 3,
+      "text": "open finding on the lint proof of A",
+      "status": "open",
+      "closed_by": null,
+      "at": "2026-11-23T16:12:32"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "gate_id": 1,
+      "text": "a finding that gets closed",
+      "status": "closed",
+      "closed_by": "me",
+      "at": "2026-11-23T16:12:32"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "gate_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 1,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "review",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 2,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "claim",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 3,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "canary",
+        "id": 4,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 5,
+        "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+        "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:e",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 6,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "C",
+        "stage": "infra:r",
+        "status": "pass"
+       }
+      ],
+      "item_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": null,
+        "gate_id": 3,
+        "id": 1,
+        "slug": "B",
+        "status": "open",
+        "text": "open finding on the lint proof of A"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": "me",
+        "gate_id": 1,
+        "id": 2,
+        "slug": "A",
+        "status": "closed",
+        "text": "a finding that gets closed"
+       }
+      ],
+      "name": "r",
+      "repo": "$R",
+      "slug": "A",
+      "tbl": {
+       "kind": "ci-hosted",
+       "proof": [
+        "lint",
+        "canary"
+       ],
+       "workflow": ".github/workflows/r.yml"
+      },
+      "used_by": []
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 4,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 3,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "open"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     },
+     "returned": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "canary": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 4,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       },
+       "lint": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 3,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "open"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     }
+    },
+    {
+     "args": {
+      "gate_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 1,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "review",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 2,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "claim",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 3,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "canary",
+        "id": 4,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 5,
+        "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+        "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:e",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 6,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "C",
+        "stage": "infra:r",
+        "status": "pass"
+       }
+      ],
+      "item_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": null,
+        "gate_id": 3,
+        "id": 1,
+        "slug": "B",
+        "status": "open",
+        "text": "open finding on the lint proof of A"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": "me",
+        "gate_id": 1,
+        "id": 2,
+        "slug": "A",
+        "status": "closed",
+        "text": "a finding that gets closed"
+       }
+      ],
+      "name": "e",
+      "repo": "$R",
+      "slug": "A",
+      "tbl": {
+       "infra": "infra/e",
+       "kind": "self-hosted-ephemeral",
+       "proof": [
+        "lint"
+       ],
+       "workflow": ".github/workflows/e.yml"
+      },
+      "used_by": []
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+      "data": null,
+      "files": [
+       ".github/workflows/e.yml",
+       "infra/e/main.sh"
+      ],
+      "kind": "self-hosted-ephemeral",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 5,
+        "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     },
+     "returned": {
+      "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+      "data": null,
+      "files": [
+       ".github/workflows/e.yml",
+       "infra/e/main.sh"
+      ],
+      "kind": "self-hosted-ephemeral",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-23T16:12:32",
+        "gate_id": 5,
+        "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     }
+    },
+    {
+     "args": {
+      "gate_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 1,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "review",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "chk",
+        "id": 2,
+        "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+        "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "claim",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 3,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "canary",
+        "id": 4,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:r",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 5,
+        "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+        "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+        "model": null,
+        "report": null,
+        "slug": "A",
+        "stage": "infra:e",
+        "status": "pass"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "checker": "lint",
+        "id": 6,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+        "model": null,
+        "report": null,
+        "slug": "C",
+        "stage": "infra:r",
+        "status": "pass"
+       }
+      ],
+      "item_rows": [
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": null,
+        "gate_id": 3,
+        "id": 1,
+        "slug": "B",
+        "status": "open",
+        "text": "open finding on the lint proof of A"
+       },
+       {
+        "at": "2026-11-23T16:12:32",
+        "closed_by": "me",
+        "gate_id": 1,
+        "id": 2,
+        "slug": "A",
+        "status": "closed",
+        "text": "a finding that gets closed"
+       }
+      ],
+      "name": "u",
+      "repo": "$R",
+      "slug": "A",
+      "tbl": {
+       "proof": [
+        "lint"
+       ]
+      },
+      "used_by": []
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": null,
+      "data": null,
+      "files": [],
+      "kind": null,
+      "proofs": {
+       "lint": {
+        "at": null,
+        "gate_id": null,
+        "input_hash": null,
+        "status": null,
+        "verdict": "unknown"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     },
+     "returned": {
+      "current_hash": null,
+      "data": null,
+      "files": [],
+      "kind": null,
+      "proofs": {
+       "lint": {
+        "at": null,
+        "gate_id": null,
+        "input_hash": null,
+        "status": null,
+        "verdict": "unknown"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof has open findings",
+        "state": "stale",
+        "text": "stale: proof has open findings (r/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "nontable_t_passed": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted"
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:t",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:37"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "green",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:37",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (t)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "nontable_t_failed": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted"
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:t",
+      "checker": "lint",
+      "status": "fail",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:37"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "red",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "red",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:37",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "red",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "a_toml_error_exit_1",
+   "says": "a config with a TOML syntax error and a passing infra:r row; recorded exit 1 with a traceback",
+   "detail": "toml_error",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "pass",
+      "exit"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "pass",
+      "chip"
+     ],
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "pass",
+      "stderr"
+     ],
+     "value": "Traceback (most recent call last):\n  File \"dashboard.py\", line 240, in main\n    cfg = tomllib.loads(text)\ntomllib.TOMLDecodeError: Invalid statement (at line 1, column 11)"
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "fail",
+      "exit"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "fail",
+      "chip"
+     ],
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "fail",
+      "stderr"
+     ],
+     "value": "Traceback (most recent call last):\n  File \"dashboard.py\", line 240, in main\n    cfg = tomllib.loads(text)\ntomllib.TOMLDecodeError: Invalid statement (at line 1, column 11)"
+    }
+   ],
+   "expect": "exit"
+  },
+  {
+   "name": "a2_toml_error_exit_1_page_kept",
+   "says": "a config with a TOML syntax error; the page is written with the right chip, but the run exits 1",
+   "detail": "config toml_error, pass row: the run exited 1",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "toml_error",
+      "pass",
+      "exit"
+     ],
+     "value": 1
+    }
+   ],
+   "expect": "exit"
+  },
+  {
+   "name": "b_not_utf8_exit_1",
+   "says": "a config holding a byte that is not UTF-8; recorded exit 1",
+   "detail": "not_utf8",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "pass",
+      "exit"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "pass",
+      "chip"
+     ],
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "pass",
+      "stderr"
+     ],
+     "value": "Traceback (most recent call last):\n  File \"dashboard.py\", line 240, in main\n    text = raw.decode(\"utf-8\")\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff"
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "fail",
+      "exit"
+     ],
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "fail",
+      "chip"
+     ],
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "fail",
+      "stderr"
+     ],
+     "value": "Traceback (most recent call last):\n  File \"dashboard.py\", line 240, in main\n    text = raw.decode(\"utf-8\")\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff"
+    }
+   ],
+   "expect": "exit"
+  },
+  {
+   "name": "b2_not_utf8_runner_called",
+   "says": "a config holding a byte that is not UTF-8; exit 0, but one recorded evaluate_runner call",
+   "detail": "config not_utf8, pass row: evaluate_runner ran 1 times",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "pass",
+      "calls"
+     ],
+     "value": 1
+    }
+   ],
+   "expect": "call-count"
+  },
+  {
+   "name": "b3_not_utf8_no_page_exit_0",
+   "says": "a config holding a byte that is not UTF-8 and a failed infra:r row; exit 0, but no page holds the slug's chip",
+   "detail": "config not_utf8, fail row: the run exited 0 and wrote no page",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "not_utf8",
+      "fail",
+      "chip"
+     ],
+     "value": null
+    }
+   ],
+   "expect": "exit"
+  },
+  {
+   "name": "c_runners_int_green",
+   "says": "runners = 5 and a passing infra:r row; chip green",
+   "expected_chip": "stale: no config",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "runners_int",
+      "pass",
+      "chip"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "c2_runners_int_failed_amber",
+   "says": "runners = 5 and a failed infra:r row; chip 'stale: no config' where the failed row reads red",
+   "detail": "slug runners_int/fail expected 'failed', got 'stale: no config'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "unreadable",
+      "runners_int",
+      "fail",
+      "chip"
+     ],
+     "value": {
+      "color": "amber",
+      "state": "stale",
+      "reason": "no config",
+      "text": "stale: no config"
+     }
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "d_review_row_missing",
+   "says": "a spy line whose gate_rows lack slug A's review row",
+   "detail": "gate row 1 is absent",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "gate_rows",
+      0
+     ]
+    }
+   ],
+   "expect": "gate-rows-missing"
+  },
+  {
+   "name": "e_lint_row_twice",
+   "says": "a spy line whose gate_rows hold A's infra:r lint row twice",
+   "detail": "gate row 3 appears 2 times",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "gate_rows"
+     ],
+     "value": {
+      "at": "2026-11-23T16:12:32",
+      "checker": "lint",
+      "id": 3,
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "model": null,
+      "report": null,
+      "slug": "A",
+      "stage": "infra:r",
+      "status": "pass"
+     }
+    }
+   ],
+   "expect": "gate-rows-duplicated"
+  },
+  {
+   "name": "f_item_of_b_missing",
+   "says": "a spy line whose item_rows lack slug B's item on A's lint row",
+   "detail": "item row 1 is absent",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "item_rows",
+      0
+     ]
+    }
+   ],
+   "expect": "item-rows-missing"
+  },
+  {
+   "name": "g_closed_item_reads_open",
+   "says": "a spy line in which the closed review item reads status open",
+   "detail": "item row 2 differs",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "item_rows",
+      1,
+      "status"
+     ],
+     "value": "open"
+    },
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "item_rows",
+      1,
+      "closed_by"
+     ],
+     "value": null
+    }
+   ],
+   "expect": "item-status"
+  },
+  {
+   "name": "h1_gate_lacks_model",
+   "says": "a spy line whose gate dictionaries lack model",
+   "detail": "a gate row has the keys",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "gate_rows",
+      2,
+      "model"
+     ]
+    }
+   ],
+   "expect": "row-shape"
+  },
+  {
+   "name": "h2_gate_extra_op_key",
+   "says": "a spy line whose gate dictionaries carry an extra key op",
+   "detail": "'op'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "gate_rows",
+      2,
+      "op"
+     ],
+     "value": "gate"
+    }
+   ],
+   "expect": "row-shape"
+  },
+  {
+   "name": "h3_gate_rows_are_lists",
+   "says": "the spy line of u (no kind, so evaluate_runner never reads its rows) whose gate rows are lists in column order (tuples, as a sqlite or csv reader hands them), not dictionaries",
+   "detail": "u/A: gate_rows is no list of dicts",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      2,
+      "args",
+      "gate_rows"
+     ],
+     "value": [
+      [
+       1,
+       "A",
+       "review",
+       "chk",
+       "pass",
+       "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       null,
+       null,
+       "2026-11-23T16:12:32"
+      ],
+      [
+       2,
+       "A",
+       "claim",
+       "chk",
+       "pass",
+       "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+       "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+       null,
+       null,
+       "2026-11-23T16:12:32"
+      ],
+      [
+       3,
+       "A",
+       "infra:r",
+       "lint",
+       "pass",
+       "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       null,
+       null,
+       "2026-11-23T16:12:32"
+      ],
+      [
+       4,
+       "A",
+       "infra:r",
+       "canary",
+       "pass",
+       "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+       null,
+       null,
+       "2026-11-23T16:12:32"
+      ],
+      [
+       5,
+       "A",
+       "infra:e",
+       "lint",
+       "pass",
+       "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+       null,
+       null,
+       "2026-11-23T16:12:32"
+      ]
+     ]
+    }
+   ],
+   "expect": "row-shape"
+  },
+  {
+   "name": "i_two_calls_for_r_a",
+   "says": "two spy lines for (r, A)",
+   "detail": "('r', 'A') called 2 times",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "r",
+       "repo": "$R",
+       "slug": "A",
+       "tbl": {
+        "kind": "ci-hosted",
+        "proof": [
+         "lint",
+         "canary"
+        ],
+        "workflow": ".github/workflows/r.yml"
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "open"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "open"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "call-count"
+  },
+  {
+   "name": "i2_no_call_for_e_a",
+   "says": "no spy line for (e, A), a call R-DASH-07 requires",
+   "detail": "('e', 'A') called 0 times, expected 1",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "spy",
+      1
+     ]
+    }
+   ],
+   "expect": "call-count"
+  },
+  {
+   "name": "i3_two_calls_for_r_b",
+   "says": "two spy lines for (r, B), a slug with no infra: row",
+   "detail": "('r', 'B') called 2 times, expected at most 1",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "r",
+       "repo": "$R",
+       "slug": "B",
+       "tbl": {
+        "kind": "ci-hosted",
+        "workflow": ".github/workflows/r.yml",
+        "proof": [
+         "lint",
+         "canary"
+        ]
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    },
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "r",
+       "repo": "$R",
+       "slug": "B",
+       "tbl": {
+        "kind": "ci-hosted",
+        "workflow": ".github/workflows/r.yml",
+        "proof": [
+         "lint",
+         "canary"
+        ]
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "call-count"
+  },
+  {
+   "name": "j_local_runner_called",
+   "says": "a spy line for loc",
+   "detail": "'loc'",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "loc",
+       "repo": "$R",
+       "slug": "A",
+       "tbl": {
+        "kind": "local"
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "open"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "open"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "local-called"
+  },
+  {
+   "name": "k1_collector_not_exact",
+   "says": "a spy line whose collector is not exactly a Collector",
+   "detail": "exact=False",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "col_exact"
+     ],
+     "value": false
+    }
+   ],
+   "expect": "collector"
+  },
+  {
+   "name": "k2_collector_holds_items",
+   "says": "a spy line whose collector holds items",
+   "detail": "empty=False",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "col_empty"
+     ],
+     "value": false
+    }
+   ],
+   "expect": "collector"
+  },
+  {
+   "name": "k3_collector_seen_before",
+   "says": "a spy line whose collector an earlier call saw",
+   "detail": "seen_before=True",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "col_seen"
+     ],
+     "value": true
+    }
+   ],
+   "expect": "collector"
+  },
+  {
+   "name": "l_used_by_build",
+   "says": "a spy line with used_by [\"build\"]",
+   "detail": "'build'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "used_by"
+     ],
+     "value": [
+      "build"
+     ]
+    }
+   ],
+   "expect": "used-by"
+  },
+  {
+   "name": "m_proven_false_chip_green",
+   "says": "doctored proven false with every proof pass; chip green",
+   "base": "proven_false_all_pass",
+   "slug": "A",
+   "expected_chip": "stale: proof unread (r)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "n_lint_stale_chip_green",
+   "says": "doctored proven true with lint stale; chip green",
+   "base": "proven_true_lint_stale",
+   "slug": "A",
+   "expected_chip": "stale: proof stale (r/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "o_slug_a_left_out_of_block",
+   "says": "a block that leaves out slug A, which the replayed rows put in view (no --slug)",
+   "detail": "slug 'A'",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "block",
+      "slugs",
+      0
+     ]
+    }
+   ],
+   "expect": "view"
+  },
+  {
+   "name": "o2_block_adds_slug_c",
+   "says": "a block that adds a slug C, which no row names and the view lacks",
+   "detail": "the block shows slug 'C', which is not in view",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": {
+      "slug": "C",
+      "phases": {
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      }
+     }
+    }
+   ],
+   "expect": "view"
+  },
+  {
+   "name": "o3_slug_flag_ignored",
+   "says": "under --slug A, a build that ignores the flag: the block also shows B and C, and C's runners are called once each",
+   "base": "slug_flag_a",
+   "detail": "the block shows slug 'C', which is not in view",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": {
+      "slug": "B",
+      "phases": {
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      }
+     }
+    },
+    {
+     "op": "append",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": {
+      "slug": "C",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof missing",
+        "state": "stale",
+        "text": "stale: proof missing (e/lint)"
+       }
+      }
+     }
+    },
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 6,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "C",
+         "stage": "infra:r",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "r",
+       "repo": "$R",
+       "slug": "C",
+       "tbl": {
+        "kind": "ci-hosted",
+        "workflow": ".github/workflows/r.yml",
+        "proof": [
+         "lint",
+         "canary"
+        ]
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 6,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+       "data": null,
+       "files": [
+        ".github/workflows/r.yml"
+       ],
+       "kind": "ci-hosted",
+       "proofs": {
+        "canary": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        },
+        "lint": {
+         "at": "2026-11-23T16:12:32",
+         "gate_id": 6,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "status": "pass",
+         "verdict": "pass"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    },
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 6,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "C",
+         "stage": "infra:r",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "e",
+       "repo": "$R",
+       "slug": "C",
+       "tbl": {
+        "kind": "self-hosted-ephemeral",
+        "workflow": ".github/workflows/e.yml",
+        "infra": "infra/e",
+        "proof": [
+         "lint"
+        ]
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "data": null,
+       "files": [
+        ".github/workflows/e.yml",
+        "infra/e/main.sh"
+       ],
+       "kind": "self-hosted-ephemeral",
+       "proofs": {
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+       "data": null,
+       "files": [
+        ".github/workflows/e.yml",
+        "infra/e/main.sh"
+       ],
+       "kind": "self-hosted-ephemeral",
+       "proofs": {
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "missing"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    },
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 6,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "C",
+         "stage": "infra:r",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "u",
+       "repo": "$R",
+       "slug": "C",
+       "tbl": {
+        "proof": [
+         "lint"
+        ]
+       },
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "unknown"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {
+        "lint": {
+         "at": null,
+         "gate_id": null,
+         "input_hash": null,
+         "status": null,
+         "verdict": "unknown"
+        }
+       },
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "view"
+  },
+  {
+   "name": "o4_block_repeats_slug_a",
+   "says": "a block that shows slug A twice: first a green copy, then the real chip, so a reader that takes the last object alone sees nothing wrong",
+   "detail": "the block shows slug 'A' more than once",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": [
+      {
+       "slug": "A",
+       "phases": {
+        "infra-proof": {
+         "color": "green",
+         "state": "passed",
+         "reason": null,
+         "text": "passed"
+        }
+       }
+      },
+      {
+       "slug": "A",
+       "phases": {
+        "infra-proof": {
+         "color": "amber",
+         "reason": "proof has open findings",
+         "state": "stale",
+         "text": "stale: proof has open findings (r/lint)"
+        }
+       }
+      },
+      {
+       "slug": "B",
+       "phases": {
+        "infra-proof": {
+         "color": "grey",
+         "reason": null,
+         "state": "not run",
+         "text": "not run"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "expect": "view"
+  },
+  {
+   "name": "p1_repo_is_the_working_folder",
+   "says": "a spy line whose repo is the working folder, not R",
+   "detail": "r/A: repo is not the repo under test",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "repo"
+     ],
+     "value": "."
+    }
+   ],
+   "expect": "call-args"
+  },
+  {
+   "name": "p2_tbl_of_runner_u",
+   "says": "a spy line for r whose tbl is the table of runner u",
+   "detail": "r/A: tbl is not the parsed table of the runner",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "spy",
+      0,
+      "args",
+      "tbl"
+     ],
+     "value": {
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   ],
+   "expect": "call-args"
+  },
+  {
+   "name": "p3_call_for_gone",
+   "says": "a spy line for gone, a name that is no table under runners (tbl {})",
+   "detail": "'gone', which is no table under runners",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "gone",
+       "repo": "$R",
+       "slug": "A",
+       "tbl": {},
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {},
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {},
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "call-args"
+  },
+  {
+   "name": "p4_call_for_t",
+   "says": "a spy line for t, an entry that is no table under runners (tbl 'ci-hosted'): evaluate_runner must never run for it",
+   "detail": "'t', which is no table under runners",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "spy"
+     ],
+     "value": {
+      "args": {
+       "gate_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 1,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "review",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "chk",
+         "id": 2,
+         "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+         "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "claim",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 3,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "canary",
+         "id": 4,
+         "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+         "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:r",
+         "status": "pass"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "checker": "lint",
+         "id": 5,
+         "input_hash": "cd6a29759a93c41a1bf5e7497d4807f6510b4b96bbfe00c892f5d1c50e27a95d",
+         "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}, {\"path\": \"infra/e/main.sh\", \"sha256\": \"cb4bc099f40b2912c34b800617234dfbe7a5ef043f6966dac7137fa1277f2955\"}]",
+         "model": null,
+         "report": null,
+         "slug": "A",
+         "stage": "infra:e",
+         "status": "pass"
+        }
+       ],
+       "item_rows": [
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": null,
+         "gate_id": 3,
+         "id": 1,
+         "slug": "B",
+         "status": "open",
+         "text": "open finding on the lint proof of A"
+        },
+        {
+         "at": "2026-11-23T16:12:32",
+         "closed_by": "me",
+         "gate_id": 1,
+         "id": 2,
+         "slug": "A",
+         "status": "closed",
+         "text": "a finding that gets closed"
+        }
+       ],
+       "name": "t",
+       "repo": "$R",
+       "slug": "A",
+       "tbl": "ci-hosted",
+       "used_by": []
+      },
+      "col_empty": true,
+      "col_exact": true,
+      "col_seen": false,
+      "info": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {},
+       "proven": false,
+       "used_by": []
+      },
+      "returned": {
+       "current_hash": null,
+       "data": null,
+       "files": [],
+       "kind": null,
+       "proofs": {},
+       "proven": false,
+       "used_by": []
+      }
+     }
+    }
+   ],
+   "expect": "call-args"
+  },
+  {
+   "name": "q1_t_no_table_passed_chip_green",
+   "says": "runners holds t = \"ci-hosted\" (no table) and a passing infra:t row; the chip reads green, where t is a runner that is not proven (stale: proof unread (t))",
+   "base": "nontable_t_passed",
+   "expected_chip": "stale: proof unread (t)",
+   "detail": "slug A expected 'stale: proof unread (t)', got 'passed'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "reason": null,
+      "state": "passed",
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "q2_t_no_table_failed_chip_amber",
+   "says": "runners holds t = \"ci-hosted\" (no table) and a failed infra:t row; the chip reads amber (stale: proof unread (t)) where the failed row makes it red",
+   "base": "nontable_t_failed",
+   "expected_chip": "failed",
+   "detail": "slug A expected 'failed'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "reason": "proof unread",
+      "state": "stale",
+      "text": "stale: proof unread (t)"
+     }
+    }
+   ],
+   "expect": "red-ignored"
+  }
+ ]
+}

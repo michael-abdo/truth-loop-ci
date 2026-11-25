@@ -9,9 +9,9 @@ Claim → Test → Build → Codebase boxes; the plugin takes this name at merge
 
 ```mermaid
 flowchart LR
-  SH["Stakeholders<br/>MCPs (Read)"]
-  MK["Mike<br/>• Process<br/>• Research"]
-  DD["Design Docs"]
+  SH["Stakeholders<br/>MCPs (Read)<br/>• sources pulled in"]
+  MK["Mike<br/>• Owner revision loop<br/>• Process<br/>• Research"]
+  DD["Design Docs<br/>• L3 intents<br/>• tagged pictures"]
   SP["Agents<br/>• Spec<br/>• Define human-verifiable pass/fail"]
   CL["Agents<br/>• Claim"]
   TS["Agents<br/>• Test"]
@@ -36,13 +36,47 @@ Three validation loops, each closing back to an earlier box:
 
 | Loop | From → to | What it checks | Who runs it |
 |---|---|---|---|
-| 🔴 Sign-off from stakeholders | Design Docs → Stakeholders | the design answers what stakeholders asked | stakeholders |
+| 🔴 Sign-off from stakeholders | Design Docs → Stakeholders | the design answers what stakeholders asked; a "no" goes back to the owner revision loop | stakeholders, inside the `design-docs` skill |
 | 🟢 Validate formulas match current dashboards | Spec → Stakeholders / MCPs (Read) | the spec's formulas reproduce today's dashboard numbers, read by MCP and pinned by hash | agents, via read-only MCPs |
 | 🟣 Openclaw validate UI | Staging → Spec | the human-verifiable pass/fail written at Spec holds on the real UI | openclaw, then Mike Test |
 
+## The first three boxes are one skill: `design-docs`
+
+Stakeholders → Owner → Design Docs belong to one standalone skill, `design-docs` (design draft:
+`docs/design/design-docs-skill-design.md`; ids E-DDS-NN, not final). It walks the owner and each
+stakeholder through the COS layers: L1 Value, L2 Concern ("What if X?", source named), L2.5
+Dimensions, L3 Intent. It pulls existing sources read-only (MCPs, existing systems, conversation
+transcripts). It runs the owner's revision loop until the owner has a conceptual understanding, then the
+stakeholder review loop (a "no" goes back to revision), and ends at sign-off. When the owner's values
+and a stakeholder's values conflict, the skill puts both on an open list; nobody resolves it silently.
+
+Its output = signed design docs whose elements are the L3 intents, plus the tagged pictures
+(`docs/design/build-dashboard.html`, with `data-phase`, `data-element` and `data-ring` tags) set by
+the signed build dashboard design (`docs/design/build-dashboard-design.md`, revision 8). That output
+is exactly the Design Docs input the pipeline already expects, and the same pictures track build
+status through the whole build. From the L3 check on, the rest of the pipeline takes over: design inspection, spec
+Pass/fail and claims, spec check and inspection, tests and review, build, lenses, fixer, staging and
+the demo "yes".
+
+| COS layer | Pipeline phase | Owned by |
+|---|---|---|
+| L1 Value | Stakeholders + MCPs: sources pulled in | design-docs skill |
+| L2 Concern | Owner revision loop | design-docs skill |
+| L2.5 Dimensions | Owner revision loop | design-docs skill |
+| L3 Intent | Design Docs elements + stakeholder sign-off + tagged pictures | design-docs skill → hands off |
+| L3 check | Design inspection | pipeline |
+| L4 Failure | Spec Pass/fail + claims | pipeline |
+| L4.5 Formal | Spec check + spec inspection | pipeline |
+| L5 QA test | Tests (fail first) + review | pipeline |
+| L6 Update set | Build | pipeline |
+| L6.5 Validation | 3 lenses + fixer, staging, demo yes | pipeline |
+
+(L4 Failure = NOT intent. L4.5 = one reading of the spec.)
+
 ## The rule
 Each box ends with one gate: one script or one inspection. A red gate blocks the next box.
-Humans sign where intent enters or leaves: Design Docs, Mike Test, Demo.
+Humans sign where intent enters or leaves: Design Docs (the owner's revision loop, then each
+stakeholder's sign-off, both inside the `design-docs` skill), Mike Test, Demo.
 
 ## The five invariants
 Keep an invariant only if its failure, with all others holding, lets a wrong result ship.
@@ -77,9 +111,9 @@ proof ↔ gate rows linked = M1; the admin read-back and the written approval = 
 
 | Box | Output artifact | Gate before the next box | Checker |
 |---|---|---|---|
-| Stakeholders · MCPs (Read) | what stakeholders said + what the systems show (read-only MCP pulls, hash-pinned) | captured, sources named | Mike |
-| Mike · Process · Research | decision record | human-confirmed | Mike |
-| Design Docs | design elements with ids, each citing a decision | 🔴 **Sign-off from stakeholders** · M1: element cites a decision | ledger `signoff` + trail lint |
+| Stakeholders · MCPs (Read) | what stakeholders said + what the systems show (read-only MCP pulls, hash-pinned); L1 Value, pulled in by the `design-docs` skill | captured, sources named | Mike |
+| Mike · Process · Research | decision record from the owner's revision loop (L2 Concern, L2.5 Dimensions), run until the owner has a conceptual understanding; conflicting values stay on an open list | human-confirmed | Mike |
+| Design Docs | design elements with ids (the L3 intents, each citing a decision) + the tagged pictures, written by the `design-docs` skill | 🔴 **Sign-off from stakeholders** (a "no" goes back to the owner revision loop) · M1: element cites a decision | ledger `signoff` + trail lint |
 | Agents · Spec | spec: requirements with ids, non-goals, open questions, **human-verifiable pass/fail per element** | 🟢 **Validate formulas match current dashboards** · I2: a different model inspects the spec · M1: every element reaches a requirement | `dashboard_match.py` 🆕 + `spec_check.py` 🆕 + spec inspection 🆕 |
 | Agents · Claim | claims file, hash-pinned to the spec | M1: every requirement ↔ ≥1 claim | `claims_check --spec` (built 2026-11-13; the truth loop runs it when a round passes `spec_path`; no pipeline phase calls it until step 7) |
 | Agents · Test | failing tests, known-bad fixtures, handoff JSON | I3 · M1: claim ↔ test · I2: different-model review | `claims_check` + review ✅ |
@@ -246,6 +280,10 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = the first adopting project's hosted sharded CI; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
 
 (Renumbered 2026-11-09: step 5 added; the first `CONFORMANCE.md` cites the old numbers.)
+
+Standalone builds beside the numbered steps (they feed the Design Docs box and show build status):
+- **`design-docs` skill** (the first three boxes): 🟡 design signed by the owner 2026-11-21 on revision 3 (`docs/design/design-docs-skill-design.md`); spec next.
+- **Build dashboard** (tagged pictures that track build status): design signed, revision 8 (`docs/design/build-dashboard-design.md`); spec in progress.
 
 Grow in place (A): `claims_check --spec`, fixtures in the hash set, test-gaming line in the tests
 lens, spec checklist in review. Add at the edges (B): `specify`, `stage`, `validate`, `trail`.

@@ -1,0 +1,182 @@
+{
+ "cases": [
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"inputs not parsed\",\"state\":\"stale\",\"text\":\"stale: inputs not parsed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"a</script><b>&\"}]}",
+   "expect": {
+    "slugs": [
+     "a</script><b>&"
+    ]
+   },
+   "faults": [
+    "raw-char",
+    "script-count"
+   ],
+   "name": "a_raw_script_close"
+  },
+  {
+   "block": "{\"combined\": {\"elements\": {}, \"phases\": {\"build\": \"grey\", \"claim\": \"grey\", \"codebase\": \"grey\", \"dashboard-lint\": \"grey\", \"dashboard-match\": \"grey\", \"demo\": \"grey\", \"design-signoff\": \"grey\", \"handoff\": \"grey\", \"infra-proof\": \"grey\", \"mike-test\": \"grey\", \"review\": \"grey\", \"spec\": \"grey\", \"spec-inspection\": \"grey\", \"staging\": \"grey\", \"test\": \"grey\", \"trail\": \"grey\"}, \"rings\": {\"0\": \"grey\", \"1\": \"grey\", \"2\": \"grey\", \"3\": \"grey\"}}, \"ledger_time\": \"2026-11-10T09:00:01\", \"other_rows\": [\"x\\u003cy\"], \"phases\": [\"design-signoff\", \"spec\", \"spec-inspection\", \"dashboard-match\", \"claim\", \"test\", \"review\", \"handoff\", \"build\", \"infra-proof\", \"codebase\", \"staging\", \"mike-test\", \"demo\", \"dashboard-lint\", \"trail\"], \"schema\": \"truth-build-dashboard/1\", \"slugs\": [{\"phases\": {\"build\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"claim\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"codebase\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"dashboard-lint\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"dashboard-match\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"skipped or not run\"}, \"demo\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"design-signoff\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"handoff\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"infra-proof\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"mike-test\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"review\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"spec\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"spec-inspection\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"staging\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"test\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"trail\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}}, \"rings\": {\"0\": \"grey\", \"1\": \"grey\", \"2\": \"grey\", \"3\": \"grey\"}, \"slug\": \"s1\"}]}",
+   "expect": {
+    "other_rows": [
+     "x<y"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "b_spaced_separators"
+  },
+  {
+   "block": "{\"slugs\":[{\"slug\":\"s1\",\"rings\":{\"3\":\"grey\",\"2\":\"grey\",\"1\":\"grey\",\"0\":\"amber\"},\"phases\":{\"trail\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"test\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"staging\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"spec-inspection\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"spec\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"review\":{\"text\":\"stale: inputs not parsed\",\"state\":\"stale\",\"reason\":\"inputs not parsed\",\"color\":\"amber\"},\"mike-test\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"infra-proof\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"handoff\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"design-signoff\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"demo\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"dashboard-match\":{\"text\":\"skipped or not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"dashboard-lint\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"codebase\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"claim\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"},\"build\":{\"text\":\"not run\",\"state\":\"not run\",\"reason\":null,\"color\":\"grey\"}}}],\"schema\":\"truth-build-dashboard/1\",\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"other_rows\":[],\"ledger_time\":\"2026-11-10T09:00:02\",\"combined\":{\"rings\":{\"3\":\"grey\",\"2\":\"grey\",\"1\":\"grey\",\"0\":\"amber\"},\"phases\":{\"trail\":\"grey\",\"test\":\"grey\",\"staging\":\"grey\",\"spec-inspection\":\"grey\",\"spec\":\"grey\",\"review\":\"amber\",\"mike-test\":\"grey\",\"infra-proof\":\"grey\",\"handoff\":\"grey\",\"design-signoff\":\"grey\",\"demo\":\"grey\",\"dashboard-match\":\"grey\",\"dashboard-lint\":\"grey\",\"codebase\":\"grey\",\"claim\":\"grey\",\"build\":\"grey\"},\"elements\":{\"e\\u0026f\":\"grey\"}}}",
+   "expect": {
+    "elements": [
+     "e&f"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "c_keys_out_of_order"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"input changed docs/\u00e4.md\",\"state\":\"stale\",\"text\":\"stale: input changed docs/\u00e4.md\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "reasons": [
+     "input changed docs/\u00e4.md"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "byte-range"
+   ],
+   "name": "d_raw_utf8_a_umlaut"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"input changed docs/\\u00E4.md\",\"state\":\"stale\",\"text\":\"stale: input changed docs/\\u00E4.md\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "reasons": [
+     "input changed docs/\u00e4.md"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "e_upper_case_hex"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"grey\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[\"x\u2028y\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "other_rows": [
+     "x\u2028y"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "byte-range"
+   ],
+   "name": "f_raw_u2028"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{\"e\ud83d\ude00\":\"grey\"},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:02\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"inputs not parsed\",\"state\":\"stale\",\"text\":\"stale: inputs not parsed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "elements": [
+     "e\ud83d\ude00"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "byte-range"
+   ],
+   "name": "g_raw_utf8_emoji"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{\"e&amp;f\":\"grey\"},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:02\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"inputs not parsed\",\"state\":\"stale\",\"text\":\"stale: inputs not parsed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "elements": [
+     "e&f"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "raw-char",
+    "string-mismatch"
+   ],
+   "name": "h_amp_entity"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard\\/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"input changed docs\\/\\u00e4.md\",\"state\":\"stale\",\"text\":\"stale: input changed docs\\/\\u00e4.md\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "reasons": [
+     "input changed docs/\u00e4.md"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "i_escaped_slash"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"inputs not parsed\",\"state\":\"stale\",\"text\":\"stale: inputs not parsed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"a\\u003c\\\\/script\\u003e\\u003cb\\u003e\\u0026\"}]}",
+   "expect": {
+    "slugs": [
+     "a</script><b>&"
+    ]
+   },
+   "faults": [
+    "string-mismatch"
+   ],
+   "name": "j_slash_kept_in_data"
+  },
+  {
+   "block": "{\"combined\": {\"elements\": {}, \"phases\": {\"build\": \"grey\", \"claim\": \"grey\", \"codebase\": \"grey\", \"dashboard-lint\": \"grey\", \"dashboard-match\": \"grey\", \"demo\": \"grey\", \"design-signoff\": \"grey\", \"handoff\": \"grey\", \"infra-proof\": \"grey\", \"mike-test\": \"grey\", \"review\": \"grey\", \"spec\": \"grey\", \"spec-inspection\": \"grey\", \"staging\": \"grey\", \"test\": \"grey\", \"trail\": \"grey\"}, \"rings\": {\"0\": \"grey\", \"1\": \"grey\", \"2\": \"grey\", \"3\": \"grey\"}}, \"ledger_time\": \"2026-11-10T09:00:01\", \"other_rows\": [\"x\\ty\"], \"phases\": [\"design-signoff\", \"spec\", \"spec-inspection\", \"dashboard-match\", \"claim\", \"test\", \"review\", \"handoff\", \"build\", \"infra-proof\", \"codebase\", \"staging\", \"mike-test\", \"demo\", \"dashboard-lint\", \"trail\"], \"schema\": \"truth-build-dashboard/1\", \"slugs\": [{\"phases\": {\"build\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"claim\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"codebase\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"dashboard-lint\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"dashboard-match\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"skipped or not run\"}, \"demo\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"design-signoff\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"handoff\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"infra-proof\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"mike-test\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"review\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"spec\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"spec-inspection\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"staging\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"test\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}, \"trail\": {\"color\": \"grey\", \"reason\": null, \"state\": \"not run\", \"text\": \"not run\"}}, \"rings\": {\"0\": \"grey\", \"1\": \"grey\", \"2\": \"grey\", \"3\": \"grey\"}, \"slug\": \"s1\"}]}",
+   "expect": {
+    "other_rows": [
+     "x\ty"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "k_control_char_spaced_separators"
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"grey\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:01\",\"other_rows\":[\"x\u007fy\",\"z\\u00E4\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "expect": {
+    "other_rows": [
+     "x\u007fy",
+     "z\u00e4"
+    ],
+    "slugs": [
+     "s1"
+    ]
+   },
+   "faults": [
+    "not-canonical"
+   ],
+   "name": "l_raw_del_upper_case_hex"
+  }
+ ],
+ "claim": "C-DASH-34"
+}

@@ -1,0 +1,20 @@
+{
+ "copy": {
+  "exit": 0,
+  "stdout": "{\"ok\":true,\"page\":\"docs/design/build-dashboard.html\",\"faults\":0}\n",
+  "stderr": "",
+  "tree": {}
+ },
+ "none": {
+  "exit": 0,
+  "stdout": "{\"ok\":true,\"page\":\"docs/design/build-dashboard.html\",\"faults\":0}\n",
+  "stderr": "dashboard.py: cannot open ../templates/build-dashboard.html\n",
+  "tree": {}
+ },
+ "garbage": {
+  "exit": 0,
+  "stdout": "{\"ok\":true,\"page\":\"docs/design/build-dashboard.html\",\"faults\":0}\n",
+  "stderr": "",
+  "tree": {}
+ }
+}

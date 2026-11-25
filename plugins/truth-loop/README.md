@@ -2,7 +2,14 @@
 
 Stakeholders → Mike → Design Docs → Agents (Spec · Claim · Test · Build) → Codebase → Staging →
 Mike Test → Demo. **`PIPELINE.md` in this folder = the one source of truth**: the diagram, the three
-validation loops, the five invariants, the stage table, the ledger, the build order.
+validation loops, the COS-layer table (which layer each phase serves, and who owns it), the five
+invariants, the stage table, the ledger, the build order.
+
+The first three boxes (Stakeholders → Mike → Design Docs) belong to one standalone skill,
+`design-docs`. It walks the owner and each stakeholder from L1 Value through L2 Concern, L2.5
+Dimensions and L3 Intent, and ends at sign-off. Its output is the signed design docs (elements = the
+L3 intents) plus the tagged pictures, which is the Design Docs input the pipeline expects. The pictures
+then track build status. From L3 check down, the pipeline owns every phase.
 
 ## Skills
 
@@ -10,6 +17,7 @@ validation loops, the five invariants, the stage table, the ledger, the build or
 |---|---|---|
 | `truth-telling` | Agents · Claim → Agents · Test (+ different-model review, handoff file) | v1 ✅ installed |
 | `execute` | Agents · Build → Codebase, against the locked handoff | v1 ✅ installed |
+| `design-docs` | Stakeholders · Mike · Design Docs: owner revision loop, stakeholder sign-off, tagged pictures | design signed (revision 3), spec next ⏳ |
 | `pipeline` | the whole chain as one resumable workflow over the ledger | v2 🛠 ledger done |
 | `specify`, `stage`, `trail` | Spec + inspection · Staging + openclaw · orphans + pills | v2 ⏳ |
 

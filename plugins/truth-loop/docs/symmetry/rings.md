@@ -15,8 +15,8 @@ into the outside systems. Each ring inward closes faster; each ring outward clos
 |---|---|---|---|---|
 | 0 · innermost | build ↔ locked tests: builder, re-hash, three lenses, fixer, repeat | machine | seconds–minutes | ring 0 again |
 | 1 | spec ↔ staging: openclaw runs the pass/fail written at Spec on the real UI | machine | minutes–hour | ring 0 |
-| 2 | owner's test: the same checks by hand | owner | hours | ring 0 or 1 |
-| 3 · outermost | stakeholders + existing systems: sign-off, formulas match, demo, "yes" → the build lands in the outside systems | others | days | Design Docs → ring 0 |
+| 2 | owner's hours: the `design-docs` skill's revision loop, then the owner's test: the same checks by hand | owner | hours | ring 0 or 1 (a revision loop red stays in the loop) |
+| 3 · outermost | stakeholders + existing systems: sign-off (the skill's review loop), formulas match, demo, "yes" → the build lands in the outside systems | others | days | Design Docs revision loop → ring 0 |
 
 ## The one rule
 A ring opens only after the ring inside it closes green. Red drops inward, never sideways.
@@ -32,7 +32,7 @@ closes the circle.
  │  Stakeholders + existing systems (MCPs read)                                     │
  │  sign-off on Design Docs · formulas match dashboards · demo "yes"                │
  │   ┌──────────────────── RING 2 · owner · hours ───────────────────────┐           │
- │   │  Owner test: same pass/fail checks, by hand                       │           │
+ │   │  Owner: design revision loop · test by hand                       │           │
  │   │   ┌──────────────── RING 1 · machine · minutes ──────────────┐    │           │
  │   │   │  Spec ↔ Staging: openclaw runs the pass/fail             │    │           │
  │   │   │  written at Spec on the real UI                          │    │           │

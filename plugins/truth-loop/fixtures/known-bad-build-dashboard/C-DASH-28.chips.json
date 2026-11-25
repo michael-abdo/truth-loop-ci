@@ -1,0 +1,579 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "a_no_element_link",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "from_id": "E-2",
+     "from_kind": "element",
+     "id": 2,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "b_two_elements_one_unsigned",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "from_id": "E-2",
+     "from_kind": "element",
+     "id": 2,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "no"
+    }
+   ],
+   "name": "c_no_on_one_other_unsigned",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "from_id": "E-2",
+     "from_kind": "element",
+     "id": 2,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    },
+    {
+     "at": "2026-11-20T10:00:03",
+     "decision_id": "D-2",
+     "element_id": "E-2",
+     "id": 2,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "no"
+    },
+    {
+     "at": "2026-11-20T10:00:04",
+     "decision_id": "D-3",
+     "element_id": "E-2",
+     "id": 3,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "d_no_then_later_yes",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 9,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "no"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "D-2",
+     "element_id": "E-1",
+     "id": 5,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "e_hand_ids_9_no_then_5_yes",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "DEMO-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "f_only_demo1_yes_design_signoff",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/demo",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "demo-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "g_only_lowercase_demo1_yes_demo",
+   "stage": "demo",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-b",
+     "verdict": "yes"
+    }
+   ],
+   "name": "h_yes_under_other_slug",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-b",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-b",
+     "verdict": "yes"
+    }
+   ],
+   "name": "i_other_slug_link_signed",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "requirement",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "C-1",
+     "to_kind": "claim"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "j_from_kind_requirement",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "unsigned",
+    "state": "stale",
+    "text": "stale: unsigned"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/design-signoff",
+   "fs": {},
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "from_id": "E-2",
+     "from_kind": "element",
+     "id": 2,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "D-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    }
+   ],
+   "name": "k_two_elements_amber_unsigned",
+   "stage": "design-signoff",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-28"
+}

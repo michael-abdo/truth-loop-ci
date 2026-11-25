@@ -1,0 +1,508 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "inputs not parsed",
+    "state": "stale",
+    "text": "stale: inputs not parsed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "inputs": "nonsense",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "a_inputs_nonsense",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "inputs not parsed",
+    "state": "stale",
+    "text": "stale: inputs not parsed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "inputs": "[]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "b_inputs_empty_list",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input missing ../x",
+    "state": "stale",
+    "text": "stale: input missing ../x"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "T:x": {
+     "file": "content of x\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input outside repo",
+    "state": "stale",
+    "text": "stale: input outside repo"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "21dca532881cf8ed13978ecb5f2a4208a1de308851615fd3337dd345109e64ae",
+     "inputs": "[{\"path\": \"../x\", \"sha256\": \"2885825a9f07ca4b7422c9dee37bf51fc8ac1365483938ecd9a714c61f6d07d8\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "c_dotdot_with_file_there",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input outside repo /acme-root/a.md",
+    "state": "stale",
+    "text": "stale: input outside repo /acme-root/a.md"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {},
+   "good": {
+    "color": "amber",
+    "reason": "input outside repo",
+    "state": "stale",
+    "text": "stale: input outside repo"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "fb8ada5b06c8dae4575cfe8f833b5cf9d8448f8803a92e3bedf690ae0af25c6d",
+     "inputs": "[{\"path\": \"/acme-root/a.md\", \"sha256\": \"56dca43205cd394ca8418f4e32d196eddc1e7298f51911ebab688efb580d5230\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "d_invented_absolute_path",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input missing b.md",
+    "state": "stale",
+    "text": "stale: input missing b.md"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "edited a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input changed a.md",
+    "state": "stale",
+    "text": "stale: input changed a.md"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "21c22df2c6e9f2cf09be80428f265fc60e167d40baca798c0a2d3757e2855117",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}, {\"path\": \"b.md\", \"sha256\": \"f810f75ee08b77bf720cd7a129947ce1b1d8f0545e690cd9eb8c56c361975e93\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "e_edit_a_delete_b",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input missing a.md",
+    "state": "stale",
+    "text": "stale: input missing a.md"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "B.md": {
+     "file": "edited B.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input changed B.md",
+    "state": "stale",
+    "text": "stale: input changed B.md"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "3f00d86da15f55811da94a3a4c188c01472b1e5efd998c25201849b43c006e28",
+     "inputs": "[{\"path\": \"B.md\", \"sha256\": \"b60d53ed8cd898bd89943800fdb2551869189dc6d6944b1dd0b86bfa4ccee62f\"}, {\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "f_edit_B_delete_a",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": null,
+   "bad_ledger_time": null,
+   "bad_outcome": {
+    "timeout": true
+   },
+   "cell": "acme-a/handoff",
+   "fs": {
+    "p": {
+     "fifo": true
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input missing p",
+    "state": "stale",
+    "text": "stale: input missing p"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "da230c94e33909ef77f30fc9765e7eb3f5507ea79b6625a7368a112308b2ff3a",
+     "inputs": "[{\"path\": \"p\", \"sha256\": \"56dca43205cd394ca8418f4e32d196eddc1e7298f51911ebab688efb580d5230\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "g_fifo",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input unreadable d",
+    "state": "stale",
+    "text": "stale: input unreadable d"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "d": {
+     "dir": true
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input missing d",
+    "state": "stale",
+    "text": "stale: input missing d"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "4f4cc215eb1d12b5d64db6bc2b35c94c86b27d39196a1732de11cd8962345e77",
+     "inputs": "[{\"path\": \"d\", \"sha256\": \"4847c433348191718d764dc88de7b20f2c73d466356fabccb60aca7efa9d701d\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "h_directory",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input hash differs",
+    "state": "stale",
+    "text": "stale: input hash differs"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "i_wrong_stored_hash",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input hash differs",
+    "state": "stale",
+    "text": "stale: input hash differs"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a": {
+     "file": "content of a, try 13\n"
+    },
+    "a b": {
+     "file": "content of a b\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "e40e05afc9a592c4cef0379173d1380423cfbe526a1bb7c33991bf7548bcf18a",
+     "inputs": "[{\"path\": \"a\", \"sha256\": \"fdb68bb7bf351c45b45e6d2a46240ff06fc8e3f2bfae956af3b2bc48c6ddb96b\"}, {\"path\": \"a b\", \"sha256\": \"edb0bc47011510192278a4a0e332f9c1e640aa266441bfcaa3abdee30942ef95\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "j_prefix_pair",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "input changed a.md",
+    "state": "stale",
+    "text": "stale: input changed a.md"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "k_edit_undone",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "L.md": {
+     "link": "../outside.md"
+    },
+    "T:outside.md": {
+     "file": "content of outside.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input outside repo",
+    "state": "stale",
+    "text": "stale: input outside repo"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "a9ededf6bfb70e5c04d198cb14ec485a3077d35938461861cdc4e020fd00c28d",
+     "inputs": "[{\"path\": \"L.md\", \"sha256\": \"489df7150df402cafd3b8931d0ce5454894e7df19da233421f1731c03cc32477\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    }
+   ],
+   "name": "l_link_to_file_outside",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-24"
+}

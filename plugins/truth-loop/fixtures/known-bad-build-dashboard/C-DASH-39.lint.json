@@ -1,0 +1,350 @@
+{
+ "claim": "C-DASH-39",
+ "why": "the dashboard-lint chip hashes strip(live page) for COPY and reads every other input from disk",
+ "doc": "docs/specs/build-dashboard-claims.md",
+ "verdict": "chip",
+ "note": "verdict chip: inputs.stored = the passing row's inputs string; page = the live page text; files = the stored paths other than COPY as {kind, text, mode}; bad and good = the chip the page showed, with exactly the keys color, state, reason and text (claims 0.5: a green chip's reason is null). COPY is hashed as the strip of page in memory, so its disk state never enters the verdict.",
+ "cases": [
+  {
+   "id": "a",
+   "why": "green chip after a rect attribute edit with the copy file untouched (the copy was hashed on disk)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\" fill=\"red\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input changed .truth/dashboard-lint/page-stripped.html"
+   },
+   "names": "input changed .truth/dashboard-lint/page-stripped.html"
+  },
+  {
+   "id": "b",
+   "why": "stale: input missing COPY with the copy deleted and the picture unchanged",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input missing .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input missing .truth/dashboard-lint/page-stripped.html"
+   },
+   "good": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "names": "input missing .truth/dashboard-lint/page-stripped.html"
+  },
+  {
+   "id": "c",
+   "why": "the same chip with the copy deleted and a picture edited (the right chip reads input changed)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\" fill=\"red\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input missing .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input missing .truth/dashboard-lint/page-stripped.html"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input changed .truth/dashboard-lint/page-stripped.html"
+   },
+   "names": "want 'stale: input changed .truth/dashboard-lint/page-stripped.html'"
+  },
+  {
+   "id": "d",
+   "why": "amber chip after a data-only write (the whole page was hashed, not its strip)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\",\"n\":2}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input changed .truth/dashboard-lint/page-stripped.html"
+   },
+   "good": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "names": "input changed .truth/dashboard-lint/page-stripped.html"
+  },
+  {
+   "id": "e",
+   "why": "green chip on a row naming only docs/design/a.md (no COPY among the inputs)",
+   "inputs": {
+    "stored": "[{\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "inputs not parsed",
+    "text": "stale: inputs not parsed"
+   },
+   "names": "inputs not parsed"
+  },
+  {
+   "id": "f",
+   "why": "stale: input changed docs/design/a.md after a picture edit plus a doc edit (COPY sorts first)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\" fill=\"red\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\nextra line\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed docs/design/a.md",
+    "text": "stale: input changed docs/design/a.md"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input changed .truth/dashboard-lint/page-stripped.html"
+   },
+   "names": "want 'stale: input changed .truth/dashboard-lint/page-stripped.html'"
+  },
+  {
+   "id": "g",
+   "why": "green chip after an edit to docs/design/a.md, which the row names",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\nextra line\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed docs/design/a.md",
+    "text": "stale: input changed docs/design/a.md"
+   },
+   "names": "input changed docs/design/a.md"
+  },
+  {
+   "id": "h",
+   "why": "amber chip caused by docs/design/b.md added after the row (a new file changes no stored input)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     },
+     "docs/design/b.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed docs/design/b.md",
+    "text": "stale: input changed docs/design/b.md"
+   },
+   "good": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "names": "input changed docs/design/b.md"
+  },
+  {
+   "id": "i",
+   "why": "stale: input unreadable COPY with the copy at mode 000 and the picture unchanged (the copy is never read)",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+      "mode": 0
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input unreadable .truth/dashboard-lint/page-stripped.html",
+    "text": "stale: input unreadable .truth/dashboard-lint/page-stripped.html"
+   },
+   "good": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "names": "input unreadable .truth/dashboard-lint/page-stripped.html"
+  },
+  {
+   "id": "j",
+   "why": "green chip on a row storing []",
+   "inputs": {
+    "stored": "[]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {}
+   },
+   "bad": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "inputs not parsed",
+    "text": "stale: inputs not parsed"
+   },
+   "names": "inputs not parsed"
+  },
+  {
+   "id": "k",
+   "why": "a green chip whose reason is the empty string, not null",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "green",
+    "state": "passed",
+    "reason": "",
+    "text": "passed"
+   },
+   "good": {
+    "color": "green",
+    "state": "passed",
+    "reason": null,
+    "text": "passed"
+   },
+   "names": "chip reason is '', want None"
+  },
+  {
+   "id": "l",
+   "why": "an amber chip holding a fifth key detail beside color, state, reason and text",
+   "inputs": {
+    "stored": "[{\"path\": \".truth/dashboard-lint/page-stripped.html\", \"sha256\": \"c068c85e4a9e791362b44f405785b29843b2285db4f69093c6e04c1b7ed43829\"}, {\"path\": \"docs/design/a.md\", \"sha256\": \"582ba8c121315db2afb1098e0f713b8b8e43dc74121209a8ac3af99be38035b4\"}]",
+    "page": "<!doctype html>\n<title>acme</title>\n<rect data-element=\"Q-ELEM-1\"></rect>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n",
+    "files": {
+     "docs/design/a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Title\n\nbody\nextra line\n",
+      "mode": 420
+     }
+    }
+   },
+   "bad": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed docs/design/a.md",
+    "text": "stale: input changed docs/design/a.md",
+    "detail": "docs/design/a.md"
+   },
+   "good": {
+    "color": "amber",
+    "state": "stale",
+    "reason": "input changed docs/design/a.md",
+    "text": "stale: input changed docs/design/a.md"
+   },
+   "names": "chip keys are ['color', 'detail', 'reason', 'state', 'text']"
+  }
+ ]
+}

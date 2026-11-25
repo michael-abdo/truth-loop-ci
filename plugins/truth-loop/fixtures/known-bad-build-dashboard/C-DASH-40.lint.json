@@ -1,0 +1,313 @@
+{
+ "claim": "C-DASH-40",
+ "why": "--lint finds design docs, element headings and shapes exactly as R-DASH-13 defines them",
+ "doc": "docs/specs/build-dashboard-claims.md",
+ "verdict": "lint",
+ "note": "verdict lint: inputs.page = the page text (str, {hex} for raw bytes, null for a missing page); tree = the direct children of docs/design as {kind, text, mode} (names with a slash sit in a subfolder and never count); typed = the --page value; bad and good = one --lint run as {rc, out, err} (out and err are texts).",
+ "cases": [
+  {
+   "id": "a",
+   "why": "stderr naming element Q-ELEM-3 for a heading inside a backtick fence",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n```\n#### Q-ELEM-3 \u00b7 Fenced\n```\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element Q-ELEM-3 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element Q-ELEM-3 has no shape"
+  },
+  {
+   "id": "b",
+   "why": "stderr naming element Q-ELEM-3 for a heading inside a tilde fence indented two spaces",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n  ~~~\n#### Q-ELEM-3 \u00b7 Fenced\n  ~~~\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element Q-ELEM-3 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element Q-ELEM-3 has no shape"
+  },
+  {
+   "id": "c",
+   "why": "stderr naming element Q-ELEM-4 for a heading with five number signs",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n##### Q-ELEM-4 \u00b7 Five\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element Q-ELEM-4 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element Q-ELEM-4 has no shape"
+  },
+  {
+   "id": "d",
+   "why": "stderr naming element Q-ELEM-5 for a heading with a hyphen in place of the middle dot",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n#### Q-ELEM-5 - Hyphen\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element Q-ELEM-5 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element Q-ELEM-5 has no shape"
+  },
+  {
+   "id": "e",
+   "why": "stderr naming element q-elem-6 for a lower-case heading",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n#### q-elem-6 \u00b7 Lower\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element q-elem-6 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element q-elem-6 has no shape"
+  },
+  {
+   "id": "f",
+   "why": "stderr naming element Q-ELEM-7 for a heading in docs/design/sub/x.md (a subfolder holds no design doc)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     },
+     "sub": {
+      "kind": "dir",
+      "mode": 493
+     },
+     "sub/x.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-7 \u00b7 Sub\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\ndashboard-lint: element Q-ELEM-7 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "element Q-ELEM-7 has no shape"
+  },
+  {
+   "id": "g",
+   "why": "exit 0 while docs/design/z.md, the last doc by name, holds a heading with no shape",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     },
+     "z.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-8 \u00b7 Last\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 0,
+    "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+    "err": ""
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-8 has no shape\n"
+   },
+   "names": "exit 0, want 1"
+  },
+  {
+   "id": "h",
+   "why": "exit 2 for a directory docs/design/d.md (only regular files count as design docs)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     },
+     "d.md": {
+      "kind": "dir",
+      "mode": 493
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: cannot read design doc d.md: Is a directory\n"
+   },
+   "good": {
+    "rc": 0,
+    "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+    "err": ""
+   },
+   "names": "exit 2, want 0"
+  },
+  {
+   "id": "i",
+   "why": "stderr data-phase nope where nope appears only inside a script string",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\"></g></svg>\n<script>var s = '<rect data-phase=\"nope\"></rect>';</script>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "err": "dashboard-lint: data-phase \"nope\" names no phase\ndashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: element Q-ELEM-1 has no shape\n"
+   },
+   "names": "data-phase \"nope\" names no phase"
+  },
+  {
+   "id": "j",
+   "why": "exit 0 for a page holding <rect DATA-PHASE=\"nope\"> (html.parser lower-cases the name)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><rect DATA-PHASE=\"nope\"></rect></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 0,
+    "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+    "err": ""
+   },
+   "good": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: data-phase \"nope\" names no phase\n"
+   },
+   "names": "exit 0, want 1"
+  },
+  {
+   "id": "k",
+   "why": "stderr data-phase sp&#101;c names no phase (html.parser decodes the value to spec)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"sp&#101;c\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "rc": 1,
+    "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "err": "dashboard-lint: data-phase \"sp&#101;c\" names no phase\n"
+   },
+   "good": {
+    "rc": 0,
+    "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+    "err": ""
+   },
+   "names": "data-phase \"sp&#101;c\" names no phase"
+  }
+ ]
+}

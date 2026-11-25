@@ -1,0 +1,387 @@
+{
+  "claims": {
+    "C-DASH-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-13.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "The command line takes only the four shapes; every usage refusal exits 2 and touches nothing"
+    },
+    "C-DASH-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-14.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py"
+      ],
+      "title": "`--page` must resolve inside the repo, outside `.truth/`, and to no directory"
+    },
+    "C-DASH-15": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-15.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py"
+      ],
+      "title": "stdout is exactly the JSON line, and its fields agree with the disk and with stderr"
+    },
+    "C-DASH-16": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-16.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py"
+      ],
+      "title": "Each mode writes only its own files, and exit 2 changes nothing"
+    },
+    "C-DASH-17": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-17.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py"
+      ],
+      "title": "Write mode replaces only the data region between the one marker pair"
+    },
+    "C-DASH-18": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-18.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py"
+      ],
+      "title": "The page is replaced atomically and idempotently, with its mode bits kept"
+    },
+    "C-DASH-19": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-19.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py"
+      ],
+      "title": "The replay faults exactly where `replay_record` or a field rule faults, and names the line"
+    },
+    "C-DASH-20": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-20.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py"
+      ],
+      "title": "A row missing a field the spec reads, or holding a wrong type there, is a replay fault"
+    },
+    "C-DASH-21": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-21.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "The slugs in view come from the args or the rows; one slug's rows never color another's chips"
+    },
+    "C-DASH-22": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-22.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py"
+      ],
+      "title": "The script reads only the ledger lines, the config and the files the rows name: no ledger.db, no clock, no environment"
+    },
+    "C-DASH-23": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-23.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "Each gate phase reads the latest row of its own slug and stage: a failed latest row is red, no row is grey"
+    },
+    "C-DASH-24": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-24.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py"
+      ],
+      "title": "A passing latest row reads amber for the first of reasons 1 to 6, in the spec's order"
+    },
+    "C-DASH-25": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-25.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py"
+      ],
+      "title": "Reason 7 counts the open items of the latest row only, after the closes in file order"
+    },
+    "C-DASH-26": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-26.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py"
+      ],
+      "title": "The spec-inspection chip adds `not an inspection row` after reason 7, and only there"
+    },
+    "C-DASH-27": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-27.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py"
+      ],
+      "title": "The dashboard-match chip measures ledger time minus the row's `at`, read naively; exactly 86 400 s is not older"
+    },
+    "C-DASH-28": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-28.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py"
+      ],
+      "title": "design-signoff and demo read the slug's elements and each one's latest admitted sign-off, and never read amber"
+    },
+    "C-DASH-29": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-29.rings.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "infra-proof reads the config as the spec defines it and calls `evaluate_runner` once per runner and slug with the full replayed rows"
+    },
+    "C-DASH-30": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-30.rings.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "Each required proof's verdict maps to one color and reason, and the first reason in (runner, proof) code point order names the chip"
+    },
+    "C-DASH-31": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-31.rings.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "Unlisted checkers count only when they failed; an `infra:` stage the config does not name reads by its row; local runners need no proof"
+    },
+    "C-DASH-32": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-32.rings.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "Each slug's four rings are the worst color of exactly their phases, grey included"
+    },
+    "C-DASH-33": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-33.rings.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py"
+      ],
+      "title": "`combined` folds the slugs in view with worst(), and `combined.elements` holds exactly the linked element ids with their latest non-demo sign-off"
+    },
+    "C-DASH-34": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-34.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "The block is canonical JSON in ASCII with `<`, `>` and `&` escaped, so no ledger text can end the script element"
+    },
+    "C-DASH-35": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-35.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "The block holds exactly the spec's keys and shapes, and every string in it is a plugin word or a name the ledger, tree or config holds"
+    },
+    "C-DASH-36": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-36.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "One ledger and one tree give one page, whatever the hash seed, working folder, spelling of `--repo` or `--page`, order of `--slug`, or place of the repo"
+    },
+    "C-DASH-37": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-37.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "`--check` exits 0 exactly when write mode would change nothing, 1 exactly when it would, 2 on the page faults, and changes nothing"
+    },
+    "C-DASH-38": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-38.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py"
+      ],
+      "title": "`--check` names the first difference in the spec's order, on exactly one stderr line"
+    },
+    "C-DASH-39": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-39.lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py"
+      ],
+      "title": "The dashboard-lint chip hashes the live page's strip for the copy path and reads every other stored input from disk"
+    },
+    "C-DASH-40": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-40.lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py"
+      ],
+      "title": "`--lint` finds design docs, element ids and shapes exactly as R-DASH-13 defines them"
+    },
+    "C-DASH-41": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-41.lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py"
+      ],
+      "title": "`--lint` prints the spec's fault lines in the spec's order, exits 0, 1 or 2 as it says, writes nothing and reads no ledger"
+    },
+    "C-DASH-42": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-42.lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py"
+      ],
+      "title": "`--emit-stripped` writes the strip, merges one ignore line into `.truth/.gitignore`, and writes in the spec's order"
+    },
+    "C-DASH-43": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-43.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py"
+      ],
+      "title": "The starter equals its own strip, carries every phase and ring and no element, holds the page parts, and `dashboard.py` never reads it"
+    },
+    "C-DASH-44": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-44.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py"
+      ],
+      "title": "All script the page can run is its inline page script, which touches storage only inside a `try` block and names no network call or other data source"
+    },
+    "C-DASH-45": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-45.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py"
+      ],
+      "title": "In a DOM double the page paints exactly the block's colors, toggles to the author's markup and back, fills the table and the ledger time, and keeps working with storage blocked"
+    },
+    "C-DASH-46": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-46.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py"
+      ],
+      "title": "The starter and every rendered page load nothing, use system fonts, hold no machine path, and define eight color tokens whose pairs reach contrast 4.5 in light and dark"
+    },
+    "C-DASH-47": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-47.block.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py"
+      ],
+      "title": "`dashboard.py` imports only the standard library and `pipeline_config`, from its own folder at the front of `sys.path`, after turning bytecode writing off"
+    },
+    "C-DASH-48": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-48.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py"
+      ],
+      "title": "A bad `build_page` throws the one message before any call; a good one reaches every command as one quoted word"
+    },
+    "C-DASH-49": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-49.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py"
+      ],
+      "title": "The refresh runs after each phase that recorded a row and once at every return, and a bad refresh changes nothing but one log line"
+    },
+    "C-DASH-50": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-50.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py"
+      ],
+      "title": "The `Dashboard lint` phase runs between spec-inspection and dashboard-match: the strip first, then the gate on the copy and the design docs"
+    },
+    "C-DASH-51": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-51.base-workflow.js",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py"
+      ],
+      "title": "With `build_page` absent the workflow behaves byte for byte as before, and the eight scripts keep their bytes"
+    }
+  },
+  "hash": "3c13d1a9d70dbfdc1c4e22765df0024f97aa13c454cf47ef99eaf8429a1dc1a3",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-DASH-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 39,
+      "claims_with_tests": 39,
+      "known_bad": 39,
+      "source_pins": 12,
+      "table_row_definitions": 0,
+      "test_files": 8
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "3c13d1a9d70dbfdc1c4e22765df0024f97aa13c454cf47ef99eaf8429a1dc1a3",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/build-dashboard-claims.md",
+      "sha256": "bcbb75f5977d74a0a895d8d1344a264b035154f85ba9a786485ffccf132b3bad"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py": [
+      "C-DASH-13",
+      "C-DASH-14",
+      "C-DASH-15",
+      "C-DASH-16",
+      "C-DASH-17",
+      "C-DASH-18",
+      "C-DASH-20",
+      "C-DASH-43"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py": [
+      "C-DASH-13",
+      "C-DASH-19",
+      "C-DASH-20",
+      "C-DASH-21",
+      "C-DASH-34",
+      "C-DASH-35",
+      "C-DASH-36",
+      "C-DASH-37",
+      "C-DASH-38",
+      "C-DASH-47"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py": [
+      "C-DASH-23",
+      "C-DASH-24",
+      "C-DASH-25",
+      "C-DASH-26",
+      "C-DASH-27",
+      "C-DASH-28"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py": [
+      "C-DASH-16",
+      "C-DASH-39",
+      "C-DASH-40",
+      "C-DASH-41",
+      "C-DASH-42"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py": [
+      "C-DASH-43",
+      "C-DASH-44",
+      "C-DASH-45",
+      "C-DASH-46"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py": [
+      "C-DASH-19",
+      "C-DASH-20",
+      "C-DASH-21",
+      "C-DASH-22",
+      "C-DASH-47"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py": [
+      "C-DASH-21",
+      "C-DASH-23",
+      "C-DASH-29",
+      "C-DASH-30",
+      "C-DASH-31",
+      "C-DASH-32",
+      "C-DASH-33"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py": [
+      "C-DASH-48",
+      "C-DASH-49",
+      "C-DASH-50",
+      "C-DASH-51"
+    ]
+  }
+}

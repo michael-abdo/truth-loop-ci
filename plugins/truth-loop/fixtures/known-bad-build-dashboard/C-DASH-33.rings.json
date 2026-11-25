@@ -1,0 +1,1456 @@
+{
+ "claim": "C-DASH-33",
+ "note": "Each base is one real run: the spec's two-slug page (good), elements with a later no and a sign-off no link names, demo-only and mixed demo sign-offs, a run under --slug A, and hand lines with the sign-off ids 4 (yes) and 8 (no). Stored blocks keep the slug objects and combined; rows keep the link and sign-off rows the verdict reads. A case changes one part of combined to what a build with the named fault would write; case j adds a slug object outside the view instead, and case j2 leaves the block no slug object, so every fold runs over no colors and reads grey (0.6).",
+ "good": {
+  "view": [
+   "A",
+   "B"
+  ],
+  "rows": {
+   "link": [],
+   "signoff": []
+  },
+  "block": {
+   "slugs": [
+    {
+     "phases": {
+      "build": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "claim": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      },
+      "codebase": {
+       "color": "amber",
+       "reason": "input changed docs/other.txt",
+       "state": "stale",
+       "text": "stale: input changed docs/other.txt"
+      },
+      "dashboard-lint": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "dashboard-match": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "skipped or not run"
+      },
+      "demo": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "design-signoff": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "handoff": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      },
+      "infra-proof": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "mike-test": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "review": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      },
+      "spec": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "spec-inspection": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "staging": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "test": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "trail": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      }
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     },
+     "slug": "A"
+    },
+    {
+     "phases": {
+      "build": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "claim": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      },
+      "codebase": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      },
+      "dashboard-lint": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "dashboard-match": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "skipped or not run"
+      },
+      "demo": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "design-signoff": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "handoff": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "infra-proof": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "mike-test": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "review": {
+       "color": "red",
+       "reason": null,
+       "state": "failed",
+       "text": "failed"
+      },
+      "spec": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "spec-inspection": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "staging": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "test": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      },
+      "trail": {
+       "color": "grey",
+       "reason": null,
+       "state": "not run",
+       "text": "not run"
+      }
+     },
+     "rings": {
+      "0": "red",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     },
+     "slug": "B"
+    }
+   ],
+   "combined": {
+    "elements": {},
+    "phases": {
+     "build": "grey",
+     "claim": "green",
+     "codebase": "amber",
+     "dashboard-lint": "grey",
+     "dashboard-match": "grey",
+     "demo": "grey",
+     "design-signoff": "grey",
+     "handoff": "amber",
+     "infra-proof": "grey",
+     "mike-test": "grey",
+     "review": "red",
+     "spec": "grey",
+     "spec-inspection": "grey",
+     "staging": "grey",
+     "test": "grey",
+     "trail": "grey"
+    },
+    "rings": {
+     "0": "red",
+     "1": "grey",
+     "2": "grey",
+     "3": "grey"
+    }
+   }
+  }
+ },
+ "bases": {
+  "flip_and_orphan": {
+   "view": [
+    "A"
+   ],
+   "rows": {
+    "link": [
+     {
+      "id": 1,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-yes",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-flip",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 3,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-none",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 4,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-yes",
+      "to_kind": "claim",
+      "to_id": "C-2",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 5,
+      "slug": "A",
+      "from_kind": "requirement",
+      "from_id": "R-1",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     }
+    ],
+    "signoff": [
+     {
+      "id": 1,
+      "slug": "A",
+      "element_id": "el-yes",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "element_id": "el-flip",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 3,
+      "slug": "A",
+      "element_id": "el-orphan",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     }
+    ]
+   },
+   "block": {
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "grey",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ],
+    "combined": {
+     "elements": {
+      "el-flip": "green",
+      "el-none": "grey",
+      "el-yes": "green"
+     },
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "grey",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "grey",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    }
+   }
+  },
+  "demo_rows": {
+   "view": [
+    "A"
+   ],
+   "rows": {
+    "link": [
+     {
+      "id": 1,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-demo",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-mix",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 3,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-mix2",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 4,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-lower",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:58"
+     }
+    ],
+    "signoff": [
+     {
+      "id": 1,
+      "slug": "A",
+      "element_id": "el-demo",
+      "owner": "mike",
+      "decision_id": "DEMO-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "element_id": "el-mix",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "no",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 3,
+      "slug": "A",
+      "element_id": "el-mix",
+      "owner": "mike",
+      "decision_id": "DEMO-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 4,
+      "slug": "A",
+      "element_id": "el-mix2",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 5,
+      "slug": "A",
+      "element_id": "el-mix2",
+      "owner": "mike",
+      "decision_id": "DEMO-2",
+      "verdict": "no",
+      "at": "2026-11-23T16:12:58"
+     },
+     {
+      "id": 6,
+      "slug": "A",
+      "element_id": "el-lower",
+      "owner": "mike",
+      "decision_id": "demo-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:59"
+     }
+    ]
+   },
+   "block": {
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "design-signoff": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "grey",
+       "1": "grey",
+       "2": "grey",
+       "3": "red"
+      },
+      "slug": "A"
+     }
+    ],
+    "combined": {
+     "elements": {
+      "el-demo": "grey",
+      "el-lower": "green",
+      "el-mix": "red",
+      "el-mix2": "green"
+     },
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "red",
+      "design-signoff": "red",
+      "handoff": "grey",
+      "infra-proof": "grey",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "grey",
+      "1": "grey",
+      "2": "grey",
+      "3": "red"
+     }
+    }
+   }
+  },
+  "slug_flag_a": {
+   "view": [
+    "A"
+   ],
+   "rows": {
+    "link": [
+     {
+      "id": 1,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-a",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:59"
+     },
+     {
+      "id": 2,
+      "slug": "B",
+      "from_kind": "element",
+      "from_id": "el-b",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T16:12:59"
+     }
+    ],
+    "signoff": [
+     {
+      "id": 1,
+      "slug": "A",
+      "element_id": "el-a",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:59"
+     },
+     {
+      "id": 2,
+      "slug": "B",
+      "element_id": "el-b",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T16:12:59"
+     }
+    ]
+   },
+   "block": {
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "amber"
+      },
+      "slug": "A"
+     }
+    ],
+    "combined": {
+     "elements": {
+      "el-a": "green"
+     },
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "green",
+      "handoff": "grey",
+      "infra-proof": "grey",
+      "mike-test": "grey",
+      "review": "green",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "amber"
+     }
+    }
+   }
+  },
+  "yes_id_4_no_id_8": {
+   "view": [
+    "A"
+   ],
+   "rows": {
+    "link": [
+     {
+      "id": 1,
+      "slug": "A",
+      "from_kind": "element",
+      "from_id": "el-h",
+      "to_kind": "claim",
+      "to_id": "C-1",
+      "pin": null,
+      "at": "2026-11-23T12:00:00"
+     }
+    ],
+    "signoff": [
+     {
+      "id": 4,
+      "slug": "A",
+      "element_id": "el-h",
+      "owner": "mike",
+      "decision_id": "D-1",
+      "verdict": "yes",
+      "at": "2026-11-23T12:00:00"
+     },
+     {
+      "id": 8,
+      "slug": "A",
+      "element_id": "el-h",
+      "owner": "mike",
+      "decision_id": "D-2",
+      "verdict": "no",
+      "at": "2026-11-23T12:00:00"
+     }
+    ]
+   },
+   "block": {
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "grey",
+       "1": "grey",
+       "2": "grey",
+       "3": "red"
+      },
+      "slug": "A"
+     }
+    ],
+    "combined": {
+     "elements": {
+      "el-h": "red"
+     },
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "red",
+      "handoff": "grey",
+      "infra-proof": "grey",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "grey",
+      "1": "grey",
+      "2": "grey",
+      "3": "red"
+     }
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "a_review_red_over_green_reads_green",
+   "says": "A passed review and B failed it; combined review green",
+   "detail": "phase review",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "phases",
+      "review"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "b_handoff_amber_reads_green",
+   "says": "A passed handoff and B has no row; combined handoff green",
+   "detail": "phase handoff",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "phases",
+      "handoff"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "c_rings_copied_from_first_slug",
+   "says": "combined.rings equal to the first slug's rings where worst() over both differs",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "rings"
+     ],
+     "value": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "d_linked_element_key_absent",
+   "says": "a linked element signed yes; key absent",
+   "base": "flip_and_orphan",
+   "detail": "el-yes",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "block",
+      "combined",
+      "elements",
+      "el-yes"
+     ]
+    }
+   ],
+   "expect": "elements-missing"
+  },
+  {
+   "name": "e_signoff_without_link_has_key",
+   "says": "a signoff with no link row; key present",
+   "base": "flip_and_orphan",
+   "detail": "el-orphan",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "elements",
+      "el-orphan"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "elements-extra"
+  },
+  {
+   "name": "f_demo_only_element_green",
+   "says": "a linked element whose only signoff is DEMO-1 yes; value green",
+   "base": "demo_rows",
+   "detail": "el-demo",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "elements",
+      "el-demo"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "element-color"
+  },
+  {
+   "name": "g_other_slugs_element_under_slug_flag",
+   "says": "under --slug A, an element linked only by slug B; key present",
+   "base": "slug_flag_a",
+   "detail": "el-b",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "elements",
+      "el-b"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "elements-extra"
+  },
+  {
+   "name": "h_yes_id_4_then_no_id_8_green",
+   "says": "a yes (id 4), then a no (id 8); value green",
+   "base": "yes_id_4_no_id_8",
+   "detail": "el-h",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "elements",
+      "el-h"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "element-color"
+  },
+  {
+   "name": "i_fifteen_phase_keys",
+   "says": "combined.phases with 15 keys",
+   "detail": "combined.phases",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "block",
+      "combined",
+      "phases",
+      "trail"
+     ]
+    }
+   ],
+   "expect": "combined-keys"
+  },
+  {
+   "name": "j_block_adds_slug_c",
+   "says": "a block that also shows slug C, a copy of A, which the view lacks; every fold is unchanged",
+   "detail": "the block shows the slugs ['A', 'B', 'C']",
+   "patch": [
+    {
+     "op": "append",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "codebase": {
+        "color": "amber",
+        "reason": "input changed docs/other.txt",
+        "state": "stale",
+        "text": "stale: input changed docs/other.txt"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "infra-proof": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "C"
+     }
+    }
+   ],
+   "expect": "view"
+  },
+  {
+   "name": "j2_block_shows_no_slug",
+   "says": "a block with no slug object at all, as a build whose view came out empty writes it: every combined phase and ring folded over no colors, so grey (0.6)",
+   "detail": "the block shows the slugs [], the page's view is ['A', 'B']",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs"
+     ],
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "phases"
+     ],
+     "value": {
+      "design-signoff": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "dashboard-match": "grey",
+      "claim": "grey",
+      "test": "grey",
+      "review": "grey",
+      "handoff": "grey",
+      "build": "grey",
+      "infra-proof": "grey",
+      "codebase": "grey",
+      "staging": "grey",
+      "mike-test": "grey",
+      "demo": "grey",
+      "dashboard-lint": "grey",
+      "trail": "grey"
+     }
+    },
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "combined",
+      "rings"
+     ],
+     "value": {
+      "0": "grey",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    }
+   ],
+   "expect": "view"
+  }
+ ]
+}

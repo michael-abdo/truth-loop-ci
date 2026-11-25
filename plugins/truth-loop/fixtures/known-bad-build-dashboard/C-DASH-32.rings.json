@@ -1,0 +1,980 @@
+{
+ "claim": "C-DASH-32",
+ "note": "Each base is the slug object one real run wrote for a slug of the ring scenario (chips of every phase and the four rings); a case changes one ring to the color a build with the named fault would write; cases j1 and j2 change the claim chip instead, so ring 0 cannot be judged and FAILS (0.14).",
+ "good": {
+  "slug": "redamber",
+  "phases": {
+   "build": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "claim": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "codebase": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "dashboard-lint": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "dashboard-match": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 0 h old"
+   },
+   "demo": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "design-signoff": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "handoff": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "infra-proof": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "mike-test": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "review": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "spec": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "spec-inspection": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "staging": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "test": {
+    "color": "amber",
+    "reason": "input changed docs/in.txt",
+    "state": "stale",
+    "text": "stale: input changed docs/in.txt"
+   },
+   "trail": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   }
+  },
+  "rings": {
+   "0": "red",
+   "1": "green",
+   "2": "green",
+   "3": "green"
+  }
+ },
+ "bases": {
+  "greengrey": {
+   "slug": "greengrey",
+   "phases": {
+    "build": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "claim": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "codebase": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-lint": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-match": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "skipped or not run"
+    },
+    "demo": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "design-signoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "handoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "infra-proof": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "mike-test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "review": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec-inspection": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "staging": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "trail": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    }
+   },
+   "rings": {
+    "0": "amber",
+    "1": "grey",
+    "2": "grey",
+    "3": "grey"
+   }
+  },
+  "ghost": {
+   "slug": "ghost",
+   "phases": {
+    "build": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "claim": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "codebase": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-lint": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-match": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "skipped or not run"
+    },
+    "demo": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "design-signoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "handoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "infra-proof": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "mike-test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "review": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec-inspection": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "staging": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "trail": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    }
+   },
+   "rings": {
+    "0": "grey",
+    "1": "grey",
+    "2": "grey",
+    "3": "grey"
+   }
+  },
+  "allgreen": {
+   "slug": "allgreen",
+   "phases": {
+    "build": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "claim": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "codebase": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-lint": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-match": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed, 0 h old"
+    },
+    "demo": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "design-signoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "handoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "infra-proof": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "mike-test": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "review": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec-inspection": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "staging": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "test": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "trail": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    }
+   },
+   "rings": {
+    "0": "green",
+    "1": "green",
+    "2": "green",
+    "3": "green"
+   }
+  },
+  "ring1gap": {
+   "slug": "ring1gap",
+   "phases": {
+    "build": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "claim": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "codebase": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-lint": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-match": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed, 0 h old"
+    },
+    "demo": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "design-signoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "handoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "infra-proof": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "mike-test": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "review": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec-inspection": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "staging": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "test": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "trail": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    }
+   },
+   "rings": {
+    "0": "green",
+    "1": "amber",
+    "2": "green",
+    "3": "green"
+   }
+  },
+  "nomike": {
+   "slug": "nomike",
+   "phases": {
+    "build": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "claim": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "codebase": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-lint": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "dashboard-match": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed, 0 h old"
+    },
+    "demo": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "design-signoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "handoff": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "infra-proof": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "mike-test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "review": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "spec-inspection": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "staging": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "test": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    },
+    "trail": {
+     "color": "green",
+     "reason": null,
+     "state": "passed",
+     "text": "passed"
+    }
+   },
+   "rings": {
+    "0": "green",
+    "1": "green",
+    "2": "grey",
+    "3": "green"
+   }
+  },
+  "ambergrey": {
+   "slug": "ambergrey",
+   "phases": {
+    "build": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "claim": {
+     "color": "amber",
+     "reason": "input changed docs/in.txt",
+     "state": "stale",
+     "text": "stale: input changed docs/in.txt"
+    },
+    "codebase": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-lint": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "dashboard-match": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "skipped or not run"
+    },
+    "demo": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "design-signoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "handoff": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "infra-proof": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "mike-test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "review": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "spec-inspection": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "staging": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "test": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    },
+    "trail": {
+     "color": "grey",
+     "reason": null,
+     "state": "not run",
+     "text": "not run"
+    }
+   },
+   "rings": {
+    "0": "amber",
+    "1": "grey",
+    "2": "grey",
+    "3": "grey"
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "a_red_and_amber_reads_amber",
+   "says": "ring chips red and amber; ring amber",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "amber"
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "b_green_and_grey_reads_green",
+   "says": "ring chips green and grey; ring green",
+   "base": "greengrey",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "c_green_and_grey_reads_grey",
+   "says": "ring chips green and grey; ring grey",
+   "base": "greengrey",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "grey"
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "d_all_grey_reads_amber",
+   "says": "ring chips all grey; ring amber",
+   "base": "ghost",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "amber"
+    }
+   ],
+   "expect": "grey-wrong"
+  },
+  {
+   "name": "e_all_green_reads_amber",
+   "says": "ring chips all green; ring amber",
+   "base": "allgreen",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "amber"
+    }
+   ],
+   "expect": "false-alarm"
+  },
+  {
+   "name": "f_staging_grey_ring_1_green",
+   "says": "ring 1 all green except staging grey; ring 1 green",
+   "base": "ring1gap",
+   "detail": "ring 1",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "1"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "g_no_mike_test_row_ring_2_green",
+   "says": "no mike-test row; ring 2 green",
+   "base": "nomike",
+   "detail": "ring 2",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "2"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "grey-wrong"
+  },
+  {
+   "name": "h_amber_and_grey_reads_grey",
+   "says": "ring chips amber and grey; ring grey",
+   "base": "ambergrey",
+   "detail": "ring 0",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "grey"
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "i1_rings_keys_0_1_2_only",
+   "says": "rings with the keys 0, 1 and 2 only",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "rings",
+      "3"
+     ]
+    }
+   ],
+   "expect": "rings-keys"
+  },
+  {
+   "name": "i2_rings_extra_key_4",
+   "says": "rings with an extra key 4",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "4"
+     ],
+     "value": "green"
+    }
+   ],
+   "expect": "rings-keys"
+  },
+  {
+   "name": "j1_claim_chip_missing",
+   "says": "a slug object with no claim chip; ring 0 cannot be judged",
+   "detail": "ring 0 has a phase chip with no valid color",
+   "patch": [
+    {
+     "op": "del",
+     "path": [
+      "phases",
+      "claim"
+     ]
+    }
+   ],
+   "expect": "chip-missing"
+  },
+  {
+   "name": "j2_claim_color_unknown",
+   "says": "a claim chip whose color is none of the four",
+   "detail": "ring 0 has a phase chip with no valid color",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "phases",
+      "claim",
+      "color"
+     ],
+     "value": "crimson"
+    }
+   ],
+   "expect": "chip-missing"
+  },
+  {
+   "name": "k_claim_counted_in_ring_1",
+   "says": "claim counted in ring 1: ring 0 amber, ring 1 red",
+   "detail": "ring 1 is 'red'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "0"
+     ],
+     "value": "amber"
+    },
+    {
+     "op": "set",
+     "path": [
+      "rings",
+      "1"
+     ],
+     "value": "red"
+    }
+   ],
+   "expect": "false-red",
+   "also": [
+    "red-ignored"
+   ]
+  }
+ ]
+}

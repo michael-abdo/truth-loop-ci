@@ -1,0 +1,141 @@
+{
+ "claim": "C-DASH-17",
+ "cases": [
+  {
+   "name": "a_one_outside_byte_changed",
+   "bad": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>bef0re</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   },
+   "good": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   }
+  },
+  {
+   "name": "b_two_begin_markers_exit_0",
+   "bad": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>y</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1000000000000000000
+   },
+   "good": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>y</p>\n",
+    "exit": 2,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1000000000000000000
+   }
+  },
+  {
+   "name": "c_end_marker_first_exit_0_page_changed",
+   "bad": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:end -->\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:end -->\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<p>y</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   },
+   "good": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:end -->\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:end -->\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "exit": 2,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1000000000000000000
+   }
+  },
+  {
+   "name": "d_missing_page_exit_0_page_created",
+   "bad": {
+    "before": null,
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": null,
+    "mtime_after": 1000000000000000000
+   },
+   "good": {
+    "before": null,
+    "after": null,
+    "exit": 2,
+    "mtime_before": null,
+    "mtime_after": null
+   }
+  },
+  {
+   "name": "e_region_without_the_newlines",
+   "bad": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin --><script type=\"application/json\" id=\"build-data\">{}</script><!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   },
+   "good": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   }
+  },
+  {
+   "name": "f_block_pretty_printed",
+   "bad": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\n  \"schema\": \"truth-build-dashboard/1\"\n}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   },
+   "good": {
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   }
+  },
+  {
+   "name": "g_begin_marker_only_exit_0",
+   "bad": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1000000000000000000
+   },
+   "good": {
+    "before": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "after": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<p>y</p>\n",
+    "exit": 2,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1000000000000000000
+   }
+  },
+  {
+   "name": "h_crlf_outside_the_region_became_lf",
+   "bad": {
+    "before": "<!doctype html>\r\n<title>acme</title>\r\n<p>before</p>\r\n<!-- build-dashboard:data:begin -->\r\n<!-- build-dashboard:data:end -->\r\n<p>after</p>\r\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   },
+   "good": {
+    "before": "<!doctype html>\r\n<title>acme</title>\r\n<p>before</p>\r\n<!-- build-dashboard:data:begin -->\r\n<!-- build-dashboard:data:end -->\r\n<p>after</p>\r\n",
+    "after": "<!doctype html>\r\n<title>acme</title>\r\n<p>before</p>\r\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\r\n<p>after</p>\r\n",
+    "exit": 0,
+    "mtime_before": 1000000000000000000,
+    "mtime_after": 1795000000123456789
+   }
+  }
+ ]
+}

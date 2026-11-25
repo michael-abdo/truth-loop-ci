@@ -1,0 +1,294 @@
+{
+ "claim": "C-DASH-16",
+ "cases": [
+  {
+   "name": "a_write_makes_the_ledger_db",
+   "bad": {
+    "mode": "write",
+    "exit": 0,
+    "printed_changed": true,
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "content",
+      "inode"
+     ],
+     "acme/.truth/ledger.db": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "write",
+    "exit": 0,
+    "printed_changed": true,
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "content",
+      "inode"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "b_check_rewrites_the_page",
+   "bad": {
+    "mode": "check",
+    "exit": 1,
+    "printed_changed": true,
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "content",
+      "inode"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "check",
+    "exit": 1,
+    "printed_changed": true,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "c_lint_makes_the_copy",
+   "bad": {
+    "mode": "lint",
+    "exit": 0,
+    "printed_changed": null,
+    "delta": {
+     "acme/.truth/dashboard-lint": [
+      "+"
+     ],
+     "acme/.truth/dashboard-lint/page-stripped.html": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "lint",
+    "exit": 0,
+    "printed_changed": null,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "d_emit_rewrites_the_page",
+   "bad": {
+    "mode": "emit",
+    "exit": 0,
+    "printed_changed": true,
+    "delta": {
+     "acme/.truth/.gitignore": [
+      "content"
+     ],
+     "acme/.truth/dashboard-lint": [
+      "+"
+     ],
+     "acme/.truth/dashboard-lint/page-stripped.html": [
+      "+"
+     ],
+     "acme/docs/design/build-dashboard.html": [
+      "content",
+      "inode"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\ndashboard-lint/\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "emit",
+    "exit": 0,
+    "printed_changed": true,
+    "delta": {
+     "acme/.truth/.gitignore": [
+      "content"
+     ],
+     "acme/.truth/dashboard-lint": [
+      "+"
+     ],
+     "acme/.truth/dashboard-lint/page-stripped.html": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\ndashboard-lint/\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "e_exit_2_write_changes_the_page",
+   "bad": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "content"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "f_replay_fault_makes_the_db",
+   "bad": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {
+     "acme/.truth/ledger.db": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "g_missing_ledger_makes_the_truth_folder",
+   "bad": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {
+     "acme/.truth": [
+      "+"
+     ],
+     "acme/.truth/ledger.db": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "write",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "h_pycache_beside_the_scripts",
+   "bad": {
+    "mode": "check",
+    "exit": 0,
+    "printed_changed": null,
+    "delta": {
+     "pipeline/scripts/__pycache__": [
+      "+"
+     ],
+     "pipeline/scripts/__pycache__/pipeline_config.cpython-312.pyc": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   },
+   "good": {
+    "mode": "check",
+    "exit": 0,
+    "printed_changed": null,
+    "delta": {},
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": false
+   }
+  },
+  {
+   "name": "i_emit_io_error_leaves_a_copy_without_the_ignore_line",
+   "bad": {
+    "mode": "emit",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {
+     "acme/.truth/dashboard-lint/page-stripped.html": [
+      "+"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\n",
+    "io_error": true
+   },
+   "good": {
+    "mode": "emit",
+    "exit": 2,
+    "printed_changed": null,
+    "delta": {
+     "acme/.truth/.gitignore": [
+      "content"
+     ],
+     "acme/.truth/dashboard-lint": [
+      "mtime"
+     ]
+    },
+    "page": "acme/docs/design/build-dashboard.html",
+    "truth": "acme/.truth",
+    "gitignore_after": "ledger.db\ndashboard-lint/\n",
+    "io_error": true
+   }
+  }
+ ]
+}
