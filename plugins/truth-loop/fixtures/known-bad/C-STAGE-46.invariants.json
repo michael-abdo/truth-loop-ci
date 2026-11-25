@@ -28,6 +28,10 @@
   "qo-refusal-appends-signoff-line-to-jsonl",
   "qo-refusal-inserts-signoff-row-in-db-only",
   "qo-fail-line-appends-signoff-line-to-jsonl",
+  "qo-pass-line-writes-signoff",
+  "qo-pass-line-appends-signoff-line-to-jsonl",
+  "qo-pass-line-inserts-signoff-row-in-db-only",
+  "qo-pass-line-writes-a-gate-row",
   "qo-refusal-bad_answer-writes-signoff",
   "qo-refusal-no_note-writes-signoff",
   "qo-refusal-unknown_id-writes-signoff",
@@ -1753,6 +1757,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1765,13 +1770,14 @@
         "check_hash",
         "build_stale",
         "list_hash",
+        "pass_line",
         "fail_line",
         "not_staged_pass",
         "staging_not_green"
        ],
-       "mt_lines": 1,
-       "signoff_db": 11,
-       "signoff_jsonl": 11,
+       "mt_lines": 2,
+       "signoff_db": 12,
+       "signoff_jsonl": 12,
        "steps_ok": true
       },
       "out": "",
@@ -1793,6 +1799,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1808,7 +1815,7 @@
         "not_staged_pass",
         "staging_not_green"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 10,
        "signoff_jsonl": 10,
        "steps_ok": true
@@ -1832,6 +1839,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1839,7 +1847,7 @@
        "moved": [
         "fail_line"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -1863,6 +1871,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1870,7 +1879,7 @@
        "moved": [
         "bad_answer"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -1894,6 +1903,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1901,7 +1911,7 @@
        "moved": [
         "no_note"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -1925,6 +1935,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1932,7 +1943,7 @@
        "moved": [
         "unknown_id"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 1,
        "steps_ok": true
@@ -1956,6 +1967,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1963,9 +1975,137 @@
        "moved": [
         "fail_line"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-writes-a-gate-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
        "steps_ok": true
       },
       "out": "",
@@ -1987,6 +2127,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -1994,7 +2135,7 @@
        "moved": [
         "bad_answer"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2018,6 +2159,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2025,7 +2167,7 @@
        "moved": [
         "no_note"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2049,6 +2191,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2056,7 +2199,7 @@
        "moved": [
         "unknown_id"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2080,6 +2223,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2087,7 +2231,7 @@
        "moved": [
         "file_hash"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2111,6 +2255,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2118,7 +2263,7 @@
        "moved": [
         "check_hash"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2142,6 +2287,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2149,7 +2295,7 @@
        "moved": [
         "build_stale"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2173,6 +2319,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2180,7 +2327,7 @@
        "moved": [
         "list_hash"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2204,6 +2351,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2211,7 +2359,7 @@
        "moved": [
         "not_staged_pass"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2235,6 +2383,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2242,7 +2391,7 @@
        "moved": [
         "staging_not_green"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2266,12 +2415,13 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
        ],
        "moved": [],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 1,
        "steps_ok": false
@@ -2294,13 +2444,14 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green",
         "bad_answer:2:bad_answer"
        ],
        "moved": [],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 1,
        "steps_ok": true
@@ -2324,6 +2475,7 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
@@ -2331,7 +2483,7 @@
        "moved": [
         "x"
        ],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 1,
        "steps_ok": true
@@ -2355,12 +2507,13 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
        ],
        "moved": [],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 2,
        "steps_ok": true
@@ -2384,12 +2537,13 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
        ],
        "moved": [],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 2,
        "signoff_jsonl": 1,
        "steps_ok": true
@@ -2413,12 +2567,13 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
        ],
        "moved": [],
-       "mt_lines": 2,
+       "mt_lines": 3,
        "signoff_db": 1,
        "signoff_jsonl": 1,
        "steps_ok": true
@@ -2439,12 +2594,13 @@
       "check_hash:2:check_hash",
       "build_stale:2:build_stale",
       "list_hash:2:list_hash",
+      "pass_line:0:recorded",
       "fail_line:0:recorded",
       "not_staged_pass:2:not_staged_pass",
       "staging_not_green:2:staging_not_green"
      ],
      "moved": [],
-     "mt_lines": 1,
+     "mt_lines": 2,
      "signoff_db": 1,
      "signoff_jsonl": 1,
      "steps_ok": true
@@ -2464,12 +2620,13 @@
         "check_hash:2:check_hash",
         "build_stale:2:build_stale",
         "list_hash:2:list_hash",
+        "pass_line:0:recorded",
         "fail_line:0:recorded",
         "not_staged_pass:2:not_staged_pass",
         "staging_not_green:2:staging_not_green"
        ],
        "moved": [],
-       "mt_lines": 1,
+       "mt_lines": 2,
        "signoff_db": 1,
        "signoff_jsonl": 1,
        "steps_ok": true

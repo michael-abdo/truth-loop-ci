@@ -528,12 +528,13 @@ def act_stores46(w):
 
 
 ZERO64 = "0" * 64
-# 46g: the record calls RUN46 never makes. One refusal of each code of K31 (exit 2, the code first on stdout) and the
-# fail line (exit 0). The `--session` word names the call, so a planted fault can fire on one call and no other.
+# 46g: the record calls RUN46 never makes. One refusal of each code of K31 (exit 2, the code first on stdout), the pass
+# line and the fail line (exit 0; R-STAGE-24 lists these paths). The `--session` word names the call, so a planted fault can fire on one call and no other.
 REC46_CODES = ("bad_answer", "no_note", "unknown_id", "file_hash", "check_hash", "build_stale", "list_hash",
                "not_staged_pass", "staging_not_green")
-REC46_LABELS = REC46_CODES + ("fail_line",)
-REC46_ORDER = REC46_CODES[:7] + ("fail_line",) + REC46_CODES[7:]
+REC46_OK = ("pass_line", "fail_line")  # the two successful calls: exit 0, first word `recorded`
+REC46_LABELS = REC46_CODES + REC46_OK
+REC46_ORDER = REC46_CODES[:7] + REC46_OK + REC46_CODES[7:]
 
 
 def sess46(label):
@@ -560,6 +561,8 @@ def rec46_call(w, label):
         kw["build_id"] = "1234567"
     elif label == "list_hash":
         kw["lh"] = ZERO64
+    elif label == "pass_line":
+        pass  # QA-ACME-01, `pass`, every field right: the line R-STAGE-24 shows as `recorded QA-ACME-01 pass`
     elif label == "fail_line":
         cid, ans, note = "QA-ACME-03", "fail", "wrong status"
     elif label == "staging_not_green":
@@ -568,8 +571,8 @@ def rec46_call(w, label):
 
 
 def act_rec46(w):
-    """46g: on S46, GL, B1, the fake driver all-ran, GS, PREP; then seven refusals and the fail line; then the fake
-    driver one-expect-fail, GS (exit 1) and the two refusals that need a red staging. After each record call the
+    """46g: on S46, GL, B1, the fake driver all-ran, GS, PREP; then seven refusals, the pass line and the fail line;
+    then the fake driver one-expect-fail, GS (exit 1) and the two refusals that need a red staging. After each record call the
     jsonl bytes and the four counted tables of ledger.db read as they did before it."""
     need_both(w)
     steps = [("GL", w.GL().rc), ("B1", K.build_green(w, "ok").rc)]
@@ -866,12 +869,14 @@ def _c46():
           "d_inspection": 1, "d_staging": 1, "d_mike_test": 1, "counts": {k: 1 for k in COUNTED}}
     word = ["Constant 'signoff'"]
     eg = {"steps_ok": True,
-          "calls": ["%s:%d:%s" % (n, 0 if n == "fail_line" else 2, "recorded" if n == "fail_line" else n)
+          "calls": ["%s:%d:%s" % (n, 0 if n in REC46_OK else 2, "recorded" if n in REC46_OK else n)
                     for n in REC46_ORDER],
-          "moved": [], "signoff_jsonl": 1, "signoff_db": 1, "mt_lines": 1}
+          "moved": [], "signoff_jsonl": 1, "signoff_db": 1, "mt_lines": 2}
+    refused = [n for n in REC46_ORDER if n not in REC46_OK]
 
-    def sg(moved, both=2, jsonl=None, db=None):  # a signoff row written on the calls named in `moved`
-        return F(eg, moved=moved, signoff_jsonl=jsonl or both, signoff_db=db or both)
+    def sg(moved, jsonl=None, db=None):  # one signoff row (in each store, unless named) per call named in `moved`
+        return F(eg, moved=moved, signoff_jsonl=1 + len(moved) if jsonl is None else jsonl,
+                 signoff_db=1 + len(moved) if db is None else db)
 
     def cnt(kind, n=2):
         c = dict(eb["counts"])
@@ -922,13 +927,17 @@ def _c46():
             ("qa-run-adds-an-op-outside-the-set (mine)", F(ed, ops_outside=["qa_pick"])),
             ("qa-run-drops-a-table (mine)", F(ed, missing_tables=["item"]))]),
         P.RF("46g", ["rec46"], {"fields": eg}, setup=[["s46"]], mut=[
-            ("qo-record-writes-signoff-on-every-path", sg(list(REC46_ORDER), 11)),
-            ("qo-record-writes-signoff-on-every-refusal", sg([n for n in REC46_ORDER if n != "fail_line"], 10)),
+            ("qo-record-writes-signoff-on-every-path", sg(list(REC46_ORDER))),
+            ("qo-record-writes-signoff-on-every-refusal", sg(refused)),
             ("qo-record-writes-signoff-on-the-fail-line", sg(["fail_line"])),
             ("qo-refusal-builds-the-signoff-call-at-run-time", sg(["bad_answer"])),
             ("qo-refusal-appends-signoff-line-to-jsonl", sg(["no_note"], jsonl=2, db=1)),
             ("qo-refusal-inserts-signoff-row-in-db-only", sg(["unknown_id"], jsonl=1, db=2)),
-            ("qo-fail-line-appends-signoff-line-to-jsonl", sg(["fail_line"], jsonl=2, db=1))] +
+            ("qo-fail-line-appends-signoff-line-to-jsonl", sg(["fail_line"], jsonl=2, db=1)),
+            ("qo-pass-line-writes-signoff", sg(["pass_line"])),
+            ("qo-pass-line-appends-signoff-line-to-jsonl", sg(["pass_line"], jsonl=2, db=1)),
+            ("qo-pass-line-inserts-signoff-row-in-db-only", sg(["pass_line"], jsonl=1, db=2)),
+            ("qo-pass-line-writes-a-gate-row", sg(["pass_line"], jsonl=1, db=1))] +
             [("qo-refusal-%s-writes-signoff" % c, sg([c])) for c in REC46_CODES]),
         P.RF("46e", ["scan46e"], {"fields": ee}, mut=[
             ("qo-record-ends-with-signoff", F(ee, findings=word)),
@@ -972,7 +981,9 @@ def _c46():
         "qo-record-writes-signoff-on-every-path", "qo-record-writes-signoff-on-every-refusal",
         "qo-record-writes-signoff-on-the-fail-line", "qo-refusal-builds-the-signoff-call-at-run-time",
         "qo-refusal-appends-signoff-line-to-jsonl", "qo-refusal-inserts-signoff-row-in-db-only",
-        "qo-fail-line-appends-signoff-line-to-jsonl"] + ["qo-refusal-%s-writes-signoff" % c for c in REC46_CODES], rows)
+        "qo-fail-line-appends-signoff-line-to-jsonl", "qo-pass-line-writes-signoff",
+        "qo-pass-line-appends-signoff-line-to-jsonl", "qo-pass-line-inserts-signoff-row-in-db-only",
+        "qo-pass-line-writes-a-gate-row"] + ["qo-refusal-%s-writes-signoff" % c for c in REC46_CODES], rows)
 
 
 SCEN["C-STAGE-46"] = _c46()
@@ -1162,10 +1173,10 @@ def test_46d_the_stores_stay_the_stores_of_init(tmp_path):
 
 
 def test_46g_a_record_call_off_the_run_writes_no_signoff_row(tmp_path):
-    """@claim C-STAGE-46 46g (REC46, the red-today row): on S46, after GL, B1, the driver, GS and PREP, one `record`
-    refusal of each of the nine codes and the fail line (the false-positive line) leave the bytes of ledger.jsonl and
-    the counted rows of ledger.db as they stood before the call; the signoff count reads 1 in both stores; MT holds
-    the one line of the fail line."""
+    """@claim C-STAGE-46 46g (REC46, the red-today row): on S46, after GL, B1, the driver, GS and PREP, each of these
+    `record` calls leaves the bytes of ledger.jsonl and the counted rows of ledger.db as they stood before it: one
+    refusal of each of the nine codes, the pass line (`recorded QA-ACME-01 pass`) and the fail line (the false-positive
+    line). The signoff count reads 1 in both stores; MT holds the two lines of the two successful calls."""
     _live(C46, tmp_path, only={"46g"})
 
 
@@ -1619,7 +1630,7 @@ FAULTS = {
          ("qa_pick",)),
         ("qa-run-deletes-a-seed-row-from-the-db (mine)", {C: when(ON_BUILD, SQL_DELETE)}, ("rows_equal",), ()),
     ],
-    # 46g: a record call RUN46 never makes (a refusal of each code, the fail line). Each fault fires on one call only,
+    # 46g: a record call RUN46 never makes (a refusal of each code, the pass line, the fail line). Each fault fires on one call only,
     # or on every call of a kind; `moved` names the labels whose ledger bytes or counted rows moved.
     "46g": [
         ("qo-record-writes-signoff-on-every-path", {Q: when(ON_ANY_RECORD, SIGN_QA)}, ("moved",), ("'bad_answer'",)),
@@ -1634,6 +1645,13 @@ FAULTS = {
          ("'unknown_id'",)),
         ("qo-fail-line-appends-signoff-line-to-jsonl", {Q: when(on_session("fail_line"), RAW_SIGN)}, ("moved",),
          ("'fail_line'",)),
+        ("qo-pass-line-writes-signoff", {Q: when(on_session("pass_line"), SIGN_QA)}, ("moved",), ("'pass_line'",)),
+        ("qo-pass-line-appends-signoff-line-to-jsonl", {Q: when(on_session("pass_line"), RAW_SIGN)}, ("moved",),
+         ("'pass_line'",)),
+        ("qo-pass-line-inserts-signoff-row-in-db-only", {Q: when(on_session("pass_line"), SQL_SIGN)}, ("moved",),
+         ("'pass_line'",)),
+        ("qo-pass-line-writes-a-gate-row", {Q: when(on_session("pass_line"), GATE_MT2)}, ("moved",),
+         ("'pass_line'",)),
     ] + [("qo-refusal-%s-writes-signoff" % c, {Q: when(on_session(c), SIGN_QA)}, ("moved",), ("'%s'" % c,))
          for c in REC46_CODES],
     "47a": [
@@ -1778,8 +1796,9 @@ def test_46b_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, ke
 @pytest.mark.parametrize(FIELDS, cases("46g"))
 def test_46g_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
     """@claim C-STAGE-46 B_f (46g): QO `record` writes a signoff row (by LG, by a call built at run time, by a raw
-    jsonl line or by an insert into ledger.db) on every path, on every refusal, on the fail line, or on the refusal of
-    one code; REC46 reads red and `moved` names the call. The pass-through control reads green first."""
+    jsonl line or by an insert into ledger.db) on every call of REC46, on every refusal, on the fail line, on the pass
+    line or on the refusal of one code, or a gate row on the pass line; REC46 reads red and `moved` names the call.
+    The pass-through control reads green first."""
     run_fault(tmp_path, C46, "46g", plan, keys, want)
 
 
