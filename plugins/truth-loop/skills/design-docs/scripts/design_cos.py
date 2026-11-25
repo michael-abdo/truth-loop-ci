@@ -735,6 +735,8 @@ def do_concern_confirm(ctx, flags):
     ident = flags["--id"]
     if not ctx.opened():
         raise Refuse("not_open", "the register is not open")
+    if not re.fullmatch(r"CON-ADV-\d+", ident):
+        raise Refuse("not_adversarial", "concern confirm takes an adversarial concern id only", ident)
     raws, objs = ctx.index()
     pos = None
     for i, o in enumerate(objs):

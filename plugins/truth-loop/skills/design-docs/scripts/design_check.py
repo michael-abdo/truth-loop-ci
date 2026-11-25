@@ -567,11 +567,46 @@ def check_register(repo, cfg, slug):
     dim_rel = "docs/decisions/" + slug + "-dimensions.jsonl"
     ppl_rel = ("docs/decisions/" + slug + "-people.md") if cfg.get("commit_register") else (
         ".truth/design-cos/" + slug + "-people.md")
-    index = [o for o in jsonl_objs(text_of(repo, cos_rel)) if isinstance(o.get("id"), str)]
-    dec_text = text_of(repo, dec_rel)
+    # a register file that does not read cleanly never gives a clean result (claims 0.6: a corrupt input never gives ok)
+    def strict(rel):
+        raw = read_file(os.path.join(repo, rel))
+        if raw is None or not os.path.isfile(os.path.join(repo, rel)):
+            return ""
+        try:
+            return raw.decode("utf-8")
+        except UnicodeDecodeError:
+            add(findings, rel, "file", "register_corrupt", "the file is not UTF-8 text")
+            return raw.decode("utf-8", "replace")
+
+    cos_text = strict(cos_rel)
+    index = []
+    for ln in cos_text.split("\n"):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            o = None
+        if isinstance(o, dict) and isinstance(o.get("id"), str):
+            index.append(o)
+        else:
+            add(findings, cos_rel, "line", "register_corrupt", "an index line is not a JSON object with an id")
+    dec_text = strict(dec_rel)
     decisions = md_blocks(dec_text, re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)"), 3)
-    dims = jsonl_objs(text_of(repo, dim_rel))
-    people = md_blocks(text_of(repo, ppl_rel), re.compile(r"^### ((?:VAL|CON)-[A-Za-z0-9]+-\d{2,})(?:\s|$)"), 3)
+    dim_text = strict(dim_rel)
+    dims = []
+    for ln in dim_text.split("\n"):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            o = None
+        if isinstance(o, dict):
+            dims.append(o)
+        elif not ln.strip().startswith("waived"):
+            add(findings, dim_rel, "line", "register_corrupt", "a dimensions line is neither a JSON object nor a waived line")
+    people = md_blocks(strict(ppl_rel), re.compile(r"^### ((?:VAL|CON)-[A-Za-z0-9]+-\d{2,})(?:\s|$)"), 3)
     by_id = {o["id"]: o for o in index}
 
     placed = set()
@@ -639,7 +674,7 @@ def check_register(repo, cfg, slug):
                     and o["property"].strip() for o in dims)
     # every waived entry: a JSON `waived` value of any type, or a raw (non-JSON) line that starts with `waived`
     waived = [o["waived"] for o in dims if "waived" in o]
-    for ln in text_of(repo, dim_rel).split("\n"):
+    for ln in dim_text.split("\n"):
         s = ln.strip()
         if s.startswith("waived"):
             waived.append(s)
