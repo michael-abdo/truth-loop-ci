@@ -1,0 +1,608 @@
+{
+ "cases": [
+  {
+   "faults": [
+    "exit"
+   ],
+   "name": "a_exit_zero_while_oracle_changed",
+   "record": {
+    "check": {
+     "code": 0,
+     "err": "",
+     "out": "{\"ok\": true, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": false}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "a1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e4e627f7f836c155a273139823a86c872958ca830d776b2a2df7eecd1a01d950"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e4e627f7f836c155a273139823a86c872958ca830d776b2a2df7eecd1a01d950"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "a1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e4e627f7f836c155a273139823a86c872958ca830d776b2a2df7eecd1a01d950"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e4e627f7f836c155a273139823a86c872958ca830d776b2a2df7eecd1a01d950"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "exit"
+   ],
+   "name": "b_exit_one_for_a_title_edit",
+   "record": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "b1",
+    "oracle": {
+     "changed": false,
+     "code": 0,
+     "same_bytes": true
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "83b8cc8e89154c73d7f89bbaea096f87dce1f242f8d25672cc3baa8dc7dcee16"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "83b8cc8e89154c73d7f89bbaea096f87dce1f242f8d25672cc3baa8dc7dcee16"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": [
+     "a",
+     "b"
+    ]
+   },
+   "repaired": {
+    "check": {
+     "code": 0,
+     "err": "",
+     "out": "{\"ok\": true, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": false}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "b1",
+    "oracle": {
+     "changed": false,
+     "code": 0,
+     "same_bytes": true
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "83b8cc8e89154c73d7f89bbaea096f87dce1f242f8d25672cc3baa8dc7dcee16"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "83b8cc8e89154c73d7f89bbaea096f87dce1f242f8d25672cc3baa8dc7dcee16"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "faults": [
+    "timeout"
+   ],
+   "name": "c_fifo_page_timeout",
+   "record": {
+    "check": {
+     "code": "timeout",
+     "err": "",
+     "out": ""
+    },
+    "delta": [],
+    "fault": "fifo",
+    "name": "c1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "special",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": null
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "special",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": null
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 2,
+     "err": "dashboard.py: the page does not exist or is no regular file\n",
+     "out": ""
+    },
+    "delta": [],
+    "fault": "fifo",
+    "name": "c1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "special",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": null
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "special",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": null
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "fault"
+   ],
+   "name": "d_deleted_page_exit_one",
+   "record": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": "missing",
+    "name": "d1",
+    "oracle": null,
+    "page": {
+     "after": null,
+     "before": null
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 2,
+     "err": "dashboard.py: the page does not exist or is no regular file\n",
+     "out": ""
+    },
+    "delta": [],
+    "fault": "missing",
+    "name": "d1",
+    "oracle": null,
+    "page": {
+     "after": null,
+     "before": null
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "page",
+    "snapshot"
+   ],
+   "name": "e_page_rewritten_with_equal_bytes",
+   "record": {
+    "check": {
+     "code": 0,
+     "err": "",
+     "out": "{\"ok\": true, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": false}\n"
+    },
+    "delta": [
+     "acme{SL}docs{SL}design{SL}build-dashboard.html"
+    ],
+    "fault": null,
+    "name": "e1",
+    "oracle": {
+     "changed": false,
+     "code": 0,
+     "same_bytes": true
+    },
+    "page": {
+     "after": {
+      "ino": 4102,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000002123456789,
+      "sha": "b100f9ba0ef81469aeda54d3dc161f76e5c32f8ce67a222048388f63be7df73e"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "b100f9ba0ef81469aeda54d3dc161f76e5c32f8ce67a222048388f63be7df73e"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 0,
+     "err": "",
+     "out": "{\"ok\": true, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": false}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "e1",
+    "oracle": {
+     "changed": false,
+     "code": 0,
+     "same_bytes": true
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "b100f9ba0ef81469aeda54d3dc161f76e5c32f8ce67a222048388f63be7df73e"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "b100f9ba0ef81469aeda54d3dc161f76e5c32f8ce67a222048388f63be7df73e"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "fault"
+   ],
+   "name": "f_replay_fault_exit_one",
+   "record": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": "replay",
+    "name": "f1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "a18a2071693d40711a47f1028f29c929cc332e2568c13e7d79199e0e506c2a1e"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "a18a2071693d40711a47f1028f29c929cc332e2568c13e7d79199e0e506c2a1e"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 2,
+     "err": "dashboard.py: ledger line 3: unreplayable line 3: not JSON\n",
+     "out": ""
+    },
+    "delta": [],
+    "fault": "replay",
+    "name": "f1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "a18a2071693d40711a47f1028f29c929cc332e2568c13e7d79199e0e506c2a1e"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "a18a2071693d40711a47f1028f29c929cc332e2568c13e7d79199e0e506c2a1e"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "fault"
+   ],
+   "name": "g_two_begin_markers_exit_one",
+   "record": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": "markers",
+    "name": "g1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "4cbb243c18e73398ca201197f6bf1ed0cf5d1e729075e288787e9d0be6414e08"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "4cbb243c18e73398ca201197f6bf1ed0cf5d1e729075e288787e9d0be6414e08"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 2,
+     "err": "dashboard.py: the page needs exactly one marker pair\n",
+     "out": ""
+    },
+    "delta": [],
+    "fault": "markers",
+    "name": "g1",
+    "oracle": null,
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "4cbb243c18e73398ca201197f6bf1ed0cf5d1e729075e288787e9d0be6414e08"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "4cbb243c18e73398ca201197f6bf1ed0cf5d1e729075e288787e9d0be6414e08"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "snapshot"
+   ],
+   "name": "h_temp_file_left_in_the_folder",
+   "record": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [
+     "acme{SL}docs{SL}design{SL}.build-dashboard.html.tmp"
+    ],
+    "fault": null,
+    "name": "h1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e5761c47565541ad0b2db6350051e4ef964d89944c93d88e9418fb05248a6ae6"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e5761c47565541ad0b2db6350051e4ef964d89944c93d88e9418fb05248a6ae6"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "h1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e5761c47565541ad0b2db6350051e4ef964d89944c93d88e9418fb05248a6ae6"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "e5761c47565541ad0b2db6350051e4ef964d89944c93d88e9418fb05248a6ae6"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  },
+  {
+   "faults": [
+    "exit"
+   ],
+   "name": "i_pretty_region_exit_zero",
+   "record": {
+    "check": {
+     "code": 0,
+     "err": "",
+     "out": "{\"ok\": true, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": false}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "i1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "3e30fc1701d228fd01dc78805ae7c1b1196fd4e646266123078766cf8bc85850"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "3e30fc1701d228fd01dc78805ae7c1b1196fd4e646266123078766cf8bc85850"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   },
+   "repaired": {
+    "check": {
+     "code": 1,
+     "err": "page differs\n",
+     "out": "{\"ok\": false, \"out\": \"docs{SL}design{SL}build-dashboard.html\", \"changed\": true}\n"
+    },
+    "delta": [],
+    "fault": null,
+    "name": "i1",
+    "oracle": {
+     "changed": true,
+     "code": 0,
+     "same_bytes": false
+    },
+    "page": {
+     "after": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "3e30fc1701d228fd01dc78805ae7c1b1196fd4e646266123078766cf8bc85850"
+     },
+     "before": {
+      "ino": 4101,
+      "kind": "file",
+      "mode": 420,
+      "mtime": 1767000000123456789,
+      "sha": "3e30fc1701d228fd01dc78805ae7c1b1196fd4e646266123078766cf8bc85850"
+     }
+    },
+    "page_arg": "docs{SL}design{SL}build-dashboard.html",
+    "slugs": []
+   }
+  }
+ ],
+ "claim": "C-DASH-37"
+}

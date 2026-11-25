@@ -1,0 +1,398 @@
+{
+ "claim": "C-DASH-13",
+ "cases": [
+  {
+   "name": "a_bogus_flag_exit_0",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--bogus"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--bogus"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: unknown argument '--bogus'\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "b_abbreviated_flag_exit_0",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--rep",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--rep",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: unknown argument '--rep'\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "c_bad_slug_with_a_stdout_line",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a/b"
+    ],
+    "exit": 2,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "dashboard.py: bad slug 'a/b'\n",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a/b"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: bad slug 'a/b'\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "d_repeated_check_two_stderr_lines",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--check",
+     "--check"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: more than one mode flag\nusage: dashboard.py --repo DIR --page PATH [--slug SLUG] [--check | --lint | --emit-stripped]\n",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--check",
+     "--check"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: more than one mode flag\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "e_lint_with_slug_exit_0",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--lint",
+     "--slug",
+     "a"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--lint",
+     "--slug",
+     "a"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --slug does not go with lint\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "f_help_exit_0_help_on_stdout",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "-h"
+    ],
+    "exit": 0,
+    "stdout": "usage: dashboard.py --repo DIR --page PATH [--slug SLUG] [--check | --lint | --emit-stripped]\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "-h"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: dashboard.py --repo DIR --page PATH [--slug SLUG] [--check | --lint | --emit-stripped]\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "g_slug_with_newline_exit_0",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a\n"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a\n"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: bad slug 'a\\n'\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "h_refusal_moved_the_page_mtime",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--bogus"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: unknown argument '--bogus'\n",
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "mtime"
+     ]
+    }
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--bogus"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: unknown argument '--bogus'\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "i_valid_permuted_order_exit_2",
+   "bad": {
+    "kind": "valid",
+    "argv": [
+     "--slug",
+     "a",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--repo",
+     "{R}"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: unknown argument\n",
+    "delta": {}
+   },
+   "good": {
+    "kind": "valid",
+    "argv": [
+     "--slug",
+     "a",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--repo",
+     "{R}"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   }
+  },
+  {
+   "name": "j_repeated_slug_counted_twice",
+   "bad": {
+    "kind": "valid",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a",
+     "--slug",
+     "a"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {},
+    "given_slugs": [
+     "a",
+     "a"
+    ],
+    "slug_rows": [
+     "a",
+     "a"
+    ]
+   },
+   "good": {
+    "kind": "valid",
+    "argv": [
+     "--repo",
+     "{R}",
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a",
+     "--slug",
+     "a"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {},
+    "given_slugs": [
+     "a",
+     "a"
+    ],
+    "slug_rows": [
+     "a"
+    ]
+   }
+  },
+  {
+   "name": "k_help_exit_2_usage_over_three_lines",
+   "bad": {
+    "kind": "refusal",
+    "argv": [
+     "--help"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: dashboard.py --repo DIR --page PATH\n       [--slug SLUG]\n       [--check | --lint | --emit-stripped]\n",
+    "delta": {}
+   },
+   "good": {
+    "kind": "refusal",
+    "argv": [
+     "--help"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "usage: dashboard.py --repo DIR --page PATH [--slug SLUG] [--check | --lint | --emit-stripped]\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "l_permuted_write_exit_1",
+   "bad": {
+    "kind": "valid",
+    "argv": [
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a",
+     "--repo",
+     "{R}"
+    ],
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "kind": "valid",
+    "argv": [
+     "--page",
+     "docs/design/build-dashboard.html",
+     "--slug",
+     "a",
+     "--repo",
+     "{R}"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "o": {
+  "rc": 0,
+  "out": "{\n  \"ok\": true,\n  \"exit\": 0,\n  \"files_scanned\": 2,\n  \"entries\": 2,\n  \"hits\": []\n}\n",
+  "err": ""
+ }
+}

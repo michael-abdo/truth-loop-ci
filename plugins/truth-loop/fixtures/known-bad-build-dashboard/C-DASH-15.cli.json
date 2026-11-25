@@ -1,0 +1,237 @@
+{
+ "claim": "C-DASH-15",
+ "cases": [
+  {
+   "name": "a_write_says_changed_false_but_bytes_changed",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "b_keys_out_of_order",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"changed\": true, \"ok\": true, \"out\": \"docs/design/build-dashboard.html\"}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "c_ok_is_the_number_1",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": 1, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "d_lint_faults_is_true",
+   "bad": {
+    "mode": "lint",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": true}\n",
+    "stderr": "dashboard-lint: no data-phase shape\n"
+   },
+   "good": {
+    "mode": "lint",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+    "stderr": "dashboard-lint: no data-phase shape\n"
+   }
+  },
+  {
+   "name": "e_lint_faults_2_with_three_stderr_lines",
+   "bad": {
+    "mode": "lint",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+    "stderr": "dashboard-lint: no data-phase shape\ndashboard-lint: data-ring \"7\" is not 0, 1, 2 or 3\ndashboard-lint: no design docs under docs/design\n"
+   },
+   "good": {
+    "mode": "lint",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 3}\n",
+    "stderr": "dashboard-lint: no data-phase shape\ndashboard-lint: data-ring \"7\" is not 0, 1, 2 or 3\ndashboard-lint: no design docs under docs/design\n"
+   }
+  },
+  {
+   "name": "f_exit_1_with_ok_true",
+   "bad": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "s1 review: green -> red\n"
+   },
+   "good": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "s1 review: green -> red\n"
+   }
+  },
+  {
+   "name": "g_write_recorded_as_exit_1",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "h_json_line_printed_twice",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "i_emit_out_is_the_absolute_copy_path",
+   "bad": {
+    "mode": "emit",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"/work/acme/.truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "stderr": "",
+    "copy_before": null,
+    "copy_after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "emit",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "stderr": "",
+    "copy_before": null,
+    "copy_after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "j_check_exit_0_with_changed_true",
+   "bad": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": ""
+   },
+   "good": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": ""
+   }
+  },
+  {
+   "name": "k_out_normalized_for_a_dotdot_page",
+   "bad": {
+    "mode": "write",
+    "typed": "docs/design/../design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   },
+   "good": {
+    "mode": "write",
+    "typed": "docs/design/../design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/../design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "before": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+    "after": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n"
+   }
+  },
+  {
+   "name": "l_check_line_compact_form",
+   "bad": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\":true,\"out\":\"docs/design/build-dashboard.html\",\"changed\":false}\n",
+    "stderr": ""
+   },
+   "good": {
+    "mode": "check",
+    "typed": "docs/design/build-dashboard.html",
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": false}\n",
+    "stderr": ""
+   }
+  }
+ ]
+}

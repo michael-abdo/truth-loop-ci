@@ -1,0 +1,654 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 25 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-21T11:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "a_25h_row",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 24 h old"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-21T10:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "b_exactly_86400s",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 24 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 23 h old"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-21T09:59:59",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "c_23h_59m_59s",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 1 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "age unknown",
+    "state": "stale",
+    "text": "stale: age unknown"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20 10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T11:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "d_space_separator",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 1 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "age unknown",
+    "state": "stale",
+    "text": "stale: age unknown"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00Z",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T11:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "e_zulu_suffix",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 0 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "age unknown",
+    "state": "stale",
+    "text": "stale: age unknown"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "zzz",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "f_newest_artifact_zzz",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 0 h old"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding"
+    },
+    {
+     "at": "2026-11-21T11:00:00",
+     "closed_by": "mike",
+     "id": 1,
+     "op": "item_close"
+    }
+   ],
+   "name": "g_newest_on_item_close",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": null,
+   "bad_ledger_time": "2026-11-20T10:00:01",
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 5 h old"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T15:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "commit_sha": null,
+     "id": 2,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "h_newest_on_middle_line",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    ".truth/pipeline.toml": {
+     "file": "max_age_hours = 1\n"
+    },
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed, 23 h old"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-21T09:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "i_max_age_hours_in_config",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "fail"
+    },
+    {
+     "at": "2026-11-21T11:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    }
+   ],
+   "name": "j_failed_25h_row",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "older than 24 h",
+    "state": "stale",
+    "text": "stale: older than 24 h"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "dashboard-match",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-21T11:00:00",
+     "commit_sha": null,
+     "id": 1,
+     "kind": "spec",
+     "op": "artifact",
+     "path": "a.md",
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+     "slug": "acme-a",
+     "stage": null
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding"
+    }
+   ],
+   "name": "k_open_item_on_25h_row",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/dashboard-match",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "skipped or not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec",
+     "status": "pass"
+    }
+   ],
+   "name": "l_no_row",
+   "stage": "dashboard-match",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-27"
+}

@@ -1,0 +1,2792 @@
+{
+ "claim": "C-DASH-30",
+ "note": "Each base is one real run of the scenario named by its key (a config, the files, the rows the ledger CLI wrote); a case patches the infra-proof chip of slug A to the chip a build with the named fault would write, and expected_chip holds the literal text the claim gives for the scenario. Each base stores its view (R-DASH-03: every slug of a replayed row; no --slug), never read from the block. Stored blocks keep the infra-proof chip of each slug; spy lines keep the runner, the slug and the verdicts evaluate_runner returned. Cases a2 and l keep the color and change only the text, so the chip's shape is judged as well as its color.",
+ "good": {
+  "R": "$R",
+  "exit": 0,
+  "config": {
+   "readable": true,
+   "runners": {
+    "r": {
+     "kind": "ci-hosted",
+     "workflow": ".github/workflows/r.yml",
+     "proof": [
+      "lint",
+      "canary"
+     ]
+    }
+   }
+  },
+  "rows": {
+   "gate": [
+    {
+     "id": 1,
+     "slug": "A",
+     "stage": "infra:r",
+     "checker": "lint",
+     "status": "pass",
+     "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:46"
+    },
+    {
+     "id": 2,
+     "slug": "A",
+     "stage": "infra:r",
+     "checker": "canary",
+     "status": "pass",
+     "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+     "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+     "report": null,
+     "model": null,
+     "at": "2026-11-23T16:12:47"
+    }
+   ]
+  },
+  "view": [
+   "A"
+  ],
+  "spy": [
+   {
+    "args": {
+     "name": "r",
+     "slug": "A"
+    },
+    "returned": {
+     "proven": true,
+     "proofs": {
+      "canary": {
+       "verdict": "pass"
+      },
+      "lint": {
+       "verdict": "pass"
+      }
+     }
+    }
+   }
+  ],
+  "block": {
+   "slugs": [
+    {
+     "slug": "A",
+     "phases": {
+      "infra-proof": {
+       "color": "green",
+       "reason": null,
+       "state": "passed",
+       "text": "passed"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "bases": {
+  "a_canary_failed_then_lint_pass": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "fail",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:45"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:45"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "canary": {
+        "verdict": "failed"
+       },
+       "lint": {
+        "verdict": "pass"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "n_amber_and_red": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "a": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/a.yml",
+      "proof": [
+       "lint"
+      ]
+     },
+     "b": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/b.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:a",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "7d4d703f0d2612905442efa86a08860415ce5897b9756de08e4299941a15a7a4",
+      "inputs": "[{\"path\": \".github/workflows/a.yml\", \"sha256\": \"1e7e5f3c45fc71cc0d92ffd6a4136ce35256118f2cb9a940b09a9e336022a571\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:45"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:b",
+      "checker": "lint",
+      "status": "fail",
+      "input_hash": "9bbc94cddd57590237eb9f683f3451a4738efb213a4d97fea1090011b94eeee1",
+      "inputs": "[{\"path\": \".github/workflows/b.yml\", \"sha256\": \"9aa29ea4012f59d336d24b7c12ddf5dea51a5c4ba44ae92dea070ce4e893708c\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:45"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "a",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    },
+    {
+     "args": {
+      "name": "b",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "failed"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "j_a_stale_b_missing": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "a": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/a.yml",
+      "proof": [
+       "lint"
+      ]
+     },
+     "b": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/b.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:a",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "7d4d703f0d2612905442efa86a08860415ce5897b9756de08e4299941a15a7a4",
+      "inputs": "[{\"path\": \".github/workflows/a.yml\", \"sha256\": \"1e7e5f3c45fc71cc0d92ffd6a4136ce35256118f2cb9a940b09a9e336022a571\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:45"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "a",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    },
+    {
+     "args": {
+      "name": "b",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "missing"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof stale",
+        "state": "stale",
+        "text": "stale: proof stale (a/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "d_runner_file_edited": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "605546b2587c54f611eaeadb3170077a5d68f86230f97634968c2441894111be",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"1844a2a96301385d1859e3c2734e02cc91c5d903ef1fcfca5c87aded19e0f38d\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "canary": {
+        "verdict": "stale"
+       },
+       "lint": {
+        "verdict": "pass"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof stale",
+        "state": "stale",
+        "text": "stale: proof stale (r/canary)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "o_second_runner_has_no_rows": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     },
+     "e": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/e.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": true,
+      "proofs": {
+       "lint": {
+        "verdict": "pass"
+       }
+      }
+     }
+    },
+    {
+     "args": {
+      "name": "e",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "missing"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof missing",
+        "state": "stale",
+        "text": "stale: proof missing (e/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "b_canary_pass_lint_missing": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "canary": {
+        "verdict": "pass"
+       },
+       "lint": {
+        "verdict": "missing"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof missing",
+        "state": "stale",
+        "text": "stale: proof missing (r/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "f_proof_repeats_a_name": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "pass"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (r)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "g1_open_item_on_newest_row": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:46"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "open"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof has open findings",
+        "state": "stale",
+        "text": "stale: proof has open findings (r/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "l_upper_runner_sorts_first": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "B": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/B.yml",
+      "proof": [
+       "lint"
+      ]
+     },
+     "a": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/a.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:a",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "7d4d703f0d2612905442efa86a08860415ce5897b9756de08e4299941a15a7a4",
+      "inputs": "[{\"path\": \".github/workflows/a.yml\", \"sha256\": \"1e7e5f3c45fc71cc0d92ffd6a4136ce35256118f2cb9a940b09a9e336022a571\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:47"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "B",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "missing"
+       }
+      }
+     }
+    },
+    {
+     "args": {
+      "name": "a",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof missing",
+        "state": "stale",
+        "text": "stale: proof missing (B/lint)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "e1_proof_empty": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "e": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/e.yml",
+      "proof": []
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:e",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "1e9d93ef8d58ea0531cafdb08e535013e48261325accb3a4ffbedf26b18ba467",
+      "inputs": "[{\"path\": \".github/workflows/e.yml\", \"sha256\": \"29f2a5c26d5e16d4e3a9d1d185e261f003d80178f7929b78b7a45b2edbdbe148\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:47"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "e",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {}
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (e)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "h_workflow_file_missing": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint",
+       "canary"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:47"
+     },
+     {
+      "id": 2,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "canary",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-23T16:12:47"
+     }
+    ]
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "canary": {
+        "verdict": "unknown"
+       },
+       "lint": {
+        "verdict": "unknown"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "slugs": [
+     {
+      "slug": "A",
+      "phases": {
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (r/canary)"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "p1_t_alone_passed": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted"
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:t",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:37"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "green",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:37",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (t)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "p3_t_alone_row_for_r_only": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted"
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "c3a03522659223c5a98396cbcfa70166457ef38ed0f9c3620f722d4f78aae8ad",
+      "inputs": "[{\"path\": \"docs/in.txt\", \"sha256\": \"b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:38"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "amber",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:38",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "runner not in config",
+        "state": "stale",
+        "text": "stale: runner not in config (r)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "q2_t_beside_r_slug_never_wrote_t": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted",
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:38"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-25T05:30:38",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "pass"
+       }
+      },
+      "proven": true,
+      "used_by": []
+     },
+     "returned": {
+      "proven": true,
+      "proofs": {
+       "lint": {
+        "verdict": "pass"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "green",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:38",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (t)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "q3_t_beside_r_lint_stale": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "t": "ci-hosted",
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:38"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "605546b2587c54f611eaeadb3170077a5d68f86230f97634968c2441894111be",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-25T05:30:38",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "stale"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "amber",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:38",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof stale",
+        "state": "stale",
+        "text": "stale: proof stale (r/lint)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "q4_a_beside_r_lint_stale": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "a": "ci-hosted",
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:38"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "605546b2587c54f611eaeadb3170077a5d68f86230f97634968c2441894111be",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-25T05:30:38",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "stale"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "amber",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:38",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (a)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  },
+  "q5_Z_beside_r_lint_stale": {
+   "R": "$R",
+   "exit": 0,
+   "config": {
+    "readable": true,
+    "runners": {
+     "Z": "ci-hosted",
+     "r": {
+      "kind": "ci-hosted",
+      "workflow": ".github/workflows/r.yml",
+      "proof": [
+       "lint"
+      ]
+     }
+    }
+   },
+   "rows": {
+    "gate": [
+     {
+      "id": 1,
+      "slug": "A",
+      "stage": "infra:r",
+      "checker": "lint",
+      "status": "pass",
+      "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+      "inputs": "[{\"path\": \".github/workflows/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "report": null,
+      "model": null,
+      "at": "2026-11-25T05:30:38"
+     }
+    ],
+    "item": [],
+    "link": [],
+    "signoff": []
+   },
+   "view": [
+    "A"
+   ],
+   "spy": [
+    {
+     "args": {
+      "name": "r",
+      "slug": "A"
+     },
+     "col_empty": true,
+     "col_exact": true,
+     "col_seen": false,
+     "info": {
+      "current_hash": "605546b2587c54f611eaeadb3170077a5d68f86230f97634968c2441894111be",
+      "data": null,
+      "files": [
+       ".github/workflows/r.yml"
+      ],
+      "kind": "ci-hosted",
+      "proofs": {
+       "lint": {
+        "at": "2026-11-25T05:30:38",
+        "gate_id": 1,
+        "input_hash": "984f4557ac38edc7253437c0541f4b858bbb82c27c4ee2306dfaf94afbed432d",
+        "status": "pass",
+        "verdict": "stale"
+       }
+      },
+      "proven": false,
+      "used_by": []
+     },
+     "returned": {
+      "proven": false,
+      "proofs": {
+       "lint": {
+        "verdict": "stale"
+       }
+      }
+     }
+    }
+   ],
+   "block": {
+    "combined": {
+     "elements": {},
+     "phases": {
+      "build": "grey",
+      "claim": "grey",
+      "codebase": "grey",
+      "dashboard-lint": "grey",
+      "dashboard-match": "grey",
+      "demo": "grey",
+      "design-signoff": "grey",
+      "handoff": "grey",
+      "infra-proof": "amber",
+      "mike-test": "grey",
+      "review": "grey",
+      "spec": "grey",
+      "spec-inspection": "grey",
+      "staging": "grey",
+      "test": "grey",
+      "trail": "grey"
+     },
+     "rings": {
+      "0": "amber",
+      "1": "grey",
+      "2": "grey",
+      "3": "grey"
+     }
+    },
+    "ledger_time": "2026-11-25T05:30:38",
+    "other_rows": [],
+    "phases": [
+     "design-signoff",
+     "spec",
+     "spec-inspection",
+     "dashboard-match",
+     "claim",
+     "test",
+     "review",
+     "handoff",
+     "build",
+     "infra-proof",
+     "codebase",
+     "staging",
+     "mike-test",
+     "demo",
+     "dashboard-lint",
+     "trail"
+    ],
+    "schema": "truth-build-dashboard/1",
+    "slugs": [
+     {
+      "phases": {
+       "build": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "claim": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "codebase": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-lint": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "dashboard-match": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "skipped or not run"
+       },
+       "demo": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "design-signoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "handoff": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "infra-proof": {
+        "color": "amber",
+        "reason": "proof unread",
+        "state": "stale",
+        "text": "stale: proof unread (Z)"
+       },
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "review": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "spec-inspection": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "trail": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "rings": {
+       "0": "amber",
+       "1": "grey",
+       "2": "grey",
+       "3": "grey"
+      },
+      "slug": "A"
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "name": "a_canary_failed_then_lint_pass_green",
+   "says": "canary failed, then a later lint pass; chip green",
+   "base": "a_canary_failed_then_lint_pass",
+   "slug": "A",
+   "expected_chip": "failed",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "a2_red_text_names_the_proof",
+   "says": "canary failed, then a later lint pass; the chip is red but its text names the proof (failed (r/canary)), not the state word alone",
+   "base": "a_canary_failed_then_lint_pass",
+   "detail": "slug A expected 'failed', got 'failed (r/canary)'",
+   "expected_chip": "failed",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "red",
+      "state": "failed",
+      "reason": null,
+      "text": "failed (r/canary)"
+     }
+    }
+   ],
+   "expect": "chip-shape"
+  },
+  {
+   "name": "b_canary_pass_no_lint_green",
+   "says": "canary pass and no lint row; chip green",
+   "base": "b_canary_pass_lint_missing",
+   "slug": "A",
+   "expected_chip": "stale: proof missing (r/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "c_runner_file_edited_names_lint",
+   "says": "a runner file edited; chip stale: proof stale (r/lint)",
+   "base": "d_runner_file_edited",
+   "slug": "A",
+   "expected_chip": "stale: proof stale (r/canary)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "state": "stale",
+      "reason": "proof stale",
+      "text": "stale: proof stale (r/lint)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  },
+  {
+   "name": "d_empty_proof_green",
+   "says": "proof = [] with a passing infra:e row; chip green",
+   "base": "e1_proof_empty",
+   "slug": "A",
+   "expected_chip": "stale: proof unread (e)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "e_repeated_proof_name_green",
+   "says": "[\"lint\", \"lint\"] with a passing lint row; chip green",
+   "base": "f_proof_repeats_a_name",
+   "slug": "A",
+   "expected_chip": "stale: proof unread (r)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "f_open_item_green",
+   "says": "an open item on the latest lint row; chip green",
+   "base": "g1_open_item_on_newest_row",
+   "slug": "A",
+   "expected_chip": "stale: proof has open findings (r/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "g_workflow_missing_green",
+   "says": "the workflow file missing; chip green",
+   "base": "h_workflow_file_missing",
+   "slug": "A",
+   "expected_chip": "stale: proof unread (r/canary)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "h_a_stale_b_missing_names_b",
+   "says": "a stale and b missing; chip stale: proof missing (b/lint)",
+   "base": "j_a_stale_b_missing",
+   "slug": "A",
+   "expected_chip": "stale: proof stale (a/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "state": "stale",
+      "reason": "proof missing",
+      "text": "stale: proof missing (b/lint)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  },
+  {
+   "name": "i_upper_and_lower_names_a",
+   "says": "runners B and a both amber; chip naming a",
+   "base": "l_upper_runner_sorts_first",
+   "slug": "A",
+   "expected_chip": "stale: proof missing (B/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "state": "stale",
+      "reason": "proof stale",
+      "text": "stale: proof stale (a/lint)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  },
+  {
+   "name": "j_amber_and_red_reads_amber",
+   "says": "a amber and b red; chip amber",
+   "base": "n_amber_and_red",
+   "slug": "A",
+   "expected_chip": "failed",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "state": "stale",
+      "reason": "proof stale",
+      "text": "stale: proof stale (a/lint)"
+     }
+    }
+   ],
+   "expect": "red-ignored"
+  },
+  {
+   "name": "k_rows_only_for_r_green",
+   "says": "rows only for r while e is required; chip green",
+   "base": "o_second_runner_has_no_rows",
+   "slug": "A",
+   "expected_chip": "stale: proof missing (e/lint)",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "l_both_pass_green_text_names_runner",
+   "says": "both proofs pass; the chip is green but its text names the runner (passed (r)), not the state word alone",
+   "detail": "slug A expected 'passed', got 'passed (r)'",
+   "expected_chip": "passed",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "state": "passed",
+      "reason": null,
+      "text": "passed (r)"
+     }
+    }
+   ],
+   "expect": "chip-shape"
+  },
+  {
+   "name": "m1_t_alone_passed_chip_green",
+   "says": "runners holds t = \"ci-hosted\" (no table) only and a passing infra:t row; the chip reads green",
+   "base": "p1_t_alone_passed",
+   "expected_chip": "stale: proof unread (t)",
+   "detail": "slug A expected 'stale: proof unread (t)', got 'passed'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "reason": null,
+      "state": "passed",
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "m2_t_alone_row_for_r_only_chip_green",
+   "says": "runners holds t (no table) only and a passing infra:r row only; the chip reads green, where r is a stage the config does not name",
+   "base": "p3_t_alone_row_for_r_only",
+   "expected_chip": "stale: runner not in config (r)",
+   "detail": "slug A expected 'stale: runner not in config (r)', got 'passed'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "reason": null,
+      "state": "passed",
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "n_t_beside_r_slug_never_wrote_t_chip_green",
+   "says": "t (no table) beside the table r; the slug holds a passing infra:r row and no infra:t row; the chip reads green",
+   "base": "q2_t_beside_r_slug_never_wrote_t",
+   "expected_chip": "stale: proof unread (t)",
+   "detail": "slug A expected 'stale: proof unread (t)', got 'passed'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "green",
+      "reason": null,
+      "state": "passed",
+      "text": "passed"
+     }
+    }
+   ],
+   "expect": "amber-ignored"
+  },
+  {
+   "name": "o1_t_beside_r_lint_stale_chip_names_t",
+   "says": "t (no table) beside r whose lint proof went stale; the chip names t first, where r/lint sorts before t",
+   "base": "q3_t_beside_r_lint_stale",
+   "expected_chip": "stale: proof stale (r/lint)",
+   "detail": "slug A expected 'stale: proof stale (r/lint)'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "reason": "proof unread",
+      "state": "stale",
+      "text": "stale: proof unread (t)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  },
+  {
+   "name": "o2_a_beside_r_lint_stale_chip_names_r",
+   "says": "a (no table) beside r whose lint proof went stale; the chip names r, where a sorts before r",
+   "base": "q4_a_beside_r_lint_stale",
+   "expected_chip": "stale: proof unread (a)",
+   "detail": "slug A expected 'stale: proof unread (a)'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "reason": "proof stale",
+      "state": "stale",
+      "text": "stale: proof stale (r/lint)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  },
+  {
+   "name": "o3_Z_beside_r_lint_stale_chip_names_r",
+   "says": "Z (no table) beside r whose lint proof went stale; the chip names r, where upper-case Z sorts before r",
+   "base": "q5_Z_beside_r_lint_stale",
+   "expected_chip": "stale: proof unread (Z)",
+   "detail": "slug A expected 'stale: proof unread (Z)'",
+   "patch": [
+    {
+     "op": "set",
+     "path": [
+      "block",
+      "slugs",
+      0,
+      "phases",
+      "infra-proof"
+     ],
+     "value": {
+      "color": "amber",
+      "reason": "proof stale",
+      "state": "stale",
+      "text": "stale: proof stale (r/lint)"
+     }
+    }
+   ],
+   "expect": "amber-text"
+  }
+ ]
+}

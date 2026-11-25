@@ -1,0 +1,710 @@
+{
+ "cases": [
+  {
+   "faults": [
+    "import"
+   ],
+   "name": "a_import_of_a_plugin_module",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def main():",
+    "    return pipeline_config.main()"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "import gate_phase",
+    "",
+    "",
+    "def main():",
+    "    return gate_phase.main()"
+   ]
+  },
+  {
+   "faults": [
+    "relative"
+   ],
+   "name": "b_relative_import_of_pipeline_config",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def main():",
+    "    return pipeline_config.main()"
+   ],
+   "source": [
+    "import json",
+    "import sys",
+    "",
+    "from . import pipeline_config",
+    "",
+    "",
+    "def main():",
+    "    return pipeline_config.main()"
+   ]
+  },
+  {
+   "faults": [
+    "banned-module"
+   ],
+   "name": "c_importlib_import_module_of_ledger",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "import importlib",
+    "",
+    "",
+    "def load():",
+    "    return importlib.import_module(\"ledger\")"
+   ]
+  },
+  {
+   "faults": [
+    "banned-name"
+   ],
+   "name": "d_dunder_import_of_ledger",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return __import__(\"ledger\")"
+   ]
+  },
+  {
+   "faults": [
+    "attr"
+   ],
+   "name": "e_ledger_read_through_pipeline_config",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.ledger.Ledger(repo)"
+   ]
+  },
+  {
+   "faults": [
+    "reflect"
+   ],
+   "name": "f_getattr_over_pipeline_config",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return pipeline_config.read_ledger"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return getattr(pipeline_config, \"ledger\")"
+   ]
+  },
+  {
+   "faults": [
+    "sys-modules"
+   ],
+   "name": "g_sys_modules_read",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return pipeline_config.read_ledger"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return sys.modules[\"ledger\"]"
+   ]
+  },
+  {
+   "faults": [
+    "star"
+   ],
+   "name": "h_star_import_of_pipeline_config",
+   "repaired": [
+    "import json",
+    "import os",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "from pipeline_config import Collector",
+    "",
+    "",
+    "def main():",
+    "    return Collector()"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "from pipeline_config import *",
+    "",
+    "",
+    "def main():",
+    "    return Collector()"
+   ]
+  },
+  {
+   "faults": [
+    "import"
+   ],
+   "name": "i_third_party_import",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "import tomllib",
+    "",
+    "",
+    "def load(text):",
+    "    return tomllib.loads(text)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "import yaml",
+    "",
+    "",
+    "def load(text):",
+    "    return yaml.safe_load(text)"
+   ]
+  },
+  {
+   "faults": [
+    "bytecode",
+    "flag"
+   ],
+   "name": "j_probe_record_with_the_flag_false",
+   "repaired": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   },
+   "run": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": false,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [
+     "probe{SL}skills{SL}pipeline{SL}scripts{SL}__pycache__",
+     "probe{SL}skills{SL}pipeline{SL}scripts{SL}__pycache__{SL}pipeline_config.cpython-314.pyc"
+    ],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   }
+  },
+  {
+   "faults": [
+    "path0"
+   ],
+   "name": "k_probe_path_zero_is_a_standard_library_path",
+   "repaired": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   },
+   "run": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "lib{SL}python3.14{SL}python314.zip"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   }
+  },
+  {
+   "faults": [
+    "exit-loaded"
+   ],
+   "name": "l_exit_record_lists_gate_phase",
+   "repaired": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   },
+   "run": {
+    "exit": {
+     "loaded": [
+      "gate_phase",
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   }
+  },
+  {
+   "faults": [
+    "bytecode"
+   ],
+   "name": "m_listing_holds_a_pyc_under_s",
+   "repaired": {
+    "exit": null,
+    "import": null,
+    "listing": [],
+    "need": false,
+    "probe": null,
+    "ran": []
+   },
+   "run": {
+    "exit": null,
+    "import": null,
+    "listing": [
+     "skills{SL}pipeline{SL}scripts{SL}__pycache__",
+     "skills{SL}pipeline{SL}scripts{SL}__pycache__{SL}pipeline_config.cpython-314.pyc"
+    ],
+    "need": false,
+    "probe": null,
+    "ran": []
+   }
+  },
+  {
+   "faults": [
+    "banned-module",
+    "dunder"
+   ],
+   "name": "n_builtins_dunder_import_of_gate_phase",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "import builtins",
+    "",
+    "",
+    "def load():",
+    "    return builtins.__import__(\"gate_phase\")"
+   ]
+  },
+  {
+   "faults": [
+    "dunder"
+   ],
+   "name": "o_ledger_through_a_function_globals",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger.__globals__[\"ledger\"].Ledger(repo)"
+   ]
+  },
+  {
+   "faults": [
+    "reflect"
+   ],
+   "name": "p_getattr_over_sys_modules",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load():",
+    "    return getattr(sys, \"modules\")[\"ledger\"]"
+   ]
+  },
+  {
+   "faults": [
+    "attr"
+   ],
+   "name": "q_ledger_through_a_plain_alias_of_pipeline_config",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    pc = pipeline_config",
+    "    return pc.ledger.Ledger(repo)"
+   ]
+  },
+  {
+   "faults": [
+    "ran"
+   ],
+   "name": "r_sentinel_of_gate_phase_with_a_clean_exit_record",
+   "repaired": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": []
+   },
+   "run": {
+    "exit": {
+     "loaded": [
+      "ledger",
+      "pipeline_config"
+     ]
+    },
+    "import": {
+     "file": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts{SL}pipeline_config.py",
+     "flag": true,
+     "loaded": [],
+     "path0": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts"
+    },
+    "listing": [],
+    "need": true,
+    "probe": "t{SL}probe{SL}skills{SL}pipeline{SL}scripts",
+    "ran": [
+     "gate_phase"
+    ]
+   }
+  },
+  {
+   "faults": [
+    "alias"
+   ],
+   "name": "s_module_object_of_pipeline_config_in_a_list",
+   "repaired": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    return pipeline_config.read_ledger(repo)"
+   ],
+   "source": [
+    "import json",
+    "import os",
+    "import re",
+    "import sys",
+    "",
+    "sys.dont_write_bytecode = True",
+    "sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))",
+    "",
+    "import pipeline_config",
+    "",
+    "",
+    "def load(repo):",
+    "    mods = [pipeline_config]",
+    "    return mods[0].ledger.Ledger(repo)"
+   ]
+  }
+ ],
+ "claim": "C-DASH-47"
+}

@@ -1,0 +1,1336 @@
+{
+ "claim": "C-DASH-42",
+ "why": "--emit-stripped merges the .truth/.gitignore line, writes in order and leaves a current copy alone",
+ "doc": "docs/specs/build-dashboard-claims.md",
+ "verdict": "emit",
+ "note": "verdict emit: inputs.before = PAGE and every path under .truth before the run, keyed by repo-relative path ({kind, text, mode, mtime, ino} for a file, {kind, mode} for a folder); bad and good = {after, rc, out, err} of one --emit-stripped run. A key left out of before or after names a path that does not exist.",
+ "cases": [
+  {
+   "id": "a",
+   "why": "a copy holding the page's old block where the strip holds a single newline",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "copy is not the strip of the page"
+  },
+  {
+   "id": "b",
+   "why": "last line build/ with no final newline became build/dashboard-lint/",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\nbuild/",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\nbuild/dashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\nbuild/\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "c",
+   "why": "dashboard-lint/ twice after a second run (the line was added without looking for it)",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "d",
+   "why": "an ignore file created holding dashboard-lint/ alone",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "dashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 50
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 50
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "e",
+   "why": "an old line (*.tmp) dropped from the ignore file",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "*.tmp\nledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "*.tmp\nledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "f",
+   "why": "a second run with the copy's st_mtime_ns moved (a current copy was rewritten)",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 71
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "names": "a current copy was rewritten"
+  },
+  {
+   "id": "g",
+   "why": "dashboard-lint a regular file recorded as exit 2 with the ignore file lacking the line",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "file",
+      "text": "keep me\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 9
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "file",
+      "text": "keep me\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 9
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "file",
+      "text": "keep me\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 9
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "h",
+   "why": ".truth absent recorded with a new .truth folder",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "names": "files changed or created on a refused run"
+  },
+  {
+   "id": "i",
+   "why": "a page with two begin markers recorded with the ignore file changed",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<p>x</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "names": "files changed or created on a refused run"
+  },
+  {
+   "id": "j",
+   "why": ".truth/.gitignore a directory recorded as exit 2 with a copy present",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "dir",
+      "mode": 493
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "dir",
+      "mode": 493
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "names": "files changed or created on a refused run"
+  },
+  {
+   "id": "k",
+   "why": "a current copy with an ignore file lacking the line recorded unchanged",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1500,
+      "ino": 70
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": false}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "l",
+   "why": "ledger.db then dashboard-lint (no slash) recorded as unchanged",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "m",
+   "why": "an empty ignore file recorded as ledger.db then dashboard-lint/",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\ndashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "dashboard-lint/\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 60
+     }
+    },
+    "rc": 0,
+    "out": "{\"ok\": true, \"out\": \".truth/dashboard-lint/page-stripped.html\", \"changed\": true}\n",
+    "err": ""
+   },
+   "names": "ignore file is not rule(g)"
+  },
+  {
+   "id": "n",
+   "why": "the copy path a directory recorded with a file page-stripped.html inside",
+   "inputs": {
+    "before": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "dir",
+      "mode": 493
+     }
+    }
+   },
+   "bad": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html/page-stripped.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 2000,
+      "ino": 61
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "good": {
+    "after": {
+     "docs/design/build-dashboard.html": {
+      "kind": "file",
+      "text": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"schema\":\"truth-build-dashboard/1\"}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 1
+     },
+     ".truth": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/.gitignore": {
+      "kind": "file",
+      "text": "ledger.db\n",
+      "mode": 420,
+      "mtime": 1000,
+      "ino": 2
+     },
+     ".truth/dashboard-lint": {
+      "kind": "dir",
+      "mode": 493
+     },
+     ".truth/dashboard-lint/page-stripped.html": {
+      "kind": "dir",
+      "mode": 493
+     }
+    },
+    "rc": 2,
+    "out": "",
+    "err": "dashboard.py: refused\n"
+   },
+   "names": "holds entries after the run"
+  }
+ ]
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>build dashboard</title>
+<style>
+:root {
+  --dash-green-fg: #14532d;
+  --dash-green-bg: #e3f4e8;
+  --dash-amber-fg: #6b4200;
+  --dash-amber-bg: #fdf1d3;
+  --dash-red-fg: #8a1c1c;
+  --dash-red-bg: #fbe0e0;
+  --dash-grey-fg: #3d3d3d;
+  --dash-grey-bg: #ececec;
+  --page-bg: #ffffff;
+  --page-fg: #1c1c1c;
+  --line: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dash-green-fg: #a8e6bd;
+    --dash-green-bg: #12351f;
+    --dash-amber-fg: #f5d98a;
+    --dash-amber-bg: #3d2c05;
+    --dash-red-fg: #f7b4b4;
+    --dash-red-bg: #431414;
+    --dash-grey-fg: #d0d0d0;
+    --dash-grey-bg: #2b2b2b;
+    --page-bg: #161616;
+    --page-fg: #ececec;
+    --line: #8a8a8a;
+  }
+}
+body { margin: 0; padding: 16px; background: var(--page-bg); color: var(--page-fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+table { border-collapse: collapse; margin-top: 16px; }
+th, td { padding: 2px 4px; text-align: left; vertical-align: top; }
+svg { max-width: 100%; height: auto; }
+svg text { fill: var(--page-fg); font: 12px sans-serif; }
+svg [data-phase], svg [data-ring] { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg [data-status="green"] { fill: var(--dash-green-bg); stroke: var(--dash-green-fg); }
+svg [data-status="amber"] { fill: var(--dash-amber-bg); stroke: var(--dash-amber-fg); }
+svg [data-status="red"] { fill: var(--dash-red-bg); stroke: var(--dash-red-fg); }
+svg [data-status="grey"] { fill: var(--dash-grey-bg); stroke: var(--dash-grey-fg); }
+.chip { display: inline-block; padding: 1px 6px; border-radius: 3px; font: 12px/1.4 ui-monospace, monospace; white-space: nowrap; }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); vertical-align: middle; }
+.chip[data-status="green"], .swatch[data-status="green"] { background: var(--dash-green-bg); color: var(--dash-green-fg); }
+.chip[data-status="amber"], .swatch[data-status="amber"] { background: var(--dash-amber-bg); color: var(--dash-amber-fg); }
+.chip[data-status="red"], .swatch[data-status="red"] { background: var(--dash-red-bg); color: var(--dash-red-fg); }
+.chip[data-status="grey"], .swatch[data-status="grey"] { background: var(--dash-grey-bg); color: var(--dash-grey-fg); }
+</style>
+</head>
+<body>
+<main id="app" data-view="status">
+<h1>Build dashboard</h1>
+<p><button id="view-toggle" type="button">Switch view</button> <span id="ledger-time">ledger time: none</span></p>
+<svg viewBox="0 0 940 340" role="img" aria-label="rings and phases of the build pipeline">
+<title>build pipeline: four rings, sixteen phases</title>
+<rect data-ring="0" x="10" y="10" width="920" height="70" rx="6"/>
+<text x="18" y="22">ring 0</text>
+<rect data-phase="claim" x="20" y="32" width="120" height="36" rx="4"/>
+<text x="80" y="55" text-anchor="middle">claim</text>
+<rect data-phase="test" x="150" y="32" width="120" height="36" rx="4"/>
+<text x="210" y="55" text-anchor="middle">test</text>
+<rect data-phase="review" x="280" y="32" width="120" height="36" rx="4"/>
+<text x="340" y="55" text-anchor="middle">review</text>
+<rect data-phase="handoff" x="410" y="32" width="120" height="36" rx="4"/>
+<text x="470" y="55" text-anchor="middle">handoff</text>
+<rect data-phase="build" x="540" y="32" width="120" height="36" rx="4"/>
+<text x="600" y="55" text-anchor="middle">build</text>
+<rect data-phase="infra-proof" x="670" y="32" width="120" height="36" rx="4"/>
+<text x="730" y="55" text-anchor="middle">infra-proof</text>
+<rect data-phase="codebase" x="800" y="32" width="120" height="36" rx="4"/>
+<text x="860" y="55" text-anchor="middle">codebase</text>
+<rect data-ring="1" x="10" y="92" width="920" height="70" rx="6"/>
+<text x="18" y="104">ring 1</text>
+<rect data-phase="spec" x="20" y="114" width="120" height="36" rx="4"/>
+<text x="80" y="137" text-anchor="middle">spec</text>
+<rect data-phase="spec-inspection" x="150" y="114" width="120" height="36" rx="4"/>
+<text x="210" y="137" text-anchor="middle">spec-inspection</text>
+<rect data-phase="dashboard-match" x="280" y="114" width="120" height="36" rx="4"/>
+<text x="340" y="137" text-anchor="middle">dashboard-match</text>
+<rect data-phase="staging" x="410" y="114" width="120" height="36" rx="4"/>
+<text x="470" y="137" text-anchor="middle">staging</text>
+<rect data-phase="dashboard-lint" x="540" y="114" width="120" height="36" rx="4"/>
+<text x="600" y="137" text-anchor="middle">dashboard-lint</text>
+<rect data-ring="2" x="10" y="174" width="920" height="70" rx="6"/>
+<text x="18" y="186">ring 2</text>
+<rect data-phase="mike-test" x="20" y="196" width="120" height="36" rx="4"/>
+<text x="80" y="219" text-anchor="middle">mike-test</text>
+<rect data-ring="3" x="10" y="256" width="920" height="70" rx="6"/>
+<text x="18" y="268">ring 3</text>
+<rect data-phase="design-signoff" x="20" y="278" width="120" height="36" rx="4"/>
+<text x="80" y="301" text-anchor="middle">design-signoff</text>
+<rect data-phase="demo" x="150" y="278" width="120" height="36" rx="4"/>
+<text x="210" y="301" text-anchor="middle">demo</text>
+<rect data-phase="trail" x="280" y="278" width="120" height="36" rx="4"/>
+<text x="340" y="301" text-anchor="middle">trail</text>
+</svg>
+<table id="slug-table">
+<thead><tr><th scope="col">slug</th><th scope="col" colspan="16">phase chips</th></tr></thead>
+<tbody id="slug-rows"></tbody>
+</table>
+<section id="legend">
+<h2>Legend</h2>
+<ul>
+<li><span class="swatch" data-status="green"></span> passed</li>
+<li><span class="swatch" data-status="amber"></span> stale</li>
+<li><span class="swatch" data-status="red"></span> failed</li>
+<li><span class="swatch" data-status="grey"></span> not run</li>
+</ul>
+<p>A chip reads only the files its row stored; an input a later run would add cannot show.</p>
+<p>A sign-off is not tied to the bytes of the design it signed.</p>
+<p>A refused call writes no row, so its phase shows unchanged.</p>
+<p>Rings 0, 1 and 3 read amber at best until build, codebase, staging and trail write rows.</p>
+<p>There is no building-now color; a phase with work under way and no row reads grey.</p>
+</section>
+</main>
+<!-- build-dashboard:data:begin -->
+<!-- build-dashboard:data:end -->
+<script>
+(function () {
+  "use strict";
+  var KEY = "build-dashboard-view";
+  var PRECEDENCE = [["data-phase", "phases"], ["data-element", "elements"], ["data-ring", "rings"]];
+  var SHAPES = "[data-phase],[data-element],[data-ring]";
+  var block = null;
+  var view = "status";
+
+  function readBlock() {
+    var el = document.getElementById("build-data");
+    if (!el) { return null; }
+    try {
+      return JSON.parse(el.textContent);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function readView() {
+    try {
+      return localStorage.getItem(KEY);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveView(value) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch (err) {
+      return false;
+    }
+    return true;
+  }
+
+  function colorOf(shape) {
+    var maps = block && block.combined ? block.combined : {};
+    for (var i = 0; i < PRECEDENCE.length; i++) {
+      if (shape.hasAttribute(PRECEDENCE[i][0])) {
+        var map = maps[PRECEDENCE[i][1]] || {};
+        var name = shape.getAttribute(PRECEDENCE[i][0]);
+        return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : "grey";
+      }
+    }
+    return "grey";
+  }
+
+  function paint() {
+    var shapes = document.querySelectorAll(SHAPES);
+    for (var i = 0; i < shapes.length; i++) {
+      if (view === "drawn") {
+        shapes[i].removeAttribute("data-status");
+      } else {
+        shapes[i].setAttribute("data-status", colorOf(shapes[i]));
+      }
+    }
+    document.getElementById("app").setAttribute("data-view", view);
+  }
+
+  function makeChip(name, cell) {
+    var chip = document.createElement("span");
+    chip.setAttribute("class", "chip");
+    chip.setAttribute("data-status", cell.color);
+    chip.setAttribute("data-chip-phase", name);
+    chip.appendChild(document.createTextNode(cell.text));
+    return chip;
+  }
+
+  function buildRows() {
+    var rows = document.getElementById("slug-rows");
+    var slugs = block && block.slugs ? block.slugs : [];
+    var names = block && block.phases ? block.phases : [];
+    for (var i = 0; i < slugs.length; i++) {
+      var tr = document.createElement("tr");
+      var head = document.createElement("th");
+      head.setAttribute("scope", "row");
+      head.appendChild(document.createTextNode(slugs[i].slug));
+      tr.appendChild(head);
+      for (var j = 0; j < names.length; j++) {
+        var td = document.createElement("td");
+        td.appendChild(makeChip(names[j], slugs[i].phases[names[j]]));
+        tr.appendChild(td);
+      }
+      rows.appendChild(tr);
+    }
+  }
+
+  function showTime() {
+    var out = document.getElementById("ledger-time");
+    var when = block && typeof block.ledger_time === "string" ? block.ledger_time : "none";
+    out.textContent = "ledger time: " + when;
+  }
+
+  block = readBlock();
+  view = readView() === "drawn" ? "drawn" : "status";
+  showTime();
+  buildRows();
+  paint();
+
+  document.getElementById("view-toggle").addEventListener("click", function () {
+    view = view === "drawn" ? "status" : "drawn";
+    saveView(view);
+    paint();
+  });
+})();
+</script>
+</body>
+</html>
