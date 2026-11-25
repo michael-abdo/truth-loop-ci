@@ -1,0 +1,6951 @@
+{
+ "claim": "C-STAGE-31",
+ "lane": "owner",
+ "mutants": [
+  "answer_lowercased",
+  "answer_stripped",
+  "no_note_tests_absence_only",
+  "build_id_prefix_match",
+  "list_hash_via_prepare_refusal",
+  "k31_neighbours_swapped",
+  "line_appended_then_cut_back",
+  "prints_recorded_line",
+  "records_instead_of_refusing",
+  "code_not_first",
+  "argparse_choices_usage",
+  "mt_created_before_refusal"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "ok",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "code_not_first",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "refused",
+       "mt_present": false
+      },
+      "out": "refused bad_answer\n",
+      "out_bytes": 19,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "argparse_choices_usage",
+     "obs": {
+      "changed": [],
+      "err": "usage: qa_owner.py record [-h]\n",
+      "err_lines": 1,
+      "fields": {
+       "code": "",
+       "mt_present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "mt_created_before_refusal",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-ok",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "ok",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-ok",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "Pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "answer_lowercased",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-title-case",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "Pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-title-case",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "yes",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-yes",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "yes",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-yes",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "PASS",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-all-caps",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "PASS",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-all-caps",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass ",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "answer_stripped",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-pass-space",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass ",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-pass-space",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31a-empty",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31a-empty",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 false_positive\n",
+      "out_bytes": 35,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_notex",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": true
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "no_note",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31b-no-note",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "no_note_tests_absence_only",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 false_positive\n",
+      "out_bytes": 35,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_notex",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": true
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "no_note",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31b-empty-note",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "   "
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "no_note_tests_absence_only",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 false_positive\n",
+      "out_bytes": 35,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_notex",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": true
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "no_note",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31b-spaces-note",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-99",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_idx",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": true
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "unknown_id",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31c-99",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "qa-acme-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_idx",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": true
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "unknown_id",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31c-lower",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hashx",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": true
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "file_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31d-zeros",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hashx",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": true
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "file_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31d-reword",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hashx",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": true
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "check_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31e-ch02",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 37,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stalex",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "build_stale",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31f-other",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 37,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stalex",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "build_stale",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31f-other",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 37,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "build_id_prefix_match",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stalex",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "build_stale",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31f-prefix",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 37,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stalex",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "build_stale",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31f-prefix",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-02",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 41,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_passx",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": true
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "not_staged_pass",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31g-blocked-02",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "blocked-02"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 41,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_passx",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": true
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "not_staged_pass",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31g-expect-01",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hashx",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "list_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31h-zeros",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "line_appended_then_cut_back",
+     "obs": {
+      "changed": [
+       [
+        "mtime",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hashx",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 2,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": false,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "list_hash",
+     "mt_lines": 1,
+     "mt_mtime_unchanged": true,
+     "mt_present": true,
+     "mt_sha_unchanged": true
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_lines": 1,
+       "mt_mtime_unchanged": true,
+       "mt_present": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31k-31h-zeros",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 43,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_greenx",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": true
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "staging_not_green",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31i-b2",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "b2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-02",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 43,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "records_instead_of_refusing",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "recorded",
+       "mt_present": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_greenx",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": true
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "staging_not_green",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31i-fail-02",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-02",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "list_hash_via_prepare_refusal",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hashx",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "list_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31i-fail-02-lh",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-99",
+    "--answer",
+    "ok",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answerx",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": true
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "bad_answer",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "bad_answer",
+       "mt_present": false
+      },
+      "out": "bad_answer\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-1",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-99",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_notex",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": true
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "no_note",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "no_note",
+       "mt_present": false
+      },
+      "out": "no_note\n",
+      "out_bytes": 8,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-2",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-99",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_idx",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": true
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "unknown_id",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "unknown_id",
+       "mt_present": false
+      },
+      "out": "unknown_id\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-3",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hashx",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": true
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "file_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "file_hash",
+       "mt_present": false
+      },
+      "out": "file_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-4",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 36,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hashx",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": true
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "check_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "check_hash",
+       "mt_present": false
+      },
+      "out": "check_hash\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-5",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 37,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stalex",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": true
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "build_stale",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "build_stale",
+       "mt_present": false
+      },
+      "out": "build_stale\n",
+      "out_bytes": 12,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-6",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 41,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_passx",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": true
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "not_staged_pass",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "not_staged_pass",
+       "mt_present": false
+      },
+      "out": "not_staged_pass\n",
+      "out_bytes": 16,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-7",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gsx",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "1234567",
+    "--list-sha256",
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\nrecorded QA-ACME-01 pass\n",
+      "out_bytes": 35,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "k31_neighbours_swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "staging_not_green",
+       "mt_present": false
+      },
+      "out": "staging_not_green\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-code",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hashx",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": true
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "code": "list_hash",
+     "mt_present": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "code": "list_hash",
+       "mt_present": false
+      },
+      "out": "list_hash\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "31j-8",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "b2"
+    ]
+   ]
+  }
+ ]
+}
