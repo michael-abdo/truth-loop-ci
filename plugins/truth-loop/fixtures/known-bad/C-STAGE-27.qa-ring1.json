@@ -7,6 +7,8 @@
   "no-run-json-folder-removed",
   "deletes-d-notes",
   "unreadable-run-json-folder-removed",
+  "missing-run-json-crashes",
+  "unreadable-run-json-crashes",
   "row-written"
  ],
  "rows": [
@@ -998,6 +1000,27 @@
      }
     },
     {
+     "mutant": "missing-run-json-crashes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": []
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
      "mutant": "auto:wrong-exit",
      "obs": {
       "err": "",
@@ -1256,6 +1279,27 @@
       "out": "prune removed=2 kept=2\n",
       "out_bytes": 23,
       "rc": 0
+     }
+    },
+    {
+     "mutant": "unreadable-run-json-crashes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": []
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
      }
     },
     {

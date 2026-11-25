@@ -20,7 +20,23 @@
   "qo-writes-picks-db",
   "qo-writes-qa-jsonl",
   "dashboard-copy-names-owner_list",
-  "bo-qo-record-calls-ledger-signoff-after-last-pick"
+  "bo-qo-record-calls-ledger-signoff-after-last-pick",
+  "qo-record-writes-signoff-on-every-path",
+  "qo-record-writes-signoff-on-every-refusal",
+  "qo-record-writes-signoff-on-the-fail-line",
+  "qo-refusal-builds-the-signoff-call-at-run-time",
+  "qo-refusal-appends-signoff-line-to-jsonl",
+  "qo-refusal-inserts-signoff-row-in-db-only",
+  "qo-fail-line-appends-signoff-line-to-jsonl",
+  "qo-refusal-bad_answer-writes-signoff",
+  "qo-refusal-no_note-writes-signoff",
+  "qo-refusal-unknown_id-writes-signoff",
+  "qo-refusal-file_hash-writes-signoff",
+  "qo-refusal-check_hash-writes-signoff",
+  "qo-refusal-build_stale-writes-signoff",
+  "qo-refusal-list_hash-writes-signoff",
+  "qo-refusal-not_staged_pass-writes-signoff",
+  "qo-refusal-staging_not_green-writes-signoff"
  ],
  "rows": [
   {
@@ -1712,6 +1728,759 @@
     }
    ],
    "name": "46d",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec46"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-writes-signoff-on-every-path",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer",
+        "no_note",
+        "unknown_id",
+        "file_hash",
+        "check_hash",
+        "build_stale",
+        "list_hash",
+        "fail_line",
+        "not_staged_pass",
+        "staging_not_green"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 11,
+       "signoff_jsonl": 11,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-record-writes-signoff-on-every-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer",
+        "no_note",
+        "unknown_id",
+        "file_hash",
+        "check_hash",
+        "build_stale",
+        "list_hash",
+        "not_staged_pass",
+        "staging_not_green"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 10,
+       "signoff_jsonl": 10,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-record-writes-signoff-on-the-fail-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "fail_line"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-builds-the-signoff-call-at-run-time",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "no_note"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "unknown_id"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-fail-line-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "fail_line"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-bad_answer-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-no_note-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "no_note"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-unknown_id-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "unknown_id"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-file_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "file_hash"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-check_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "check_hash"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-build_stale-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "build_stale"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-list_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "list_hash"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-not_staged_pass-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "not_staged_pass"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-staging_not_green-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "staging_not_green"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-calls",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green",
+        "bad_answer:2:bad_answer"
+       ],
+       "moved": [],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-moved",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "x"
+       ],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-signoff_jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-signoff_db",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 1,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "calls": [
+      "bad_answer:2:bad_answer",
+      "no_note:2:no_note",
+      "unknown_id:2:unknown_id",
+      "file_hash:2:file_hash",
+      "check_hash:2:check_hash",
+      "build_stale:2:build_stale",
+      "list_hash:2:list_hash",
+      "fail_line:0:recorded",
+      "not_staged_pass:2:not_staged_pass",
+      "staging_not_green:2:staging_not_green"
+     ],
+     "moved": [],
+     "mt_lines": 1,
+     "signoff_db": 1,
+     "signoff_jsonl": 1,
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 1,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46g",
    "setup": [
     [
      "s46"

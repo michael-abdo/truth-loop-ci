@@ -1129,6 +1129,12 @@ def _c27():
         return {"rc": 0, "out": out, "fields": f}
 
     notes_gone = [["file", NOTES_REL], ["dir", NOTES_DIR]]
+
+    def crash(kept):
+        """A prune that raises on the folder it cannot read: a traceback, exit 1, no line, every folder still there."""
+        return {"rc": 1, "out": "", "fields": {"removed": [], "kept": kept, "outside_changed": [], "ledger_same": True}}
+
+    all4 = ["run-1", "run-2", "run-3", "run-4"]
     # 27a: RUN(1) goes (RUN(2) is the newest of its build); RUN(2) and RUN(3) keep every byte and time
     rows.append(P.RF("27a", act, exp(OUT_PRUNE_1_2, ["run-1"], ["run-2", "run-3"]), setup=pr3,
                      mut=[("deletes-d-notes", mobs(OUT_PRUNE_1_2, ["run-1"], ["run-2", "run-3"],
@@ -1148,11 +1154,13 @@ def _c27():
     rows.append(P.RF("27e", act, exp("prune removed=1 kept=3\n", ["run-1"], ["run-2", "run-3", "run-4"]),
                      setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"]],
                      mut=[("no-run-json-folder-removed",
-                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"]))]))
+                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"])),
+                          ("missing-run-json-crashes", crash(all4))]))
     rows.append(P.RF("27e-bad", act, exp("prune removed=1 kept=3\n", ["run-1"], ["run-2", "run-3", "run-4"]),
                      setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", "not json\n"]],
                      mut=[("unreadable-run-json-folder-removed",
-                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"]))]))
+                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"])),
+                          ("unreadable-run-json-crashes", crash(all4))]))
     # 27f: with gate rows in the ledger (the world's codebase seed row plus G1's staging row), the hashes of RJ, EJ, BJ,
     # CF and MT and a stray file under D stay as they were
     rows.append(P.RF("27f", act, exp(OUT_PRUNE_1_2, ["run-1"], ["run-2", "run-3"], gate_rows=2),
@@ -1161,7 +1169,8 @@ def _c27():
                                                gate_rows=3))]))
     return P.scen("C-STAGE-27", LANE,
                   ["folders-sorted-as-text", "manifest-folders-not-protected", "no-run-json-folder-removed",
-                   "deletes-d-notes", "unreadable-run-json-folder-removed", "row-written"], rows)
+                   "deletes-d-notes", "unreadable-run-json-folder-removed", "missing-run-json-crashes",
+                   "unreadable-run-json-crashes", "row-written"], rows)
 
 
 SCEN["C-STAGE-27"] = _c27()
