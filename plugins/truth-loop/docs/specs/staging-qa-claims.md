@@ -1,6 +1,6 @@
 # Staging and owner test — claims (truth-loop v2)
 
-> source: staging-qa-spec.md sha256:75e1c92d362a68995f7e2b711d869740f344efc5da36123c18887d394e98d746
+> source: staging-qa-spec.md sha256:5c08562e249d9c3319ff04c08e08939737455a36b31474be9578a3b70daea699
 > source: ../design/staging-qa-design.md sha256:b2fa86ad5ae4fa937125e5d2fb7f02a48fa524cd7e589feefff65e56122928d1
 > source: ../inspections/staging-qa-spec-inspection.md sha256:2eb0cc73e6063cfd21a4e8d5288f84ff6ce2a6ca7b746a46a9153338523ed836
 > source: ../inspections/staging-qa-design-inspection.md sha256:596338e2f885ade82359c21a6e8073102ff7443395d8bc2ad384d271cde75337
@@ -13,7 +13,7 @@
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
 > source: build-dashboard-spec.md sha256:2b1eae4bd4c8a6159d76293dda626ba4d5300e04c6a4dcde3db54a49137cd1a8
 
-> Written against the staging and owner-test spec (revision 3, R-STAGE-01 to R-STAGE-33, passed inspection round 3, whose one non-blocking default binds here, plus revision 4: one clause of R-STAGE-33, not yet inspected), the signed design (revision 3, E-STAGE-01 to E-STAGE-11, signed 2026-11-21 with all 17 defaults), both inspection reports, the truth-telling design, the five tools the build leaves unedited (`ledger.py`, `gate_phase.py`, `pipeline_config.py`, `spec_check.py`, `dashboard.py`), `claims_check.py` (it reads this doc), and the build dashboard spec (for the R-STAGE-31 chips). All twelve carry a pin: an edit to one reads `source_drift`, and these claims get read again against it. Where the spec and the design differ, the spec wins.
+> Written against the staging and owner-test spec (revision 3, R-STAGE-01 to R-STAGE-33, passed inspection round 3, whose one non-blocking default binds here, plus revision 4: one clause of R-STAGE-33, passed inspection round 4), the signed design (revision 3, E-STAGE-01 to E-STAGE-11, signed 2026-11-21 with all 17 defaults), both inspection reports, the truth-telling design, the five tools the build leaves unedited (`ledger.py`, `gate_phase.py`, `pipeline_config.py`, `spec_check.py`, `dashboard.py`), `claims_check.py` (it reads this doc), and the build dashboard spec (for the R-STAGE-31 chips). All twelve carry a pin: an edit to one reads `source_drift`, and these claims get read again against it. Where the spec and the design differ, the spec wins.
 
 The change asks for staging and the owner test. A check file per feature (`docs/qa/<slug>-checks.toml`) holds each check in two voices: plain steps for the owner and machine steps for a driver. `qa_check.py --lint` gates it (stage `qa-checks`), and a model that did not write it reads each pair (stage `qa-checks-inspection`). `--build` pins the build the staging site serves plus a hash of the driver folder (`driver_version`). A driver walks every check and reports observed values and evidence, never a verdict; `--ring 1` applies each check's `expect` (stage `staging`). `qa_owner.py prepare` hands the owner a blind list, `record` pins each pick, and `--ring 2` counts the picks (stage `mike-test`). A fail against a staging pass marks a false positive, which blocks a plain staging rerun. One optional `qa` workflow arg turns all of it on; with `qa` absent every run stays byte for byte today's. These claims pin that slice so a test can fail when the build gets it wrong. They hold no code and no tests.
 
@@ -716,7 +716,7 @@ Covers: R-STAGE-06, R-STAGE-28 (E-STAGE-02, E-STAGE-10).
 
 **Min class.** E3 + E2 (the recorded calls); E4 (rows read back).
 
-**Violation.** A qa-checks command with `--model`, `--force`, a third input or another checker; an inspection call with other models, inputs or expect values; `--status pass` for a report that misses an id; a pass row in any mode but full; any call after a short report; QR's bytes changed by PW.
+**Violation.** A qa-checks command with `--model`, `--force`, a third input or another checker; an inspection call with other models, inputs or expect values; `--status pass` for a report that misses an id; a pass row in any mode but full; any call after the short report's gate call; QR's bytes changed by PW.
 
 **Check.**
 - 11a mode full → exactly one relay command whose `--stage` token has `qa-checks` right after it, holding the tokens of the Predicate; the qa inspector agent call ran with model `opus`.
