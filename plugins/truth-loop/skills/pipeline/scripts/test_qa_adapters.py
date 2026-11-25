@@ -132,11 +132,18 @@ def f_listing(adp, **_):
             "two_regular_nonempty": all(_reg_nonempty(os.path.join(adp, n)) for n in ADP_FILES)}
 
 
+def _pass_fail_banned(text):
+    """The README states that the driver returns no pass or fail field (R-STAGE-13: "it returns no pass or fail
+    field."). Whitespace may fall between the words; case does not count."""
+    return re.search(r"returns\s+no\s+pass\s+or\s+fail\s+field", text, re.IGNORECASE) is not None
+
+
 def f_20a(adp, **_):
     text = _text(os.path.join(adp, "README.md"))
     if text is None:
-        return {"readme_present": False, "missing_tokens": list(TOKENS)}
-    return {"readme_present": True, "missing_tokens": [t for t in TOKENS if not _token(t).search(text)]}
+        return {"readme_present": False, "missing_tokens": list(TOKENS), "pass_fail_forbidden": False}
+    return {"readme_present": True, "missing_tokens": [t for t in TOKENS if not _token(t).search(text)],
+            "pass_fail_forbidden": _pass_fail_banned(text)}
 
 
 def f_20b(adp, **_):
@@ -344,7 +351,16 @@ def st_ghostdir(w):
     os.makedirs(os.path.join(w.out, "adapters", "ghost.md"))
 
 
-XSTEPS = {"cfg": st_cfg, "ghostdir": st_ghostdir}
+def st_fakecase(w):
+    """A driver file whose name starts with a capital letter: <out>/adapters/Fake.md. A file test passes on it on
+    any disk, so only the name pattern can refuse the driver Fake."""
+    folder = os.path.join(w.out, "adapters")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "Fake.md"), "w", encoding="utf-8") as fp:
+        fp.write("# Fake\n")
+
+
+XSTEPS = {"cfg": st_cfg, "ghostdir": st_ghostdir, "fakecase": st_fakecase}
 
 
 def _drv(name):
@@ -403,9 +419,15 @@ def _c19():
     # a positive control: the folder named by --adapters does serve a file that exists (an always-refusing QC fails here)
     c_fields = {"bj_present": True, "rows_added": 0, "bj_driver": "fake"}
     rows.append(P.RF("19f-control", ["qcx", "none"] + B_ADP, {"exit": 0, "fields": c_fields}, setup=[["br", "ok"]]))
+    # 19g: README.md sits in the shipped folder, so only the name pattern can refuse the driver README
+    rows.append(_refuse("19g", ["qcx", "tree"] + B_NOADP, setup=[["cfg", _drv("README")]],
+                        mut=["pattern-check-dropped"]))
+    # 19h: Fake.md sits in <out>/adapters in exact case, so a file test passes on any disk: only the pattern refuses
+    rows.append(_refuse("19h", ["qcx", "none"] + B_ADP, setup=[["cfg", _drv("Fake")], ["fakecase"]],
+                        mut=["pattern-check-dropped"]))
     return P.scen("C-STAGE-19", LANE,
                   ["default-folder-from-cwd", "exists-instead-of-file-test", "default-fixed-at-import",
-                   "third-file-in-adp"], rows)
+                   "third-file-in-adp", "pattern-check-dropped"], rows)
 
 
 SCEN["C-STAGE-19"] = _c19()
@@ -422,11 +444,14 @@ def _file_row(name, which, fields, mut=(), plants=()):
 
 def _c20():
     rows = []
-    a = {"readme_present": True, "missing_tokens": []}
+    a = {"readme_present": True, "missing_tokens": [], "pass_fail_forbidden": True}
     rows.append(_file_row("20a", "20a", a,
-                          mut=[("readme-missing-token", {"fields": dict(a, missing_tokens=["consent"])})],
+                          mut=[("readme-missing-token", {"fields": dict(a, missing_tokens=["consent"])}),
+                               ("readme-no-pass-fail-ban", {"fields": dict(a, pass_fail_forbidden=False)})],
                           plants=[{"name": "readme-missing-token", "check": "20a", "file": "README.md",
-                                   "drop_word": "consent"}]))
+                                   "drop_word": "consent"},
+                                  {"name": "readme-no-pass-fail-ban", "check": "20a", "file": "README.md",
+                                   "edit": ["It returns no pass or fail field.", "It returns the answer."]}]))
     b = {"files_read": list(ADP_FILES), "fence_hits": []}
     rows.append(_file_row("20b", "20b", b,
                           mut=[("planted-fenced-pass-in-readme", {"fields": dict(b, fence_hits=["README.md:30"])})],
@@ -459,7 +484,7 @@ def _c20():
     return P.scen("C-STAGE-20", LANE,
                   ["planted-fenced-pass-in-readme", "planted-verdict-prose-no-forbid",
                    "planted-openclaw-in-pw-prompt", "agnostic-skips-adapters", "readme-missing-token",
-                   "account-in-adapter-file"], rows)
+                   "readme-no-pass-fail-ban", "account-in-adapter-file"], rows)
 
 
 SCEN["C-STAGE-20"] = _c20()
@@ -525,9 +550,21 @@ def test_row_19f_an_unknown_name_a_folder_named_like_a_file_and_a_missing_folder
     _live("C-STAGE-19", tmp_path, ["19f-nonesuch", "19f-ghost", "19f-missing", "19f-control"])
 
 
+def test_row_19g_a_capitalised_driver_name_reads_no_driver_though_its_file_is_shipped(tmp_path):
+    """@claim C-STAGE-19 row 19g: driver README and no --adapters: README.md is in the shipped folder, so only the
+    name pattern refuses it: no_driver, exit 2, no build.json."""
+    _live("C-STAGE-19", tmp_path, ["19g"])
+
+
+def test_row_19h_a_capitalised_driver_name_reads_no_driver_though_its_file_exists_in_exact_case(tmp_path):
+    """@claim C-STAGE-19 row 19h: driver Fake and <out>/adapters/Fake.md on disk: a file test passes on any disk, so
+    only the name pattern refuses it: no_driver, exit 2, no build.json."""
+    _live("C-STAGE-19", tmp_path, ["19h"])
+
+
 def test_row_20a_the_contract_names_every_token_of_the_shape_and_the_forbidden_acts(tmp_path):
-    """@claim C-STAGE-20 row 20a: README.md holds each of the twelve words as a whole token (red today, the
-    red-today pair)."""
+    """@claim C-STAGE-20 row 20a: README.md holds each of the twelve words as a whole token and states that the
+    driver returns no pass or fail field (red today, the red-today pair)."""
     _live_files("C-STAGE-20", tmp_path, ["20a"])
 
 
@@ -680,7 +717,7 @@ def test_every_plant_names_a_stored_mutant_and_every_planted_mutant_has_a_plant(
 # ---------------------------------------------------------------------------------------------------------
 # Lane guards: every doc row has a stored row; the lane's literals equal the claims doc.
 # ---------------------------------------------------------------------------------------------------------
-DOC_ROWS = {"C-STAGE-19": "abcdef", "C-STAGE-20": "abcde"}
+DOC_ROWS = {"C-STAGE-19": "abcdefgh", "C-STAGE-20": "abcde"}
 
 
 def _doc():

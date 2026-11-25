@@ -7,6 +7,7 @@
   "planted-openclaw-in-pw-prompt",
   "agnostic-skips-adapters",
   "readme-missing-token",
+  "readme-no-pass-fail-ban",
   "account-in-adapter-file"
  ],
  "rows": [
@@ -25,6 +26,22 @@
        "missing_tokens": [
         "consent"
        ],
+       "pass_fail_forbidden": true,
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "readme-no-pass-fail-ban",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [],
+       "pass_fail_forbidden": false,
        "readme_present": true
       },
       "out": "",
@@ -39,6 +56,7 @@
       "err_lines": 0,
       "fields": {
        "missing_tokens": [],
+       "pass_fail_forbidden": true,
        "readme_present": true
       },
       "out": "",
@@ -53,6 +71,7 @@
       "err_lines": 0,
       "fields": {
        "missing_tokens": [],
+       "pass_fail_forbidden": true,
        "readme_present": false
       },
       "out": "",
@@ -69,6 +88,22 @@
        "missing_tokens": [
         "x"
        ],
+       "pass_fail_forbidden": true,
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-pass_fail_forbidden",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [],
+       "pass_fail_forbidden": false,
        "readme_present": true
       },
       "out": "",
@@ -81,6 +116,7 @@
     "exit": 0,
     "fields": {
      "missing_tokens": [],
+     "pass_fail_forbidden": true,
      "readme_present": true
     }
    },
@@ -91,6 +127,7 @@
       "err_lines": 0,
       "fields": {
        "missing_tokens": [],
+       "pass_fail_forbidden": true,
        "readme_present": true
       },
       "out": "",
@@ -106,6 +143,15 @@
      "drop_word": "consent",
      "file": "README.md",
      "name": "readme-missing-token"
+    },
+    {
+     "check": "20a",
+     "edit": [
+      "It returns no pass or fail field.",
+      "It returns the answer."
+     ],
+     "file": "README.md",
+     "name": "readme-no-pass-fail-ban"
     }
    ],
    "setup": []

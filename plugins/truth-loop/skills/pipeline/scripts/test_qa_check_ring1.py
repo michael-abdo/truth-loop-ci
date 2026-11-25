@@ -607,9 +607,8 @@ def _c22():
     # 22d: observed 119.00 against CF's 120.00; then the same line carrying its own matching expect
     rows.append(_r22_fail("22d-1", [["build", "ok"], ["drv", "one-expect-fail"]], K.SHORT_FH))
     own = {"kind": "equals", "read": "total", "value": "119.00"}
-    rows.append(P.R("22d-2", ["qcx"] + RING1, {"exit_nonzero": True},
-                    setup=[["build", "ok"], ["drv", "one-expect-fail", {"QA-ACME-01": {"extra": {"expect": own}}}]],
-                    mut=[("expect-from-results-line", ok(K.SHORT_FH))]))
+    rows.append(_r22_fail("22d-2", [["build", "ok"], ["drv", "one-expect-fail", {"QA-ACME-01": {"extra": {"expect": own}}}]],
+                          K.SHORT_FH, mut=[("expect-from-results-line", ok(K.SHORT_FH))]))
     # 22e: paid-in-full passes under `contains Paid` and fails once CF asks `equals Paid`
     rows.append(_r22_pass("22e-1", [["build", "ok"], ["drv", "paid-in-full"]], K.SHORT_FH))
     ops_e = [_expect_op("equals", "Paid", check="QA-ACME-02", read="status",
@@ -1418,7 +1417,7 @@ def _rows_without_the_counting_rule(scenarios):
 def test_every_ring_line_row_of_c_stage_22_and_23_pins_the_counting_rule():
     """@claim C-STAGE-23 check 23i: for every row of C-STAGE-23 and C-STAGE-22 that prints a ring line (exit 0 or 1),
     the stored expectation pins `counts_ok`: p + f + b = n, f = distinct ids on non-blocked finding lines, b = distinct
-    ids on blocked lines. (Row 22d-2 expects only a non-zero exit, so no count line can stand there.)"""
+    ids on blocked lines. (Row 22d-2 expects exit 1, its one finding and the counting line, like every ring line row.)"""
     assert _rows_without_the_counting_rule(SCEN) == []
     assert sum(1 for c in ("C-STAGE-22", "C-STAGE-23") for r in SCEN[c]["rows"]
                if (r["exp"].get("fields") or {}).get("counts_ok") is True) >= 40
