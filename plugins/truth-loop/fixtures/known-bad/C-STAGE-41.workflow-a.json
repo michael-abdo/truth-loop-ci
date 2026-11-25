@@ -2,13 +2,16 @@
  "claim": "C-STAGE-41",
  "lane": "workflow-a",
  "mutants": [
-  "model-added",
-  "force-dropped",
-  "inputs-reordered",
   "evidence-dropped",
-  "run-path-added",
-  "other-ring",
+  "force-dropped",
   "gate-over-absent-results",
+  "inputs-reordered",
+  "model-added",
+  "other-ring",
+  "resume-only-added",
+  "row-hash-stale",
+  "row-with-a-model",
+  "run-path-added",
   "stop-text-changed"
  ],
  "rows": [

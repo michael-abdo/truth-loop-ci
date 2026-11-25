@@ -2,22 +2,33 @@
  "claim": "C-STAGE-38",
  "lane": "workflow-a",
  "mutants": [
-  "drv-prompt-no-staging-driver",
-  "drv-prompt-no-timeout_s",
+  "build-read-prompt-names-an-adapter",
+  "build-read-target-renamed",
+  "command-names-openclaw",
+  "commit-cut-to-seven",
+  "commit-dropped",
+  "config-default-path-named",
+  "custom-check-file-ignored-by-build",
+  "custom-check-file-ignored-by-lint",
+  "custom-check-file-ignored-by-prepare",
+  "custom-check-file-ignored-by-staging-gate",
+  "custom-config-ignored",
   "drv-prompt-no-900",
   "drv-prompt-no-adapters-folder",
   "drv-prompt-no-delete-rule",
+  "drv-prompt-no-staging-driver",
   "drv-prompt-no-timeout-rule",
+  "drv-prompt-no-timeout_s",
+  "owner-list-first-check-missing",
+  "owner-list-holds-decoy-ids-too",
+  "owner-list-null",
+  "owner-list-second-check-missing",
+  "owner-list-third-check-missing",
+  "prompt-names-fake",
   "prompt-names-openclaw",
-  "command-names-openclaw",
   "pw-text-names-openclaw",
-  "commit-cut-to-seven",
-  "commit-dropped",
-  "custom-check-file-ignored-by-lint",
-  "custom-check-file-ignored-by-build",
-  "custom-check-file-ignored-by-staging-gate",
-  "custom-check-file-ignored-by-prepare",
-  "custom-config-ignored"
+  "row-stores-both-check-files",
+  "row-stores-only-the-default-file"
  ],
  "rows": [
   {
@@ -340,6 +351,7 @@
        "agent:openclaw"
       ],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -352,6 +364,7 @@
        "agent:fake"
       ],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -364,6 +377,7 @@
        "relay:openclaw"
       ],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -378,6 +392,18 @@
       "brd_banned_hits": [
        "openclaw"
       ],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "build-read-target-renamed",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 1,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -390,6 +416,7 @@
        "x"
       ],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -402,6 +429,7 @@
       "brd_banned_hits": [
        "x"
       ],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11
@@ -412,8 +440,20 @@
      "obs": {
       "banned_hits": [],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 2,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:eq-brd_without_token",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 1,
+      "n_brd": 1,
+      "n_drv": 1,
       "n_scanned": 11
      }
     },
@@ -422,6 +462,7 @@
      "obs": {
       "banned_hits": [],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 0,
       "n_drv": 1,
       "n_scanned": 11
@@ -432,6 +473,7 @@
      "obs": {
       "banned_hits": [],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 5
@@ -442,6 +484,7 @@
     "eq": {
      "banned_hits": [],
      "brd_banned_hits": [],
+     "brd_without_token": 0,
      "n_drv": 1
     },
     "ge": {
@@ -454,6 +497,7 @@
      "obs": {
       "banned_hits": [],
       "brd_banned_hits": [],
+      "brd_without_token": 0,
       "n_brd": 1,
       "n_drv": 1,
       "n_scanned": 11

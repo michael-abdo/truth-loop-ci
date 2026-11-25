@@ -964,8 +964,10 @@ def mut37(group, rid, qa, first):
     return m
 
 
-MUTANTS37 = ["late-after-probe", "late-after-spec", "typeof-object", "truthy-test", "regex-unanchored", "bound-low-4",
-             "bound-high-64", "throws-on-everything", "includes-dot-truth", "path-before-collapse", "tier-without-case"]
+MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "includes-dot-truth",
+             "late-after-phase", "late-after-probe", "late-after-spec", "no-prefix", "other-exact-text",
+             "path-before-collapse", "regex-unanchored", "throws-on-everything", "tier-without-case", "truthy-test",
+             "typeerror-throw", "typeof-object"]
 
 
 def _c37():
@@ -1415,8 +1417,9 @@ MUT41_A = [("model-added", edit_staging(lambda t: t[:9] + ["--model", "sonnet"] 
            ("resume-only-added", edit_staging(lambda t: t[:9] + ["--resume-only"] + t[9:])),
            ("row-with-a-model", _row_with_model), ("row-hash-stale", _row_sha_stale)]
 MUT41_CD = [("gate-over-absent-results", _gate_over_absent), ("stop-text-changed", _stop_text)]
-MUTANTS41 = ["model-added", "force-dropped", "inputs-reordered", "evidence-dropped", "run-path-added", "other-ring",
-             "gate-over-absent-results", "stop-text-changed"]
+MUTANTS41 = ["evidence-dropped", "force-dropped", "gate-over-absent-results", "inputs-reordered", "model-added",
+             "other-ring", "resume-only-added", "row-hash-stale", "row-with-a-model", "run-path-added",
+             "stop-text-changed"]
 
 
 def _c41():
@@ -1518,6 +1521,29 @@ def status_flag11(mode):
     return "pass" if verdict == "pass" and all(i in named for i in CF_IDS) else "fail"
 
 
+def _window(run):
+    """The calls after the run's first inspection gate (the gate call itself excluded), by position."""
+    gates = run.GATE("qa-checks-inspection")
+    if not gates:
+        return []
+    i = next(k for k, c in enumerate(run.CALLS) if c is gates[0])
+    return run.CALLS[i + 1:]
+
+
+def brd_calls(run):
+    """The agent calls after the inspection gate and before the first build relay. The build-read step is found by
+    position, so a renamed build-read token still counts."""
+    w = _window(run)
+    builds = run.RELAYS_WITH("--build")
+    end = next((k for k, c in enumerate(w) if builds and c is builds[0]), len(w))
+    return [c for c in w[:end] if not run.is_relay(c)]
+
+
+def brd_step(run):
+    """The first agent call after the inspection gate, or None."""
+    return next((c for c in _window(run) if not run.is_relay(c)), None)
+
+
 def facts11(run):
     qcs = run.RELAYS_STAGE("qa-checks")
     ig = run.GATE("qa-checks-inspection")
@@ -1525,7 +1551,7 @@ def facts11(run):
     f = {"n_qc_relay": len(qcs), "n_ins_gate": len(ig), "n_insq": len(iq),
          "insq_model": iq[0].get("model") if len(iq) == 1 else "no-call",
          "ins_status": [v for c in ig for v in run.values_of(c, "--status")],
-         "n_drv": len(run.DRV()), "n_brd": len(run.BRD()), "n_build_relays": len(run.RELAYS_WITH("--build")),
+         "n_brd": len(brd_calls(run)), "n_calls_after_gate": len(_window(run)),
          "stopped_at": run.stopped_at}
     if len(qcs) == 1:
         f.update(form_facts(run, qcs[0], "qc_"))
@@ -1561,8 +1587,7 @@ def exp11(row):
                        "ins_report_ok": True, "ins_hash_ok": True, "ins_stamp_ok": True,
                        "delta_qa_checks_inspection": 1, "row_status": "pass", "row_model": "opus",
                        "row_checker": "inspection", "n_staging_entries": 1}}
-    stop = {"stopped_at": "qa-checks-inspection", "n_staging_entries": 0, "n_drv": 0, "n_brd": 0, "n_build_relays": 0,
-            "qr_untouched": True}
+    stop = {"stopped_at": "qa-checks-inspection", "n_staging_entries": 0, "n_calls_after_gate": 0, "qr_untouched": True}
     if row in ("omit-pass", "triple", "unknown"):
         return {"eq": dict(stop, n_ins_gate=1, ins_status=["fail"], delta_qa_checks_inspection=0,
                            n_qa_checks_inspection_entries=1, qa_checks_inspection_row_id=None,
@@ -1711,16 +1736,21 @@ MUT11_B = [("inspector-model-wrong", edit_ins(_set_flag("--model", "sonnet"))),
            ("row-checker-other", _row_edit("qa-checks-inspection", checker="qa_check")),
            ("staging-entry-missing", _drop_entry("staging"))]
 MUT11_C = {
-    "omit-pass": [("status-copied-verdict", _m11("omit-pass", flag="pass")), ("ids-from-answer", _m11("omit-pass", flag="pass")),
+    "omit-pass": [("status-copied-verdict", _m11("omit-pass", flag="pass")),
                   ("qr-first-line-rewritten", _m11("omit-pass", rewrite=True)), ("short-report-call-skipped", _skip_inspection_call)],
-    "triple": [("pairs-counted-with-repeats", _m11("triple", flag="pass")), ("status-copied-verdict", _m11("triple", flag="pass"))],
-    "unknown": [("lines-counted-not-ids", _m11("unknown", flag="pass")), ("status-copied-verdict", _m11("unknown", flag="pass"))],
+    "triple": [("pairs-counted-with-repeats", _m11("triple", flag="pass"))],
+    "unknown": [("lines-counted-not-ids", _m11("unknown", flag="pass"))],
     "omit-fail": [("status-always-pass", _m11("omit-fail", flag="pass")), ("short-report-call-skipped", _skip_inspection_call)],
     "bad-02": [("verdict-ignored", _m11("bad-02", flag="pass")), ("short-report-call-skipped", _skip_inspection_call)],
     "no-report": [("ids-from-answer", _m11("no-report", flag="pass")), ("pw-writes-the-report", _m11("no-report", writes=True))],
 }
-MUTANTS11 = ["status-copied-verdict", "pairs-counted-with-repeats", "ids-from-answer", "model-on-qa-checks",
-             "force-on-qa-checks", "qr-first-line-rewritten"]
+MUTANTS11 = ["force-on-qa-checks", "ids-from-answer", "independent-of-wrong", "inputs-reordered",
+             "inspection-flag-dropped", "inspector-model-sonnet", "inspector-model-wrong", "lines-counted-not-ids",
+             "model-on-qa-checks", "other-checker", "pairs-counted-with-repeats", "pw-writes-the-report",
+             "qr-first-line-rewritten", "report-file-of-the-spec", "row-checker-other", "row-model-missing",
+             "second-qa-checks-relay", "short-report-call-skipped", "spec-input-dropped", "staging-entry-missing",
+             "stale-hash", "stale-stamp", "status-always-pass", "status-copied-verdict", "status-not-pass",
+             "third-input", "verdict-ignored"]
 
 
 def _c11():
@@ -1828,7 +1858,8 @@ def ban_facts(run, stems=None):
     banned = sorted({"openclaw", "fake"} | set(stems))
     base = getattr(run.case, "base", None)
     blank = sorted({p for p in (base, os.path.realpath(base) if base else None) if p}, key=len, reverse=True)
-    brd = [id(c) for c in run.BRD()]
+    brd = [id(c) for c in brd_calls(run)]
+    tok = {id(c) for c in run.BRD()}
     hits, brd_hits = [], []
     for c in run.CALLS:
         low = c["prompt"]
@@ -1841,7 +1872,7 @@ def ban_facts(run, stems=None):
                 if id(c) in brd:
                     brd_hits.append(b)
     return {"banned_hits": hits, "brd_banned_hits": brd_hits, "n_brd": len(brd), "n_scanned": len(run.CALLS),
-            "n_drv": len(run.DRV())}
+            "n_drv": len(run.DRV()), "brd_without_token": len([i for i in brd if i not in tok])}
 
 
 class PwText:
@@ -1951,7 +1982,8 @@ def exp38(row):
     if row == "a":
         return {"eq": {"n_drv": 1}, "true": DRV_TOKENS38}
     if row == "b":
-        return {"eq": {"banned_hits": [], "brd_banned_hits": [], "n_drv": 1}, "ge": {"n_brd": 1, "n_scanned": 6}}
+        return {"eq": {"banned_hits": [], "brd_banned_hits": [], "n_drv": 1, "brd_without_token": 0},
+                "ge": {"n_brd": 1, "n_scanned": 6}}
     if row == "c":
         return {"eq": {"grep_count": "0"}}
     if row == "d":
@@ -2012,7 +2044,7 @@ def _drv_edit(old, new):
 
 def _brd_edit(old, new):
     def fn(mr):
-        hit = mr.BRD()
+        hit = brd_calls(mr)
         assert len(hit) == 1, "the mutant's target matched %d build-read steps, not one" % len(hit)
         assert hit[0]["prompt"].count(old) == 1, "the mutant's target text %r is not in the build-read prompt exactly once" % old
         hit[0]["prompt"] = hit[0]["prompt"].replace(old, new)
@@ -2065,7 +2097,8 @@ MUT38_A = [("drv-prompt-no-staging-driver", _drv_edit("staging.driver", "the dri
 MUT38_B = [("prompt-names-openclaw", _drv_edit("Follow the adapter file", "run adapters/openclaw.md, then follow the adapter file")),
            ("prompt-names-fake", _drv_edit("Follow the adapter file", "Follow the fake adapter file")),
            ("command-names-openclaw", edit_build(lambda t: t + ["--driver", "openclaw"])),
-           ("build-read-prompt-names-an-adapter", _brd_edit("Read the build id", "Read the build id with the openclaw adapter"))]
+           ("build-read-prompt-names-an-adapter", _brd_edit("Read the build id", "Read the build id with the openclaw adapter")),
+           ("build-read-target-renamed", _brd_edit("build-read.json", "build-read-2.json"))]
 MUT38_E = [("custom-check-file-ignored-by-lint", lambda mr: edit_cmd(mr, is_gate("qa-checks"), _use_default)),
            ("custom-check-file-ignored-by-build", edit_build(_drop_flag("--check-file"))),
            ("custom-check-file-ignored-by-staging-gate", lambda mr: edit_cmd(mr, is_gate("staging"), _use_default)),
@@ -2109,11 +2142,16 @@ MUT38_H = [("custom-check-file-ignored-by-prepare", _owner(DECOY_OWNER)), ("owne
            ("owner-list-first-check-missing", _owner(OWNER_M.replace("QA-ACME-01 Order total\n", ""))),
            ("owner-list-second-check-missing", _owner(OWNER_M.replace("QA-ACME-02 Order status\n", ""))),
            ("owner-list-third-check-missing", _owner(OWNER_M.replace("QA-ACME-03 Item count\n", "")))]
-MUTANTS38 = ["drv-prompt-no-staging-driver", "drv-prompt-no-timeout_s", "drv-prompt-no-900", "drv-prompt-no-adapters-folder",
-             "drv-prompt-no-delete-rule", "drv-prompt-no-timeout-rule", "prompt-names-openclaw", "command-names-openclaw",
-             "pw-text-names-openclaw", "commit-cut-to-seven", "commit-dropped", "custom-check-file-ignored-by-lint",
-             "custom-check-file-ignored-by-build", "custom-check-file-ignored-by-staging-gate",
-             "custom-check-file-ignored-by-prepare", "custom-config-ignored"]
+MUTANTS38 = ["build-read-prompt-names-an-adapter", "build-read-target-renamed", "command-names-openclaw",
+             "commit-cut-to-seven", "commit-dropped", "config-default-path-named",
+             "custom-check-file-ignored-by-build", "custom-check-file-ignored-by-lint",
+             "custom-check-file-ignored-by-prepare", "custom-check-file-ignored-by-staging-gate",
+             "custom-config-ignored", "drv-prompt-no-900", "drv-prompt-no-adapters-folder",
+             "drv-prompt-no-delete-rule", "drv-prompt-no-staging-driver", "drv-prompt-no-timeout-rule",
+             "drv-prompt-no-timeout_s", "owner-list-first-check-missing", "owner-list-holds-decoy-ids-too",
+             "owner-list-null", "owner-list-second-check-missing", "owner-list-third-check-missing",
+             "prompt-names-fake", "prompt-names-openclaw", "pw-text-names-openclaw", "row-stores-both-check-files",
+             "row-stores-only-the-default-file"]
 
 
 def _c38():
@@ -2590,9 +2628,12 @@ def gate_order(run):
 
 
 def order_facts(run):
-    """Inside staging: BRD first, QCALL(--build) second, DRV last (the first BRD step against the first build call)."""
+    """Inside staging: BRD first, QCALL(--build) second, DRV last. BRD is the first agent call after the inspection
+    gate (brd_step, by position), so a renamed build-read token cannot hide it."""
     at = {id(c): i for i, c in enumerate(run.CALLS)}
-    brd, bld, drv = ([at[id(c)] for c in xs] for xs in (run.BRD(), run.QCALL("--build"), run.DRV()))
+    b0 = brd_step(run)
+    brd = [at[id(b0)]] if b0 is not None else []
+    bld, drv = ([at[id(c)] for c in xs] for xs in (run.QCALL("--build"), run.DRV()))
     return {"brd_lt_build": bool(brd and bld) and min(brd) < min(bld), "build_lt_drv": bool(bld and drv) and max(bld) < min(drv)}
 
 
@@ -2619,7 +2660,7 @@ def facts39(run):
          "vs_oracle_prefix": "equal" if kt and kt == ot[:len(kt)] else "differs", "names_vs_oracle": names == want,
          "gate_order": gate_order(run), "n_qcall_build": len(run.QCALL("--build")),
          "n_qcall_all": len([c for c in run.CALLS if run.is_relay(c) and run.has_script(run.tok(c), "qa_check.py")]),
-         "n_insq": len(run.INSQ()), "n_drv": len(run.DRV()), "n_brd": len(run.BRD()), "n_gate_staging": len(run.GATE("staging")),
+         "n_insq": len(run.INSQ()), "n_drv": len(run.DRV()), "n_brd": len(brd_calls(run)), "n_gate_staging": len(run.GATE("staging")),
          "n_qocall_prepare": len(run.QOCALL("prepare")), "n_new_entries": len([n for n in names if n in QSTAGES]),
          "ret_null": run.RET is None, "owner_list_is_str": isinstance(ol, str),
          "threw_same_as_oracle": run.threw is not None and run.threw == o.threw and run.threw_name == o.threw_name,
@@ -2865,10 +2906,10 @@ def test_c_stage_39c_the_dashboard_arg_moves_nothing_but_a_red_dashboard_stops_b
 
 
 def test_c_stage_39d_i_an_emptied_spec_ends_the_qa_run_exactly_as_it_ends_the_base_run(tmp_path_factory):
-    """@claim C-STAGE-39 SP emptied before the run, dashboard false (the default). The claims doc says stopped_at spec,
-    but with dashboard false the formula probe meets zero_requirements (not no_formulas) and PW0 throws before any spec
-    gate (measured on PW0: RET null, one call). The row reads what the claim means: the qa run ends the way O ends
-    (same throw, same message), no qa call, no qa-inspector step and no qa entry. Doc defect flagged in the report."""
+    """@claim C-STAGE-39 (39d-i) SP emptied before the run, dashboard false (the §0.4 W-live default). With dashboard
+    false, the formula probe meets zero_requirements (not no_formulas), and PW0 throws before any spec gate (measured
+    on PW0: RET null, one call). The row reads what the claim means: the qa run ends the way O ends (same throw, same
+    message), no qa call, no qa-inspector step and no qa entry."""
     check_row("39d1", exp39("d1"), live39(tmp_path_factory, "d1"), facts39)
 
 
@@ -3428,6 +3469,18 @@ def test_offline_every_doc_mutant_has_a_stored_sample(claim):
     """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
     every mutant the claim lists (`mutants` of its scenario) appears by name in a stored bad observation."""
     P.mutants_covered(P.load(claim, LANE))
+
+
+@par_claim
+def test_offline_declared_mutants_match_the_stored_samples(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    the mutant names the scenario declares equal the named (not `auto:`) bad observations the stored file holds, both
+    ways: a declared name with no stored sample, or a stored sample the declared list leaves out, fails."""
+    stored = {b["mutant"] for r in P.load(claim, LANE)["rows"] for b in r.get("bad", [])
+              if not b["mutant"].startswith("auto:")}
+    declared = set(SCEN[claim]["mutants"])
+    assert declared == stored, "%s: declared without a stored sample %r; stored but not declared %r" % (
+        claim, sorted(declared - stored), sorted(stored - declared))
 
 
 @par_claim
