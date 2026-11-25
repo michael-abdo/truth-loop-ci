@@ -475,7 +475,7 @@ def judge_chips(exp, obs):
                 out.append("%s: reason %r does not name %s" % (ph, e["reason"], want["reason_has"]))
             if "reason_only" in want:
                 named = [t for t in re.findall(r"[^\s,;:()'\"]+", reason) if "/" in t or t.endswith((".json", ".jsonl", ".toml", ".md"))]
-                mine = [t for t in named if t == want["reason_only"] or t == want["reason_only"].rsplit("/", 1)[-1]]
+                mine = [t for t in named if t == want["reason_only"]]
                 others = [t for t in named if t not in mine]
                 if not mine:
                     out.append("%s: reason %r does not name %s" % (ph, e["reason"], want["reason_only"]))
@@ -811,10 +811,7 @@ def mk_blocked(mk):
     w, g = g1(mk("blocked"), "blocked-02")
     row = (w.ledger_rows("staging") or [{}])[-1]
     blob = g.out + g.err + str(row.get("report"))
-    if "blocked QA-ACME-02" not in blob:
-        r = w.qc("--slug", "acme", "--ring", "1")
-        blob += r.out + r.err
-    assert "blocked QA-ACME-02" in blob, "blocked-02 premise: ring 1 does not print `blocked QA-ACME-02`"
+    assert "blocked QA-ACME-02" in blob, "blocked-02 premise: neither the gate output nor the staging row report holds `blocked QA-ACME-02`"
     assert row.get("status") == "fail", "blocked-02 premise: the staging row reads %r, want fail" % row.get("status")
     return observe(w, "blocked-02")
 
@@ -1524,10 +1521,11 @@ def test_selftest_row_48d_iv_reads_no_on_a_dashboard_that_lists_every_missing_in
     ("both-paths", "input missing " + EJ_PATH + "; input missing " + RJ_PATH, "names a path besides " + EJ_PATH),
     ("no-path", "inputs not parsed", "does not name " + EJ_PATH),
     ("other-slug", "input missing .truth/qa/other/staging/evidence.json", "does not name " + EJ_PATH),
-], ids=["results-only", "both-paths", "no-path", "other-slug"])
+    ("bare-name", "input missing evidence.json", "does not name " + EJ_PATH),
+], ids=["results-only", "both-paths", "no-path", "other-slug", "bare-name"])
 def test_selftest_row_48d_iv_reads_no_on_a_reason_that_does_not_name_exactly_evidence_json(mworld, mtree, label, reason, needle):
-    """@claim C-STAGE-48 the row 48d(iv) check can say NO on a live observation: results.json alone, both paths, no path, and
-    the evidence file of another slug each read red."""
+    """@claim C-STAGE-48 the row 48d(iv) check can say NO on a live observation: results.json alone, both paths, no path, the
+    evidence file of another slug, and a bare file name each read red."""
     ob = observe(mworld("removed"), "model-removed", tree=mtree())
     assert check_row("48d-iv", ob) == []
     amber = dict(ob["block"]["staging"], reason=reason, text="stale: " + reason)
@@ -2024,7 +2022,7 @@ def _branch_cases():
     case("reason-one-plus-bare-file", EXP_AMB_ONE, amber_obs(mis(EJ_PATH) + " results.json"), "names a path besides " + EJ_PATH)
     case("reason-one-file-yes", EXP_AMB_ONE, amber_obs(mis(EJ_PATH)))
     case("reason-one-changed-yes", EXP_AMB_ONE, amber_obs(chg(EJ_PATH)))
-    case("reason-one-bare-name-yes", EXP_AMB_ONE, amber_obs("input missing evidence.json"))
+    case("reason-one-bare-name", EXP_AMB_ONE, amber_obs("input missing evidence.json"), "does not name " + EJ_PATH)
     # the span of the page
     case("spans-key-absent", EXP_PAIR, edit(green, lambda o: o["spans"].pop("staging")), NO_SPAN)
     case("spans-absent", EXP_PAIR, no_key(green, "spans"), NO_SPAN)
@@ -2148,8 +2146,8 @@ JUDGE_PLANTS = [
     ("reason-only-others-check-gone", judge_chips, "if others:", "if False:"),
     ("reason-only-ignores-slash-paths", judge_chips, '"/" in t or t.endswith(', "t.endswith("),
     ("reason-only-ignores-file-names", judge_chips, ' or t.endswith((".json", ".jsonl", ".toml", ".md"))]', "]"),
-    ("reason-only-takes-no-bare-name", judge_chips, ' or t == want["reason_only"].rsplit("/", 1)[-1]]', "]"),
-    ("reason-only-takes-any-name-ending", judge_chips, "if t == want[\"reason_only\"] or", "if t.endswith(want[\"reason_only\"].rsplit(\"/\", 1)[-1]) or"),
+    ("reason-only-takes-bare-name", judge_chips, 'if t == want["reason_only"]]', 'if t == want["reason_only"] or t == want["reason_only"].rsplit("/", 1)[-1]]'),
+    ("reason-only-takes-any-name-ending", judge_chips, "if t == want[\"reason_only\"]", "if t.endswith(want[\"reason_only\"].rsplit(\"/\", 1)[-1])"),
     ("span-required-gone", judge_chips, "if not spans:", "if False:"),
     ("span-color-check-gone", judge_chips, 'if status != e["color"]:', "if False:"),
     ("span-text-check-gone", judge_chips, 'if text != e["text"]:', "if False:"),
