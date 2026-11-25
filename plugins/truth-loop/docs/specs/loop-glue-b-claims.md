@@ -4,10 +4,10 @@
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
 > source: loop-glue-claims.md sha256:ca5714741c85f273093286a2a85bc3f71421e85280bed788b82a96ce15e90104
 > source: handoff-anchor-claims.md sha256:22fe5cd1b4b13c0009c2da5bd27b4d509f009bbcb2fbcee28307621dbb1a9789
-> source: truth-phases-claims.md sha256:7476c5b93ea080604fcb17c2f3edd7a85063019356ebb18ba3235c82e2a790d3
+> source: truth-phases-claims.md sha256:7e9c1ea650f121a013e3fe352599d3d54cf0ec07bc5a9b1de729526261c7b959
 > source: ../../skills/pipeline/scripts/truth_gate.py sha256:7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b
-> source: ../../skills/pipeline/scripts/gate_phase.py sha256:a1f2f8f885492925ac56391cbb3a5fdd27287c29ebcebae610bda6a956360f42
-> source: ../../skills/pipeline/scripts/pipeline.workflow.js sha256:10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a
+> source: ../../skills/pipeline/scripts/gate_phase.py sha256:e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0
+> source: ../../skills/pipeline/scripts/pipeline.workflow.js sha256:17822cee4b3899b6015ec706fb7321c00bcb2e548122ca53b139f84a871210ef
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
 > source: ../../skills/truth-telling/scripts/write_handoff.py sha256:37ecca80bd84c5973dd12c182cedb0230bd07e31c8e81ceae42662a88ffa5035
 > source: ../../skills/execute/scripts/check_handoff.py sha256:b25d071fed81bbf29fb3f151201ebe65579f5672262d131d2548ff22e1ff74fe
@@ -63,6 +63,52 @@ Line numbers are those of the locked file at the base (1005 lines, sha256
 | `ALLOWED_ARGS` (`skills/execute/scripts/test_loop_glue_execute.py` line 67) as `read_problems` (411) and `static_args_problems` (395) read it, through `problems_03` (718, 721) and `sweep_03` (776): the 7 ids `test_C_GLUE_03_statuses_labels_options_logs_and_refusals_stay_todays[03a]` … `[03g]`, the 16 ids `test_C_GLUE_03_every_other_row_keeps_todays_labels_options_rows_logs_and_reads[01a]` … `[02e]`, and the 29 ids `test_C_GLUE_03_mutants_turn_their_rows_red[…]` (each ends on a C-GLUE-03 row or sweep on EX) | a run and the text read from `args` only `repo`, `handoff`, `check_script`, `units`, `legacy_handoff`, `model`, `reviewModel`, `trailer`, `build_commands` | C-GLB-11 (d): those nine plus `blind_lens`; EX₀ of slice A keeps the nine as the scanner's own oracle (line 400) | one retire commit by the execute-lane test author after the build, together with a relock of `docs/specs/loop-glue-handoff.json` (C-TRUTH-36 reads every committed handoff) |
 
 Total: 52 test ids, 0 fixture cases. Every other slice A test keeps its meaning and stays green through the build.
+
+**Superseded by the control-runs fix (this round).** C-GLB-06 (§0.1: pairs_k, COUNT_OK) and C-GLB-09 (the fifth list
+`controls`, the narrower out_only) change what these existing claims and rows say. Each stays in the tree as written; the
+carrier claim holds the new meaning, and the row's old expectation reads stale until the test author updates it. A blank
+patch lands in `controls` only under a control name (C-GLB-09), so rows 09d, 09f and 09w, whose ids `j` and `w1` are no
+control names, keep the answer they gave before the fix: out_only. They are no longer superseded and have no line below.
+
+| Superseded text | Said (before) | Carried now by |
+|---|---|---|
+| Change request item 8 (frozen text above): "prints one JSON object naming per lane the complete pairs, patch-only, out-only and no-result-line entries" | four lists | C-GLB-09 (five lists) |
+| C-GLB-09 row 09m: an empty lane folder "with four empty lists" | four lists | C-GLB-09: five empty lists |
+| C-GLB-09's old predicate literal `{"pairs": […], "patch_only": […], "out_only": […], "no_result": […]}` with "keys in that order", which every 09 row's lane value follows | four keys, a key order | C-GLB-09: five keys, no key order pinned |
+| §0.1 COUNT_OK "pairs, patch_only, out_only and no_result are arrays of strings" and pairs_k = length of `pairs` | pairs only | §0.1 (with `controls`) |
+| C-GLB-06 rows 06m, 06n, 06p and the other rows that write "four empty lists" for V | four lists | still accepted: a V without `controls` reads as zero controls (W06); no row changes its answer |
+| §4 question 5: "a file of only white space counts as empty" | counts as empty (no patch) | C-GLB-09: a blank patch is empty; with a result line and a control name it is a control, else out_only |
+
+**Open follow-up for the test author (not done here; this round edits claims only).** The control tests
+(`skills/truth-telling/scripts/test_loop_glue_b_controls.py`) cover the script (S01 to S16) and the lane check (W01 to W07).
+These existing files and fixtures read stale or red on the claims above, and stay as they are until the test author
+updates them:
+- `skills/truth-telling/scripts/test_loop_glue_b_controls.py`: SCRIPT_ROWS (lines 63 to 117): S01 to S04 and S11 take
+  control-name ids; S05 to S10 take control names too, so their mutants stay killable; add S13, S14, S15 and S16.
+  `fix_script` (about 274) gets the name test, SCRIPT_MUTANTS (about 281 to 312) get the name-rule mutants listed under
+  C-GLB-09 (name ignored, start-only, end-only, no word bounds, case-sensitive, letter or digit glue, `_` read as
+  gluing, case-blind beyond ASCII), and the docstring (lines 11 to 17, 24 to 29) names the rule. The W rows keep their hand-written reports.
+- `skills/truth-telling/scripts/test_judge_runs_check.py`: the C-GLB-09 rows 09d (lines 246, 247), 09f (250 to 252) and
+  09w (301 to 305) go back to out_only `[j]` and out_only `[w1]` with `controls` `[]`; row 09m reads "five empty
+  lists" (`DOC_SAYS`, line 399, and its mutant `empty-lane-dropped`, about 1864); `LISTS` (line 120, four names) and the
+  row builder (line 156, four keys) and every row's expected lane value, which now holds a fifth `controls` key; the doc
+  readers that pin the old text (the four-list literal `"(\w+)": \[…\]` against `LISTS` in that order, line 587;
+  `DOC_NAMED`, lines 371 to 373; `DOC_SAYS` row 09f, lines 390 to 392; `SUPERSEDED` (379) and `SUPERSEDED_PINS` (380 to
+  382) drop the three deleted lines' pins and keep "C-GLB-09: five empty lists" and "C-GLB-09: five keys, no key order
+  pinned", with the `ids=` list (about 1918) and body (about 1921 to 1926, 603 to 605) following; the key-order sentence
+  and lines 13 to 16 of its module docstring); the reference sample (about 1380, 1381: `elif r and patch is not None
+  and patch.strip() == ""`) takes the name test; the 09w mutants (about 457 to 502) need a review.
+- `fixtures/known-bad/C-GLB-09.runs-check.json`: the `expect` of rows 09d (line 157), 09f (233) and 09w (1757) go back
+  to out_only; the mutants `decode-ignore` (about 3402 to 3416) and `decode-latin1` (about 3423 to 3439) read `"w3"` as
+  out_only, with their `why` prose; row 09m and the lists in every row's `expect` take the fifth key. The control-run
+  mutants of C-GLB-09 sit only in the controls test file.
+- `skills/truth-telling/scripts/test_loop_glue_b_child_end.py`: `LISTS` (line 86) and its COUNT_OK mirror (line 307), its
+  m_k sum (`LISTS[1:]`, line 340) and the count builder (line 486) read four lists and a pairs_k of `pairs` alone.
+- `skills/truth-telling/scripts/test_loop_glue_b_child_judge.py`: `COUNT_LISTS` (line 95) and its COUNT_OK mirror (line
+  371), four lists only.
+- Not pinned by any row yet: a report whose `controls` is present but is no array of strings. §0.1 says COUNT_OK fails
+  on it (COUNT_BAD, `report unreadable`); the sample fix of the controls tests reads a non-array `controls` as zero
+  controls (`Array.isArray(...) ? length : 0`) and accepts it. A new row in the child-end file must decide it.
 
 ---
 
@@ -133,11 +179,20 @@ Total: 52 test ids, 0 fixture cases. Every other slice A test keeps its meaning 
 - **a:** the `judge-runs-check` call's answer. **COUNT_OK** holds when a is an object (not null, not an array), `a.exit
   === 0`, `a.ok === true`, `a.report` is a string that `JSON.parse` reads as an object V (not null, not an array) with
   `V.ok === true` and `V.lanes` an object (not null, not an array), and, for each k of LANES that V.lanes holds as an
-  own key, `V.lanes[k]` is an object whose `pairs`, `patch_only`, `out_only` and `no_result` are arrays of strings.
+  own key, `V.lanes[k]` is an object whose `pairs`, `patch_only`, `out_only` and `no_result` are arrays of strings and
+  whose `controls`, when it has that key, is an array of strings (a report with no `controls` key is as good as one with
+  an empty list: the report of the script before C-GLB-09 gained its fifth list stays readable).
   Otherwise **COUNT_BAD**, with **WHAT** = `no answer` (a no object), else `exit ${J*(a.exit)}` (exit not 0), else
-  `ok ${J*(a.ok)}` (ok not true), else `report unreadable`. **pairs_k** = the length of `V.lanes[k].pairs` when V.lanes
-  holds k as an own key, else 0; **m_k** = the summed lengths of its `patch_only`, `out_only` and `no_result`, else 0.
-  Own key means `Object.prototype.hasOwnProperty`: a lane named `constructor` is no inherited value.
+  `ok ${J*(a.ok)}` (ok not true), else `report unreadable`. **pairs_k** = the length of `V.lanes[k].pairs` plus the
+  length of its `controls` (a missing `controls` key counts 0), when V.lanes holds k as an own key, else 0; **m_k** = the summed lengths of its
+  `patch_only`, `out_only` and `no_result`, else 0 (a control is a saved run with a result, never a missing one, so
+  `controls` stays out of m_k). Own key means `Object.prototype.hasOwnProperty`: a lane named `constructor` is no
+  inherited value.
+  *Why (control runs, added after the first real round):* in round mode the judge saves each lane's control (the build
+  with no fault planted) as an empty `<id>.patch` beside an `<id>.out` with a result line. The script put it in
+  `out_only`, so the child read it as a missing run: "N saved runs counted, N+1 reported run" and "1 saved faults
+  without a complete run", a clean lane read unchecked and the handoff blocked. A control run now counts with the pairs. The script reads a blank patch as a control only under a control name (C-GLB-09):
+  a planted fault whose patch came out blank stays in `out_only`, so its lane reads unchecked, as before the fix.
 - **E_k:** the entries e of `eq.coverage` (when it is an array) that are objects (not null, not arrays) with
   `e.lane === k`. For one entry e: p = e.planted, r = e.run, u = e.unrun; **possible(e)** holds when p, r and u each pass
   `Number.isInteger`, each ≥ 0, r ≤ p and r + u = p.
@@ -618,6 +673,10 @@ S; 05j and 05k fix the rounds after the second.
 **Predicate.** With judge_round present and a judge answer, S = eq.survivors as answered, then LS (§0.1: the reasons r1
 to r8 per lane, LS_k for each lane with at least one reason, in LANES order). S is observed in the throw (MB or MO of
 C-GLB-07, built from this S), in the judge's log count and, in gate rows, in the facts-write prompt's J (C-GLB-08).
+A saved control run counts with the pairs: r7 compares `pairs_k` (pairs plus controls, §0.1) with the judge's run, and r8
+never counts a control as a missing fault. *Why:* a control read as a missing run blocked a clean lane (§0.1). A control
+is what the script lists under `controls` (a blank patch under a control name, C-GLB-09); a blank patch under any other
+id sits in `out_only` and r8 counts it missing.
 **Scope** TL. **Evidence** E3 + E1; 06ah also E1 from the real script.
 **Rows.** Each row runs plain and gate. Unless a row says otherwise: lanes [lane-a, lane-b], R 2, C 3, judge_base_sha
 `abc1234`, kill_sha `def5678`, D `@OUT@/runs`; the judge's first model answers checked 3, survivors `[]`, equivalent
@@ -718,9 +777,29 @@ Variant rows added in review, each beside a rule that a looser reading would sti
   [`1 planted faults unrun (no why given)`]. White space reads as JS `\s` reads it: U+0009 to U+000D, U+0020, U+00A0,
   U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
 
+Control rows (added for control runs; they live in `skills/truth-telling/scripts/test_loop_glue_b_controls.py`, which keeps
+its own row names W01 to W07 and runs the real child in the round-mode stub of the child-end file; each runs plain only).
+Base setup of 06a with lane-b {2,2,0,""} and V lane-b pairs [g1,g2], so lane-b reads clean in every row; the row names
+lane-a's coverage {p,r,u,w} and its V lists (a list not named is `[]`; "no `controls` key" means the key is absent):
+- W01 pairs plus controls equal the run: lane-a {3,3,0,""}, V pairs [f1], controls [control-unmutated, killrow-control]
+  → lane-a clean (1 + 2 = 3).
+- W02 a lane of controls only: lane-a {1,1,0,""}, V pairs [], controls [control-unmutated] → clean (0 + 1 = 1).
+- W03 controls hide no gap: lane-a {4,4,0,""}, V pairs [f1], controls [c1,c2] → [`3 saved runs counted, 4 reported
+  run`] alone.
+- W04 controls beyond the run show: lane-a {3,3,0,""}, V pairs [f1,f2,f3], controls [c1] → [`4 saved runs counted, 3
+  reported run`] alone.
+- W05 a control is no missing fault: lane-a {3,3,0,""}, V pairs [f1,f2], controls [c1], out_only [x1] → [`1 saved
+  faults without a complete run`] alone (the sum 2 + 1 = 3 matches, so no r7).
+- W06 no `controls` key reads as no controls: lane-a {3,3,0,""}, V pairs [f1,f2,f3], no `controls` key → clean.
+- W07 pairs alone below the run still show: lane-a {3,3,0,""}, V pairs [f1], controls [] → [`1 saved runs counted, 3
+  reported run`] alone.
+In W03, W04, W05 and W07 the throw names no lane-b survivor and no handoff call follows; in W01, W02 and W06 the review
+ends clean with one handoff call and no throw.
+
 **Violation.** A lane that should read unchecked gets no survivor, or a clean lane gets one; a reason missing, extra,
 reworded or out of order; LS out of LANES order or ahead of the judge's survivors; a lane survivor without its four
-texts or tagged closed; a count answer that fails COUNT_OK read as counted; an inherited value read as a lane.
+texts or tagged closed; a count answer that fails COUNT_OK read as counted; an inherited value read as a lane; a control left out of pairs_k (a clean lane reads unchecked, W01, W02) or counted
+in m_k (W05); a report with no `controls` key read as COUNT_BAD (W06).
 **B_f.** The unchecked rows on TL₀ (it adds no lane survivor: 06m, the design's case, ends in a handoff) → red; samples:
 trust the judge's counts and skip the relay (06l, 06m, 06ah); compare pairs with planted instead of run (06ab); the
 floor in every round (06o red: a false survivor) or never (06n), or without the possible-counts test (06n-impossible);
@@ -734,7 +813,10 @@ answer (06q-array) or as V.lanes (06u-array), the report's ok truthy (06w-one); 
 J* (06s-string, 06r-string); a lane matched by trim, case, `includes`, `startsWith` or `==` (06d-near); a lane V lacks
 counted as its reported run (06m-absent); the pairs counted as a set of distinct ids (06l-dup), in the lanes after the first (06l-dupmany) or in single-lane mode
 (06l-dupall); m_k counted with one list, or all three together, as a set (06z-dup, 06z-dupall), in the lanes after the first
-(06z-dup) or in single-lane mode (06z-dupall).
+(06z-dup) or in single-lane mode (06z-dupall). Control runs: controls counted as missing faults instead of with the pairs
+(W01, W02); controls ignored (W01, W02); controls accepted without a sum, the count read as `pairs < r` (W04); controls
+waiving the count whenever any exist (W03, W04); controls hiding a missing fault (W05); `lane.controls.length` read
+without a test for an absent key (W06).
 **Mutants.** the samples above, one per reason test (r1 to r8 each removed) and one per COUNT_OK part (each removed
 and each loosened as listed); null-oracle: one reason text perturbed; the pairs counted as a set in the lanes after the first or in single-lane
 mode; m_k with each of the three lists counted as a set, with the three together, in the lanes after the first and in
@@ -842,15 +924,37 @@ moves only the round, so any round-dependent byte reads red.
 **Predicate.** Run as `python3 -I judge_runs_check.py <dir>` on a folder that holds at least one lane, the script exits 0
 and prints, as its whole stdout, one line holding one JSON object `{"ok": true, "lanes": {…}}`. Lanes: the direct
 entries of `<dir>` that are folders (by `lstat`: a symbolic link is no folder) and whose name does not start with `.`,
-each a key of `lanes`, in code-point order of the names. Each lane's value: `{"pairs": […], "patch_only": […],
-"out_only": […], "no_result": […]}`, keys in that order, each list in code-point order without repeats. Fault ids: the
+each a key of `lanes`, in code-point order of the names. Each lane's value holds exactly five keys, `pairs`,
+`patch_only`, `out_only`, `no_result` and `controls`, each a list in code-point order without repeats (the tests of the
+fifth list compare the value as a whole object: they pin the five names and each list's ids, not the order of the keys,
+and this claim sets no key order). Fault ids: the
 names of the lane folder's direct entries that end in a lower-case `.patch` or `.out`, that suffix cut off the end and
 nothing else (`a.out.b.out` gives `a.out.b`); an id that is empty or starts with `.` is ignored, and so is every other
 entry. For an id: P when `<id>.patch` is a regular file (by `lstat`) the
 script can read and whose text is not blank; O the same for `<id>.out`; Rl when O holds and the `.out` text holds a
 result line. Text: the bytes decoded as UTF-8 with replacement; blank: Python's `str.strip()` leaves nothing. pairs = the
-ids with P and Rl; no_result = O without Rl; patch_only = P without O; out_only = Rl without P; an id with neither P nor
-O lands in no list. A **result line** is a line (the text split on `\n`) holding a count N, a run of ASCII digits with
+ids with P and Rl; no_result = O without Rl; patch_only = P without O; **controls** = Rl whose `<id>.patch` is a regular
+file (by `lstat`: no symbolic link, no folder) whose text is blank (`str.strip()` leaves nothing, a file of 0 bytes
+included) **and whose id is a control name**; out_only = Rl with no non-blank patch that is not a control (so:
+`<id>.patch` missing, a symbolic link, a folder, a file the script cannot read, or a blank patch under an id that is no
+control name); an id with neither P nor O lands in no list, and an id with a blank patch
+beside an `.out` that is blank, or has no result line, is no control (the first lands in no list, the second in
+no_result), whatever its name. A **control name** is an id that holds the ASCII word `control`, in any case, with no
+ASCII letter or digit right before it or right after it (so the start or end of the id, or any other character,
+`-`, `_` and `.` included, bounds it); sketch `(?<![A-Za-z0-9])control(?![A-Za-z0-9])`, ASCII, case-blind, searched in
+the whole id. Case-blind here stays within ASCII: U+017F (long s) and U+212A (Kelvin sign), which a Unicode-aware
+case-blind match would fold to `s` and `k`, count as non-ASCII and so bound the word. `control-unmutated`, `killrow-control`, `control`, `Control_2`, `a.control.b` and `controlé` are
+control names; `f1`, `j`, `uncontrolled`, `controller`, `controls`, `control2`, `2control` and `xcontrol` are not.
+*Why:* in round mode the judge saves a lane's unmutated control run as a blank patch beside an output with a
+result line; out_only read it as a missing run, and the workflow counted it against the lane (C-GLB-06, §0.1). But a
+planted fault whose patch came out blank (the change never applied, `f1.patch` empty beside `f1.out` `3 passed`) looks
+the same on disk, and counting it as a run reads a lane clean that ran nothing. The id is the only mark the two differ
+by, and the real saved controls of two judged rounds, in three lanes, carry `control-unmutated` and `killrow-control`;
+no planted fault there carries the word. The judge prompt (the RUNS line of the round block, §0.1) asks only for an id of
+letters, digits, dots, dashes or underscores and names no control, so a control the judge names otherwise reads
+out_only, which fails closed as before the control-runs fix (the lane reads unchecked, a re-run settles it). **Limit:**
+the rule trusts the name. A judge that gives a planted fault a control name and a blank patch gets it counted as a run;
+the files cannot tell it from a control, and no row can pin more than what the script reads. A **result line** is a line (the text split on `\n`) holding a count N, a run of ASCII digits with
 value ≥ 1, next to an outcome word W, one of pass, passed, passes, passing, fail, failed, fails, failing, failure,
 failures, error, errors (ASCII, any case), in one of three forms: N, then spaces or tabs, then W (`12 passed`); W, then
 optional spaces or tabs, `:` or `=`, optional spaces or tabs, then N (`failures=2`, `Failures: 1`); W, then spaces or
@@ -881,7 +985,7 @@ nothing and uses up no word, so `0 failed 2` holds `failed 2`.)
   `l.patch` a symbolic link to a good patch outside `<dir>`, beside a good `l.out` → x: out_only [l], nothing else.
 - 09l entries of `<dir>` that are no lane: a folder `.cache/`, a symbolic link `lane-s` to a folder outside `<dir>`, a
   file `readme`; beside them lane x → lanes holds x alone.
-- 09m an empty lane folder beside lane x → both reported, the empty one with four empty lists.
+- 09m an empty lane folder beside lane x → both reported, the empty one with five empty lists.
 - 09n an `.out` holding invalid UTF-8 bytes and the line `1 failed` → a pair.
 - 09o an id with dots, `C-ACME-01.m2` → that id.
 - 09p ids with neither file readable and non-blank, beside a complete a1: x/z1.patch of spaces and a newline with
@@ -915,10 +1019,49 @@ nothing and uses up no word, so `0 failed 2` holds `failed 2`.)
   → out_only [a.out.b]; `c.patch.d.patch` alone → patch_only [c.patch.d]; `q.PATCH` with `q.OUT` (upper case) → in no
   list.
 
+Control rows (added for control runs; they live in `skills/truth-telling/scripts/test_loop_glue_b_controls.py`, which keeps
+its own row names S01 to S16; each runs `python3 -I <script> <dir>` on a lane `x` and compares lane x's value as a whole
+object; a list not named is `[]`):
+- S01 `control-unmutated.patch` of 0 bytes with `control-unmutated.out` `1 passed` → controls [control-unmutated].
+- S02 `p` complete (`2 passed`), `q.patch` with a diff alone, `killrow-control.patch` of 0 bytes with `killrow-control.out`
+  `3 passed` → pairs [p], patch_only [q], controls [killrow-control].
+- S03 a patch of spaces, tabs, `\r` and newlines with `control-w.out` `1 failed` → controls [control-w]; S04 a patch of
+  `\v`, `\f`, a space and a newline with `control_u.out` `error: 1` → controls [control_u] (each id with its own `.patch`).
+- S05 `control-m.out` `1 passed` and no `control-m.patch` → out_only [control-m] (no control without a patch file).
+- S06 `control-n.patch` of 0 bytes with `control-n.out` `collected 3 items` → no_result [control-n].
+- S07 `control-b.patch` of 0 bytes with `control-b.out` of a space and a newline, and `control-z.patch` of 0 bytes alone →
+  no list.
+- S08 `control-l.patch` a symbolic link to an empty file outside `<dir>`, beside `control-l.out` `1 failed` → out_only
+  [control-l] (lstat).
+- S09 `control-d.patch` a folder beside `control-d.out` `1 passed` → out_only [control-d].
+- S10 `control-r.patch` of the one character `x` with `control-r.out` `1 passed` → pairs [control-r] (a patch with text is
+  no control, whatever its size or its name).
+- S11 controls `a.control`, `a-control`, `Control` and `control`, each a 0-byte patch with `1 passed` → controls
+  [Control, a-control, a.control, control] (code-point order, each id once).
+- S12 two controls (`control-unmutated`, `killrow-control`, each a 0-byte patch beside an output with `N passed`) beside
+  four complete faults f1 to f4 → pairs [f1,f2,f3,f4], controls [control-unmutated, killrow-control], out_only [].
+- S13 the planted fault whose patch came out blank: `f1.patch` of 0 bytes with `f1.out` `3 passed`, and `j.patch` of
+  spaces and a newline with `j.out` `2 passed` → out_only [f1, j], controls [] (the lane check then counts both as missing
+  faults, C-GLB-06 r8: `2 saved faults without a complete run`, as in W05: the lane reads unchecked).
+- S14 names that only hold the letters, each a 0-byte patch beside `1 passed`: `uncontrolled`, `controller`, `controls`,
+  `control2`, `2control`, `xcontrol` → out_only [2control, control2, controller, controls, uncontrolled, xcontrol],
+  controls [].
+- S15 names that hold the word, each a 0-byte patch beside `1 passed`: `CONTROL`, `Control_2`, `a.control.b`, `control.v2`,
+  `x-control`, `control\u00e9` → controls [CONTROL, Control_2, a.control.b, control.v2, control\u00e9, x-control] (code-point
+  order: case and the ASCII-only boundary; a letter outside ASCII glues to nothing, as in 09v).
+- S16 names that hold the word beside U+017F (long s) or U+212A (Kelvin sign), each a 0-byte patch beside `1 passed`:
+  `ſcontrol`, `controlſ`, `Kcontrol`, `controlK` → controls [controlſ, controlK,
+  ſcontrol, Kcontrol] (code-point order). The two characters fold to `s` and `k` in a Unicode-aware case-blind
+  match, but they are no ASCII letter, so each leaves the word bounded.
+
 **Violation.** A fault in two lists or in the wrong one; a blank or result-less output counted as run; a symbolic link,
 a dot name or another file counted; a file the script cannot read, or a folder named like a file, counted as a file or
 thrown on; an id cut by anything but its suffix; a list unsorted or with repeats; a lane missing or extra; anything
-else on stdout.
+else on stdout; a control listed in out_only, or in out_only as well as controls (S01); an id with a missing, linked,
+folder or non-blank patch listed as a control (S05, S08, S09, S10); a blank patch with no result line or no output listed
+as a control (S06, S07); controls out of code-point order or repeated (S11); a blank patch beside a result line listed as
+a control under an id that is no control name (S13, S14), or left in out_only under one that is (S01 to S04, S11, S12,
+S15, S16).
 **B_f.** The rows with the script absent (today) → red; a sample script with each fault below. **B_o.** The first real
 round's runs folder: the orchestrator runs the script on it and checks each lane's pairs against the judge's coverage by
 hand (E4, outside the tests).
@@ -937,7 +1080,13 @@ takes the no-break space (09u); Unicode flags (09u); Unicode digits as a count (
 separator of spaces only (09v); a count without leading zeros (09v); a shorter outcome-word list (09v); outer sides
 tested with Unicode word characters (09v); blank tested without the other white-space characters (09w); bytes dropped,
 not replaced (09w); bytes read as Latin-1 (09w); a patch that must hold a diff mark (09w); ids cut by `rstrip` (09x); ids
-cut by `replace` (09x); a suffix test blind to case (09x); null-oracle: one expected id moved to another list.
+cut by `replace` (09x); a suffix test blind to case (09x); null-oracle: one expected id moved to another list. Control
+runs: a control for a missing patch too (S05); a control kept in out_only as well (S01); a symbolic link followed (S08);
+only a 0-byte patch read as empty (S03, S04); a control without the pairs rule, so a non-blank patch reads as one (S10,
+S02); a result line not needed for a control (S06); every blank patch with a result line a control, the name ignored (S13,
+S14); a name test on the start of the id alone (S02, S12, S15), on its end alone (S01, S15), or without the word bounds
+(S14); a name test that is case-sensitive (S15) or lets a letter or digit glue (S14); a case-blind match that folds beyond ASCII, so U+017F and U+212A glue to the word (S16);
+`_` read as gluing (S04, S15).
 **Tautology.** The expected lists come from the folder the test built and this section's rules, never from the
 script's output; every form and every near-miss line has its own fault id, so a wider or narrower result-line rule
 moves exactly that id. The result line is a weak signal by design (a fake file passes, R1 of §2); the claim pins what it

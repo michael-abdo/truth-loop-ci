@@ -2049,6 +2049,99 @@
     }
    },
    "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-controls": {
+   "why": "extension (COUNT_OK: `controls`, when present, an array of strings): lane-a's controls is the string \"c1\"; one pair, so a controls read by its length (2) would make 3 of 3",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1"
+      ],
+      "controls": "c1"
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (the child reads four lists: a controls that is no array of strings passes as readable)"
+  },
+  "06v-controls-item": {
+   "why": "extension (COUNT_OK: `controls` an array of strings): lane-a's controls hold a number; one pair, so a controls read by its length (2) would make 3 of 3",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1"
+      ],
+      "controls": [
+       1,
+       2
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (the child reads four lists: a controls that is no array of strings passes as readable)"
+  },
+  "06v-controls-null": {
+   "why": "extension (COUNT_OK: `controls` present means an array of strings): lane-a's controls is null",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1"
+      ],
+      "controls": null
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (the child reads four lists: a controls that is no array of strings passes as readable)"
   }
  },
  "mutants": [
@@ -2427,6 +2520,21 @@
    ]
   },
   {
+   "name": "count-ok-controls-removed",
+   "why": "COUNT_OK part: `controls`, when present, an array of strings",
+   "rows": [
+    "06v-controls",
+    "06v-controls-item"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "    if (gbOwn(L, 'controls') && !gbStrs(L.controls)) return { bad: 'report unreadable' }\n",
+     "replace": ""
+    }
+   ]
+  },
+  {
    "name": "own-key-test-removed",
    "why": "V.lanes[k] read without an own-key test: Object's constructor read as a lane",
    "rows": [
@@ -2610,7 +2718,10 @@
     "06t-null",
     "06t-array",
     "06v-null",
-    "06v-items"
+    "06v-items",
+    "06v-controls",
+    "06v-controls-item",
+    "06v-controls-null"
    ],
    "problem_contains": "no throw while S holds",
    "edits": [
@@ -3157,8 +3268,8 @@
    "problem_contains": "no throw while S holds",
    "edits": [
     {
-     "find": "const pairs = L ? L.pairs.length : 0",
-     "replace": "const pairs = L ? L.pairs.length : r"
+     "find": "const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0",
+     "replace": "const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : r"
     }
    ]
   },
@@ -3185,8 +3296,8 @@
    "problem_contains": "no throw while S holds",
    "edits": [
     {
-     "find": "const pairs = L ? L.pairs.length : 0",
-     "replace": "const pairs = L ? new Set(L.pairs).size : 0"
+     "find": "const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0",
+     "replace": "const pairs = L ? new Set(L.pairs).size + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0"
     }
    ]
   },
@@ -3199,8 +3310,8 @@
    "problem_contains": "the throw is not the doc's message for S",
    "edits": [
     {
-     "find": "const pairs = L ? L.pairs.length : 0",
-     "replace": "const pairs = L ? (k === GB_LANES[0] ? L.pairs.length : new Set(L.pairs).size) : 0"
+     "find": "const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0",
+     "replace": "const pairs = L ? (k === GB_LANES[0] ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : new Set(L.pairs).size + (gbOwn(L, 'controls') ? L.controls.length : 0)) : 0"
     }
    ]
   },
@@ -3213,8 +3324,8 @@
    "problem_contains": "no throw while S holds",
    "edits": [
     {
-     "find": "const pairs = L ? L.pairs.length : 0",
-     "replace": "const pairs = L ? (LANE_UNITS ? L.pairs.length : new Set(L.pairs).size) : 0"
+     "find": "const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0",
+     "replace": "const pairs = L ? (LANE_UNITS ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : new Set(L.pairs).size + (gbOwn(L, 'controls') ? L.controls.length : 0)) : 0"
     }
    ]
   },

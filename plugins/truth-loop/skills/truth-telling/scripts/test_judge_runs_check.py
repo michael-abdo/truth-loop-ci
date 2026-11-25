@@ -3,14 +3,20 @@ r"""Loop glue slice B, lane `runs-check`: claims C-GLB-09 and C-GLB-10 of docs/s
 
 C-GLB-09. Run as `python3 -I judge_runs_check.py <dir>` on a folder that holds a lane, the script exits 0 and its whole
 stdout is one line holding one JSON object {"ok": true, "lanes": {...}}: one key per lane (a direct entry of <dir> that
-lstat reads as a folder, its name not starting with "."), in code-point order; each lane's value holds pairs,
-patch_only, out_only and no_result in that order, each a list of fault ids in code-point order without repeats. A fault
+lstat reads as a folder, its name not starting with "."), in code-point order; each lane's value holds exactly five
+keys, pairs, patch_only, out_only, no_result and controls (no key order is pinned), each a list of fault ids in
+code-point order without repeats. A fault
 id is the name of a direct entry of the lane that ends .patch or .out, that suffix cut (an empty id, or one that starts
 with ".", is ignored). P: <id>.patch is a regular file (lstat) the script can read whose text (UTF-8 with replacement)
 is not blank (str.strip); O: the same for <id>.out; Rl: O, and the .out text holds a result line (a count >= 1 of ASCII
 digits next to one of twelve outcome words, any case, as `N W`, `W: N` or `W=N`, or `W N`, neither glued to a letter, a
-digit or _ on its outer side). pairs = P and Rl; no_result = O without Rl; patch_only = P without O; out_only = Rl
-without P. Rows 09a-09x. Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
+digit or _ on its outer side). pairs = P and Rl; no_result = O without Rl; patch_only = P without O; controls = Rl
+whose <id>.patch is a regular file (lstat) with blank text (a file of 0 bytes included: an unmutated control run) and
+whose id is a control name (the ASCII word `control`, any case, no ASCII letter or digit right before or after it;
+the rows of the name rule live in test_loop_glue_b_controls.py); out_only = Rl with no non-blank patch that is no
+control, so a blank patch under an id that is no control name (`j`, `w1`) reads out_only. Rows 09a-09x (09d, 09f and
+09w read out_only for their blank patches, `j` and `w1` being no control names; 09m's empty lane holds five empty
+lists, the doc's superseded-text table). Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
 that reads the first match alone) and `0 failed 2` (missed by one that checks each match of a non-overlapping scan, as
 the zero count uses up the word); each holds a count >= 1 next to a word, so each makes a pair. Rows 09p-09x close
 what the first fifteen leave open: an id with neither file lands in no list (09p); a file the script cannot read
@@ -38,7 +44,7 @@ or a method) whose mode the text does not spell (a variable, a ** or * argument)
 `python3 -I <script>` (the run-data case `shebang` below).
 
 Oracles (R17): the folder each row builds and the value hand-written beside it (ROWS09 and ROWS10 below), from section
-1's rules, never from a script's output; the doc's own words (the outcome words, the four lists, the tokens, the (h)
+1's rules, never from a script's output; the doc's own words (the outcome words, the five lists, the tokens, the (h)
 names), each pinned against the doc's text (doc_problems), and in each 09 row the doc's ticks and named lists pinned
 against the row's setup and expect; slice A's class readers, doc readers and agnostic check, imported from
 test_loop_glue_static.py (never copied). The rows run the script beside this file; JUDGE_RUNS_CHECK points them at a
@@ -117,7 +123,8 @@ RUN_TIMEOUT = NODE_TIMEOUT  # 60 s per run (section 0.3)
 # ---- the doc's words (each pinned against the doc's text by doc_problems) --------------------------------------------
 WORDS = ["pass", "passed", "passes", "passing", "fail", "failed", "fails", "failing", "failure", "failures", "error",
          "errors"]  # C-GLB-09's outcome words W
-LISTS = ["pairs", "patch_only", "out_only", "no_result"]  # each lane's keys, in that order
+LISTS = ["pairs", "patch_only", "out_only", "no_result", "controls"]  # each lane's five keys (no order is pinned)
+LISTS4 = LISTS[:4]  # the four lists the doc's row bullets name in brackets (controls only in the control rows)
 TOKENS = ["usage", "no_dir", "no_lane", "unreadable_lane"]  # C-GLB-10 (a) to (d)
 PROCESS_NAMES = ["subprocess", "os.system", "os.popen", "os.exec", "os.spawn", "pty", "multiprocessing", "shutil",
                  "tempfile"]  # (h): names the text never holds
@@ -152,9 +159,9 @@ def pair(lane, fid, out=RAN):
     return [F(f"runs/{lane}/{fid}.patch", PATCH), F(f"runs/{lane}/{fid}.out", out)]
 
 
-def lists(pairs=(), patch_only=(), out_only=(), no_result=()):
+def lists(pairs=(), patch_only=(), out_only=(), no_result=(), controls=()):
     return {"pairs": list(pairs), "patch_only": list(patch_only), "out_only": list(out_only),
-            "no_result": list(no_result)}
+            "no_result": list(no_result), "controls": list(controls)}
 
 
 def counted(*lanes):
@@ -364,10 +371,16 @@ DOC_TICKS = {  # the ticks each 09 row bullet of the doc holds, in order (pinned
     "09x": ["output.out", "output.patch", "a.out.b.out", "1 failed", "c.patch.d.patch", "q.PATCH", "q.OUT"],
 }
 
-DOC_NAMED = {"09a": LISTS, "09b": ["out_only"], "09c": ["no_result"], "09d": ["out_only"], "09e": ["patch_only"],
+DOC_NAMED = {"09a": LISTS4, "09b": ["out_only"], "09c": ["no_result"], "09d": ["out_only"], "09e": ["patch_only"],
              "09i": ["pairs"], "09k": ["out_only"], "09p": ["pairs"], "09q": ["pairs", "patch_only", "out_only"],
-             "09r": ["pairs", "patch_only", "out_only"], "09s": LISTS, "09w": ["out_only", "patch_only", "pairs"],
+             "09r": ["pairs", "patch_only", "out_only"], "09s": LISTS4, "09w": ["out_only", "patch_only", "pairs"],
              "09x": ["pairs", "out_only", "patch_only"]}  # the lists each 09 row names in brackets, in order (pinned)
+
+
+# The doc's superseded-text table (a table of the whole doc, pinned below) carries rows 09m and the key list to the
+# five lists; rows 09d, 09f and 09w keep their old answer (a blank patch under `j` or `w1` reads out_only), so the doc's
+# bullets and this file's rows agree and nothing is read through the table.
+SUPERSEDED_PINS = ["C-GLB-09: five empty lists", "C-GLB-09: five keys, no key order pinned"]
 
 
 def _ids(lanes):
@@ -384,7 +397,7 @@ DOC_SAYS = {  # the result each 09 row states in words (pinned), and what that p
     "09j": ("keys in the order lane-a, lane-b", lambda r, lanes: list(lanes) == ["lane-a", "lane-b"]),
     "09k": ("nothing else", lambda r, lanes: len(_ids(lanes)) == 1),
     "09l": ("lanes holds x alone", lambda r, lanes: list(lanes) == ["x"]),
-    "09m": ("the empty one with four empty lists", lambda r, lanes: len(lanes) == 2 and lists() in lanes.values()),
+    "09m": ("the empty one with five empty lists", lambda r, lanes: len(lanes) == 2 and lists() in lanes.values()),
     "09n": ("→ a pair", lambda r, lanes: len(lanes) == 1 and _ids(lanes) == list(lanes.values())[0]["pairs"]
             and len(_ids(lanes)) == 1),
     "09o": ("→ that id", lambda r, lanes: _ids(lanes) == DOC_TICKS[r][-1:]),
@@ -540,6 +553,7 @@ def doc_rows(rows_para, cid):
 
 def row_texts(raw):
     """{row: its text} of C-GLB-09's Rows paragraph as written: a row starts at `- 09x ` or at `; 09x `."""
+    raw = raw.split("\n\nControl rows", 1)[0]  # the S-rows after it live in test_loop_glue_b_controls.py
     ms = list(re.finditer(r"(?:\n- |; )(09[a-z]) ", raw))
     return {m.group(1): raw[m.end(): ms[i + 1].start() if i + 1 < len(ms) else len(raw)] for i, m in enumerate(ms)}
 
@@ -584,8 +598,12 @@ def doc_problems(cid, text=None):
         m = re.search(r"an outcome word W, one of (.*?) \(ASCII, any case\)", pred)
         if m is None or [w.strip() for w in m.group(1).split(",")] != WORDS:
             p.append(f"{DOC_REL}: the outcome words of {cid} are not {WORDS}")
-        if re.findall(r'"(\w+)": \[…\]', pred) != LISTS:
-            p.append(f"{DOC_REL}: the four lists of {cid} are not {LISTS} in that order")
+        mk = re.search(r"holds exactly (\w+) keys, ((?:`\w+`[, ]*(?:and )?)+), each a list", " ".join(pred.split()))
+        if mk is None or mk.group(1) != "five" or sorted(re.findall(r"`(\w+)`", mk.group(2))) != sorted(LISTS):
+            p.append(f"{DOC_REL}: the five lists of {cid} are not {LISTS} (no order pinned)")
+        for pin in SUPERSEDED_PINS:
+            if pin not in text:
+                p.append(f"{DOC_REL}: the superseded-text table no longer says {pin!r} (row 09m and the five keys)")
         texts = row_texts(raw_para(sec, "Rows"))
         for r in ROWS09:
             got = raw_ticks(texts.get(r, ""))
@@ -597,12 +615,13 @@ def doc_problems(cid, text=None):
             if [k for k, _ in named] != DOC_NAMED.get(r, []):
                 p.append(f"{DOC_REL}: row {r} names the lists {[k for k, _ in named]}; the test reads "
                          f"{DOC_NAMED.get(r, [])}")
-            for lst, ids in named:
+            eff = named  # every bullet reads as written
+            for lst, ids in eff:
                 want = [i.strip() for i in ids.split(",") if i.strip()]
                 if len(lanes) != 1 or list(lanes.values())[0][lst] != want:
                     p.append(f"{DOC_REL}: row {r} names {lst} [{', '.join(want)}]; the test expects {lanes}")
-            if named and len(lanes) == 1 and any(v for k, v in list(lanes.values())[0].items() if k not in dict(named)):
-                p.append(f"{DOC_REL}: row {r} names only {[k for k, _ in named]}; the test expects more: {lanes}")
+            if eff and len(lanes) == 1 and any(v for k, v in list(lanes.values())[0].items() if k not in dict(eff)):
+                p.append(f"{DOC_REL}: row {r} names only {[k for k, _ in eff]}; the test expects more: {lanes}")
             if r in DOC_SAYS:
                 phrase, check = DOC_SAYS[r]
                 if phrase not in flat:
@@ -912,8 +931,8 @@ def count_problems(v, want):
         if not isinstance(val, Obj):
             p.append(f"lane {name!r} is {short(plain(val))}; want an object")
             continue
-        if [k for k, _ in val] != LISTS:
-            p.append(f"lane {name!r}: keys {[k for k, _ in val]}; want {LISTS} in that order")
+        if sorted(k for k, _ in val) != sorted(LISTS):  # the five names, each once; the doc pins no key order
+            p.append(f"lane {name!r}: keys {[k for k, _ in val]}; want exactly {sorted(LISTS)} (any order)")
         got = dict(val)
         for lst in LISTS:
             if canon(got.get(lst)) != canon(want["lanes"][name][lst]):
@@ -1294,8 +1313,8 @@ def assert_row(cid, name, work):
 # ---- the sample (test-only; written from section 1; never the build, written only to temp folders) -------------------
 SAMPLE = r'''"""judge_runs_check.py <dir>: count a judge's saved runs per lane folder (a test-only sample).
 
-Prints one JSON line. Exit 0: per lane, the fault ids with a complete pair, a patch alone, an output alone and an
-output with no result line. Exit 2: a folder it cannot count. It only reads.
+Prints one JSON line. Exit 0: per lane, the fault ids with a complete pair, a patch alone, an output alone, an
+output with no result line and a control run (a result line beside a regular blank patch, under a control name). Exit 2: a folder it cannot count. It only reads.
 """
 import json
 import os
@@ -1310,7 +1329,8 @@ RIGHT = r"(?![A-Za-z0-9_])"
 FORMS = [COUNT + r"[ \t]+" + WORD, WORD + r"[ \t]*[:=][ \t]*" + COUNT, WORD + r"[ \t]+" + COUNT]
 RESULT = re.compile(LEFT + "(?:" + "|".join(FORMS) + ")" + RIGHT, re.IGNORECASE | re.ASCII)
 SUFFIXES = (".patch", ".out")
-LISTS = ("pairs", "patch_only", "out_only", "no_result")
+LISTS = ("pairs", "patch_only", "out_only", "no_result", "controls")
+CONTROL_NAME = re.compile(r"(?<![A-Za-z0-9])control(?![A-Za-z0-9])", re.I | re.A)
 
 
 def refuse(token, detail):
@@ -1359,6 +1379,8 @@ def count_lane(path):
             out["no_result"].append(fid)
         elif p:
             out["patch_only"].append(fid)
+        elif r and patch is not None and patch.strip() == "" and CONTROL_NAME.search(fid):
+            out["controls"].append(fid)
         elif r:
             out["out_only"].append(fid)
     return out
@@ -1490,7 +1512,7 @@ def check_mutant(cid, name, work, entry=None, sample=None):
 @pytest.mark.parametrize("name", row_params(C09))
 def test_C_GLB_09_the_script_sorts_every_saved_fault_of_every_lane_into_exactly_one_list(name, tmp_path):
     """@claim C-GLB-09 · rows 09a-09x: exit 0 and one stdout line holding {"ok": true, "lanes": ...}: each lane folder
-    once in code-point order (no dot name, no link), each lane's four lists in order, each id in exactly the one list
+    once in code-point order (no dot name, no link), each lane's five lists, each id in exactly the one list
     the rules give (P, O, Rl by lstat, UTF-8 with replacement, str.strip, the runner-neutral result line), lists in
     code-point order without repeats."""
     assert_row(C09, name, tmp_path)
@@ -1547,7 +1569,7 @@ COUNT_CASES = [  # (case, exit, stdout bytes, the phrase its problem must hold; 
     ("clean-compact", 0, json.dumps(GOOD_09A, separators=(",", ":")).encode(), ""),
     ("exit-1", 1, line(GOOD_09A), "exit 1; want 0"),
     ("two-lines", 0, line(GOOD_09A) + line(GOOD_09A), "holds 2 lines"),
-    ("indented", 0, (json.dumps(GOOD_09A, indent=1) + "\n").encode(), "holds 17 lines"),
+    ("indented", 0, (json.dumps(GOOD_09A, indent=1) + "\n").encode(), "holds 18 lines"),
     ("empty", 0, b"", "holds 0 lines"),
     ("not-utf8", 0, b"\xff\n", "holds -1 lines"),
     ("trailing-text", 0, line(GOOD_09A)[:-1] + b" done\n", "no JSON object"),
@@ -1559,8 +1581,17 @@ COUNT_CASES = [  # (case, exit, stdout bytes, the phrase its problem must hold; 
     ("unsorted-ids", 0, line({"ok": True, "lanes": {"x": lists(pairs=["f2", "f1", "f3"], patch_only=["f4"])}}),
      'pairs ["f2", "f1", "f3"]'),
     ("id-as-number", 0, line({"ok": True, "lanes": {"x": lists(pairs=["f1", "f2", 3], patch_only=["f4"])}}), "pairs"),
-    ("lane-keys-out-of-order", 0, b'{"ok": true, "lanes": {"x": {"patch_only": ["f4"], "pairs": ["f1", "f2", "f3"], '
-     b'"out_only": [], "no_result": []}}}\n', "want ['pairs', 'patch_only', 'out_only', 'no_result'] in that order"),
+    ("lane-keys-in-another-order", 0, b'{"ok": true, "lanes": {"x": {"controls": [], "patch_only": ["f4"], "pairs": '
+     b'["f1", "f2", "f3"], "no_result": [], "out_only": []}}}\n', ""),  # the doc pins no key order: quiet
+    ("lane-without-controls", 0, b'{"ok": true, "lanes": {"x": {"pairs": ["f1", "f2", "f3"], "patch_only": ["f4"], '
+     b'"out_only": [], "no_result": []}}}\n', "want exactly ['controls', 'no_result', 'out_only', 'pairs', "
+     "'patch_only'] (any order)"),
+    ("lane-extra-key", 0, line({"ok": True, "lanes": {"x": dict(GOOD_09A["lanes"]["x"], extra=[])}}),
+     "want exactly"),
+    ("lane-repeated-key", 0, b'{"ok": true, "lanes": {"x": {"pairs": ["f1", "f2", "f3"], "patch_only": ["f4"], '
+     b'"out_only": [], "no_result": [], "controls": [], "controls": []}}}\n', "want exactly"),
+    ("control-moved-to-out-only", 0, line({"ok": True, "lanes": {"x": lists(
+        pairs=["f1", "f2", "f3"], patch_only=["f4"], out_only=["c"])}}), "out_only"),
     ("extra-top-key", 0, line(dict(GOOD_09A, n=1)), "keys are ['ok', 'lanes', 'n']"),
     ("repeated-top-key", 0, b'{"ok": true, "ok": true, "lanes": {}}\n', "keys are ['ok', 'ok', 'lanes']"),
     ("ok-is-one", 0, line(dict(GOOD_09A, ok=1)), "ok is 1; want true"),
@@ -1818,7 +1849,10 @@ def cases(table, cid):
 DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a phrase of the problem it must give)
     (C09, "row-renamed", "- 09o an id with dots", "- 09y an id with dots", "the Rows of C-GLB-09 name"),
     (C09, "word-dropped", "failures, error, errors (ASCII", "failures, error (ASCII", "the outcome words"),
-    (C09, "list-renamed", '"no_result": […]}', '"no_results": […]}', "the four lists"),
+    (C09, "list-renamed", "`no_result` and `controls`, each a list", "`no_result` and `control`, each a list",
+     "the five lists"),
+    (C09, "list-dropped", "`no_result` and `controls`, each a list", "and `no_result`, each a list", "the five lists"),
+    (C09, "key-count-changed", "holds exactly five keys", "holds exactly four keys", "the five lists"),
     (C09, "tick-changed", "`13 passengers`, `pass_count 3`, `Ran 15", "`13 passenger`, `pass_count 3`, `Ran 15",
      "the ticks of row 09h"),
     (C09, "named-list-changed", "→ pairs [a, m, z]", "→ pairs [a, z, m]", "row 09i names pairs [a, z, m]"),
@@ -1829,7 +1863,7 @@ DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a p
     (C09, "pair-changed", "`1 failed` → a pair.", "`1 failed` → no pair.", "row 09n no longer says"),
     (C09, "named-list-dropped", "patch_only [f4], out_only []", "out_only []", "row 09a names the lists"),
     (C09, "named-list-added", "→ out_only [g].", "→ out_only [g], patch_only [g].", "row 09b names the lists"),
-    (C09, "empty-lane-dropped", "the empty one with four empty lists", "the empty one left out",
+    (C09, "empty-lane-dropped", "the empty one with five empty lists", "the empty one left out",
      "row 09m no longer says"),
     (C09, "id-changed", "`C-ACME-01.m2` → that id.", "`C-ACME-01.m3` → that id.", "the ticks of row 09o"),
     (C09, "mutant-dropped", "lanes unsorted (09j); ", "", "lanes-unsorted"),
@@ -1881,6 +1915,19 @@ def test_C_GLB_09_a_doc_edit_this_file_does_not_follow_reads_red(case, find, rep
     """@claim C-GLB-09 · R10: the doc pins trip on a renamed row, a dropped outcome word, a renamed list, a changed
     tick, named list, lane order or bucket, and a dropped mutant (green today: the doc and this file agree)."""
     doc_fault(C09, case, find, replace, phrase)
+
+
+@pytest.mark.parametrize("pin", SUPERSEDED_PINS, ids=["five-empty-lists", "five-keys-no-order"])
+def test_C_GLB_09_an_edited_line_of_the_superseded_text_table_reads_red(pin):
+    """@claim C-GLB-09 · R10: the superseded-text table (outside the claim's own section) says where row 09m and the
+    key list moved (five lists); this file pins both lines, so an edit to a pinned line reads red (green today)."""
+    text = doc_text()
+    # the doc's own notes may repeat a pinned line; replace() below edits every copy, so one or more is enough
+    assert text.count(pin) >= 1, f"the pin {pin!r} does not occur in the doc"
+    assert not doc_problems(C09, text), "the doc and this file disagree before the edit"
+    p = doc_problems(C09, text.replace(pin, pin.replace("five empty", "four empty")
+                                       .replace("five keys", "four keys")))
+    assert any("the superseded-text table no longer says" in x and repr(pin) in x for x in p), p
 
 
 @pytest.mark.parametrize("case, find, replace, phrase", cases(DOC_FAULTS, C10))

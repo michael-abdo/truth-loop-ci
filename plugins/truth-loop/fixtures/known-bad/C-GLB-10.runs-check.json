@@ -1044,7 +1044,8 @@
         ],
         "patch_only": [],
         "out_only": [],
-        "no_result": []
+        "no_result": [],
+        "controls": []
        }
       }
      },
@@ -1080,7 +1081,8 @@
         ],
         "patch_only": [],
         "out_only": [],
-        "no_result": []
+        "no_result": [],
+        "controls": []
        }
       }
      },
@@ -1150,7 +1152,7 @@
    "expect": {
     "10i": {
      "exit": 0,
-     "lines": 17,
+     "lines": 18,
      "stderr": ""
     }
    },
