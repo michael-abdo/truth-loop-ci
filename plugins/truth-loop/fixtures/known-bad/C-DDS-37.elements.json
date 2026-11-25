@@ -3853,8 +3853,8 @@
       ]
     },
     "37f": {
-      "setup": "An open CFL-01; on a copy the status word open replaced by hand with each of for-review, owner-decided, stakeholders-agreed; run `DC --only register`; twin: a real `conflict act --act value-wins`. A fourth family: the real `for-review` CFL-01 with its status word replaced by hand with `resolved` or `agreed`; twin: the unedited `for-review` block. A fifth family: the real `for-review` CFL-01 with a hand-set `stakeholders-agreed` status whose agreed line holds two ranges of one transcript (S-02 twice, S-03 twice, or one range twice). A sixth family: for each of for-review and owner-decided, the real act and reason with the cite line `S-05#L1-2` (ann's session), and the real owner cite S-01 as the twin.",
-      "expect": "the hand-edited copies exit 1 with status_no_act naming CFL-01; the twin exits 0 with none; the `resolved` and `agreed` copies exit 1 with a finding naming CFL-01 (code not fixed); the unedited for-review twin exits 0; the hand-set agreed copies with one transcript exit 1 with status_no_act naming CFL-01; the another-session copies exit 1 with status_no_act naming CFL-01; the S-01 twins exit 0",
+      "setup": "An open CFL-01; on a copy the status word open replaced by hand with each of for-review, owner-decided, stakeholders-agreed; run `DC --only register`; twin: a real `conflict act --act value-wins`. A fourth family: the real `for-review` CFL-01 with its status word replaced by hand with `resolved` or `agreed`; twin: the unedited `for-review` block. A fifth family: the real `for-review` CFL-01 with a hand-set `stakeholders-agreed` status whose agreed line holds two ranges of one transcript (S-02 twice, S-03 twice, or one range twice). A sixth family: for each of for-review and owner-decided, the real act and reason with the cite line `S-05#L1-2` (ann's session), and the real owner cite S-01 as the twin. A seventh family: the real `for-review` CFL-01 with a hand-set `stakeholders-agreed` status whose agreed line holds two different sources of which only one is a transcript (`S-02#L5-6, S-04#L1-2`; `S-04#L1-2, S-03#L5-6`; `S-02#L5-6, S-01#L7-8`).",
+      "expect": "the hand-edited copies exit 1 with status_no_act naming CFL-01; the twin exits 0 with none; the `resolved` and `agreed` copies exit 1 with a finding naming CFL-01 (code not fixed); the unedited for-review twin exits 0; the hand-set agreed copies with one transcript exit 1 with status_no_act naming CFL-01; the another-session copies exit 1 with status_no_act naming CFL-01; the S-01 twins exit 0; the hand-set agreed copies with one transcript and one other source exit 1 with status_no_act naming CFL-01; the real agree with S-02 and S-03 exits 0",
       "checks": [
         {
           "oracle": "finding",
@@ -5216,6 +5216,304 @@
         {
           "oracle": "finding",
           "use": "37f another handle's session",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "status_no_act",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "status_no_act: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "status_no_act",
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "status_no_act: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "unrelated_finding: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "status_no_act: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "status_no_act: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "finding",
+          "use": "37f agreed from a source that is no transcript",
           "good": {
             "code": 1,
             "answer": {
@@ -7052,6 +7350,13 @@
       "fault": "a second owner act writes its status after the old status line and keeps the old line",
       "rows": [
         "37h"
+      ]
+    },
+    {
+      "id": "M37-26",
+      "fault": "agree and the register count any two named sources as two transcripts: a source of another kind (system source, the owner's session) counts toward one per named person",
+      "rows": [
+        "37f"
       ]
     }
   ]

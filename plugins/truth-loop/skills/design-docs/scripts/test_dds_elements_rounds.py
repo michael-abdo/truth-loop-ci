@@ -72,7 +72,7 @@ ROWS = {
     "C-DDS-35": ["35a", "35b", "35c", "35d", "35e", "35f"],
     "C-DDS-36": ["36a", "36b", "36c", "36d"],
     "C-DDS-37": ["37a", "37b", "37c", "37d", "37e", "37f", "37g", "37h"],
-    "C-DDS-38": ["38a", "38b", "38c", "38d", "38e", "38f"],
+    "C-DDS-38": ["38a", "38b", "38c", "38d", "38e", "38f", "38h"],
     "C-DDS-39": ["39a", "39b", "39c", "39d"],
     "C-DDS-40": ["40a", "40b", "40c", "40d", "40e", "40f", "40g", "40h"],
     "C-DDS-41": ["41a", "41b", "41c", "41d"],
@@ -1189,6 +1189,24 @@ def hand_empty(r, path, ident, label, level=3):
         raise SetupFailed("no %s line in %s" % (label, ident))
 
 
+def hand_set(r, path, ident, label, value, level=3):
+    """Hand-set one `Label:` line inside a register block to `Label: value`."""
+    hit = []
+
+    def fn(blk):
+        out = []
+        for ln in blk:
+            if ln.startswith(label + ":") and not hit:
+                hit.append(1)
+                out.append("%s: %s" % (label, value))
+            else:
+                out.append(ln)
+        return out
+    r.w(path, edit_block(r.r(path), ident, level, level, fn))
+    if not hit:
+        raise SetupFailed("no %s line in %s" % (label, ident))
+
+
 def cfl_block(r, cid="CFL-01"):
     assert r.exists(CONFLICTS), "the conflicts file does not exist"
     blk = reg_block(r.r(CONFLICTS), cid)
@@ -1324,6 +1342,17 @@ def test_34e_chain_no_concern(mk, bad):
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="chain_no_concern", names=[bad])
     chk("no_finding", answer=a, find=None, names=[good])
+
+
+@pytest.mark.parametrize("named", ["CON-ann-99", "VAL-ann-01"], ids=["no-such-record", "a-value"])
+def test_34e_concerns_line_that_names_no_concern(mk, named):
+    """@claim C-DDS-34 — row 34e: a decision whose Concerns line names only an id that holds no concern (an id with no record, or the id of a value) gives chain_no_concern for the element citing it; the intact decision gives none."""
+    r = elements_two(mk)
+    res0, a0 = elements(r)
+    chk("no_finding", answer=a0, find="chain_no_concern", names=[E1])
+    hand_set(r, DECISIONS, "D-X-01", "Concerns", named)
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="chain_no_concern", names=[E1])
 
 
 def test_34f_other_headings_are_not_elements(mk):
@@ -1512,6 +1541,14 @@ def test_35d_owner_concern_needs_owner(mk):
     set_label(r, E1, "Confirms (draft)", "ann, bob, own")
     res2, a2 = elements(r)
     chk("no_finding", answer=a2, find="confirms_omits_person", names=["own"])
+
+
+def test_35d_the_owner_handle_is_a_handle_of_the_config(mk):
+    """@claim C-DDS-35 — row 35d: the owner's handle is a handle of the config, so `Confirms (draft): ann, bob, own` on an element that reaches no owner concern draws no finding of any code that names own."""
+    r = build(mk, 3, two=True)
+    set_label(r, E1, "Confirms (draft)", "ann, bob, own")
+    res, a = elements(r)
+    chk("no_finding", answer=a, find=None, names=["own"])
 
 
 @pytest.mark.parametrize("kind", ["free_text", "wrong_hash"])
@@ -1914,6 +1951,21 @@ def test_37f_hand_set_agreed_from_one_transcript_reads_red(mk, agreed):
     register_clean(twin)
 
 
+@pytest.mark.parametrize("agreed", ["S-02#L5-6, S-04#L1-2", "S-04#L1-2, S-03#L5-6", "S-02#L5-6, S-01#L7-8"],
+                         ids=["transcript-and-system", "system-and-transcript", "transcript-and-owner-session"])
+def test_37f_hand_set_agreed_with_a_cite_that_is_no_transcript_reads_red(mk, agreed):
+    """@claim C-DDS-37 — row 37f: a hand-set `stakeholders-agreed` block whose agreed line holds two sources, one a transcript and one a system source (S-04) or the owner's session (S-01), gives status_no_act naming CFL-01: the count of two names is met, but only transcripts count, one per named person (R-DDS-23); the real agree with S-02 and S-03 reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    cfl_put(r, "status", "stakeholders-agreed")
+    cfl_put(r, "agreed", agreed, after="status")
+    register_red(r)
+    run_ok(twin, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    register_clean(twin)
+
+
 @pytest.mark.parametrize("cite", ["S-03#L5-6", "S-02#L5-6", "S-04#L1-2", "S-09#L1-2"])
 @pytest.mark.parametrize("status", ["for-review", "owner-decided"])
 def test_37f_hand_set_act_cite_that_is_no_owner_session_reads_red(mk, status, cite):
@@ -2218,6 +2270,16 @@ def edit_from(r, qid, old, new):
     hand_edit_json(r, rfile(1), fn)
     if not done:
         raise SetupFailed("no `from` holding %s in the entry of %s" % (old, qid))
+
+
+def test_38h_open_conflict_reads_conflict_open_in_the_register(mk):
+    """@claim C-DDS-38 — row 38h: DC --only register exits 1 with conflict_open naming CFL-01 for an `open` conflict entry (the register half of 38c, with no round script); after the owner's act and its reason the register reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    register_red(r, find="conflict_open")
+    run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", nwords(3),
+           "--cite", "S-01#L7-8")
+    register_clean(r)
 
 
 # ---------------------------------------------------------------- C-DDS-39
@@ -2755,7 +2817,7 @@ def test_selftest_37():
 
 
 def test_selftest_38():
-    """@claim C-DDS-38 — the oracles of rows 38a to 38f fail every bad input of the fixture and pass the good one."""
+    """@claim C-DDS-38 — the oracles of rows 38a to 38f and 38h fail every bad input of the fixture and pass the good one."""
     selftest("C-DDS-38")
 
 
