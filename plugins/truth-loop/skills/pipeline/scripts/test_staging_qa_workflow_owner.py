@@ -1229,6 +1229,7 @@ def exempt(req, reason="no ui"):
 
 CF0 = K.CHECKS_HEAD
 CF0X = CF0 + exempt("R-ACME-01") + exempt("R-ACME-02") + exempt("R-ACME-03")
+CF0C = CF0 + "# [[check]]\n"  # a comment line holds the header text: no table, so no check
 
 
 def cf_one():
@@ -1339,7 +1340,7 @@ def judge_not_run(n):
     return J
 
 
-J44b, J44c, J44d, J44e = judge_not_run(1), judge_not_run(1), judge_not_run(2), judge_not_run(2)
+J44b, J44c, J44d, J44e, J44i = judge_not_run(1), judge_not_run(1), judge_not_run(2), judge_not_run(2), judge_not_run(2)
 
 
 def not_run_runner(base, specs, judge):
@@ -1360,6 +1361,10 @@ def run_44d(base):
 
 def run_44e(base):
     return not_run_runner(base, [({"checks": CF0X}, {"tier": t}, {}) for t in "BC"], J44e)
+
+
+def run_44i(base):
+    return not_run_runner(base, [({"checks": CF0C}, {"tier": t}, {}) for t in "BC"], J44i)
 
 
 def J44f(X, final=True):
@@ -2297,7 +2302,7 @@ def row(name, good, bads):
 
 JUDGES = {"42a": J42a, "42b": J42b, "42c": J42c, "42d": J42d, "42e": J42e, "42f": J42f,
           "43a": J43a, "43b": J43b, "43c": J43c, "43d": J43d, "43e": J43e, "43f": J43f, "43g": J43g,
-          "44a": J44a, "44b": J44b, "44c": J44c, "44d": J44d, "44e": J44e, "44f": J44f, "44g": J44g, "44h": J44h,
+          "44a": J44a, "44b": J44b, "44c": J44c, "44d": J44d, "44e": J44e, "44f": J44f, "44g": J44g, "44h": J44h, "44i": J44i,
           "45a": J45a, "45b": J45b, "45c": J45c, "45d": J45d, "45e": J45e, "45f": J45f, "45g": J45g, "45h": J45h,
           "45i": J45i, "45j": J45j, "45k": J45k}
 
@@ -2689,8 +2694,8 @@ MUT44 = ["tier ignored, every tier acts as A", "tier A acting as B", "not_run en
          "gate call made for a not_run phase", "agent step made for a not_run phase", "--build call made for a not_run phase",
          "stopped_at of a not_run run set to one of the four", "bare existence test of the check file",
          "count of [[ tables instead of [[check]] tables", "existence test on the default path while qa.checks names another",
-         "lint-red file read as no file"]
-SIM_CF1, SIM_CF0, SIM_CF0X = K.fh(cf_one()), K.fh(CF0), K.fh(CF0X)
+         "lint-red file read as no file", "substring test for [[check]] instead of a header scan"]
+SIM_CF1, SIM_CF0, SIM_CF0X, SIM_CF0C = K.fh(cf_one()), K.fh(CF0), K.fh(CF0X), K.fh(CF0C)
 SIM_O = {s: {"phase": s, "status": st, "skipped": False, "error": None}
          for s, st in (("spec", "pass"), ("spec-inspection", "pass"), ("dashboard-match", "not_run"))}
 
@@ -2831,6 +2836,13 @@ def r44e():
         ("tier ignored, every tier acts as A", "entry order", swap(lambda: t_lint_red(SIM_CF0X))),
         ("count of [[ tables instead of [[check]] tables", "the qa-checks entry", swap(lambda: t_lint_red(SIM_CF0X))),
     ], ("agent", "row"))
+
+
+def r44i():
+    return nr_row("44i", lambda: t_not_run(SIM_CF0C), [
+        ("tier ignored, every tier acts as A", "entry order", swap(lambda: t_lint_red(SIM_CF0C))),
+        ("substring test for [[check]] instead of a header scan", "entry order", swap(lambda: t_lint_red(SIM_CF0C))),
+    ], ("agent", "row", "stop"))
 
 
 def r44f():
@@ -3144,7 +3156,7 @@ def r45k():
 SCEN = {
     "C-STAGE-42": P.scen("C-STAGE-42", LANE, MUT42, [r42a(), r42b(), r42c(), r42d(), r42e(), r42f()]),
     "C-STAGE-43": P.scen("C-STAGE-43", LANE, MUT43, r43abc() + [r43d(), r43e(), r43f(), r43g()]),
-    "C-STAGE-44": P.scen("C-STAGE-44", LANE, MUT44, [r44a(), r44b(), r44c(), r44d(), r44e(), r44f(), r44g(), r44h()]),
+    "C-STAGE-44": P.scen("C-STAGE-44", LANE, MUT44, [r44a(), r44b(), r44c(), r44d(), r44e(), r44f(), r44g(), r44h(), r44i()]),
     "C-STAGE-45": P.scen("C-STAGE-45", LANE, MUT45, [r45a(), r45b(), r45c(), r45d(), r45e(), r45f(), r45g(), r45h(), r45i(), r45j(), r45k()]),
 }
 
@@ -3300,6 +3312,12 @@ def test_c_stage_44h_a_lint_red_file_never_reads_as_no_file(tmp_path):
     holds(J44h, run_44h(tmp_path))
 
 
+def test_c_stage_44i_a_check_header_inside_a_comment_runs_no_qa_phase(tmp_path):
+    """@claim C-STAGE-44 row 44i: tiers B and C with CF0C (CF0 plus the comment line `# [[check]]`, no table) give the 44b
+    result."""
+    holds(J44i, run_44i(tmp_path))
+
+
 # ---- C-STAGE-45: the live rows on the real workflow (green today but 45i) -----------------------------------------------
 def test_c_stage_45_the_base_text_equals_the_digest_and_the_length_the_claims_name():
     """@claim C-STAGE-45 PW0, read with `git show 5271499:./pipeline.workflow.js`, hashes to the claims' digest and
@@ -3428,7 +3446,7 @@ def test_every_row_the_claims_doc_names_has_a_stored_row():
         have = [r["name"] for r in SCEN[claim]["rows"]]
         assert len(have) == len(set(have)), "%s: a row stands twice: %s" % (claim, have)
         assert set(have) == want[claim], "%s: stored %s, the doc lists %s" % (claim, sorted(have), sorted(want[claim]))
-    assert sum(len(v) for v in want.values()) == 32
+    assert sum(len(v) for v in want.values()) == 33
 
 
 @PAR
