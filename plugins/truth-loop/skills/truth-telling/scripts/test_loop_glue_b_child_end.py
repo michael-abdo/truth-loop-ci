@@ -83,7 +83,8 @@ C06, C07, C08 = "C-GLB-06", "C-GLB-07", "C-GLB-08"
 JUDGE, RELAY, WRITE = "equivalents-judge", "judge-runs-check", "facts-write"
 FIRST, FALLBACK = "model-c", "opus"  # the house row's judge models: the re-check model, then its fallback
 UNNAMED = "unnamed"  # a row's relay value that names no answer: the stub fills the check schema
-LISTS = ("pairs", "patch_only", "out_only", "no_result")
+LISTS4 = ("pairs", "patch_only", "out_only", "no_result")  # the four lists a count lane must hold
+LISTS = LISTS4 + ("controls",)  # plus `controls`, which a count lane may leave out (it then counts 0; claims 0.1)
 TAIL_MARK = " [facts-sha256: "
 
 ROWS = {  # the doc's rows plus the extensions below (rows-listed guard, R10: doc, ROWS and fixture name the same)
@@ -91,6 +92,7 @@ ROWS = {  # the doc's rows plus the extensions below (rows-listed guard, R10: do
           "06o", "06p", "06q", "06r", "06s", "06t", "06u", "06v", "06w", "06x", "06y", "06z", "06aa", "06ab",
           "06ab-bad", "06ac", "06ad", "06ad-lane", "06ae", "06af", "06ag", "06ah",
           "06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items",
+          "06v-controls", "06v-controls-item", "06v-controls-null",
           "06s-one", "06s-string", "06s-missing", "06r-string", "06r-missing", "06q-array", "06u-array", "06w-one",
           "06v-patch", "06v-out", "06v-nores", "06v-second", "06v-last", "06e-three", "06n-impossible", "06d-near",
           "06m-absent", "06c-ws", "06l-dup", "06l-dupmany", "06l-dupall", "06z-dup", "06z-dupall"],
@@ -99,7 +101,8 @@ ROWS = {  # the doc's rows plus the extensions below (rows-listed guard, R10: do
     C08: ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08a-fallback", "08i", "08j"],
 }
 EXTENSIONS = {  # rows this file adds to the doc's, each to show one listed part of a predicate can say NO
-    C06: ["06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items"],
+    C06: ["06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items", "06v-controls",
+          "06v-controls-item", "06v-controls-null"],
     C07: ["07j-mo"],
     C08: ["08a-fallback"],
 }
@@ -110,7 +113,7 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "lenient-report", "count-ok-object-removed", "count-ok-exit-removed", "count-ok-ok-removed",
           "count-ok-report-string-removed", "count-ok-parse-guard-removed", "count-ok-v-object-removed",
           "count-ok-v-ok-removed", "count-ok-lanes-object-removed", "count-ok-lane-object-removed",
-          "count-ok-lists-removed", "count-ok-items-removed", "own-key-test-removed", "lanes-outside-lanes-counted",
+          "count-ok-lists-removed", "count-ok-items-removed", "count-ok-controls-removed", "own-key-test-removed", "lanes-outside-lanes-counted",
           "every-count-lane-checked", "survivors-sorted", "lane-survivors-first", "lane-survivors-sorted",
           "r1-removed", "r2-removed", "r3-removed", "r4-removed", "r4-wider", "r6-removed", "r7-removed",
           "r8-removed", "r8-patch-only", "reasons-reordered", "r6-first", "why-trimmed", "why-blank-read-as-given",
@@ -304,7 +307,8 @@ def count_of(a, lanes):
     for k in lanes:
         if k in v["lanes"]:
             lane = v["lanes"][k]
-            if not (is_obj(lane) and all(str_list(lane.get(n, MISSING)) for n in LISTS)):
+            if not (is_obj(lane) and all(str_list(lane.get(n, MISSING)) for n in LISTS4)
+                    and ("controls" not in lane or str_list(lane["controls"]))):
                 return False, "report unreadable", None
     return True, None, v["lanes"]
 
@@ -336,8 +340,8 @@ def reasons_by_definition(lanes, coverage, r_round, a):
         if not ok:
             rs.append(f"saved runs not counted ({what})")
         lane = vl[k] if ok and k in vl else None
-        pairs = len(lane["pairs"]) if lane else 0
-        m = sum(len(lane[n]) for n in LISTS[1:]) if lane else 0
+        pairs = len(lane["pairs"]) + len(lane.get("controls", [])) if lane else 0  # pairs_k = pairs + controls
+        m = sum(len(lane[n]) for n in LISTS4[1:]) if lane else 0  # m_k leaves controls out
         if ok and possible and pairs != r:
             rs.append(f"{pairs} saved runs counted, {num(r)} reported run")
         if ok and m > 0:
@@ -480,10 +484,16 @@ def judge_answer(cid, setup):
 
 
 def v_lanes(v):
-    """A row's V lanes: each named lane gets the four lists in order, a list it does not name being []."""
+    """A row's V lanes: each named lane gets the four lists in order, a list it does not name being []; `controls`
+    comes only when the row names it (no key = no controls)."""
     out = {}
     for k, lane in v.items():
-        out[k] = {n: copy(lane.get(n, [])) for n in LISTS} if isinstance(lane, dict) else copy(lane)
+        if isinstance(lane, dict):
+            out[k] = {n: copy(lane.get(n, [])) for n in LISTS4}
+            if "controls" in lane:
+                out[k]["controls"] = copy(lane["controls"])
+        else:
+            out[k] = copy(lane)
     return out
 
 
@@ -1036,6 +1046,7 @@ function gbCount(a) {
     const L = V.lanes[lk]
     if (!gbObj(L)) return { bad: 'report unreadable' }
     if (![L.pairs, L.patch_only, L.out_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }
+    if (gbOwn(L, 'controls') && !gbStrs(L.controls)) return { bad: 'report unreadable' }
   }
   return { lanes: V.lanes }
 }
@@ -1056,7 +1067,7 @@ function gbLaneSurvivors(eq, a) {
     if (possible && ROUND === 1 && p === 0) why.push('planted 0 in round 1')
     if (cnt.bad) why.push(`saved runs not counted (${cnt.bad})`)
     const L = cnt.lanes && gbOwn(cnt.lanes, k) ? cnt.lanes[k] : null
-    const pairs = L ? L.pairs.length : 0
+    const pairs = L ? L.pairs.length + (gbOwn(L, 'controls') ? L.controls.length : 0) : 0
     const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0
     if (cnt.lanes && possible && pairs !== r) why.push(`${pairs} saved runs counted, ${r} reported run`)
     if (cnt.lanes && m > 0) why.push(`${m} saved faults without a complete run`)

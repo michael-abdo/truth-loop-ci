@@ -58,7 +58,8 @@
        "f4"
       ],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -84,7 +85,8 @@
       "out_only": [
        "g"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -121,14 +123,15 @@
       "no_result": [
        "h",
        "i"
-      ]
+      ],
+      "controls": []
      }
     }
    },
    "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
   },
   "09d": {
-   "why": "A patch of spaces and a newline is blank (str.strip), so its fault with a good output is out_only.",
+   "why": "A patch of spaces and a newline is blank (str.strip), but its id `j` holds no control name, so its fault with a good output is listed in out_only and not in controls.",
    "setup": {
     "tree": [
      [
@@ -152,7 +155,8 @@
       "out_only": [
        "j"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -183,7 +187,8 @@
        "k"
       ],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -226,7 +231,8 @@
       "out_only": [
        "j"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -433,7 +439,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -563,7 +570,8 @@
        "n08",
        "n09",
        "n10"
-      ]
+      ],
+      "controls": []
      }
     }
    },
@@ -616,7 +624,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -652,7 +661,8 @@
        "a1"
       ],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "lane-b": {
       "pairs": [
@@ -660,7 +670,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -726,7 +737,8 @@
       "out_only": [
        "l"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -787,14 +799,15 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
    "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
   },
   "09m": {
-   "why": "An empty lane folder is reported beside lane x with four empty lists.",
+   "why": "An empty lane folder is reported beside lane x with five empty lists.",
    "setup": {
     "tree": [
      [
@@ -820,7 +833,8 @@
       "pairs": [],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "x": {
       "pairs": [
@@ -828,7 +842,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -859,7 +874,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -890,7 +906,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -941,7 +958,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -1000,7 +1018,8 @@
       "out_only": [
        "u1"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -1053,7 +1072,8 @@
       "out_only": [
        "d"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -1166,7 +1186,8 @@
       "no_result": [
        "n1",
        "n2"
-      ]
+      ],
+      "controls": []
      }
     }
    },
@@ -1237,7 +1258,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "a": {
       "pairs": [
@@ -1245,7 +1267,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "l10": {
       "pairs": [
@@ -1253,7 +1276,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "l2": {
       "pairs": [
@@ -1261,7 +1285,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      },
      "lane.v2": {
       "pairs": [
@@ -1269,7 +1294,8 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -1520,7 +1546,8 @@
        "u19",
        "u20",
        "u21"
-      ]
+      ],
+      "controls": []
      }
     }
    },
@@ -1661,14 +1688,15 @@
       ],
       "patch_only": [],
       "out_only": [],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
    "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
   },
   "09w": {
-   "why": "Blank means Python's str.strip() leaves nothing, and bytes read with replacement: a patch of a vertical tab, a form feed, a no-break space and an em space is blank (w1 out_only), an output of a CRLF, a vertical tab, a form feed and a no-break space is blank (w2 patch_only), a patch of two bytes that are no UTF-8 holds text (w3) and so does a patch of plain words with no diff mark (w4): pairs [w3, w4].",
+   "why": "Blank means Python's str.strip() leaves nothing, and bytes read with replacement: a patch of a vertical tab, a form feed, a no-break space and an em space is blank (w1 blank under a name that is no control name, listed in out_only), an output of a CRLF, a vertical tab, a form feed and a no-break space is blank (w2 patch_only), a patch of two bytes that are no UTF-8 holds text (w3) and so does a patch of plain words with no diff mark (w4): pairs [w3, w4].",
    "setup": {
     "tree": [
      [
@@ -1727,7 +1755,8 @@
       "out_only": [
        "w1"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -1782,7 +1811,8 @@
       "out_only": [
        "a.out.b"
       ],
-      "no_result": []
+      "no_result": [],
+      "controls": []
      }
     }
    },
@@ -2019,7 +2049,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "x": {
        "pairs": [
@@ -2027,7 +2058,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       }
      }
     }
@@ -2065,7 +2097,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "x": {
        "pairs": [
@@ -2073,7 +2106,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       }
      }
     }
@@ -2120,7 +2154,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "lane-a": {
        "pairs": [],
@@ -2128,7 +2163,8 @@
         "a1"
        ],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       }
      }
     }
@@ -2665,7 +2701,8 @@
        "no_result": [
         "n1",
         "n2"
-       ]
+       ],
+       "controls": []
       }
      }
     }
@@ -2705,7 +2742,8 @@
        "no_result": [
         "n1",
         "n2"
-       ]
+       ],
+       "controls": []
       }
      }
     }
@@ -2749,7 +2787,8 @@
        "no_result": [
         "n1",
         "n2"
-       ]
+       ],
+       "controls": []
       }
      }
     }
@@ -2777,7 +2816,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "B": {
        "pairs": [
@@ -2785,7 +2825,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "l10": {
        "pairs": [
@@ -2793,7 +2834,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "l2": {
        "pairs": [
@@ -2801,7 +2843,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "lane.v2": {
        "pairs": [
@@ -2809,7 +2852,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       }
      }
     }
@@ -2837,7 +2881,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "a": {
        "pairs": [
@@ -2845,7 +2890,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "l2": {
        "pairs": [
@@ -2853,7 +2899,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "l10": {
        "pairs": [
@@ -2861,7 +2908,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       },
       "lane.v2": {
        "pairs": [
@@ -2869,7 +2917,8 @@
        ],
        "patch_only": [],
        "out_only": [],
-       "no_result": []
+       "no_result": [],
+       "controls": []
       }
      }
     }
@@ -3354,7 +3403,7 @@
    "rows": [
     "09w"
    ],
-   "why": "The doc's mutant: bytes that are no UTF-8 dropped, so w3's patch of two such bytes and a newline reads blank.",
+   "why": "The doc's mutant: bytes that are no UTF-8 dropped, so w3's patch of two such bytes and a newline reads blank. Blank with a good output under an id that is no control name, w3 moves from pairs to out_only.",
    "edits": [
     {
      "find": "data.decode(\"utf-8\", \"replace\")",
@@ -3375,7 +3424,7 @@
    "rows": [
     "09w"
    ],
-   "why": "The doc's mutant: bytes read as Latin-1, so w3's two bytes read as white space (the patch reads blank), and the no-break and em spaces, which UTF-8 writes in two and three bytes, read as letters (w1's patch and w2's output hold text).",
+   "why": "The doc's mutant: bytes read as Latin-1, so w3's two bytes read as white space (the patch reads blank), and the no-break and em spaces, which UTF-8 writes in two and three bytes, read as letters (w1's patch and w2's output hold text). w3 moves from pairs to out_only.",
    "edits": [
     {
      "find": "data.decode(\"utf-8\", \"replace\")",
