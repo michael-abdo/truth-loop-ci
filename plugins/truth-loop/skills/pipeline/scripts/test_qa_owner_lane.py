@@ -3316,6 +3316,167 @@ def test_claim_31_rows_pin_the_docs_argv_setups_pairs_31k_repeat_and_refusal_fie
     assert len(rows) == sum(len(v) for v in cases.values()) + len(base), [r["name"] for r in rows]
 
 
+def _doc_path(key, text=None):
+    """One path of the doc's 0.2 table with D spelled out (`D/staging/evidence.json` reads `.truth/qa/acme/staging/evidence.json`)."""
+    d = re.match(r"\| D \| `([^`]+)`", _doc_line("| D | ", text))
+    m = re.match(r"\| %s \| `([^`]+)`" % re.escape(key), _doc_line("| %s | " % key, text))
+    assert d and m and m.group(1).startswith("D/"), key
+    return d.group(1) + m.group(1)[2:]
+
+
+GS_OF = {"one-expect-fail": "fail", "all-ran": "pass"}  # the status of the row GS adds under each fake driver mode (28b, G1)
+
+
+def _doc28_cases(text=None):
+    """Every case claim 28's Check lines name, read from the doc's words and nothing else: {letter: [case]} in the doc's
+    order; a case = {label, setup, act, result}, result = the reason it prints or `ok` for an exit 0. The words below
+    hold the lane's one step for each phrase of those lines, so a phrase they do not cover fails the guard and a
+    reworded line cannot slip past it."""
+    pred = _doc_para(28, "Predicate", text)
+    assert "prints exactly `staging_not_green <why>` plus LF on stdout and nothing on stderr" in pred, pred
+    ej, rj = _doc_path("EJ", text), _doc_path("RJ", text)
+    assert (ej, rj) == (K.World.EJ, K.World.RJ), (ej, rj)
+    m = re.fullmatch(r"\| PREP \| `QO --repo REPO ([^`]+)` \|", _doc_line("| PREP | ", text))
+    assert m and m.group(1).split(" ") == S + ["prepare"], "the doc's PREP row changed its shape"
+    prep, g1 = ["qox"] + S + ["prepare"], [["g1"]]
+    assert "adds one `staging` row with status pass" in _doc_line("| G1 | ", text)
+    assert "HP(m) = B1, the fake driver in mode m, then HPR" in _doc_line("- HPR = ", text)
+    then = {"the reword": [["cf", REWORD]], "B2": [["b2"]], "EJ deleted": [["rm", ej]],
+            "one byte appended to RJ": [["append", rj, "\n"]]}
+
+    def case(label, setup, result, act=None):
+        return {"label": label, "setup": setup, "act": act or prep, "result": result}
+
+    def hp(mode):
+        return [["build"], ["driver", mode], ["hpr"]]
+
+    def widget(words):  # the doc's `LG ... --status <s> --input CF`: the status it names, the command the lane writes
+        w = words.split(" ")
+        st = w[w.index("--status") + 1]
+        assert w == lgw_words(st), w
+        return st
+
+    out, bullet = {}, (lambda letter: _doc_bullet(28, letter, text))
+    m = re.fullmatch(r"- 28a fresh REPO → `staging_not_green (\w+)`\. Separately, only `LG --repo REPO ([^`]+)` → "
+                     r"`staging_not_green (\w+)`\.", bullet("a"))
+    assert m, bullet("a")
+    out["a"] = [case("fresh REPO", [], m.group(1)), case("LG widget", [["lgw", widget(m.group(2))]], m.group(3))]
+    m = re.fullmatch(r"- 28b B1, the fake driver ([\w-]+), GS \(a fail row\) → `staging_not_green (\w+)`\.", bullet("b"))
+    assert m and GS_OF[m.group(1)] == "fail", bullet("b")
+    fail = [["build"], ["driver", m.group(1)], ["gsx", "fail"]]
+    out["b"] = [case("28b", fail, m.group(2))]
+    b = bullet("c")
+    clauses, results = b[len("- 28c "):].rstrip(".").split("; "), _doc_results(b)
+    assert len(clauses) == len(results) == 4, b
+    out["c"] = []
+    for clause, why in zip(clauses, results):
+        m = re.fullmatch(r"G1, then (.+?) → .*", clause)
+        assert m and m.group(1) in then, "28c: no step for the phrase in %r" % clause
+        out["c"].append(case(m.group(1), g1 + then[m.group(1)], why))
+    m = re.fullmatch(r"- 28d HP\(([\w-]+)\): the four stored hashes match the disk and only the build ids differ → "
+                     r"`staging_not_green (\w+)`\.", bullet("d"))
+    assert m, bullet("d")
+    out["d"] = [case("HP(%s)" % m.group(1), hp(m.group(1)), m.group(2))]
+    b = bullet("e")
+    modes, results = re.findall(r"HP\(([\w-]+)\) →", b), _doc_results(b)
+    assert len(modes) == len(results) == 2, b
+    out["e"] = [case("HP(%s)" % x, hp(x), why) for x, why in zip(modes, results)]
+    m = re.fullmatch(r"- 28f order: 28b, then the reword → `(\w+)`; HP\(([\w-]+)\), then the reword → `(\w+)`\.",
+                     bullet("f"))
+    assert m, bullet("f")
+    out["f"] = [case("28b + reword", fail + then["the reword"], m.group(1)),
+                case("HP(%s) + reword" % m.group(2), hp(m.group(2)) + then["the reword"], m.group(3))]
+    m = re.fullmatch(r"- 28g latest row: G1, then the fake driver ([\w-]+) and GS → `(\w+)`; 28b, then the fake driver "
+                     r"([\w-]+) and GS → exit 0; G1, then `LG --repo REPO ([^`]+)` → exit 0\.", bullet("g"))
+    assert m, bullet("g")
+    first, why, second, st = m.group(1), m.group(2), m.group(3), widget(m.group(4))
+    assert why == "failed" and GS_OF[first] == "fail" and GS_OF[second] == "pass" and st == "fail", bullet("g")
+    out["g"] = [case("G1 + fail row", g1 + [["driver", first], ["gsx", "fail"]], why),
+                case("28b + pass row", fail + [["driver", second], ["gsx", "pass"]], "ok"),
+                case("G1 + widget fail", g1 + [["lgw", st]], "ok")]
+    m = re.fullmatch(r"- 28h G1, PREP, then `RUN\((\d+)\)/(QA-ACME-0\d\.png)` rewritten in place as `(\w+)` plus LF, PREP "
+                     r"again → both exit 0 with byte-equal stdout \(prepare re-hashes EJ, not each file\)\.", bullet("h"))
+    assert m, bullet("h")
+    run = _doc_path("RUN(n)", text).replace("<n>", m.group(1)).rstrip("/")
+    out["h"] = [case("evidence file moved", g1 + [["prep"], ["write", run + "/" + m.group(2), m.group(3) + "\n"]], "ok",
+                     act=["p28h"])]
+    assert bullet("i") == "- 28i every row above: QO's no-write snapshot unchanged across the PREP call, so Δ(staging) = 0."
+    out["i"] = [case("G1, PREP", g1, "ok")]  # the doc names no case of its own: the lane's one row is a clear run
+    return out
+
+
+def _rows28_named(paren, cases):
+    """The rows a `(...)` of the doc's 28 Mutants list names, as (letter, index among the lane's rows of that letter)."""
+    m = re.fullmatch(r"28([a-z])'s (first|second) case exits 0", paren)
+    if m:
+        return [(m.group(1), ("first", "second").index(m.group(2)))]
+    m = re.fullmatch(r"28([a-z])'s (.+) cases exit 0", paren)
+    if m:
+        words = re.split(r", | and ", m.group(2))
+        got = [(m.group(1), i) for i, c in enumerate(cases[m.group(1)]) for w in words
+               if c["label"] == w or c["label"].startswith(w + " ") or c["label"].endswith(" " + w)]
+        assert len(got) == len(words) == len(set(got)), (paren, got)
+        return got
+    m = re.fullmatch(r"28([a-z]) exits 0", paren)
+    if m:
+        return [(m.group(1), i) for i in range(len(cases[m.group(1)]))]
+    m = re.fullmatch(r"HP\(([\w-]+)\) exits 0", paren)
+    if m:
+        got = [(x, i) for x, cs in cases.items() for i, c in enumerate(cs) if c["label"] == "HP(%s)" % m.group(1)]
+        assert len(got) == 1, (paren, got)
+        return got
+    raise AssertionError("the doc's 28 Mutants list holds a parenthesis this guard has no reading for: %r" % (paren,))
+
+
+def test_claim_28_rows_pin_the_docs_setups_argv_literals_and_the_rows_each_mutant_names():
+    """@claim C-STAGE-28
+    each stored row of 28a to 28i runs the setup the doc's Check line gives it, in the doc's order (a fresh REPO, the
+    widget command, B1 with the fake driver and GS, G1 with the reword, B2, EJ deleted or one byte added to RJ, the
+    four HP rows, the order pairs, the latest-row cases, the moved evidence file), with the argv of the doc's PREP row
+    (28h: the second PREP of its own act); every refusal expects exit 2, the doc's one stdout line and an empty
+    stderr, every clear row exit 0 with no refusal word, every row an unchanged snapshot; the rows each B_f mutant's
+    parenthesis names hold that mutant with the effect it states (exit 0), and every refusal row holds the reason
+    printed on stderr; the claim holds no row beside those."""
+    cases = _doc28_cases()
+    assert sorted(cases) == list("abcdefghi"), sorted(cases)
+    refusals = []
+    for letter in "abcdefghi":
+        rows, want = _rows_of(28, letter), cases[letter]
+        assert want and len(rows) == len(want), (letter, [r["name"] for r in rows], [c["label"] for c in want])
+        for r, c in zip(rows, want):
+            assert r["act"] == c["act"], (r["name"], r["act"], c["act"])
+            assert r["setup"] == c["setup"], (r["name"], r["setup"], c["setup"])
+            fl = {"staging_delta": 0, "mt_present": False}  # what the lane's reading adds to the doc's words (Δ(staging) = 0)
+            if letter == "h":
+                exp = {"exit": 0, "unchanged": True, "fields": {"first_exit_0": True, "same_stdout": True}}
+            elif c["result"] == "ok":  # the doc's `exit 0`; the list and its last line are claim 29's words
+                exp = {"exit": 0, "no_text": "staging_not_green", "contains": ["list_sha256 "], "unchanged": True,
+                       "fields": dict(fl, **({"ledger_ops_unchanged": True} if letter == "i" else {}))}
+            else:
+                exp = {"exit": 2, "stdout": "staging_not_green %s\n" % c["result"], "stderr_empty": True,
+                       "unchanged": True, "fields": fl}
+                refusals.append((r, c["result"]))
+            assert r["exp"] == exp, (r["name"], r["exp"], exp)
+    assert len(SCEN[_claim(28)]["rows"]) == sum(len(v) for v in cases.values()), [r["name"] for r in SCEN[_claim(28)]["rows"]]
+    assert len(refusals) == 13, [r["name"] for r, _ in refusals]
+    clauses = _doc_mutant_clauses(28)
+    assert len(clauses) == len(DOC_MUTANTS[28]) == 6, clauses
+    for clause, (words, names) in zip(clauses, DOC_MUTANTS[28]):
+        assert words in clause, (clause, words)
+        if " (" not in clause:  # a clause with no parenthesis names every refusal row: the reason on stderr
+            assert names == ["reason_on_stderr"] and clause.endswith("the reason printed on stderr"), (clause, names)
+            for r, why in refusals:
+                hit = [b["obs"] for b in r["bad"] if b["mutant"] in names]
+                assert len(hit) == 1 and (hit[0]["rc"], hit[0]["out"], hit[0]["err"]) == (
+                    2, "", "staging_not_green %s\n" % why), (r["name"], hit)
+            continue
+        assert clause.endswith(")"), clause
+        for letter, i in _rows28_named(clause[clause.index(" (") + 2:-1], cases):
+            r = _rows_of(28, letter)[i]
+            hit = [b["obs"] for b in r["bad"] if b["mutant"] in names]
+            assert hit and all(h["rc"] == 0 for h in hit), (clause, r["name"], hit)
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
