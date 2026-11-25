@@ -811,6 +811,11 @@ V37_EDITS = {
     "throws-on-everything": ("  const Q = A.qa\n", "  const Q = A.qa\n  badQa('always')\n"),
     "includes-dot-truth": ("c.startsWith(`${collapse(A.repo)}/.truth/`)", "c.includes('.truth')"),
     "path-before-collapse": ("c.startsWith(`${collapse(A.repo)}/.truth/`)", "Q.checks.startsWith('.truth/')"),
+    "equal-without-collapse": ("if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa(",
+                               "if (Q.checks === f || `${A.repo}/${Q.checks}` === f) badQa("),
+    "string-coercion": [("typeof Q.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(Q.commit)", "!/^[0-9a-f]{7,40}$/.test(String(Q.commit))"),
+                        ("if (typeof p !== 'string' || !p.trim()) badQa(", "p = String(p); if (!p.trim()) badQa("),
+                        ("!['A', 'B', 'C'].includes(Q.tier)", "!['A', 'B', 'C'].includes(String(Q.tier))")],
     "tier-without-case": ("!['A', 'B', 'C'].includes(Q.tier)", "!['A', 'B', 'C'].includes(String(Q.tier).toUpperCase())"),
     "typeerror-throw": ("throw new Error(`pipeline: qa: ${why}`)", "throw new TypeError(`pipeline: qa: ${why}`)"),
     "no-prefix": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error(`pipeline: ${why}`)"),
@@ -823,8 +828,11 @@ V37_PLACES = {"late-after-phase": "after-phase", "late-after-probe": "after-prob
 def sample_mutant(name):
     if name in V37_PLACES:
         return sample_pw(V37, V37_PLACES[name])
-    old, new = V37_EDITS[name]
-    return sample_pw(P.edit_once(V37, old, new))
+    edits = V37_EDITS[name]
+    text = V37
+    for old, new in (edits if isinstance(edits, list) else [edits]):
+        text = P.edit_once(text, old, new)
+    return sample_pw(text)
 
 
 # =========================================================================================================
@@ -838,22 +846,31 @@ SP_REL = K.World.SP
 DS_REL = K.World.DS
 
 
+# the same file as SP, DS and the spec inspection report, written with a `.` or a `..` segment (PW collapses both)
+ALIAS37 = ("./" + SP_REL, "docs/qa/../specs/acme-spec.md", "./" + DS_REL, "./docs/inspections/acme-spec-inspection.md")
+
+
+# the rows whose value a String() call would turn into a good one
+COERCE37 = ("37b:commit=1234567", '37b:commit=["abcdef1"]', '37c:checks=["docs/qa/acme-checks.toml"]',
+            '37d:config=["conf/stage.toml"]', '37e:tier=["A"]')
+
+
 def _rows37():
     """The rows of claim 37 as (row id, group, qa value), in the doc's order."""
     rows = []
     for v in ("x", "", 1, 0, True, False, [], ["a"], None):
         rows.append(("37a:%s" % json.dumps(v), "a", v))
     rows.append(("37b:{}", "b", {}))
-    for v in ("zz", "abcdef", "abcdeg1", C41, " abcdef1", "abcdef1\n", "", "zz1234567zz"):
+    for v in ("zz", "abcdef", "abcdeg1", C41, " abcdef1", "abcdef1\n", "", "zz1234567zz", 1234567, ["abcdef1"]):
         rows.append(("37b:commit=%s" % json.dumps(v), "b", {"commit": v}))
     for v in ("/abs/acme-checks.toml", "../x.toml", "docs/../../x.toml", "", "   ", ".truth/x.toml", "docs/../.truth/x.toml",
-              SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md"):
+              SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md") + ALIAS37 + (["docs/qa/acme-checks.toml"],):
         rows.append(("37c:checks=%s" % json.dumps(v), "c", {"commit": COMMIT, "checks": v}))
-    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml"):
+    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml", ["conf/stage.toml"]):
         rows.append(("37d:config=%s" % json.dumps(v), "d", {"commit": COMMIT, "config": v}))
     rows.append(("37e:extra-key", "e", {"commit": COMMIT, "extra": 1}))
     rows.append(("37e:Tier-key", "e", {"commit": COMMIT, "Tier": "A"}))
-    for v in ("", "D", "a", "AB"):
+    for v in ("", "D", "a", "AB", ["A"]):
         rows.append(("37e:tier=%s" % json.dumps(v), "e", {"commit": COMMIT, "tier": v}))
     rows.append(("37f:commit-only", "f", {"commit": COMMIT}))
     rows.append(("37f:commit-of-40-digits", "f", {"commit": C40}))
@@ -953,6 +970,10 @@ def mut37(group, rid, qa, first):
             m.append(("bound-high-64", NO_THROW))
     if rid == "37c:checks=" + json.dumps("docs/../.truth/x.toml"):
         m.append(("path-before-collapse", NO_THROW))
+    if group == "c" and isinstance(qa.get("checks"), str) and qa["checks"] in ALIAS37:
+        m.append(("equal-without-collapse", NO_THROW))
+    if rid in COERCE37:
+        m.append(("string-coercion", NO_THROW))
     if rid == "37e:tier=" + json.dumps("a"):
         m.append(("tier-without-case", NO_THROW))
     if group in "fg":
@@ -964,10 +985,10 @@ def mut37(group, rid, qa, first):
     return m
 
 
-MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "includes-dot-truth",
-             "late-after-phase", "late-after-probe", "late-after-spec", "no-prefix", "other-exact-text",
-             "path-before-collapse", "regex-unanchored", "throws-on-everything", "tier-without-case", "truthy-test",
-             "typeerror-throw", "typeof-object"]
+MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "equal-without-collapse",
+             "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec", "no-prefix",
+             "other-exact-text", "path-before-collapse", "regex-unanchored", "string-coercion", "throws-on-everything",
+             "tier-without-case", "truthy-test", "typeerror-throw", "typeof-object"]
 
 
 def _c37():
@@ -1081,6 +1102,8 @@ HIT37 = {
     "throws-on-everything": ([r[0] for r in ROWS37 if r[1] in "fg"], ("threw",)),
     "includes-dot-truth": (["37f:truth-in-a-file-name"], ("threw",)),
     "path-before-collapse": (["37c:checks=" + json.dumps("docs/../.truth/x.toml")], ("threw",)),
+    "equal-without-collapse": (["37c:checks=" + json.dumps(v) for v in ALIAS37], ("threw",)),
+    "string-coercion": (list(COERCE37), ("threw",)),
     "tier-without-case": (["37e:tier=" + json.dumps("a")], ("threw",)),
     "typeerror-throw": (_first_rows37(), ("deliberate",)),
     "no-prefix": (_first_rows37(), ("message",)),
