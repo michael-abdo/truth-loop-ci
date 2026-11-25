@@ -416,6 +416,12 @@ def _c19():
                         extra={"ghost_is_dir": True}, mut=["exists-instead-of-file-test"]))
     rows.append(_refuse("19f-missing", ["qcx", "none"] + B_NOADP + ["--adapters", "@OUT@/missing"],
                         extra={"missing_is_absent": True}))
+    # 19f-missing-shipped: the same missing folder with a driver the SHIPPED folder does serve (openclaw): the folder is
+    # the argument when given, so QC never falls back to the shipped folder (19f-missing alone cannot tell: `fake` is
+    # in neither folder)
+    rows.append(_refuse("19f-missing-shipped", ["qcx", "none"] + B_NOADP + ["--adapters", "@OUT@/missing"],
+                        setup=[["cfg", _drv("openclaw")]], extra={"missing_is_absent": True},
+                        mut=["missing-folder-falls-back-to-shipped"]))
     # a positive control: the folder named by --adapters does serve a file that exists (an always-refusing QC fails here)
     c_fields = {"bj_present": True, "rows_added": 0, "bj_driver": "fake"}
     rows.append(P.RF("19f-control", ["qcx", "none"] + B_ADP, {"exit": 0, "fields": c_fields}, setup=[["br", "ok"]]))
@@ -427,7 +433,7 @@ def _c19():
                         mut=["pattern-check-dropped"]))
     return P.scen("C-STAGE-19", LANE,
                   ["default-folder-from-cwd", "exists-instead-of-file-test", "default-fixed-at-import",
-                   "third-file-in-adp", "pattern-check-dropped"], rows)
+                   "third-file-in-adp", "pattern-check-dropped", "missing-folder-falls-back-to-shipped"], rows)
 
 
 SCEN["C-STAGE-19"] = _c19()
@@ -546,8 +552,10 @@ def test_row_19e_the_default_folder_follows_the_script_to_a_copied_tree(tmp_path
 
 def test_row_19f_an_unknown_name_a_folder_named_like_a_file_and_a_missing_folder_read_no_driver(tmp_path):
     """@claim C-STAGE-19 row 19f with --adapters: driver nonesuch; a folder ghost.md/ with driver ghost; a folder
-    that does not exist: each no_driver, exit 2, no build.json. A control row shows --adapters serves a real file."""
-    _live("C-STAGE-19", tmp_path, ["19f-nonesuch", "19f-ghost", "19f-missing", "19f-control"])
+    that does not exist (with driver fake, then with driver openclaw, which the shipped folder holds): each no_driver,
+    exit 2, no build.json. A control row shows --adapters serves a real file."""
+    _live("C-STAGE-19", tmp_path, ["19f-nonesuch", "19f-ghost", "19f-missing", "19f-missing-shipped",
+                           "19f-control"])
 
 
 def test_row_19g_a_capitalised_driver_name_reads_no_driver_though_its_file_is_shipped(tmp_path):
@@ -755,7 +763,7 @@ def test_the_doc_check_lines_of_claim_19_match_the_lane_arguments():
     """@claim C-STAGE-19 the lane's folder names and driver names equal the ones the doc's Check lines print."""
     sec = _claim_section("C-STAGE-19")
     for lit in ("`README.md`, `openclaw.md`", "`no_driver`", "`@OUT@/decoy/scripts`", "`@OUT@/copy/skills`",
-                "`driver = \"nonesuch\"`", "`@OUT@/adapters/ghost.md/`", "`--adapters @OUT@/missing`"):
+                "`driver = \"nonesuch\"`", "`@OUT@/adapters/ghost.md/`", "`--adapters @OUT@/missing`", "`driver = \"openclaw\"`"):
         assert lit in sec, "the doc's Check lines lack %s" % lit
     assert B1_FIRST == "build ok abcdef1234567890 driver_version=a0525dcd5b68"
 
