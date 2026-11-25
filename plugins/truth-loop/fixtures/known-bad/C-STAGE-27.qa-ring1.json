@@ -9,6 +9,11 @@
   "unreadable-run-json-folder-removed",
   "missing-run-json-crashes",
   "unreadable-run-json-crashes",
+  "non-object-run-json-folder-removed",
+  "non-object-run-json-crashes",
+  "empty-run-json-folder-removed",
+  "no-build-id-grouped-as-one-build",
+  "no-build-id-key-error-crashes",
   "row-written"
  ],
  "rows": [
@@ -1248,6 +1253,866 @@
     [
      "png",
      ".truth/qa/acme/staging/run-4/QA-ACME-01.png"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcprune",
+    "--slug",
+    "acme",
+    "--prune"
+   ],
+   "bad": [
+    {
+     "mutant": "non-object-run-json-folder-removed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "run-4"
+       ]
+      },
+      "out": "prune removed=2 kept=2\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "non-object-run-json-crashes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": []
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3x\n",
+      "out_bytes": 24,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 44,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-removed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "x"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-kept",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-3",
+        "run-4",
+        "run-2"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-outside_changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [
+        "x"
+       ],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_same",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": false,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "kept": [
+      "run-2",
+      "run-3",
+      "run-4"
+     ],
+     "ledger_same": true,
+     "outside_changed": [],
+     "removed": [
+      "run-1"
+     ]
+    },
+    "stdout": "prune removed=1 kept=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "27e-list",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "runs",
+     "3:1234567:png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/notes/x.txt",
+     "keep me\n"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/mike-test.jsonl",
+     "{}\n"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-4/QA-ACME-01.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-4/run.json",
+     "[]\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcprune",
+    "--slug",
+    "acme",
+    "--prune"
+   ],
+   "bad": [
+    {
+     "mutant": "empty-run-json-folder-removed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "run-4"
+       ]
+      },
+      "out": "prune removed=2 kept=2\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3x\n",
+      "out_bytes": 24,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 44,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-removed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "x"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-kept",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-3",
+        "run-4",
+        "run-2"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-outside_changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [
+        "x"
+       ],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_same",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": false,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "kept": [
+      "run-2",
+      "run-3",
+      "run-4"
+     ],
+     "ledger_same": true,
+     "outside_changed": [],
+     "removed": [
+      "run-1"
+     ]
+    },
+    "stdout": "prune removed=1 kept=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "27e-empty",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "runs",
+     "3:1234567:png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/notes/x.txt",
+     "keep me\n"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/mike-test.jsonl",
+     "{}\n"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-4/QA-ACME-01.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-4/run.json",
+     ""
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcprune",
+    "--slug",
+    "acme",
+    "--prune"
+   ],
+   "bad": [
+    {
+     "mutant": "no-build-id-grouped-as-one-build",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "run-4"
+       ]
+      },
+      "out": "prune removed=2 kept=3\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "no-build-id-key-error-crashes",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-1",
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": []
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4x\n",
+      "out_bytes": 24,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\nbad_check QA-ACME-99\n",
+      "out_bytes": 44,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-removed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1",
+        "x"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-kept",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-3",
+        "run-4",
+        "run-5",
+        "run-2"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-outside_changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [
+        "x"
+       ],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_same",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": false,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "kept": [
+      "run-2",
+      "run-3",
+      "run-4",
+      "run-5"
+     ],
+     "ledger_same": true,
+     "outside_changed": [],
+     "removed": [
+      "run-1"
+     ]
+    },
+    "stdout": "prune removed=1 kept=4\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "kept": [
+        "run-2",
+        "run-3",
+        "run-4",
+        "run-5"
+       ],
+       "ledger_same": true,
+       "outside_changed": [],
+       "removed": [
+        "run-1"
+       ]
+      },
+      "out": "prune removed=1 kept=4\n",
+      "out_bytes": 23,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "27e-nokey",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "runs",
+     "3:1234567:png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/notes/x.txt",
+     "keep me\n"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/mike-test.jsonl",
+     "{}\n"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-4/QA-ACME-01.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-4/run.json",
+     "{}\n"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-5/QA-ACME-01.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-5/run.json",
+     "{}\n"
     ]
    ]
   },

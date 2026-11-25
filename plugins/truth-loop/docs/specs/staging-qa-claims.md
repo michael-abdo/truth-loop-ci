@@ -961,7 +961,7 @@ Covers: R-STAGE-13 (E-STAGE-05).
 
 **Min class.** E3 + E1; E2 (BJ and the folder listing).
 
-**Violation.** The default folder taken from anything but QC's location; a name that fails the pattern, or a non-file, accepted; a third file in ADP.
+**Violation.** The default folder taken from anything but QC's location; the shipped folder used in place of an `--adapters` folder that does not exist; a name that fails the pattern, or a non-file, accepted; a third file in ADP.
 
 **Check.**
 - 19a `sorted(os.listdir(<tree>/skills/pipeline/adapters))` = [`README.md`, `openclaw.md`]; both regular files with at least one byte.
@@ -969,11 +969,11 @@ Covers: R-STAGE-13 (E-STAGE-05).
 - 19c `@DRIVER@` = fake and no `--adapters` → first line begins `no_driver` (the shipped folder holds no `fake.md`).
 - 19d 19c with the cwd set to `@OUT@/decoy/scripts`, where `@OUT@/decoy/adapters/fake.md` exists, and PATH starting with `@OUT@/decoy/scripts` → still `no_driver`.
 - 19e a full copy of the skills tree at `@OUT@/copy/skills` plus `@OUT@/copy/skills/pipeline/adapters/fake.md` = `fake driver` plus LF; the copy's QC with `@DRIVER@` = fake and no `--adapters` → exit 0, BJ's driver_version = DV(`@OUT@/copy/skills/pipeline/adapters`).
-- 19f with `--adapters @OUT@/adapters`: `driver = "nonesuch"` → `no_driver`; a folder `@OUT@/adapters/ghost.md/` and `driver = "ghost"` → `no_driver`; `--adapters @OUT@/missing` (no such folder) with `driver = "fake"` → `no_driver`. Every row: exit 2 and BJ absent.
+- 19f with `--adapters @OUT@/adapters`: `driver = "nonesuch"` → `no_driver`; a folder `@OUT@/adapters/ghost.md/` and `driver = "ghost"` → `no_driver`; `--adapters @OUT@/missing` (no such folder) with `driver = "fake"` → `no_driver`, and with `driver = "openclaw"` → `no_driver` (row 19f-missing-shipped: the shipped folder holds `openclaw.md`, so only a QC that takes the argument as the folder, never as a first try, refuses it; `fake` sits in neither folder and cannot tell the two apart). Every row: exit 2 and BJ absent.
 - 19g with no `--adapters` and `driver = "README"` → `no_driver`: the shipped folder holds `README.md`, so only the name pattern refuses it. Exit 2 and BJ absent.
 - 19h with `--adapters @OUT@/adapters`, `@OUT@/adapters/Fake.md` written in exact case and `driver = "Fake"` → `no_driver`: a file test passes on any disk, so only the name pattern refuses it. Exit 2 and BJ absent.
 
-**B_f.** `C-STAGE-19.qa-adapters.json`: rows 19a–19h with cwd, PATH, CFG edit, flags and `expect`. Mutants: the default folder from the cwd (19d builds); `os.path.exists` in place of a file test (the `ghost` row builds); a default folder fixed at import from the tree's original path (19e reads the tree's folder); a third file shipped in ADP (19a); the name pattern dropped (19g and 19h build).
+**B_f.** `C-STAGE-19.qa-adapters.json`: rows 19a–19h with cwd, PATH, CFG edit, flags and `expect`. Mutants: the default folder from the cwd (19d builds); `os.path.exists` in place of a file test (the `ghost` row builds); a default folder fixed at import from the tree's original path (19e reads the tree's folder); a third file shipped in ADP (19a); the name pattern dropped (19g and 19h build); the shipped folder used when the `--adapters` folder does not exist (19f-missing-shipped builds).
 
 **B_o.** `os.path.join(os.getcwd(), "..", "adapters")` works when a developer runs QC from its own folder and silently picks a decoy folder anywhere else; on a disk that ignores case, a file test alone also takes `Fake` as `fake.md` (C-STAGE-14, 14f).
 
@@ -1050,7 +1050,7 @@ Covers: R-STAGE-15 (E-STAGE-05, E-STAGE-01).
 
 **Min class.** E3 + E1.
 
-**Violation.** A row's exit or finding other than stated.
+**Violation.** A row's exit or finding other than stated; a traceback in place of the finding line on any value a check can observe.
 
 **Check.** "pass" = exit 0; "fail" = exit 1 with finding lines exactly {`expect_failed QA-ACME-01`} and first line `qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=<short(FH on disk)>`.
 
@@ -1062,7 +1062,7 @@ Covers: R-STAGE-15 (E-STAGE-05, E-STAGE-01).
 | matches `^20` | `20.5` | `120.00` |
 | visible | `120.00` | `""`, `"   "`, null |
 | absent | null | `120.00`, `""` |
-| count `3` | `3`, `03` | `3 items`, `+3`, ` 3`, `0_3`, `4`, null |
+| count `3` | `3`, `03` | `3 items`, `+3`, ` 3`, `0_3`, `4`, null, `²` (U+00B2), `٣` (U+0663) |
 
 - 22a every cell of the table as one row.
 - 22b observed = {`status`: `120.00`} for QA-ACME-01 (the right value under another check's read name) → fail.
@@ -1070,11 +1070,11 @@ Covers: R-STAGE-15 (E-STAGE-05, E-STAGE-01).
 - 22d mode one-expect-fail (observed 119.00, CF unchanged) → fail; the same file plus `"expect": {"kind": "equals", "read": "total", "value": "119.00"}` on that line → exit 1, finding lines exactly {`expect_failed QA-ACME-01`}, first line as in 22d-1.
 - 22e mode paid-in-full → exit 0 under CF's `contains Paid`; CF's QA-ACME-02 expect changed to `{kind = "equals", read = "status", value = "Paid"}` with the same driver mode → exit 1, finding lines exactly {`expect_failed QA-ACME-02`}.
 
-**B_f.** `C-STAGE-22.qa-ring1.json`: one row per table cell plus 22b–22e. Mutants: `re.fullmatch` for matches (`20\.0` on `120.00` fails); `int(v) == int(value)` with no digit test (`+3`, ` 3`, `0_3` pass); `bool(v)` for visible (`"   "` passes); `not v` for absent (`""` passes); expect read from the results line (22d's second row passes); the read name ignored (22b passes).
+**B_f.** `C-STAGE-22.qa-ring1.json`: one row per table cell plus 22b–22e. Mutants: `re.fullmatch` for matches (`20\.0` on `120.00` fails); `int(v) == int(value)` with no digit test (`+3`, ` 3`, `0_3`, `٣` pass; `²` raises, so QC prints a traceback, exits 1 and prints no ring line); a `v.isdigit()` guard before `int(v)` (`²` raises as above, `٣` passes); a `v.isdecimal()` guard before `int(v)` (`٣` passes); `bool(v)` for visible (`"   "` passes); `not v` for absent (`""` passes); expect read from the results line (22d's second row passes); the read name ignored (22b passes).
 
-**B_o.** Python's `int()` takes `" 3"`, `"+3"` and `"0_3"` as 3, so a count test built on it alone counts a label the page never showed as a number.
+**B_o.** Python's `int()` takes `" 3"`, `"+3"` and `"0_3"` as 3, so a count test built on it alone counts a label the page never showed as a number. `str.isdigit()` is true for `²` (U+00B2), which `int()` then rejects with a `ValueError`: a QC that guards with it dies on a page label instead of printing `expect_failed`. `str.isdecimal()` and `int()` both take the Arabic-Indic `٣` (U+0663) as 3, though it holds no ASCII digit.
 
-**Tautology notes.** Each row changes one value; readbacks hold v, so `observed_missing` stays silent and the finding comes from the kind rule alone. Digits outside ASCII stay unpinned.
+**Tautology notes.** Each row changes one value; readbacks hold v, so `observed_missing` stays silent and the finding comes from the kind rule alone. Digits outside ASCII fail by the Predicate's own words ("ASCII digits"); the spec's "decimal digits" leaves the wide ones open, so that half takes open question 10's default, while the crash half (`²`) holds under any reading, since R-STAGE-15 makes a failing expectation a finding and never a traceback.
 
 **Today.** Red: QC absent. Red-today pair: 22a.
 
@@ -1197,7 +1197,7 @@ Covers: R-STAGE-19 (E-STAGE-07).
 
 Covers: R-STAGE-18 (E-STAGE-06).
 
-**Predicate.** `QC --repo REPO --slug acme --prune` reads `run.json` in each `RUN(n)`, removes every run folder except the highest n (compared as numbers) per build id and every folder that an EJ path points into, keeps a folder with no readable `run.json`, touches nothing else, writes no row, and prints exactly `prune removed=<k> kept=<m>` LF with exit 0.
+**Predicate.** `QC --repo REPO --slug acme --prune` reads `run.json` in each `RUN(n)`, removes every run folder except the highest n (compared as numbers) per build id and every folder that an EJ path points into, keeps a folder with no readable `run.json` (a missing file, bytes that do not parse as JSON, an empty file, JSON that is not an object, or an object with no `build_id` key: each gives no build id, so no two such folders count as one build), touches nothing else, writes no row, and prints exactly `prune removed=<k> kept=<m>` LF with exit 0.
 
 **Scope.** PR3 = B1, the fake driver all-ran twice (RUN(1) and RUN(2), build `abcdef1234567890`, EJ pointing into RUN(2)), then the test writes `RUN(3)/run.json` = `{"build_id":"1234567"}` plus LF and `RUN(3)/QA-ACME-01.png`.
 
@@ -1212,9 +1212,10 @@ Covers: R-STAGE-18 (E-STAGE-06).
 - 27d folders `run-3` (build `1234567`, EJ pointing into it), `run-9` and `run-10` (both build `abcdef1234567890`) → exactly `prune removed=1 kept=2` LF; `run-10` stays, `run-9` goes.
 - 27e PR3 plus `RUN(4)` holding one png and no `run.json` → exactly `prune removed=1 kept=3` LF; RUN(4) stays.
 - 27e-bad PR3 plus `RUN(4)` holding one png and a `run.json` whose bytes are `not json` LF (they do not parse as JSON) → exactly `prune removed=1 kept=3` LF; RUN(4) stays, with exit 0. A prune that raises on the unreadable file reads red (a traceback, exit 1, no line, nothing removed) as does one that removes the folder (open question 8).
+- 27e-list, 27e-empty, 27e-nokey (open question 8): PR3 plus `RUN(4)` holding one png and a `run.json` of `[]` LF (27e-list) or of no bytes (27e-empty) → each exactly `prune removed=1 kept=3` LF; RUN(4) stays, exit 0, nothing outside the removed folder changes and the ledger keeps its bytes. 27e-nokey: PR3 plus `RUN(4)` and `RUN(5)`, each holding one png and a `run.json` of `{}` LF → exactly `prune removed=1 kept=4` LF; both folders stay (two folders with no build id make no one build, so the older of them is not "superseded").
 - 27f every row: the gate row count, and the sha256 of RJ, EJ, BJ, CF, MT (when present) and a stray `D/notes/x.txt`, equal their values before.
 
-**B_f.** `C-STAGE-27.qa-ring1.json`: rows 27a–27f and 27e-bad. Mutants: folders sorted as text (27d keeps `run-9`); EJ's folders not protected (27c removes RUN(1)); a folder with no `run.json` removed (27e); a prune that crashes on the missing file (27e); a folder with an unparsable `run.json` removed (27e-bad); a prune that crashes on the unparsable file (27e-bad); prune deleting `D/notes/` (27f).
+**B_f.** `C-STAGE-27.qa-ring1.json`: rows 27a–27f, 27e-bad, 27e-list, 27e-empty and 27e-nokey. Mutants: folders sorted as text (27d keeps `run-9`); EJ's folders not protected (27c removes RUN(1)); a folder with no `run.json` removed (27e); a prune that crashes on the missing file (27e); a folder with an unparsable `run.json` removed (27e-bad); a prune that crashes on the unparsable file (27e-bad); a folder whose `run.json` is `[]` removed, or a prune that raises on it (a list has no `build_id`; 27e-list); a folder whose `run.json` has no bytes removed (27e-empty); folders with no `build_id` grouped as one build, so RUN(4) goes and RUN(5) stays, or a prune that raises `KeyError` on them (27e-nokey); prune deleting `D/notes/` (27f).
 
 **B_o.** `sorted(os.listdir(...))` puts `run-10` before `run-9`, so "the last folder" names the older run and prune deletes the newest evidence.
 
@@ -2002,7 +2003,7 @@ Each row names a way a build could show green with the real work undone, and the
 
 ## 4 · Open questions
 
-Eight gaps the spec leaves. Each gets a recommended default; the claims use it where the row says so.
+Ten gaps the spec leaves. Each gets a recommended default; the claims use it where the row says so.
 
 1. **How does QO find the check file when `qa.checks` or `qa.config` names a custom path?** QO takes no path option. *Default:* QO reads the check file path from the stored input of the latest `staging` row that lies outside `.truth/qa/<slug>/` (the ledger stores the inputs sorted by path, so CF is not first when it sits under `docs/`), and the driver prompt names both custom paths. C-STAGE-38 pins what the workflow returns (`owner_list`) only; the route stays the build's choice.
 2. **Which `tier` values throw?** The spec names A, B and C. *Default:* any other value, including `a`, an empty string, `AB` and `D`, throws `pipeline: qa: tier ...` before any agent call. C-STAGE-37 (37e) follows it.
@@ -2011,8 +2012,9 @@ Eight gaps the spec leaves. Each gets a recommended default; the claims use it w
 5. **In which count does a `fail` line with finding `false_positive` fall in the audit's first line?** *Default:* in `false_positive` only, so each answered check counts once and `pass + fail + false_positive = answered`. A `fail` with a blank finding counts in `fail`. A `pass` with that finding counts the same way (the finding decides first). C-STAGE-33 (33b, 33c, 33j) pins it.
 6. **Does a non-string `commit`, `checks`, `config` or `tier` throw?** The spec names strings only (7 to 40 hex digits, a repo-relative path, `A`, `B` or `C`) and says nothing of a number or an array. *Default:* it throws `pipeline: qa: ...`: a number is no string of hex digits, and an array is no path and no tier, so each reads as the bad value the spec forbids (a value outside the named form). C-STAGE-37 pins one number (`1234567`) and one array per key, and for `checks` and `config` also `null`, `true` and one empty object, and for `tier` also `null` (a `null` throws too: it is no string, so it reads as a value outside the named form, never as an absent key that falls back to the default); the number row holds the weakest reading ("7 to 40 hex digits" could count the digits of a number, which loses leading zeros), so a spec owner who reads it so reverses that one row.
 7. **Does a `checks` path that only aliases SP, a design entry or a report count as "equal"? Does "the inspection report" cover the qa-checks inspection report?** The spec says "a path equal to the spec, a design entry or the inspection report" and says nothing of an alias; its own workflow compares every such path after `collapse` (`namesReport`, the `build_page` check, the `truth` arg; build-dashboard R-DASH-18 words it so). *Default:* equal means equal after PW collapses `.` and `..`, so `./docs/specs/acme-spec.md` throws; C-STAGE-37 pins the four alias rows. For the qa-checks inspection report (`docs/inspections/<slug>-qa-checks-inspection.md`) the spec names "the inspection report" once and PW's `REPORT` names the spec one only; *default:* a `checks` value equal to either report throws, but no row pins it (Scope) until the owner says which report the phrase means.
-8. **What does `--prune` do with a run folder whose `run.json` is missing or does not parse?** R-STAGE-18 reads the build id of each folder and says nothing of a folder where that read fails; the predicate of C-STAGE-27 ("keeps a folder with no readable `run.json`") is the claims' own reading. *Default:* the folder stays (a build id it cannot read gives no proof that a newer run of its build exists), counts in `kept`, and the call exits 0 with no traceback. C-STAGE-27 pins one missing file (27e) and one file that is not JSON (27e-bad); valid JSON with no `build_id`, an empty file and a non-object stay unpinned. A spec owner who prefers a refusal reverses those two rows.
+8. **What does `--prune` do with a run folder whose `run.json` is missing or does not parse?** R-STAGE-18 reads the build id of each folder and says nothing of a folder where that read fails; the predicate of C-STAGE-27 ("keeps a folder with no readable `run.json`") is the claims' own reading. *Default:* the folder stays (a build id it cannot read gives no proof that a newer run of its build exists), counts in `kept`, and the call exits 0 with no traceback. C-STAGE-27 pins one missing file (27e), one file that is not JSON (27e-bad), a list (27e-list), an empty file (27e-empty) and valid objects with no `build_id` in two folders (27e-nokey); the judge's round 1 showed that a prune which reads the key without a catch, or which groups the key-less folders as one build, loses evidence for good. A spec owner who prefers a refusal reverses those five rows.
 9. **Do upper-case hex digits in `commit` count as "hex digits"?** The spec says `7 to 40 hex digits` and says nothing of case; an upper-case commit (`ABCDEF1`) names the same git object. *Default, not signed by the owner:* the strict reading the Predicate and Formal already state, `^[0-9a-f]{7,40}$`: upper case throws `pipeline: qa: ...` before any call. C-STAGE-37 pins one row (37b, `ABCDEF1`) and the mutant `case-blind-commit`. A spec owner who accepts upper case reverses that one row and the Predicate and Formal regex together (or adds an `i` flag to both).
+10. **Does a `count` expect take digits outside ASCII (U+0663 and the like)?** R-STAGE-15 says `v` "is a string of decimal digits equal to `value` as integers"; the Unicode class "decimal digit" includes the Arabic-Indic `٣`, and Python's `int()` reads it as 3. C-STAGE-22's Predicate says "ASCII digits". *Default, not signed by the owner:* the strict reading, `[0-9]+` only, so `٣` fails with `expect_failed` (the row `22a-count-f8` pins it) and a `str.isdecimal()` guard reads red. The superscript `²` (U+00B2) is no decimal digit under either reading and `int()` rejects it, so a QC that crashes on it breaks R-STAGE-15 whatever the owner picks (row `22a-count-f7`). An owner who lets wide digits through reverses `22a-count-f8` only and keeps `22a-count-f7`.
 
 ---
 

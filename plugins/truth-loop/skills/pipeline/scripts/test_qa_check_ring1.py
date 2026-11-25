@@ -43,6 +43,7 @@ RUN1 = ".truth/qa/acme/staging/run-1"
 RUN2 = ".truth/qa/acme/staging/run-2"
 RUN3 = ".truth/qa/acme/staging/run-3"
 RUN4 = ".truth/qa/acme/staging/run-4"
+RUN5 = ".truth/qa/acme/staging/run-5"
 STAGING_DIR = ".truth/qa/acme/staging"
 MT_REL = ".truth/qa/acme/mike-test.jsonl"
 RING1_OK = "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=" + K.SHORT_FH
@@ -519,6 +520,8 @@ def test_c_stage_21_ring1_refuses_a_verdict_a_missing_header_another_build_or_dr
 # C-STAGE-22: ring 1 applies each check's own expect from the check file
 # ---------------------------------------------------------------------------------------------------------
 MISSING = "<key missing>"  # a table cell for a results line whose observed object has no `total` key
+SUP_TWO = "\u00b2"  # superscript two: str.isdigit() is True, int() raises ValueError (judge round 1, survivor 3)
+ARABIC_THREE = "\u0663"  # Arabic-Indic three: str.isdecimal() is True, int() gives 3, yet it is no ASCII digit (OQ10)
 EXPECT_01 = 'expect = {kind = "equals", read = "total", value = "120.00"}'
 FINDING_01 = "expect_failed QA-ACME-01"
 # The doc's table of claim 22: (kind, value, v that passes, v that fails); None is null.
@@ -529,7 +532,7 @@ T22 = [
     ("matches", "^20", ["20.5"], ["120.00"]),
     ("visible", None, ["120.00"], ["", "   ", None]),
     ("absent", None, [None], ["120.00", ""]),
-    ("count", "3", ["3", "03"], ["3 items", "+3", " 3", "0_3", "4", None]),
+    ("count", "3", ["3", "03"], ["3 items", "+3", " 3", "0_3", "4", None, SUP_TWO, ARABIC_THREE]),
 ]
 
 
@@ -576,6 +579,8 @@ def _c22():
     rows = []
     ok = lambda fhs: {"rc": 0, "out": _pass_line(fhs) + "\n"}
     bad = lambda fhs: {"rc": 1, "out": _fail_line(fhs) + "\n" + FINDING_01 + "\n"}
+    crash = {"rc": 1, "out": "", "err": "Traceback (most recent call last):\nValueError\n",
+             "fields": {"no_ring_line": True}}
     seen = {}
     for kind, value, passing, failing in T22:
         seen[kind] = seen.get(kind, 0) + 1
@@ -591,6 +596,16 @@ def _c22():
                     mut.append(("fullmatch-for-matches", bad(fhs)))
                 if kind == "count" and v in ("+3", " 3", "0_3"):
                     mut.append(("int-without-digit-test", ok(fhs)))
+                if kind == "count" and v == SUP_TWO:
+                    # int() with no digit test, and isdigit() before int(): the superscript passes the guard, int()
+                    # raises, and QC dies with a traceback (exit 1, no ring line, no finding line)
+                    mut.append(("int-without-digit-test", crash))
+                    mut.append(("isdigit-then-int", crash))
+                if kind == "count" and v == ARABIC_THREE:
+                    # int() with no digit test, isdigit() or isdecimal() before int(): all read U+0663 as 3, a match
+                    mut.append(("int-without-digit-test", ok(fhs)))
+                    mut.append(("isdigit-then-int", ok(fhs)))
+                    mut.append(("isdecimal-then-int", ok(fhs)))
                 if kind == "visible" and v == "   ":
                     mut.append(("visible-as-bool", ok(fhs)))
                 if kind == "absent" and v == "":
@@ -618,7 +633,8 @@ def _c22():
                           mut=[("contains-for-equals", {"rc": 0, "out": _pass_line(_fh_short_after(ops_e)) + "\n"})]))
     return P.scen("C-STAGE-22", LANE,
                   ["fullmatch-for-matches", "int-without-digit-test", "visible-as-bool", "absent-as-not-v",
-                   "expect-from-results-line", "read-name-ignored", "equals-as-contains", "contains-for-equals"], rows)
+                   "expect-from-results-line", "read-name-ignored", "equals-as-contains", "contains-for-equals",
+                   "isdigit-then-int", "isdecimal-then-int"], rows)
 
 
 SCEN["C-STAGE-22"] = _c22()
@@ -1156,6 +1172,26 @@ def _c27():
                      mut=[("no-run-json-folder-removed",
                            mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"])),
                           ("missing-run-json-crashes", crash(all4))]))
+    # 27e-list, 27e-empty, 27e-nokey (judge round 1, survivor 4; open question 8): a run.json that parses to a list, a
+    # file of no bytes, and valid objects with no build_id all give no readable build id, so the folder stays. `{}` in
+    # two folders must not read as one build (the older of the two would go).
+    all5 = all4 + ["run-5"]
+    kept4 = ["run-2", "run-3", "run-4"]
+    rows.append(P.RF("27e-list", act, exp("prune removed=1 kept=3\n", ["run-1"], kept4),
+                     setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", "[]\n"]],
+                     mut=[("non-object-run-json-folder-removed",
+                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"])),
+                          ("non-object-run-json-crashes", crash(all4))]))
+    rows.append(P.RF("27e-empty", act, exp("prune removed=1 kept=3\n", ["run-1"], kept4),
+                     setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", ""]],
+                     mut=[("empty-run-json-folder-removed",
+                           mobs("prune removed=2 kept=2\n", ["run-1", "run-4"], ["run-2", "run-3"]))]))
+    rows.append(P.RF("27e-nokey", act, exp("prune removed=1 kept=4\n", ["run-1"], kept4 + ["run-5"]),
+                     setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", "{}\n"],
+                                  ["png", RUN5 + "/QA-ACME-01.png"], ["wr", RUN5 + "/run.json", "{}\n"]],
+                     mut=[("no-build-id-grouped-as-one-build",
+                           mobs("prune removed=2 kept=3\n", ["run-1", "run-4"], ["run-2", "run-3", "run-5"])),
+                          ("no-build-id-key-error-crashes", crash(all5))]))
     rows.append(P.RF("27e-bad", act, exp("prune removed=1 kept=3\n", ["run-1"], ["run-2", "run-3", "run-4"]),
                      setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", "not json\n"]],
                      mut=[("unreadable-run-json-folder-removed",
@@ -1170,7 +1206,9 @@ def _c27():
     return P.scen("C-STAGE-27", LANE,
                   ["folders-sorted-as-text", "manifest-folders-not-protected", "no-run-json-folder-removed",
                    "deletes-d-notes", "unreadable-run-json-folder-removed", "missing-run-json-crashes",
-                   "unreadable-run-json-crashes", "row-written"], rows)
+                   "unreadable-run-json-crashes", "non-object-run-json-folder-removed", "non-object-run-json-crashes",
+                   "empty-run-json-folder-removed", "no-build-id-grouped-as-one-build",
+                   "no-build-id-key-error-crashes", "row-written"], rows)
 
 
 SCEN["C-STAGE-27"] = _c27()
