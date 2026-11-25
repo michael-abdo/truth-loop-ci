@@ -3196,6 +3196,126 @@ def test_claim_29_acts_prepare_in_the_docs_order_with_its_zones_and_compare_with
             _swap_back(undo)
 
 
+def _pk31(cid, answer):
+    """PICK(id, answer) of the doc's 0.3 table as `pick` keywords: that id's own check hash, every other word at its default."""
+    return {"cid": cid, "answer": answer, "chs": "@PIN:CH%d@" % (IDS.index(cid) + 1)}
+
+
+def _doc31_cases(text=None):
+    """Every case claim 31's Check lines name, read from the doc's words and nothing else: {letter: [(setup steps, `pick`
+    keywords)]} in the doc's order, and under "k" the letters 31k repeats with the one PICK step it adds. Each row runs
+    PICK(QA-ACME-01, pass) after S31 with only the change it names."""
+    scope = _doc_para(31, "Scope", text)
+    assert "S31 = G1, then PREP (LH from its last line)" in scope, scope
+    assert "Each row runs PICK(QA-ACME-01, pass) after S31 with only the change it names" in scope, scope
+    assert "the fake driver one-expect-fail, GS (a fail row)" in _doc_bullet(28, "b", text)
+    s31 = [["g1"], ["prep"]]
+
+    def failing(mode):
+        return s31 + [["driver", mode], ["gsx", "fail"]]
+
+    def line(letter):
+        return _doc_bullet(31, letter, text)
+
+    def flag(name, b):
+        return re.findall(r"`--%s ([^`]*)`" % name, b)
+
+    out = {}
+    b = line("a")
+    head = b.split("→")[0]
+    quoted = re.findall(r"`([^`]*)`", head)
+    assert quoted[0] == "--answer" and "`pass ` (a trailing space) and the empty string" in head, head
+    out["a"] = [(s31, {"answer": x}) for x in quoted[1:] + [""]]
+    b = line("b")
+    assert flag("answer", b) == ["fail"] and "with no `--note`, with `--note ''` and with `--note '   '`" in b, b
+    out["b"] = [(s31, {"answer": "fail", "note": n}) for n in [None] + re.findall(r"`--note '([^']*)'`", b)]
+    out["c"] = [(s31, {"cid": x}) for x in flag("id", line("c"))]
+    b = line("d")
+    assert "`--checks-sha256` = 64 zeros" in b and "the reword after S31, with the old FH in the argv" in b, b
+    out["d"] = [(s31, {"fh": ZEROS}), (s31 + [["cf", REWORD]], {})]
+    out["e"] = [(s31, {"chs": "@PIN:CH%d@" % (IDS.index(x) + 1)})
+                for x in re.findall(r"`--check-sha256` = CH\((QA-ACME-0\d)\)", line("e"))]
+    b = line("f")
+    assert "`--build-id abcdef1` (a prefix of BJ's build_id)" in b and K.BUILD_ID.startswith("abcdef1"), b
+    out["f"] = [(s31, {"build": x}) for x in flag("build-id", b)]
+    b = line("g")
+    assert "and GS (a fail row): PICK(QA-ACME-02, pass)" in b, b
+    out["g"] = [(failing(m), _pk31(i, a)) for m, i, a in
+                re.findall(r"the fake driver (\S+) and GS[^:]*: PICK\((QA-ACME-0\d), (\w+)\)", b)]
+    assert "`--list-sha256` = 64 zeros" in line("h")
+    out["h"] = [(s31, {"lh": ZEROS})]
+    b = line("i")
+    m1 = re.search(r"after S31, B2: `--build-id (\w+)`", b)
+    m2 = re.search(r"the fake driver (\S+) and GS: PICK\((QA-ACME-0\d), (\w+)\)", b)
+    assert m1 and m2 and "and the same with `--list-sha256` = 64 zeros" in b, b
+    third = _pk31(m2.group(2), m2.group(3))
+    out["i"] = [(s31 + [["b2"]], {"build": m1.group(1)}), (failing(m2.group(1)), third),
+                (failing(m2.group(1)), dict(third, lh=ZEROS))]
+    b = line("j")
+    assert "adjacent pairs, each argv holding both faults, print the earlier code: " in b, b
+    own, out["j"] = {"answer": "answer", "id": "cid", "build-id": "build"}, []
+    for clause in b.split("print the earlier code: ")[1].rstrip(".").split("; "):
+        body = clause.split(" → ")[0]
+        base = re.match(r"31([a-z])'s (first|second) setup", body)  # a pair that builds on one case of 31g or 31i
+        setup, kw = out[base.group(1)][("first", "second").index(base.group(2))] if base else (s31, {})
+        kw = dict(kw, **{own[f]: v for f, v in re.findall(r"--(answer|id|build-id) ([^\s`]+)", body)})
+        if "FH zeros" in body:
+            kw["fh"] = ZEROS
+        if "LH zeros" in body:
+            kw["lh"] = ZEROS
+        for x in re.findall(r"CH\((QA-ACME-0\d)\)", body):
+            kw["chs"] = "@PIN:CH%d@" % (IDS.index(x) + 1)
+        assert kw.get("answer") != "fail" or "with no note" in body, body  # the one pair that asks for a fail names no note
+        out["j"].append((setup, kw))
+    b = line("k")
+    assert "every row: exit 2, no `recorded` on stdout, MT still absent, QO's no-write snapshot unchanged." in b, b
+    m = re.search(r"Rows ((?:31[a-z](?:, | and )?)+) again after one PICK\((QA-ACME-0\d), (\w+)\): "
+                  r"MT keeps its one line byte for byte and its st_mtime_ns\.", b)
+    assert m, b
+    out["k"] = (re.findall(r"31([a-z])", m.group(1)), ["pick", m.group(2), m.group(3)])
+    return out
+
+
+def test_claim_31_rows_pin_the_docs_argv_setups_pairs_31k_repeat_and_refusal_fields():
+    """@claim C-STAGE-31
+    each stored row of 31a to 31j runs the setup and the argv the doc's Check line gives it, in the doc's order: the
+    six answers of 31a (`pass ` with its trailing space, the empty string), the three notes of 31b, the ids of 31c,
+    the hashes of 31d, 31e and 31h, the build ids of 31f, the two setups of 31g, the three cases of 31i and the eight
+    pairs of 31j with the two faults each clause names; every row expects exit 2, no `recorded` on stdout, MT still
+    absent and the no-write snapshot unchanged; the rows 31k names repeat their base row's argv after the one
+    PICK(QA-ACME-03, pass) and expect MT's one line, its bytes and its st_mtime_ns kept; the claim holds no row
+    beside those."""
+    cases = _doc31_cases()
+    again, step = cases.pop("k")
+    assert sorted(cases) == list("abcdefghij") and again and len(set(again)) == len(again), (sorted(cases), again)
+
+    def refusal(r, repeat):
+        code = (r["exp"].get("fields") or {}).get("code")
+        assert isinstance(code, str) and code, (r["name"], r["exp"])  # the code itself stands in the codes guard
+        fl = {"code": code, "mt_present": repeat}
+        if repeat:
+            fl.update({"mt_lines": 1, "mt_sha_unchanged": True, "mt_mtime_unchanged": True})
+        return {"exit": 2, "no_text": "recorded", "unchanged": True, "fields": fl}
+
+    base = []
+    for letter in "abcdefghij":
+        rows, want = _rows_of(31, letter), cases[letter]
+        assert want and len(rows) == len(want), (letter, [r["name"] for r in rows], len(want))
+        for r, (setup, kw) in zip(rows, want):
+            assert r["act"] == ["qox"] + pick(**kw), (r["name"], r["act"], kw)
+            assert r["setup"] == setup, (r["name"], r["setup"], setup)
+            assert r["exp"] == refusal(r, False), (r["name"], r["exp"])
+            if letter in again:
+                base.append(r)
+    assert [r["name"] for r in _rows_of(31, "k")] == ["31k-" + r["name"] for r in base], [r["name"] for r in base]
+    for r in base:
+        k = _row(31, "31k-" + r["name"])
+        assert k["act"] == r["act"] and k["setup"] == r["setup"] + [step], (k["name"], k["act"], k["setup"])
+        assert k["exp"] == refusal(r, True), (k["name"], k["exp"])
+    rows = SCEN[_claim(31)]["rows"]
+    assert len(rows) == sum(len(v) for v in cases.values()) + len(base), [r["name"] for r in rows]
+
+
 # @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
