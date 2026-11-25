@@ -278,12 +278,16 @@ for (let i = 0; i < args.units.length; i++) {
   const prior = {}
   while (true) {
     verdicts = []
-    for (const l of LENSES) {
+    // the lenses only read (the tests lens mutates in its own temp worktree), so they run at once; verdict order stays LENSES order
+    const lensResults = await Promise.all(LENSES.map(l => {
       const scoped = round > 0 && prior[l.id] ? rescope(round, fixCommits, prior[l.id]) : ''
-      const v = await agent(l.prompt(u, summary) + later + scoped, { label: `verify:${l.id}:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: VERDICT, model: l.model, effort: l.effort })
+      return agent(l.prompt(u, summary) + later + scoped, { label: `verify:${l.id}:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: VERDICT, model: l.model, effort: l.effort }).catch(() => null)
+    }))
+    LENSES.forEach((l, i) => {
+      const v = lensResults[i]
       verdicts.push(v || { passed: false, blocking: [{ file: '-', problem: `${l.id} reviewer returned nothing`, required_fix: 're-run the lens' }], minor: [], evidence: '' }) // fail closed
       if (v) prior[l.id] = v
-    }
+    })
     if (BLIND) {
       const scoped = round > 0 && prior.blind !== undefined ? rescope(round, fixCommits, prior.blind) : ''
       const v = await agent(blindPrompt(u, summary) + later + scoped, { label: `verify:blind:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'high' })

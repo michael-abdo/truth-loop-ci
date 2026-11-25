@@ -1,0 +1,511 @@
+{
+ "claim": "C-INFRA-11",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "--resume-only reports each proof's verdict and writes nothing: no adapter call, no spawn, the ledger bytes unchanged.",
+ "cases": {
+  "ro-after-t6": {
+   "what": "after a drive, --resume-only reports both proofs skipped, no call",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-after-edit": {
+   "what": "after an edit, --resume-only reports stale proofs and runs nothing",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "edit": "adapter"
+    },
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "stale",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "stale",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-mixed": {
+   "what": "one proof passed, one failed: --resume-only skips only the passing one and runs nothing",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "pass"
+     ],
+     [
+      "kill-shard",
+      "fail"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "pass",
+         "row": null,
+         "status": null,
+         "skipped": true
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "failed",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-no-ledger": {
+   "what": "no ledger: --resume-only writes nothing, the ledger stays absent",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-tier-c": {
+   "what": "--resume-only on a local runner: exit 0, proofs []",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "C",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:local",
+        "runner": "local",
+        "kind": "local"
+       },
+       "proofs": [],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-vacuous": {
+   "what": "--resume-only still stops on F\u2032",
+   "setup": {
+    "config_replace": [
+     [
+      "proof = [\"red-canary\", \"kill-shard\"]\n",
+      "proof = []\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "PROOF_VACUOUS: PROOF_VACUOUS",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-adapter-missing": {
+   "what": "--resume-only still stops on ADAPTER_MISSING",
+   "setup": {
+    "config_replace": [
+     [
+      "adapter = \"ci/adapter-a.py\"\n",
+      ""
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "ADAPTER_MISSING: runner-a",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [],
+       "rows": []
+      }
+     }
+    }
+   ]
+  },
+  "ro-bad-slug": {
+   "what": "--resume-only still refuses a bad slug",
+   "setup": {
+    "config_replace": [
+     [
+      "slug = \"acme\"\n",
+      "slug = \"-acme\"\n"
+     ]
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A",
+       "--resume-only"
+      ],
+      "expect": {
+       "exit": 2,
+       "proofs": null,
+       "fields": {
+        "slug": {
+         "any_of": [
+          null,
+          "-acme"
+         ]
+        },
+        "runner": {
+         "any_of": [
+          null,
+          "runner-a"
+         ]
+        },
+        "kind": {
+         "any_of": [
+          null,
+          "ci-hosted"
+         ]
+        },
+        "stage": {
+         "any_of": [
+          null,
+          "infra:runner-a"
+         ]
+        }
+       },
+       "token": "bad_slug"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "the flag ignored (a drive runs)": [
+   {
+    "name": "flag-ignored",
+    "rows": [
+     "ro-no-ledger",
+     "ro-after-edit"
+    ]
+   }
+  ],
+  "one skipped flag for the whole stage (the first proof's)": [
+   {
+    "name": "ro-stage-flag",
+    "rows": [
+     "ro-mixed"
+    ]
+   }
+  ],
+  "a failed proof counted as skipped": [
+   {
+    "name": "ro-failed-skips",
+    "rows": [
+     "ro-mixed"
+    ]
+   }
+  ],
+  "a state file written into the repo": [
+   {
+    "name": "ro-stray-write",
+    "rows": [
+     "ro-after-t6",
+     "ro-mixed"
+    ]
+   }
+  ]
+ }
+}

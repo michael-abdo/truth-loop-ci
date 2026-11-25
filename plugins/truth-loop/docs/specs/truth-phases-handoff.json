@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "truth-phases",
   "claims_path": "plugins/truth-loop/docs/specs/truth-phases-claims.md",
-  "claims_commit_sha": "707d901495229a4dd140547b265cf31b95d73e2a",
+  "claims_commit_sha": "5f963d032c990d14bbcaf6b4720e601b585f6809",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py",
   "test_files": [
     {
@@ -3232,11 +3232,11 @@
     "review": "sonnet",
     "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "707d901495229a4dd140547b265cf31b95d73e2a",
+  "tests_worktree_head": "5f963d032c990d14bbcaf6b4720e601b585f6809",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/truth-phases-claims-map.json",
-    "sha256": "222803e02c51087980c38a9276f243a13eb71b0df4a7b24d8990619d55a9fe4e",
-    "map_hash": "f4686df607254e5c9f0850bd887263507f892f3a0f1e7df0574da855fe56b52c",
+    "sha256": "243839c59caf36b31bee6e61a83137549bfcf2aeaa3a2001e4b4a03048cd6538",
+    "map_hash": "a8bedd0a842f0944c73b29a248b4e87f4dcd43f33daaf54b1396ad5b067f7f63",
     "counts": {
       "claims": 37,
       "claims_with_tests": 37,

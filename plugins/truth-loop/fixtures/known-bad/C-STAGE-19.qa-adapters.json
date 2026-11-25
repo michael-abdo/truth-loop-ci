@@ -1,0 +1,1302 @@
+{
+ "claim": "C-STAGE-19",
+ "lane": "qa-adapters",
+ "mutants": [
+  "default-folder-from-cwd",
+  "exists-instead-of-file-test",
+  "default-fixed-at-import",
+  "third-file-in-adp"
+ ],
+ "rows": [
+  {
+   "act": [
+    "adp",
+    "listing"
+   ],
+   "bad": [
+    {
+     "mutant": "third-file-in-adp",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "listing": [
+        "README.md",
+        "openclaw.md",
+        "fake.md"
+       ],
+       "two_regular_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "listing": [
+        "README.md",
+        "openclaw.md"
+       ],
+       "two_regular_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-listing",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "listing": [
+        "openclaw.md",
+        "README.md"
+       ],
+       "two_regular_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-two_regular_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "listing": [
+        "README.md",
+        "openclaw.md"
+       ],
+       "two_regular_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "listing": [
+      "README.md",
+      "openclaw.md"
+     ],
+     "two_regular_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "listing": [
+        "README.md",
+        "openclaw.md"
+       ],
+       "two_regular_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "19a",
+   "setup": []
+  },
+  {
+   "act": [
+    "qcx",
+    "tree",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": false,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 1
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclawx",
+       "bj_present": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-dv_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": true,
+       "dv_equals_oracle": false,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-first_ends_dv12",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": false,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver": "openclaw",
+     "bj_present": true,
+     "dv_equals_oracle": true,
+     "first_ends_dv12": true,
+     "rows_added": 0
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "openclaw",
+       "bj_present": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "19b",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "tree",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-shipped_without_fake",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0,
+       "shipped_without_fake": false
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0,
+     "shipped_without_fake": true
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19c",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcdecoy",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "default-folder-from-cwd",
+     "obs": {
+      "absent_ok": false,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 1,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-decoy_ready",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": false,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-path_starts_decoy",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": false,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-shipped_without_fake",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": false
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "decoy_ready": true,
+     "path_starts_decoy": true,
+     "rows_added": 0,
+     "shipped_without_fake": true
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "decoy_ready": true,
+       "path_starts_decoy": true,
+       "rows_added": 0,
+       "shipped_without_fake": true
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19d",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qccopy",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "default-fixed-at-import",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": null,
+       "bj_present": false,
+       "copy_has_fake": true,
+       "dv_equals_oracle": false,
+       "first_ends_dv12": false,
+       "rows_added": 0
+      },
+      "out": "no_driver fake\n",
+      "out_bytes": 15,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": false,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 1
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fakex",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-dv_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": false,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-first_ends_dv12",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": false,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-copy_has_fake",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": false,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver": "fake",
+     "bj_present": true,
+     "copy_has_fake": true,
+     "dv_equals_oracle": true,
+     "first_ends_dv12": true,
+     "rows_added": 0
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "copy_has_fake": true,
+       "dv_equals_oracle": true,
+       "first_ends_dv12": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "19e",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "none",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19f-nonesuch",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "driver = \"fake\"",
+       "driver = \"nonesuch\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "none",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "exists-instead-of-file-test",
+     "obs": {
+      "absent_ok": false,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "ghost_is_dir": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "ghost_is_dir": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "ghost_is_dir": true,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "ghost_is_dir": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "ghost_is_dir": true,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-ghost_is_dir",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "ghost_is_dir": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "ghost_is_dir": true,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "ghost_is_dir": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19f-ghost",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "driver = \"fake\"",
+       "driver = \"ghost\""
+      ]
+     ]
+    ],
+    [
+     "ghostdir"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "none",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/missing"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "missing_is_absent": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "missing_is_absent": true,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "missing_is_absent": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "missing_is_absent": true,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-missing_is_absent",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "missing_is_absent": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "missing_is_absent": true,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "missing_is_absent": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19f-missing",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "none",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "rows_added": 1
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_driver",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fakex",
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "bj_driver": "fake",
+     "bj_present": true,
+     "rows_added": 0
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_driver": "fake",
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "19f-control",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  }
+ ]
+}

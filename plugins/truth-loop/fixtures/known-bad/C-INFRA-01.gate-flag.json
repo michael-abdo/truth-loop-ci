@@ -1,0 +1,816 @@
+{
+ "claim": "C-INFRA-01",
+ "lane": "gate-flag",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "GP without --checker-name answers byte for byte as GP0 (git show a142b02, digest pinned) on twin repos, after the four masks only",
+ "placeholders": {
+  "@REPO@": "the twin REPO folder of the run (claims 0.2), filled by exact whole-token replace",
+  "@ADAPTER@": "the file ci/adapter-a.py inside that twin",
+  "@IDS@": "the ids file of the twin's template (the two widget test ids, one per line)",
+  "@C@": "the twin's commit 2 (git rev-parse HEAD)",
+  "@REPORT@": "a report file outside the twin whose first line reads verdict: pass",
+  "@H@": "the 0.1 input digest of the run's --input files, computed by the test right before the run",
+  "@S@": "the input stamp of those files, computed by the test right before the run",
+  "@OUT@": "the out folder of the twin's template (stub text only, never an argv)",
+  "@PY@": "the running interpreter (stub text only, never an argv)"
+ },
+ "cases": {
+  "01a": {
+   "why": "a checker run that passes: same answer, same row as GP0",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass",
+     "stage": "unit",
+     "slug": "acme"
+    },
+    "answer": {
+     "ok": true,
+     "skipped": false,
+     "status": "pass"
+    },
+    "spawned": true,
+    "checker_is_r2": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01b": {
+   "why": "a checker run whose checker exits 3: same fail row as GP0",
+   "setup": {
+    "template": "exit-3",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--",
+    "@ADAPTER@",
+    "run",
+    "--commit",
+    "@C@",
+    "--test-command",
+    "python3 tools/run-tests.py",
+    "--ids-file",
+    "@IDS@"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "checker": {
+     "exit": 3
+    },
+    "spawned": true,
+    "checker_is_r2": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01c": {
+   "why": "a resume skip: the latest unit row passed on the same inputs, so no row and no spawn",
+   "setup": {
+    "template": "yes",
+    "seed": [
+     "--repo",
+     "@REPO@",
+     "--slug",
+     "acme",
+     "--stage",
+     "unit",
+     "--input",
+     "src/widget.py",
+     "--",
+     "@ADAPTER@",
+     "canary",
+     "red-canary"
+    ],
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 0,
+    "answer": {
+     "ok": true,
+     "skipped": true
+    },
+    "checker": null,
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01d": {
+   "why": "--force over a passed row: a second row, as GP0 writes it",
+   "setup": {
+    "template": "yes",
+    "seed": [
+     "--repo",
+     "@REPO@",
+     "--slug",
+     "acme",
+     "--stage",
+     "unit",
+     "--input",
+     "src/widget.py",
+     "--",
+     "@ADAPTER@",
+     "canary",
+     "red-canary"
+    ],
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--force",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass"
+    },
+    "spawned": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01e": {
+   "why": "stage infra:runner-a with no flag: the name still comes from argv (adapter-a.py)",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "pass",
+     "stage": "infra:runner-a"
+    },
+    "spawned": true,
+    "checker_is_r2": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01f": {
+   "why": "--resume-only: the resume answer only, no row",
+   "setup": {
+    "template": "yes",
+    "seed": [
+     "--repo",
+     "@REPO@",
+     "--slug",
+     "acme",
+     "--stage",
+     "unit",
+     "--input",
+     "src/widget.py",
+     "--",
+     "@ADAPTER@",
+     "canary",
+     "red-canary"
+    ],
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--resume-only"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 0,
+    "answer": {
+     "ok": true,
+     "skipped": true,
+     "mode": "resume-only"
+    },
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01g": {
+   "why": "an inspection row: same answer and row as GP0",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit-inspection",
+    "--input",
+    "src/widget.py",
+    "--inspection",
+    "--model",
+    "acme-reader",
+    "--independent-of",
+    "acme-author",
+    "--status",
+    "pass",
+    "--report-file",
+    "@REPORT@",
+    "--expect-input-hash",
+    "@H@",
+    "--expect-input-stamp",
+    "@S@"
+   ],
+   "expect": {
+    "exit": 0,
+    "rows": 1,
+    "row": {
+     "checker": "inspection",
+     "status": "pass",
+     "stage": "unit-inspection",
+     "model": "acme-reader"
+    },
+    "spawned": false
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01h": {
+   "why": "--timeout 1 on a hanging checker: the same TIMEOUT fail row",
+   "setup": {
+    "template": "hang",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "unit",
+    "--input",
+    "src/widget.py",
+    "--timeout",
+    "1",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "report_starts": "TIMEOUT after 1s",
+    "checker": {
+     "exit": null
+    },
+    "spawned": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01i": {
+   "why": "--stage BAD: the same usage refusal",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "BAD",
+    "--input",
+    "src/widget.py",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false,
+    "last_line": "gate_phase.py: error: bad --stage: 'BAD'"
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01j": {
+   "why": "-h: GP0's help text, byte for byte",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "-h"
+   ],
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false,
+    "err_is_help": true
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01k": {
+   "why": "--checker x: an abbreviation must stay unrecognized, as GP0 has it",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--checker",
+    "x",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 2,
+    "rows": 0,
+    "stdout_empty": true,
+    "spawned": false,
+    "last_line": "gate_phase.py: error: unrecognized arguments: --checker x"
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "names-added"
+   ],
+   "today": "holds"
+  },
+  "01l": {
+   "why": "--checker-name red-canary after --: it belongs to the checker's argv and reaches it unchanged",
+   "setup": {
+    "template": "yes",
+    "seed": null,
+    "chmod": null
+   },
+   "argv": [
+    "--repo",
+    "@REPO@",
+    "--slug",
+    "acme",
+    "--stage",
+    "infra:runner-a",
+    "--input",
+    "ci/adapter-a.py",
+    "--input",
+    "ci/runner-a.yml",
+    "--",
+    "@ADAPTER@",
+    "canary",
+    "red-canary",
+    "--checker-name",
+    "red-canary"
+   ],
+   "expect": {
+    "exit": 1,
+    "rows": 1,
+    "row": {
+     "checker": "adapter-a.py",
+     "status": "fail"
+    },
+    "checker": {
+     "exit": 2
+    },
+    "spawned": true,
+    "adapter_argv": [
+     "canary",
+     "red-canary",
+     "--checker-name",
+     "red-canary"
+    ]
+   },
+   "must_read_red": [
+    "exit+1",
+    "stdout-byte",
+    "stderr-byte",
+    "jsonl-byte",
+    "stderr-flag",
+    "answer-key",
+    "row-checker",
+    "names-added"
+   ],
+   "today": "holds"
+  }
+ },
+ "mutants": [
+  {
+   "name": "USAGE gains the flag",
+   "id": "M01-usage",
+   "why": "the usage text names --checker-name, so every refusal and -h differ from GP0",
+   "rows": [
+    "01i",
+    "01j",
+    "01k"
+   ],
+   "problem_contains": "names --checker-name",
+   "edits": [
+    {
+     "find": " -- CHECKER [ARGS ...]\\n\"",
+     "replace": " [--checker-name N] -- CHECKER [ARGS ...]\\n\""
+    }
+   ]
+  },
+  {
+   "name": "a token starting --checker dropped with its value",
+   "id": "M01-prefix",
+   "why": "a token starting --checker gets taken (with its value) and the run goes on with the argv[0] name",
+   "rows": [
+    "01k"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "    try:\n        a = build_parser().parse_args(head)\n",
+     "replace": "    hits = [i for i, t in enumerate(head) if t.startswith(\"--checker\") and not t.startswith(\"--checker-name\")]\n    if hits:\n        head = head[:hits[0]] + head[hits[0] + 2:]\n    try:\n        a = build_parser().parse_args(head)\n"
+    }
+   ]
+  }
+ ],
+ "extra_mutants": [
+  {
+   "name": "argparse abbreviations on",
+   "id": "M01-abbrev",
+   "why": "--checker x becomes --checker-name x",
+   "rows": [
+    "01k"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "allow_abbrev=False",
+     "replace": "allow_abbrev=True"
+    }
+   ]
+  },
+  {
+   "name": "the help text names the flag",
+   "id": "M01-help",
+   "why": "-h differs from GP0",
+   "rows": [
+    "01j"
+   ],
+   "problem_contains": "names --checker-name",
+   "edits": [
+    {
+     "find": "answer the resume question; write nothing\\n\"\n",
+     "replace": "answer the resume question; write nothing\\n\"\n    \"  --checker-name N      name the proof row of an infra: checker run\\n\"\n"
+    }
+   ]
+  },
+  {
+   "name": "the name read from the flag only",
+   "id": "M01-name-flag-only",
+   "why": "with the flag absent the row gets no argv name",
+   "rows": [
+    "01a",
+    "01b",
+    "01d",
+    "01e"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n",
+     "replace": "        name = a.checker_name_flag\n"
+    }
+   ]
+  },
+  {
+   "name": "a new answer key",
+   "id": "M01-answer-key",
+   "why": "every answer gains checker_name",
+   "rows": [
+    "01a",
+    "01f",
+    "01g"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "        obj[\"pin\"] = None\n    obj.update(kw)\n",
+     "replace": "        obj[\"pin\"] = None\n    obj[\"checker_name\"] = None\n    obj.update(kw)\n"
+    }
+   ]
+  },
+  {
+   "name": "the resume skip lost without the flag",
+   "id": "M01-skip-lost",
+   "why": "a passed row no longer skips",
+   "rows": [
+    "01c"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "        if reply.get(\"skip\") and not a.force:\n",
+     "replace": "        if reply.get(\"skip\") and not a.force and a.checker_name_flag is not None:\n"
+    }
+   ]
+  },
+  {
+   "name": "the flag stolen from the checker's tail",
+   "id": "M01-tail-steal",
+   "why": "--checker-name after -- gets read and cut from the checker argv",
+   "rows": [
+    "01l"
+   ],
+   "problem_contains": "argv",
+   "edits": [
+    {
+     "find": "        code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)\n",
+     "replace": "        if a.checker_name_flag is None and \"--checker-name\" in tail[1:]:\n            k = tail.index(\"--checker-name\", 1)\n            a.checker_name_flag = tail[k + 1] if k + 1 < len(tail) else None\n            tail = tail[:k] + tail[k + 2:]\n        code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)\n"
+    }
+   ]
+  },
+  {
+   "name": "the timeout report reworded",
+   "id": "M01-timeout-report",
+   "why": "the fail row's report differs",
+   "rows": [
+    "01h"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "TIMEOUT after",
+     "replace": "TIMEOUT: after"
+    }
+   ]
+  },
+  {
+   "name": "an infra: stage names the row after its runner when the flag is absent",
+   "id": "M01-infra-stage-name",
+   "why": "01e: with no flag the row of stage infra:runner-a gets runner-a, not the argv name",
+   "rows": [
+    "01e"
+   ],
+   "problem_contains": "differs from GP0",
+   "edits": [
+    {
+     "find": "        name = a.checker_name_flag if a.checker_name_flag is not None else checker_name(tail)\n",
+     "replace": "        name = a.checker_name_flag if a.checker_name_flag is not None else (a.stage.split(\":\", 1)[1] if a.stage.startswith(\"infra:\") else checker_name(tail))\n"
+    }
+   ]
+  },
+  {
+   "name": "a stray file in the .truth folder",
+   "id": "M01-stray-file",
+   "why": "a run that gets past the argument checks leaves a new file next to the ledger",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01l"
+   ],
+   "problem_contains": ".truth/ names",
+   "edits": [
+    {
+     "find": "    st = {}\n    try:\n        return run(a, tail, repo, real_repo, st)\n",
+     "replace": "    st = {}\n    os.makedirs(os.path.join(repo, \".truth\"), exist_ok=True)\n    open(os.path.join(repo, \".truth\", \"seen\"), \"w\").close()\n    try:\n        return run(a, tail, repo, real_repo, st)\n"
+    }
+   ]
+  }
+ ],
+ "perturbations": {
+  "exit+1": "the exit code plus one",
+  "stdout-byte": "one byte added to stdout",
+  "stderr-byte": "one byte added to stderr",
+  "jsonl-byte": "one byte added to .truth/ledger.jsonl",
+  "stderr-flag": "stderr names --checker-name",
+  "answer-key": "the answer gains a key",
+  "row-checker": "the new row's checker set to red-canary",
+  "names-added": "a new file name under .truth/"
+ },
+ "masks": [
+  "the row field at (jsonl)",
+  "checker.seconds (stdout)",
+  "input_stamp (stdout)",
+  "the twin's repo path, replaced by @REPO@ (stdout, stderr, jsonl)"
+ ],
+ "pair": {
+  "row": "T2",
+  "argv": [
+   "--repo",
+   "@REPO@",
+   "--slug",
+   "acme",
+   "--checker-name",
+   "red-canary",
+   "--stage",
+   "infra:runner-a",
+   "--input",
+   "ci/adapter-a.py",
+   "--input",
+   "ci/runner-a.yml",
+   "--",
+   "@ADAPTER@",
+   "canary",
+   "red-canary"
+  ],
+  "why": "claims 0.6 T2: the flag on infra:runner-a writes a row with checker red-canary",
+  "today": "red",
+  "today_why": "GP0 refuses --checker-name (exit 2)"
+ }
+}

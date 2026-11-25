@@ -3,16 +3,19 @@
   C-STAGE-48  the staging and mike-test chips show state only, and the qa-checks stages list under other rows
 
 The live tests run the real chain: `qa_check.py`, `qa_owner.py`, `gate_phase.py`, the W-live run of
-`pipeline.workflow.js`, then `dashboard.py` on a copy of the starter page (DASHRUN of the doc). The page script runs in a
-small DOM double (node `vm`), so the chip spans and the page text are the ones a browser would paint. `dashboard.py` and the
-starter page are absent at base, so every live row reads RED today with a message that starts `no_dashboard:`; a missing
-`qa_check.py` or `qa_owner.py` reads RED the same way (`K.need`), never a skip.
+`pipeline.workflow.js`, then `dashboard.py` on a copy of the starter page (DASHRUN of the doc). `dashboard.py` and the starter
+page exist at base; the qa scripts do not, so every live row reads RED today on a missing qa script (`K.need`), never a skip. A
+missing `dashboard.py` or starter page reads RED the same way with `no_dashboard:`. The starter page holds no chip span in its
+bytes: its inline script builds each span from the data block. So "rendered" means the page copy's script run under the DOM double
+of `test_build_dashboard_page.py` (its `run_node`, one load; node absent reads red); the chip spans are read inside `#slug-table`
+and the `#other-rows` text is read the same way.
 
 The offline tests read the stored known-bad fixtures (fixtures/known-bad/C-STAGE-48.chips.json): the verdict says NO on every
 modelled mutant, every mutant the doc names has a stored sample, a verdict that accepts everything reads red, a patch that hits
 nothing reads as an error, the stored file equals the scenario. The self-tests prove the lane's own tools: the data-block
-reader, the DOM double, the W-live answer router, and a MODEL dashboard (a test double built inside the temp folder at run
-time, never the target) that the same live path says YES to and, with each planted fault, says NO to.
+reader, the page reader on the real starter, the W-live answer router, and a MODEL dashboard (a test double built inside the temp
+folder at run time) that the same live path says YES to and, with each planted fault, says NO to. The real `dashboard.py` and the
+real starter run on the same worlds as a control that reads YES today.
 
 Run:   nice -n 19 python3 -m pytest -q test_qa_dashboard_chips_lane.py -p no:cacheprovider --basetemp=<dir>
 Regen: python3 test_qa_dashboard_chips_lane.py --regen
@@ -30,6 +33,7 @@ import pytest
 
 import qa_kit as K
 import qa_proof as P
+import test_build_dashboard_page as DP  # the page test's DOM double route: run_node, parse_events, find_id (claim 48, Scope)
 from test_truth_gate_workflow import Stub, scenario  # noqa: E402  explicit names only, never a test function
 
 LANE = "chips"
@@ -55,7 +59,7 @@ STAGING_DIR = ".truth/qa/acme/staging"
 
 
 # ---------------------------------------------------------------------------------------------------------
-# The target tools: dashboard.py and its starter page (both absent at base). A missing one reads RED, never a skip.
+# The target tools: dashboard.py and its starter page (both exist at base). A missing one reads RED, never a skip.
 # ---------------------------------------------------------------------------------------------------------
 def _tree_root(tree=None):
     """The plugin root of the scripts tree under test (the scripts folder is <root>/skills/pipeline/scripts)."""
@@ -68,9 +72,9 @@ def _starter(tree=None):
 
 def need_dashboard(tree=None):
     assert os.path.isfile(K.script_path("dashboard.py", tree)), \
-        "no_dashboard: script missing: dashboard.py (absent at base; the build must add it)"
+        "no_dashboard: script missing: dashboard.py"
     assert os.path.isfile(_starter(tree)), \
-        "no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"
+        "no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html"
 
 
 def dashrun(w, tree=None):
@@ -99,7 +103,7 @@ def dashrun(w, tree=None):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Reading the page: the data block (lenient), and the DOM after the page script ran (a node `vm` double).
+# Reading the page: the data block (lenient), and the DOM after the page script ran (the page test's node `vm` double).
 # ---------------------------------------------------------------------------------------------------------
 def parse_block(page):
     """The JSON object between the two data markers (each once, in order); the script inside is found by regex."""
@@ -111,518 +115,27 @@ def parse_block(page):
     return json.loads(m.group(1))
 
 
-SHIM_JS = r'''"use strict";
-// A small DOM double for the dashboard page script (claims 0.13 of the dashboard lane): the page is parsed into a tree,
-// every classic inline script runs in a vm context, the lifecycle events fire, the timers flush, and the final tree prints
-// as JSON. A member the double lacks throws inside the script; the error lands in `errors` and the test FAILS on it.
-// Between steps the pending promise jobs run (one event-loop turn), so async page code finishes before the tree prints.
-// Limits, each loud and never quiet: no network (`fetch` stays undefined), no layout (sizes read 0), no implied end tags in the
-// HTML reader, no attribute handlers such as <body onload=...>, classic inline scripts only (a module runs as a classic one).
-const fs = require("fs");
-const vm = require("vm");
-const errors = [];
-const note = (e) => { errors.push(String(e && typeof e.message === "string" ? (e.name || "Error") + ": " + e.message : e)); };
-const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
-const ENT = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: "\u00a0" };
-function unent(s) {
-  return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (m, e) => {
-    if (e[0] === "#") {
-      const n = (e[1] === "x" || e[1] === "X") ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
-    }
-    return Object.prototype.hasOwnProperty.call(ENT, e) ? ENT[e] : m;
-  });
-}
-const escT = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const escA = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-
-class ET {
-  addEventListener(t, f) { if (!this._ls) this._ls = {}; (this._ls[t] = this._ls[t] || []).push(f); }
-  removeEventListener(t, f) { if (this._ls && this._ls[t]) this._ls[t] = this._ls[t].filter((g) => g !== f); }
-  dispatchEvent(ev) {
-    if (!ev.target) ev.target = this;
-    ev.currentTarget = this;
-    const fns = [];
-    const h = this["on" + ev.type];
-    if (typeof h === "function") fns.push(h);
-    for (const f of ((this._ls && this._ls[ev.type]) || []).slice()) fns.push(f);
-    for (const f of fns) {
-      try { if (typeof f === "function") f.call(this, ev); else if (f && typeof f.handleEvent === "function") f.handleEvent(ev); } catch (e) { note(e); }
-    }
-    const up = this.parentNode || (this === DOC ? WIN : null);
-    if (ev.bubbles && !ev._stop && up) up.dispatchEvent(ev);
-    return true;
-  }
-}
-class Node_ extends ET {
-  constructor() { super(); this.parentNode = null; this.childNodes = []; this.ownerDocument = null; }
-  get firstChild() { return this.childNodes[0] || null; }
-  get lastChild() { return this.childNodes[this.childNodes.length - 1] || null; }
-  get nextSibling() { const p = this.parentNode; return p ? (p.childNodes[p.childNodes.indexOf(this) + 1] || null) : null; }
-  get previousSibling() { const p = this.parentNode; if (!p) return null; const i = p.childNodes.indexOf(this); return i > 0 ? p.childNodes[i - 1] : null; }
-  get parentElement() { return this.parentNode && this.parentNode.nodeType === 1 ? this.parentNode : null; }
-  hasChildNodes() { return this.childNodes.length > 0; }
-  _detach() { const p = this.parentNode; if (p) { const i = p.childNodes.indexOf(this); if (i >= 0) p.childNodes.splice(i, 1); this.parentNode = null; } }
-  appendChild(n) { return this.insertBefore(n, null); }
-  insertBefore(n, ref) {
-    if (!n || typeof n.nodeType !== "number") throw new TypeError("insertBefore: not a node");
-    if (n.nodeType === 11) { for (const k of n.childNodes.slice()) this.insertBefore(k, ref); return n; }
-    if (ref && ref.parentNode !== this) throw new Error("insertBefore: reference is not a child");
-    n._detach(); n.parentNode = this;
-    this.childNodes.splice(ref ? this.childNodes.indexOf(ref) : this.childNodes.length, 0, n);
-    return n;
-  }
-  removeChild(n) { if (n.parentNode !== this) throw new Error("removeChild: not a child"); n._detach(); return n; }
-  replaceChild(n, old) { this.insertBefore(n, old); this.removeChild(old); return old; }
-  remove() { this._detach(); }
-  contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
-  append(...xs) { for (const x of xs) this.appendChild(x && typeof x === "object" ? x : mkText(String(x))); }
-  prepend(...xs) { const f = this.firstChild; for (const x of xs) this.insertBefore(x && typeof x === "object" ? x : mkText(String(x)), f); }
-  replaceChildren(...xs) { for (const c of this.childNodes.slice()) c._detach(); this.append(...xs); }
-  get isConnected() { for (let x = this; x; x = x.parentNode) if (x === DOC) return true; return false; }
-  after(...xs) { const p = this.parentNode; if (!p) return; let nx = this.nextSibling; while (nx && xs.includes(nx)) nx = nx.nextSibling; for (const x of xs) p.insertBefore(x && typeof x === "object" ? x : mkText(String(x)), nx); }
-  before(...xs) { const p = this.parentNode; if (!p) return; for (const x of xs) p.insertBefore(x && typeof x === "object" ? x : mkText(String(x)), this); }
-  replaceWith(...xs) { const p = this.parentNode; if (!p) return; let nx = this.nextSibling; while (nx && xs.includes(nx)) nx = nx.nextSibling; this._detach(); for (const x of xs) p.insertBefore(x && typeof x === "object" ? x : mkText(String(x)), nx); }
-}
-class TextN extends Node_ {
-  constructor(s) { super(); this.nodeType = 3; this.nodeName = "#text"; this.data = String(s); }
-  get textContent() { return this.data; } set textContent(v) { this.data = String(v); }
-  get nodeValue() { return this.data; } set nodeValue(v) { this.data = String(v); }
-  cloneNode() { return mkText(this.data); }
-}
-class Frag extends Node_ {
-  constructor() { super(); this.nodeType = 11; this.nodeName = "#document-fragment"; }
-  get textContent() { return this.childNodes.map((c) => c.textContent).join(""); }
-  get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
-  get childElementCount() { return this.children.length; }
-  get firstElementChild() { return this.children[0] || null; }
-  get lastElementChild() { const c = this.children; return c[c.length - 1] || null; }
-  cloneNode(deep) { const f = new Frag(); f.ownerDocument = DOC; if (deep) for (const c of this.childNodes) f.appendChild(c.cloneNode(true)); return f; }
-  querySelector(s) { return qsAll(this, s)[0] || null; }
-  querySelectorAll(s) { return qsAll(this, s); }
-}
-class El extends Node_ {
-  constructor(tag) { super(); this.nodeType = 1; this.localName = String(tag).toLowerCase(); this.tagName = this.localName.toUpperCase(); this.nodeName = this.tagName; this.attrs = {}; }
-  getAttribute(k) { k = String(k).toLowerCase(); return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
-  setAttribute(k, v) { this.attrs[String(k).toLowerCase()] = String(v); }
-  removeAttribute(k) { delete this.attrs[String(k).toLowerCase()]; }
-  hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, String(k).toLowerCase()); }
-  getAttributeNames() { return Object.keys(this.attrs); }
-  toggleAttribute(k, force) { const has = this.hasAttribute(k); const want = force === undefined ? !has : !!force; if (want && !has) this.setAttribute(k, ""); if (!want && has) this.removeAttribute(k); return want; }
-  get id() { return this.getAttribute("id") || ""; } set id(v) { this.setAttribute("id", v); }
-  get className() { return this.getAttribute("class") || ""; } set className(v) { this.setAttribute("class", v); }
-  get hidden() { return this.hasAttribute("hidden"); } set hidden(v) { this.toggleAttribute("hidden", !!v); }
-  get classList() {
-    const self = this;
-    const get = () => self.className.split(/\s+/).filter(Boolean);
-    const set = (a) => { self.className = a.join(" "); };
-    return {
-      add(...c) { const a = get(); for (const x of c) if (!a.includes(x)) a.push(x); set(a); },
-      remove(...c) { set(get().filter((x) => !c.includes(x))); },
-      contains(c) { return get().includes(c); },
-      toggle(c, f) { const h = get().includes(c); const w = f === undefined ? !h : !!f; if (w && !h) this.add(c); if (!w && h) this.remove(c); return w; },
-      item(i) { return get()[i] || null; },
-      forEach(f) { get().forEach(f); },
-      replace(a, b) { const l = get(); if (!l.includes(a)) return false; set(l.map((x) => (x === a ? b : x))); return true; },
-      [Symbol.iterator]() { return get()[Symbol.iterator](); },
-      get value() { return self.className; },
-      get length() { return get().length; },
-      toString() { return self.className; },
-    };
-  }
-  get dataset() {
-    const self = this;
-    const key = (p) => "data-" + String(p).replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
-    return new Proxy({}, {
-      get: (_, p) => (typeof p === "string" && self.hasAttribute(key(p))) ? self.getAttribute(key(p)) : undefined,
-      set: (_, p, v) => { self.setAttribute(key(p), v); return true; },
-      has: (_, p) => self.hasAttribute(key(p)),
-      deleteProperty: (_, p) => { self.removeAttribute(key(p)); return true; },
-      ownKeys: () => Object.keys(self.attrs).filter((k) => k.startsWith("data-")).map((k) => k.slice(5).replace(/-([a-z])/g, (m, c) => c.toUpperCase())),
-      getOwnPropertyDescriptor: (_, p) => ({ value: self.getAttribute(key(p)), enumerable: true, configurable: true, writable: true }),
-    });
-  }
-  get style() {
-    if (!this._style) this._style = { setProperty(k, v) { this[k] = v; }, getPropertyValue(k) { return this[k] || ""; }, removeProperty(k) { delete this[k]; } };
-    return this._style;
-  }
-  get children() { return this.childNodes.filter((c) => c.nodeType === 1); }
-  get childElementCount() { return this.children.length; }
-  get firstElementChild() { return this.children[0] || null; }
-  get lastElementChild() { const c = this.children; return c[c.length - 1] || null; }
-  get nextElementSibling() { let n = this.nextSibling; while (n && n.nodeType !== 1) n = n.nextSibling; return n; }
-  get previousElementSibling() { let n = this.previousSibling; while (n && n.nodeType !== 1) n = n.previousSibling; return n; }
-  get textContent() { return this.childNodes.map((c) => c.textContent).join(""); }
-  set textContent(v) { for (const c of this.childNodes.slice()) c._detach(); const s = v == null ? "" : String(v); if (s !== "") this.appendChild(mkText(s)); }
-  get innerText() { return this.textContent; } set innerText(v) { this.textContent = v; }
-  get content() { if (this.localName !== "template") return undefined; if (!this._content) { this._content = new Frag(); this._content.ownerDocument = DOC; } return this._content; }
-  get innerHTML() { return (this.localName === "template" ? this.content : this).childNodes.map(ser).join(""); }
-  set innerHTML(v) { const t = this.localName === "template" ? this.content : this; for (const c of t.childNodes.slice()) c._detach(); parseInto(String(v), t); }
-  get outerHTML() { return ser(this); }
-  cloneNode(deep) {
-    const e = mkEl(this.localName); e.attrs = Object.assign({}, this.attrs);
-    if (deep) {
-      for (const c of this.childNodes) e.appendChild(c.cloneNode(true));
-      if (this._content) for (const c of this._content.childNodes) e.content.appendChild(c.cloneNode(true));
-    }
-    return e;
-  }
-  querySelector(s) { return qsAll(this, s)[0] || null; }
-  querySelectorAll(s) { return qsAll(this, s); }
-  getElementsByTagName(t) { return all(this).filter((e) => t === "*" || e.localName === String(t).toLowerCase()); }
-  getElementsByClassName(c) { const w = String(c).split(/\s+/).filter(Boolean); return all(this).filter((e) => w.every((x) => e.classList.contains(x))); }
-  matches(s) { return matchesSel(this, s); }
-  closest(s) { for (let e = this; e && e.nodeType === 1; e = e.parentNode) if (matchesSel(e, s)) return e; return null; }
-  click() { this.dispatchEvent(new Ev("click", { bubbles: true })); }
-  focus() {} blur() {} scrollIntoView() {}
-  getBoundingClientRect() { return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
-  get attributes() { return Object.keys(this.attrs).map((k) => ({ name: k, value: this.attrs[k], nodeName: k, nodeValue: this.attrs[k] })); }
-  setAttributeNS(ns, k, v) { this.setAttribute(k, v); }
-  getAttributeNS(ns, k) { return this.getAttribute(k); }
-  removeAttributeNS(ns, k) { this.removeAttribute(k); }
-  _adj(pos, node) {
-    const p = String(pos).toLowerCase();
-    if (p === "beforebegin") { if (!this.parentNode) throw new Error("insertAdjacent: no parent"); this.parentNode.insertBefore(node, this); }
-    else if (p === "afterbegin") this.insertBefore(node, this.firstChild);
-    else if (p === "beforeend") this.appendChild(node);
-    else if (p === "afterend") { if (!this.parentNode) throw new Error("insertAdjacent: no parent"); this.parentNode.insertBefore(node, this.nextSibling); }
-    else throw new Error("insertAdjacent: bad position " + pos);
-    return node;
-  }
-  insertAdjacentHTML(pos, h) { const f = new Frag(); f.ownerDocument = DOC; parseInto(String(h), f); this._adj(pos, f); }
-  insertAdjacentElement(pos, e) { return this._adj(pos, e); }
-  insertAdjacentText(pos, s) { this._adj(pos, mkText(String(s))); }
-  get offsetParent() { return null; }
-  get scrollTop() { return this._st || 0; } set scrollTop(v) { this._st = Number(v) || 0; }
-  get scrollLeft() { return this._sl || 0; } set scrollLeft(v) { this._sl = Number(v) || 0; }
-}
-for (const k of ["offsetWidth", "offsetHeight", "offsetTop", "offsetLeft", "clientWidth", "clientHeight", "clientTop", "clientLeft", "scrollWidth", "scrollHeight"]) {
-  Object.defineProperty(El.prototype, k, { get() { return 0; } });
-}
-for (const k of ["disabled", "checked", "selected", "required", "readOnly", "open", "multiple", "autofocus"]) {
-  Object.defineProperty(El.prototype, k, { get() { return this.hasAttribute(k.toLowerCase()); }, set(v) { this.toggleAttribute(k.toLowerCase(), !!v); } });
-}
-for (const k of ["title", "href", "src", "type", "name", "value", "placeholder", "lang", "htmlFor", "role", "target", "rel", "alt", "colSpan"]) {
-  Object.defineProperty(El.prototype, k, {
-    get() { return this.getAttribute(k === "htmlFor" ? "for" : k.toLowerCase()) || ""; },
-    set(v) { this.setAttribute(k === "htmlFor" ? "for" : k.toLowerCase(), v); },
-  });
-}
-class Doc extends Node_ {
-  constructor() {
-    super(); this.nodeType = 9; this.nodeName = "#document"; this.readyState = "loading"; this.cookie = ""; this.currentScript = null;
-    this.visibilityState = "visible"; this.hidden = false; this.referrer = ""; this.characterSet = "UTF-8"; this.compatMode = "CSS1Compat";
-    this.contentType = "text/html"; this.URL = "about:blank";
-  }
-  get documentElement() { return all(this).find((e) => e.localName === "html") || null; }
-  get head() { return all(this).find((e) => e.localName === "head") || null; }
-  get body() { return all(this).find((e) => e.localName === "body") || all(this).find((e) => e.localName === "html") || null; }
-  get title() { const t = all(this).find((e) => e.localName === "title"); return t ? t.textContent : ""; }
-  set title(v) { const t = all(this).find((e) => e.localName === "title"); if (t) t.textContent = v; }
-  get defaultView() { return WIN; }
-  getElementById(id) { return all(this).find((e) => e.getAttribute("id") === String(id)) || null; }
-  querySelector(s) { return qsAll(this, s)[0] || null; }
-  querySelectorAll(s) { return qsAll(this, s); }
-  getElementsByTagName(t) { return all(this).filter((e) => t === "*" || e.localName === String(t).toLowerCase()); }
-  getElementsByClassName(c) { const w = String(c).split(/\s+/).filter(Boolean); return all(this).filter((e) => w.every((x) => e.classList.contains(x))); }
-  createElement(t) { return mkEl(String(t)); }
-  createTextNode(s) { return mkText(String(s)); }
-  createComment() { return mkText(""); }
-  createDocumentFragment() { const f = new Frag(); f.ownerDocument = this; return f; }
-  createElementNS(ns, t) { const e = mkEl(String(t)); e.namespaceURI = ns; return e; }
-  importNode(n, deep) { return n.cloneNode(!!deep); }
-  get scripts() { return all(this).filter((e) => e.localName === "script"); }
-  get activeElement() { return this.body; }
-  get location() { return WIN.location; }
-  hasFocus() { return true; }
-}
-const DOC = new Doc();
-DOC.ownerDocument = DOC;
-function mkEl(tag) { const e = new El(tag); e.ownerDocument = DOC; return e; }
-function mkText(s) { const x = new TextN(s); x.ownerDocument = DOC; return x; }
-function all(root) { const out = []; (function w(n) { for (const c of n.childNodes) { if (c.nodeType === 1) { out.push(c); w(c); } } })(root); return out; }
-function ser(n) {
-  if (n.nodeType === 3) { const p = n.parentNode; return (p && (p.localName === "script" || p.localName === "style")) ? n.data : escT(n.data); }
-  if (n.nodeType !== 1) return "";
-  let s = "<" + n.localName;
-  for (const k of Object.keys(n.attrs)) s += " " + k + "=\"" + escA(n.attrs[k]) + "\"";
-  s += ">";
-  if (VOID.has(n.localName)) return s;
-  return s + (n._content ? n._content.childNodes : n.childNodes).map(ser).join("") + "</" + n.localName + ">";
-}
-
-// ---- the HTML reader: tags, attributes, comments, raw-text script and style, void tags; no implied end tags
-function parseInto(src, root) {
-  const stack = [root];
-  const top = () => stack[stack.length - 1];
-  const n = src.length;
-  const openRe = /<([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/y;
-  const closeRe = /<\/([a-zA-Z][a-zA-Z0-9:-]*)\s*>/y;
-  const attrRe = /([^\s=\/"'>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
-  let i = 0;
-  while (i < n) {
-    if (src[i] !== "<") { let j = src.indexOf("<", i); if (j < 0) j = n; top().appendChild(mkText(unent(src.slice(i, j)))); i = j; continue; }
-    if (src.startsWith("<!--", i)) { const j = src.indexOf("-->", i + 4); i = j < 0 ? n : j + 3; continue; }
-    if (src[i + 1] === "!" || src[i + 1] === "?") { const j = src.indexOf(">", i); i = j < 0 ? n : j + 1; continue; }
-    closeRe.lastIndex = i;
-    let m = closeRe.exec(src);
-    if (m) {
-      const t = m[1].toLowerCase();
-      for (let k = stack.length - 1; k > 0; k--) { if (stack[k].localName === t) { stack.length = k; break; } }
-      i = closeRe.lastIndex; continue;
-    }
-    openRe.lastIndex = i;
-    m = openRe.exec(src);
-    if (!m) { top().appendChild(mkText("<")); i++; continue; }
-    const tag = m[1].toLowerCase();
-    const selfClose = /\/\s*$/.test(m[2]);
-    const body = selfClose ? m[2].replace(/\/\s*$/, "") : m[2];
-    const el = mkEl(tag);
-    attrRe.lastIndex = 0;
-    let a;
-    while ((a = attrRe.exec(body))) { el.attrs[a[1].toLowerCase()] = unent(a[2] !== undefined ? a[2] : (a[3] !== undefined ? a[3] : (a[4] !== undefined ? a[4] : ""))); }
-    top().appendChild(el);
-    i = openRe.lastIndex;
-    if (tag === "script" || tag === "style") {
-      const rest = src.slice(i);
-      const mm = new RegExp("</" + tag + "\\s*>", "i").exec(rest);
-      const raw = mm ? rest.slice(0, mm.index) : rest;
-      if (raw) el.appendChild(mkText(raw));
-      i = mm ? i + mm.index + mm[0].length : n;
-      continue;
-    }
-    if (!selfClose && !VOID.has(tag)) stack.push(el);
-  }
-  // a template keeps its children in `.content`, out of the tree: selectors, ids and the printed tree never see them
-  for (const t of all(root)) {
-    if (t.localName === "template" && t.childNodes.length) { const c = t.content; for (const k of t.childNodes.slice()) c.appendChild(k); }
-  }
-}
-
-// ---- selectors: tag, *, #id, .class, [attr op value], :first-child :last-child :only-child :root :empty :not(...),
-// :nth-child :nth-last-child :nth-of-type (odd, even, k, An+B), :first-of-type :last-of-type, and the
-// descendant, child, adjacent and sibling combinators, comma lists. Anything else throws, so a limit fails the test.
-function readIdent(s, i) { let j = i; while (j < s.length && /[-_a-zA-Z0-9]/.test(s[j])) j++; if (j === i) throw new Error("unsupported selector near: " + s.slice(i)); return { v: s.slice(i, j), i: j }; }
-function parseAttr(t) {
-  const m = /^\s*([^\s~|^$*=\]]+)\s*(?:([~|^$*]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+)))?\s*$/.exec(t);
-  if (!m) throw new Error("unsupported attribute selector: " + t);
-  return { name: m[1].toLowerCase(), op: m[2] || null, val: m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : m[5]) };
-}
-function splitTop(s) {
-  const out = []; let d = 0, cur = "";
-  for (const ch of s) {
-    if (ch === "(" || ch === "[") d++;
-    if (ch === ")" || ch === "]") d--;
-    if (ch === "," && d === 0) { out.push(cur); cur = ""; } else cur += ch;
-  }
-  out.push(cur);
-  return out;
-}
-const PSEUDOS = new Set(["first-child", "last-child", "only-child", "root", "empty", "not", "nth-child", "nth-last-child", "nth-of-type", "first-of-type", "last-of-type"]);
-function parseComplex(s) {
-  const seq = []; let i = 0, comb = " ";
-  while (i < s.length) {
-    while (s[i] === " ") i++;
-    if (i >= s.length) break;
-    if (s[i] === ">" || s[i] === "+" || s[i] === "~") { comb = s[i]; i++; while (s[i] === " ") i++; }
-    const c = { comb, tag: null, id: null, classes: [], attrs: [], pseudos: [] };
-    comb = " ";
-    let any = false;
-    for (;;) {
-      const ch = s[i];
-      if (ch === "*") { c.tag = "*"; i++; any = true; }
-      else if (ch === "#") { const m = readIdent(s, i + 1); c.id = m.v; i = m.i; any = true; }
-      else if (ch === ".") { const m = readIdent(s, i + 1); c.classes.push(m.v); i = m.i; any = true; }
-      else if (ch === "[") { const j = s.indexOf("]", i); if (j < 0) throw new Error("bad selector: " + s); c.attrs.push(parseAttr(s.slice(i + 1, j))); i = j + 1; any = true; }
-      else if (ch === ":") {
-        i++; if (s[i] === ":") i++;
-        const m = readIdent(s, i); i = m.i;
-        let arg = null;
-        if (s[i] === "(") { let d = 1, j = i + 1; while (j < s.length && d) { if (s[j] === "(") d++; else if (s[j] === ")") d--; j++; } arg = s.slice(i + 1, j - 1); i = j; }
-        // an unsupported pseudo-class throws when the selector is read, so the limit shows even when no element could match
-        if (!PSEUDOS.has(m.v)) throw new Error("unsupported pseudo-class :" + m.v);
-        if (m.v === "not") parseSel(arg);
-        if (m.v.indexOf("nth-") === 0) nth(arg, 1);
-        c.pseudos.push({ name: m.v, arg }); any = true;
-      }
-      else if (ch !== undefined && /[-_a-zA-Z]/.test(ch)) { const m = readIdent(s, i); c.tag = m.v.toLowerCase(); i = m.i; any = true; }
-      else break;
-    }
-    if (!any) throw new Error("unsupported selector: " + s);
-    seq.push(c);
-  }
-  if (!seq.length) throw new Error("empty selector");
-  return seq;
-}
-const SELS = new Map();
-function parseSel(str) { const k = String(str); if (!SELS.has(k)) SELS.set(k, splitTop(k.trim()).map((p) => parseComplex(p.trim()))); return SELS.get(k); }
-function nth(arg, idx) {  // idx counts from 1; the argument reads odd, even, k or An+B; anything else throws
-  const a = String(arg).replace(/\s+/g, "").toLowerCase();
-  if (a === "odd") return idx % 2 === 1;
-  if (a === "even") return idx % 2 === 0;
-  let m = /^([+-]?\d+)$/.exec(a);
-  if (m) return idx === parseInt(m[1], 10);
-  m = /^([+-]?\d*)n([+-]\d+)?$/.exec(a);
-  if (!m) throw new Error("unsupported nth argument: " + arg);
-  const A = (m[1] === "" || m[1] === "+") ? 1 : (m[1] === "-" ? -1 : parseInt(m[1], 10));
-  const B = m[2] ? parseInt(m[2], 10) : 0;
-  if (A === 0) return idx === B;
-  const q = (idx - B) / A;
-  return Number.isInteger(q) && q >= 0;
-}
-function mc(el, c) {
-  if (c.tag && c.tag !== "*" && el.localName !== c.tag) return false;
-  if (c.id && el.getAttribute("id") !== c.id) return false;
-  for (const k of c.classes) if (!el.classList.contains(k)) return false;
-  for (const a of c.attrs) {
-    const v = el.getAttribute(a.name);
-    if (v === null) return false;
-    if (a.op === null) continue;
-    if (a.op === "=" && v !== a.val) return false;
-    if (a.op === "^=" && !v.startsWith(a.val)) return false;
-    if (a.op === "$=" && !v.endsWith(a.val)) return false;
-    if (a.op === "*=" && !v.includes(a.val)) return false;
-    if (a.op === "~=" && !v.split(/\s+/).includes(a.val)) return false;
-    if (a.op === "|=" && !(v === a.val || v.startsWith(a.val + "-"))) return false;
-  }
-  for (const p of c.pseudos) {
-    const sib = el.parentNode ? el.parentNode.childNodes.filter((x) => x.nodeType === 1) : [el];
-    if (p.name === "first-child") { if (sib[0] !== el) return false; }
-    else if (p.name === "last-child") { if (sib[sib.length - 1] !== el) return false; }
-    else if (p.name === "nth-child") { if (!nth(p.arg, sib.indexOf(el) + 1)) return false; }
-    else if (p.name === "nth-last-child") { if (!nth(p.arg, sib.length - sib.indexOf(el))) return false; }
-    else if (p.name === "only-child") { if (sib.length !== 1) return false; }
-    else if (p.name === "root") { if (el !== DOC.documentElement) return false; }
-    else if (p.name === "first-of-type" || p.name === "last-of-type" || p.name === "nth-of-type") {
-      const same = sib.filter((x) => x.localName === el.localName); const k = same.indexOf(el) + 1;
-      if (p.name === "first-of-type" && k !== 1) return false;
-      if (p.name === "last-of-type" && k !== same.length) return false;
-      if (p.name === "nth-of-type" && !nth(p.arg, k)) return false;
-    }
-    else if (p.name === "not") { if (matchesSel(el, p.arg)) return false; }
-    else if (p.name === "empty") { if (el.childNodes.length) return false; }
-    else throw new Error("unsupported pseudo-class :" + p.name);
-  }
-  return true;
-}
-function prevEl(e) { let p = e.previousSibling; while (p && p.nodeType !== 1) p = p.previousSibling; return p; }
-function mcx(el, seq, k) {
-  const c = seq[k];
-  if (!mc(el, c)) return false;
-  if (k === 0) return true;
-  if (c.comb === ">") return !!el.parentElement && mcx(el.parentElement, seq, k - 1);
-  if (c.comb === "+") { const p = prevEl(el); return !!p && mcx(p, seq, k - 1); }
-  if (c.comb === "~") { for (let p = prevEl(el); p; p = prevEl(p)) if (mcx(p, seq, k - 1)) return true; return false; }
-  for (let p = el.parentElement; p; p = p.parentElement) if (mcx(p, seq, k - 1)) return true;
-  return false;
-}
-function matchesSel(el, sel) { return parseSel(sel).some((seq) => mcx(el, seq, seq.length - 1)); }
-function qsAll(root, sel) { const ps = parseSel(sel); return all(root).filter((e) => ps.some((seq) => mcx(e, seq, seq.length - 1))); }
-
-// ---- the window, the storage, the timers
-const store = () => {
-  const m = new Map();
-  return { getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); },
-           clear: () => m.clear(), key: (i) => [...m.keys()][i] || null, get length() { return m.size; } };
-};
-const timers = []; let tseq = 0, vnow = 0;
-class Ev {
-  constructor(type, init) { this.type = type; this.bubbles = false; this.defaultPrevented = false; Object.assign(this, init || {}); }
-  preventDefault() { this.defaultPrevented = true; } stopPropagation() { this._stop = true; } stopImmediatePropagation() { this._stop = true; }
-}
-class Obs { constructor() {} observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } }
-const WIN = Object.assign(new ET(), {
-  document: DOC, localStorage: store(), sessionStorage: store(),
-  console: new Proxy({}, { get: () => () => {} }),
-  location: { href: "about:blank", hash: "", search: "", pathname: "/", origin: "null", host: "", hostname: "", protocol: "about:" },
-  navigator: { userAgent: "dom-double", language: "en" }, history: { replaceState() {}, pushState() {} },
-  matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
-  getComputedStyle: () => ({ getPropertyValue: () => "" }),
-  setTimeout: (f, d, ...a) => { const id = ++tseq; timers.push({ id, f, a, t: vnow + (Number(d) || 0) }); return id; },
-  clearTimeout: (id) => { const i = timers.findIndex((x) => x.id === id); if (i >= 0) timers.splice(i, 1); },
-  setInterval: () => ++tseq, clearInterval() {},
-  requestAnimationFrame: (f) => WIN.setTimeout(f, 16), cancelAnimationFrame: (id) => WIN.clearTimeout(id),
-  Node: Node_, Element: El, HTMLElement: El, Text: TextN, Event: Ev, CustomEvent: Ev,
-  URL, URLSearchParams, TextEncoder, TextDecoder, structuredClone, queueMicrotask,
-  scrollTo() {}, scroll() {}, scrollBy() {}, alert() {}, confirm: () => false, prompt: () => null, open: () => null, print() {}, focus() {}, blur() {}, close() {},
-  getSelection: () => ({ toString: () => "", removeAllRanges() {}, addRange() {}, rangeCount: 0 }),
-  innerWidth: 1024, innerHeight: 768, outerWidth: 1024, outerHeight: 768, devicePixelRatio: 1, scrollX: 0, scrollY: 0, pageXOffset: 0, pageYOffset: 0,
-  performance: { now: () => vnow, mark() {}, measure() {} },
-  requestIdleCallback: (f) => WIN.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 50 }), 1), cancelIdleCallback: (id) => WIN.clearTimeout(id),
-  MutationObserver: Obs, IntersectionObserver: Obs, ResizeObserver: Obs,
-  atob: (s) => Buffer.from(String(s), "base64").toString("latin1"), btoa: (s) => Buffer.from(String(s), "latin1").toString("base64"),
-  AbortController, CSS: { supports: () => false, escape: (s) => String(s).replace(/[^-_a-zA-Z0-9]/g, (c) => "\\" + c) },
-});
-WIN.window = WIN; WIN.self = WIN; WIN.parent = WIN; WIN.top = WIN; WIN.frames = WIN;
-Object.assign(Node_, { ELEMENT_NODE: 1, TEXT_NODE: 3, DOCUMENT_NODE: 9, DOCUMENT_FRAGMENT_NODE: 11 });
-
-const html = fs.readFileSync(process.argv[2], "utf8");
-parseInto(html, DOC);
-const ctx = vm.createContext(WIN);
-const tick = () => new Promise((r) => setImmediate(r));  // the page's pending promise jobs run before the next step
-process.on("unhandledRejection", (e) => note(e));
-async function main() {
-  for (const s of all(DOC).filter((e) => e.localName === "script")) {
-    const ty = (s.getAttribute("type") || "").trim().toLowerCase();
-    if (ty !== "" && ty !== "text/javascript" && ty !== "application/javascript" && ty !== "module") continue;
-    if (s.hasAttribute("src")) continue;
-    DOC.currentScript = s;
-    try { vm.runInContext(s.textContent, ctx, { filename: "page-script", timeout: 5000 }); } catch (e) { note(e); }
-    DOC.currentScript = null;
-    await tick();
-  }
-  DOC.readyState = "interactive";
-  DOC.dispatchEvent(new Ev("readystatechange"));
-  DOC.dispatchEvent(new Ev("DOMContentLoaded", { bubbles: true }));
-  await tick();
-  DOC.readyState = "complete";
-  DOC.dispatchEvent(new Ev("readystatechange"));
-  WIN.dispatchEvent(new Ev("load"));
-  await tick();
-  for (let k = 0; k < 2000 && timers.length; k++) {
-    timers.sort((a, b) => a.t - b.t || a.id - b.id);
-    const x = timers.shift(); vnow = Math.max(vnow, x.t);
-    try { x.f(...x.a); } catch (e) { note(e); }
-    await tick();
-  }
-  await tick();
-}
-function js(n) {
-  if (n.nodeType === 3) return { x: n.data };
-  if (n.nodeType === 1) return { t: n.localName, a: Object.assign({}, n.attrs), c: n.childNodes.map(js).filter(Boolean) };
-  return null;
-}
-function out() { process.stdout.write(JSON.stringify({ errors, tree: { t: "#document", a: {}, c: DOC.childNodes.map(js).filter(Boolean) } })); }
-main().then(out, (e) => { note(e); out(); });
-'''
+def lane_tree(kids):
+    """The page test's tree (nodes [fid, tag, [[name, value], ...], kids], kids holding strings) as this lane's nodes:
+    an element is {t, a, c}, a text node is {x}."""
+    out = []
+    for k in kids:
+        if isinstance(k, str):
+            out.append({"x": k})
+        else:
+            out.append({"t": k[1], "a": {n: v for n, v in k[2]}, "c": lane_tree(k[3])})
+    return out
 
 
-def run_page_raw(w, page, shim_text=None):
-    """Run the DOM double on a page: (exit code, parsed output or None, the raw result). No assertion here.
-    `shim_text` = a planted copy of the double (the self-tests of the double only)."""
-    shim = os.path.join(w.tmp, "dom_shim.js")
-    with open(shim, "w", encoding="utf-8") as f:
-        f.write(SHIM_JS if shim_text is None else shim_text)
-    src = os.path.join(w.tmp, "page.html")
-    with open(src, "wb") as f:
-        f.write(page)
-    node = shutil.which("node")
-    assert node, "node absent from PATH: red, never a skip"
-    r = K.run_cmd([node, shim, src], w.cwd, w.env(), timeout=60)
-    try:
-        out = json.loads(r.out) if r.rc == 0 else None
-    except ValueError:
-        out = None
-    return r.rc, out, r
-
-
-def run_page(w, page, shim_text=None):
-    """Run the page script in the DOM double. Returns the final tree. A script error (a member the double lacks, or
-    a real bug of the page) FAILS here, so a limit of the double never turns into a quiet pass."""
-    rc, out, r = run_page_raw(w, page, shim_text)
-    assert rc == 0 and out is not None, "the DOM double failed (exit %s): %s" % (rc, (r.err or r.out)[-600:])
-    assert not out["errors"], "the page script threw: %s" % "; ".join(out["errors"])[:900]
-    return out["tree"]
+def run_page(w, page):
+    """Run the page's own inline script under the DOM double of `test_build_dashboard_page.py` (`run_node`, one load) and
+    return the final tree in this lane's form. A node that is absent, a double that fails, or a script that throws FAILS here
+    (red, never a skip), so a limit of the double never turns into a quiet pass."""
+    res = DP.run_node(w.tmp, {"events": DP.parse_events(page), "mode": "w", "plan": ["load"], "seed": {}, "timeout": DP.NODE_MS})
+    assert res.get("fatal") is None, "the DOM double could not run the page: %s" % res.get("fatal")
+    step = res["steps"][0]
+    assert not step["errors"], "the page script threw: %s" % "; ".join(str(e) for e in step["errors"])[:900]
+    return {"t": "#document", "a": {}, "c": lane_tree(step["tree"])}
 
 
 def walk(node):
@@ -631,17 +144,6 @@ def walk(node):
         yield node
         for c in node["c"]:
             yield from walk(c)
-
-
-def texts_and_attrs(node):
-    """Every string a tree holds: text nodes (scripts included) and attribute values."""
-    if "x" in node:
-        yield node["x"]
-        return
-    for v in node["a"].values():
-        yield v
-    for c in node["c"]:
-        yield from texts_and_attrs(c)
 
 
 def text_of(node, skip=True):
@@ -657,11 +159,17 @@ def collapse(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+def by_id(tree, ident):
+    """The first element with this id, or None (the route of `find_id` in the page test)."""
+    return next((n for n in walk(tree) if n["a"].get("id") == ident), None)
+
+
 def chip_spans(tree):
-    """{phase: [[data-status, text], ...]} of the chip spans, inside #slug-table when the page has one."""
-    scope = next((n for n in walk(tree) if n["a"].get("id") == "slug-table"), tree)
+    """{phase: [[data-status, text], ...]} of the spans with class `chip` and a `data-chip-phase`, read inside #slug-table only.
+    A page without #slug-table reads as no chip at all (the row then says so)."""
+    scope = by_id(tree, "slug-table")
     out = {}
-    for n in walk(scope):
+    for n in (walk(scope) if scope is not None else ()):
         a = n["a"]
         if n["t"] == "span" and "chip" in a.get("class", "").split() and "data-chip-phase" in a:
             out.setdefault(a["data-chip-phase"], []).append([a.get("data-status"), collapse(text_of(n))])
@@ -673,16 +181,33 @@ def chip_phases(tree):
     return sorted({n["a"]["data-chip-phase"] for n in walk(tree) if "data-chip-phase" in n["a"]})
 
 
+def other_text(tree):
+    """The text content of the rendered #other-rows, or None when the page has none."""
+    return text_by_id(tree, "other-rows")
+
+
 def page_words(tree):
-    """The two stage names, found in the rendered page text (script and style left out: the data block sits in one)."""
-    t = collapse(text_of(tree))
-    return {"qa-checks": re.search(r"qa-checks(?!-inspection)", t) is not None,
-            "qa-checks-inspection": "qa-checks-inspection" in t}
+    """Which of the two stage names the rendered #other-rows names (an item of its `, `-joined list; `qa-checks` never matches
+    inside `qa-checks-inspection`)."""
+    items = [x.strip() for x in (other_text(tree) or "").split(",")]
+    return {n: n in items for n in OTHER}
+
+
+def text_by_id(tree, ident):
+    """The collapsed text content of the element with this id, or None when the page has none."""
+    n = by_id(tree, ident)
+    return None if n is None else collapse(text_of(n))
+
+
+def rendered_text(tree):
+    """The rendered text of #slug-table and #other-rows (the two places 48b searches for a check id)."""
+    return collapse(" ".join(text_by_id(tree, i) or "" for i in ("slug-table", "other-rows")))
 
 
 def snap_of(w, page, slug="acme"):
-    """One observation of a page: the data-block entries of both chips, the chip spans, other_rows, the two words, the
-    check-id scan (static bytes plus the final tree), and every chip phase the page paints."""
+    """One observation of a page: the data-block entries of both chips, the chip spans read inside #slug-table,
+    other_rows, the text of the rendered #other-rows and the two words it names, the check-id scan (the page bytes, plus the
+    rendered text of #slug-table and #other-rows), and every chip phase the page paints."""
     blk = parse_block(page)
     tree = run_page(w, page)
     row = next((s for s in blk.get("slugs", []) if s.get("slug") == slug), None)
@@ -691,8 +216,9 @@ def snap_of(w, page, slug="acme"):
     ob = {"block": {ph: (row.get("phases") or {}).get(ph) for ph in CHIPS},
           "spans": {ph: sp.get(ph, []) for ph in CHIPS},
           "other_rows": blk.get("other_rows"),
+          "other_text": other_text(tree),
           "words": page_words(tree),
-          "qa_id": b"QA-ACME-" in page or any("QA-ACME-" in s for s in texts_and_attrs(tree)),
+          "qa_id": b"QA-ACME-" in page or "QA-ACME-" in rendered_text(tree),
           "chip_phases": chip_phases(tree)}
     return ob
 
@@ -924,7 +450,7 @@ def text_problems(ph, text):
 
 def judge_chips(exp, obs):
     """Problem strings for one observation against one expectation (empty = the claim holds). exp keys: chips {phase:
-    {color, reason_has?, reason_under?}}, no_qa_id, other_has, other_lacks, words_has, words_lacks, no_chip_for, form_all, all_four."""
+    {color, reason_has?, reason_only?}}, no_qa_id, other_has, other_lacks, words_has, words_lacks, other_text_is, no_chip_for, form_all, all_four."""
     out = []
     for ph, want in sorted((exp.get("chips") or {}).items()):
         e = (obs.get("block") or {}).get(ph)
@@ -947,8 +473,14 @@ def judge_chips(exp, obs):
             reason = e["reason"] if isinstance(e["reason"], str) else ""
             if "reason_has" in want and want["reason_has"] not in reason:
                 out.append("%s: reason %r does not name %s" % (ph, e["reason"], want["reason_has"]))
-            if "reason_under" in want and not re.search(re.escape(want["reason_under"]) + r"[^\s/]+", reason):
-                out.append("%s: reason %r names no path under %s" % (ph, e["reason"], want["reason_under"]))
+            if "reason_only" in want:
+                named = [t for t in re.findall(r"[^\s,;:()'\"]+", reason) if "/" in t or t.endswith((".json", ".jsonl", ".toml", ".md"))]
+                mine = [t for t in named if t == want["reason_only"] or t == want["reason_only"].rsplit("/", 1)[-1]]
+                others = [t for t in named if t not in mine]
+                if not mine:
+                    out.append("%s: reason %r does not name %s" % (ph, e["reason"], want["reason_only"]))
+                if others:
+                    out.append("%s: reason %r names a path besides %s: %r" % (ph, e["reason"], want["reason_only"], others))
         spans = (obs.get("spans") or {}).get(ph) or []
         if not spans:
             out.append("%s: the page paints no chip span" % ph)
@@ -972,10 +504,12 @@ def judge_chips(exp, obs):
     words = obs.get("words") or {}
     for n in exp.get("words_has", []):
         if not words.get(n):
-            out.append("the page text outside the data block lacks %r" % n)
+            out.append("the rendered #other-rows lacks %r (it reads %r)" % (n, obs.get("other_text")))
     for n in exp.get("words_lacks", []):
         if words.get(n):
-            out.append("the page text outside the data block names %r" % n)
+            out.append("the rendered #other-rows names %r" % n)
+    if "other_text_is" in exp and obs.get("other_text") != exp["other_text_is"]:
+        out.append("the rendered #other-rows reads %r, want %r" % (obs.get("other_text"), exp["other_text_is"]))
     for n in exp.get("no_chip_for", []):
         if n in (obs.get("chip_phases") or []):
             out.append("a span bears data-chip-phase %r" % n)
@@ -1014,8 +548,10 @@ def mk_chip(color, reason=None, text=None):
 
 def mk_obs(stg=("green", None), mt=("grey", None), other=(), words=(), qa_id=False, extra=()):
     block = {"staging": mk_chip(*stg), "mike-test": mk_chip(*mt)}
+    named = [n for n in OTHER if n in words]
     return {"block": block, "spans": {p: [[e["color"], e["text"]]] for p, e in block.items()},
-            "other_rows": sorted(other), "words": {n: (n in words) for n in OTHER}, "qa_id": qa_id,
+            "other_rows": sorted(other), "other_text": ", ".join(named) if named else "none",
+            "words": {n: (n in words) for n in OTHER}, "qa_id": qa_id,
             "chip_phases": sorted(set(PHASES) | set(extra))}
 
 
@@ -1075,7 +611,7 @@ def row(name, exp, goods, bad):
 
 MUTANTS = ["text-count-passed", "text-count-failed", "text-blocked-count", "text-false-positive", "skip-rehash",
            "mike-test-from-staging", "span-only-count", "qa-checks-chip", "qa-checks-row-hidden", "report-false-positive",
-           "pw-staging-without-ej", "pw-inputs-other-order", "pw-mike-test-without-mt", "b_o-count-12"]
+           "pw-staging-without-ej", "pw-mike-test-without-mt", "b_o-count-12"]
 
 
 def _c48():
@@ -1118,10 +654,13 @@ def _c48():
         row("48d-ii", A("staging", reason_has=RJ_PATH), amber(chg(RJ_PATH)), [skip, parse]),
         row("48d-iii", A("staging", reason_has=EJ_PATH), amber(chg(EJ_PATH)), [
             skip, ("pw-staging-without-ej", g), parse]),
-        row("48d-iv", A("staging", reason_has=RJ_PATH), amber(mis(RJ_PATH)), [
-            skip, ("pw-inputs-other-order", amber(mis(EJ_PATH)))]),
-        row("48d-iv-weak", A("staging", reason_under=STAGING_DIR + "/"), [amber(mis(EJ_PATH)), amber(mis(RJ_PATH))], [
-            skip, parse]),
+        row("48d-iv", A("staging", reason_only=EJ_PATH), amber(mis(EJ_PATH)), [
+            skip, ("pw-staging-without-ej", amber(mis(RJ_PATH))),
+            ("mech-reason-names-both-paths", amber(mis(EJ_PATH) + "; " + mis(RJ_PATH))),
+            ("mech-reason-names-no-path", amber("inputs not parsed")),
+            ("mech-reason-names-other-path", amber(mis(CF_PATH))),
+            ("mech-reason-names-other-slug", amber(mis(".truth/qa/other/staging/evidence.json"))),
+            ("mech-reason-empty", edit(amber(mis(EJ_PATH)), lambda o: o["block"]["staging"].update(reason=None, text="stale")))]),
         row("48e-green", {"chips": {"mike-test": {"color": "green"}, "staging": {"color": "green"}}},
             mk_obs(stg=("green", None), mt=("green", None)), [
             ("mech-mike-test-not-run", g), ("mech-staging-grey", mk_obs(stg=("grey", None), mt=("green", None)))]),
@@ -1139,10 +678,13 @@ def _c48():
             ("mech-qa-checks-inspection-chip", mk_obs(other=OTHER, words=OTHER, extra=("qa-checks-inspection",))),
             ("mech-staging-in-other-rows", mk_obs(other=OTHER + ("staging",), words=OTHER)),
             ("mech-words-missing-from-page", mk_obs(other=OTHER)),
+            ("mech-rendered-list-lacks-one-word", mk_obs(other=OTHER, words=("qa-checks",))),
             ("mech-other-rows-missing", edit(mk_obs(other=OTHER, words=OTHER), lambda o: o.update(other_rows=None)))]),
-        row("48f-d12", {"other_lacks": list(OTHER), "words_lacks": list(OTHER)}, mk_obs(), [
+        row("48f-d12", {"other_lacks": list(OTHER), "words_lacks": list(OTHER), "other_text_is": "none"}, mk_obs(), [
             ("mech-phantom-qa-row", mk_obs(other=("qa-checks",), words=("qa-checks",))),
-            ("mech-phantom-qa-inspection-word", mk_obs(words=("qa-checks-inspection",)))]),
+            ("mech-phantom-qa-inspection-word", mk_obs(words=("qa-checks-inspection",))),
+            ("mech-other-rows-reads-empty-not-none", edit(mk_obs(), lambda o: o.update(other_text=""))),
+            ("mech-other-rows-missing-from-the-page", edit(mk_obs(), lambda o: o.update(other_text=None)))]),
         row("48g-blocked", {"chips": {"staging": {"color": "red"}}}, mk_obs(stg=("red", None)), [
             ("text-blocked-count", edit(mk_obs(stg=("red", None)), set_text("staging", "blocked 1"))),
             ("text-blocked-line", edit(mk_obs(stg=("red", None)), set_text("staging", "failed: blocked QA-ACME-02")))]),
@@ -1430,21 +972,13 @@ def test_c_stage_48d_iii_one_byte_in_the_evidence_file_turns_staging_amber(mk):
     verdict("48d-iii", stored("dw-b", lambda: mk_dw_b(mk)).val("iii"))
 
 
-def test_c_stage_48d_iv_removed_staging_folder_names_the_first_missing_path_results_json(mk):
+def test_c_stage_48d_iv_removed_staging_folder_names_exactly_one_path_evidence_json(mk):
     """@claim C-STAGE-48 48d (iv), exactly as the doc writes it: the folder D/staging/ removed (a clone with no evidence) ->
-    staging amber, text starts with `stale`, the reason names `the first missing path in S4 order`,
-    .truth/qa/acme/staging/results.json. NOTE: gate_phase stores inputs sorted ascending by path and R-DASH-04 tests the stored
-    paths in that order, so evidence.json sorts first: the doc's S4 order and the spec's stored order disagree here. The weaker
-    sibling below pins what both readings share."""
+    staging amber, text starts with `stale`, the reason names exactly one path, the first missing one in the order the ledger
+    stores the inputs (sorted by path), .truth/qa/acme/staging/evidence.json, and not .truth/qa/acme/staging/results.json
+    (both are gone; evidence.json sorts before results.json)."""
     guard(owner=True, dw=True)
     verdict("48d-iv", stored("dw-b", lambda: mk_dw_b(mk)).val("iv"))
-
-
-def test_c_stage_48d_iv_weak_removed_staging_folder_turns_staging_amber_naming_a_staging_path(mk):
-    """@claim C-STAGE-48 48d (iv), the part both readings share: the folder D/staging/ removed -> staging amber, text starts
-    with `stale`, the reason names a path under .truth/qa/acme/staging/ (results.json or evidence.json)."""
-    guard(owner=True, dw=True)
-    verdict("48d-iv-weak", stored("dw-b", lambda: mk_dw_b(mk)).val("iv"))
 
 
 def test_c_stage_48e_passed_pick_row_makes_mike_test_green_with_staging_green(mk):
@@ -1469,15 +1003,15 @@ def test_c_stage_48e_failed_pick_makes_mike_test_red_with_text_failed(mk):
 
 def test_c_stage_48f_qa_checks_stages_list_under_other_rows_and_color_no_chip(mk):
     """@claim C-STAGE-48 48f: DW after call 1 -> other_rows holds qa-checks and qa-checks-inspection and neither staging nor
-    mike-test; the page text outside the data region names both words; no span bears data-chip-phase qa-checks or
+    mike-test; the rendered #other-rows text names both words; no rendered span bears data-chip-phase qa-checks or
     qa-checks-inspection."""
     guard(owner=True, dw=True)
     verdict("48f-dw", stored("dw-a", lambda: mk_dw_a(mk)).val("call1"))
 
 
 def test_c_stage_48f_without_qa_checks_rows_nothing_on_the_page_names_them(mk):
-    """@claim C-STAGE-48 48f: D12 (no qa-checks rows) -> other_rows holds neither word and the page text outside the data region
-    names neither."""
+    """@claim C-STAGE-48 48f: D12 (no qa-checks rows) -> other_rows holds neither word and the rendered #other-rows text reads
+    `none`, so the rendered page names neither."""
     guard()
     verdict("48f-d12", stored("d12", lambda: mk_d12(mk)))
 
@@ -1512,10 +1046,10 @@ def test_c_stage_48g_every_chip_in_every_case_holds_state_only_and_staging_takes
 
 
 # ---------------------------------------------------------------------------------------------------------
-# The MODEL dashboard (self-tests only, never the target). `dashboard.py` and its starter page are absent at base, so the
-# lane proves its OWN live path (DASHRUN, the DOM double, the page reader, the verdict) on a small double built inside the
-# temp folder at run time: the double follows R-DASH-04 and claim 48 and reads YES on every row; each planted fault reads NO.
-# The same code path serves the real tool once it exists (QA_TREE points the live rows at a planted copy of the real tree).
+# The MODEL dashboard (self-tests only, never the target). The qa scripts are absent at base, so the real chain cannot run
+# end to end; the lane proves its OWN live path (DASHRUN, the DOM double, the page reader, the verdict) on a small double built
+# inside the temp folder at run time: the double follows R-DASH-04 and claim 48 and reads YES on every row; each planted fault
+# reads NO. The same code path serves the real tool (the control class below runs it on the real dashboard.py and starter).
 # ---------------------------------------------------------------------------------------------------------
 MODEL_DASH = r'''import argparse
 import hashlib
@@ -1583,7 +1117,7 @@ def main():
         color, reason = judge(a.repo, row)
         phases[ph] = {"color": color, "state": STATE[color], "reason": reason, "text": chip_text(ph, color, reason, row)}
     other = sorted({st for (_slug, st) in rows if st not in TABLE and not st.startswith("infra:")})
-    data = {"schema": 1, "ledger_time": "", "phases": TABLE, "combined": "grey", "other_rows": other,
+    data = {"schema": 1, "ledger_time": "", "phases": TABLE, "combined": {}, "other_rows": other,
             "slugs": [{"slug": a.slug, "phases": phases, "rings": {}}]}
     page = os.path.join(a.repo, a.page)
     with open(page, "rb") as f:
@@ -1607,40 +1141,40 @@ MODEL_PAGE = r'''<!doctype html>
 </head>
 <body>
 <h1>Build dashboard</h1>
-<ul id="other-rows"></ul>
-<table id="slug-table"><tbody></tbody></table>
+<div class="scroll"><div id="slug-table"></div></div>
+<p id="other-rows">none</p>
+<div id="legend"></div>
 <!-- build-dashboard:data:begin -->
 <script type="application/json" id="build-data">{}</script>
 <!-- build-dashboard:data:end -->
 <script>
 (function () {
   var data = JSON.parse(document.getElementById("build-data").textContent);
-  var body = document.querySelector("#slug-table tbody");
+  var host = document.getElementById("slug-table");
+  var table = document.createElement("table");
   (data.slugs || []).forEach(function (s) {
     var tr = document.createElement("tr");
-    var th = document.createElement("th");
+    var th = document.createElement("td");
     th.textContent = s.slug;
     tr.appendChild(th);
+    var td = document.createElement("td");
     (data.phases || []).forEach(function (ph) {
       var e = (s.phases || {})[ph];
       if (!e) { return; }
-      var td = document.createElement("td");
       var chip = document.createElement("span");
       chip.className = "chip";
       chip.setAttribute("data-status", e.color);
       chip.setAttribute("data-chip-phase", ph);
       chip.textContent = e.text;
       td.appendChild(chip);
-      tr.appendChild(td);
     });
-    body.appendChild(tr);
+    tr.appendChild(td);
+    table.appendChild(tr);
   });
-  var list = document.getElementById("other-rows");
-  (data.other_rows || []).forEach(function (n) {
-    var li = document.createElement("li");
-    li.textContent = n;
-    list.appendChild(li);
-  });
+  host.appendChild(table);
+  var other = document.getElementById("other-rows");
+  var list = data.other_rows || [];
+  other.textContent = list.length ? list.join(", ") : "none";
 })();
 </script>
 </body>
@@ -1663,9 +1197,9 @@ FAULTS = {
     "qa-checks-chip": ("dash", '"dashboard-lint", "trail"]', '"dashboard-lint", "trail", "qa-checks"]'),
     "span-only-count": ("page", "chip.textContent = e.text;", 'chip.textContent = e.text + (e.color === "green" ? " 12/12" : "");'),
 }
-# a variant is a correct way to build the double that differs from the control: the reason lists EVERY stored input that
-# changed or went missing (a generic dashboard cannot know the spec order S4 of the staging inputs, and the ledger stores them
-# sorted by path), so a row that names the first missing input in S4 order reads YES on it.
+# a variant is another way to build the double that differs from the control: the reason lists EVERY stored input that changed
+# or went missing. Row 48d(iv) wants exactly one path (the first missing one in stored order), so it reads NO on this variant
+# there and YES on every other row.
 VARIANTS = {
     "lists-every-input": ("dash", '''    for ent in stored:
         full = os.path.join(repo, ent["path"])
@@ -1771,12 +1305,12 @@ def _dw(base):
 
 
 MODEL_WORLDS["dw"] = _dw
-# the qa-side fault "the staging gate call lists the inputs in another order" (B_f pw-inputs-other-order): same files, reverse order
-MODEL_WORLDS["pw-order"] = lambda base: _staging(base, inputs=[EJ_PATH, RJ_PATH, BJ_PATH, CF_PATH])
+# the qa-side fault "the staging gate call leaves out `--input EJ`" with the staging folder removed (B_f: (iv) names results.json)
+MODEL_WORLDS["pw-no-ej-removed"] = _after(MODEL_WORLDS["pw-no-ej"], lambda w: shutil.rmtree(w.p(STAGING_DIR)))
 
 # (model row, claim row it feeds): the control reads YES on every one
 MODEL_ROWS = [("fresh", "48a-grey"), ("d12", "48a"), ("fail", "48b"), ("same-bytes", "48c-control"), ("bj", "48c"),
-              ("cf", "48d-i"), ("rj", "48d-ii"), ("ej", "48d-iii"), ("removed", "48d-iv-weak"), ("mt-green", "48e-green"),
+              ("cf", "48d-i"), ("rj", "48d-ii"), ("ej", "48d-iii"), ("removed", "48d-iv"), ("mt-green", "48e-green"),
               ("mt-edit", "48e-mt"), ("mt-red", "48e-red"), ("dw", "48f-dw"), ("d12", "48f-d12"), ("fail", "48g-blocked"),
               ("fp", "48g-fp")]
 # (planted fault, model world, claim row): the fault reads NO
@@ -1785,7 +1319,7 @@ FAULT_ROWS = [("text-count-passed", "d12", "48a"), ("b_o-count-12", "d12", "48a"
               ("text-blocked-count", "fail", "48g-blocked"), ("skip-rehash", "bj", "48c"),
               ("text-false-positive", "fp", "48g-fp"), ("report-false-positive", "fp", "48g-fp"),
               ("qa-checks-chip", "dw", "48f-dw"), ("qa-checks-row-hidden", "dw", "48f-dw"),
-              (None, "pw-no-ej", "48d-iii"), (None, "pw-no-mt", "48e-mt")]
+              (None, "pw-no-ej", "48d-iii"), (None, "pw-no-ej-removed", "48d-iv"), (None, "pw-no-mt", "48e-mt")]
 
 
 @pytest.fixture(scope="module")
@@ -1825,205 +1359,9 @@ def test_selftest_the_model_control_reads_yes_on_one_row(mworld, mtree):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Self-tests of the DOM double. Every expected string below comes from the HTML and DOM standards (what a browser prints),
-# never from the double. Each load-bearing behavior also carries a planted fault of the double (DOM_MUTANTS): the same page
-# run on the faulted double must NOT read as expected, so these checks can say NO.
-# ---------------------------------------------------------------------------------------------------------
-OUT_JS = 'var o=document.getElementById("out");function out(s){o.textContent=o.textContent?o.textContent+","+s:s;}'
-
-
-def dom_page(script, body=""):
-    return ('<!doctype html><html><head><meta charset="utf-8"><title>t</title></head><body><div id="out"></div>'
-            "<script>" + OUT_JS + "</script>" + body + "<script>" + script + "</script></body></html>").encode("utf-8")
-
-
-@pytest.fixture(scope="module")
-def domw(tmp_path_factory):
-    return K.World(tmp_path_factory.mktemp("dom"))
-
-
-def dom_run(w, script, body="", shim_text=None):
-    """(the text of #out, the final tree) of one page in the double."""
-    tree = run_page(w, dom_page(script, body), shim_text)
-    node = next(n for n in walk(tree) if n["a"].get("id") == "out")
-    return text_of(node, skip=False), tree
-
-
-_LI4 = '<ul id="u"><li id="a"></li><li id="b"></li><li id="c"></li><li id="d"></li></ul>'
-_CLICK = ('var c=document.getElementById("c"),p=document.getElementById("p");'
-          'p.addEventListener("click",function(){out("p");});'
-          'document.addEventListener("click",function(){out("d");});'
-          'window.addEventListener("click",function(){out("w");});')
-# name: (script, body, what a browser prints)
-DOM_CASES = {
-    "lifecycle-listeners": (
-        'out("S:"+document.readyState);'
-        'document.addEventListener("readystatechange",function(){out("R:"+document.readyState);});'
-        'document.addEventListener("DOMContentLoaded",function(){out("D");});'
-        'window.addEventListener("DOMContentLoaded",function(){out("WD");});'
-        'window.addEventListener("load",function(){out("L");});',
-        "", "S:loading,R:interactive,D,WD,R:complete,L"),
-    "lifecycle-handlers": (
-        'document.onreadystatechange=function(){out("OR:"+document.readyState);};window.onload=function(){out("OL");};',
-        "", "OR:interactive,OR:complete,OL"),
-    "microtasks": ('out("S");Promise.resolve().then(function(){out("P");});out("A");', "", "S,A,P"),
-    "async-timer": ('(async function(){out("a1");await new Promise(function(r){setTimeout(r,5);});out("a2");})();out("sync");',
-                    "", "a1,sync,a2"),
-    "timers-order": ('setTimeout(function(){out("a");},10);setTimeout(function(){out("b");},5);'
-                     'setTimeout(function(){out("c");},10);', "", "b,a,c"),
-    "timer-clear": ('var t=setTimeout(function(){out("x");},5);clearTimeout(t);setTimeout(function(){out("y");},6);', "", "y"),
-    "nth": ('function ids(s){return Array.prototype.map.call(document.querySelectorAll(s),function(e){return e.id;}).join("");}'
-            'out(ids("li:nth-child(odd)"));out(ids("li:nth-child(even)"));out(ids("li:nth-child(2n+2)"));'
-            'out(ids("li:nth-child(3)"));out(ids("li:nth-child(-n+2)"));out(ids("li:nth-last-child(1)"));'
-            'out(ids("li:first-of-type"));out(ids("li:last-of-type"));out(ids("li:nth-of-type(2)"));'
-            'out(document.querySelector(":root").localName);', _LI4, "ac,bd,bd,c,ab,d,a,d,b,html"),
-    "insert-adjacent": (
-        '''var d=document.getElementById("d");
-d.insertAdjacentHTML("beforebegin",'<p id="pp">0</p>');d.insertAdjacentHTML("afterbegin","<i>1</i>");
-d.insertAdjacentHTML("beforeend","<i>2</i>");d.insertAdjacentHTML("afterend","<p>3</p>");
-out(document.getElementById("w").innerHTML);''',
-        '<div id="w"><div id="d"><b>x</b></div></div>',
-        '<p id="pp">0</p><div id="d"><i>1</i><b>x</b><i>2</i></div><p>3</p>'),
-    "replace-with": ('var h=document.getElementById("h"),b=document.getElementById("b"),s1=h.innerHTML;'
-                     'b.replaceWith("Z",document.createElement("i"));out(s1+"|"+h.innerHTML);',
-                     '<div id="h">a<b id="b">B</b>c</div>', 'a<b id="b">B</b>c|aZ<i></i>c'),
-    "before-after": ('var b2=document.getElementById("b2");b2.before("x");b2.after("y",document.createElement("u"));'
-                     'out(document.getElementById("h2").innerHTML);',
-                     '<div id="h2"><b id="b2">B</b></div>', 'x<b id="b2">B</b>y<u></u>'),
-    "template": ('var t=document.getElementById("t"),host=document.getElementById("host");'
-                 'out(document.querySelectorAll("span").length);host.appendChild(t.content.cloneNode(true));'
-                 'out(document.querySelectorAll("span").length);out(t.content.querySelectorAll("span").length);',
-                 '<template id="t"><span class="chip" data-status="green" data-chip-phase="zzz">T</span></template>'
-                 '<div id="host"></div>', "0,1,1"),
-    "svg-ns": ('var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 1 1");'
-               'out(s.localName+":"+s.isConnected+":"+s.attributes.length);document.body.appendChild(s);out(s.isConnected);',
-               "", "svg:false:1,true"),
-    "base64": ('out(btoa("hi")+atob("aGk="));', "", "aGk=hi"),
-    "current-script": ('out(document.currentScript.tagName);'
-                       'window.addEventListener("load",function(){out(String(document.currentScript));});', "", "SCRIPT,null"),
-    "bool-props": ('var i=document.createElement("input");i.disabled=true;out(i.disabled+":"+i.hasAttribute("disabled"));'
-                   'i.disabled=false;out(i.disabled);', "", "true:true,false"),
-    "insertbefore-throws": ('try{document.body.insertBefore(document.createElement("p"),document.createElement("q"));out("no");}'
-                            'catch(e){out("threw");}', "", "threw"),
-    "storage": ('localStorage.setItem("k","v");out(localStorage.getItem("k")+":"+localStorage.getItem("nope"));', "", "v:null"),
-    "scripts-not-run": ('out("end");', '<script type="application/json">out("json");</script><script src="x.js">out("src");</script>',
-                        "end"),
-    "click-bubbles": (_CLICK + 'c.addEventListener("click",function(){out("c");});c.click();',
-                      '<div id="p"><button id="c"></button></div>', "c,p,d,w"),
-    "click-stop": (_CLICK + 'c.addEventListener("click",function(e){out("c");e.stopPropagation();});c.click();',
-                   '<div id="p"><button id="c"></button></div>', "c"),
-    "kitchen": ('var k=document.getElementById("k"),p2=document.getElementById("p2");'
-                'k.classList.add("c");k.classList.remove("a");k.classList.toggle("d");out(k.className);'
-                'out(k.dataset.fooBar);k.dataset.bazQux="2";out(k.getAttribute("data-baz-qux"));'
-                'out(p2.getAttribute("title"));out(p2.textContent);out(p2.closest("#k").id);'
-                'out(String(document.getElementById("s").matches("div > span")));'
-                'out(document.querySelectorAll("p + p").length+"/"+document.querySelectorAll("p ~ span").length+"/"'
-                '+document.querySelectorAll("[title^=t]").length+"/"+document.querySelectorAll("div p:not(#p1)").length);',
-                '<div id="k" class="a b" data-foo-bar="1"><p id="p1">x</p><p id="p2" title="t&amp;u">y &lt;z&gt;</p>'
-                '<span id="s"></span></div>', "b c d,1,2,t&u,y <z>,k,true,1/1/1/1"),
-}
-# (script, a piece of the message): a page that throws, rejects, or reaches a member or selector the double lacks FAILS
-DOM_THROWS = {
-    "throw": ('throw new Error("bad-thing");', "bad-thing"),
-    "reject": ('Promise.reject(new Error("boom"));', "boom"),
-    "pseudo-without-element": ('document.querySelector("a:hover");', "unsupported pseudo-class :hover"),
-    "nth-argument": ('document.querySelector("li:nth-child(foo)");', "unsupported nth argument"),
-    "missing-method": ('document.body.noSuchMethod();', "noSuchMethod"),
-    "no-network": ('fetch("x");', "fetch"),
-    "bad-position": ('document.getElementById("out").insertAdjacentHTML("sideways","<i></i>");', "bad position"),
-    "open-bracket": ('document.querySelector("a[");', "bad selector"),
-}
-
-
-def dom_outcome(w, script, body="", shim_text=None):
-    """What the double did on one page: its printed #out text and the errors it noted. A double that DIED (a bad planted
-    edit, a syntax slip) FAILS here: a planted fault counts as caught only when the faulted double ran to the end."""
-    rc, out, r = run_page_raw(w, dom_page(script, body), shim_text)
-    assert rc == 0 and out is not None, "the double itself died (exit %s): %s" % (rc, (r.err or r.out)[-300:])
-    node = next((n for n in walk(out["tree"]) if n["a"].get("id") == "out"), None)
-    assert node is not None, "the page lost its #out"
-    return text_of(node, skip=False), out["errors"]
-
-
-def reads_as_expected(w, name, shim_text=None):
-    script, body, want = DOM_CASES[name]
-    printed, errors = dom_outcome(w, script, body, shim_text)
-    return not errors and printed == want
-
-
-def throws_as_expected(w, name, shim_text=None):
-    script, needle = DOM_THROWS[name]
-    _printed, errors = dom_outcome(w, script, "", shim_text)
-    return any(needle in e for e in errors)
-
-
-@pytest.mark.parametrize("name", sorted(DOM_CASES))
-def test_selftest_dom_double_prints_what_a_browser_prints(domw, name):
-    """@claim C-STAGE-48. Self-test: the DOM double that reads the chip spans prints each case as a browser prints it."""
-    script, body, want = DOM_CASES[name]
-    got, _tree = dom_run(domw, script, body)
-    assert got == want, "case %s: the double prints %r, a browser prints %r" % (name, got, want)
-
-
-@pytest.mark.parametrize("name", sorted(DOM_THROWS))
-def test_selftest_dom_double_fails_loudly_on_a_page_error_or_a_limit(domw, name):
-    """@claim C-STAGE-48. Self-test: a page script that throws, or a member the double lacks, FAILS the read (never a quiet green)."""
-    script, needle = DOM_THROWS[name]
-    with pytest.raises(AssertionError) as ei:
-        run_page(domw, dom_page(script))
-    assert "the page script threw" in str(ei.value) and needle in str(ei.value), str(ei.value)[:400]
-
-
-def test_selftest_dom_double_keeps_template_content_out_of_the_printed_tree(domw):
-    """@claim C-STAGE-48. The one span lives in the template, a clone sits under #host: the page paints one chip, never two."""
-    script, body, _want = DOM_CASES["template"]
-    _got, tree = dom_run(domw, script, body)
-    assert chip_spans(tree) == {"zzz": [["green", "T"]]}
-    assert chip_phases(tree) == ["zzz"]
-
-
-# (old text that occurs exactly once in SHIM_JS, its planted replacement, kind, the case it must break)
-DOM_MUTANTS = {
-    "no-bubbling": ('if (ev.bubbles && !ev._stop && up) up.dispatchEvent(ev);', 'if (false && up) up.dispatchEvent(ev);', "case", "click-bubbles"),
-    "stop-ignored": ('stopPropagation() { this._stop = true; }', 'stopPropagation() {}', "case", "click-stop"),
-    "dcl-misses-window": ('DOC.dispatchEvent(new Ev("DOMContentLoaded", { bubbles: true }));', 'DOC.dispatchEvent(new Ev("DOMContentLoaded"));', "case", "lifecycle-listeners"),
-    "no-on-handlers": ('const h = this["on" + ev.type];', 'const h = null;', "case", "lifecycle-handlers"),
-    "timers-by-id": ('timers.sort((a, b) => a.t - b.t || a.id - b.id);', 'timers.sort((a, b) => a.id - b.id);', "case", "timers-order"),
-    "clear-is-noop": ('clearTimeout: (id) => { const i = timers.findIndex((x) => x.id === id); if (i >= 0) timers.splice(i, 1); },', 'clearTimeout: () => {},', "case", "timer-clear"),
-    "even-reads-odd": ('if (a === "even") return idx % 2 === 0;', 'if (a === "even") return idx % 2 === 1;', "case", "nth"),
-    "an-plus-b-sign": ('const q = (idx - B) / A;', 'const q = (idx + B) / A;', "case", "nth"),
-    "template-visible": ('if (t.localName === "template" && t.childNodes.length) {', 'if (false) {', "case", "template"),
-    "afterend-lands-before": ('this.parentNode.insertBefore(node, this.nextSibling);', 'this.parentNode.insertBefore(node, this);', "case", "insert-adjacent"),
-    "matches-false": ('matches(s) { return matchesSel(this, s); }', 'matches(s) { return false; }', "case", "kitchen"),
-    "lt-stays-escaped": ('lt: "<",', 'lt: "&lt;",', "case", "kitchen"),
-    "btoa-hex": ('btoa: (s) => Buffer.from(String(s), "latin1").toString("base64"),', 'btoa: (s) => Buffer.from(String(s), "latin1").toString("hex"),', "case", "base64"),
-    "current-script-kept": ('DOC.currentScript = null;', '', "case", "current-script"),
-    "always-connected": ('get isConnected() { for (let x = this; x; x = x.parentNode) if (x === DOC) return true; return false; }', 'get isConnected() { return true; }', "case", "svg-ns"),
-    "bool-prop-ignored": ('set(v) { this.toggleAttribute(k.toLowerCase(), !!v); }', 'set(v) {}', "case", "bool-props"),
-    "insertbefore-lenient": ('if (ref && ref.parentNode !== this) throw new Error("insertBefore: reference is not a child");', '', "case", "insertbefore-throws"),
-    "storage-empty": ('getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null),', 'getItem: () => null,', "case", "storage"),
-    "json-script-runs": ('if (ty !== "" && ty !== "text/javascript" && ty !== "application/javascript" && ty !== "module") continue;', '', "case", "scripts-not-run"),
-    "src-script-runs": ('if (s.hasAttribute("src")) continue;', '', "case", "scripts-not-run"),
-    "pseudo-checked-late": ('if (!PSEUDOS.has(m.v)) throw new Error("unsupported pseudo-class :" + m.v);', '', "throw", "pseudo-without-element"),
-    "rejections-ignored": ('process.on("unhandledRejection", (e) => note(e));', 'process.on("unhandledRejection", () => {});', "throw", "reject"),
-}
-
-
-@pytest.mark.parametrize("name", sorted(DOM_MUTANTS))
-def test_selftest_dom_double_with_one_planted_fault_reads_no(domw, name):
-    """@claim C-STAGE-48. Self-test (R18): each planted fault in the DOM double turns its own case red, so the double can say NO."""
-    old, new, kind, ref = DOM_MUTANTS[name]
-    check = reads_as_expected if kind == "case" else throws_as_expected
-    assert check(domw, ref), "control: the unplanted double must read yes on %s" % ref
-    shim = P.edit_once(SHIM_JS, old, new)  # NullTarget (an AssertionError) when the target does not occur once
-    assert shim != SHIM_JS
-    assert not check(domw, ref, shim), "the double with the fault %r still reads as a browser does on %s" % (name, ref)
-
-
-# ---------------------------------------------------------------------------------------------------------
 # Self-tests of the MODEL (a test double built at run time, never the target): the control says YES on every claim row, each
 # planted fault says NO for its own reason, and the qa-side worlds hold the stored inputs the claim talks about. Together they
-# show the live path (DASHRUN, page reader, DOM double, verdict) can say YES and can say NO while `dashboard.py` stands absent.
+# show the live path (DASHRUN, page reader, DOM double, verdict) can say YES and can say NO on a double the lane builds itself.
 # ---------------------------------------------------------------------------------------------------------
 # (planted fault, model world, claim row) -> a piece of the problem the verdict must name for it
 NEEDLES = {
@@ -2039,16 +1377,17 @@ NEEDLES = {
     ("qa-checks-chip", "dw", "48f-dw"): "a span bears data-chip-phase 'qa-checks'",
     ("qa-checks-row-hidden", "dw", "48f-dw"): "other_rows lacks 'qa-checks'",
     (None, "pw-no-ej", "48d-iii"): "staging: color 'green', want 'amber'",
+    (None, "pw-no-ej-removed", "48d-iv"): "does not name " + EJ_PATH,
     (None, "pw-no-mt", "48e-mt"): "mike-test: color 'green', want 'amber'",
 }
 # a problem that must NOT appear: a hidden row is not a painted chip (no span bears the phase)
 ABSENT = {("qa-checks-row-hidden", "dw", "48f-dw"): "a span bears data-chip-phase"}
 # the stored B_f mutants whose fault sits in the qa side (a gate call), by the model world that makes each
-QA_WORLD_OF = {"pw-staging-without-ej": "pw-no-ej", "pw-mike-test-without-mt": "pw-no-mt", "pw-inputs-other-order": "pw-order"}
+QA_WORLD_OF = {"pw-staging-without-ej": "pw-no-ej", "pw-mike-test-without-mt": "pw-no-mt"}
 # the control world each qa fault world differs from by its stored inputs only
-TWIN_OF = {"pw-no-ej": "ej", "pw-no-mt": "mt-edit"}
+TWIN_OF = {"pw-no-ej": "ej", "pw-no-ej-removed": "removed", "pw-no-mt": "mt-edit"}
 LEDGER_ORDER = [BJ_PATH, EJ_PATH, RJ_PATH, CF_PATH]  # the real ledger stores a row's inputs sorted by path
-S4_ORDER = [CF_PATH, BJ_PATH, RJ_PATH, EJ_PATH]  # the staging inputs in spec order S4 (the doc's row 48d(iv) walks this order)
+S4_ORDER = [CF_PATH, BJ_PATH, RJ_PATH, EJ_PATH]  # the staging inputs in spec order S4 (the order of the gate call's tokens)
 
 
 def expect_no(problems, needle, absent=None):
@@ -2078,16 +1417,56 @@ def test_selftest_the_model_with_one_planted_fault_reads_no_for_its_own_reason(m
     expect_no(got, NEEDLES[(fault, world, row)], ABSENT.get((fault, world, row)))
 
 
-def test_selftest_the_fault_tables_cover_the_fourteen_stored_mutants():
+REAL_CHIP_LINE = 'chip.textContent = typeof entry.text === "string" ? entry.text : phases[j] + ": not run";'
+
+
+def real_tree(root, fault=False):
+    """A tree of the REAL dashboard.py and the REAL starter page under <root>; `fault` plants one edit of the starter's chip line
+    (a count joins the span only, never the data block). Returns the scripts folder."""
+    scripts = os.path.join(str(root), "skills", "pipeline", "scripts")
+    tpl = os.path.join(str(root), "skills", "pipeline", "templates")
+    os.makedirs(scripts)
+    os.makedirs(tpl)
+    need_dashboard()
+    for name in os.listdir(K.SCRIPTS):  # the scripts the real dashboard imports; never a test file
+        src = os.path.join(K.SCRIPTS, name)
+        if name.endswith(".py") and not name.startswith("test_") and os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(scripts, name))
+    with open(_starter(), encoding="utf-8") as f:
+        page = f.read()
+    if fault:
+        page = P.edit_once(page, REAL_CHIP_LINE, REAL_CHIP_LINE + ' if (entry.color === "green") { chip.textContent += " 12/12"; }')
+    with open(os.path.join(tpl, "build-dashboard.html"), "w", encoding="utf-8", newline="") as f:
+        f.write(page)
+    return scripts
+
+
+@pytest.mark.parametrize("world,row", [("fresh", "48a-grey"), ("d12", "48a"), ("fail", "48b"), ("dw", "48f-dw"), ("d12", "48f-d12")])
+def test_selftest_the_real_dashboard_and_real_starter_read_yes_on_the_model_worlds(mworld, tmp_path, world, row):
+    """@claim C-STAGE-48 self-test: the REAL dashboard.py and starter (copied into a temp tree) say YES on a world the model
+    builds. This reads the real script run in node, so a missing node reads red."""
+    ob = observe(mworld(world), "real-" + world, tree=real_tree(tmp_path / "t"))
+    got = check_row(row, ob)
+    assert got == [], got
+
+
+def test_selftest_a_real_starter_that_adds_a_count_to_the_span_reads_no_on_row_48a(mworld, tmp_path):
+    """@claim C-STAGE-48 self-test: with `chip.textContent` of the REAL starter planted to add a count, the span differs from the
+    data block and the verdict reads NO for that reason (the seeded live fault of mutant span-only-count)."""
+    ob = observe(mworld("d12"), "real-d12-fault", tree=real_tree(tmp_path / "t", fault=True))
+    expect_no(check_row("48a", ob), "staging: span text 'passed 12/12', block text 'passed'")
+
+
+def test_selftest_the_fault_tables_cover_the_thirteen_stored_mutants():
     """@claim C-STAGE-48 self-test: every mutant of the stored scenario has a model form (a planted edit, or a qa-side world)
     and every fault row has a needle, so no fault reads NO for an unnamed reason."""
     assert set(NEEDLES) == set(FAULT_ROWS)
     assert set(FAULTS) | set(QA_WORLD_OF) == set(MUTANTS) and not (set(FAULTS) & set(QA_WORLD_OF))
-    assert len(MUTANTS) == 14 and len(FAULTS) == 11
+    assert len(MUTANTS) == 13 and len(FAULTS) == 11
     assert all(w in MODEL_WORLDS for w in QA_WORLD_OF.values())
     assert {f for f, _w, _r in FAULT_ROWS if f} == set(FAULTS)
     assert {w for f, w, _r in FAULT_ROWS if f is None} == set(TWIN_OF)
-    assert set(QA_WORLD_OF.values()) - set(TWIN_OF) == {"pw-order"}
+    assert set(QA_WORLD_OF.values()) <= set(TWIN_OF) and all(w in MODEL_WORLDS for w in TWIN_OF)
 
 
 def test_selftest_each_qa_fault_world_differs_from_its_twin_only_in_the_stored_inputs(mworld):
@@ -2102,14 +1481,14 @@ def test_selftest_each_qa_fault_world_differs_from_its_twin_only_in_the_stored_i
         for rel in (BJ_PATH, RJ_PATH, EJ_PATH, CF_PATH, MT_PATH):
             assert a.exists(rel) == b.exists(rel), rel
             assert not a.exists(rel) or a.read(rel) == b.read(rel), rel
-        assert stored_inputs(a, "staging" if world == "pw-no-ej" else "mike-test") != \
-            stored_inputs(b, "staging" if world == "pw-no-ej" else "mike-test")
+        stage = "staging" if world.startswith("pw-no-ej") else "mike-test"
+        assert stored_inputs(a, stage) != stored_inputs(b, stage)
 
 
 @pytest.mark.parametrize("world,stage,want", [
     ("d12", "staging", LEDGER_ORDER),
-    ("pw-order", "staging", LEDGER_ORDER),
     ("pw-no-ej", "staging", [BJ_PATH, RJ_PATH, CF_PATH]),
+    ("pw-no-ej-removed", "staging", [BJ_PATH, RJ_PATH, CF_PATH]),
     ("mt-green", "mike-test", [BJ_PATH, MT_PATH, CF_PATH]),
     ("pw-no-mt", "mike-test", [BJ_PATH, CF_PATH]),
 ], ids=lambda v: v if isinstance(v, str) else "")
@@ -2118,42 +1497,43 @@ def test_selftest_the_model_worlds_store_the_inputs_the_claim_rows_need(mworld, 
     assert stored_inputs(mworld(world), stage) == want
 
 
-def test_selftest_the_other_order_world_stores_what_the_d12_world_stores_so_only_a_stored_sample_can_say_no(mworld, mtree):
-    """@claim C-STAGE-48 self-test: `pw-inputs-other-order` stays an equivalent mutant live (the real ledger sorts the inputs
-    the gate call lists), so it reads YES on the control; its NO lives in the stored sample alone."""
-    assert stored_inputs(mworld("pw-order"), "staging") == stored_inputs(mworld("d12"), "staging") == LEDGER_ORDER
-    assert model_problems(mworld, mtree, None, "pw-order", "48a") == []
-
-
-def test_selftest_row_48d_iv_conflict_the_stored_order_is_not_the_spec_order(mworld, mtree):
-    """@claim C-STAGE-48 the doc's row 48d(iv) wants the first missing path in S4 order (results.json); the real ledger stores
-    the staging inputs sorted by path, so a dashboard that walks the stored list names evidence.json first and the doc-exact
-    row reads RED on it (C-STAGE-46 keeps dashboard.py from knowing the qa file names, so it cannot know S4)."""
+def test_selftest_row_48d_iv_reads_yes_when_the_dashboard_walks_the_stored_order(mworld, mtree):
+    """@claim C-STAGE-48 the doc's row 48d(iv) wants exactly one path, the first missing one in the order the ledger stores the
+    inputs (sorted by path): evidence.json, not results.json. The real ledger stores the staging inputs sorted, while the gate
+    call lists them CF, BJ, RJ, EJ; a dashboard that walks the stored list reads YES."""
     assert stored_inputs(mworld("d12"), "staging") == LEDGER_ORDER == sorted(S4_ORDER) != S4_ORDER
     assert [p for p in LEDGER_ORDER if p.startswith(STAGING_DIR + "/")][0] == EJ_PATH
     assert [p for p in S4_ORDER if p.startswith(STAGING_DIR + "/")][0] == RJ_PATH
-    got = model_problems(mworld, mtree, None, "removed", "48d-iv")
-    assert len(got) == 1 and ("does not name " + RJ_PATH) in got[0] and EJ_PATH in got[0], got
+    assert model_problems(mworld, mtree, None, "removed", "48d-iv") == []
 
 
-def test_selftest_row_48d_iv_reads_yes_on_a_dashboard_that_lists_every_missing_input(mworld, mtree):
-    """@claim C-STAGE-48 the doc-exact row 48d(iv) can read YES: a dashboard whose reason lists every changed or missing stored
-    input names results.json, and that variant of the double still reads YES on every other claim row."""
+def test_selftest_row_48d_iv_reads_no_on_a_dashboard_that_lists_every_missing_input(mworld, mtree):
+    """@claim C-STAGE-48 row 48d(iv) can read NO live: a dashboard whose reason lists every changed or missing stored input names
+    both paths, and that variant of the double still reads YES on every other claim row."""
     got = model_problems(mworld, mtree, None, "removed", "48d-iv", variant="lists-every-input")
-    assert got == [], got
+    assert got and any("names a path besides " + EJ_PATH in p and RJ_PATH in p for p in got), got
     for world, row in MODEL_ROWS:
+        if row == "48d-iv":
+            continue
         got = model_problems(mworld, mtree, None, world, row, variant="lists-every-input")
         assert got == [], (world, row, got)
 
 
-def test_selftest_the_weak_row_48d_iv_weak_reads_no_on_a_reason_naming_no_staging_path(mworld, mtree):
-    """@claim C-STAGE-48 the weak form of 48d(iv) can say NO: a reason naming a path outside the staging folder reads red."""
+@pytest.mark.parametrize("label,reason,needle", [
+    ("results-only", "input missing " + RJ_PATH, "does not name " + EJ_PATH),
+    ("both-paths", "input missing " + EJ_PATH + "; input missing " + RJ_PATH, "names a path besides " + EJ_PATH),
+    ("no-path", "inputs not parsed", "does not name " + EJ_PATH),
+    ("other-slug", "input missing .truth/qa/other/staging/evidence.json", "does not name " + EJ_PATH),
+], ids=["results-only", "both-paths", "no-path", "other-slug"])
+def test_selftest_row_48d_iv_reads_no_on_a_reason_that_does_not_name_exactly_evidence_json(mworld, mtree, label, reason, needle):
+    """@claim C-STAGE-48 the row 48d(iv) check can say NO on a live observation: results.json alone, both paths, no path, and
+    the evidence file of another slug each read red."""
     ob = observe(mworld("removed"), "model-removed", tree=mtree())
-    assert check_row("48d-iv-weak", ob) == []
-    amber = dict(ob["block"]["staging"], reason="input missing " + BJ_PATH, text="stale: input missing " + BJ_PATH)
+    assert check_row("48d-iv", ob) == []
+    amber = dict(ob["block"]["staging"], reason=reason, text="stale: " + reason)
     bad = dict(ob, block=dict(ob["block"], staging=amber), spans=dict(ob["spans"], staging=[["amber", amber["text"]]]))
-    got = check_row("48d-iv-weak", bad)
-    assert any("names no path under " + STAGING_DIR + "/" in p for p in got), got
+    got = check_row("48d-iv", bad)
+    assert any(needle in p for p in got), got
 
 
 class _FakeLedger:
@@ -2271,52 +1651,61 @@ DOC_LITERALS = [
     "`false_positive` or `same-set`, no `=`.",
     "The `mike-test` chip reads `grey` while no `mike-test` row exists, so a red `staging` leaves it grey and nothing on the page "
     "names a check.",
-    "The data block and the page markup agree on both chips.",
-    "The stages `qa-checks` and `qa-checks-inspection` color no chip: their names appear in `other_rows` and in the page text "
-    "outside the data block while a row of that stage exists, and nowhere while none exists.",
+    "The data block and the rendered page agree on both chips: the starter page holds no chip span in its bytes (its inline script "
+    "builds each span from the data block)",
+    "The stages `qa-checks` and `qa-checks-inspection` color no chip: their names appear in `other_rows` and in the rendered "
+    "`#other-rows` text while a row of that stage exists, and nowhere on the rendered page while none exists (`#other-rows` then "
+    "reads `none`).",
     "text(chip) ∈ {`passed`, `failed`, `not run`} ∪ {`stale`, `stale: ` + a reason}; no digit in text.",
-    "With either absent each row reads red with `no_dashboard`, never a skip;",
+    "both exist at base `5271499`. With either absent each row reads red with `no_dashboard`, never a skip.",
     "run `python3 -I <S>/dashboard.py --repo R --page docs/design/build-dashboard.html --slug acme` (60 s); it exits 0 and prints "
     "JSON with `\"ok\": true`.",
     "<script type=\"application/json\" id=\"build-data\">",
     "<!-- build-dashboard:data:begin -->",
     "<!-- build-dashboard:data:end -->",
     "the entry `phases[p]` (keys `color`, `state`, `reason`, `text`) of slug `acme` in `slugs`",
-    "<span class=\"chip\" data-status=\"<color>\" data-chip-phase=\"<p>\">",
-    "the span's text content (tags removed, whitespace collapsed) must equal `text`.",
+    "run the page copy's inline script over its own data block under the DOM double (the `run_node` and `find_id` route of "
+    "`test_build_dashboard_page.py`) and read the `span` with class `chip` and `data-chip-phase` = p inside `#slug-table`; its "
+    "`data-status` must equal `color` and its text content must equal `text`. `#other-rows` is read the same way (its text content).",
     "The BR mode `redeploy` (§0.3) reads `abcdef1999999999` and pairs with `--commit abcdef1`.",
     "D12 = G1 with CF = CHECKS_12 (spec lines filled): twelve checks, all passing at staging.",
     "- 48a D12 → `staging`: `green`, `passed`, `text` exactly `passed`; `mike-test`: `grey`, `not run`, `text` exactly `not run`; "
-    "both spans agree with the data block.",
+    "both rendered spans agree with the data block.",
     "The REPO recipe before any qa call → `staging` `grey`, `not run`.",
-    "the string `QA-ACME-` stands nowhere in the page, data block included",
+    "the string `QA-ACME-` stands nowhere in the page bytes, data block included, nor in the rendered text of `#slug-table` and "
+    "`#other-rows`.",
     "then `QC --build --commit abcdef1` with BR mode redeploy (BJ's build_id becomes `abcdef1999999999`; FH and DV stay)",
     "its `reason` names `.truth/qa/acme/build.json`. Control: the same build with BR mode ok (same bytes, C-STAGE-15) leaves "
     "`staging` `green`.",
     "(i) CF's one-line reword (§0.2) → `amber`, `reason` names `docs/qa/acme-checks.toml`",
     "(ii) one byte appended to RJ → `amber`, names `.truth/qa/acme/staging/results.json`",
     "(iii) one byte appended to EJ → `amber`, names `.truth/qa/acme/staging/evidence.json`",
-    "(iv) the folder `D/staging/` removed (a clone with no evidence) → `amber`, `reason` names the first missing path in S4 order, "
-    "`.truth/qa/acme/staging/results.json`. Every `text` starts with `stale`.",
+    "(iv) the folder `D/staging/` removed (a clone with no evidence) → `amber`, `reason` names exactly one path, the first missing "
+    "one in the order the ledger stores the inputs (sorted by path, S4) and the dashboard walks them, "
+    "`.truth/qa/acme/staging/evidence.json`, and not `.truth/qa/acme/staging/results.json`: both are gone, and `evidence.json` "
+    "sorts before `results.json`. Every `text` starts with `stale`.",
+    "(48d (iii) stays green; (iv) names `results.json`)",
     "One byte appended to MT → `mike-test`: `amber`, `reason` names `.truth/qa/acme/mike-test.jsonl`; `staging` stays `green`.",
     "PICK(QA-ACME-02, fail)",
     "(a red `mike-test` row) → `mike-test`: `red`, `failed`, `text` `failed`.",
-    "no span bears `data-chip-phase` `qa-checks` or `qa-checks-inspection`.",
-    "D12 (no qa-checks rows) → `other_rows` holds neither word and the page text outside the data region names neither.",
+    "the rendered `#other-rows` text names both words (the script joins the list with `, `); no rendered span bears "
+    "`data-chip-phase` `qa-checks` or `qa-checks-inspection`.",
+    "D12 (no qa-checks rows) → `other_rows` holds neither word and the rendered `#other-rows` text reads `none`, so the rendered "
+    "page names neither.",
     "fake driver blocked-02 (ring 1 prints `blocked QA-ACME-02`; `staging` `red`, `text` `failed`)",
     "FP then the fake driver all-ran and GM (a false positive; `mike-test` `red`, `text` `failed`)",
     "matches `^stale(: .+)?$`; it holds no digit, no `blocked`, `false_positive` or `same-set`, and no `=`.",
     "include all four: green/passed, amber/stale, red/failed, grey/not run.",
     "Red-today pair: 48a.",
 ]
-S4_LINE = "the staging inputs in spec order: CF, BJ, RJ, EJ"
+S4_LINE = "the staging inputs in spec order, the order of the gate call's `--input` tokens: CF, BJ, RJ, EJ. The ledger stores them sorted by path"
 MUTANT_PHRASE = {
     "text-count-passed": "`passed 12/12`", "text-count-failed": "`failed 1`", "text-blocked-count": "`blocked 1`",
     "text-false-positive": "`false_positive 1`", "skip-rehash": "skips the input re-hash",
-    "mike-test-from-staging": "colors `mike-test` from `staging`", "span-only-count": "only in the markup, not in the data block",
+    "mike-test-from-staging": "colors `mike-test` from `staging`", "span-only-count": "only in the rendered span, not in the data block",
     "qa-checks-chip": "lists `qa-checks` as a chip", "qa-checks-row-hidden": "hides a `qa-checks` row",
     "report-false-positive": "prints `false_positive`", "pw-staging-without-ej": "leaves out `--input EJ`",
-    "pw-inputs-other-order": "lists the inputs in another order", "pw-mike-test-without-mt": "without `--input MT`",
+    "pw-mike-test-without-mt": "without `--input MT`",
     "b_o-count-12": "(`passed 12`)",
 }
 
@@ -2338,7 +1727,7 @@ def c48_section(text=None):
 
 
 def s4_present(text):
-    """The doc defines the staging input order S4 (spec order: CF, BJ, RJ, EJ) in the line the 48d(iv) conflict cites."""
+    """The doc defines the staging input order S4 (call order CF, BJ, RJ, EJ; stored sorted by path)."""
     return S4_LINE in text
 
 
@@ -2351,7 +1740,7 @@ def test_the_claims_doc_holds_every_literal_the_lane_pins_for_claim_48():
     phrases and the S4 order the lane's oracle copies all stand in the doc, so a reworded doc reads red here."""
     sec = c48_section()
     assert doc_missing(sec) == []
-    assert s4_present(doc_text()), "the doc no longer defines S4 as CF, BJ, RJ, EJ"
+    assert s4_present(doc_text()), "the doc no longer defines S4 as call order CF, BJ, RJ, EJ, stored sorted by path"
 
 
 def test_the_doc_guard_reads_red_when_a_pinned_literal_is_cut_out_or_reworded():
@@ -2373,13 +1762,13 @@ def test_the_doc_lists_rows_48a_to_48g_and_the_lane_stores_every_one():
     assert have == set(ROW_LETTERS), "stored row letters %r, doc letters %r" % (sorted(have), ROW_LETTERS)
 
 
-def test_the_doc_names_the_fourteen_mutants_the_lane_stores():
-    """@claim C-STAGE-48 the B_f and B_o paragraphs of the doc name the fourteen mutants the lane keeps (11 dashboard faults,
-    3 qa-side worlds), each by a phrase of the doc."""
+def test_the_doc_names_the_thirteen_mutants_the_lane_stores():
+    """@claim C-STAGE-48 the B_f and B_o paragraphs of the doc name the thirteen mutants the lane keeps (11 dashboard faults,
+    2 qa-side worlds), each by a phrase of the doc."""
     sec = c48_section()
     i, j = sec.index("**B_f.**"), sec.index("**Tautology notes.**")
     mutant_text = sec[i:j]
-    assert len(MUTANTS) == 14 and len(set(MUTANTS)) == 14
+    assert len(MUTANTS) == 13 and len(set(MUTANTS)) == 13
     assert sorted(MUTANT_PHRASE) == sorted(MUTANTS)
     for name, phrase in sorted(MUTANT_PHRASE.items()):
         assert phrase in mutant_text, "the doc no longer names %s by %r" % (name, phrase)
@@ -2420,7 +1809,7 @@ def test_a_verdict_that_refuses_everything_reads_red_on_the_goods_of_claim_48(cl
 
 @claim_par
 def test_every_mutant_the_doc_names_has_a_stored_sample_for_claim_48(claim):
-    """@claim C-STAGE-48 each of the fourteen doc mutants has a stored bad observation, and the file lists exactly those."""
+    """@claim C-STAGE-48 each of the thirteen doc mutants has a stored bad observation, and the file lists exactly those."""
     scen = P.load(claim, LANE)
     P.mutants_covered(scen)
     assert scen["mutants"] == MUTANTS
@@ -2499,9 +1888,12 @@ WHY = {
     ("48d-iii", "pw-staging-without-ej"): "staging: color 'green', want 'amber'",
     ("48d-iii", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' does not name " + EJ_PATH,
     ("48d-iv", "skip-rehash"): "staging: color 'green', want 'amber'",
-    ("48d-iv", "pw-inputs-other-order"): "reason 'input missing " + EJ_PATH + "' does not name " + RJ_PATH,
-    ("48d-iv-weak", "skip-rehash"): "staging: color 'green', want 'amber'",
-    ("48d-iv-weak", "mech-parse-failure-amber"): "staging: reason 'inputs not parsed' names no path under " + STAGING_DIR + "/",
+    ("48d-iv", "pw-staging-without-ej"): "staging: reason 'input missing " + RJ_PATH + "' does not name " + EJ_PATH,
+    ("48d-iv", "mech-reason-names-both-paths"): "names a path besides " + EJ_PATH + ": ['" + RJ_PATH + "']",
+    ("48d-iv", "mech-reason-names-no-path"): "staging: reason 'inputs not parsed' does not name " + EJ_PATH,
+    ("48d-iv", "mech-reason-names-other-path"): "staging: reason 'input missing " + CF_PATH + "' does not name " + EJ_PATH,
+    ("48d-iv", "mech-reason-names-other-slug"): "does not name " + EJ_PATH,
+    ("48d-iv", "mech-reason-empty"): "staging: reason None does not name " + EJ_PATH,
     ("48e-green", "mech-mike-test-not-run"): "mike-test: color 'grey', want 'green'",
     ("48e-green", "mech-staging-grey"): "staging: color 'grey', want 'green'",
     ("48e-mt", "pw-mike-test-without-mt"): "mike-test: color 'green', want 'amber'",
@@ -2512,10 +1904,13 @@ WHY = {
     ("48f-dw", "qa-checks-row-hidden"): "other_rows lacks 'qa-checks'",
     ("48f-dw", "mech-qa-checks-inspection-chip"): "a span bears data-chip-phase 'qa-checks-inspection'",
     ("48f-dw", "mech-staging-in-other-rows"): "other_rows holds 'staging'",
-    ("48f-dw", "mech-words-missing-from-page"): "the page text outside the data block lacks 'qa-checks'",
+    ("48f-dw", "mech-words-missing-from-page"): "the rendered #other-rows lacks 'qa-checks' (it reads 'none')",
+    ("48f-dw", "mech-rendered-list-lacks-one-word"): "the rendered #other-rows lacks 'qa-checks-inspection' (it reads 'qa-checks')",
     ("48f-dw", "mech-other-rows-missing"): "other_rows is not a list: None",
     ("48f-d12", "mech-phantom-qa-row"): "other_rows holds 'qa-checks'",
-    ("48f-d12", "mech-phantom-qa-inspection-word"): "the page text outside the data block names 'qa-checks-inspection'",
+    ("48f-d12", "mech-phantom-qa-inspection-word"): "the rendered #other-rows names 'qa-checks-inspection'",
+    ("48f-d12", "mech-other-rows-reads-empty-not-none"): "the rendered #other-rows reads '', want 'none'",
+    ("48f-d12", "mech-other-rows-missing-from-the-page"): "the rendered #other-rows reads None, want 'none'",
     ("48g-blocked", "text-blocked-count"): "staging: text 'blocked 1' holds 'blocked'",
     ("48g-blocked", "text-blocked-line"): "staging: text 'failed: blocked QA-ACME-02' holds 'blocked'",
     ("48g-fp", "report-false-positive"): "mike-test: text 'false_positive 1' holds 'false_positive'",
@@ -2558,7 +1953,7 @@ def test_every_stored_bad_reads_red_for_its_own_reason_for_claim_48():
 EXP_RED = {"chips": {"staging": {"color": "red"}}}
 EXP_AMB = {"chips": {"staging": {"color": "amber"}}}
 EXP_AMB_BJ = {"chips": {"staging": {"color": "amber", "reason_has": BJ_PATH}}}
-EXP_AMB_DIR = {"chips": {"staging": {"color": "amber", "reason_under": STAGING_DIR + "/"}}}
+EXP_AMB_ONE = {"chips": {"staging": {"color": "amber", "reason_only": EJ_PATH}}}
 EXP_PAIR = {"chips": {"staging": {"color": "green"}, "mike-test": {"color": "grey"}}}
 ENTRY_PROBLEM = "staging: the data-block entry is missing or lacks one of"
 NO_SPAN = "staging: the page paints no chip span"
@@ -2618,11 +2013,18 @@ def _branch_cases():
     # the reason of an amber chip
     case("reason-names-another-path", EXP_AMB_BJ, amber_obs(chg(CF_PATH)),
          "staging: reason %r does not name %s" % (chg(CF_PATH), BJ_PATH))
-    case("reason-under-another-folder", EXP_AMB_DIR, amber_obs(chg(CF_PATH)),
-         "staging: reason %r names no path under %s/" % (chg(CF_PATH), STAGING_DIR))
-    case("reason-under-folder-alone", EXP_AMB_DIR, amber_obs(mis(STAGING_DIR + "/")), "names no path under " + STAGING_DIR + "/")
-    case("reason-under-a-file-yes", EXP_AMB_DIR, amber_obs(mis(EJ_PATH)))
-    case("reason-under-two-files-yes", EXP_AMB_DIR, amber_obs(mis(EJ_PATH) + ", " + mis(RJ_PATH)))
+    case("reason-one-results-only", EXP_AMB_ONE, amber_obs(mis(RJ_PATH)), "staging: reason %r does not name %s" % (mis(RJ_PATH), EJ_PATH))
+    case("reason-one-both-paths", EXP_AMB_ONE, amber_obs(mis(EJ_PATH) + "; " + mis(RJ_PATH)), "names a path besides " + EJ_PATH)
+    case("reason-one-no-path", EXP_AMB_ONE, amber_obs("inputs not parsed"), "does not name " + EJ_PATH)
+    case("reason-one-empty", EXP_AMB_ONE, amber_obs(None), "does not name " + EJ_PATH)
+    case("reason-one-other-slug", EXP_AMB_ONE, amber_obs(mis(".truth/qa/other/staging/evidence.json")), "does not name " + EJ_PATH)
+    case("reason-one-plus-other-slug", EXP_AMB_ONE, amber_obs(mis(EJ_PATH) + " " + mis(".truth/qa/other/staging/evidence.json")),
+         "names a path besides " + EJ_PATH)
+    case("reason-one-plus-folder", EXP_AMB_ONE, amber_obs(mis(EJ_PATH) + " " + STAGING_DIR + "/"), "names a path besides " + EJ_PATH)
+    case("reason-one-plus-bare-file", EXP_AMB_ONE, amber_obs(mis(EJ_PATH) + " results.json"), "names a path besides " + EJ_PATH)
+    case("reason-one-file-yes", EXP_AMB_ONE, amber_obs(mis(EJ_PATH)))
+    case("reason-one-changed-yes", EXP_AMB_ONE, amber_obs(chg(EJ_PATH)))
+    case("reason-one-bare-name-yes", EXP_AMB_ONE, amber_obs("input missing evidence.json"))
     # the span of the page
     case("spans-key-absent", EXP_PAIR, edit(green, lambda o: o["spans"].pop("staging")), NO_SPAN)
     case("spans-absent", EXP_PAIR, no_key(green, "spans"), NO_SPAN)
@@ -2646,7 +2048,7 @@ def _branch_cases():
     case("rows-none-and-unasked-yes", EXP_PAIR, edit(green, lambda o: o.update(other_rows=None)))
     case("rows-whole-yes", {"other_has": list(OTHER), "other_lacks": list(CHIPS)}, mk_obs(other=OTHER))
     case("words-absent-and-asked", {"words_has": ["qa-checks"]}, no_key(green, "words"),
-         "the page text outside the data block lacks 'qa-checks'")
+         "the rendered #other-rows lacks 'qa-checks' (it reads 'none')")
     case("words-absent-and-lacks-yes", {"words_lacks": list(OTHER)}, no_key(green, "words"))
     case("chip-phases-absent-yes", {"no_chip_for": list(OTHER)}, no_key(green, "chip_phases"))
     # the cross-case list (rows 48g)
@@ -2741,9 +2143,13 @@ JUDGE_PLANTS = [
     ("exact-word-check-gone", judge_chips, "if t != STATE_OF[c]:", "if False:"),
     ("amber-text-start-gone", judge_chips, 'if not t.startswith("stale"):', "if False:"),
     ("reason-has-check-gone", judge_chips, 'if "reason_has" in want and want["reason_has"] not in reason:', "if False:"),
-    ("reason-under-check-gone", judge_chips,
-     'if "reason_under" in want and not re.search(re.escape(want["reason_under"]) + r"[^\\s/]+", reason):', "if False:"),
-    ("reason-under-takes-a-folder", judge_chips, r'r"[^\s/]+"', r'r"[^\s/]*"'),
+    ("reason-only-check-gone", judge_chips, 'if "reason_only" in want:', "if False:"),
+    ("reason-only-names-check-gone", judge_chips, "if not mine:", "if False:"),
+    ("reason-only-others-check-gone", judge_chips, "if others:", "if False:"),
+    ("reason-only-ignores-slash-paths", judge_chips, '"/" in t or t.endswith(', "t.endswith("),
+    ("reason-only-ignores-file-names", judge_chips, ' or t.endswith((".json", ".jsonl", ".toml", ".md"))]', "]"),
+    ("reason-only-takes-no-bare-name", judge_chips, ' or t == want["reason_only"].rsplit("/", 1)[-1]]', "]"),
+    ("reason-only-takes-any-name-ending", judge_chips, "if t == want[\"reason_only\"] or", "if t.endswith(want[\"reason_only\"].rsplit(\"/\", 1)[-1]) or"),
     ("span-required-gone", judge_chips, "if not spans:", "if False:"),
     ("span-color-check-gone", judge_chips, 'if status != e["color"]:', "if False:"),
     ("span-text-check-gone", judge_chips, 'if text != e["text"]:', "if False:"),
@@ -2853,32 +2259,44 @@ def chip_el(phase, status, text, cls="chip"):
 T_DOC = el("html", {}, el("head", {}, el("title", {}, tx("t"))),
            el("body", {}, el("p", {}, tx("x")), el("div", {}, el("span", {}))))
 T_MIX = el("div", {}, tx("a"), el("script", {}, tx("S")), el("style", {}, tx("T")), el("b", {}, tx("c")))
-T_ATTR = el("div", {"id": "d1", "title": "T"}, tx("a"), el("script", {"type": "x"}, tx("QA")))
+T_IDS = el("body", {}, el("div", {"title": "slug-table"}, tx("decoy")),
+           el("div", {"id": "slug-table"}, tx("real"), el("script", {}, tx("S"))), el("p", {"id": "slug-table"}, tx("second")))
 T_SCOPE = el("body", {}, chip_el("staging", "green", "legend"),
              el("table", {"id": "slug-table"},
                 el("tr", {}, el("td", {}, chip_el("staging", "red", "failed"), chip_el("mike-test", "grey", "not run")))))
 T_BARE = el("div", {}, chip_el("staging", "green", "passed"))
-T_NOT_CHIPS = el("div", {},
+T_NOT_CHIPS = el("div", {"id": "slug-table"},
                  el("div", {"class": "chip", "data-status": "green", "data-chip-phase": "staging"}, tx("passed")),
                  el("span", {"class": "chips", "data-status": "green", "data-chip-phase": "staging"}, tx("passed")),
                  el("span", {"class": "chip", "data-status": "green"}, tx("passed")),
                  el("span", {"data-status": "green", "data-chip-phase": "staging"}, tx("passed")))
-T_CLASSES = el("div", {},
+T_CLASSES = el("div", {"id": "slug-table"},
                el("span", {"class": "big chip", "data-status": "amber", "data-chip-phase": "staging"},
                   tx("  stale"), el("b", {}, tx(":  build")), tx(" changed\n")),
                el("span", {"class": "chip", "data-chip-phase": "mike-test"}, el("script", {}, tx("var x")), tx("passed")))
-T_TWICE = el("div", {}, chip_el("staging", "green", "passed"), chip_el("staging", "amber", "stale"))
+T_TWICE = el("div", {"id": "slug-table"}, chip_el("staging", "green", "passed"), chip_el("staging", "amber", "stale"))
 T_PHASES = el("body", {},
               el("table", {"id": "slug-table"},
                  el("tr", {}, el("td", {}, chip_el("staging", "green", "x"), chip_el("staging", "red", "y")))),
               chip_el("mike-test", "grey", "z"), el("div", {"data-chip-phase": "demo"}))
-T_W_CHECKS = el("p", {}, tx("qa-checks"))
-T_W_INSP = el("p", {}, tx("qa-checks-inspection"))
-T_W_BOTH = el("div", {}, el("li", {}, tx("qa-checks")), el("li", {}, tx("qa-checks-inspection")))
-T_W_SCRIPT = el("div", {}, el("script", {"id": "build-data"},
-                              tx('{"other_rows": ["qa-checks", "qa-checks-inspection"]}')), el("p", {}, tx("inspection")))
-T_W_SPLIT = el("p", {}, tx("qa-checks"), tx("-inspection"))
+def other_el(*kids):
+    return el("p", {"id": "other-rows"}, *kids)
+
+
+T_W_CHECKS = el("body", {}, other_el(tx("qa-checks")))
+T_W_INSP = el("body", {}, other_el(tx("qa-checks-inspection")))
+T_W_BOTH = el("body", {}, other_el(tx("qa-checks, qa-checks-inspection")))
+T_W_NONE = el("body", {}, other_el(tx("none")))
+T_W_OUTSIDE = el("body", {}, el("script", {"id": "build-data"}, tx('{"other_rows": ["qa-checks", "qa-checks-inspection"]}')),
+                 el("p", {}, tx("qa-checks, qa-checks-inspection")), other_el(tx("none")))
+T_W_SPLIT = el("body", {}, other_el(tx("qa-checks"), tx("-inspection")))
+T_W_GLUED = el("body", {}, other_el(tx("xqa-checks, qa-checks-inspection ")))
+T_W_ABSENT = el("body", {}, el("p", {}, tx("qa-checks, qa-checks-inspection")))
+T_W_SPACED = el("body", {}, el("p", {}, tx("noise")), other_el(tx("  qa-checks,\n "), el("b", {}, tx("qa-checks-inspection")), el("script", {}, tx("S"))))
 NO_WORDS = {"qa-checks": False, "qa-checks-inspection": False}
+T_REND = el("body", {}, el("p", {}, tx("QA-ACME-09")),
+            el("div", {"id": "slug-table"}, el("script", {}, tx("QA-ACME-08")), chip_el("staging", "red", "failed QA-ACME-07")),
+            other_el(tx("none ")))
 
 SCRIPT_B = b'<script type="application/json" id="build-data">{"y": 2}</script>'
 
@@ -2914,15 +2332,22 @@ def _blk_fail(label, page, exc, needle):
 READER_CASES = [
     ("walk-order", lambda ns: [n["t"] for n in ns["walk"](T_DOC)], ["html", "head", "title", "body", "p", "div", "span"]),
     ("walk-text-node", lambda ns: list(ns["walk"](tx("x"))), []),
-    ("texts-and-attrs", lambda ns: list(ns["texts_and_attrs"](T_ATTR)), ["d1", "T", "a", "x", "QA"]),
-    ("texts-of-a-text-node", lambda ns: list(ns["texts_and_attrs"](tx("q"))), ["q"]),
+    ("by-id-first-match-on-the-id-attribute", lambda ns: (ns["by_id"](T_IDS, "slug-table") or {}).get("c"), [tx("real"), el("script", {}, tx("S"))]),
+    ("by-id-missing", lambda ns: ns["by_id"](T_IDS, "nope"), None),
+    ("text-by-id-skips-script-and-collapses", lambda ns: ns["text_by_id"](T_W_SPACED, "other-rows"), "qa-checks, qa-checks-inspection"),
+    ("text-by-id-missing", lambda ns: ns["text_by_id"](T_W_SPACED, "nope"), None),
+    ("other-text-reads-the-list", lambda ns: ns["other_text"](T_W_BOTH), "qa-checks, qa-checks-inspection"),
+    ("other-text-reads-none", lambda ns: ns["other_text"](T_W_NONE), "none"),
+    ("other-text-absent", lambda ns: ns["other_text"](T_W_ABSENT), None),
+    ("rendered-text-is-the-table-and-the-list-only", lambda ns: ns["rendered_text"](T_REND), "failed QA-ACME-07 none"),
+    ("rendered-text-of-an-empty-page", lambda ns: ns["rendered_text"](T_W_ABSENT), ""),
     ("text-skips-script-and-style", lambda ns: ns["text_of"](T_MIX), "ac"),
     ("text-keeps-script-and-style-when-asked", lambda ns: ns["text_of"](T_MIX, False), "aSTc"),
     ("collapse-runs", lambda ns: ns["collapse"]("  a \n\t b\r\n  c "), "a b c"),
     ("collapse-nothing", lambda ns: ns["collapse"](" \n "), ""),
     ("spans-in-table-only", lambda ns: ns["chip_spans"](T_SCOPE),
      {"staging": [["red", "failed"]], "mike-test": [["grey", "not run"]]}),
-    ("spans-without-a-table", lambda ns: ns["chip_spans"](T_BARE), {"staging": [["green", "passed"]]}),
+    ("spans-without-a-table", lambda ns: ns["chip_spans"](T_BARE), {}),
     ("spans-need-a-span-tag", lambda ns: ns["chip_spans"](T_NOT_CHIPS), {}),
     ("spans-collapse-the-text", lambda ns: ns["chip_spans"](T_CLASSES),
      {"staging": [["amber", "stale: build changed"]], "mike-test": [[None, "passed"]]}),
@@ -2932,9 +2357,12 @@ READER_CASES = [
     ("words-checks-only", lambda ns: ns["page_words"](T_W_CHECKS), {"qa-checks": True, "qa-checks-inspection": False}),
     ("words-inspection-only", lambda ns: ns["page_words"](T_W_INSP), {"qa-checks": False, "qa-checks-inspection": True}),
     ("words-both", lambda ns: ns["page_words"](T_W_BOTH), {"qa-checks": True, "qa-checks-inspection": True}),
-    ("words-not-in-the-data-block", lambda ns: ns["page_words"](T_W_SCRIPT), NO_WORDS),
+    ("words-none", lambda ns: ns["page_words"](T_W_NONE), NO_WORDS),
+    ("words-only-from-other-rows", lambda ns: ns["page_words"](T_W_OUTSIDE), NO_WORDS),
+    ("words-no-other-rows-on-the-page", lambda ns: ns["page_words"](T_W_ABSENT), NO_WORDS),
     ("words-split-over-two-text-nodes", lambda ns: ns["page_words"](T_W_SPLIT),
      {"qa-checks": False, "qa-checks-inspection": True}),
+    ("words-whole-items-only", lambda ns: ns["page_words"](T_W_GLUED), {"qa-checks": False, "qa-checks-inspection": True}),
     ("block-ok", lambda ns: ns["parse_block"](PAGES["ok"]), {"slugs": [], "other_rows": ["qa-checks"]}),
     ("block-loose-tag", lambda ns: ns["parse_block"](PAGES["loose"]), {"a": 1}),
     ("block-escaped-closer", lambda ns: ns["parse_block"](PAGES["escaped-closer"]), {"t": "</script>x"}),
@@ -2955,7 +2383,7 @@ READER_THROWS = [
     _blk_fail("block-script-after-end", "script-after-end", AssertionError, NOSCRIPT),
     _blk_fail("block-bad-json", "bad-json", ValueError, ""),
 ]
-READER_FUNCS = [walk, texts_and_attrs, text_of, collapse, chip_spans, chip_phases, page_words, parse_block]
+READER_FUNCS = [walk, text_of, collapse, by_id, text_by_id, chip_spans, chip_phases, other_text, page_words, rendered_text, parse_block]
 
 
 def reader_wrong(ns):
@@ -2994,7 +2422,7 @@ def caught(wrong, label):
 _WALK_KIDS = '        yield node\n        for c in node["c"]:\n            yield from walk(c)'
 _WALK_KIDS_FIRST = '        for c in node["c"]:\n            yield from walk(c)\n        yield node'
 _PHASE_SET = 'sorted({n["a"]["data-chip-phase"] for n in walk(tree) if "data-chip-phase" in n["a"]})'
-_TAG_SCOPE = 'scope = next((n for n in walk(tree) if n["a"].get("id") == "slug-table"), tree)'
+_TAG_SCOPE = 'scope = by_id(tree, "slug-table")'
 _SPAN_ADD = 'out.setdefault(a["data-chip-phase"], []).append([a.get("data-status"), collapse(text_of(n))])'
 _ID_RE = r'''\bid=[\"']build-data[\"'][^>]*'''
 _JSON_RET = "return json.loads(m.group(1))"
@@ -3003,9 +2431,17 @@ READER_PLANTS = [
     ("walk-skips-the-children", walk, "yield from walk(c)", "continue", "walk-order"),
     ("walk-runs-on-a-text-node", walk, 'if "t" in node:', "if True:", "walk-text-node"),
     ("walk-yields-the-parent-last", walk, _WALK_KIDS, _WALK_KIDS_FIRST, "walk-order"),
-    ("texts-lose-the-attributes", texts_and_attrs, '    for v in node["a"].values():\n        yield v\n', "", "texts-and-attrs"),
-    ("texts-lose-the-text-nodes", texts_and_attrs, 'yield node["x"]\n        return', "return", "texts-of-a-text-node"),
-    ("texts-do-not-recurse", texts_and_attrs, "yield from texts_and_attrs(c)", "pass", "texts-and-attrs"),
+    ("by-id-matches-any-attribute", by_id, 'n["a"].get("id") == ident', 'ident in n["a"].values()', "by-id-first-match-on-the-id-attribute"),
+    ("by-id-takes-the-last", by_id, 'return next((n for n in walk(tree) if n["a"].get("id") == ident), None)',
+     'return ([n for n in walk(tree) if n["a"].get("id") == ident] or [None])[-1]', "by-id-first-match-on-the-id-attribute"),
+    ("text-by-id-reads-the-whole-page", text_by_id, "n = by_id(tree, ident)", "n = tree", "text-by-id-skips-script-and-collapses"),
+    ("text-by-id-keeps-whitespace", text_by_id, "collapse(text_of(n))", "text_of(n)", "text-by-id-skips-script-and-collapses"),
+    ("text-by-id-keeps-script-text", text_by_id, "collapse(text_of(n))", "collapse(text_of(n, False))", "text-by-id-skips-script-and-collapses"),
+    ("text-by-id-reads-empty-for-missing", text_by_id, "return None if n is None else", "return '' if n is None else", "text-by-id-missing"),
+    ("other-text-reads-another-id", other_text, '"other-rows"', '"slug-table"', "other-text-reads-the-list"),
+    ("rendered-skips-the-table", rendered_text, '("slug-table", "other-rows")', '("other-rows",)', "rendered-text-is-the-table-and-the-list-only"),
+    ("rendered-skips-the-list", rendered_text, '("slug-table", "other-rows")', '("slug-table",)', "rendered-text-is-the-table-and-the-list-only"),
+    ("rendered-reads-the-whole-page", rendered_text, '" ".join(text_by_id(tree, i) or "" for i in ("slug-table", "other-rows"))', "text_of(tree)", "rendered-text-is-the-table-and-the-list-only"),
     ("text-keeps-scripts", text_of, 'if skip and node["t"] in ("script", "style"):', "if False:", "text-skips-script-and-style"),
     ("text-skips-only-scripts", text_of, '("script", "style")', '("script",)', "text-skips-script-and-style"),
     ("text-joins-with-spaces", text_of, '"".join(', '" ".join(', "text-skips-script-and-style"),
@@ -3015,6 +2451,8 @@ READER_PLANTS = [
     ("collapse-keeps-the-edges", collapse, ".strip()", "", "collapse-runs"),
     ("collapse-glues-words", collapse, '" ", s', '"", s', "collapse-runs"),
     ("spans-ignore-the-table", chip_spans, _TAG_SCOPE, "scope = tree", "spans-in-table-only"),
+    ("spans-fall-back-to-the-page", chip_spans, "(walk(scope) if scope is not None else ())", "walk(scope if scope is not None else tree)",
+     "spans-without-a-table"),
     ("spans-take-any-tag", chip_spans, 'n["t"] == "span" and ', "", "spans-need-a-span-tag"),
     ("spans-match-class-substrings", chip_spans, '"chip" in a.get("class", "").split()', '"chip" in a.get("class", "")',
      "spans-need-a-span-tag"),
@@ -3028,9 +2466,10 @@ READER_PLANTS = [
      'if "data-chip-phase" in n["a"] and n["t"] == "span"}', "phases-anywhere"),
     ("phases-with-repeats", chip_phases, _PHASE_SET, _PHASE_SET.replace("sorted({", "sorted([").replace("})", "])"),
      "phases-anywhere"),
-    ("words-count-inspection-as-checks", page_words, "(?!-inspection)", "", "words-inspection-only"),
-    ("words-read-the-data-block", page_words, "text_of(tree)", "text_of(tree, False)", "words-not-in-the-data-block"),
-    ("words-take-a-fragment", page_words, '"qa-checks-inspection" in t}', '"inspection" in t}', "words-not-in-the-data-block"),
+    ("words-count-inspection-as-checks", page_words, "{n: n in items for n in OTHER}", "{n: any(x.startswith(n) for x in items) for n in OTHER}", "words-inspection-only"),
+    ("words-read-the-text-as-one-string", page_words, "{n: n in items for n in OTHER}", '{n: n in (other_text(tree) or "") for n in OTHER}', "words-whole-items-only"),
+    ("words-read-the-whole-page", page_words, "other_text(tree) or", "collapse(text_of(tree)) or", "words-only-from-other-rows"),
+    ("words-split-on-nothing-useful", page_words, '.split(",")', '.split(";")', "words-both"),
     ("block-takes-a-second-begin", parse_block, "page.count(BEGIN) == 1", "page.count(BEGIN) >= 1", "block-two-begins"),
     ("block-takes-a-second-end", parse_block, "page.count(END) == 1", "page.count(END) >= 1", "block-two-ends"),
     ("block-takes-end-before-begin", parse_block, " and page.find(BEGIN) < page.find(END)", "", "block-end-before-begin"),
@@ -3081,14 +2520,15 @@ def test_readers_that_read_nothing_read_wrong_on_every_case_that_names_something
     """@claim C-STAGE-48 the null oracle of the readers: a copy whose helpers see no element, no text and no data block reads
     wrong on every case whose literal names something, so no case lets an empty reader pass."""
     ns = dict(globals())
-    ns.update(walk=lambda node: iter(()), texts_and_attrs=lambda node: iter(()), text_of=lambda node, skip=True: "",
-              collapse=lambda s: "", chip_spans=lambda tree: {}, chip_phases=lambda tree: [],
-              page_words=lambda tree: dict(NO_WORDS), parse_block=lambda page: {})
+    ns.update(walk=lambda node: iter(()), text_of=lambda node, skip=True: "", collapse=lambda s: "",
+              by_id=lambda tree, ident: None, text_by_id=lambda tree, ident: None, chip_spans=lambda tree: {},
+              chip_phases=lambda tree: [], other_text=lambda tree: None, page_words=lambda tree: dict(NO_WORDS),
+              rendered_text=lambda tree: "", parse_block=lambda page: {})
     wrong = reader_wrong(ns)
-    empties = ([], {}, "", NO_WORDS)
+    empties = ([], {}, "", NO_WORDS, None)
     quiet = [c[0] for c in READER_CASES if c[2] in empties]
     named = [c[0] for c in READER_CASES if c[2] not in empties] + [c[0] for c in READER_THROWS]
-    assert len(quiet) <= 7 and len(named) >= 24
+    assert len(quiet) <= 12 and len(named) >= 24
     assert all(caught(wrong, label) for label in named), [label for label in named if not caught(wrong, label)]
     assert not any(caught(wrong, label) for label in quiet), [label for label in quiet if caught(wrong, label)]
 
@@ -3107,12 +2547,13 @@ E_RED = {"color": "red", "state": "failed", "reason": None, "text": "failed"}
 E_GREY = {"color": "grey", "state": "not run", "reason": None, "text": "not run"}
 E_RED_ID = dict(E_RED, reason="QA-ACME-02")
 # the check id stays out of the page bytes (built at run time), so only the final tree can show it
-S_ID_TEXT = 'var i = document.createElement("i"); i.textContent = "QA-AC" + "ME-02"; document.body.appendChild(i);'
-S_ID_ATTR = 'var d = document.createElement("div"); d.setAttribute("title", "QA-AC" + "ME-03"); document.body.appendChild(d);'
+S_ID_TEXT = 'document.getElementById("other-rows").textContent = "QA-AC" + "ME-02";'
+S_ID_TABLE = 'var i = document.createElement("i"); i.textContent = "QA-AC" + "ME-03"; document.getElementById("slug-table").appendChild(i);'
+S_ID_OUTSIDE = 'var d = document.createElement("div"); d.textContent = "QA-AC" + "ME-04"; document.getElementById("legend").appendChild(d);'
 S_LEGEND = ('var s = document.createElement("span"); s.className = "chip"; s.setAttribute("data-status", "red"); '
-            's.setAttribute("data-chip-phase", "staging"); s.textContent = "legend"; document.body.appendChild(s);')
+            's.setAttribute("data-chip-phase", "staging"); s.textContent = "legend"; document.getElementById("legend").appendChild(s);')
 S_DIV = ('var d = document.createElement("div"); d.setAttribute("data-chip-phase", "qa-checks"); '
-         "document.body.appendChild(d);")
+         'document.getElementById("legend").appendChild(d);')
 
 
 def snap_page(data, script=None):
@@ -3138,16 +2579,18 @@ SNAP_CASES = {
                              "slugs": [_slug(staging=E_GREEN, mike_test=E_GREY)]}),
                   {"block": {"staging": E_GREEN, "mike-test": E_GREY},
                    "spans": {"staging": [["green", "passed"]], "mike-test": [["grey", "not run"]]},
-                   "other_rows": ["qa-checks"], "words": {"qa-checks": True, "qa-checks-inspection": False},
+                   "other_rows": ["qa-checks"], "other_text": "qa-checks",
+                   "words": {"qa-checks": True, "qa-checks-inspection": False},
                    "qa_id": False, "chip_phases": ["mike-test", "staging"]}),
     "snap-second-slug": (snap_page({"phases": ["staging"],
                                     "slugs": [{"slug": "other", "phases": {"staging": E_RED}}, _slug(staging=E_GREEN)]}),
                          {"block": {"staging": E_GREEN, "mike-test": None}, "other_rows": None}),
     "snap-no-phases": (snap_page(EMPTY_SLUG),
                        {"block": NONE_BLOCK, "spans": NO_SPANS, "chip_phases": [], "other_rows": None,
-                        "words": NO_WORDS, "qa_id": False}),
+                        "words": NO_WORDS, "other_text": "none", "qa_id": False}),
     "snap-qa-id-text": (snap_page(EMPTY_SLUG, S_ID_TEXT), {"qa_id": True}),
-    "snap-qa-id-attr": (snap_page(EMPTY_SLUG, S_ID_ATTR), {"qa_id": True}),
+    "snap-qa-id-table": (snap_page(EMPTY_SLUG, S_ID_TABLE), {"qa_id": True}),
+    "snap-qa-id-outside-is-unread": (snap_page(EMPTY_SLUG, S_ID_OUTSIDE), {"qa_id": False}),
     "snap-qa-id-static": (snap_page({"phases": ["staging"], "slugs": [_slug(staging=E_RED_ID)]}), {"qa_id": True}),
     "snap-chip-phases": (snap_page({"phases": ["staging", "mike-test", "demo"],
                                     "slugs": [_slug(staging=E_GREEN, mike_test=E_GREY, demo=E_GREY)]}),
@@ -3157,24 +2600,36 @@ SNAP_CASES = {
                          {"spans": {"staging": [["green", "passed"]], "mike-test": []}}),
     "snap-chip-phase-on-a-div": (snap_page(EMPTY_SLUG, S_DIV), {"spans": NO_SPANS, "chip_phases": ["qa-checks"]}),
     "snap-words-data-only": (snap_page(dict(EMPTY_SLUG, other_rows=[], note=["qa-checks", "qa-checks-inspection"])),
-                             {"words": NO_WORDS, "other_rows": []}),
+                             {"words": NO_WORDS, "other_rows": [], "other_text": "none"}),
 }
 SNAP_MISSING = snap_page({"phases": [], "slugs": [{"slug": "other"}]})
 SNAP_PAGES = {name: page for name, (page, _want) in SNAP_CASES.items()}
 SNAP_PAGES["snap-missing-slug"] = SNAP_MISSING
 
 
+class PageW:
+    """The one thing `run_page` reads of a world: a temp folder for the DOM double."""
+
+    def __init__(self, tmp):
+        self.tmp = str(tmp)
+
+
 @pytest.fixture(scope="module")
-def snap_trees(domw):
+def pagew(tmp_path_factory):
+    return PageW(tmp_path_factory.mktemp("pagew"))
+
+
+@pytest.fixture(scope="module")
+def snap_trees(pagew):
     """The final tree of each case page, from one real node run each (the plant tests below reuse them)."""
-    return {name: run_page(domw, page) for name, page in SNAP_PAGES.items()}
+    return {name: run_page(pagew, page) for name, page in SNAP_PAGES.items()}
 
 
 def snap_wrong(ns, trees, w=None):
     """The snap cases a namespace reads wrong. `trees` (the node runs by case name) stands in for the node run when given."""
     if trees is not None:
         by_page = {SNAP_PAGES[name]: tree for name, tree in trees.items()}
-        ns["run_page"] = lambda _w, page, shim_text=None: by_page[page]
+        ns["run_page"] = lambda _w, page: by_page[page]
     wrong = []
     for name, (page, want) in SNAP_CASES.items():
         try:
@@ -3201,19 +2656,21 @@ def snap_ns(fn=None, old=None, new=None):
     return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in READER_FUNCS + [snap_of]])
 
 
-def test_snap_of_reads_the_page_a_node_run_paints_to_the_literal_observations_for_claim_48(domw, snap_trees):
+def test_snap_of_reads_the_page_a_node_run_paints_to_the_literal_observations_for_claim_48(pagew, snap_trees):
     """@claim C-STAGE-48 one observation of a real page (data block, chip spans, other_rows, the two words, the check-id scan,
     every chip phase) equals the literal of each case, as written (real node runs) and re-executed from source; a page
     without the slug fails with the slug named."""
     assert len(SNAP_CASES) >= 10
-    assert snap_wrong(dict(globals()), None, domw) == []
+    assert snap_wrong(dict(globals()), None, pagew) == []
     assert snap_wrong(snap_ns(), snap_trees) == []
 
 
 SNAP_PLANTS = [
     # (label, function, old source text found once, its replacement, the case that must read wrong)
     ("snap-takes-the-first-slug", snap_of, 'if s.get("slug") == slug', "if True", "snap-second-slug"),
-    ("snap-id-scan-reads-no-tree", snap_of, ' or any("QA-ACME-" in s for s in texts_and_attrs(tree))', "", "snap-qa-id-text"),
+    ("snap-id-scan-reads-no-tree", snap_of, ' or "QA-ACME-" in rendered_text(tree)', "", "snap-qa-id-text"),
+    ("snap-id-scan-reads-the-page-text-only", snap_of, 'b"QA-ACME-" in page or ', "", "snap-qa-id-static"),
+    ("snap-other-text-constant", snap_of, "other_text(tree)", "None", "snap-no-phases"),
     ("snap-other-rows-key", snap_of, 'blk.get("other_rows")', 'blk.get("rows")', "snap-full"),
     ("snap-words-constant", snap_of, "page_words(tree)", repr(NO_WORDS), "snap-full"),
     ("snap-spans-empty", snap_of, "sp.get(ph, [])", "[]", "snap-full"),
@@ -3222,12 +2679,12 @@ SNAP_PLANTS = [
     ("snap-chip-phases-empty", snap_of, "chip_phases(tree)", "[]", "snap-chip-phases"),
     ("snap-missing-slug-check-gone", snap_of, 'assert row is not None, "the data block holds no slug %r" % slug', "pass",
      "snap-missing-slug"),
-    ("snap-id-scan-loses-attributes", texts_and_attrs, '    for v in node["a"].values():\n        yield v\n', "", "snap-qa-id-attr"),
-    ("snap-id-scan-loses-text-nodes", texts_and_attrs, 'yield node["x"]\n        return', "return", "snap-qa-id-text"),
+    ("snap-id-scan-skips-the-list", rendered_text, '("slug-table", "other-rows")', '("slug-table",)', "snap-qa-id-text"),
+    ("snap-id-scan-skips-the-table", rendered_text, '("slug-table", "other-rows")', '("other-rows",)', "snap-qa-id-table"),
     ("snap-spans-ignore-the-table", chip_spans, _TAG_SCOPE, "scope = tree", "snap-legend-chip"),
     ("snap-phases-only-on-spans", chip_phases, 'if "data-chip-phase" in n["a"]}',
      'if "data-chip-phase" in n["a"] and n["t"] == "span"}', "snap-chip-phase-on-a-div"),
-    ("snap-words-read-the-data-block", page_words, "text_of(tree)", "text_of(tree, False)", "snap-words-data-only"),
+    ("snap-words-always-both", page_words, "{n: n in items for n in OTHER}", "{n: True for n in OTHER}", "snap-no-phases"),
 ]
 
 
@@ -3244,45 +2701,41 @@ def test_the_snap_plants_have_unique_labels_and_name_a_case_that_exists_for_clai
     labels = [p[0] for p in SNAP_PLANTS]
     assert len(labels) == len(set(labels)) >= 13
     assert all(p[4] in SNAP_PAGES for p in SNAP_PLANTS)
-    assert {p[1].__name__ for p in SNAP_PLANTS} == {"snap_of", "texts_and_attrs", "chip_spans", "chip_phases", "page_words"}
+    assert {p[1].__name__ for p in SNAP_PLANTS} == {"snap_of", "rendered_text", "chip_spans", "chip_phases", "page_words"}
 
 
-# ---- run_page and run_page_raw: a missing node, a failing double and a page error all read as an error --------------------
-SHIM_ERR = 'console.log(JSON.stringify({tree: {t: "html", a: {}, c: []}, errors: ["boom", "bang"]}));'
-SHIM_OK = 'console.log(JSON.stringify({tree: {t: "html", a: {}, c: []}, errors: []}));'
-RUN_PAGE_TXT = snap_page(EMPTY_SLUG)
-# (label, the shim text, the message the AssertionError holds; None = the call must return the tree)
-RUN_CASES = [
-    ("run-exit-3", "process.exit(3);", "the DOM double failed (exit 3)"),
-    ("run-not-json", 'console.log("not json");', "the DOM double failed (exit 0)"),
-    ("run-page-error", SHIM_ERR, "the page script threw: boom; bang"),
-    ("run-ok", SHIM_OK, None),
-]
-RUN_OK_TREE = {"t": "html", "a": {}, "c": []}
+# ---- run_page: a missing node, a failing double and a page error all read as an error ------------------------------------
+PAGE_THROWS = snap_page(EMPTY_SLUG, 'throw new Error("boom");')
+RUN_PAGE_OK = snap_page({"phases": ["staging"], "slugs": [_slug(staging=E_GREEN)]})
 
 
 def run_wrong(ns, w, monkeypatch):
-    """The run_page cases a namespace reads wrong (each failing case must raise an AssertionError holding its message)."""
+    """The run_page cases a namespace reads wrong (each failing case must raise holding its message)."""
     wrong = []
-    for label, shim, needle in RUN_CASES:
-        try:
-            got = ns["run_page"](w, RUN_PAGE_TXT, shim_text=shim)
-        except AssertionError as e:
-            if needle is None or needle not in str(e):
-                wrong.append("%s (message %r)" % (label, str(e)[:70]))
-        except Exception as e:
-            wrong.append("%s (raised %s)" % (label, type(e).__name__))
-        else:
-            if needle is not None or got != RUN_OK_TREE:
-                wrong.append("%s (raised nothing, read %r)" % (label, got))
+    try:
+        tree = ns["run_page"](w, RUN_PAGE_OK)
+    except BaseException as e:
+        wrong.append("run-ok (raised %s)" % type(e).__name__)
+    else:
+        if chip_spans(tree) != {"staging": [["green", "passed"]]}:
+            wrong.append("run-ok (read %r)" % chip_spans(tree))
+        if tree.get("t") != "#document" or not isinstance(tree.get("c"), list):
+            wrong.append("run-ok-shape (read %r)" % (tree.get("t"),))
+    try:
+        ns["run_page"](w, PAGE_THROWS)
+    except AssertionError as e:
+        if "the page script threw: " not in str(e) or "boom" not in str(e):
+            wrong.append("run-page-error (message %r)" % str(e)[:70])
+    except BaseException as e:
+        wrong.append("run-page-error (raised %s)" % type(e).__name__)
+    else:
+        wrong.append("run-page-error (raised nothing)")
     monkeypatch.setattr(shutil, "which", lambda name, *a, **k: None)
     try:
-        ns["run_page"](w, RUN_PAGE_TXT)
-    except AssertionError as e:
-        if "node absent from PATH" not in str(e):
+        ns["run_page"](w, RUN_PAGE_OK)
+    except BaseException as e:
+        if "node is not on PATH" not in str(e):
             wrong.append("run-node-absent (message %r)" % str(e)[:70])
-    except Exception as e:
-        wrong.append("run-node-absent (raised %s)" % type(e).__name__)
     else:
         wrong.append("run-node-absent (raised nothing)")
     finally:
@@ -3291,30 +2744,30 @@ def run_wrong(ns, w, monkeypatch):
 
 
 def run_ns(fn=None, old=None, new=None):
-    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in (run_page_raw, run_page)])
+    return planted_ns(*[(f, old, new) if f is fn else (f, None, None) for f in (lane_tree, run_page)])
 
 
 RUN_PLANTS = [
-    ("run-ignores-the-exit-and-the-json", run_page, 'assert rc == 0 and out is not None, ', "assert True, ", "run-exit-3"),
-    ("run-ignores-the-page-errors", run_page, 'assert not out["errors"], ', "assert True, ", "run-page-error"),
-    ("run-returns-the-whole-output", run_page, 'return out["tree"]', "return out", "run-ok"),
-    ("run-raw-ignores-the-given-double", run_page_raw, "SHIM_JS if shim_text is None else shim_text", "SHIM_JS", "run-exit-3"),
-    ("run-raw-drops-the-node-check", run_page_raw, 'assert node, "node absent from PATH: red, never a skip"', "pass",
-     "run-node-absent"),
+    ("run-ignores-the-page-errors", run_page, 'assert not step["errors"], ', "assert True, ", "run-page-error"),
+    ("run-reads-no-tree", run_page, '"c": lane_tree(step["tree"])', '"c": []', "run-ok"),
+    ("run-shape-lost", run_page, '"t": "#document"', '"t": "html"', "run-ok-shape"),
+    ("run-lane-tree-drops-text", lane_tree, 'out.append({"x": k})', "pass", "run-ok"),
+    ("run-lane-tree-drops-attributes", lane_tree, '{n: v for n, v in k[2]}', "{}", "run-ok"),
+    ("run-lane-tree-drops-children", lane_tree, 'lane_tree(k[3])', "[]", "run-ok"),
 ]
 
 
-def test_run_page_fails_when_node_is_absent_the_double_fails_or_the_page_throws_for_claim_48(domw, monkeypatch):
-    """@claim C-STAGE-48 a missing node, a double that exits nonzero or prints no JSON, and a page error each raise an
-    AssertionError that names the cause (red, never a quiet pass), and a clean run returns the tree."""
-    assert run_wrong(dict(globals()), domw, monkeypatch) == []
-    assert run_wrong(run_ns(), domw, monkeypatch) == []
+def test_run_page_fails_when_node_is_absent_or_the_page_throws_for_claim_48(pagew, monkeypatch):
+    """@claim C-STAGE-48 a missing node and a page error each raise a failure that names the cause (red, never a quiet pass),
+    and a clean run returns the tree the page's own script painted, read through the page test's `run_node` route."""
+    assert run_wrong(dict(globals()), pagew, monkeypatch) == []
+    assert run_wrong(run_ns(), pagew, monkeypatch) == []
 
 
 @pytest.mark.parametrize("label,fn,old,new,case", RUN_PLANTS, ids=[p[0] for p in RUN_PLANTS])
-def test_a_planted_fault_in_the_page_runner_reads_wrong_on_its_case_for_claim_48(domw, monkeypatch, label, fn, old, new, case):
+def test_a_planted_fault_in_the_page_runner_reads_wrong_on_its_case_for_claim_48(pagew, monkeypatch, label, fn, old, new, case):
     """@claim C-STAGE-48 the page runner can be wrong: with this one guard planted away, the named case reads wrong."""
-    wrong = run_wrong(run_ns(fn, old, new), domw, monkeypatch)
+    wrong = run_wrong(run_ns(fn, old, new), pagew, monkeypatch)
     assert caught(wrong, case), "the page runner with %s planted still reads %s right (wrong: %s)" % (label, case, wrong[:4])
 
 
@@ -5397,8 +4850,8 @@ def test_a_recipe_helper_that_skips_reads_wrong_and_never_skips_the_check_for_cl
 
 _GX_ND_S = 'os.path.isfile(K.script_path("dashboard.py", tree))'
 _GX_ND_P = "os.path.isfile(_starter(tree))"
-_GX_ND_MS = '"no_dashboard: script missing: dashboard.py (absent at base; the build must add it)"'
-_GX_ND_MP = '"no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"'
+_GX_ND_MS = '"no_dashboard: script missing: dashboard.py"'
+_GX_ND_MP = '"no_dashboard: starter page missing: skills/pipeline/templates/build-dashboard.html"'
 _GX_ND_S_ASSERT = "assert " + _GX_ND_S + ", \\\n        " + _GX_ND_MS
 _GX_ND_P_ASSERT = "assert " + _GX_ND_P + ", \\\n        " + _GX_ND_MP
 _GX_ND_S_SKIP = "if not " + _GX_ND_S + ':\n        pytest.skip("dashboard.py absent")'
@@ -5440,9 +4893,9 @@ GX_PLANTS = [
     ("nd-script-ignores-the-tree", need_dashboard, 'K.script_path("dashboard.py", tree)', 'K.script_path("dashboard.py")', "nd-tree"),
     ("nd-starter-ignores-the-tree", need_dashboard, "_starter(tree)", "_starter()", "nd-tree"),
     ("nd-script-message-loses-its-tag", need_dashboard, _GX_ND_MS,
-     '"script missing: dashboard.py (absent at base; the build must add it)"', "nd-script"),
+     '"script missing: dashboard.py"', "nd-script"),
     ("nd-starter-message-loses-its-tag", need_dashboard, _GX_ND_MP,
-     '"starter page missing: skills/pipeline/templates/build-dashboard.html (absent at base)"', "nd-starter"),
+     '"starter page missing: skills/pipeline/templates/build-dashboard.html"', "nd-starter"),
     ("nd-looks-for-another-script", need_dashboard, 'K.script_path("dashboard.py", tree)', 'K.script_path("qa_check.py", tree)',
      "nd-script"),
     ("nd-script-skips", need_dashboard, _GX_ND_S_ASSERT, _GX_ND_S_SKIP, "nd-script"),

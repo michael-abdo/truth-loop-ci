@@ -1,0 +1,180 @@
+{
+ "claim": "C-DASH-14",
+ "cases": [
+  {
+   "name": "a_page_above_the_repo_exit_0",
+   "bad": {
+    "mode": "write",
+    "page": "../x.html",
+    "repo_real": "acme",
+    "page_real": "x.html",
+    "page_isdir": false,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"../x.html\", \"changed\": true}\n",
+    "stderr": "",
+    "delta": {
+     "x.html": [
+      "content",
+      "inode"
+     ]
+    }
+   },
+   "good": {
+    "mode": "write",
+    "page": "../x.html",
+    "repo_real": "acme",
+    "page_real": "x.html",
+    "page_isdir": false,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "b_link_to_the_ledger_exit_0",
+   "bad": {
+    "mode": "write",
+    "page": "docs/design/l.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truth/ledger.jsonl",
+    "page_isdir": false,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/l.html\", \"changed\": true}\n",
+    "stderr": "",
+    "delta": {
+     "acme/.truth/ledger.jsonl": [
+      "content",
+      "inode"
+     ]
+    }
+   },
+   "good": {
+    "mode": "write",
+    "page": "docs/design/l.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truth/ledger.jsonl",
+    "page_isdir": false,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "c_dotdot_into_truth_exit_0",
+   "bad": {
+    "mode": "write",
+    "page": "docs/../.truth/p.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truth/p.html",
+    "page_isdir": false,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/../.truth/p.html\", \"changed\": true}\n",
+    "stderr": "",
+    "delta": {
+     "acme/.truth/p.html": [
+      "content",
+      "inode"
+     ]
+    }
+   },
+   "good": {
+    "mode": "write",
+    "page": "docs/../.truth/p.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truth/p.html",
+    "page_isdir": false,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "d_docs_folder_exit_0",
+   "bad": {
+    "mode": "write",
+    "page": "docs",
+    "repo_real": "acme",
+    "page_real": "acme/docs",
+    "page_isdir": true,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs\", \"changed\": false}\n",
+    "stderr": "",
+    "delta": {}
+   },
+   "good": {
+    "mode": "write",
+    "page": "docs",
+    "repo_real": "acme",
+    "page_real": "acme/docs",
+    "page_isdir": true,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   }
+  },
+  {
+   "name": "e_dot_truthy_page_exit_2",
+   "bad": {
+    "mode": "write",
+    "page": ".truthy/p.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truthy/p.html",
+    "page_isdir": false,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   },
+   "good": {
+    "mode": "write",
+    "page": ".truthy/p.html",
+    "repo_real": "acme",
+    "page_real": "acme/.truthy/p.html",
+    "page_isdir": false,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \".truthy/p.html\", \"changed\": true}\n",
+    "stderr": "",
+    "delta": {
+     "acme/.truthy/p.html": [
+      "content",
+      "inode"
+     ]
+    }
+   }
+  },
+  {
+   "name": "f_repo_given_as_a_link_exit_2",
+   "bad": {
+    "mode": "write",
+    "page": "docs/design/build-dashboard.html",
+    "repo_real": "acme",
+    "page_real": "acme/docs/design/build-dashboard.html",
+    "page_isdir": false,
+    "exit": 2,
+    "stdout": "",
+    "stderr": "dashboard.py: --page leaves the repo, lands in .truth or names a folder\n",
+    "delta": {}
+   },
+   "good": {
+    "mode": "write",
+    "page": "docs/design/build-dashboard.html",
+    "repo_real": "acme",
+    "page_real": "acme/docs/design/build-dashboard.html",
+    "page_isdir": false,
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"out\": \"docs/design/build-dashboard.html\", \"changed\": true}\n",
+    "stderr": "",
+    "delta": {
+     "acme/docs/design/build-dashboard.html": [
+      "content",
+      "inode"
+     ]
+    }
+   }
+  }
+ ]
+}

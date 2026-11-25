@@ -1,0 +1,1470 @@
+{
+  "claim": "C-CODE-06",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "Every handoff test id reads green, by the handoff's command, on the gated commit; the result is read strictly.",
+  "bo": "06-one-fail",
+  "mutants": {
+    "skip read as green": [
+      "06-one-skip"
+    ],
+    "a prefix match on commit": [
+      "06-short-commit"
+    ],
+    "`[tests].command` used": [
+      "06-all-pass",
+      "06-local-all-pass"
+    ],
+    "`merged` read as truthy": [
+      "06-merged-string"
+    ],
+    "a case-folded match on commit": [
+      "06-upper-commit"
+    ],
+    "the detail left in handoff order": [
+      "06-two-fail-sorted",
+      "06-two-missing-sorted"
+    ],
+    "error read as green": [
+      "06-error-status"
+    ],
+    "`merged` compared with equals": [
+      "06-merged-one"
+    ],
+    "a results list read as empty": [
+      "06-results-list"
+    ],
+    "status read for the handoff ids only": [
+      "06-extra-bad-status"
+    ],
+    "the adapter given N plus 60 seconds": [
+      "06-hang-timeout-4"
+    ],
+    "the ids file written sorted": [
+      "06-two-fail-sorted"
+    ],
+    "the local command run through a shell": [
+      "06-local-shell-words"
+    ],
+    "the local command given N plus 60 seconds": [
+      "06-local-timeout-hang-2"
+    ],
+    "the commit checked before the status": [
+      "06-order-unreadable-commit"
+    ],
+    "env_error checked before the commit": [
+      "06-order-commit-env-error"
+    ],
+    "the empty set checked before env_error": [
+      "06-order-env-error-empty"
+    ],
+    "a failing id checked before a missing id": [
+      "06-fail-missing"
+    ],
+    "the merge flag checked before the ids": [
+      "06-order-red-merged"
+    ]
+  },
+  "cases": {
+    "06-all-pass": {
+      "what": "adapter mode all-pass: every id passes: a pass row",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "all-pass"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-extra-id": {
+      "what": "adapter mode extra-id: an extra failing id outside the handoff changes nothing",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "extra-id"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-fail": {
+      "what": "adapter mode one-fail: B_o: T10's failing id: ID_NOT_GREEN with it",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-skip": {
+      "what": "adapter mode one-skip: a skipped id: ID_NOT_GREEN, never green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-skip"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-one-missing": {
+      "what": "adapter mode one-missing: a missing id: ID_MISSING",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_MISSING",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-missing"
+      },
+      "red": [
+        {
+          "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-other-commit": {
+      "what": "adapter mode other-commit: a result for another commit",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@OTHER@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "other-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-short-commit": {
+      "what": "adapter mode short-commit: a short commit id fails",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@SHORT@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "short-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-env-error": {
+      "what": "adapter mode env-error: env_error true: ENV_ERROR",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ENV_ERROR"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "env-error"
+      },
+      "red": [
+        {
+          "answer.token": "XENV_ERROR"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-empty": {
+      "what": "adapter mode empty: no results: EMPTY_RESULT, never a pass",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "EMPTY_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "empty"
+      },
+      "red": [
+        {
+          "answer.token": "XEMPTY_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-no-merged": {
+      "what": "adapter mode no-merged: ci-hosted with no merged key",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "no-merged"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-merged-false": {
+      "what": "adapter mode merged-false: ci-hosted with merged false",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "merged-false"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-merged-string": {
+      "what": "adapter mode merged-string: ci-hosted with merged the string true",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "merged-string"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-json": {
+      "what": "adapter mode bad-json: the adapter prints no JSON",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-json"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-schema": {
+      "what": "adapter mode bad-schema: another schema",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-schema"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-bad-status": {
+      "what": "adapter mode bad-status: a status outside pass, fail, skip, error",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-status"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-missing-key": {
+      "what": "adapter mode missing-key: env_error missing",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "missing-key"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-env-error-string": {
+      "what": "adapter mode env-error-string: env_error not a boolean",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "env-error-string"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-exit-3": {
+      "what": "adapter mode exit-3: the adapter exits 3",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "exit-3"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-two-objects": {
+      "what": "adapter mode two-objects: the adapter prints two objects",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "two-objects"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-all-pass": {
+      "what": "local mode all-pass: every id passes, run_exit 0",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "all-pass"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-one-fail": {
+      "what": "local mode one-fail: a failing id",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ],
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-no-file": {
+      "what": "local mode no-file: no result file",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE",
+          "run_exit": 0
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "no-file"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-exit-1": {
+      "what": "local mode exit-1: an exit other than 0",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE",
+          "run_exit": 1
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "exit-1"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-hang": {
+      "what": "local mode hang: a hang past --timeout 5",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "hang"
+      },
+      "args": [
+        "--timeout",
+        "5"
+      ],
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-timeout-7": {
+      "what": "--timeout 7: the check gets 7 and GP gets 67",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "all-pass"
+      },
+      "args": [
+        "--timeout",
+        "7"
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-upper-commit": {
+      "what": "adapter mode upper-commit: the commit as upper case is not the exact HEAD string",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@UPPER@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "upper-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-two-fail-sorted": {
+      "what": "two failing ids with the handoff ids reversed: the detail reads sorted, the ids file in handoff order",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID1@",
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "handoff": {
+            "set": {
+              "test_ids": [
+                "@ID2@",
+                "@ID1@"
+              ]
+            }
+          }
+        }
+      ],
+      "golden": {
+        "run": "two-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.detail": [
+            "tests/test_widget.py::test_C_ACME_02_widget",
+            "tests/test_widget.py::test_C_ACME_01_widget"
+          ]
+        }
+      ]
+    },
+    "06-two-missing-sorted": {
+      "what": "two missing ids with the handoff ids reversed: the detail reads sorted",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_MISSING",
+          "detail": [
+            "@ID1@",
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "handoff": {
+            "set": {
+              "test_ids": [
+                "@ID2@",
+                "@ID1@"
+              ]
+            }
+          }
+        }
+      ],
+      "golden": {
+        "run": "two-missing"
+      },
+      "red": [
+        {
+          "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.detail": [
+            "tests/test_widget.py::test_C_ACME_02_widget",
+            "tests/test_widget.py::test_C_ACME_01_widget"
+          ]
+        }
+      ]
+    },
+    "06-fail-missing": {
+      "what": "one failing id and one missing id: ID_MISSING comes first",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_MISSING",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "fail-missing"
+      },
+      "red": [
+        {
+          "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-error-status": {
+      "what": "adapter mode error-status: an id reading error is not green",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "error-status"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-merged-one": {
+      "what": "adapter mode merged-one: ci-hosted with merged the number 1, not exactly true",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "UNMERGED_SHARD_RESULT"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "merged-one"
+      },
+      "red": [
+        {
+          "answer.token": "XUNMERGED_SHARD_RESULT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-results-list": {
+      "what": "adapter mode results-list: results holds a list, not an object",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "results-list"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-extra-bad-status": {
+      "what": "adapter mode extra-bad-status: an extra id with a status outside the four words",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "extra-bad-status"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-hang-timeout-4": {
+      "what": "adapter mode hang past --timeout 4: the adapter gets N seconds, not N + 60",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "hang"
+      },
+      "args": [
+        "--timeout",
+        "4"
+      ],
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-shell-words": {
+      "what": "a handoff command with a shell word: no shell, so the word stays a literal argument",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null,
+          "run_exit": 0
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_command": "python3 tools/run-tests.py $HOME"
+            }
+          }
+        }
+      ],
+      "golden": {
+        "local": "all-pass"
+      },
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-local-timeout-hang-2": {
+      "what": "local mode hang past --timeout 2: the local command gets N seconds, not N + 60",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [],
+      "golden": {
+        "local": "hang"
+      },
+      "args": [
+        "--timeout",
+        "2"
+      ],
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-order-unreadable-commit": {
+      "what": "a bad status and a result for another commit: RESULT_UNREADABLE comes first",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RESULT_UNREADABLE"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "bad-status+other-commit"
+      },
+      "red": [
+        {
+          "answer.token": "XRESULT_UNREADABLE"
+        },
+        {
+          "report.detail": []
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-order-commit-env-error": {
+      "what": "a result for another commit with env_error true: RUN_OF_OTHER_COMMIT comes first",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "RUN_OF_OTHER_COMMIT",
+          "detail": [
+            "@OTHER@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "other-commit+env-error"
+      },
+      "red": [
+        {
+          "answer.token": "XRUN_OF_OTHER_COMMIT"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-order-env-error-empty": {
+      "what": "env_error true with an empty result: ENV_ERROR comes first",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ENV_ERROR"
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "env-error+empty"
+      },
+      "red": [
+        {
+          "answer.token": "XENV_ERROR"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "06-order-red-merged": {
+      "what": "a failing id in an unmerged ci-hosted result: ID_NOT_GREEN comes first",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-fail+merged-false"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}

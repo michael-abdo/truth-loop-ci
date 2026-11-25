@@ -1,0 +1,777 @@
+{
+ "claim": "C-STAGE-20",
+ "lane": "qa-adapters",
+ "mutants": [
+  "planted-fenced-pass-in-readme",
+  "planted-verdict-prose-no-forbid",
+  "planted-openclaw-in-pw-prompt",
+  "agnostic-skips-adapters",
+  "readme-missing-token",
+  "account-in-adapter-file"
+ ],
+ "rows": [
+  {
+   "act": [
+    "adp",
+    "20a"
+   ],
+   "bad": [
+    {
+     "mutant": "readme-missing-token",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [
+        "consent"
+       ],
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [],
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-readme_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [],
+       "readme_present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-missing_tokens",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [
+        "x"
+       ],
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "missing_tokens": [],
+     "readme_present": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "missing_tokens": [],
+       "readme_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20a",
+   "plants": [
+    {
+     "check": "20a",
+     "drop_word": "consent",
+     "file": "README.md",
+     "name": "readme-missing-token"
+    }
+   ],
+   "setup": []
+  },
+  {
+   "act": [
+    "adp",
+    "20b"
+   ],
+   "bad": [
+    {
+     "mutant": "planted-fenced-pass-in-readme",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "fence_hits": [
+        "README.md:30"
+       ],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "fence_hits": [],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-files_read",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "fence_hits": [],
+       "files_read": [
+        "openclaw.md",
+        "README.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-fence_hits",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "fence_hits": [
+        "x"
+       ],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "fence_hits": [],
+     "files_read": [
+      "README.md",
+      "openclaw.md"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "fence_hits": [],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20b",
+   "plants": [
+    {
+     "append": "\n```json\n{\"id\": \"QA-X-01\", \"status\": \"pass\"}\n```\n",
+     "check": "20b",
+     "file": "README.md",
+     "name": "planted-fenced-pass-in-readme"
+    }
+   ],
+   "setup": []
+  },
+  {
+   "act": [
+    "adp",
+    "20c"
+   ],
+   "bad": [
+    {
+     "mutant": "planted-verdict-prose-no-forbid",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [
+        12
+       ],
+       "grep_ok": true,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [],
+       "grep_ok": true,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-openclaw_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [],
+       "grep_ok": true,
+       "openclaw_present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-grep_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [],
+       "grep_ok": false,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-grep_hits_in_fence",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [
+        "x"
+       ],
+       "grep_hits_without_forbid": [],
+       "grep_ok": true,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-grep_hits_without_forbid",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [
+        "x"
+       ],
+       "grep_ok": true,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "grep_hits_in_fence": [],
+     "grep_hits_without_forbid": [],
+     "grep_ok": true,
+     "openclaw_present": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "grep_hits_in_fence": [],
+       "grep_hits_without_forbid": [],
+       "grep_ok": true,
+       "openclaw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20c",
+   "plants": [
+    {
+     "append": "\nEach answer holds \"verdict\": \"ok\" always.\n",
+     "check": "20c",
+     "file": "openclaw.md",
+     "name": "planted-verdict-prose-no-forbid"
+    }
+   ],
+   "setup": []
+  },
+  {
+   "act": [
+    "adp",
+    "20d-pw"
+   ],
+   "bad": [
+    {
+     "mutant": "planted-openclaw-in-pw-prompt",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "pw_openclaw_count": "1",
+       "pw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "pw_openclaw_count": "0",
+       "pw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-pw_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "pw_openclaw_count": "0",
+       "pw_present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-pw_openclaw_count",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "pw_openclaw_count": "0x",
+       "pw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "pw_openclaw_count": "0",
+     "pw_present": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "pw_openclaw_count": "0",
+       "pw_present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20d-pw",
+   "plants": [
+    {
+     "append": "\nconst note = \"use the openclaw adapter\";\n",
+     "check": "20d-pw",
+     "file": "pipeline.workflow.js",
+     "name": "planted-openclaw-in-pw-prompt"
+    }
+   ],
+   "setup": []
+  },
+  {
+   "act": [
+    "adp",
+    "20d-email"
+   ],
+   "bad": [
+    {
+     "mutant": "account-in-adapter-file",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "email_matches": [
+        "openclaw.md:3"
+       ],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "email_matches": [],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-files_read",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "email_matches": [],
+       "files_read": [
+        "openclaw.md",
+        "README.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-email_matches",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "email_matches": [
+        "x"
+       ],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "email_matches": [],
+     "files_read": [
+      "README.md",
+      "openclaw.md"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "email_matches": [],
+       "files_read": [
+        "README.md",
+        "openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20d-email",
+   "plants": [
+    {
+     "append": "\nSign in as someone@example.invalid first.\n",
+     "check": "20d-email",
+     "file": "openclaw.md",
+     "name": "account-in-adapter-file"
+    }
+   ],
+   "setup": []
+  },
+  {
+   "act": [
+    "adp",
+    "20e"
+   ],
+   "bad": [
+    {
+     "mutant": "agnostic-skips-adapters",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 0,
+       "planted_hit_files": []
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-adp_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": false,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-clean_exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 1,
+       "clean_hits_literal": true,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-clean_hits_literal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": false,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-planted_exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 2,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-planted_hit_files",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md",
+        "x"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "adp_present": true,
+     "clean_exit": 0,
+     "clean_hits_literal": true,
+     "planted_exit": 1,
+     "planted_hit_files": [
+      "skills/pipeline/adapters/openclaw.md"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "adp_present": true,
+       "clean_exit": 0,
+       "clean_hits_literal": true,
+       "planted_exit": 1,
+       "planted_hit_files": [
+        "skills/pipeline/adapters/openclaw.md"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "20e",
+   "plants": [
+    {
+     "check": "20e",
+     "edit": [
+      "SKIP_DIRS = {\".git\", \"__pycache__\", \"node_modules\"}",
+      "SKIP_DIRS = {\".git\", \"__pycache__\", \"node_modules\", \"adapters\"}"
+     ],
+     "file": "agnostic_check.py",
+     "name": "agnostic-skips-adapters"
+    }
+   ],
+   "setup": []
+  }
+ ]
+}

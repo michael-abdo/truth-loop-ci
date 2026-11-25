@@ -1,0 +1,1247 @@
+{
+ "claim": "C-INFRA-13",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-INFRA-13: a bad infra arg throws before any agent, phase or log call, with a message that starts 'pipeline: infra: ' and names the bad key; good args throw nothing (controls). Red today: the workflow reads no infra arg.",
+ "cases": {
+  "13a_undefined": {
+   "why": "infra given as undefined: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_undefined": [
+     "infra"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": []
+    }
+   }
+  },
+  "13a_null": {
+   "why": "infra null: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": null
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": []
+    }
+   }
+  },
+  "13a_list": {
+   "why": "infra a list: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": []
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": []
+    }
+   }
+  },
+  "13a_string": {
+   "why": "infra a string: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": "x"
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": []
+    }
+   }
+  },
+  "13a_number": {
+   "why": "infra a number: not a plain object",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": 1
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": []
+    }
+   }
+  },
+  "13b_unknown_key": {
+   "why": "an unknown key beside a good tier",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "owner": "acme"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "owner"
+     ]
+    }
+   }
+  },
+  "13c_no_tier": {
+   "why": "tier absent",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {}
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13c_tier_lower_a": {
+   "why": "tier 'a': case counts, only A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "a"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13c_tier_d": {
+   "why": "tier 'D': not A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "D"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13c_tier_blank": {
+   "why": "tier '': not A, B or C",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13d_config_path_blank": {
+   "why": "config_path blank: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": ""
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_spaces": {
+   "why": "config_path only spaces: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "  "
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_absolute": {
+   "why": "config_path absolute: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "/x.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_dotdot": {
+   "why": "config_path climbs with ..: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "a/../b"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_dotdot_only": {
+   "why": "config_path is ..: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": ".."
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_newline": {
+   "why": "config_path holds a newline: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "a\nb.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_carriage_return": {
+   "why": "config_path holds a carriage return: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "a\rb.toml"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_number": {
+   "why": "config_path a number: not a repo-relative path",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": 5
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13e_dashboard_false_bad_tier": {
+   "why": "dashboard false skips no check: tier 'D' still throws first",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "dashboard": false,
+     "infra": {
+      "tier": "D"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13f_control_tier_a": {
+   "why": "control: a good infra arg throws nothing and the Spec phase starts",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "13f_control_tier_c_config_path": {
+   "why": "control: tier C with a repo-relative config_path throws nothing",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "C",
+      "config_path": "ci/pipeline.toml"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "13b_unknown_key_handoff_path": {
+   "why": "an infra object that holds `handoff_path` (a key of another arg): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "handoff_path": "docs/specs/widget-handoff.json"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "handoff_path"
+     ]
+    }
+   }
+  },
+  "13b_unknown_key_code_paths": {
+   "why": "an infra object that holds `code_paths` (a key of another arg): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "code_paths": [
+       "src"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "code_paths"
+     ]
+    }
+   }
+  },
+  "13b_unknown_key_build_branch": {
+   "why": "an infra object that holds `build_branch` (a key of another arg): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "build_branch": "build/widget"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "build_branch"
+     ]
+    }
+   }
+  },
+  "13b_unknown_key_slug": {
+   "why": "an infra object that holds `slug` (a key of another arg): an unknown key here",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "slug": "widget"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "slug"
+     ]
+    }
+   }
+  },
+  "13c_tier_array": {
+   "why": "tier ['A'] (an array, not the string A)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": [
+       "A"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13c_tier_padded": {
+   "why": "tier ' A' (a space before the letter)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": " A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13c_tier_prefix": {
+   "why": "tier 'AB' (starts with a good letter)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "AB"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13d_config_path_null": {
+   "why": "config_path null: the key is present, so the value must be a non-blank string",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": null
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13d_config_path_undefined": {
+   "why": "config_path undefined: the key is present (`in`), so the value must be a non-blank string",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": "ci/p.toml"
+     }
+    },
+    "args_undefined": [
+     "infra.config_path"
+    ]
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  },
+  "13e_truth_present_bad_tier": {
+   "why": "a bad infra tier with truth present: the check runs on this path too",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "D"
+     }
+    },
+    "with_truth": true
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13e_codebase_present_bad_infra_key": {
+   "why": "an infra unknown key with a good codebase present (tier and config agree): the infra check still runs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "owner": "acme"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "owner"
+     ]
+    }
+   }
+  },
+  "13f_control_config_path_dots_in_name": {
+   "why": "config_path 'ci/a..b.toml': `..` inside a name is no `..` segment, so no throw",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "B",
+      "config_path": "ci/a..b.toml"
+     }
+    }
+   },
+   "expect": {
+    "no_throw": {
+     "spec_in_phases": true
+    }
+   }
+  },
+  "13e_codebase_present_bad_infra_tier": {
+   "why": "a bad infra tier with a good codebase present: the throw blames infra, never the codebase (the codebase agreement check reads only an infra that passed)",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "D"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "tier"
+     ]
+    }
+   }
+  },
+  "13e_codebase_present_bad_infra_config_path": {
+   "why": "a bad infra config_path with a good codebase present: the throw blames infra's config_path, never the codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A",
+      "config_path": 5
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "throws": {
+     "prefix": "pipeline: infra: ",
+     "keys": [
+      "config_path"
+     ]
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "the check moved after phase('Spec')",
+   "bf": true,
+   "why": "the infra check runs after the first phase call, so a bad arg throws after the Spec phase began",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()\n",
+     "with": ""
+    },
+    {
+     "replace": "phase('Spec')\n",
+     "with": "phase('Spec')\nif (HAS_INFRA) infraChecks()\n"
+    }
+   ],
+   "cases": [
+    "13a_list",
+    "13b_unknown_key",
+    "13c_no_tier",
+    "13c_tier_lower_a",
+    "13c_tier_d",
+    "13c_tier_blank",
+    "13d_config_path_blank",
+    "13d_config_path_spaces",
+    "13d_config_path_absolute",
+    "13d_config_path_dotdot",
+    "13d_config_path_dotdot_only",
+    "13d_config_path_newline",
+    "13d_config_path_carriage_return",
+    "13d_config_path_number",
+    "13e_dashboard_false_bad_tier",
+    "13b_unknown_key_handoff_path",
+    "13b_unknown_key_code_paths",
+    "13b_unknown_key_build_branch",
+    "13b_unknown_key_slug",
+    "13c_tier_array",
+    "13c_tier_padded",
+    "13c_tier_prefix",
+    "13d_config_path_null",
+    "13d_config_path_undefined",
+    "13e_truth_present_bad_tier",
+    "13e_codebase_present_bad_infra_key"
+   ]
+  },
+  {
+   "name": "tier: 'a' accepted",
+   "bf": true,
+   "why": "the tier compare folds case, so tier 'a' passes",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(IA.tier)",
+     "with": "TIERS_IC.includes(String(IA.tier).toUpperCase())"
+    }
+   ],
+   "cases": [
+    "13c_tier_lower_a",
+    "13c_tier_array"
+   ]
+  },
+  {
+   "name": "the plain-object throw loses its prefix",
+   "bf": false,
+   "why": "a non-object infra throws a message that does not start with the claim's prefix",
+   "plant": [
+    {
+     "replace": "if (!isPlainIC(IA)) badInfra('must be a plain object')",
+     "with": "if (!isPlainIC(IA)) throw new Error('infra must be a plain object')"
+    }
+   ],
+   "cases": [
+    "13a_undefined",
+    "13a_null",
+    "13a_list",
+    "13a_string",
+    "13a_number"
+   ]
+  },
+  {
+   "name": "the infra throws carry another prefix",
+   "bf": false,
+   "why": "every infra throw starts 'pipeline: infra-arg: '",
+   "plant": [
+    {
+     "replace": "const badInfra = (why) => { throw new Error(`pipeline: infra: ${why}`) }",
+     "with": "const badInfra = (why) => { throw new Error(`pipeline: infra-arg: ${why}`) }"
+    }
+   ],
+   "cases": [
+    "13a_undefined",
+    "13a_null",
+    "13a_list",
+    "13a_string",
+    "13a_number",
+    "13b_unknown_key",
+    "13c_no_tier",
+    "13c_tier_lower_a",
+    "13c_tier_d",
+    "13c_tier_blank",
+    "13d_config_path_blank",
+    "13d_config_path_spaces",
+    "13d_config_path_absolute",
+    "13d_config_path_dotdot",
+    "13d_config_path_dotdot_only",
+    "13d_config_path_newline",
+    "13d_config_path_carriage_return",
+    "13d_config_path_number",
+    "13e_dashboard_false_bad_tier",
+    "13b_unknown_key_handoff_path",
+    "13b_unknown_key_code_paths",
+    "13b_unknown_key_build_branch",
+    "13b_unknown_key_slug",
+    "13c_tier_array",
+    "13c_tier_padded",
+    "13c_tier_prefix",
+    "13d_config_path_null",
+    "13d_config_path_undefined",
+    "13e_truth_present_bad_tier",
+    "13e_codebase_present_bad_infra_key"
+   ]
+  },
+  {
+   "name": "unknown keys accepted",
+   "bf": false,
+   "why": "the unknown-key check never fires",
+   "plant": [
+    {
+     "replace": "for (const k of Object.keys(IA)) if (!['tier', 'config_path'].includes(k)) badInfra(",
+     "with": "for (const k of Object.keys(IA)) if (false) badInfra("
+    }
+   ],
+   "cases": [
+    "13b_unknown_key",
+    "13b_unknown_key_handoff_path",
+    "13b_unknown_key_code_paths",
+    "13b_unknown_key_build_branch",
+    "13b_unknown_key_slug",
+    "13e_codebase_present_bad_infra_key"
+   ]
+  },
+  {
+   "name": "the tier check dropped",
+   "bf": false,
+   "why": "any tier passes",
+   "plant": [
+    {
+     "replace": "  if (!TIERS_IC.includes(IA.tier)) badInfra('tier must be A, B or C')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "13c_no_tier",
+    "13c_tier_lower_a",
+    "13c_tier_d",
+    "13c_tier_blank",
+    "13e_dashboard_false_bad_tier",
+    "13c_tier_array",
+    "13c_tier_padded",
+    "13c_tier_prefix",
+    "13e_truth_present_bad_tier"
+   ]
+  },
+  {
+   "name": "the config_path check dropped",
+   "bf": false,
+   "why": "any config_path passes",
+   "plant": [
+    {
+     "replace": "  if ('config_path' in IA && !goodPathIC(IA.config_path)) badInfra('config_path must be a repo-relative path')\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "13d_config_path_blank",
+    "13d_config_path_spaces",
+    "13d_config_path_absolute",
+    "13d_config_path_dotdot",
+    "13d_config_path_dotdot_only",
+    "13d_config_path_newline",
+    "13d_config_path_carriage_return",
+    "13d_config_path_number",
+    "13d_config_path_null",
+    "13d_config_path_undefined"
+   ]
+  },
+  {
+   "name": "tier A refused",
+   "bf": false,
+   "why": "a good tier A throws: the control must read red",
+   "plant": [
+    {
+     "replace": "const TIERS_IC = ['A', 'B', 'C']",
+     "with": "const TIERS_IC = ['B', 'C']"
+    }
+   ],
+   "cases": [
+    "13d_config_path_blank",
+    "13d_config_path_spaces",
+    "13d_config_path_absolute",
+    "13d_config_path_dotdot",
+    "13d_config_path_dotdot_only",
+    "13d_config_path_newline",
+    "13d_config_path_carriage_return",
+    "13d_config_path_number",
+    "13f_control_tier_a",
+    "13d_config_path_null",
+    "13d_config_path_undefined"
+   ]
+  },
+  {
+   "name": "every config_path refused",
+   "bf": false,
+   "why": "a good config_path throws: the control must read red",
+   "plant": [
+    {
+     "replace": "if ('config_path' in IA && !goodPathIC(IA.config_path))",
+     "with": "if ('config_path' in IA)"
+    }
+   ],
+   "cases": [
+    "13f_control_tier_c_config_path",
+    "13f_control_config_path_dots_in_name"
+   ]
+  },
+  {
+   "name": "a non-string path accepted",
+   "bf": false,
+   "why": "the path helper reads any value as text, so 5, null or undefined pass as a path",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => String(p).trim() !== '' && !String(p).startsWith('/') && !String(p).split('/').includes('..') && !/[\\r\\n]/.test(String(p))"
+    }
+   ],
+   "cases": [
+    "13d_config_path_null",
+    "13d_config_path_undefined",
+    "13d_config_path_number"
+   ]
+  },
+  {
+   "name": "a blank path accepted",
+   "bf": false,
+   "why": "the path helper lets '' and spaces through",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_blank",
+    "13d_config_path_spaces"
+   ]
+  },
+  {
+   "name": "a path of spaces accepted",
+   "bf": false,
+   "why": "the path helper refuses '' but trims nothing, so spaces pass",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_spaces"
+   ]
+  },
+  {
+   "name": "an absolute path accepted",
+   "bf": false,
+   "why": "the path helper no longer refuses a leading /",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_absolute"
+   ]
+  },
+  {
+   "name": "a .. segment accepted",
+   "bf": false,
+   "why": "the path helper no longer looks for a .. segment",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_dotdot",
+    "13d_config_path_dotdot_only"
+   ]
+  },
+  {
+   "name": "a .. segment found only at the start",
+   "bf": false,
+   "why": "the path helper refuses a path that starts with .. and no other",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !(p === '..' || p.startsWith('../')) && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. segment found only between two slashes",
+   "bf": false,
+   "why": "the path helper refuses /../ and no other form",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.includes('/../') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_dotdot_only"
+   ]
+  },
+  {
+   "name": "a .. segment found only as the first segment",
+   "bf": false,
+   "why": "the path helper looks at the first segment only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && p.split('/')[0] !== '..' && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. segment found only as the last segment",
+   "bf": false,
+   "why": "the path helper looks at the last segment only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && p.split('/').pop() !== '..' && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_dotdot"
+   ]
+  },
+  {
+   "name": "a .. inside a name refused",
+   "bf": false,
+   "why": "the path helper refuses .. anywhere in the text, so a/b..c fails (a control)",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.includes('..') && !/[\\r\\n]/.test(p)"
+    }
+   ],
+   "cases": [
+    "13f_control_config_path_dots_in_name"
+   ]
+  },
+  {
+   "name": "a line feed accepted",
+   "bf": false,
+   "why": "the path helper looks for a carriage return only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/\\r/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_newline"
+   ]
+  },
+  {
+   "name": "a carriage return accepted",
+   "bf": false,
+   "why": "the path helper looks for a line feed only",
+   "plant": [
+    {
+     "replace": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/[\\r\\n]/.test(p)",
+     "with": "const goodPathIC = (p) => typeof p === 'string' && p.trim() !== '' && !p.startsWith('/') && !p.split('/').includes('..') && !/\\n/.test(p)"
+    }
+   ],
+   "cases": [
+    "13d_config_path_carriage_return"
+   ]
+  },
+  {
+   "name": "unknown keys of the codebase arg accepted",
+   "bf": false,
+   "why": "the infra key list also takes handoff_path, code_paths, build_branch and slug",
+   "plant": [
+    {
+     "replace": "['tier', 'config_path'].includes(k)",
+     "with": "['tier', 'config_path', 'handoff_path', 'code_paths', 'build_branch', 'slug'].includes(k)"
+    }
+   ],
+   "cases": [
+    "13b_unknown_key_handoff_path",
+    "13b_unknown_key_code_paths",
+    "13b_unknown_key_build_branch"
+   ]
+  },
+  {
+   "name": "tier read as a string",
+   "bf": false,
+   "why": "tier ['A'] passes: the array reads as the text A",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(IA.tier)",
+     "with": "TIERS_IC.includes(String(IA.tier))"
+    }
+   ],
+   "cases": [
+    "13c_tier_array"
+   ]
+  },
+  {
+   "name": "tier trimmed",
+   "bf": false,
+   "why": "tier ' A' passes: the spaces drop before the compare",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(IA.tier)",
+     "with": "TIERS_IC.includes(String(IA.tier).trim())"
+    }
+   ],
+   "cases": [
+    "13c_tier_array",
+    "13c_tier_padded"
+   ]
+  },
+  {
+   "name": "tier matched by its first letter",
+   "bf": false,
+   "why": "tier 'AB' passes: only the first letter counts",
+   "plant": [
+    {
+     "replace": "TIERS_IC.includes(IA.tier)",
+     "with": "/^[ABC]/.test(IA.tier)"
+    }
+   ],
+   "cases": [
+    "13c_tier_array",
+    "13c_tier_prefix"
+   ]
+  },
+  {
+   "name": "config_path read as absent when undefined",
+   "bf": false,
+   "why": "config_path: undefined counts as no key",
+   "plant": [
+    {
+     "replace": "if ('config_path' in IA && !goodPathIC(IA.config_path))",
+     "with": "if (IA.config_path !== undefined && !goodPathIC(IA.config_path))"
+    }
+   ],
+   "cases": [
+    "13d_config_path_undefined"
+   ]
+  },
+  {
+   "name": "config_path read as absent when null",
+   "bf": false,
+   "why": "config_path: null counts as no key",
+   "plant": [
+    {
+     "replace": "if ('config_path' in IA && !goodPathIC(IA.config_path))",
+     "with": "if (IA.config_path != null && !goodPathIC(IA.config_path))"
+    }
+   ],
+   "cases": [
+    "13d_config_path_null",
+    "13d_config_path_undefined"
+   ]
+  },
+  {
+   "name": "the check skipped when truth is present",
+   "bf": false,
+   "why": "the infra check runs only without a truth arg",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()",
+     "with": "if (HAS_INFRA && !('truth' in A)) infraChecks()"
+    }
+   ],
+   "cases": [
+    "13e_truth_present_bad_tier"
+   ]
+  },
+  {
+   "name": "the check skipped when the codebase arg is present",
+   "bf": false,
+   "why": "the infra check runs only without a codebase arg",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()",
+     "with": "if (HAS_INFRA && !HAS_CODE) infraChecks()"
+    }
+   ],
+   "cases": [
+    "13e_codebase_present_bad_infra_key"
+   ]
+  },
+  {
+   "name": "the check skipped when dashboard is false",
+   "bf": false,
+   "why": "the infra check runs only when dashboard is not false",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()",
+     "with": "if (HAS_INFRA && A.dashboard !== false) infraChecks()"
+    }
+   ],
+   "cases": [
+    "13e_dashboard_false_bad_tier"
+   ]
+  },
+  {
+   "name": "the codebase check runs before the infra check",
+   "bf": false,
+   "why": "codeChecks runs ahead of infraChecks, so a bad infra beside a good codebase fails the codebase agreement check with the codebase prefix",
+   "plant": [
+    {
+     "replace": "if (HAS_INFRA) infraChecks()\nif (HAS_CODE) codeChecks()\n",
+     "with": "if (HAS_CODE) codeChecks()\nif (HAS_INFRA) infraChecks()\n"
+    }
+   ],
+   "cases": [
+    "13e_codebase_present_bad_infra_tier",
+    "13e_codebase_present_bad_infra_config_path"
+   ]
+  }
+ ],
+ "live_tables": [
+  "C-TRUTH-21.workflow",
+  "C-TRUTH-23.workflow"
+ ],
+ "live_arg": {
+  "args_patch": {
+   "infra": {
+    "tier": "D"
+   }
+  },
+  "expect": {
+   "throws": {
+    "prefix": "pipeline: infra: ",
+    "keys": [
+     "tier"
+    ]
+   }
+  },
+  "today": "red",
+  "mutants": [
+   "the check moved after phase('Spec')"
+  ]
+ }
+}

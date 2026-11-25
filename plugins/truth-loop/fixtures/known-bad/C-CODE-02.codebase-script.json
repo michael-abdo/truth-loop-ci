@@ -1,0 +1,779 @@
+{
+  "claim": "C-CODE-02",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The four steps run in order and stop at the first failure; the report names the step, keeps every key and caps the detail.",
+  "bo": "02a-pass",
+  "mutants": {
+    "the commit step before the re-hash": [
+      "02g-rehash-before-commit"
+    ],
+    "the cap dropped": [
+      "02e-cap"
+    ],
+    "the check exits 2 on a failed step": [
+      "02b-proof-before-commit",
+      "02c-rehash-before-run",
+      "02d-commit-before-run",
+      "02f-run",
+      "02g-rehash-before-commit"
+    ],
+    "the byte cap dropped": [
+      "02h-long-names"
+    ],
+    "only the detail cut to fit the byte cap": [
+      "02h-long-names"
+    ],
+    "the line cut to a margin under the byte cap": [
+      "02h-long-names"
+    ],
+    "detail_count taken after the byte-cap trim": [
+      "02h-long-names"
+    ],
+    "the detail cut only for the re-hash step": [
+      "02i-dirty-cap",
+      "02j-ids-cap"
+    ],
+    "the detail left uncut for the commit step": [
+      "02i-dirty-cap"
+    ],
+    "the detail left uncut for the run step": [
+      "02j-ids-cap"
+    ],
+    "commit and tree left null on a failed proof read": [
+      "02b-proof-before-commit"
+    ],
+    "the cut fixed at the count that fits one width": [
+      "02k-long-names-wide"
+    ]
+  },
+  "cases": {
+    "02a-pass": {
+      "what": "B_o: T7's pass row: four steps, step null, token null, detail []",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": null,
+          "token": null
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "ID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 1
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02b-proof-before-commit": {
+      "what": "a stale proof and a dirty tree: proof_read fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "proof_read",
+          "token": "PROOF_STALE",
+          "detail": "@FINDINGS@",
+          "runs": 0
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "append": [
+            "ci/adapter-a.py",
+            "# edit\n"
+          ]
+        },
+        {
+          "commit": "edit the adapter"
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XPROOF_STALE"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02c-rehash-before-run": {
+      "what": "an edited fixture and a failing id: rehash fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        },
+        {
+          "commit": "edit a fixture"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02d-commit-before-run": {
+      "what": "a dirty tree and a failing id: commit fails first, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "tree_dirty",
+          "detail": [
+            "src/new.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "src/new.py",
+            "x = 1\n"
+          ]
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "Xtree_dirty"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02e-cap": {
+      "what": "150 edited files: detail holds the first 100 sorted, detail_count 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@",
+          "detail_count": 150
+        }
+      },
+      "setup": [
+        {
+          "pad": 150
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02f-run": {
+      "what": "a failing id alone: the run step fails",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_NOT_GREEN",
+          "detail": [
+            "@ID2@"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XID_NOT_GREEN"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02g-rehash-before-commit": {
+      "what": "an uncommitted fixture edit: rehash fails before commit",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        }
+      ],
+      "golden": {
+        "run": "one-fail"
+      },
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02h-long-names": {
+      "what": "150 edited files with paths of about 414 bytes: two lists of 100 would pass the 65,536-byte cap, so the check lowers one cut for detail and every handoff_check list to the largest count that keeps the line under it; detail_count still reads 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@",
+          "detail_count": 150,
+          "trim": true
+        }
+      },
+      "setup": [
+        {
+          "pad": [
+            150,
+            200
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02i-dirty-cap": {
+      "what": "120 new untracked files: TREE_DIRTY holds the first 100 dirty paths, sorted, with detail_count 120",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "commit",
+          "token": "tree_dirty",
+          "detail": "@DIRTY@",
+          "detail_count": 120
+        }
+      },
+      "setup": [
+        {
+          "dirty": 120
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "Xtree_dirty"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02j-ids-cap": {
+      "what": "a handoff that names 150 test ids the runner never reports: ID_MISSING holds the first 100 sorted ids, with detail_count 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "run",
+          "token": "ID_MISSING",
+          "detail": [
+            "tests/test_widget.py::test_extra_000",
+            "tests/test_widget.py::test_extra_001",
+            "tests/test_widget.py::test_extra_002",
+            "tests/test_widget.py::test_extra_003",
+            "tests/test_widget.py::test_extra_004",
+            "tests/test_widget.py::test_extra_005",
+            "tests/test_widget.py::test_extra_006",
+            "tests/test_widget.py::test_extra_007",
+            "tests/test_widget.py::test_extra_008",
+            "tests/test_widget.py::test_extra_009",
+            "tests/test_widget.py::test_extra_010",
+            "tests/test_widget.py::test_extra_011",
+            "tests/test_widget.py::test_extra_012",
+            "tests/test_widget.py::test_extra_013",
+            "tests/test_widget.py::test_extra_014",
+            "tests/test_widget.py::test_extra_015",
+            "tests/test_widget.py::test_extra_016",
+            "tests/test_widget.py::test_extra_017",
+            "tests/test_widget.py::test_extra_018",
+            "tests/test_widget.py::test_extra_019",
+            "tests/test_widget.py::test_extra_020",
+            "tests/test_widget.py::test_extra_021",
+            "tests/test_widget.py::test_extra_022",
+            "tests/test_widget.py::test_extra_023",
+            "tests/test_widget.py::test_extra_024",
+            "tests/test_widget.py::test_extra_025",
+            "tests/test_widget.py::test_extra_026",
+            "tests/test_widget.py::test_extra_027",
+            "tests/test_widget.py::test_extra_028",
+            "tests/test_widget.py::test_extra_029",
+            "tests/test_widget.py::test_extra_030",
+            "tests/test_widget.py::test_extra_031",
+            "tests/test_widget.py::test_extra_032",
+            "tests/test_widget.py::test_extra_033",
+            "tests/test_widget.py::test_extra_034",
+            "tests/test_widget.py::test_extra_035",
+            "tests/test_widget.py::test_extra_036",
+            "tests/test_widget.py::test_extra_037",
+            "tests/test_widget.py::test_extra_038",
+            "tests/test_widget.py::test_extra_039",
+            "tests/test_widget.py::test_extra_040",
+            "tests/test_widget.py::test_extra_041",
+            "tests/test_widget.py::test_extra_042",
+            "tests/test_widget.py::test_extra_043",
+            "tests/test_widget.py::test_extra_044",
+            "tests/test_widget.py::test_extra_045",
+            "tests/test_widget.py::test_extra_046",
+            "tests/test_widget.py::test_extra_047",
+            "tests/test_widget.py::test_extra_048",
+            "tests/test_widget.py::test_extra_049",
+            "tests/test_widget.py::test_extra_050",
+            "tests/test_widget.py::test_extra_051",
+            "tests/test_widget.py::test_extra_052",
+            "tests/test_widget.py::test_extra_053",
+            "tests/test_widget.py::test_extra_054",
+            "tests/test_widget.py::test_extra_055",
+            "tests/test_widget.py::test_extra_056",
+            "tests/test_widget.py::test_extra_057",
+            "tests/test_widget.py::test_extra_058",
+            "tests/test_widget.py::test_extra_059",
+            "tests/test_widget.py::test_extra_060",
+            "tests/test_widget.py::test_extra_061",
+            "tests/test_widget.py::test_extra_062",
+            "tests/test_widget.py::test_extra_063",
+            "tests/test_widget.py::test_extra_064",
+            "tests/test_widget.py::test_extra_065",
+            "tests/test_widget.py::test_extra_066",
+            "tests/test_widget.py::test_extra_067",
+            "tests/test_widget.py::test_extra_068",
+            "tests/test_widget.py::test_extra_069",
+            "tests/test_widget.py::test_extra_070",
+            "tests/test_widget.py::test_extra_071",
+            "tests/test_widget.py::test_extra_072",
+            "tests/test_widget.py::test_extra_073",
+            "tests/test_widget.py::test_extra_074",
+            "tests/test_widget.py::test_extra_075",
+            "tests/test_widget.py::test_extra_076",
+            "tests/test_widget.py::test_extra_077",
+            "tests/test_widget.py::test_extra_078",
+            "tests/test_widget.py::test_extra_079",
+            "tests/test_widget.py::test_extra_080",
+            "tests/test_widget.py::test_extra_081",
+            "tests/test_widget.py::test_extra_082",
+            "tests/test_widget.py::test_extra_083",
+            "tests/test_widget.py::test_extra_084",
+            "tests/test_widget.py::test_extra_085",
+            "tests/test_widget.py::test_extra_086",
+            "tests/test_widget.py::test_extra_087",
+            "tests/test_widget.py::test_extra_088",
+            "tests/test_widget.py::test_extra_089",
+            "tests/test_widget.py::test_extra_090",
+            "tests/test_widget.py::test_extra_091",
+            "tests/test_widget.py::test_extra_092",
+            "tests/test_widget.py::test_extra_093",
+            "tests/test_widget.py::test_extra_094",
+            "tests/test_widget.py::test_extra_095",
+            "tests/test_widget.py::test_extra_096",
+            "tests/test_widget.py::test_extra_097",
+            "tests/test_widget.py::test_extra_098",
+            "tests/test_widget.py::test_extra_099",
+            "tests/test_widget.py::test_extra_100",
+            "tests/test_widget.py::test_extra_101",
+            "tests/test_widget.py::test_extra_102",
+            "tests/test_widget.py::test_extra_103",
+            "tests/test_widget.py::test_extra_104",
+            "tests/test_widget.py::test_extra_105",
+            "tests/test_widget.py::test_extra_106",
+            "tests/test_widget.py::test_extra_107",
+            "tests/test_widget.py::test_extra_108",
+            "tests/test_widget.py::test_extra_109",
+            "tests/test_widget.py::test_extra_110",
+            "tests/test_widget.py::test_extra_111",
+            "tests/test_widget.py::test_extra_112",
+            "tests/test_widget.py::test_extra_113",
+            "tests/test_widget.py::test_extra_114",
+            "tests/test_widget.py::test_extra_115",
+            "tests/test_widget.py::test_extra_116",
+            "tests/test_widget.py::test_extra_117",
+            "tests/test_widget.py::test_extra_118",
+            "tests/test_widget.py::test_extra_119",
+            "tests/test_widget.py::test_extra_120",
+            "tests/test_widget.py::test_extra_121",
+            "tests/test_widget.py::test_extra_122",
+            "tests/test_widget.py::test_extra_123",
+            "tests/test_widget.py::test_extra_124",
+            "tests/test_widget.py::test_extra_125",
+            "tests/test_widget.py::test_extra_126",
+            "tests/test_widget.py::test_extra_127",
+            "tests/test_widget.py::test_extra_128",
+            "tests/test_widget.py::test_extra_129",
+            "tests/test_widget.py::test_extra_130",
+            "tests/test_widget.py::test_extra_131",
+            "tests/test_widget.py::test_extra_132",
+            "tests/test_widget.py::test_extra_133",
+            "tests/test_widget.py::test_extra_134",
+            "tests/test_widget.py::test_extra_135",
+            "tests/test_widget.py::test_extra_136",
+            "tests/test_widget.py::test_extra_137",
+            "tests/test_widget.py::test_extra_138",
+            "tests/test_widget.py::test_extra_139",
+            "tests/test_widget.py::test_extra_140",
+            "tests/test_widget.py::test_extra_141",
+            "tests/test_widget.py::test_extra_142",
+            "tests/test_widget.py::test_extra_143",
+            "tests/test_widget.py::test_extra_144",
+            "tests/test_widget.py::test_extra_145",
+            "tests/test_widget.py::test_extra_146",
+            "tests/test_widget.py::test_extra_147",
+            "tests/test_widget.py::test_extra_148",
+            "tests/test_widget.py::test_extra_149"
+          ],
+          "detail_count": 150
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "test_ids": [
+                "tests/test_widget.py::test_extra_000",
+                "tests/test_widget.py::test_extra_001",
+                "tests/test_widget.py::test_extra_002",
+                "tests/test_widget.py::test_extra_003",
+                "tests/test_widget.py::test_extra_004",
+                "tests/test_widget.py::test_extra_005",
+                "tests/test_widget.py::test_extra_006",
+                "tests/test_widget.py::test_extra_007",
+                "tests/test_widget.py::test_extra_008",
+                "tests/test_widget.py::test_extra_009",
+                "tests/test_widget.py::test_extra_010",
+                "tests/test_widget.py::test_extra_011",
+                "tests/test_widget.py::test_extra_012",
+                "tests/test_widget.py::test_extra_013",
+                "tests/test_widget.py::test_extra_014",
+                "tests/test_widget.py::test_extra_015",
+                "tests/test_widget.py::test_extra_016",
+                "tests/test_widget.py::test_extra_017",
+                "tests/test_widget.py::test_extra_018",
+                "tests/test_widget.py::test_extra_019",
+                "tests/test_widget.py::test_extra_020",
+                "tests/test_widget.py::test_extra_021",
+                "tests/test_widget.py::test_extra_022",
+                "tests/test_widget.py::test_extra_023",
+                "tests/test_widget.py::test_extra_024",
+                "tests/test_widget.py::test_extra_025",
+                "tests/test_widget.py::test_extra_026",
+                "tests/test_widget.py::test_extra_027",
+                "tests/test_widget.py::test_extra_028",
+                "tests/test_widget.py::test_extra_029",
+                "tests/test_widget.py::test_extra_030",
+                "tests/test_widget.py::test_extra_031",
+                "tests/test_widget.py::test_extra_032",
+                "tests/test_widget.py::test_extra_033",
+                "tests/test_widget.py::test_extra_034",
+                "tests/test_widget.py::test_extra_035",
+                "tests/test_widget.py::test_extra_036",
+                "tests/test_widget.py::test_extra_037",
+                "tests/test_widget.py::test_extra_038",
+                "tests/test_widget.py::test_extra_039",
+                "tests/test_widget.py::test_extra_040",
+                "tests/test_widget.py::test_extra_041",
+                "tests/test_widget.py::test_extra_042",
+                "tests/test_widget.py::test_extra_043",
+                "tests/test_widget.py::test_extra_044",
+                "tests/test_widget.py::test_extra_045",
+                "tests/test_widget.py::test_extra_046",
+                "tests/test_widget.py::test_extra_047",
+                "tests/test_widget.py::test_extra_048",
+                "tests/test_widget.py::test_extra_049",
+                "tests/test_widget.py::test_extra_050",
+                "tests/test_widget.py::test_extra_051",
+                "tests/test_widget.py::test_extra_052",
+                "tests/test_widget.py::test_extra_053",
+                "tests/test_widget.py::test_extra_054",
+                "tests/test_widget.py::test_extra_055",
+                "tests/test_widget.py::test_extra_056",
+                "tests/test_widget.py::test_extra_057",
+                "tests/test_widget.py::test_extra_058",
+                "tests/test_widget.py::test_extra_059",
+                "tests/test_widget.py::test_extra_060",
+                "tests/test_widget.py::test_extra_061",
+                "tests/test_widget.py::test_extra_062",
+                "tests/test_widget.py::test_extra_063",
+                "tests/test_widget.py::test_extra_064",
+                "tests/test_widget.py::test_extra_065",
+                "tests/test_widget.py::test_extra_066",
+                "tests/test_widget.py::test_extra_067",
+                "tests/test_widget.py::test_extra_068",
+                "tests/test_widget.py::test_extra_069",
+                "tests/test_widget.py::test_extra_070",
+                "tests/test_widget.py::test_extra_071",
+                "tests/test_widget.py::test_extra_072",
+                "tests/test_widget.py::test_extra_073",
+                "tests/test_widget.py::test_extra_074",
+                "tests/test_widget.py::test_extra_075",
+                "tests/test_widget.py::test_extra_076",
+                "tests/test_widget.py::test_extra_077",
+                "tests/test_widget.py::test_extra_078",
+                "tests/test_widget.py::test_extra_079",
+                "tests/test_widget.py::test_extra_080",
+                "tests/test_widget.py::test_extra_081",
+                "tests/test_widget.py::test_extra_082",
+                "tests/test_widget.py::test_extra_083",
+                "tests/test_widget.py::test_extra_084",
+                "tests/test_widget.py::test_extra_085",
+                "tests/test_widget.py::test_extra_086",
+                "tests/test_widget.py::test_extra_087",
+                "tests/test_widget.py::test_extra_088",
+                "tests/test_widget.py::test_extra_089",
+                "tests/test_widget.py::test_extra_090",
+                "tests/test_widget.py::test_extra_091",
+                "tests/test_widget.py::test_extra_092",
+                "tests/test_widget.py::test_extra_093",
+                "tests/test_widget.py::test_extra_094",
+                "tests/test_widget.py::test_extra_095",
+                "tests/test_widget.py::test_extra_096",
+                "tests/test_widget.py::test_extra_097",
+                "tests/test_widget.py::test_extra_098",
+                "tests/test_widget.py::test_extra_099",
+                "tests/test_widget.py::test_extra_100",
+                "tests/test_widget.py::test_extra_101",
+                "tests/test_widget.py::test_extra_102",
+                "tests/test_widget.py::test_extra_103",
+                "tests/test_widget.py::test_extra_104",
+                "tests/test_widget.py::test_extra_105",
+                "tests/test_widget.py::test_extra_106",
+                "tests/test_widget.py::test_extra_107",
+                "tests/test_widget.py::test_extra_108",
+                "tests/test_widget.py::test_extra_109",
+                "tests/test_widget.py::test_extra_110",
+                "tests/test_widget.py::test_extra_111",
+                "tests/test_widget.py::test_extra_112",
+                "tests/test_widget.py::test_extra_113",
+                "tests/test_widget.py::test_extra_114",
+                "tests/test_widget.py::test_extra_115",
+                "tests/test_widget.py::test_extra_116",
+                "tests/test_widget.py::test_extra_117",
+                "tests/test_widget.py::test_extra_118",
+                "tests/test_widget.py::test_extra_119",
+                "tests/test_widget.py::test_extra_120",
+                "tests/test_widget.py::test_extra_121",
+                "tests/test_widget.py::test_extra_122",
+                "tests/test_widget.py::test_extra_123",
+                "tests/test_widget.py::test_extra_124",
+                "tests/test_widget.py::test_extra_125",
+                "tests/test_widget.py::test_extra_126",
+                "tests/test_widget.py::test_extra_127",
+                "tests/test_widget.py::test_extra_128",
+                "tests/test_widget.py::test_extra_129",
+                "tests/test_widget.py::test_extra_130",
+                "tests/test_widget.py::test_extra_131",
+                "tests/test_widget.py::test_extra_132",
+                "tests/test_widget.py::test_extra_133",
+                "tests/test_widget.py::test_extra_134",
+                "tests/test_widget.py::test_extra_135",
+                "tests/test_widget.py::test_extra_136",
+                "tests/test_widget.py::test_extra_137",
+                "tests/test_widget.py::test_extra_138",
+                "tests/test_widget.py::test_extra_139",
+                "tests/test_widget.py::test_extra_140",
+                "tests/test_widget.py::test_extra_141",
+                "tests/test_widget.py::test_extra_142",
+                "tests/test_widget.py::test_extra_143",
+                "tests/test_widget.py::test_extra_144",
+                "tests/test_widget.py::test_extra_145",
+                "tests/test_widget.py::test_extra_146",
+                "tests/test_widget.py::test_extra_147",
+                "tests/test_widget.py::test_extra_148",
+                "tests/test_widget.py::test_extra_149"
+              ]
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XID_MISSING"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "02k-long-names-wide": {
+      "what": "150 edited files with paths of about 514 bytes (a second width, wider than 02h's): the largest cut that keeps the line under the byte cap differs from 02h's, so a cut fixed at one count cannot pass both; detail_count still reads 150",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@",
+          "detail_count": 150,
+          "trim": true
+        }
+      },
+      "setup": [
+        {
+          "pad": [
+            150,
+            250
+          ]
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}

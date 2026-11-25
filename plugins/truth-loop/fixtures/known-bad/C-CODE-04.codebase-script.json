@@ -1,0 +1,1177 @@
+{
+  "claim": "C-CODE-04",
+  "lane": "codebase-script",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "The re-hash runs CH on the merged bytes, by path beside CG, before any test, and every changed file fails it.",
+  "bo": "04a-fixture-edit",
+  "mutants": {
+    "`fixtures: \"unlocked\"` accepted": [
+      "04d-unlocked"
+    ],
+    "`added` ignored": [
+      "04f-added"
+    ],
+    "CH found through PATH": [
+      "04a-fixture-edit"
+    ],
+    "`edited` ignored": [
+      "04b-test-edit"
+    ],
+    "`missing` ignored": [
+      "04h-test-deleted",
+      "04i-fixture-deleted"
+    ],
+    "the union read from the first non-empty list only": [
+      "04m-all-three-lists"
+    ],
+    "the detail left in CH's order": [
+      "04l-edit-three-kinds"
+    ],
+    "the claims map token checked before the lists": [
+      "04c-map-edit"
+    ],
+    "the fixtures token checked before the lists": [
+      "04a-fixture-edit"
+    ],
+    "the fixtures token checked before the claims map token": [
+      "04e-map-before-fixtures"
+    ],
+    "the exit-1 token checked before the two locks": [
+      "04w2-ch-unlisted-fail-map-null",
+      "04w3-ch-unlisted-fail-unlocked"
+    ],
+    "claims_map not ok passes": [
+      "04g-map-null"
+    ],
+    "CH run without `-I`": [
+      "04a-fixture-edit"
+    ],
+    "CH given a relative handoff path": [
+      "04a-fixture-edit"
+    ],
+    "handoff_check left null": [
+      "04a-fixture-edit"
+    ],
+    "handoff_check lists left in CH's order": [
+      "04l-edit-three-kinds"
+    ],
+    "handoff_check `added` not cut": [
+      "04n-added-105"
+    ],
+    "CH exit 2 read as a plain answer": [
+      "04o-ch-exit-2"
+    ],
+    "a CH exit outside 0 and 1 accepted": [
+      "04s-ch-exit-3",
+      "04o-ch-exit-2"
+    ],
+    "CH's stdout read by its first JSON object": [
+      "04p-ch-two-objects"
+    ],
+    "handoff_check holding any JSON value CH printed": [
+      "04r-ch-array"
+    ],
+    "an unreadable CH answer given an empty detail": [
+      "04p-ch-two-objects",
+      "04q-ch-notjson",
+      "04r-ch-array"
+    ],
+    "ok and the exit code not compared": [
+      "04t-ch-exit-mismatch",
+      "04u-ch-ok-false-exit-0"
+    ],
+    "ok compared by equality, a number 1 read as true": [
+      "04v-ch-ok-one"
+    ],
+    "an exit 1 with nothing listed read as a pass": [
+      "04w-ch-unlisted-fail"
+    ],
+    "the lists read only after an exit 1": [
+      "04x-ch-listed-exit-0"
+    ],
+    "the re-hash left out on tiers A and B": [
+      "04y-fixture-edit-tier-a",
+      "04z-test-edit-tier-b"
+    ],
+    "the test run reached after a re-hash failure": [
+      "04a-fixture-edit",
+      "04h-test-deleted"
+    ]
+  },
+  "cases": {
+    "04a-fixture-edit": {
+      "what": "B_o: a fixture edit committed, then CG: a fail row at rehash",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        },
+        {
+          "commit": "edit a fixture"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04b-test-edit": {
+      "what": "a test file edit committed: HANDOFF_CHECK_FAILED with that path",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "append": [
+            "tests/test_widget.py",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit the tests"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04c-map-edit": {
+      "what": "a claims map edit committed: HANDOFF_CHECK_FAILED with the map",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "docs/specs/widget-claims-map.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "append": [
+            "docs/specs/widget-claims-map.json",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit the map"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04d-unlocked": {
+      "what": "a v1 handoff with no fixtures: FIXTURES_NOT_LOCKED",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "FIXTURES_NOT_LOCKED",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "version": 1
+            },
+            "del": [
+              "fixtures"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XFIXTURES_NOT_LOCKED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04e-map-before-fixtures": {
+      "what": "unlocked fixtures and no map: CLAIMS_MAP_NOT_OK wins",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "CLAIMS_MAP_NOT_OK",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "version": 1,
+              "claims_map": null
+            },
+            "del": [
+              "fixtures"
+            ]
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XCLAIMS_MAP_NOT_OK"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04f-added": {
+      "what": "a new fixture file committed: HANDOFF_CHECK_FAILED with the added path",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.extra.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.extra.json",
+            "{}\n"
+          ]
+        },
+        {
+          "commit": "add a fixture"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04g-map-null": {
+      "what": "claims_map null: CLAIMS_MAP_NOT_OK at the re-hash",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "CLAIMS_MAP_NOT_OK",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "claims_map": null
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XCLAIMS_MAP_NOT_OK"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04h-test-deleted": {
+      "what": "a locked test file deleted and committed: HANDOFF_CHECK_FAILED with that path (CH lists it under missing)",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "rm": "tests/test_widget.py"
+        },
+        {
+          "commit": "delete the tests"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04i-fixture-deleted": {
+      "what": "a locked fixture deleted and committed: HANDOFF_CHECK_FAILED with that path",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "rm": "fixtures/known-bad/C-ACME-01.json"
+        },
+        {
+          "commit": "delete a fixture"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04j-map-deleted": {
+      "what": "the claims map deleted and committed: HANDOFF_CHECK_FAILED with the map's path, never CLAIMS_MAP_NOT_OK",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "docs/specs/widget-claims-map.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "rm": "docs/specs/widget-claims-map.json"
+        },
+        {
+          "commit": "delete the map"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04k-fixtures-dir-gone": {
+      "what": "the whole fixtures directory deleted and committed: HANDOFF_CHECK_FAILED, the detail is CH's union",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@"
+        }
+      },
+      "setup": [
+        {
+          "git": [
+            "rm",
+            "-r",
+            "-q",
+            "--",
+            "fixtures/known-bad"
+          ]
+        },
+        {
+          "commit": "delete the fixtures"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04l-edit-three-kinds": {
+      "what": "a test, the map and a fixture all edited: the detail holds the three paths sorted, handoff_check.edited sorted",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "docs/specs/widget-claims-map.json",
+            "fixtures/known-bad/C-ACME-01.json",
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "append": [
+            "tests/test_widget.py",
+            "\n"
+          ]
+        },
+        {
+          "append": [
+            "docs/specs/widget-claims-map.json",
+            "\n"
+          ]
+        },
+        {
+          "append": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit three kinds"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04m-all-three-lists": {
+      "what": "one edited test, one deleted fixture and one new fixture: the detail holds all three, the union of the three lists",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.extra.json",
+            "fixtures/known-bad/C-ACME-02.json",
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "append": [
+            "tests/test_widget.py",
+            "\n"
+          ]
+        },
+        {
+          "rm": "fixtures/known-bad/C-ACME-02.json"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.extra.json",
+            "{}\n"
+          ]
+        },
+        {
+          "commit": "edit, delete and add"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04n-added-105": {
+      "what": "105 new fixture files: the detail holds the first 100 sorted with detail_count 105, handoff_check.added the first 100 sorted",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@CH_UNION@"
+        }
+      },
+      "setup": [
+        {
+          "padfx": 105
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04o-ch-exit-2": {
+      "what": "a handoff with version 3 (CG does not read the version): CH exits 2, so HANDOFF_CHECK_FAILED with one detail string and CH's error object in handoff_check",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "version": 3
+            }
+          }
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04p-ch-two-objects": {
+      "what": "CH prints its answer twice (two JSON objects): HANDOFF_CHECK_FAILED with one detail string, handoff_check null",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-two-objects",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    "04q-ch-notjson": {
+      "what": "CH prints no JSON object: HANDOFF_CHECK_FAILED with one detail string, handoff_check null",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-notjson",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    "04r-ch-array": {
+      "what": "CH prints a JSON list, not an object: HANDOFF_CHECK_FAILED with one detail string, handoff_check null",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-array",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": {
+            "ok": true
+          }
+        }
+      ]
+    },
+    "04s-ch-exit-3": {
+      "what": "CH exits 3 with a consistent answer (ok false, nothing listed): HANDOFF_CHECK_FAILED with one detail string",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-exit-3",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04t-ch-exit-mismatch": {
+      "what": "CH answers ok true but exits 1: HANDOFF_CHECK_FAILED with one detail string, never the empty detail of a plain exit 1",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-exit-mismatch",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04u-ch-ok-false-exit-0": {
+      "what": "CH answers ok false but exits 0 with nothing listed: HANDOFF_CHECK_FAILED with one detail string, never a pass",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-ok-false-exit-0",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04v-ch-ok-one": {
+      "what": "CH answers ok 1 (a number) and exits 0: HANDOFF_CHECK_FAILED with one detail string, never a pass",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": "@ONE@"
+        }
+      },
+      "setup": [],
+      "fault": "ch-ok-one",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04w-ch-unlisted-fail": {
+      "what": "CH exits 1 with ok false and nothing listed and every lock ok: HANDOFF_CHECK_FAILED with an empty detail",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": []
+        }
+      },
+      "setup": [],
+      "fault": "ch-unlisted-fail",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04w2-ch-unlisted-fail-map-null": {
+      "what": "CH exits 1 with nothing listed and the handoff has no claims map: CLAIMS_MAP_NOT_OK comes before the exit-1 token",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "CLAIMS_MAP_NOT_OK",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "claims_map": null
+            }
+          }
+        }
+      ],
+      "fault": "ch-unlisted-fail",
+      "red": [
+        {
+          "answer.token": "XCLAIMS_MAP_NOT_OK"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04w3-ch-unlisted-fail-unlocked": {
+      "what": "CH exits 1 with nothing listed and the handoff locks no fixtures: FIXTURES_NOT_LOCKED comes before the exit-1 token",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "FIXTURES_NOT_LOCKED",
+          "detail": []
+        }
+      },
+      "setup": [
+        {
+          "handoff": {
+            "set": {
+              "version": 1
+            },
+            "del": [
+              "fixtures"
+            ]
+          }
+        }
+      ],
+      "fault": "ch-unlisted-fail",
+      "red": [
+        {
+          "answer.token": "XFIXTURES_NOT_LOCKED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04x-ch-listed-exit-0": {
+      "what": "CH answers ok true and exits 0 but lists a changed file: HANDOFF_CHECK_FAILED with that path, never a pass",
+      "tier": "C",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "tests/ghost.py"
+          ]
+        }
+      },
+      "setup": [],
+      "fault": "ch-listed-exit-0",
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        },
+        {
+          "report.handoff_check": null
+        }
+      ]
+    },
+    "04y-fixture-edit-tier-a": {
+      "what": "tier A, a proven runner; a fixture edit committed: HANDOFF_CHECK_FAILED with that path, no run",
+      "tier": "A",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "fixtures/known-bad/C-ACME-01.json"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "write": [
+            "fixtures/known-bad/C-ACME-01.json",
+            "{\"claim\": \"C-ACME-01\", \"x\": 1}\n"
+          ]
+        },
+        {
+          "commit": "edit a fixture"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    },
+    "04z-test-edit-tier-b": {
+      "what": "tier B, a proven runner; a test file edit committed: HANDOFF_CHECK_FAILED with that path, no run",
+      "tier": "B",
+      "expect": {
+        "row": {
+          "step": "rehash",
+          "token": "HANDOFF_CHECK_FAILED",
+          "detail": [
+            "tests/test_widget.py"
+          ]
+        }
+      },
+      "setup": [
+        {
+          "ig": "A"
+        },
+        {
+          "append": [
+            "tests/test_widget.py",
+            "\n"
+          ]
+        },
+        {
+          "commit": "edit the tests"
+        }
+      ],
+      "red": [
+        {
+          "answer.token": "XHANDOFF_CHECK_FAILED"
+        },
+        {
+          "report.detail": [
+            "@WRONG@"
+          ]
+        },
+        {
+          "rc": 0
+        },
+        {
+          "rows": "+1"
+        }
+      ]
+    }
+  }
+}

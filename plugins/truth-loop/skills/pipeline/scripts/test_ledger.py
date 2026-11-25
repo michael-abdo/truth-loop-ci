@@ -117,7 +117,7 @@ def test_C_LEDGER_05_pills_from_gate_and_signoff(repo):
     L = ledger.Ledger(repo)
     L.link("s", "element:E-1", "requirement:R-1")
     assert L.pills("s") == [{"element": "E-1", "slug": "s", "verified": False, "validated": False, "owner": None}]
-    L.gate("s", "ship", "check_handoff", "pass", ["spec.md"])
+    L.gate("s", "codebase", "check_handoff", "pass", ["spec.md"])
     L.signoff("s", "E-1", "Mike", "D-1", "yes")
     p = L.pills("s")[0]
     assert p["verified"] and p["validated"] and p["owner"] == "Mike"

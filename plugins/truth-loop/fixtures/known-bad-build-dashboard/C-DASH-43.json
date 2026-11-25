@@ -1,0 +1,155 @@
+{
+ "claim": "C-DASH-43",
+ "cases": [
+  {
+   "name": "a_region_is_two_newlines",
+   "expect": "strip",
+   "why": "a starter whose region is two newlines",
+   "edits": [
+    {
+     "find": "<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->",
+     "replace": "<!-- build-dashboard:data:begin -->\n\n<!-- build-dashboard:data:end -->",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "b_trail_shape_removed",
+   "expect": "phases",
+   "why": "a starter whose only data-phase trail shape was removed",
+   "edits": [
+    {
+     "find": "<rect data-phase=\"trail\" x=\"280\" y=\"278\" width=\"120\" height=\"36\" rx=\"4\"/>",
+     "replace": "",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "c_phase_with_capital",
+   "expect": "phases",
+   "why": "a starter holding data-phase Review beside all 16 phase names",
+   "edits": [
+    {
+     "find": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>",
+     "replace": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>\n<rect data-phase=\"Review\" x=\"1\" y=\"1\" width=\"1\" height=\"1\"/>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "d_ring_four",
+   "expect": "rings",
+   "why": "a starter holding data-ring 4",
+   "edits": [
+    {
+     "find": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>",
+     "replace": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>\n<rect data-ring=\"4\" x=\"1\" y=\"1\" width=\"1\" height=\"1\"/>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "e_element_shape",
+   "expect": "element",
+   "why": "a starter holding a data-element shape",
+   "edits": [
+    {
+     "find": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>",
+     "replace": "<text x=\"340\" y=\"301\" text-anchor=\"middle\">trail</text>\n<rect data-element=\"Q-ELEM-1\"/>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "f_two_legends",
+   "expect": "ids",
+   "why": "a starter holding two elements with id legend",
+   "edits": [
+    {
+     "find": "</section>\n</main>",
+     "replace": "</section>\n<div id=\"legend\"></div>\n</main>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "g_legend_sentence_changed",
+   "expect": "legend",
+   "why": "a starter whose legend reads rows instead of row in sentence three",
+   "edits": [
+    {
+     "find": "<p>A refused call writes no row, so its phase shows unchanged.</p>",
+     "replace": "<p>A refused call writes no rows, so its phase shows unchanged.</p>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "h_key_spelled_otherwise",
+   "expect": "key",
+   "why": "a starter whose page script stores the pick under build_dashboard_view",
+   "edits": [
+    {
+     "find": "var KEY = \"build-dashboard-view\";",
+     "replace": "var KEY = \"build_dashboard_view\";",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "i_home_path_in_svg_title",
+   "expect": "path",
+   "why": "a starter whose svg title holds an absolute home path that only the generic pattern catches",
+   "edits": [
+    {
+     "find": "<title>build pipeline: four rings, sixteen phases</title>",
+     "replace": [
+      "<title>",
+      "/",
+      "home",
+      "/",
+      "acme/build-dashboard.html",
+      "</title>"
+     ],
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "j_nul_in_comment",
+   "expect": "nul",
+   "why": "a starter holding a NUL byte inside an HTML comment",
+   "edits": [
+    {
+     "find": "<!doctype html>\n",
+     "replace": "<!doctype html>\n<!-- \u0000 -->\n",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "k_lint_prints_without_templates",
+   "expect": "runs",
+   "why": "a run record where lint without templates printed a stderr line the full S did not",
+   "runs": "run"
+  },
+  {
+   "name": "l_phase_shapes_are_divs",
+   "expect": "svg",
+   "why": "a starter whose phase shapes are html div elements outside any svg",
+   "edits": [
+    {
+     "re": "<rect data-phase=\"[a-z-]+\" [^>]*/>\\n",
+     "replace": "",
+     "count": 16
+    },
+    {
+     "find": "</svg>\n",
+     "replace": "</svg>\n<div data-phase=\"design-signoff\"></div>\n<div data-phase=\"spec\"></div>\n<div data-phase=\"spec-inspection\"></div>\n<div data-phase=\"dashboard-match\"></div>\n<div data-phase=\"claim\"></div>\n<div data-phase=\"test\"></div>\n<div data-phase=\"review\"></div>\n<div data-phase=\"handoff\"></div>\n<div data-phase=\"build\"></div>\n<div data-phase=\"infra-proof\"></div>\n<div data-phase=\"codebase\"></div>\n<div data-phase=\"staging\"></div>\n<div data-phase=\"mike-test\"></div>\n<div data-phase=\"demo\"></div>\n<div data-phase=\"dashboard-lint\"></div>\n<div data-phase=\"trail\"></div>\n",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}

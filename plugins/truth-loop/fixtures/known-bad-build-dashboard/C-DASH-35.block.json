@@ -1,0 +1,926 @@
+{
+ "cases": [
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"generated_at\":\"2026-11-10T09:00:00\",\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "keys"
+   ],
+   "name": "a_seventh_key_generated_at",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/2\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "schema"
+   ],
+   "name": "b_schema_version_2",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"build\",\"claim\",\"codebase\",\"dashboard-lint\",\"dashboard-match\",\"demo\",\"design-signoff\",\"handoff\",\"infra-proof\",\"mike-test\",\"review\",\"spec\",\"spec-inspection\",\"staging\",\"test\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "phases-list"
+   ],
+   "name": "c_phases_alphabetical",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"green\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:04\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"infra:r\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "slug-phases"
+   ],
+   "name": "d_slug_phases_hold_infra_key",
+   "plan": {
+    "config": "schema = \"truth-pipeline-config/1\"\nproject = \"acme\"\n\n[runners.r]\nkind = \"ci-hosted\"\ndata = \"synthetic\"\nproof = [\"lint\"]\nworkflow = \"ci/r.yml\"\n",
+    "files": {
+     "ci/r.yml": "name: r\n",
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     },
+     {
+      "at": "2026-11-10T09:00:04",
+      "checker": "lint",
+      "id": 3,
+      "input_hash": "60d12c7610fcd0411db38fa037dc6a9f6304de3291c723bc40aebfeeb830bdd4",
+      "inputs": "[{\"path\": \"ci/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "infra:r",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":[\"amber\",\"grey\",\"grey\",\"grey\"],\"slug\":\"s1\"}]}",
+   "faults": [
+    "slug-rings"
+   ],
+   "name": "e_rings_a_list",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "combined"
+   ],
+   "name": "f_combined_phases_hold_chips",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"green\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:04\",\"other_rows\":[\"infra:r\",\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "other-rows"
+   ],
+   "name": "g_other_rows_hold_infra_stage",
+   "plan": {
+    "config": "schema = \"truth-pipeline-config/1\"\nproject = \"acme\"\n\n[runners.r]\nkind = \"ci-hosted\"\ndata = \"synthetic\"\nproof = [\"lint\"]\nworkflow = \"ci/r.yml\"\n",
+    "files": {
+     "ci/r.yml": "name: r\n",
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     },
+     {
+      "at": "2026-11-10T09:00:04",
+      "checker": "lint",
+      "id": 3,
+      "input_hash": "60d12c7610fcd0411db38fa037dc6a9f6304de3291c723bc40aebfeeb830bdd4",
+      "inputs": "[{\"path\": \"ci/r.yml\", \"sha256\": \"3cb855068d9b3598ff789459cbdff417935f8677001746c20329ec882dfaef48\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "infra:r",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\",\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "other-rows"
+   ],
+   "name": "h_staging_x_twice",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\",\"demo\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "other-rows"
+   ],
+   "name": "i_staging_x_before_demo",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "xchk",
+      "id": 1,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "demo",
+      "status": "fail"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "checker": "rev",
+      "id": 3,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"notes\",\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "other-rows"
+   ],
+   "name": "j_artifact_only_stage_listed",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "ledger-time"
+   ],
+   "name": "k_ledger_time_ignores_item_close",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "closed_by": null,
+      "gate_id": 1,
+      "id": 1,
+      "op": "item",
+      "slug": "s1",
+      "status": "open",
+      "text": "finding"
+     },
+     {
+      "at": "2026-11-10T09:00:04",
+      "closed_by": "reviewer",
+      "id": 1,
+      "op": "item_close"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"green\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:00\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "ledger-time"
+   ],
+   "name": "l_ledger_time_skips_one_digit_month",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:00",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-9-01T00:00:00",
+      "checker": "bld",
+      "id": 2,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "build",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T08:00:00",
+      "checker": "xchk",
+      "id": 3,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "base_block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"green\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"amber\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:02\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"amber\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"red\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"red\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"red\",\"reason\":null,\"state\":\"failed\",\"text\":\"failed\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"red\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "diff"
+   ],
+   "name": "m_staging_red_from_staging_x_row",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "stg",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "rev",
+      "id": 2,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "checker": "xchk",
+      "id": 3,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "fail"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "base_block": "{\"combined\":{\"elements\":{\"E-1\":\"green\"},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"green\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"amber\"}},\"ledger_time\":\"2026-11-10T09:00:03\",\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"amber\"},\"slug\":\"s1\"}]}",
+   "block": "{\"combined\":{\"elements\":{\"E-1\":\"green\"},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"red\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"green\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"red\"}},\"ledger_time\":\"2026-11-10T09:00:04\",\"other_rows\":[\"design-signoff\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"red\",\"reason\":null,\"state\":\"failed\",\"text\":\"failed\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"green\",\"reason\":null,\"state\":\"passed\",\"text\":\"passed\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"red\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "diff"
+   ],
+   "name": "n_design_signoff_red_from_gate_row",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "from_id": "E-1",
+      "from_kind": "element",
+      "id": 1,
+      "op": "link",
+      "pin": null,
+      "slug": "s1",
+      "to_id": "1",
+      "to_kind": "gate"
+     },
+     {
+      "at": "2026-11-10T09:00:03",
+      "decision_id": "D-1",
+      "element_id": "E-1",
+      "id": 1,
+      "op": "signoff",
+      "owner": "owner",
+      "slug": "s1",
+      "verdict": "yes"
+     },
+     {
+      "at": "2026-11-10T09:00:04",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "design-signoff",
+      "status": "fail"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:02\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"input missing {SL}srv{SL}acme{SL}docs{SL}a.md\",\"state\":\"stale\",\"text\":\"stale: input missing {SL}srv{SL}acme{SL}docs{SL}a.md\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "abs-path",
+    "chip-reason"
+   ],
+   "name": "o_reason_names_absolute_path",
+   "plan": {
+    "config": null,
+    "files": {},
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   },
+   "repo_paths": [
+    "{SL}srv{SL}acme"
+   ]
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"amber\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":\"2026-11-10T09:00:02\",\"other_rows\":[\"staging-x\"],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"amber\",\"reason\":\"KeyError: 'inputs'\",\"state\":\"stale\",\"text\":\"stale: KeyError: 'inputs'\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"amber\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "chip-reason"
+   ],
+   "name": "p_reason_is_an_exception_text",
+   "plan": {
+    "config": null,
+    "files": {},
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "checker": "rev",
+      "id": 1,
+      "input_hash": "b0f7d976351919d628945f83c4b119864c39fc938e3586bbe986988efb3527e7",
+      "inputs": "[{\"path\": \"docs/a.md\", \"sha256\": \"87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7\"}]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "review",
+      "status": "pass"
+     },
+     {
+      "at": "2026-11-10T09:00:02",
+      "checker": "xchk",
+      "id": 2,
+      "input_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "inputs": "[]",
+      "model": null,
+      "op": "gate",
+      "report": null,
+      "slug": "s1",
+      "stage": "staging-x",
+      "status": "pass"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  },
+  {
+   "block": "{\"combined\":{\"elements\":{},\"phases\":{\"build\":\"grey\",\"claim\":\"grey\",\"codebase\":\"grey\",\"dashboard-lint\":\"grey\",\"dashboard-match\":\"grey\",\"demo\":\"grey\",\"design-signoff\":\"grey\",\"handoff\":\"grey\",\"infra-proof\":\"grey\",\"mike-test\":\"grey\",\"review\":\"grey\",\"spec\":\"grey\",\"spec-inspection\":\"grey\",\"staging\":\"grey\",\"test\":\"grey\",\"trail\":\"grey\"},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"}},\"ledger_time\":null,\"other_rows\":[],\"phases\":[\"design-signoff\",\"spec\",\"spec-inspection\",\"dashboard-match\",\"claim\",\"test\",\"review\",\"handoff\",\"build\",\"infra-proof\",\"codebase\",\"staging\",\"mike-test\",\"demo\",\"dashboard-lint\",\"trail\"],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"phases\":{\"build\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"claim\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"codebase\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-lint\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"dashboard-match\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"skipped or not run\"},\"demo\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"design-signoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"handoff\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"infra-proof\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"mike-test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"review\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"spec-inspection\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"staging\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"test\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"},\"trail\":{\"color\":\"grey\",\"reason\":null,\"state\":\"not run\",\"text\":\"not run\"}},\"rings\":{\"0\":\"grey\",\"1\":\"grey\",\"2\":\"grey\",\"3\":\"grey\"},\"slug\":\"s1\"}]}",
+   "faults": [
+    "ledger-time"
+   ],
+   "name": "q_ledger_time_null_with_artifact_at",
+   "plan": {
+    "config": null,
+    "files": {
+     "docs/a.md": "a\n"
+    },
+    "lines": [
+     {
+      "at": "2026-11-10T09:00:01",
+      "commit_sha": null,
+      "id": 1,
+      "kind": "spec",
+      "op": "artifact",
+      "path": "docs/a.md",
+      "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+      "slug": "s1",
+      "stage": "notes"
+     }
+    ],
+    "modes": {},
+    "view": []
+   }
+  }
+ ],
+ "claim": "C-DASH-35"
+}

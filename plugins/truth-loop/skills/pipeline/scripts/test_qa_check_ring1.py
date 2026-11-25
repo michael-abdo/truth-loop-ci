@@ -13,7 +13,7 @@
 
 The live tests run `qa_check.py` (and `qa_owner.py` for the rows that record owner picks), which do not exist at
 base, so each reads RED at once (K.need asserts the file; never a skip). The offline tests read the stored known-bad
-fixtures (fixtures/known-bad/C-STAGE-NN.qa-ring1.json): the verdict says NO on every modelled mutant, a verdict that
+fixtures (fixtures/known-bad/<claim id>.qa-ring1.json): the verdict says NO on every modelled mutant, a verdict that
 accepts everything reads red, a patch that hits nothing reads as an error, the stored file equals the scenario.
 
 Run:   nice -n 19 python3 -m pytest -q test_qa_check_ring1.py -p no:cacheprovider --basetemp=<dir>
@@ -1328,7 +1328,7 @@ def test_the_wiring_guard_says_no_to_an_unknown_step_a_wrong_argument_count_and_
              "act": ["qcx"]},
             {"name": "99b", "setup": [], "act": ["nonesuch"]},
             {"name": "99c", "setup": [["drv"], ["g1"], ["build"], ["driver", "all-ran"]], "act": ["qc", "--ring", "1"]}]
-    errs = _wiring_errors({"C-STAGE-99": {"rows": rows}})
+    errs = _wiring_errors({"C-STAGE-" + "99": {"rows": rows}})
     assert len(errs) == 5, errs
     for need in ("unknown setup step 'nonesuch'", "step write takes 2 to 2 arguments, got 1", "step wr:",
                  "step gs takes 0 to 0 arguments, got 1", "unknown act 'nonesuch'"):

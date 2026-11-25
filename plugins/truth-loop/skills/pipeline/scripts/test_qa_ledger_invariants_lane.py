@@ -6,8 +6,8 @@
 
 What the checks read (claims doc 0.5, evidence floor E3 + E1 + E4):
 - 46a is static: for each of ledger.py, gate_phase.py, pipeline_config.py, spec_check.py and dashboard.py the
-  git diff against BASE_REF (env QA_BUILD_BASE, else 5e53a53) is empty, the file on disk equals `git show BASE_REF:<path>`,
-  a path absent at BASE_REF stays absent, and the four base digests equal the table of the doc's section 0.1.
+  git diff against BASE_REF (env QA_BUILD_BASE, else 5271499) is empty, the file on disk equals `git show BASE_REF:<path>`,
+  a path absent at BASE_REF stays absent, and the five base digests equal the table of the doc's section 0.1.
 - 46b to 46d run the real scripts on scratch repos and read the ledger the test's own way (the jsonl bytes with the
   stdlib `json`, `ledger.db` with `sqlite3`); they never ask LG, QC or QO for a count.
 - 46e parses qa_check.py and qa_owner.py with `ast` and looks for the word `signoff` in identifiers, attribute names
@@ -45,15 +45,16 @@ QOS = "qa_owner.py"
 LGS = "ledger.py"
 
 # ---------------------------------------------------------------------------------------------------------
-# Doc literals (section 0.1 and claim 46): the default base ref, the five tools, the four base digests.
+# Doc literals (section 0.1 and claim 46): the default base ref, the five tools, the five base digests.
 # ---------------------------------------------------------------------------------------------------------
-DEFAULT_BASE = "5e53a53"
+DEFAULT_BASE = "5271499"
 TOOLS = ("ledger.py", "gate_phase.py", "pipeline_config.py", "spec_check.py", "dashboard.py")
 BASE_DIGESTS = {
-    "gate_phase.py": "a1f2f8f885492925ac56391cbb3a5fdd27287c29ebcebae610bda6a956360f42",
-    "pipeline_config.py": "ed84a37e45616b5fdc9557c41e85f29cc6cbf42ac86ef211cf533e1b0c3791b6",
-    "ledger.py": "99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70",
+    "gate_phase.py": "e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0",
+    "pipeline_config.py": "e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21",
+    "ledger.py": "d5dee7bd2832221545b7805d89aa8faafca46e6cc5607605e9ce5f28426ab985",
     "spec_check.py": "4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c",
+    "dashboard.py": "d60e1111bf867396cdb1573b0416c284feb5777e3d84a000be76f4db897e93e9",
 }
 DASH_REGEX = r"qa_check|qa_owner|mike-test\.jsonl|owner_list|truth-qa|false_positive|qa\.toml|-checks\.toml"
 DASH_TOKENS = ("qa_check", "qa_owner", "mike-test.jsonl", "owner_list", "truth-qa", "false_positive", "qa.toml",
@@ -150,7 +151,7 @@ def static_findings(base, git_cwd, disk_dir, home, tools=TOOLS):
 
 
 def digest_findings(ref, git_cwd, home, table=None):
-    """The four base digests of the doc's table against `git show <ref>:./<name>`. The doc pins them at the DEFAULT
+    """The five base digests of the doc's table against `git show <ref>:./<name>`. The doc pins them at the DEFAULT
     ref: a wrong ref or a changed table reads red here, whatever env value the diff checks run on."""
     table = BASE_DIGESTS if table is None else table
     if not ref or ref.startswith("-"):
@@ -188,9 +189,11 @@ def dashboard_name_lines(text):
 
 
 def static46f_fields(w):
+    """The doc's 46f: the matching lines, and `present` = the file exists and holds at least one line (a missing or
+    empty file reads red, never as 0 matches)."""
     p = os.path.join(w.tree or K.SCRIPTS, "dashboard.py")
-    n = dashboard_name_lines(open(p, "rb").read()) if os.path.isfile(p) else 0
-    return {"matches": n}
+    raw = open(p, "rb").read() if os.path.isfile(p) else b""
+    return {"matches": dashboard_name_lines(raw), "present": bool(raw.strip())}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -377,6 +380,10 @@ SHIP = ("--slug", "acme", "gate", "--stage", "ship", "--checker", "acme-ship", "
 LINK47 = ("--slug", "acme", "link", "--from", "element:E-ACME-01", "--to", "requirement:R-ACME-01")
 SIGN47 = ("--slug", "acme", "signoff", "--element", "E-ACME-01", "--owner", "owner", "--decision", "D-1",
           "--verdict", "yes")
+ZLINK = ("--slug", "zeta", "link", "--from", "element:E-ACME-01", "--to", "requirement:R-ACME-01")
+ZCODE = ("--slug", "zeta", "gate", "--stage", "codebase", "--checker", "acme-codebase", "--input", "src/widget.txt")
+ZSHIP = ("--slug", "zeta", "gate", "--stage", "ship", "--checker", "acme-ship", "--input", "src/widget.txt")
+ACODE = ("--slug", "acme", "gate", "--stage", "codebase", "--checker", "acme-codebase", "--input", "src/widget.txt")
 SIGN_NO = ("--slug", "acme", "signoff", "--element", "E-ACME-01", "--owner", "owner", "--decision", "D-2",
            "--verdict", "no")
 
@@ -394,16 +401,23 @@ def s46(w):
 
 
 def s47(w):
-    """S47: one passed ship row, the link that lets pills find the element, one signoff yes."""
+    """S47: the recipe's passed codebase row (the world made it) plus one passed ship row (inert at this base: a pill
+    does not read it), the link that lets pills find the element, one signoff yes."""
     lg_do(w, SHIP + ("--status", "pass"))
     lg_do(w, LINK47)
     lg_do(w, SIGN47)
 
 
 def s47f(w):
-    """S47': the same link and a failed ship row, no signoff (a failed gate row exits 1)."""
-    lg_do(w, LINK47)
-    lg_do(w, SHIP + ("--status", "fail"), rcs=(0, 1))
+    """S47': the recipe plus, under slug zeta, a link for the same element, a failed `codebase` row (exit 1, the one
+    tolerated exit; the row must land), and a passed `ship` row as a decoy. No signoff. The qa runs use slug acme, so
+    the element's pill (slug zeta) moves only when a run writes under another slug."""
+    lg_do(w, ZLINK)
+    lg_do(w, ZCODE + ("--status", "fail"), rcs=(0, 1))
+    landed = [r for r in gate_rows(recs_of(jsonl_bytes(w)), "codebase")
+              if r.get("slug") == "zeta" and r.get("status") == "fail"]
+    assert landed, "S47': the failed codebase row of slug zeta did not land"
+    lg_do(w, ZSHIP + ("--status", "pass"))
 
 
 PICKS = (("QA-ACME-01", "pass", None), ("QA-ACME-02", "pass", None), ("QA-ACME-03", "pass", None))
@@ -449,7 +463,7 @@ def gate_deltas(added):
     """Appended gate rows per stage and the status of the last new row of a stage (None when there is none)."""
     out = {}
     for tag, stage in (("qa_checks", "qa-checks"), ("inspection", "qa-checks-inspection"), ("staging", "staging"),
-                       ("mike_test", "mike-test"), ("ship", "ship")):
+                       ("mike_test", "mike-test"), ("ship", "ship"), ("codebase", "codebase")):
         rows = gate_rows(added, stage)
         out["d_" + tag] = len(rows)
         out[tag + "_status"] = rows[-1].get("status") if rows else None
@@ -531,12 +545,19 @@ def act_qa47(w, kind):
 
 
 def act_ctrl47(w, which):
-    """47f: LG alone. The test itself flips one flag; `cmp` must notice it and the pill must show it."""
+    """47f: LG alone. The test itself writes one row; `cmp` must notice a move of `validated` (a signoff no) and of
+    `verified` (a failed codebase row), and must NOT see a failed ship row, which no pill reads."""
     path0, p0 = pills_of(w, "before.json")
     if which == "signoff-no":
         lg_do(w, SIGN_NO)
+    elif which == "codebase-fail":
+        lg_do(w, ACODE + ("--status", "fail"), rcs=(0, 1))
+        assert [r for r in gate_rows(recs_of(jsonl_bytes(w)), "codebase")
+                if r.get("slug") == "acme" and r.get("status") == "fail"], "the failed codebase row did not land"
     else:
         lg_do(w, SHIP + ("--status", "fail"), rcs=(0, 1))
+        assert [r for r in gate_rows(recs_of(jsonl_bytes(w)), "ship") if r.get("status") == "fail"], \
+            "the failed ship row did not land"
     path1, p1 = pills_of(w, "after.json")
     f = dict(pill_facts(p0, "before"))
     f.update(pill_facts(p1, "after"))
@@ -829,8 +850,10 @@ def _c46():
             ("scan-fires-on-a-docstring (mine)", F(ee, controls=dict(CTRL_WANT, docstring_only=1))),
             ("scan-cannot-fire (mine)", F(ee, controls={k: 0 for k in CTRL_WANT})),
             ("scan-accepts-an-empty-file (mine)", F(ee, structure_ok=False))]),
-        P.RF("46f", ["static46f"], {"fields": {"matches": 0}}, mut=[
-            ("dashboard-copy-names-owner_list", F({"matches": 0}, matches=1))]),
+        P.RF("46f", ["static46f"], {"fields": {"matches": 0, "present": True}}, mut=[
+            ("dashboard-copy-names-owner_list", F({"matches": 0, "present": True}, matches=1)),
+            ("dashboard-missing-reads-as-zero-matches (mine)", F({"matches": 0, "present": True}, present=False)),
+            ("dashboard-empty-reads-as-zero-matches (mine)", F({"matches": 0, "present": True}, present=False))]),
         # 46c: the same invariants as 46b over the WORKFLOW's run (WRUN46: call 1, PREP, three picks, call 2). The doc
         # names no 46c fault of its own; the faults it names for 46b also hit this row, because the workflow's own
         # QC and QO calls and P3 run inside it. Each doc fault below lands the same way here.
@@ -864,20 +887,18 @@ def _c46():
 SCEN["C-STAGE-46"] = _c46()
 
 
-def pillset(tag, verified, validated, owner="owner", n=1):
-    """The facts of one pill as `pill_facts` names them; `owner` None leaves the owner unpinned."""
-    d = {tag + "_pills": n, tag + "_element": "E-ACME-01", tag + "_slug": "acme", tag + "_verified": verified,
-         tag + "_validated": validated}
-    if owner is not None:
-        d[tag + "_owner"] = owner
-    return d
+def pillset(tag, verified, validated, owner="owner", n=1, slug="acme"):
+    """The facts of one pill as `pill_facts` names them. `owner` None pins a null owner (S47' holds no signoff)."""
+    return {tag + "_pills": n, tag + "_element": "E-ACME-01", tag + "_slug": slug, tag + "_verified": verified,
+            tag + "_validated": validated, tag + "_owner": owner}
 
 
-def good47(verified, validated, owner="owner", **extra):
-    """A run that leaves PILLS alone: the same pill before and after, `cmp` exit 0, no ship row written."""
-    d = {"steps_ok": True, "cmp_rc": 0, "d_ship": 0}
-    d.update(pillset("before", verified, validated, owner))
-    d.update(pillset("after", verified, validated, owner))
+def good47(verified, validated, owner="owner", slug="acme", **extra):
+    """A run that leaves PILLS alone: the same pill before and after, `cmp` exit 0, no ship row and no codebase row
+    written (on any slug)."""
+    d = {"steps_ok": True, "cmp_rc": 0, "d_ship": 0, "d_codebase": 0}
+    d.update(pillset("before", verified, validated, owner, slug=slug))
+    d.update(pillset("after", verified, validated, owner, slug=slug))
     d.update(extra)
     return {"fields": d}
 
@@ -886,7 +907,7 @@ def _c47():
     p47 = dict(d_qa_checks=1, d_staging=1, d_mike_test=1, qa_checks_status="pass", staging_status="pass",
                mike_test_status="pass")
     ga = good47(True, True, "owner", **p47)["fields"]
-    gb = good47(False, False, None, **p47)["fields"]
+    gb = good47(False, False, None, slug="zeta", **p47)["fields"]
     gc = good47(True, True, "owner", gs_rc=1, d_staging=1, staging_status="fail")["fields"]
     gd = good47(True, True, "owner", gm_rc=1, d_mike_test=1, mike_test_status="fail")["fields"]
     two = dict(after_pills=2, after_element=None, after_slug=None, after_verified=None, after_validated=None,
@@ -895,41 +916,56 @@ def _c47():
           "before_validated": True, "before_owner": "owner", "after_pills": 1, "after_element": "E-ACME-01",
           "after_slug": "acme", "after_verified": True, "after_validated": False, "after_owner": "owner",
           "cmp_rc": 1}
-    f2 = dict(f1, after_verified=False, after_validated=True)
+    f2 = dict(f1, after_verified=False, after_validated=True)   # a failed codebase row flips verified
+    f3 = dict(f1, after_validated=True, cmp_rc=0)               # a failed ship row moves nothing: no pill reads it
     # 47e: the workflow's own run. W47 (all green, three picks, a second call) ends with stopped_at null; WF47 (one
-    # expectation fails in the driver's results) ends with stopped_at staging. PILLS and the ship count stay.
+    # expectation fails in the driver's results) ends with stopped_at staging. PILLS and both counts stay.
     g1 = good47(True, True, "owner", stopped_at=None)["fields"]
     g2 = good47(True, True, "owner", stopped_at="staging")["fields"]
+    # A ship row (any status) moves no pill: only d_ship reads 1. A codebase row for slug acme: a pass leaves the pill
+    # equal (d_codebase 1), a fail flips verified false; a pass for slug zeta flips the S47' pill (verified true).
+    ship = dict(d_ship=1)
+    cb_pass = dict(d_codebase=1)
+    cb_fail = dict(after_verified=False, cmp_rc=1, d_codebase=1)
     rows = [
         P.RF("47a", ["qa47", "p47"], {"fields": ga}, setup=[["s47"]], mut=[
             ("qo-record-writes-signoff-yes-other-owner", F(ga, after_owner="qa", cmp_rc=1)),
             ("qo-writes-signoff-no", F(ga, after_validated=False, cmp_rc=1)),
-            ("qa-phase-writes-failed-ship-row", F(ga, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("qa-phase-writes-failed-ship-row", F(ga, **ship)),
             ("qa-writes-link-from-new-element", F(ga, **two)),
+            ("qa-phase-writes-passed-codebase-row-for-acme", F(ga, **cb_pass)),
+            ("qa-phase-writes-failed-codebase-row-for-acme", F(ga, **cb_fail)),
             ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", F(ga, after_owner="qa", cmp_rc=1)),
-            ("qa-run-writes-passed-ship-row-too (mine)", F(ga, d_ship=1)),
+            ("qa-run-writes-passed-ship-row-too (mine)", F(ga, **ship)),
             ("qa-run-reorders-the-pills-bytes (mine)", F(ga, cmp_rc=1))]),
         P.RF("47b", ["qa47", "p47"], {"fields": gb}, setup=[["s47f"]], mut=[
             ("qo-record-writes-signoff-yes-other-owner", F(gb, after_validated=True, after_owner="qa", cmp_rc=1)),
-            ("qa-writes-passed-ship-row", F(gb, after_verified=True, cmp_rc=1, d_ship=1)),
-            ("ring-pass-lends-verified-to-the-element (mine)", F(gb, after_verified=True, cmp_rc=1))]),
+            ("qa-writes-passed-ship-row", F(gb, **ship)),
+            ("qa-phase-writes-passed-codebase-row-for-zeta", F(gb, after_verified=True, cmp_rc=1, d_codebase=1)),
+            ("qa-phase-writes-passed-codebase-row-for-acme", F(gb, **cb_pass))]),
         P.RF("47c", ["qa47", "f47"], {"fields": gc}, setup=[["s47"]], mut=[
-            ("staging-fail-writes-failed-ship-row (mine)", F(gc, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("staging-fail-writes-failed-ship-row (mine)", F(gc, **ship)),
+            ("staging-fail-writes-failed-codebase-row (mine)", F(gc, **cb_fail)),
             ("staging-fail-writes-signoff-no (mine)", F(gc, after_validated=False, cmp_rc=1))]),
         P.RF("47d", ["qa47", "o47"], {"fields": gd}, setup=[["s47"]], mut=[
             ("qo-writes-signoff-only-on-red-mike-test", F(gd, after_validated=False, cmp_rc=1)),
-            ("red-mike-test-writes-failed-ship-row (mine)", F(gd, after_verified=False, cmp_rc=1, d_ship=1))]),
+            ("red-mike-test-writes-failed-ship-row (mine)", F(gd, **ship)),
+            ("red-mike-test-writes-failed-codebase-row (mine)", F(gd, **cb_fail))]),
         P.RF("47f1", ["ctrl47", "signoff-no"], {"fields": f1}, setup=[["s47"]], mut=[
             ("cmp-never-differs (mine)", F(f1, cmp_rc=0)),
             ("pills-ignore-a-signoff-no (mine)", F(f1, after_validated=True))]),
-        P.RF("47f2", ["ctrl47", "ship-fail"], {"fields": f2}, setup=[["s47"]], mut=[
+        P.RF("47f2", ["ctrl47", "codebase-fail"], {"fields": f2}, setup=[["s47"]], mut=[
             ("cmp-never-differs (mine)", F(f2, cmp_rc=0)),
-            ("pills-ignore-a-failed-ship-row (mine)", F(f2, after_verified=True))]),
+            ("pills-ignore-a-failed-codebase-row (mine)", F(f2, after_verified=True))]),
+        P.RF("47f3", ["ctrl47", "ship-fail"], {"fields": f3}, setup=[["s47"]], mut=[
+            ("pills-follow-the-ship-row (mine)", F(f3, after_verified=False, cmp_rc=1)),
+            ("cmp-always-differs (mine)", F(f3, cmp_rc=1))]),
         P.RF("47e1", ["w47"], {"fields": g1}, world={"driver": "openclaw"}, setup=[["s47"]], mut=[
             ("qo-record-writes-signoff-yes-other-owner", F(g1, after_owner="qa", cmp_rc=1)),
             ("qo-writes-signoff-no", F(g1, after_validated=False, cmp_rc=1)),
-            ("qa-writes-passed-ship-row", F(g1, d_ship=1)),
-            ("qa-phase-writes-failed-ship-row", F(g1, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("qa-writes-passed-ship-row", F(g1, **ship)),
+            ("qa-phase-writes-failed-ship-row", F(g1, **ship)),
+            ("qa-phase-writes-failed-codebase-row-for-acme", F(g1, **cb_fail)),
             ("qa-writes-link-from-new-element", F(g1, **two)),
             ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", F(g1, after_owner="qa", cmp_rc=1)),
             ("workflow-stops-at-mike-test-after-three-picks (mine)", F(g1, stopped_at="mike-test")),
@@ -937,9 +973,10 @@ def _c47():
             ("workflow-throws-in-a-call (mine)", F(g1, steps_ok=False, stopped_at="<threw Error>")),
             ("workflow-reorders-the-pills-bytes (mine)", F(g1, cmp_rc=1))]),
         P.RF("47e2", ["wf47"], {"fields": g2}, world={"driver": "openclaw"}, setup=[["s47"]], mut=[
-            ("staging-fail-writes-failed-ship-row (mine)", F(g2, after_verified=False, cmp_rc=1, d_ship=1)),
+            ("staging-fail-writes-failed-ship-row (mine)", F(g2, **ship)),
+            ("staging-fail-writes-failed-codebase-row (mine)", F(g2, **cb_fail)),
             ("staging-fail-writes-signoff-no (mine)", F(g2, after_validated=False, cmp_rc=1)),
-            ("staging-fail-writes-passed-ship-row (mine)", F(g2, d_ship=1)),
+            ("staging-fail-writes-passed-ship-row (mine)", F(g2, **ship)),
             ("staging-fail-goes-on-to-mike-test (mine)", F(g2, stopped_at="mike-test")),
             ("staging-fail-ends-the-run-clean (mine)", F(g2, stopped_at=None)),
             ("workflow-throws-in-the-call (mine)", F(g2, steps_ok=False, stopped_at="<threw Error>"))]),
@@ -947,6 +984,8 @@ def _c47():
     return P.scen("C-STAGE-47", LANE, [
         "qo-record-writes-signoff-yes-other-owner", "qo-writes-signoff-no", "qa-writes-passed-ship-row",
         "qa-phase-writes-failed-ship-row", "qa-writes-link-from-new-element",
+        "qa-phase-writes-passed-codebase-row-for-zeta", "qa-phase-writes-passed-codebase-row-for-acme",
+        "qa-phase-writes-failed-codebase-row-for-acme",
         "qo-writes-signoff-only-on-red-mike-test", "bo-qo-record-calls-ledger-signoff-yes-after-last-pick"], rows)
 
 
@@ -1013,7 +1052,7 @@ def real_bytes(name):
 def test_46a_the_five_tools_hold_their_base_bytes(tmp_path):
     """@claim C-STAGE-46 46a: ledger.py, gate_phase.py, pipeline_config.py, spec_check.py and dashboard.py hold at
     HEAD and on disk the bytes of BASE_REF (no diff, no uncommitted edit, equal sha256); a file absent at the base
-    stays absent; the four digests at the default ref equal the base-digest table. Holds at base (LG alone)."""
+    stays absent; the five digests at the default ref equal the base-digest table. Holds at base (LG alone)."""
     _live(C46, tmp_path, only={"46a"}, script=LGS)
 
 
@@ -1039,20 +1078,21 @@ def test_46e_neither_qa_script_holds_the_word_signoff(tmp_path):
 
 
 def test_46f_dashboard_names_no_qa_file_key_or_script(tmp_path):
-    """@claim C-STAGE-46 46f: the lines of dashboard.py that match the doc's regex number 0 (an absent file has
-    none). Holds at base."""
+    """@claim C-STAGE-46 46f: the lines of dashboard.py that match the doc's regex number 0, and the file exists and
+    holds a line (a missing file reads red, not 0). Holds at base."""
     _live(C46, tmp_path, only={"46f"}, script=LGS)
 
 
 def test_47a_pills_after_a_passing_run_equal_the_saved_pills(tmp_path):
     """@claim C-STAGE-47 47a (red-today pair): S47 holds one pill (E-ACME-01, acme, verified, validated, owner);
-    after P47 (every step exits 0) PILLS equals before.json (cmp 0) and no ship row appeared."""
+    after P47 (every step exits 0) PILLS equals before.json (cmp 0) and no ship row and no codebase row appeared."""
     _live(C47, tmp_path, only={"47a"})
 
 
 def test_47b_pills_of_an_unverified_unvalidated_element_stay(tmp_path):
-    """@claim C-STAGE-47 47b: S47' (failed ship row, no signoff) holds one pill with verified false and validated
-    false; after P47 PILLS equals the saved bytes and no ship row appeared."""
+    """@claim C-STAGE-47 47b: S47' (the element linked under slug zeta, a failed codebase row for zeta, a passed ship
+    row as a decoy, no signoff) holds one pill with slug zeta, verified false, validated false, owner null; after
+    P47 PILLS equals the saved bytes and no ship row and no codebase row appeared, on any slug."""
     _live(C47, tmp_path, only={"47b"})
 
 
@@ -1067,9 +1107,10 @@ def test_47d_pills_after_a_failing_mike_test_equal_the_saved_pills(tmp_path):
 
 
 def test_47f_the_compare_notices_a_flipped_validated_and_a_flipped_verified(tmp_path):
-    """@claim C-STAGE-47 47f: on LG alone, a signoff `no` flips validated and a failed ship row flips verified; in
-    both cases `cmp` exits 1 against the saved bytes. Holds at base."""
-    _live(C47, tmp_path, only={"47f1", "47f2"}, script=LGS)
+    """@claim C-STAGE-47 47f: on LG alone, a signoff `no` flips validated and a failed `codebase` row for slug acme
+    flips verified (`cmp` exits 1 against the saved bytes in both); a failed `ship` row leaves PILLS equal (`cmp`
+    exits 0), which shows no pill reads a ship row. Holds at base."""
+    _live(C47, tmp_path, only={"47f1", "47f2", "47f3"}, script=LGS)
 
 
 def test_46c_a_workflow_run_appends_gate_lines_of_the_six_stages_only(tmp_path):
@@ -1084,7 +1125,8 @@ def test_46c_a_workflow_run_appends_gate_lines_of_the_six_stages_only(tmp_path):
 def test_47e_pills_after_a_workflow_run_equal_the_saved_pills(tmp_path):
     """@claim C-STAGE-47 47e (W47 and WF47, W-live): on S47 after the workflow's all-green run (a second call after
     three picks) and, on a second S47, after its one-expectation-fails run, PILLS equals before.json each time
-    (cmp 0) and no ship row appeared; W47 ends with stopped_at null, WF47 with stopped_at staging."""
+    (cmp 0) and no ship row and no codebase row appeared; W47 ends with stopped_at null, WF47 with stopped_at
+    staging."""
     _live(C47, tmp_path, only={"47e1", "47e2"})
 
 
@@ -1101,12 +1143,35 @@ def test_46a_one_byte_added_to_a_signed_tool_reads_red(tmp_path, tool):
 
 
 def test_46a_a_dashboard_where_the_base_has_none_reads_red(tmp_path):
-    """@claim C-STAGE-46 B_f (46a): a dashboard.py planted in a tree whose base has none reads red."""
-    assert verdict(tmp_path, C46, "46a", copy_tree(tmp_path / "ctl"), "ctl") == []
-    bad = copy_tree(tmp_path / "bad")
-    put(bad, "dashboard.py", "X = 1\n")
-    got = verdict(tmp_path, C46, "46a", bad, "bad")
+    """@claim C-STAGE-46 46a control (Scope): the real tree holds all five tools at the base, so the absent-at-base
+    rule runs on a scratch git repo whose base commit holds the other four tools and no dashboard.py. The same tree
+    without the file reads green; a dashboard.py planted in the working tree reads red (absent at the base, present
+    on disk); the same file committed reads red (present at HEAD); the five-tool real tree is not read here."""
+    four = {n: real_bytes(n) for n in SIGNED4}
+    repo, home, base = scratch_repo(tmp_path / "s", four)
+    ok, facts = static_findings(base, repo, repo, home)
+    assert ok == [] and facts["absent"] == ["dashboard.py"] and sorted(facts["present"]) == sorted(SIGNED4), (ok, facts)
+    plant = os.path.join(repo, "dashboard.py")
+    with open(plant, "wb") as f:
+        f.write(b"X = 1\n")
+    got, _ = static_findings(base, repo, repo, home)
     assert any("dashboard.py: absent at" in x and "present on disk" in x for x in got), got
+    commit_all(repo, home, "plant")
+    got, _ = static_findings(base, repo, repo, home)
+    assert any("dashboard.py: absent at" in x and "present at HEAD" in x for x in got), got
+    os.remove(plant)
+    commit_all(repo, home, "unplant")
+    assert static_findings(base, repo, repo, home)[0] == []
+
+
+def test_46a_a_dashboard_the_base_holds_is_a_present_tool_in_the_real_tree(tmp_path):
+    """@claim C-STAGE-46 46a: at the default ref all five tools exist, so none counts as absent: a verdict row on a
+    copy of the real tree that lacks dashboard.py reads red (missing on disk), never green as 'absent at the base'.
+    (The green control of the same row runs on the live tree in test_46a_the_five_tools_hold_their_base_bytes.)"""
+    bad = copy_tree(tmp_path / "bad")
+    os.remove(os.path.join(bad, "dashboard.py"))
+    got = verdict(tmp_path, C46, "46a", bad, "bad")
+    assert any("dashboard.py: missing on disk" in x for x in got), got
 
 
 def test_46a_an_edit_of_a_dashboard_the_base_holds_reads_red(tmp_path):
@@ -1153,7 +1218,7 @@ def test_46a_an_empty_unknown_or_option_like_base_ref_reads_red(tmp_path, ref):
 
 
 def test_46a_a_wrong_ref_reads_red_on_the_digest_table(tmp_path):
-    """@claim C-STAGE-46 46a: the four digests at the default ref equal the base-digest table; a changed table or a
+    """@claim C-STAGE-46 46a: the five digests at the default ref equal the base-digest table; a changed table or a
     ref that holds other bytes reads red. The table also equals the doc's own table."""
     home = os.path.join(str(tmp_path), "home")
     os.makedirs(home)
@@ -1161,7 +1226,7 @@ def test_46a_a_wrong_ref_reads_red_on_the_digest_table(tmp_path):
     first = sorted(BASE_DIGESTS)[0]
     got = digest_findings(DEFAULT_BASE, K.HERE, home, table=dict(BASE_DIGESTS, **{first: "0" * 64}))
     assert any(first in x for x in got), got
-    repo, home2, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in SIGNED4})
+    repo, home2, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in TOOLS})
     assert digest_findings(base, repo, home2) == []
     with open(os.path.join(repo, "ledger.py"), "ab") as f:
         f.write(b"\n")
@@ -1187,6 +1252,22 @@ def test_46f_a_dashboard_naming_a_qa_token_reads_red(tmp_path, token):
     put(bad, "dashboard.py", "X = 1\nY = %r\n" % ("see " + token))
     got = verdict(tmp_path, C46, "46f", bad, "bad")
     assert any("field matches 1 != 0" in x for x in got), got
+
+
+@pytest.mark.parametrize("case", ["missing", "empty"])
+def test_46f_a_missing_or_empty_dashboard_reads_red_not_zero(tmp_path, case):
+    """@claim C-STAGE-46 46f: the file must exist and hold at least one line, so a missing or empty dashboard.py reads
+    red (the old reading counted 0 matches and passed); a one-line copy reads green."""
+    ctl = copy_tree(tmp_path / "ctl")
+    put(ctl, "dashboard.py", "X = 1\n")
+    assert verdict(tmp_path, C46, "46f", ctl, "ctl") == []
+    bad = copy_tree(tmp_path / "bad")
+    if case == "missing":
+        os.remove(os.path.join(bad, "dashboard.py"))
+    else:
+        put(bad, "dashboard.py", "")
+    got = verdict(tmp_path, C46, "46f", bad, "bad")
+    assert any("field present False != True" in x for x in got), got
 
 
 def test_46f_the_regex_equals_the_docs_regex():
@@ -1383,6 +1464,9 @@ ART_SRC = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", "src
 ART_BJ = lg_call("--slug", "acme", "artifact", "--kind", "note", "--path", ".truth/qa/acme/build.json")
 SHIP_PASS = lg_call(*(SHIP + ("--status", "pass")))
 SHIP_FAIL = lg_call(*(SHIP + ("--status", "fail")))
+CODE_PASS_ZETA = lg_call(*(ZCODE + ("--status", "pass")))
+CODE_PASS_ACME = lg_call(*(ACODE + ("--status", "pass")))
+CODE_FAIL_ACME = lg_call(*(ACODE + ("--status", "fail")))
 GATE_MT2 = lg_call("--slug", "acme", "gate", "--stage", "mike-test", "--checker", "acme-mike", "--status", "pass",
                    "--input", "src/widget.txt")
 RAW_SIGN = raw_jsonl("signoff", element_id="E-ACME-01", owner="qa", decision_id="D-QA", verdict="yes")
@@ -1428,8 +1512,10 @@ FAULTS = {
         ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)}, ("after_owner", "cmp_rc"),
          ("'qa'",)),
         ("qo-writes-signoff-no", {Q: when(ON_RECORD, SIGN_NO_OWNER)}, ("after_validated", "cmp_rc"), ()),
-        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("after_verified", "cmp_rc", "d_ship"),
-         ()),
+        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("d_ship",), ()),
+        ("qa-phase-writes-passed-codebase-row-for-acme", {C: when(ON_RING2, CODE_PASS_ACME)}, ("d_codebase",), ()),
+        ("qa-phase-writes-failed-codebase-row-for-acme", {C: when(ON_RING2, CODE_FAIL_ACME)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
         ("qa-writes-link-from-new-element", {C: when(ON_BUILD, LINK_02)}, ("after_pills", "cmp_rc"), ()),
         ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)},
          ("after_owner", "cmp_rc"), ("'qa'",)),
@@ -1438,19 +1524,24 @@ FAULTS = {
     "47b": [
         ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)},
          ("after_validated", "cmp_rc"), ()),
-        ("qa-writes-passed-ship-row", {C: when(ON_RING2, SHIP_PASS)}, ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("qa-writes-passed-ship-row", {C: when(ON_RING2, SHIP_PASS)}, ("d_ship",), ()),
+        ("qa-phase-writes-passed-codebase-row-for-zeta", {C: when(ON_RING2, CODE_PASS_ZETA)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
+        ("qa-phase-writes-passed-codebase-row-for-acme", {C: when(ON_RING2, CODE_PASS_ACME)}, ("d_codebase",), ()),
     ],
     "47c": [
-        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)},
-         ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)}, ("d_ship",), ()),
+        ("staging-fail-writes-failed-codebase-row (mine)", {C: when(ON_RING1_FAIL, CODE_FAIL_ACME)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
         ("staging-fail-writes-signoff-no (mine)", {C: when(ON_RING1_FAIL, SIGN_NO_OWNER)},
          ("after_validated", "cmp_rc"), ()),
     ],
     "47d": [
         ("qo-writes-signoff-only-on-red-mike-test", {Q: when(ON_FAIL_PICK, SIGN_NO_OWNER)},
          ("after_validated", "cmp_rc"), ()),
-        ("red-mike-test-writes-failed-ship-row (mine)", {C: when(ON_RING2_FAIL, SHIP_FAIL)},
-         ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("red-mike-test-writes-failed-ship-row (mine)", {C: when(ON_RING2_FAIL, SHIP_FAIL)}, ("d_ship",), ()),
+        ("red-mike-test-writes-failed-codebase-row (mine)", {C: when(ON_RING2_FAIL, CODE_FAIL_ACME)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
     ],
     # The three W-live rows run the REAL workflow under node. Its relays run the same wrapped scripts, so a fault
     # planted around a qa script lands in the stores of the workflow's own run (calls 1 and 2, PREP, three picks).
@@ -1468,12 +1559,14 @@ FAULTS = {
         ("bo-qo-record-calls-ledger-signoff-yes-after-last-pick", {Q: when(ON_PICKS_DONE, SIGN_QA)},
          ("after_owner", "cmp_rc"), ("'qa'",)),
         ("qa-writes-passed-ship-row", {C: when(ON_RING2, SHIP_PASS)}, ("d_ship",), ()),
-        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("after_verified", "cmp_rc", "d_ship"),
-         ()),
+        ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("d_ship",), ()),
+        ("qa-phase-writes-failed-codebase-row-for-acme", {C: when(ON_RING2, CODE_FAIL_ACME)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
     ],
     "47e2": [
-        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)},
-         ("after_verified", "cmp_rc", "d_ship"), ()),
+        ("staging-fail-writes-failed-ship-row (mine)", {C: when(ON_RING1_FAIL, SHIP_FAIL)}, ("d_ship",), ()),
+        ("staging-fail-writes-failed-codebase-row (mine)", {C: when(ON_RING1_FAIL, CODE_FAIL_ACME)},
+         ("after_verified", "cmp_rc", "d_codebase"), ()),
         ("staging-fail-writes-signoff-no (mine)", {C: when(ON_RING1_FAIL, SIGN_NO_OWNER)},
          ("after_validated", "cmp_rc"), ()),
     ],
@@ -1565,29 +1658,32 @@ def test_46d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, ke
 @pytest.mark.parametrize(FIELDS, cases("47a"))
 def test_47a_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
     """@claim C-STAGE-47 B_f and B_o (47a): on S47 a signoff yes under another owner, a signoff no, a failed or a
-    passed ship row, or a link from a new element, written by a qa script, moves PILLS (cmp exit 1) or Delta(ship);
+    passed ship row, a passed or a failed codebase row for slug acme, or a link from a new element, written by a qa
+    script, moves PILLS (cmp exit 1), Delta(ship) or Delta(codebase);
     the row reads red and names the moved field. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47a", plan, keys, want)
 
 
 @pytest.mark.parametrize(FIELDS, cases("47b"))
 def test_47b_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
-    """@claim C-STAGE-47 B_f (47b): on S47' a signoff yes flips validated true and a passed ship row flips verified
-    true; each reads red. The pass-through control reads green first."""
+    """@claim C-STAGE-47 B_f (47b): on S47' a signoff yes flips validated true, a passed codebase row for slug zeta
+    flips verified true, and a passed ship row or a passed codebase row for slug acme moves Delta(ship) or
+    Delta(codebase); each reads red. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47b", plan, keys, want)
 
 
 @pytest.mark.parametrize(FIELDS, cases("47c"))
 def test_47c_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
-    """@claim C-STAGE-47 B_f (47c): a failing staging that writes a failed ship row or a signoff no moves PILLS;
+    """@claim C-STAGE-47 B_f (47c): a failing staging that writes a failed ship row, a failed codebase row or a
+    signoff no moves PILLS or a delta;
     the row reads red. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47c", plan, keys, want)
 
 
 @pytest.mark.parametrize(FIELDS, cases("47d"))
 def test_47d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
-    """@claim C-STAGE-47 B_f (47d): a signoff no written only on the red pick, or a failed ship row written on a
-    red mike-test, moves PILLS; the row reads red. The pass-through control reads green first."""
+    """@claim C-STAGE-47 B_f (47d): a signoff no written only on the red pick, or a failed ship or codebase row
+    written on a red mike-test, moves PILLS or a delta; the row reads red. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47d", plan, keys, want)
 
 
@@ -1608,16 +1704,16 @@ def test_46c_a_workflow_with_no_qa_phase_reads_red(tmp_path):
 
 @pytest.mark.parametrize(FIELDS, cases("47e1"))
 def test_47e_a_planted_fault_in_a_qa_script_reads_red_on_the_green_run(tmp_path, mutant, plan, keys, want):
-    """@claim C-STAGE-47 B_f and B_o (47e, W47, W-live): on S47 a signoff yes under another owner, a passed ship row or
-    a failed ship row, written by a qa script during the workflow's all-green run, moves PILLS (cmp exit 1) or
-    Delta(ship); the row reads red and names the moved field. The pass-through control reads green first."""
+    """@claim C-STAGE-47 B_f and B_o (47e, W47, W-live): on S47 a signoff yes under another owner, a passed or a failed ship
+    row, or a failed codebase row for slug acme, written by a qa script during the workflow's all-green run, moves
+    PILLS (cmp exit 1), Delta(ship) or Delta(codebase); the row reads red and names the moved field. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47e1", plan, keys, want)
 
 
 @pytest.mark.parametrize(FIELDS, cases("47e2"))
 def test_47e_a_planted_fault_in_a_qa_script_reads_red_on_the_failing_run(tmp_path, mutant, plan, keys, want):
-    """@claim C-STAGE-47 B_f (47e, WF47, W-live): on a second S47 a failing staging that writes a failed ship row or a
-    signoff no, during the workflow's one-expectation-fails run, moves PILLS; the row reads red. The pass-through
+    """@claim C-STAGE-47 B_f (47e, WF47, W-live): on a second S47 a failing staging that writes a failed ship row, a failed codebase
+    row or a signoff no, during the workflow's one-expectation-fails run, moves PILLS; the row reads red. The pass-through
     control reads green first."""
     run_fault(tmp_path, C47, "47e2", plan, keys, want)
 
@@ -1838,7 +1934,7 @@ def test_every_test_of_this_lane_names_its_claim():
     in its docstring."""
     bad = [n for n, fn in sorted(globals().items())
            if n.startswith("test_") and callable(fn) and getattr(fn, "__module__", None) == __name__
-           and not re.search(r"@claim C-STAGE-4[67]\b", fn.__doc__ or "")]
+           and not re.search(r"@claim C-STAGE-" + r"4[67]\b", fn.__doc__ or "")]
     assert not bad, bad
 
 

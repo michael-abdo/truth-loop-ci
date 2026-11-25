@@ -9,7 +9,7 @@
 The live tests run `qa_check.py --build` (absent at base, so they read RED) and, for row 16k only,
 `pipeline_config.py` (unedited at base, so that row reads GREEN; a planted fault in a copied scripts tree shows
 the row can say NO). The offline tests read the stored known-bad fixtures
-(fixtures/known-bad/C-STAGE-NN.qa-build.json): the verdict says NO on every modelled mutant, a verdict that
+(fixtures/known-bad/<claim id>.qa-build.json): the verdict says NO on every modelled mutant, a verdict that
 accepts everything reads red, a patch that hits nothing reads as an error, the stored file equals the scenario.
 
 Run:   nice -n 19 python3 -m pytest -q test_qa_check_build.py -p no:cacheprovider --basetemp=<dir>
@@ -50,7 +50,7 @@ SPEC_ORDER = ["schema", "slug", "environment", "url", "build_id", "driver", "dri
 DV_SUB = "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
 # DV of the same folder plus a folder link lnk -> a folder holding y.md = `y` LF, were the walk to follow links.
 DV_LINK_MUTANT = "c42083807df293102888fa1afdb64f166258d401dd333a2b3529ac554873071b"
-PAST = 978307200  # 2001-01-01 00:00:00 UTC, the past mtime of C-STAGE-15b
+PAST = 978307200  # 2001-01-01 00:00:00 UTC, the past mtime of row 15b
 
 
 # ---------------------------------------------------------------------------------------------------------

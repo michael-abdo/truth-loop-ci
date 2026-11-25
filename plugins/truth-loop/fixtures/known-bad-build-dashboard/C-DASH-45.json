@@ -1,0 +1,156 @@
+{
+ "claim": "C-DASH-45",
+ "cases": [
+  {
+   "name": "a_ring_colour_wins_over_phase",
+   "expect": "paint",
+   "tags": [
+    "paint"
+   ],
+   "why": "a shape with data-ring 1 and data-phase spec observed with the ring's color where the phase's color differs",
+   "page": "shapes",
+   "record": "a"
+  },
+  {
+   "name": "b_constructor_gets_a_color",
+   "expect": "paint",
+   "tags": [
+    "paint"
+   ],
+   "why": "a shape with data-phase constructor observed with a status that is not grey",
+   "page": "shapes",
+   "record": "b"
+  },
+  {
+   "name": "c_drawn_view_keeps_empty_status",
+   "expect": "drawn",
+   "tags": [
+    "drawn"
+   ],
+   "why": "a drawn view where a shape holds data-status with an empty value",
+   "page": "shapes",
+   "record": "c"
+  },
+  {
+   "name": "d_drawn_view_keeps_added_class",
+   "expect": "drawn",
+   "tags": [
+    "drawn"
+   ],
+   "why": "a drawn view where a shape kept a class that the script added",
+   "page": "shapes",
+   "record": "d"
+  },
+  {
+   "name": "e_one_chip_row_for_two_slugs",
+   "expect": "rows",
+   "tags": [
+    "rows"
+   ],
+   "why": "a block with two slugs observed with one chip row",
+   "page": "plain",
+   "record": "e"
+  },
+  {
+   "name": "f_trail_chip_before_lint_chip",
+   "expect": "chipphase",
+   "tags": [
+    "chipphase"
+   ],
+   "why": "a row whose chips list trail before dashboard-lint",
+   "page": "plain",
+   "record": "f"
+  },
+  {
+   "name": "g_chip_with_data_phase",
+   "expect": "chipattr",
+   "tags": [
+    "chipattr"
+   ],
+   "why": "a chip that carries data-phase review",
+   "page": "plain",
+   "record": "g"
+  },
+  {
+   "name": "h_chip_text_is_its_color",
+   "expect": "chiptext",
+   "tags": [
+    "chiptext"
+   ],
+   "why": "a chip whose text reads amber where its block text reads stale: inputs not parsed",
+   "page": "plain",
+   "record": "h"
+  },
+  {
+   "name": "i_ledger_time_reads_null",
+   "expect": "ledgertime",
+   "tags": [
+    "ledgertime"
+   ],
+   "why": "a ledger time element that reads ledger time: null for a block whose ledger_time is null",
+   "page": "nulltime",
+   "record": "i"
+  },
+  {
+   "name": "j_store_call_with_a_short_key",
+   "expect": "storagecall",
+   "tags": [
+    "storagecall"
+   ],
+   "why": "a working-store call log that holds setItem with the key view",
+   "page": "plain",
+   "record": "j"
+  },
+  {
+   "name": "k_reload_after_drawn_opens_status",
+   "expect": "persist",
+   "tags": [
+    "persist"
+   ],
+   "why": "a working-store reload after a drawn pick that opens on the status view",
+   "page": "plain",
+   "record": "k"
+  },
+  {
+   "name": "l_uncaught_security_error",
+   "expect": "uncaught",
+   "tags": [
+    "uncaught"
+   ],
+   "why": "a blocked-store load with an uncaught error named SecurityError",
+   "page": "plain",
+   "record": "l"
+  },
+  {
+   "name": "m_slug_markup_becomes_element",
+   "expect": "escape",
+   "tags": [
+    "escape",
+    "rows"
+   ],
+   "why": "a slug <b>x</b> observed with a b element in the table",
+   "page": "bold",
+   "record": "m"
+  },
+  {
+   "name": "n_paint_follows_the_decoy",
+   "expect": "decoy",
+   "tags": [
+    "decoy"
+   ],
+   "why": "a paint that follows the decoy block instead of the data block",
+   "page": "decoy",
+   "record": "n"
+  },
+  {
+   "name": "o_legend_swatch_loses_status",
+   "expect": "nonshape",
+   "tags": [
+    "nonshape"
+   ],
+   "why": "a legend swatch whose authored data-status green was removed in the drawn view",
+   "page": "plain",
+   "record": "o"
+  }
+ ]
+}

@@ -33,10 +33,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -94,10 +94,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -152,10 +152,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -210,10 +210,10 @@
       "n_input_flags": 3,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -270,10 +270,10 @@
       "n_input_flags": 5,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -331,10 +331,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -380,10 +380,10 @@
       "n_gate": 0,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -414,10 +414,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": "sonnet",
@@ -473,10 +473,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": false,
       "row_model": null,
@@ -532,10 +532,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -591,10 +591,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -651,10 +651,10 @@
       "n_input_flags": 5,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -711,10 +711,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -770,10 +770,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -830,10 +830,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -889,10 +889,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -948,10 +948,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1009,10 +1009,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
-       "RJ",
        "EJ",
+       "RJ",
+       "CF",
        "x"
       ],
       "row_input_sha_ok": true,
@@ -1069,10 +1069,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": false,
       "row_model": null,
@@ -1128,10 +1128,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": "x",
@@ -1187,10 +1187,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1246,10 +1246,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1305,10 +1305,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1364,10 +1364,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1420,10 +1420,10 @@
      "n_gate": 1,
      "n_input_flags": 4,
      "row_input_files": [
-      "CF",
       "BJ",
+      "EJ",
       "RJ",
-      "EJ"
+      "CF"
      ],
      "row_input_sha_ok": true,
      "row_model": null,
@@ -1475,10 +1475,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1539,10 +1539,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1600,10 +1600,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1655,10 +1655,10 @@
      "n_gate": 1,
      "n_input_flags": 4,
      "row_input_files": [
-      "CF",
       "BJ",
+      "EJ",
       "RJ",
-      "EJ"
+      "CF"
      ],
      "row_input_sha_ok": true,
      "row_model": null,
@@ -1711,10 +1711,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1775,10 +1775,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -1988,10 +1988,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -2086,10 +2086,10 @@
       "n_gate": 0,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -2120,10 +2120,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -2179,10 +2179,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -2238,10 +2238,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,
@@ -2305,10 +2305,10 @@
       "n_input_flags": 4,
       "n_staging_entries": 1,
       "row_input_files": [
-       "CF",
        "BJ",
+       "EJ",
        "RJ",
-       "EJ"
+       "CF"
       ],
       "row_input_sha_ok": true,
       "row_model": null,

@@ -1,0 +1,563 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "a_one_open_item",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 2",
+    "state": "stale",
+    "text": "stale: open findings 2"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "first finding on handoff"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 2,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "second finding on handoff"
+    }
+   ],
+   "name": "b_two_open_items",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "checker": "inspection",
+     "id": 2,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on an earlier handoff row"
+    }
+   ],
+   "name": "c_open_item_on_earlier_row_only",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": "mike",
+     "id": 1,
+     "op": "item_close"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "d_close_before_item",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "closed",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "e_hand_item_status_closed",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "Open",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "f_hand_item_status_Open",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-b",
+     "status": "open",
+     "text": "finding of acme-b on handoff"
+    }
+   ],
+   "name": "g_item_of_other_slug",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "edited a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "input changed a.md",
+    "state": "stale",
+    "text": "stale: input changed a.md"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "h_open_item_and_edited_input",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "fail"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on handoff"
+    }
+   ],
+   "name": "i_failing_latest_row_with_open_item",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": null,
+   "bad_ledger_time": null,
+   "bad_outcome": {
+    "rc": 2
+   },
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on handoff"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "closed_by": "mike",
+     "id": 1,
+     "op": "item_close"
+    },
+    {
+     "at": "2026-11-20T10:00:03",
+     "closed_by": "mike",
+     "id": 1,
+     "op": "item_close"
+    }
+   ],
+   "name": "j_double_close",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-25"
+}

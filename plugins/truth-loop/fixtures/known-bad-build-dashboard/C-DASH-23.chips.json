@@ -1,0 +1,465 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 3,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "checker": "inspection",
+     "id": 7,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "fail"
+    }
+   ],
+   "name": "a_fail_over_pass",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 3,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "fail"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "checker": "inspection",
+     "id": 7,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "pass"
+    }
+   ],
+   "name": "b_pass_over_fail",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 9,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "fail"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "checker": "inspection",
+     "id": 5,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "pass"
+    }
+   ],
+   "name": "c_id_not_file_order",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "no row",
+    "state": "stale",
+    "text": "stale: no row"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/claim",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec",
+     "status": "pass"
+    }
+   ],
+   "name": "d_no_row",
+   "stage": "claim",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "inputs not parsed",
+    "state": "stale",
+    "text": "stale: inputs not parsed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/handoff",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+     "inputs": "nonsense",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "handoff",
+     "status": "fail"
+    }
+   ],
+   "name": "e_failed_inputs_nonsense",
+   "stage": "handoff",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-b",
+     "stage": "review",
+     "status": "fail"
+    }
+   ],
+   "name": "f_failing_row_of_other_slug",
+   "stage": "review",
+   "view": [
+    "acme-a",
+    "acme-b"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/demo",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "from_id": "E-1",
+     "from_kind": "element",
+     "id": 1,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "from_id": "E-2",
+     "from_kind": "element",
+     "id": 2,
+     "op": "link",
+     "pin": null,
+     "slug": "acme-a",
+     "to_id": "R-1",
+     "to_kind": "requirement"
+    },
+    {
+     "at": "2026-11-20T10:00:02",
+     "decision_id": "DEMO-1",
+     "element_id": "E-1",
+     "id": 1,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    },
+    {
+     "at": "2026-11-20T10:00:03",
+     "decision_id": "DEMO-1",
+     "element_id": "E-2",
+     "id": 2,
+     "op": "signoff",
+     "owner": "mike",
+     "slug": "acme-a",
+     "verdict": "yes"
+    },
+    {
+     "at": "2026-11-20T10:00:04",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "demo",
+     "status": "fail"
+    }
+   ],
+   "name": "g_demo_gate_row_failed",
+   "stage": "demo",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "pass"
+    }
+   ],
+   "name": "h_passing_row_not_red",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "grey",
+    "reason": null,
+    "state": "not run",
+    "text": "not run"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "Review",
+     "status": "fail"
+    }
+   ],
+   "name": "i_stage_differs_in_case",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-23"
+}

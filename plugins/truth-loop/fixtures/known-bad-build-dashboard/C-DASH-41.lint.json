@@ -1,0 +1,617 @@
+{
+ "claim": "C-DASH-41",
+ "why": "--lint prints the fault lines in the stated order, exits 0, 1 or 2, writes nothing and reads no ledger",
+ "doc": "docs/specs/build-dashboard-claims.md",
+ "verdict": "runs",
+ "note": "verdict runs: inputs as in verdict lint; bad and good = {runs: [{state, rc, out, err, delta}]}, one run per ledger state of the case (absent = no .truth, not-json = a ledger line that is not JSON); delta = the paths under T the run changed.",
+ "cases": [
+  {
+   "id": "a",
+   "why": "the docs line printed before a data-element line",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {},
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: no design docs under docs/design\ndashboard-lint: data-element \"Q-ELEM-1\" names no design element\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-element \"Q-ELEM-1\" names no design element\ndashboard-lint: no design docs under docs/design\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-element \"Q-ELEM-1\" names no design element', 'dashboard-lint: no design docs under docs/design']"
+  },
+  {
+   "id": "b",
+   "why": "data-ring \"4\" printed before data-ring \"10\" (values sort as text, not as numbers)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><g data-ring=\"4\"></g><g data-ring=\"10\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-ring \"4\" is not 0, 1, 2 or 3\ndashboard-lint: data-ring \"10\" is not 0, 1, 2 or 3\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-ring \"10\" is not 0, 1, 2 or 3\ndashboard-lint: data-ring \"4\" is not 0, 1, 2 or 3\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-ring \"10\" is not 0, 1, 2 or 3', 'dashboard-lint: data-ring \"4\" is not 0, 1, 2 or 3']"
+  },
+  {
+   "id": "c",
+   "why": "data-phase \"nope\" printed twice (each distinct value prints once)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><g data-phase=\"nope\"></g><g data-phase=\"nope\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-phase \"nope\" names no phase\ndashboard-lint: data-phase \"nope\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: data-phase \"nope\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-phase \"nope\" names no phase']"
+  },
+  {
+   "id": "d",
+   "why": "the ring group printed before the phase group",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><g data-phase=\"nope\" data-ring=\"7\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-ring \"7\" is not 0, 1, 2 or 3\ndashboard-lint: data-phase \"nope\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-phase \"nope\" names no phase\ndashboard-lint: data-ring \"7\" is not 0, 1, 2 or 3\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-phase \"nope\" names no phase', 'dashboard-lint: data-ring \"7\" is not 0, 1, 2 or 3']"
+  },
+  {
+   "id": "e",
+   "why": "a page with no marker pair recorded with the markers line only (the later groups are lost)",
+   "inputs": {
+    "page": "<!doctype html>\n<g data-phase=\"nope\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g>\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: markers: need exactly one begin and one end marker, in order\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: markers: need exactly one begin and one end marker, in order\ndashboard-lint: data-phase \"nope\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: markers: need exactly one begin and one end marker, in order', 'dashboard-lint: data-phase \"nope\" names no phase']"
+  },
+  {
+   "id": "f",
+   "why": "a repo with no design doc and an element shape recorded with the docs line only",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {},
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: no design docs under docs/design\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-element \"Q-ELEM-1\" names no design element\ndashboard-lint: no design docs under docs/design\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-element \"Q-ELEM-1\" names no design element', 'dashboard-lint: no design docs under docs/design']"
+  },
+  {
+   "id": "g",
+   "why": "a design doc that is not UTF-8 recorded as exit 1",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": {
+       "hex": "23232323ff0a"
+      },
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: element Q-ELEM-9 has no shape\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 2,
+      "out": "",
+      "err": "dashboard.py: design doc a.md is not UTF-8\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "exit 1, want 2"
+  },
+  {
+   "id": "h",
+   "why": "a missing page recorded as exit 1 with the markers line",
+   "inputs": {
+    "page": null,
+    "tree": {},
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: markers: need exactly one begin and one end marker, in order\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 2,
+      "out": "",
+      "err": "dashboard.py: cannot read the page\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "exit 1, want 2"
+  },
+  {
+   "id": "i",
+   "why": "a clean page recorded as exit 0 with one stderr line",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "dashboard-lint: ok\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from []"
+  },
+  {
+   "id": "j",
+   "why": "a repo whose ledger holds not json recorded as exit 2 (the lint reads no ledger)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     },
+     {
+      "state": "not-json",
+      "rc": 2,
+      "out": "",
+      "err": "dashboard.py: ledger is not json\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     },
+     {
+      "state": "not-json",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     }
+    ]
+   },
+   "names": "the outcome moves with the ledger"
+  },
+  {
+   "id": "k",
+   "why": "element Q-ELEM-2 has no shape while a g element carries data-element Q-ELEM-2",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-2\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-2 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: element Q-ELEM-2 has no shape\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     }
+    ]
+   },
+   "names": "element Q-ELEM-2 has no shape'] differ from []"
+  },
+  {
+   "id": "l",
+   "why": "data-element \"a\" printed before data-element \"B\" (code point order puts upper case first)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><g data-element=\"a\"></g><g data-element=\"B\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-element \"a\" names no design element\ndashboard-lint: data-element \"B\" names no design element\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-element \"B\" names no design element\ndashboard-lint: data-element \"a\" names no design element\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-element \"B\" names no design element', 'dashboard-lint: data-element \"a\" names no design element']"
+  },
+  {
+   "id": "m",
+   "why": "a clean run that leaves a file under T (the lint writes nothing)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": [
+       "acme/lint.tmp"
+      ]
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     }
+    ]
+   },
+   "names": "the run changed paths under T"
+  },
+  {
+   "id": "n",
+   "why": "data-phase \"zeta\" printed before data-phase \"alpha\" (values print in ascending order)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g><g data-phase=\"zeta\"></g><g data-phase=\"alpha\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-phase \"zeta\" names no phase\ndashboard-lint: data-phase \"alpha\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: data-phase \"alpha\" names no phase\ndashboard-lint: data-phase \"zeta\" names no phase\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: data-phase \"alpha\" names no phase', 'dashboard-lint: data-phase \"zeta\" names no phase']"
+  },
+  {
+   "id": "o",
+   "why": "element Q-ELEM-3 printed before element Q-ELEM-2 (ids print in ascending order)",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-phase=\"spec\" data-ring=\"0\" data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n\n#### Q-ELEM-2 \u00b7 Two\n\n#### Q-ELEM-3 \u00b7 Three\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: element Q-ELEM-3 has no shape\ndashboard-lint: element Q-ELEM-2 has no shape\n",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 2}\n",
+      "err": "dashboard-lint: element Q-ELEM-2 has no shape\ndashboard-lint: element Q-ELEM-3 has no shape\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "differ from ['dashboard-lint: element Q-ELEM-2 has no shape', 'dashboard-lint: element Q-ELEM-3 has no shape']"
+  },
+  {
+   "id": "p",
+   "why": "a page with no data-phase shape recorded as exit 0 with no stderr line",
+   "inputs": {
+    "page": "<!doctype html>\n<title>acme</title>\n<svg><g data-element=\"Q-ELEM-1\"></g></svg>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n",
+    "tree": {
+     "a.md": {
+      "kind": "file",
+      "text": "# Design\n\n#### Q-ELEM-1 \u00b7 Real\n",
+      "mode": 420
+     }
+    },
+    "typed": "docs/design/build-dashboard.html"
+   },
+   "bad": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 0,
+      "out": "{\"ok\": true, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 0}\n",
+      "err": "",
+      "delta": []
+     }
+    ]
+   },
+   "good": {
+    "runs": [
+     {
+      "state": "absent",
+      "rc": 1,
+      "out": "{\"ok\": false, \"page\": \"docs/design/build-dashboard.html\", \"faults\": 1}\n",
+      "err": "dashboard-lint: no data-phase shape\n",
+      "delta": []
+     }
+    ]
+   },
+   "names": "exit 0, want 1"
+  }
+ ]
+}

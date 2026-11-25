@@ -1,0 +1,1034 @@
+{
+ "claim": "C-CODE-12",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-CODE-12: the phase order is Spec, inspection, dashboard-match, the truth phases, infra-proof, codebase; a stop ends the run there; four truth hits end the run only when neither new arg is present. The rows with a new arg and no stop read red today; the rows with neither arg, and the early stops, read green today.",
+ "cases": {
+  "12a_t0i0c0": {
+   "why": "args: none of the three; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "green",
+   "setup": {},
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t0i0c1": {
+   "why": "args: codebase; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t0i1c0": {
+   "why": "args: infra; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      "infra-proof"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t0i1c1": {
+   "why": "args: infra, codebase; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      "infra-proof",
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t1i0c0": {
+   "why": "args: truth; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "green",
+   "setup": {
+    "with_truth": true
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t1i0c1": {
+   "why": "args: truth, codebase; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "with_truth": true,
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t1i1c0": {
+   "why": "args: truth, infra; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "with_truth": true,
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      "infra-proof"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12a_t1i1c1": {
+   "why": "args: truth, infra, codebase; every phase passes: the new phases run after truth, infra-proof first",
+   "today": "red",
+   "setup": {
+    "with_truth": true,
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      "infra-proof",
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12b_spec_stop": {
+   "why": "both new args; a spec stop ends the run before any new phase",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "outcomes": {
+     "spec/checker": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": "spec"
+    }
+   },
+   "base_stop": "spec"
+  },
+  "12b_inspection_stop": {
+   "why": "both new args; an inspection stop ends the run before any new phase",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "verdict": "fail"
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": "spec-inspection"
+    }
+   },
+   "base_stop": "spec-inspection"
+  },
+  "12b_dashboard_stop": {
+   "why": "both new args; a dashboard-match stop ends the run before any new phase",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "outcomes": {
+     "dashboard-match/checker": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": "dashboard-match"
+    }
+   },
+   "base_stop": "dashboard-match"
+  },
+  "12b_truth_checker_stop": {
+   "why": "both new args; a truth checker stop ends the run before any new phase",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "with_truth": true,
+    "tg": {
+     "drive:claim:checker": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": "claim"
+    }
+   },
+   "base_stop": "claim"
+  },
+  "12b_truth_throw_stop": {
+   "why": "both new args; a truth throw (stopped_at handoff) ends the run before any new phase",
+   "today": "green",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "with_truth": true,
+    "child": {
+     "throws": "boom"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [],
+     "titles": [],
+     "entries": [],
+     "stopped_at": "handoff"
+    }
+   },
+   "base_stop": "handoff"
+  },
+  "12c_infra_probe_fail_no_codebase": {
+   "why": "an infra-proof stop at the probe: codebase never runs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:probe": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      "infra-proof"
+     ],
+     "stopped_at": "infra-proof"
+    }
+   }
+  },
+  "12c_infra_drive_fail_no_codebase": {
+   "why": "an infra-proof stop at the drive: codebase never runs",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "infra-proof:drive": "fail"
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "entries": [
+      "infra-proof"
+     ],
+     "stopped_at": "infra-proof"
+    }
+   }
+  },
+  "12d_four_truth_hits_then_codebase": {
+   "why": "four truth hits no longer end the run when codebase is present",
+   "today": "red",
+   "setup": {
+    "with_truth": true,
+    "tg": {
+     "drive:claim:resume-only": "hit",
+     "drive:test:resume-only": "hit",
+     "drive:review:resume-only": "hit",
+     "drive:handoff:resume-only": "hit"
+    },
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12e_dashboard_false_both": {
+   "why": "dashboard false, no truth: both new phases run",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     },
+     "dashboard": false
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      "infra-proof",
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12e_dashboard_false_both_with_truth": {
+   "why": "dashboard false with truth: both new phases run",
+   "today": "red",
+   "setup": {
+    "with_truth": true,
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     },
+     "dashboard": false
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      "infra-proof",
+      "codebase"
+     ],
+     "stopped_at": null
+    }
+   }
+  },
+  "12f_codebase_fail_stops": {
+   "why": "codebase only, the drive fails: the run stops at codebase",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": {
+      "outcome": "fail",
+      "merge": {}
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Codebase"
+     ],
+     "entries": [
+      "codebase"
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  },
+  "12f_codebase_fail_after_infra": {
+   "why": "infra passes, the codebase drive fails: the run stops at codebase after both entries",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     },
+     "codebase": {
+      "handoff_path": "docs/specs/widget-handoff.json",
+      "tier": "A"
+     }
+    },
+    "nl": {
+     "codebase:drive": {
+      "outcome": "fail",
+      "merge": {}
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive",
+      "codebase:probe",
+      "codebase:drive"
+     ],
+     "titles": [
+      "Infra proof",
+      "Codebase"
+     ],
+     "entries": [
+      "infra-proof",
+      "codebase"
+     ],
+     "stopped_at": "codebase"
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "infra-proof placed before truth",
+   "bf": true,
+   "why": "infra-proof runs before the truth phases",
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  if (HAS_INFRA) { const si = await infraPhase(); if (si.stopped_at !== null) return si }\n  phase('Truth')\n"
+    },
+    {
+     "replace": "  if (HAS_INFRA) {\n    const si = await infraPhase()",
+     "with": "  if (false) {\n    const si = await infraPhase()"
+    }
+   ],
+   "cases": [
+    "12a_t0i1c0",
+    "12a_t0i1c1",
+    "12a_t1i1c0",
+    "12a_t1i1c1",
+    "12b_truth_checker_stop",
+    "12b_truth_throw_stop",
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase",
+    "12e_dashboard_false_both",
+    "12e_dashboard_false_both_with_truth",
+    "12f_codebase_fail_after_infra"
+   ]
+  },
+  {
+   "name": "four truth hits end the run while codebase is present",
+   "bf": true,
+   "why": "four truth hits return before the new phases",
+   "plant": [
+    {
+     "replace": "  if (PH.every((ph) => hit[ph])) return done(null)",
+     "with": "  if (PH.every((ph) => hit[ph])) { FOUR_HITS_IC = true; return done(null) }"
+    },
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null ||",
+     "with": "let FOUR_HITS_IC = false\nconst rest = async (t) => (FOUR_HITS_IC || t.stopped_at !== null ||"
+    }
+   ],
+   "cases": [
+    "12d_four_truth_hits_then_codebase"
+   ]
+  },
+  {
+   "name": "codebase runs after an infra-proof stop",
+   "bf": true,
+   "why": "an infra-proof stop no longer ends the run",
+   "plant": [
+    {
+     "replace": "    if (si.stopped_at !== null) return si\n",
+     "with": ""
+    }
+   ],
+   "cases": [
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase"
+   ]
+  },
+  {
+   "name": "codebase skipped when infra is absent",
+   "bf": true,
+   "why": "codebase runs only beside infra",
+   "plant": [
+    {
+     "replace": "  return HAS_CODE ? await codePhase() : done(null)",
+     "with": "  return HAS_CODE && HAS_INFRA ? await codePhase() : done(null)"
+    }
+   ],
+   "cases": [
+    "12a_t0i0c1",
+    "12a_t1i0c1",
+    "12d_four_truth_hits_then_codebase",
+    "12f_codebase_fail_stops"
+   ]
+  },
+  {
+   "name": "the new phases run after a spec stop",
+   "bf": false,
+   "why": "a spec stop goes on to the new phases",
+   "plant": [
+    {
+     "replace": "if (r1.exit !== 0) return done('spec')",
+     "with": "if (r1.exit !== 0) return await newPhases()"
+    }
+   ],
+   "cases": [
+    "12b_spec_stop"
+   ]
+  },
+  {
+   "name": "the new phases run after an inspection stop",
+   "bf": false,
+   "why": "an inspection stop goes on to the new phases",
+   "plant": [
+    {
+     "replace": "  if (r2.exit !== 0) return done('spec-inspection')",
+     "with": "  if (r2.exit !== 0) return await newPhases()"
+    }
+   ],
+   "cases": [
+    "12b_inspection_stop"
+   ]
+  },
+  {
+   "name": "the new phases run after a dashboard stop",
+   "bf": false,
+   "why": "a dashboard-match stop goes on to the new phases",
+   "plant": [
+    {
+     "replace": "if (r3.exit !== 0) return done('dashboard-match')",
+     "with": "if (r3.exit !== 0) return await newPhases()"
+    }
+   ],
+   "cases": [
+    "12b_dashboard_stop"
+   ]
+  },
+  {
+   "name": "the new phases run after a truth stop",
+   "bf": false,
+   "why": "a truth checker stop goes on to the new phases",
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)",
+     "with": "    if (r.exit !== 0) return await newPhases()"
+    }
+   ],
+   "cases": [
+    "12b_truth_checker_stop"
+   ]
+  },
+  {
+   "name": "a truth throw reads as a clean run",
+   "bf": false,
+   "why": "a truth throw no longer stops at handoff",
+   "plant": [
+    {
+     "replace": "  return done(thrown === null ? null : 'handoff')",
+     "with": "  return done(null)"
+    }
+   ],
+   "cases": [
+    "12b_truth_throw_stop"
+   ]
+  },
+  {
+   "name": "an infra-proof phase call with neither arg",
+   "bf": false,
+   "why": "a run with neither new arg still opens Infra proof",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => { phase('Infra proof'); return t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases() }"
+    }
+   ],
+   "cases": [
+    "12a_t0i0c0",
+    "12a_t0i0c1",
+    "12a_t0i1c0",
+    "12a_t0i1c1",
+    "12a_t1i0c0",
+    "12a_t1i0c1",
+    "12a_t1i1c0",
+    "12a_t1i1c1",
+    "12b_truth_checker_stop",
+    "12b_truth_throw_stop",
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase",
+    "12d_four_truth_hits_then_codebase",
+    "12e_dashboard_false_both",
+    "12e_dashboard_false_both_with_truth",
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra"
+   ]
+  },
+  {
+   "name": "call: phase title Codebase renamed",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (phase title Codebase renamed)",
+   "plant": [
+    {
+     "replace": "  phase('Codebase')\n",
+     "with": "  phase('Code')\n"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra",
+    "12a_t0i0c1"
+   ]
+  },
+  {
+   "name": "call: phase title lower",
+   "bf": false,
+   "why": "the agent call option, prompt or label changes (phase title lower)",
+   "plant": [
+    {
+     "replace": "  phase('Codebase')\n",
+     "with": "  phase('codebase')\n"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra",
+    "12a_t0i0c1"
+   ]
+  },
+  {
+   "name": "order: codebase before infra",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (codebase before infra)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_CODE) {\n    const sc = await codePhase()\n    if (sc.stopped_at !== null) return sc\n  }\n  return HAS_INFRA ? await infraPhase() : done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_after_infra",
+    "12a_t0i1c1",
+    "12a_t1i1c1"
+   ]
+  },
+  {
+   "name": "order: infra stop does not stop codebase",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (infra stop does not stop codebase)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase"
+   ]
+  },
+  {
+   "name": "order: codebase needs infra",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (codebase needs infra)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n    return HAS_CODE ? await codePhase() : done(null)\n  }\n  return done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12a_t0i0c1",
+    "12a_t1i0c1"
+   ]
+  },
+  {
+   "name": "order: infra needs codebase",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (infra needs codebase)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA && HAS_CODE) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12a_t0i1c0",
+    "12a_t1i1c0"
+   ]
+  },
+  {
+   "name": "order: infra stop returns clean",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (infra stop returns clean)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return done(null)\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase"
+   ]
+  },
+  {
+   "name": "order: infra stop renamed",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (infra stop renamed)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return done('codebase')\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12c_infra_probe_fail_no_codebase",
+    "12c_infra_drive_fail_no_codebase"
+   ]
+  },
+  {
+   "name": "order: codebase result dropped",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (codebase result dropped)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  if (HAS_CODE) await codePhase()\n  return done(null)\n}\n"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra"
+   ]
+  },
+  {
+   "name": "order: codebase result masks infra pass",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (codebase result masks infra pass)",
+   "plant": [
+    {
+     "replace": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done(null)\n}\n",
+     "with": "const newPhases = async () => {\n  if (HAS_INFRA) {\n    const si = await infraPhase()\n    if (si.stopped_at !== null) return si\n  }\n  return HAS_CODE ? await codePhase() : done('infra-proof')\n}\n"
+    }
+   ],
+   "cases": [
+    "12a_t0i1c0",
+    "12a_t1i1c0"
+   ]
+  },
+  {
+   "name": "order: rest ignores stopped_at",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest ignores stopped_at)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (!HAS_INFRA && !HAS_CODE ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12b_truth_checker_stop",
+    "12b_truth_throw_stop"
+   ]
+  },
+  {
+   "name": "order: rest skips when only codebase",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips when only codebase)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || !HAS_INFRA ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12a_t0i0c1",
+    "12a_t1i0c1"
+   ]
+  },
+  {
+   "name": "order: rest skips when only infra",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips when only infra)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || !HAS_CODE ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12a_t0i1c0",
+    "12a_t1i1c0"
+   ]
+  },
+  {
+   "name": "order: rest skips when truth is present",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips when truth is present)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || 'truth' in A || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12a_t1i0c1",
+    "12a_t1i1c0",
+    "12a_t1i1c1"
+   ]
+  },
+  {
+   "name": "order: rest skips when truth is absent",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips when truth is absent)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || !('truth' in A) || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra",
+    "12a_t0i0c1"
+   ]
+  },
+  {
+   "name": "order: rest skips on dashboard false",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips on dashboard false)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || A.dashboard === false || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12e_dashboard_false_both",
+    "12e_dashboard_false_both_with_truth"
+   ]
+  },
+  {
+   "name": "order: rest skips when design has two",
+   "bf": false,
+   "why": "the phase order or a stop rule bends (rest skips when design has two)",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => (t.stopped_at !== null || A.design.length > 1 || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())"
+    }
+   ],
+   "cases": [
+    "12f_codebase_fail_stops",
+    "12f_codebase_fail_after_infra",
+    "12a_t0i0c1"
+   ]
+  }
+ ]
+}

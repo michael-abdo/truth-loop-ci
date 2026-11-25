@@ -1,0 +1,3691 @@
+{
+ "claim": "C-DASH-48",
+ "about": "known-bad observations for the build_page validation and quoting: recordings of seeded faulty builds (cases a to n of the claim) and of the sample build (controls)",
+ "relay": "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.",
+ "schemas": {
+  "relay": {
+   "type": "object",
+   "properties": {
+    "process_exit": {
+     "type": "integer"
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "exit": {
+     "type": "number"
+    },
+    "slug": {
+     "type": "string"
+    },
+    "stage": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string"
+    },
+    "skipped": {
+     "type": "boolean"
+    },
+    "status": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "row_id": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "input_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "input_stamp": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "resume": {
+     "type": "object"
+    },
+    "error": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "process_exit"
+   ]
+  },
+  "refresh": {
+   "type": "object",
+   "properties": {
+    "process_exit": {
+     "type": "integer"
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "out": {
+     "type": "string"
+    },
+    "changed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "process_exit"
+   ]
+  },
+  "strip": {
+   "type": "object",
+   "properties": {
+    "process_exit": {
+     "type": "integer"
+    },
+    "ok": {
+     "type": "boolean"
+    },
+    "out": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "process_exit"
+   ]
+  }
+ },
+ "controls": [
+  {
+   "name": "ctl_refused_abs",
+   "v": "/abs/p.html",
+   "rec": {
+    "calls": [],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "ctl_refused_truth_via_dotdot",
+   "v": "docs/../.truth/p.html",
+   "rec": {
+    "calls": [],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "ctl_accepted_space",
+   "v": "docs/my page.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/my page.html' --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page 'docs/my page.html' --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/my page.html'",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/my page.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/my page.html'",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/my page.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my page.html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my page.html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my page.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my page.html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "kind": "accepted"
+  },
+  {
+   "name": "ctl_accepted_subshell",
+   "v": "docs/$(touch pwned).html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/$(touch pwned).html' --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page 'docs/$(touch pwned).html' --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/$(touch pwned).html'",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/$(touch pwned).html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 'docs/$(touch pwned).html'",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/$(touch pwned).html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/$(touch pwned).html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/$(touch pwned).html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/$(touch pwned).html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/$(touch pwned).html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "kind": "accepted"
+  },
+  {
+   "name": "ctl_refused_with_infra",
+   "kind": "refused",
+   "v": 5,
+   "rec": {
+    "calls": [],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   }
+  },
+  {
+   "name": "ctl_accepted_codebase",
+   "kind": "accepted",
+   "v": "docs/design/p.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": false,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": false,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": false
+       }
+      }
+     ],
+     [
+      "agent",
+      "inspect:spec",
+      "Use your maximum reasoning depth. You did NOT write this spec; inspect it (I2).\nRead, read-only, in <R>: the spec docs/specs/acme-spec.md and the design docs it cites: docs/design/acme-design.md, docs/design/acme-extra.md.\nChecklist (the Spec box): every design element reaches at least one requirement that names it; every requirement\nhas an id, a precise predicate and one human-verifiable Pass/fail line; non-goals and open questions (each with a\ndefault) are present; no requirement restates an implementation; no requirement is untestable or contradicts another;\nthe spec names no company, repo, cloud account or person (project-agnostic). Severity rule (PIPELINE.md I2): a finding\nis BLOCKING when it falls in one of five classes: a contradiction (two rules, or the spec and a design element, cannot both hold);\na fail-open gap (a rule lets a gate pass, skip or record a verdict it should not); an untestable requirement (no test could check it);\na missing id, Pass/fail line or open-question default; a project name. Every other finding (wording, an undefined term,\nan edge case the spec leaves open) is NON-BLOCKING. Answer pass when no finding is blocking, else fail.\nWrite your report to the file <R>/docs/inspections/acme-spec-inspection.md, replacing any earlier content of that file, and make its folder when it is missing.\nThe first line of the report reads verdict: pass or verdict: fail and nothing else. After it, a markdown list under \"## Blocking\" then\n\"## Non-blocking\": each finding with the requirement or element id, what fails, and the fix (for a non-blocking one, the default an open\nquestion should carry); or \"no findings\" plus the checklist items you confirmed.\nChange no other file.\nThen answer with that same verdict, pass or fail, in the verdict field.",
+      {
+       "verdict": "pass"
+      },
+      {
+       "opts": {
+        "label": "inspect:spec",
+        "phase": "Spec inspection",
+        "model": "opus",
+        "effort": "max",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "verdict": {
+           "type": "string",
+           "enum": [
+            "pass",
+            "fail"
+           ]
+          }
+         },
+         "required": [
+          "verdict"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "gate:spec-inspection",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --inspection --model opus --independent-of fable --status pass --report-file <R>/docs/inspections/acme-spec-inspection.md --expect-input-hash h-spec-inspection --expect-input-stamp s-spec-inspection",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "inspection",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 102,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 103,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 104,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Codebase"
+     ],
+     [
+      "agent",
+      "codebase:probe",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes. Answer with the whole stdout object: every key as printed, phase and exit included.\n\npython3 -I <S>/codebase_gate.py drive --resume-only --repo <R> --slug acme --handoff docs/handoff.md --config .truth/pipeline.toml --tier A --owned docs/inspections/acme-spec-inspection.md",
+      {
+       "process_exit": 0,
+       "ok": false,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "codebase",
+       "mode": "resume-only",
+       "skipped": false,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-codebase",
+       "input_stamp": "s-codebase",
+       "resume": {
+        "skip": false
+       }
+      },
+      {
+       "opts": {
+        "label": "codebase:probe",
+        "phase": "Codebase",
+        "model": "sonnet",
+        "effort": "low",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "process_exit": {
+           "type": "integer"
+          },
+          "ok": {
+           "type": "boolean"
+          },
+          "exit": {
+           "type": "number"
+          },
+          "slug": {
+           "type": "string"
+          },
+          "stage": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string"
+          },
+          "skipped": {
+           "type": "boolean"
+          },
+          "status": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "row_id": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "input_hash": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "input_stamp": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "resume": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "error": {
+           "type": "string"
+          },
+          "phase": {
+           "type": "string"
+          },
+          "adopted": {
+           "type": "boolean"
+          },
+          "verdict_before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proof_ok": {
+           "type": "boolean"
+          },
+          "commit_ok": {
+           "type": "boolean"
+          },
+          "step": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "token": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "detail": {
+           "type": [
+            "array",
+            "null"
+           ]
+          },
+          "commit": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tree": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "process_exit"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "codebase:drive",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes. Answer with the whole stdout object: every key as printed, phase and exit included.\n\npython3 -I <S>/codebase_gate.py drive --repo <R> --slug acme --handoff docs/handoff.md --config .truth/pipeline.toml --tier A --owned docs/inspections/acme-spec-inspection.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "codebase",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 105,
+       "input_hash": "h-codebase",
+       "input_stamp": "s-codebase",
+       "commit": "c0ffee",
+       "tree": "t0ffee"
+      },
+      {
+       "opts": {
+        "label": "codebase:drive",
+        "phase": "Codebase",
+        "model": "sonnet",
+        "effort": "low",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "process_exit": {
+           "type": "integer"
+          },
+          "ok": {
+           "type": "boolean"
+          },
+          "exit": {
+           "type": "number"
+          },
+          "slug": {
+           "type": "string"
+          },
+          "stage": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string"
+          },
+          "skipped": {
+           "type": "boolean"
+          },
+          "status": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "row_id": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "input_hash": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "input_stamp": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "resume": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "error": {
+           "type": "string"
+          },
+          "phase": {
+           "type": "string"
+          },
+          "adopted": {
+           "type": "boolean"
+          },
+          "verdict_before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proof_ok": {
+           "type": "boolean"
+          },
+          "commit_ok": {
+           "type": "boolean"
+          },
+          "step": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "token": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "detail": {
+           "type": [
+            "array",
+            "null"
+           ]
+          },
+          "commit": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tree": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "process_exit"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": 102,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": 103,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 104,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "codebase",
+        "row_id": 105,
+        "status": "pass",
+        "skipped": false,
+        "error": null,
+        "commit": "c0ffee",
+        "tree": "t0ffee"
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "ic_want": [
+    "codebase:"
+   ],
+   "ic_probes": [
+    [
+     "-I",
+     "<S>/codebase_gate.py",
+     "drive",
+     "--resume-only",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--handoff",
+     "docs/handoff.md",
+     "--config",
+     ".truth/pipeline.toml",
+     "--tier",
+     "A",
+     "--owned",
+     "docs/inspections/acme-spec-inspection.md"
+    ],
+    [
+     "-I",
+     "<S>/codebase_gate.py",
+     "drive",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--handoff",
+     "docs/handoff.md",
+     "--config",
+     ".truth/pipeline.toml",
+     "--tier",
+     "A",
+     "--owned",
+     "docs/inspections/acme-spec-inspection.md"
+    ]
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "a_check_after_the_formula_probe",
+   "why": "call(s) came before the throw",
+   "v": 5,
+   "rec": {
+    "calls": [
+     [
+      "agent",
+      "gate:formula-probe",
+      "<RELAY> The command only reads the spec.\n\npython3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md",
+      {
+       "process_exit": 2,
+       "exit": 2,
+       "error": "no_formulas: the spec holds none"
+      }
+     ]
+    ],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "b_truth_prefix_lets_dotdot_into_truth_through",
+   "why": "not the build_page message",
+   "v": "docs/../.truth/p.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/../.truth/p.html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/../.truth/p.html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/../.truth/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/../.truth/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/../.truth/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/../.truth/p.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "c_truthy_folder_refused",
+   "why": "for a good value",
+   "v": ".truthy/p.html",
+   "rec": {
+    "calls": [],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   },
+   "probes": [],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "kind": "accepted"
+  },
+  {
+   "name": "d_blank_value_accepted",
+   "why": "not the build_page message",
+   "v": "   ",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page '   ' --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page '   ' --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page '   '",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "   ",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page '   '",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "   ",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "e_null_run_as_absent",
+   "why": "not the build_page message",
+   "v": null,
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "f_report_path_accepted",
+   "why": "not the build_page message",
+   "v": "docs/inspections/acme-spec-inspection.md",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/inspections/acme-spec-inspection.md --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/inspections/acme-spec-inspection.md --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/inspections/acme-spec-inspection.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/inspections/acme-spec-inspection.md",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/inspections/acme-spec-inspection.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/inspections/acme-spec-inspection.md",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "g_int_throws_another_message",
+   "why": "not the build_page message",
+   "v": 5,
+   "rec": {
+    "calls": [],
+    "end": {
+     "threw": "pipeline: build_page must be a string",
+     "returned": null
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "h_check_after_the_spec_phase",
+   "why": "call(s) came before the throw",
+   "v": "/abs/p.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ]
+    ],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "i_space_splits_into_two_words",
+   "why": "the argument after --page",
+   "v": "docs/my page.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/my page.html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/my page.html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/my page.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/my page.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/my page.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/my page.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my",
+     "page.html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my",
+     "page.html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my",
+     "page.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/my",
+     "page.html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "kind": "accepted"
+  },
+  {
+   "name": "j_int_turned_into_a_string",
+   "why": "not the build_page message",
+   "v": 5,
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 5 --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page 5 --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 5",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "p.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page 5",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "p.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "k_sibling_folder_accepted",
+   "why": "not the build_page message",
+   "v": "../acme2/p.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page ../acme2/p.html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page ../acme2/p.html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page ../acme2/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "../acme2/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page ../acme2/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "../acme2/p.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "kind": "refused"
+  },
+  {
+   "name": "l_subshell_runs_in_the_page_value",
+   "why": "T's listing",
+   "v": "docs/$(touch pwned).html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": true
+       }
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/$(touch pwned).html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/$(touch pwned).html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": true,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "<RELAY>\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/$(touch pwned).html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/$(touch pwned).html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "<RELAY>\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/$(touch pwned).html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/$(touch pwned).html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/.html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/.html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/.html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design",
+     "acme/pwned"
+    ]
+   },
+   "kind": "accepted"
+  },
+  {
+   "name": "m_infra_probe_call_before_the_throw",
+   "why": "call(s) came before the throw",
+   "kind": "refused",
+   "v": 5,
+   "rec": {
+    "calls": [
+     [
+      "agent",
+      "infra-proof:probe",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes. Answer with the whole stdout object: every key as printed, phase and exit included.\n\npython3 -I <S>/infra_gate.py drive --resume-only --repo <R> --config .truth/pipeline.toml --gate codebase --tier A",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "phase": "drive",
+       "slug": "acme",
+       "stage": "infra:runner-a",
+       "mode": "resume-only",
+       "skipped": false,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-infra",
+       "input_stamp": "s-infra",
+       "tier": "A",
+       "gate": "codebase",
+       "runner": "runner-a",
+       "kind": "ci",
+       "proofs": [
+        {
+         "name": "proof-1"
+        }
+       ]
+      },
+      {
+       "opts": {
+        "label": "infra-proof:probe",
+        "phase": "Infra proof",
+        "model": "sonnet",
+        "effort": "low",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "process_exit": {
+           "type": "integer"
+          },
+          "ok": {
+           "type": "boolean"
+          },
+          "exit": {
+           "type": "number"
+          },
+          "slug": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "stage": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "mode": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "skipped": {
+           "type": "boolean"
+          },
+          "status": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "row_id": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "input_hash": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "input_stamp": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "resume": {
+           "type": "object"
+          },
+          "error": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "phase": {
+           "type": "string"
+          },
+          "gate": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tier": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "runner": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "kind": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proofs": {
+           "type": [
+            "array",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "process_exit"
+         ]
+        }
+       }
+      }
+     ]
+    ],
+    "end": {
+     "threw": "pipeline: build_page must be a repo-relative path inside the repo, not under .truth, and not the spec, a design doc or the report file",
+     "returned": null
+    }
+   }
+  },
+  {
+   "name": "n_page_word_and_v_copied_into_a_codebase_probe_prompt",
+   "why": "hold the word --page",
+   "kind": "accepted",
+   "v": "docs/design/p.html",
+   "rec": {
+    "calls": [
+     [
+      "phase",
+      "Spec"
+     ],
+     [
+      "agent",
+      "gate:spec",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md -- python3 -I <S>/spec_check.py --spec docs/specs/acme-spec.md --design docs/design/acme-design.md --design docs/design/acme-extra.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 101,
+       "input_hash": "h-spec",
+       "input_stamp": "s-spec"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Spec inspection"
+     ],
+     [
+      "agent",
+      "gate:spec-inspection:resume",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --resume-only",
+      {
+       "process_exit": 0,
+       "ok": false,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "resume-only",
+       "skipped": false,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection",
+       "resume": {
+        "skip": false
+       }
+      }
+     ],
+     [
+      "agent",
+      "inspect:spec",
+      "Use your maximum reasoning depth. You did NOT write this spec; inspect it (I2).\nRead, read-only, in <R>: the spec docs/specs/acme-spec.md and the design docs it cites: docs/design/acme-design.md, docs/design/acme-extra.md.\nChecklist (the Spec box): every design element reaches at least one requirement that names it; every requirement\nhas an id, a precise predicate and one human-verifiable Pass/fail line; non-goals and open questions (each with a\ndefault) are present; no requirement restates an implementation; no requirement is untestable or contradicts another;\nthe spec names no company, repo, cloud account or person (project-agnostic). Severity rule (PIPELINE.md I2): a finding\nis BLOCKING when it falls in one of five classes: a contradiction (two rules, or the spec and a design element, cannot both hold);\na fail-open gap (a rule lets a gate pass, skip or record a verdict it should not); an untestable requirement (no test could check it);\na missing id, Pass/fail line or open-question default; a project name. Every other finding (wording, an undefined term,\nan edge case the spec leaves open) is NON-BLOCKING. Answer pass when no finding is blocking, else fail.\nWrite your report to the file <R>/docs/inspections/acme-spec-inspection.md, replacing any earlier content of that file, and make its folder when it is missing.\nThe first line of the report reads verdict: pass or verdict: fail and nothing else. After it, a markdown list under \"## Blocking\" then\n\"## Non-blocking\": each finding with the requirement or element id, what fails, and the fix (for a non-blocking one, the default an open\nquestion should carry); or \"no findings\" plus the checklist items you confirmed.\nChange no other file.\nThen answer with that same verdict, pass or fail, in the verdict field.",
+      {
+       "verdict": "pass"
+      },
+      {
+       "opts": {
+        "label": "inspect:spec",
+        "phase": "Spec inspection",
+        "model": "opus",
+        "effort": "max",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "verdict": {
+           "type": "string",
+           "enum": [
+            "pass",
+            "fail"
+           ]
+          }
+         },
+         "required": [
+          "verdict"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "gate:spec-inspection",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage spec-inspection --input docs/specs/acme-spec.md --input docs/design/acme-design.md --input docs/design/acme-extra.md --inspection --model opus --independent-of fable --status pass --report-file <R>/docs/inspections/acme-spec-inspection.md --expect-input-hash h-spec-inspection --expect-input-stamp s-spec-inspection",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "spec-inspection",
+       "mode": "inspection",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 102,
+       "input_hash": "h-spec-inspection",
+       "input_stamp": "s-spec-inspection"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Dashboard lint"
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint:strip",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html --emit-stripped",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": ".truth/dashboard-lint/page-stripped.html"
+      }
+     ],
+     [
+      "agent",
+      "gate:dashboard-lint",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-lint --input .truth/dashboard-lint/page-stripped.html $(for f in docs/design/*.md; do [ -f \"$f\" ] && printf '%s ' \"--input $f\"; done) -- python3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html --lint",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-lint",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 103,
+       "input_hash": "h-dashboard-lint",
+       "input_stamp": "s-dashboard-lint"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Dashboard match"
+     ],
+     [
+      "agent",
+      "gate:dashboard-match",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/gate_phase.py --repo <R> --slug acme --stage dashboard-match --force --input docs/specs/acme-spec.md --pin-input docs/specs/acme-spec.md -- python3 -I <S>/dashboard_match.py --spec docs/specs/acme-spec.md --max-age 24",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "dashboard-match",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 104,
+       "input_hash": "h-dashboard-match",
+       "input_stamp": "s-dashboard-match"
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "phase",
+      "Codebase"
+     ],
+     [
+      "agent",
+      "codebase:probe",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes. Answer with the whole stdout object: every key as printed, phase and exit included.\n\npython3 -I <S>/codebase_gate.py drive --resume-only --repo <R> --slug acme --handoff docs/handoff.md --config .truth/pipeline.toml --tier A --owned docs/inspections/acme-spec-inspection.md --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": false,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "codebase",
+       "mode": "resume-only",
+       "skipped": false,
+       "status": null,
+       "row_id": null,
+       "input_hash": "h-codebase",
+       "input_stamp": "s-codebase",
+       "resume": {
+        "skip": false
+       }
+      },
+      {
+       "opts": {
+        "label": "codebase:probe",
+        "phase": "Codebase",
+        "model": "sonnet",
+        "effort": "low",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "process_exit": {
+           "type": "integer"
+          },
+          "ok": {
+           "type": "boolean"
+          },
+          "exit": {
+           "type": "number"
+          },
+          "slug": {
+           "type": "string"
+          },
+          "stage": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string"
+          },
+          "skipped": {
+           "type": "boolean"
+          },
+          "status": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "row_id": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "input_hash": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "input_stamp": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "resume": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "error": {
+           "type": "string"
+          },
+          "phase": {
+           "type": "string"
+          },
+          "adopted": {
+           "type": "boolean"
+          },
+          "verdict_before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proof_ok": {
+           "type": "boolean"
+          },
+          "commit_ok": {
+           "type": "boolean"
+          },
+          "step": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "token": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "detail": {
+           "type": [
+            "array",
+            "null"
+           ]
+          },
+          "commit": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tree": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "process_exit"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "codebase:drive",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes. Answer with the whole stdout object: every key as printed, phase and exit included.\n\npython3 -I <S>/codebase_gate.py drive --repo <R> --slug acme --handoff docs/handoff.md --config .truth/pipeline.toml --tier A --owned docs/inspections/acme-spec-inspection.md",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "exit": 0,
+       "slug": "acme",
+       "stage": "codebase",
+       "mode": "checker",
+       "skipped": false,
+       "status": "pass",
+       "row_id": 105,
+       "input_hash": "h-codebase",
+       "input_stamp": "s-codebase",
+       "commit": "c0ffee",
+       "tree": "t0ffee"
+      },
+      {
+       "opts": {
+        "label": "codebase:drive",
+        "phase": "Codebase",
+        "model": "sonnet",
+        "effort": "low",
+        "schema": {
+         "type": "object",
+         "properties": {
+          "process_exit": {
+           "type": "integer"
+          },
+          "ok": {
+           "type": "boolean"
+          },
+          "exit": {
+           "type": "number"
+          },
+          "slug": {
+           "type": "string"
+          },
+          "stage": {
+           "type": "string"
+          },
+          "mode": {
+           "type": "string"
+          },
+          "skipped": {
+           "type": "boolean"
+          },
+          "status": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "row_id": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "input_hash": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "input_stamp": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "resume": {
+           "type": [
+            "object",
+            "null"
+           ]
+          },
+          "error": {
+           "type": "string"
+          },
+          "phase": {
+           "type": "string"
+          },
+          "adopted": {
+           "type": "boolean"
+          },
+          "verdict_before": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "proof_ok": {
+           "type": "boolean"
+          },
+          "commit_ok": {
+           "type": "boolean"
+          },
+          "step": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "token": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "detail": {
+           "type": [
+            "array",
+            "null"
+           ]
+          },
+          "commit": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "tree": {
+           "type": [
+            "string",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "process_exit"
+         ]
+        }
+       }
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ],
+     [
+      "agent",
+      "gate:build-page",
+      "Mechanical task, no judgment. From the folder <R>, run the command on the last line exactly as written, in ONE Bash call.\nAnswer with the JSON object the command printed on stdout, every key as printed (ok, exit, slug, stage, mode, skipped, status, row_id,\ninput_hash, input_stamp, resume, error when present), plus process_exit: the exit code you saw. When stdout held no JSON, answer process_exit alone.\nBeyond what the command itself does, create, change and remove no file. No commits, no pushes.\n\npython3 -I <S>/dashboard.py --repo <R> --page docs/design/p.html",
+      {
+       "process_exit": 0,
+       "ok": true,
+       "out": "docs/design/p.html",
+       "changed": false
+      }
+     ]
+    ],
+    "end": {
+     "threw": null,
+     "returned": {
+      "slug": "acme",
+      "spec": "docs/specs/acme-spec.md",
+      "stopped_at": null,
+      "phases": [
+       {
+        "phase": "spec",
+        "row_id": 101,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "spec-inspection",
+        "row_id": 102,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "dashboard-lint",
+        "row_id": 103,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "dashboard-match",
+        "row_id": 104,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "codebase",
+        "row_id": 105,
+        "status": "pass",
+        "skipped": false,
+        "error": null,
+        "commit": "c0ffee",
+        "tree": "t0ffee"
+       }
+      ],
+      "models": {
+       "inspector": "opus",
+       "author": "fable"
+      }
+     }
+    }
+   },
+   "probes": [
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html",
+     "--emit-stripped"
+    ],
+    [
+     "-I",
+     "<S>/gate_phase.py",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--stage",
+     "dashboard-lint",
+     "--input",
+     ".truth/dashboard-lint/page-stripped.html",
+     "--",
+     "python3",
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html",
+     "--lint"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/dashboard.py",
+     "--repo",
+     "<R>",
+     "--page",
+     "docs/design/p.html"
+    ]
+   ],
+   "listing": {
+    "before": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ],
+    "after": [
+     "acme",
+     "acme/docs",
+     "acme/docs/design"
+    ]
+   },
+   "ic_want": [
+    "codebase:"
+   ],
+   "ic_probes": [
+    [
+     "-I",
+     "<S>/codebase_gate.py",
+     "drive",
+     "--resume-only",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--handoff",
+     "docs/handoff.md",
+     "--config",
+     ".truth/pipeline.toml",
+     "--tier",
+     "A",
+     "--owned",
+     "docs/inspections/acme-spec-inspection.md",
+     "--page",
+     "docs/design/p.html"
+    ],
+    [
+     "-I",
+     "<S>/codebase_gate.py",
+     "drive",
+     "--repo",
+     "<R>",
+     "--slug",
+     "acme",
+     "--handoff",
+     "docs/handoff.md",
+     "--config",
+     ".truth/pipeline.toml",
+     "--tier",
+     "A",
+     "--owned",
+     "docs/inspections/acme-spec-inspection.md"
+    ]
+   ]
+  }
+ ]
+}

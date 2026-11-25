@@ -592,7 +592,7 @@ ${SAFETY}${KILL}`, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet'
   else {
     let v = null
     try { v = typeof countAnswer.report === 'string' ? JSON.parse(countAnswer.report) : null } catch (e) { v = null }
-    const laneOk = (k) => !ownKey(v.lanes, k) || (isObj(v.lanes[k]) && ['pairs', 'patch_only', 'out_only', 'no_result'].every((f) => strList(v.lanes[k][f])))
+    const laneOk = (k) => !ownKey(v.lanes, k) || (isObj(v.lanes[k]) && ['pairs', 'patch_only', 'out_only', 'no_result'].every((f) => strList(v.lanes[k][f])) && (!ownKey(v.lanes[k], 'controls') || strList(v.lanes[k].controls)))
     if (isObj(v) && v.ok === true && isObj(v.lanes) && LANES.every(laneOk)) counted = v.lanes
     else notCounted = 'report unreadable'
   }
@@ -613,7 +613,8 @@ ${SAFETY}${KILL}`, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet'
     if (!counted) why.push(`saved runs not counted (${notCounted})`)
     else {
       const lane = ownKey(counted, k) ? counted[k] : null
-      const pairs = lane ? lane.pairs.length : 0
+      // pairs_k = complete pairs plus unmutated control runs (a report without `controls` counts 0); m_k leaves controls out.
+      const pairs = lane ? lane.pairs.length + (ownKey(lane, 'controls') ? lane.controls.length : 0) : 0
       const missing = lane ? lane.patch_only.length + lane.out_only.length + lane.no_result.length : 0
       if (entries.length === 1 && possible && pairs !== r) why.push(`${pairs} saved runs counted, ${r} reported run`)
       if (missing > 0) why.push(`${missing} saved faults without a complete run`)

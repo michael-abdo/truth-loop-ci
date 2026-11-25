@@ -12,7 +12,7 @@ Every live test runs PW under the W-live stub of the claims doc (section 0.4): t
 (imported, never copied) with one more patch, so each agent call goes to a helper process that answers it the way
 the doc says (a relay runs its command, a fake inspector writes its report, a fake driver writes the result files).
 The tools PW calls (qa_check.py, qa_owner.py, the adapters folder) do not exist at base, so those tests read RED.
-The doc's known-bad data sits in fixtures/known-bad/C-STAGE-NN.workflow-a.json: the facts one live run shows, as the
+The doc's known-bad data sits in fixtures/known-bad/<claim id>.workflow-a.json: the facts one live run shows, as the
 verdict reads them, and for each B_f mutant the facts its effect changes. The offline tests read those files:
 the verdict says NO on every modelled mutant, a verdict that accepts everything reads red, a patch that hits nothing
 reads as an error. Claim 37 also plants real text mutants into a sample of PW and shows its rows turn red.
@@ -44,8 +44,8 @@ from test_gate_phase_workflow import workflow_body  # noqa: E402
 from test_truth_gate_workflow import HARNESS_TRUTH_JS, NOT_DELIBERATE, patched  # noqa: E402
 
 LANE = "workflow-a"
-PW0_REV = "5e53a53"  # the claims header: "Today = base 5e53a53"
-PW0_SHA = "10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a"
+PW0_REV = "5271499"  # the claims header: "Today = base 5271499"
+PW0_SHA = "d60e6528c7cfb0528bcb53899c6d5ff996593dbe37fffbba647e531f613dcecc"
 LIVE_TIMEOUT = 420  # seconds for one node run: a hang reads red, never a wait
 CMD_TIMEOUT = 60  # seconds for one relay command (claims 0.4)
 SLUG = "acme"
@@ -739,7 +739,7 @@ _PW0 = {}
 
 
 def pw0_text():
-    """PW0: `git show 5e53a53:<plugin>/skills/pipeline/scripts/pipeline.workflow.js`; a failed `git show` or a digest
+    """PW0: `git show 5271499:<plugin>/skills/pipeline/scripts/pipeline.workflow.js`; a failed `git show` or a digest
     mismatch reads red (claims 0.1, X0)."""
     if "t" not in _PW0:
         pre = subprocess.run(["git", "-C", K.PLUGIN, "rev-parse", "--show-prefix"], capture_output=True, text=True, timeout=60)
@@ -1215,8 +1215,11 @@ def m_gp(stage, ins, tail=None, force=False, resume=False, inspect=None, report=
 
 
 def m_row(stage, status, ins, model=None, checker="checker"):
+    """A modelled ledger row. The ledger stores every row's inputs sorted by path (`ledger.py` `input_hash` stores
+    `sorted(set(rels))`; S4, M3), whatever the order of the call's `--input` tokens, so a model stores them that way."""
+    paths = sorted(set(ins))
     return {"stage": stage, "status": status, "model": model, "checker": checker,
-            "inputs": json.dumps([{"path": p, "sha256": K.sha(M_FILES[p])} for p in ins])}
+            "inputs": json.dumps([{"path": p, "sha256": K.sha(M_FILES[p])} for p in paths])}
 
 
 def m_entry(phase, row_id=None, status=None, skipped=False, error=None):
@@ -1266,7 +1269,7 @@ def form_facts(run, c, prefix=""):
 
 
 def ledger_facts(run, stage, prefix="row_", checker=False):
-    """The one new ledger row of `stage`: status, model, the inputs in order and whether their hashes hold now."""
+    """The one new ledger row of `stage`: status, model, the inputs as stored and whether their hashes hold now."""
     rows = run.new_rows(stage)
     f = {"delta_" + stage.replace("-", "_"): len(rows)}
     if len(rows) == 1:
@@ -1317,7 +1320,8 @@ def check_row(label, exp, run, facts):
 # =====================================================================================================
 HEAD41 = ["python3", "-I", "<S>/gate_phase.py", "--repo", "<REPO>", "--slug", SLUG, "--stage", "staging", "--force"]
 TAIL41 = ["--", "python3", "-I", "<S>/qa_check.py", "--repo", "<REPO>", "--slug", SLUG, "--ring", "1"]
-FILES41 = ["CF", "BJ", "RJ", "EJ"]
+FILES41 = ["CF", "BJ", "RJ", "EJ"]  # the order of the gate call's --input tokens (S4)
+ROWFILES41 = ["BJ", "EJ", "RJ", "CF"]  # the stored row, sorted by path: build.json, staging/evidence.json, staging/results.json, docs/..
 STOP41 = "no_verdict no_header"
 DRV_PROMPT = ("Run the staging driver: read staging.driver in the config, follow its adapter from the adapters folder, "
               "delete the old staging/results.json, staging/evidence.json and run.json first, then write results.json")
@@ -1341,7 +1345,7 @@ def exp41(row):
     if row == "e":
         return {"eq": {"n_drv": 1, "n_gate": 1, "delta_staging": 1}}
     form = {"n_gate": 1, "tok_head": HEAD41, "n_input_flags": 4, "input_files": FILES41, "tok_tail": TAIL41,
-            "has_model": False, "has_resume": False, "run_inputs": [], "row_input_files": FILES41,
+            "has_model": False, "has_resume": False, "run_inputs": [], "row_input_files": ROWFILES41,
             "row_input_sha_ok": True, "row_model": None, "delta_staging": 1}
     if row == "a":
         return {"eq": dict(form, row_status="pass", staging_status="pass", n_drv=1)}
@@ -1439,7 +1443,8 @@ def live41(tmp_path, row, after=None):
 
 def test_c_stage_41a_the_gate_call_carries_the_form_and_the_row_the_four_inputs(tmp_path):
     """@claim C-STAGE-41 one GATE(staging) call: the head, four --input pairs CF BJ RJ EJ, then -- and the ring-1
-    command; no --model, no --resume-only, no run- input; the row: pass, the four inputs with their hashes now, no model."""
+    command; no --model, no --resume-only, no run- input; the row: pass, the four inputs stored sorted by path with
+    their hashes now, no model."""
     check_row("41a", exp41("a"), live41(tmp_path, "a"), facts41)
 
 
@@ -1921,10 +1926,14 @@ def facts38e(run):
 
 
 def facts38f(run):
+    """The qa-checks row's stored inputs, read by path and never by position (the ledger stores them sorted by path,
+    so CF sits before or after SP by where the custom file lies)."""
     f = end_facts(run)
     f.update(ledger_facts(run, "qa-checks", prefix="qc_row_"))
     files = f.get("qc_row_input_files")
-    f["qc_row_first_input"] = files[0] if files else "no-row"
+    f["qc_row_has_custom"] = ("CF" in files) if files else "no-row"
+    f["qc_row_has_default"] = any(x.startswith("other:") and run.named(x[len("other:"):], DEFAULT_CF)
+                                  for x in files) if files else "no-row"
     return f
 
 
@@ -1955,7 +1964,7 @@ def exp38(row):
         return {"eq": dict(WAIT38)}
     if row == "f-ii":
         return {"eq": {"stopped_at": "qa-checks", "qa_checks_status": "fail", "n_staging_entries": 0, "n_gate_staging": 0,
-                       "qc_row_first_input": "CF"}}
+                       "qc_row_has_custom": True, "qc_row_has_default": False}}
     if row == "g":
         return {"eq": dict(WAIT38, build_config=["conf"]), "ge": {"n_build": 1}}
     return {"has": {"owner_list": OWNER_IDS}, "lacks": {"owner_list": ["QA-ACME-7"]}}
@@ -2061,6 +2070,38 @@ MUT38_E = [("custom-check-file-ignored-by-lint", lambda mr: edit_cmd(mr, is_gate
            ("custom-check-file-ignored-by-build", edit_build(_drop_flag("--check-file"))),
            ("custom-check-file-ignored-by-staging-gate", lambda mr: edit_cmd(mr, is_gate("staging"), _use_default)),
            ("custom-check-file-ignored-by-prepare", lambda mr: edit_cmd(mr, is_qo_prepare, lambda t: t + ["--check-file", DEFAULT_CF]))]
+def _qc_row_inputs(fn):
+    """Rewrite the stored inputs of the one new qa-checks row: fn(list of {path, sha256}) -> the list to store."""
+    def edit(mr):
+        hit = [r for r in mr.after if r["stage"] == "qa-checks" and r["id"] >= 100]
+        assert len(hit) == 1, "the mutant's target matched %d qa-checks rows, not one" % len(hit)
+        hit[0]["inputs"] = json.dumps(fn(json.loads(hit[0]["inputs"])))
+    return edit
+
+
+def _default_cf_input():
+    return {"path": DEFAULT_CF, "sha256": K.sha(M_FILES[DEFAULT_CF])}
+
+
+def _stored_both(ins):
+    """The row a lint that read both check files would store: the ledger keeps it sorted by path."""
+    return sorted(ins + [_default_cf_input()], key=lambda i: i["path"])
+
+
+def _stored_only_default(ins):
+    return sorted([_default_cf_input() if i["path"] == CF38 else i for i in ins], key=lambda i: i["path"])
+
+
+def _stored_in_order(order):
+    """The same row with its inputs listed in `order` (paths): a ledger that sorted differently, or a PW that read
+    another position; the verdict must not care."""
+    def fn(ins):
+        by = {i["path"]: i for i in ins}
+        assert set(by) == set(order), "the reorder names other paths than the row holds"
+        return [by[p] for p in order]
+    return fn
+
+
 MUT38_G = [("custom-config-ignored", edit_build(_drop_flag("--config"))),
            ("config-default-path-named", edit_build(lambda t: [".truth/qa.toml" if x == CONF38 else x for x in t]))]
 MUT38_H = [("custom-check-file-ignored-by-prepare", _owner(DECOY_OWNER)), ("owner-list-null", _owner(None)),
@@ -2088,7 +2129,9 @@ def _c38():
             MR("38f-i", exp38("f-i"), e, facts38f,
                [("custom-check-file-ignored-by-lint", _become(lambda: model38(arg=CF38, used=DEFAULT_CF, lint="fail")))], auto=False),
             MR("38f-ii", exp38("f-ii"), lambda: model38(arg=CF38, lint="fail"), facts38f,
-               [("custom-check-file-ignored-by-lint", _become(lambda: model38(arg=CF38, used=DEFAULT_CF)))]),
+               [("custom-check-file-ignored-by-lint", _become(lambda: model38(arg=CF38, used=DEFAULT_CF))),
+                ("row-stores-both-check-files", _qc_row_inputs(_stored_both)),
+                ("row-stores-only-the-default-file", _qc_row_inputs(_stored_only_default))]),
             MR("38g", exp38("g"), lambda: model38(conf=CONF38), facts38g, MUT38_G),
             MR("38g-decoy", exp38("g"), lambda: model38(conf=CONF38), facts38g, MUT38_G[:1], auto=False),
             MR("38h", exp38("h"), e, facts38h, MUT38_H, auto=False)]
@@ -2199,8 +2242,8 @@ def test_c_stage_38f_i_a_red_default_file_does_not_matter_when_the_custom_one_re
 
 def test_c_stage_38f_ii_a_red_custom_file_stops_the_run_at_qa_checks(tmp_path_factory):
     """@claim C-STAGE-38 the default path holds CHECKS_A, the custom path CHECKS_A minus QA-ACME-03: the run stops at
-    qa-checks, that entry reads fail, no staging entry, GATE(staging) stays empty, and the row's first stored input
-    names the custom file."""
+    qa-checks, that entry reads fail, no staging entry, GATE(staging) stays empty, and the row's stored inputs,
+    read by path and not by position, include the custom file and not docs/qa/acme-checks.toml."""
     run = custom38(tmp_path_factory, "c38-f2", text=red_checks38(), default=K.checks_text())
     check_row("38f-ii", exp38("f-ii"), run, facts38f)
 
@@ -2222,6 +2265,33 @@ def test_c_stage_38h_the_owner_list_names_the_checks_of_the_custom_file(tmp_path
 
 
 # ---- the parts of claim 38 that need no run
+def test_offline_38f_ii_the_stored_inputs_read_by_path_and_not_by_position():
+    """@claim C-STAGE-38 38f-ii on modelled rows: the judge passes the stopped run whichever position the custom file
+    takes among the stored inputs (the ledger sorts by path: SP, then CF), and reads red when the row holds both check
+    files (in any position) or only the default one."""
+    def facts(fn=None):
+        mr = model38(arg=CF38, lint="fail")
+        if fn:
+            _qc_row_inputs(fn)(mr)
+        return facts38f(mr)
+
+    sp = K.World.SP
+    exp = exp38("f-ii")
+    good = facts()
+    assert good["qc_row_input_files"] == ["SP", "CF"], "the modelled row is not sorted by path"
+    assert fjudge(exp, good) == [] and good["qc_row_has_custom"] is True and good["qc_row_has_default"] is False
+    for order in ([CF38, sp], [sp, CF38]):
+        assert fjudge(exp, facts(_stored_in_order(order))) == [], "the verdict reads the position %r" % (order,)
+    for order in ([CF38, sp, DEFAULT_CF], [DEFAULT_CF, CF38, sp], [sp, DEFAULT_CF, CF38], [sp, CF38, DEFAULT_CF]):
+        got = facts(lambda ins, o=order: _stored_in_order(o)(_stored_both(ins)))
+        assert fjudge(exp, got), "a row holding both check files read green in the order %r" % (order,)
+    for order in ([DEFAULT_CF, sp], [sp, DEFAULT_CF]):
+        got = facts(lambda ins, o=order: _stored_in_order(o)(_stored_only_default(ins)))
+        assert fjudge(exp, got), "a row holding only the default file read green in the order %r" % (order,)
+    assert fjudge(exp, facts(lambda ins: [])) and fjudge(exp, facts(lambda ins: [i for i in ins if i["path"] != CF38])), \
+        "a row without the custom file read green"
+
+
 def test_c_stage_38c_the_line_counter_of_the_model_matches_grep(tmp_path):
     """@claim C-STAGE-38 the stored rows of 38c count lines like `grep -c openclaw`; the real grep agrees on texts
     with no hit, one hit, two words on one line, and no final line break."""
@@ -2951,7 +3021,7 @@ def exp40(row):
         eq.update({"probe_hit": False, "delta_qa_checks": 1, "delta_qa_checks_inspection": 1})
     elif row == "e":
         eq.update({"probe_hit": False, "probe_exit": 2, "probe_error": "input_missing", "row_input_sha_ok": True,
-                   "row_input_files": FILES41})
+                   "row_input_files": ROWFILES41})
     elif row == "f":
         eq.update({"later_delta_staging": 1, "later_staging_status": "pass"})
     elif row == "g":
@@ -3406,7 +3476,7 @@ def test_offline_every_sample_patch_reads_red():
 
 def test_offline_every_test_cites_its_claim_and_every_claim_has_live_tests():
     """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
-    each test of this file names the claims it proves (`@claim C-STAGE-NN` in its docstring), each of the six claims has
+    each test of this file names the claims it proves (`@claim <claim id>` in its docstring), each of the six claims has
     live tests that name it, and the scenarios of the file cover exactly the six claims."""
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     bare = [n for n, f in tests if "@claim C-STAGE-" not in (f.__doc__ or "")]

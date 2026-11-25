@@ -8,7 +8,7 @@ Claims of docs/specs/staging-qa-claims.md covered here (R-STAGE-21, 22, 26, 29, 
               (`no_verdict false_positive_unaddressed`) lifts on a changed check file or adapters folder
   C-STAGE-44  `qa.tier` (A when absent): tier A without a check file stops at `qa-checks`; tiers B and C run the four qa
               phases only when the file holds at least one `[[check]]`, else four `not_run` entries and no row
-  C-STAGE-45  with `qa` absent PW's W-stub record equals PW0's (the base text at 5e53a53); `meta.phases` keeps the four
+  C-STAGE-45  with `qa` absent PW's W-stub record equals PW0's (the base text at 5271499); `meta.phases` keeps the seven
               base entries and adds four; every added line outside `meta` sits under a `qa` branch
 
 How the rows judge. A live row runs PW under node with a line protocol (LIVE_JS): `agent()` is the only boundary. A relay
@@ -17,7 +17,7 @@ spec_check.py, qa_check.py and qa_owner.py run for real; the inspector, driver a
 doc's fakes (claims 0.3, 0.4). Each row reads the run into a trace T (entries, calls, ledger deltas, new ledger rows,
 the files the doc names) and a judge function holds the doc's predicate over T. Rows carry a positive precondition, so a
 workflow that does nothing today reads red. The offline tests build good and bad traces for every doc-named mutant
-(fixtures/known-bad/C-STAGE-NN.workflow-b.json) and show each judge says NO; claim 45 also plants real one-line changes
+(fixtures/known-bad/<claim id>.workflow-b.json) and show each judge says NO; claim 45 also plants real one-line changes
 in PW and runs them through the W-stub.
 
 Ledger input order: a ledger row's `inputs` read back in the ledger's own sorted order; the CF, BJ, MT order binds the
@@ -53,9 +53,9 @@ from test_gate_phase_workflow import workflow_body  # noqa: E402  explicit names
 
 LANE = "workflow-b"
 CLAIMS = ("C-STAGE-42", "C-STAGE-43", "C-STAGE-44", "C-STAGE-45")
-BASE_COMMIT = "5e53a53"  # the claims' base: pipeline.workflow.js of 5e53a53 is PW0 (claims 0.1, base digests)
-BASE_DIGEST = "10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a"
-BASE_LINES = 272
+BASE_COMMIT = "5271499"  # the claims' base: pipeline.workflow.js of 5271499 is PW0 (claims 0.1, base digests)
+BASE_DIGEST = "d60e6528c7cfb0528bcb53899c6d5ff996593dbe37fffbba647e531f613dcecc"
+BASE_LINES = 480
 IDS = ("QA-ACME-01", "QA-ACME-02", "QA-ACME-03")
 ID_RE = re.compile(r"QA-[A-Z0-9]+-[0-9]{2,}")
 NOT_DELIBERATE = ("ParseError", "Unsettled", "TypeError", "ReferenceError", "SyntaxError", "RangeError")
@@ -1436,8 +1436,10 @@ def run_44h(base):
 #   45k       every line PW adds outside meta sits under a qa branch
 # =====================================================================================================================
 FIELDS_45 = ("threw", "threw_name", "returned", "calls", "phases", "logs", "file_table", "ledger", "workflow_calls")
-H45_GROUPS = ("tg", "r3", "r4", "r5", "r5a", "r5d")  # the truth rows first: a change inside the Truth block shows early
-H45_FLOORS = {"tg": 170, "r3": 7, "r4": 98, "r5": 33, "r5a": 42, "r5d": 49}  # half of today's counts: a group that shrinks reads red
+H45_GROUPS = ("tg", "r3", "r4", "r5", "r5a", "r5d", "ic", "bd")  # the truth rows first: a change inside the Truth block shows early
+H45_FLOORS = {"tg": 170, "r3": 7, "r4": 98, "r5": 33, "r5a": 42, "r5d": 49, "ic": 80, "bd": 29}  # half of today's counts: a group that shrinks reads red
+# ic: the infra and codebase cases of the infra-codebase workflow test (165 cases, `infra` or `codebase` present);
+# bd: the scenarios of the build-dashboard workflow test with `build_page` present (59 scenarios)
 H45_CAP = 12  # problems listed per row
 
 
@@ -1588,6 +1590,71 @@ def r5_runner(base, sc):
     return run
 
 
+_IC_CTX = {}
+_BD_CTX = {}
+IC_CLAIMS = ("C-INFRA-14", "C-CODE-10", "C-CODE-11", "C-CODE-12", "C-INFRA-15")
+
+
+def ic_ctx(d):
+    """The infra-codebase workflow test's own runner (its harness, its scenario builder) in a folder of its own."""
+    import test_infra_codebase_workflow as T
+    key = str(d)
+    if key not in _IC_CTX:
+        sub = os.path.join(key, "ic45")
+        os.makedirs(sub, exist_ok=True)
+        _IC_CTX[key] = T.StubIC(__import__("pathlib").Path(sub))
+    return T, _IC_CTX[key]
+
+
+def ic_runner(sc):
+    def run(d, text, label):
+        T, st = ic_ctx(d)
+        try:
+            return st.run_sc(sc, text, False, use_cache=False)
+        except AssertionError as e:
+            return {"stub_failed": str(e)}
+    return run
+
+
+def bd_ctx(d):
+    """The build-dashboard workflow test's own runner and Env, once per folder."""
+    import test_build_dashboard_workflow as B
+    key = str(d)
+    if key not in _BD_CTX:
+        root = os.path.join(key, "bd45")
+        os.makedirs(os.path.join(root, "env"), exist_ok=True)
+        os.makedirs(os.path.join(root, "spy"), exist_ok=True)
+        os.makedirs(os.path.join(root, "run"), exist_ok=True)
+        runner = B.Runner(os.path.join(root, "run"))
+        _BD_CTX[key] = (B, runner, B.Env(os.path.join(root, "env"), os.path.join(root, "spy"), runner))
+    return _BD_CTX[key]
+
+
+def bd_runner(name):
+    def run(d, text, label):
+        B, runner, env = bd_ctx(d)
+        sc = dict(B.ALL_SCENARIOS[name])
+        args = B.scenario_args(env.base_args(), sc)
+        args["build_page"] = B.PAGE
+        try:
+            rec = env.run(text, args, B.Stub(slug=B.SLUG, page=B.PAGE, **sc))
+        except AssertionError as e:
+            return {"stub_failed": str(e)}
+        return {"calls": [{k: v for k, v in c.items() if k != "reply"} for c in rec.calls], "threw": rec.threw, "returned": rec.returned}
+    return run
+
+
+def close_45_ctx():
+    for _, runner, _ in _BD_CTX.values():
+        runner.close()
+    for st in _IC_CTX.values():
+        st.close()
+
+
+import atexit  # noqa: E402
+atexit.register(close_45_ctx)
+
+
 def h45_items(group):
     """[(id, run)] of one group; each item calls the existing test's own harness with that test's own scenario."""
     g3, g4, g5, tg = old_suites()
@@ -1641,6 +1708,17 @@ def h45_items(group):
         for n, (fix, name) in enumerate(g5.sweep_5d_items()):
             base, sc = g5.sweep_source(fix, name)
             items.append(("5d/%d" % n, r5_runner(base, {**sc, "expect": dict(sweep["expect"])})))
+    elif group == "ic":
+        import test_infra_codebase_workflow as T
+        for claim in IC_CLAIMS:
+            fx = T.load_fx(claim)
+            for cid, case in fx["cases"].items():
+                sc, _args = T.case_sc(cid, case.get("setup", {}), True)
+                items.append(("%s/%s" % (claim, cid), ic_runner(sc)))
+    elif group == "bd":
+        import test_build_dashboard_workflow as B
+        for name in B.ALL_SCENARIOS:
+            items.append(("bd/%s" % name, bd_runner(name)))
     else:
         raise AssertionError("unknown 45h group %r" % group)
     return items
@@ -1695,7 +1773,7 @@ def J45h(X, final=True):
     return p.p
 
 
-# ---- 45i: meta.phases holds PW0's four entries plus four, and reads no variable ------------------------------------
+# ---- 45i: meta.phases holds PW0's seven entries plus four, and reads no variable -----------------------------------
 def meta_obs(d, pw):
     """What PW's meta literal gives in an empty vm context, evaluated twice; a failure reads as {"error": ...}."""
     try:
@@ -1718,20 +1796,20 @@ def blank(x):
 def J45i(X, final=True):
     p = Pr()
     base, now = X["base"], X["now"]
-    p.ok(isinstance(base, list) and len(base) == 4, "45i: PW0's own meta.phases must hold four entries, found %s" % clip(base))
+    p.ok(isinstance(base, list) and len(base) == 7, "45i: PW0's own meta.phases must hold seven entries, found %s" % clip(base))
     if "error" in now:
         p.p.append("45i: PW's meta literal did not evaluate in an empty context (it reads a free variable?): %s" % now["error"])
         return p.p
     ph = now.get("phases")
     ents = ph if isinstance(ph, list) else []
-    p.ok(len(ents) == 8, "45i: meta.phases holds %s entries, the claim names eight (PW0's four plus four)" % (len(ents) if isinstance(ph, list) else clip(ph)))
-    for i in range(min(4, len(ents), len(base) if isinstance(base, list) else 0)):
+    p.ok(len(ents) == 11, "45i: meta.phases holds %s entries, the claim names eleven (PW0's seven plus four)" % (len(ents) if isinstance(ph, list) else clip(ph)))
+    for i in range(min(7, len(ents), len(base) if isinstance(base, list) else 0)):
         a, b = ents[i], base[i]
         for f in ("title", "detail"):
             ga = a.get(f, ABSENT) if isinstance(a, dict) else ABSENT
             gb = b.get(f, ABSENT) if isinstance(b, dict) else ABSENT
             p.ok(ga == gb, "45i: base phase %d %s differs from PW0's: %s" % (i, f, val_diff(ga, gb)))
-    for i, e in enumerate(ents[4:], 4):
+    for i, e in enumerate(ents[7:], 7):
         for f in ("title", "detail"):
             p.ok(isinstance(e, dict) and not blank(e.get(f)), "45i: added phase %d has a blank or missing %s: %s" % (i, f, clip(e)))
     titles = [e.get("title") for e in ents if isinstance(e, dict)]
@@ -1741,9 +1819,54 @@ def J45i(X, final=True):
 
 
 # ---- 45j: the existing tests stay as they were --------------------------------------------------------------------
-BASE_TESTS_N = 42  # `git ls-tree --name-only` of the base commit in the scripts folder names this many test_*.py files
+BASE_TESTS_N = 56  # `git ls-tree --name-only` of the base commit in the scripts folder names this many test_*.py files
 WORKFLOW_TESTS = ("test_gate_phase_workflow.py", "test_gate_phase_r4_workflow.py", "test_gate_phase_r5_workflow.py",
                   "test_truth_gate_workflow.py")
+# the one retirement of the claims' section 5: this file may differ from its base bytes inside this one function only
+RETIRE_FILE = "test_build_dashboard_workflow.py"
+RETIRE_FUNC = "test_c_dash_51_meta_gains_exactly_one_entry_at_index_2"
+
+
+def func_span(lines, name):
+    """(first, last) 0-based line indexes of the top-level function `name`: its decorators, its def line and its body, up to the
+    line before the next top-level statement or comment (a column-0 line that is not blank); None when it does not stand."""
+    start = next((i for i, s in enumerate(lines) if s.startswith("def %s(" % name)), None)
+    if start is None:
+        return None
+    first = start
+    while first > 0 and lines[first - 1].startswith("@"):
+        first -= 1
+    end = start
+    for i in range(start + 1, len(lines)):
+        if lines[i].strip() and not lines[i][0] in " \t)":
+            break
+        if lines[i].strip():
+            end = i
+    return first, end
+
+
+def retire_obs(base_bytes, now_bytes):
+    """What the one-function exception needs: whether the function stands in both texts and every changed line (base side and
+    working side) that lies outside it. `outside` holds one short text per changed block outside the function."""
+    import difflib
+    a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
+    sa, sb = func_span(a, RETIRE_FUNC), func_span(b, RETIRE_FUNC)
+    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": []}
+    if sa is None or sb is None:
+        return out
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        # a changed block lies inside when it keeps within the function's lines on both sides (an insert at an edge counts as outside)
+        inside_a = sa[0] <= i1 and (i2 - 1 <= sa[1] if i2 > i1 else i1 <= sa[1])
+        inside_b = sb[0] <= j1 and (j2 - 1 <= sb[1] if j2 > j1 else j1 <= sb[1])
+        if tag == "insert":
+            inside_a = sa[0] < i1 <= sa[1]
+        if tag == "delete":
+            inside_b = sb[0] < j1 <= sb[1]
+        if not (inside_a and inside_b):
+            out["outside"].append("%s of base lines %d-%d, working lines %d-%d" % (tag, i1 + 1, i2, j1 + 1, j2))
+    return out
 
 
 def run_45j(d, pw):
@@ -1753,14 +1876,16 @@ def run_45j(d, pw):
     ls = subprocess.run([git, "-C", HERE, "ls-tree", "--name-only", BASE_COMMIT], capture_output=True, text=True, timeout=TIMEOUT)
     assert ls.returncode == 0, "git ls-tree %s exited %d: %r" % (BASE_COMMIT, ls.returncode, ls.stderr[-300:])
     names = sorted(n for n in ls.stdout.split("\n") if n.startswith("test_") and n.endswith(".py"))
-    base, now = {}, {}
+    base, now, retire = {}, {}, None
     for n in names:
         sp = subprocess.run([git, "-C", HERE, "show", "%s:./%s" % (BASE_COMMIT, n)], capture_output=True, timeout=TIMEOUT)
         assert sp.returncode == 0, "git show %s:./%s exited %d: %r" % (BASE_COMMIT, n, sp.returncode, sp.stderr[-300:])
         base[n] = hashlib.sha256(sp.stdout).hexdigest()
         f = os.path.join(HERE, n)
         now[n] = hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.isfile(f) else None
-    return {"base": base, "now": now, "must": list(WORKFLOW_TESTS),
+        if n == RETIRE_FILE and now[n] is not None and now[n] != base[n]:
+            retire = retire_obs(sp.stdout, open(f, "rb").read())
+    return {"base": base, "now": now, "retire": retire, "must": list(WORKFLOW_TESTS),
             "static": {"text": workflow_text_problems(pw), "ledger": workflow_ledger_problems(pw),
                        "node": node_check_text(pw, d, "workflow")}}
 
@@ -1776,7 +1901,14 @@ def J45j(X, final=True):
         if cur is None:
             p.p.append("45j: %s, a test file of the base commit, no longer stands in the scripts folder" % n)
         elif cur != base[n]:
-            p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
+            ret = X.get("retire") if n == RETIRE_FILE else None
+            if ret is None:
+                p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
+            else:  # the one retirement: a difference inside `RETIRE_FUNC` alone is allowed
+                if not (ret["found_base"] and ret["found_now"]):
+                    p.p.append("45j: %s differs from the base commit's and the retired function %s does not stand in both texts" % (n, RETIRE_FUNC))
+                for o in ret["outside"][:3]:
+                    p.p.append("45j: %s differs from the base commit's outside the retired function %s: %s" % (n, RETIRE_FUNC, o))
     st = X["static"]
     for k, fn in (("text", "workflow_text_problems"), ("ledger", "workflow_ledger_problems")):
         if st[k]:
@@ -1916,9 +2048,15 @@ PW_MUTANTS = {
     "meta_phases_from_args": ([["replace", META_CLOSE, "  ].concat(args && args.qa ? [{ title: 'Extra', detail: 'x' }] : []),\n}\n\n// ---- inputs"]], ("45i",)),
     "meta_without_new_titles": ([["replace", QA_META_ENTRIES, ""]], ("45i",)),
     "base_title_edited": ([["replace", "{ title: 'Spec inspection', detail:", "{ title: 'Spec inspections', detail:"]], ("45i",)),
+    # the claim says any of the seven: the last base entry, the one a three-entry reading would miss
+    "base_title_edited_last": ([["replace", "{ title: 'Codebase', detail:", "{ title: 'Codebase run', detail:"]], ("45i",)),
+    "base_detail_edited_middle": ([["replace", "{ title: 'Infra proof', detail: 'only with the infra arg:", "{ title: 'Infra proof', detail: 'only with the infra arg (edited):"]], ("45i",)),
     "unguarded_line_without_qa": ([["insert_after", "const AUTHOR = A.author_model", "const NOTE = 1"]], ("45k",)),
     # one change only the Truth rows of 45h see, and one that mentions qa so 45k lets it pass
     "truth_call_changed_under_qa_test": ([["replace", "gate_scripts_dir: S,", "gate_scripts_dir: S + (HAS_QA ? '' : '/'),"]], ("45h",)),
+    # claim 45h names the rows that pass infra, codebase or build_page: a change only they see (the groups ic and bd)
+    "infra_label_changed": ([["replace", "'infra-proof:drive'", "'infra-proof:drives'"]], ("45h",)),
+    "build_page_label_changed": ([["replace", "relay('build-page', `python3 -I", "relay('build-pages', `python3 -I"]], ("45h",)),
 }
 
 
@@ -2705,7 +2843,9 @@ MUT45 = ["owner_list null added to returned", "one word added to the spec-inspec
          "a log line qa: off", "qa validation run on an absent value and throwing",
          "four qa entries added as not_run when qa stands absent", "qa relay call made before its guard",
          "meta.phases built from args", "meta.phases without the four titles", "a base title edited",
-         "unguarded added line with no qa text", "one existing test file edited"]
+         "unguarded added line with no qa text", "one existing test file edited",
+         "a line of test_build_dashboard_workflow.py outside the retired function edited",
+         "the retired function removed from test_build_dashboard_workflow.py"]
 STEP45 = (("spec", "Spec", "model-c"), ("spec-inspection", "Spec inspection", "opus"), ("dashboard-probe", "Dashboard match", "model-c"),
           ("dashboard-answer", "Dashboard match", "model-c"), ("dashboard-read", "Dashboard match", "opus"))
 W45 = {"a": (None, 5), "b": ("spec", 1), "c": (None, 3), "d": (None, 5), "e": ("spec", 1), "f": ("spec-inspection", 4), "g": ("dashboard-match", 5)}
@@ -2837,7 +2977,9 @@ def r45h():
 
 
 BASE_META = [{"title": "Spec", "detail": "Check the spec against the design."}, {"title": "Spec inspection", "detail": "A second reader inspects the spec."},
-             {"title": "Dashboard match", "detail": "Match the dashboard formulas to the spec."}, {"title": "Truth", "detail": "Gate the truth rows."}]
+             {"title": "Dashboard lint", "detail": "Lint the page copy and the design docs."},
+             {"title": "Dashboard match", "detail": "Match the dashboard formulas to the spec."}, {"title": "Truth", "detail": "Gate the truth rows."},
+             {"title": "Infra proof", "detail": "Prove the runner's proofs one by one."}, {"title": "Codebase", "detail": "Run the handoff tests on the gated commit."}]
 NEW_META = [{"title": "QA checks", "detail": "Lint the check file."}, {"title": "QA checks inspection", "detail": "Inspect the checks."},
             {"title": "Staging", "detail": "Run the checks on the staging build."}, {"title": "Mike test", "detail": "The owner picks pass or fail."}]
 
@@ -2851,23 +2993,31 @@ def r45i():
     def retitle(n):
         n["phases"][0] = dict(n["phases"][0], title="Spec check")
 
+    def retitle_last(n):
+        n["phases"][6] = dict(n["phases"][6], title="Codebase run")
+
+    def redetail_mid(n):
+        n["phases"][5] = dict(n["phases"][5], detail="Prove the runner's proofs, edited.")
+
     def blank_detail(n):
-        n["phases"][5] = dict(n["phases"][5], detail="  ")
+        n["phases"][8] = dict(n["phases"][8], detail="  ")
 
     def dup(n):
-        n["phases"][6] = dict(n["phases"][6], title="Spec")
+        n["phases"][9] = dict(n["phases"][9], title="Codebase")
 
     return row("45i", {"base": copy.deepcopy(BASE_META), "now": {"phases": BASE_META + NEW_META, "same": True}}, [
         ("meta.phases built from args", "did not evaluate in an empty context", lambda X: X.update(now={"error": "ReferenceError: args is not defined"})),
-        ("meta.phases without the four titles", "holds 4 entries", now(lambda n: n.update(phases=list(BASE_META)))),
+        ("meta.phases without the four titles", "holds 7 entries", now(lambda n: n.update(phases=list(BASE_META)))),
         ("a base title edited", "base phase 0 title differs", now(retitle)),
+        ("a base title edited", "base phase 6 title differs", now(retitle_last)),
+        ("a base title edited", "base phase 5 detail differs", now(redetail_mid)),
         ("added phase with a blank detail", "blank or missing detail", now(blank_detail)),
         ("added title repeating another", "do not differ", now(dup)),
         ("meta literal giving another value on the second read", "second evaluation", now(lambda n: n.update(same=False))),
     ])
 
 
-T45J = ["test_part_%02d.py" % i for i in range(BASE_TESTS_N - len(WORKFLOW_TESTS))] + list(WORKFLOW_TESTS)
+T45J = ["test_part_%02d.py" % i for i in range(BASE_TESTS_N - len(WORKFLOW_TESTS) - 1)] + list(WORKFLOW_TESTS) + [RETIRE_FILE]
 
 
 def r45j():
@@ -2884,15 +3034,41 @@ def r45j():
     def static(k, v):
         return lambda X: X["static"].update({k: v})
 
+    def retired_only(X):  # the allowed difference: the retirement inside its one function
+        X["now"][RETIRE_FILE] = K.sha("the retired body")
+        X["retire"] = {"found_base": True, "found_now": True, "outside": []}
+
+    def outside(X):
+        retired_only(X)
+        X["retire"]["outside"] = ["replace of base lines 40-41, working lines 40-41"]
+
+    def func_gone(X):
+        retired_only(X)
+        X["retire"].update(found_now=False)
+
+    def file_edited_no_retire(X):  # a changed file whose diff reads as none: the digest differs, nothing says where
+        X["now"][RETIRE_FILE] = K.sha("an edit with no diff read")
+
     base = {n: K.sha("the base of " + n) for n in T45J}
-    return row("45j", {"base": base, "now": dict(base), "must": list(WORKFLOW_TESTS), "static": {"text": [], "ledger": [], "node": True}}, [
+    good = row("45j", {"base": base, "now": dict(base), "retire": None, "must": list(WORKFLOW_TESTS),
+                       "static": {"text": [], "ledger": [], "node": True}}, [])
+    # a second green observation: the retirement edit alone (the exception reads green, so it cannot be a blanket pass)
+    X2 = copy.deepcopy(good["good"][0]["obs"])
+    retired_only(X2)
+    good["good"].append({"obs": X2})
+    bad = row("45j", {"base": base, "now": dict(base), "retire": None, "must": list(WORKFLOW_TESTS), "static": {"text": [], "ledger": [], "node": True}}, [
         ("one existing test file edited", "differs from the base commit's", edit),
         ("one existing test file removed", "no longer stands", gone),
         ("rule that covers no workflow test", "the base table lacks", lacks),
         ("a static workflow rule broken", "workflow_text_problems names", static("text", ["line 3: a forbidden call"])),
         ("a ledger rule of the workflow broken", "workflow_ledger_problems names", static("ledger", ["the workflow writes a row itself"])),
         ("syntax error in PW", "node --check does not pass", static("node", False)),
+        ("a line of test_build_dashboard_workflow.py outside the retired function edited", "outside the retired function", outside),
+        ("the retired function removed from test_build_dashboard_workflow.py", "does not stand in both texts", func_gone),
+        ("one existing test file edited", "differs from the base commit's", file_edited_no_retire),
     ])
+    good["bad"] = bad["bad"]
+    return good
 
 
 def r45k():
@@ -2916,7 +3092,7 @@ def r45k():
 
 
 # =====================================================================================================================
-# The stored scenarios (fixtures/known-bad/C-STAGE-NN.workflow-b.json), the live rows and the offline checks
+# The stored scenarios (fixtures/known-bad/<claim id>.workflow-b.json), the live rows and the offline checks
 # =====================================================================================================================
 SCEN = {
     "C-STAGE-42": P.scen("C-STAGE-42", LANE, MUT42, [r42a(), r42b(), r42c(), r42d(), r42e(), r42f()]),
@@ -3079,8 +3255,8 @@ def test_c_stage_44h_a_lint_red_file_never_reads_as_no_file(tmp_path):
 
 # ---- C-STAGE-45: the live rows on the real workflow (green today but 45i) -----------------------------------------------
 def test_c_stage_45_the_base_text_equals_the_digest_and_the_length_the_claims_name():
-    """@claim C-STAGE-45 PW0, read with `git show 5e53a53:./pipeline.workflow.js`, hashes to the claims' digest and
-    holds 272 lines; a git failure or a digest drift reads red (base_pw0 asserts both)."""
+    """@claim C-STAGE-45 PW0, read with `git show 5271499:./pipeline.workflow.js`, hashes to the claims' digest and
+    holds 480 lines; a git failure or a digest drift reads red (base_pw0 asserts both)."""
     assert hashlib.sha256(base_pw0().encode("utf-8")).hexdigest() == BASE_DIGEST
     with open(K.CLAIMS_DOC, encoding="utf-8") as fp:
         doc = fp.read()
@@ -3101,10 +3277,10 @@ def test_c_stage_45h_every_other_existing_workflow_row_gives_the_base_record(w45
     row_holds(w45, "45h")
 
 
-def test_c_stage_45i_meta_phases_holds_the_four_base_entries_plus_four_new_ones(w45):
-    """@claim C-STAGE-45 row 45i: PW's `meta` literal evaluates in an empty vm context (no free variable) to eight
-    `phases`; the first four equal PW0's on title and detail; the other four hold a non-blank title and detail; the
-    eight titles differ; a second evaluation gives the same value."""
+def test_c_stage_45i_meta_phases_holds_the_seven_base_entries_plus_four_new_ones(w45):
+    """@claim C-STAGE-45 row 45i: PW's `meta` literal evaluates in an empty vm context (no free variable) to eleven
+    `phases`; the first seven equal PW0's on title and detail; the other four hold a non-blank title and detail; the
+    eleven titles differ; a second evaluation gives the same value."""
     row_holds(w45, "45i")
 
 
@@ -3142,10 +3318,14 @@ MUTANT_WHY = {
     "not_run_entries_when_absent": "returned.phases differs",
     "qa_relay_before_guard": "PW makes",
     "meta_phases_from_args": "did not evaluate in an empty context",
-    "meta_without_new_titles": "holds 4 entries",
+    "meta_without_new_titles": "holds 7 entries",
     "base_title_edited": "base phase 1 title differs",
+    "base_title_edited_last": "base phase 6 title differs",
+    "base_detail_edited_middle": "base phase 5 detail differs",
     "unguarded_line_without_qa": "under no branch that tests for qa",
     "truth_call_changed_under_qa_test": "workflow_calls differs",
+    "infra_label_changed": "ic C-",
+    "build_page_label_changed": "bd bd/",
 }
 
 

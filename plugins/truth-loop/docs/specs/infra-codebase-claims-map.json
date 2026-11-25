@@ -1,0 +1,267 @@
+{
+  "claims": {
+    "C-CODE-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-01.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "CG's CLI and its refusal order"
+    },
+    "C-CODE-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-02.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "The steps run in a fixed order, and the report says which one failed"
+    },
+    "C-CODE-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-03.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "The proof read comes first, before resume, and a stale proof makes the green red"
+    },
+    "C-CODE-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-04.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "The re-hash: CH on the merged bytes, before any test runs"
+    },
+    "C-CODE-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-05.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "The commit under gate: clean, descended from the tests, never merged by the phase"
+    },
+    "C-CODE-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-06.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "Every handoff test id reads green, by script, on the gated commit"
+    },
+    "C-CODE-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-07.codebase-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py"
+      ],
+      "title": "The row's inputs, one row per change, and resume"
+    },
+    "C-CODE-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-08.ledger-pill.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py"
+      ],
+      "title": "`pills` reads stage `codebase`"
+    },
+    "C-CODE-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-09.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "A bad `codebase` arg throws before any agent, phase or log call"
+    },
+    "C-CODE-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-10.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "The optional build branch: one fast-forward adopt between the probe and the drive"
+    },
+    "C-CODE-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-11.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "The codebase phase in PW: probe, drive, and the void rule"
+    },
+    "C-CODE-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-CODE-12.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "The order spec \u2192 truth \u2192 infra-proof \u2192 codebase, and the stop rule"
+    },
+    "C-INFRA-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-01.gate-flag.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py"
+      ],
+      "title": "GP without `--checker-name` is byte for byte GP\u2080"
+    },
+    "C-INFRA-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-02.gate-flag.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py"
+      ],
+      "title": "The flag on an `infra:` checker run names the row"
+    },
+    "C-INFRA-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-03.gate-flag.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py"
+      ],
+      "title": "Misuse of `--checker-name` refuses and writes nothing"
+    },
+    "C-INFRA-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-04.config-adapter.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py"
+      ],
+      "title": "The optional `adapter` key joins the runner's hashed files"
+    },
+    "C-INFRA-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-05.config-adapter.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py"
+      ],
+      "title": "PC on a config without the key is byte for byte PC\u2080"
+    },
+    "C-INFRA-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-06.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "IG's CLI, its helper calls and its refusal order"
+    },
+    "C-INFRA-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-07.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "Runner selection, and a phase with nothing to prove"
+    },
+    "C-INFRA-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-08.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "Resume per proof, in config order, stop at the first fail"
+    },
+    "C-INFRA-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-09.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "Each proof row, read back and hash-checked"
+    },
+    "C-INFRA-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-10.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "The canary call, through GP, with no shell"
+    },
+    "C-INFRA-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-11.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "`--resume-only` writes nothing and calls nothing"
+    },
+    "C-INFRA-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-12.infra-script.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py"
+      ],
+      "title": "The IG answer cannot lie"
+    },
+    "C-INFRA-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-13.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "A bad `infra` arg throws before any agent, phase or log call"
+    },
+    "C-INFRA-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-14.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "The infra phase in PW: probe, then drive, void answers stop"
+    },
+    "C-INFRA-15": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-INFRA-15.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py"
+      ],
+      "title": "With neither new arg, the W-stub record equals PW\u2080's in every mode"
+    }
+  },
+  "hash": "50c990b033fcf017d3cdbb9a70a2b19635ec8b293c2cd1ee19e8e587c0baa2aa",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-(?:INFRA|CODE)-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 27,
+      "claims_with_tests": 27,
+      "known_bad": 27,
+      "source_pins": 11,
+      "table_row_definitions": 0,
+      "test_files": 6
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "50c990b033fcf017d3cdbb9a70a2b19635ec8b293c2cd1ee19e8e587c0baa2aa",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/infra-codebase-claims.md",
+      "sha256": "5064042565c7f1217cbf6ad836a8583fca0c4c3998d52e8d31ff14b5c2e73549"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py": [
+      "C-CODE-01",
+      "C-CODE-02",
+      "C-CODE-03",
+      "C-CODE-04",
+      "C-CODE-05",
+      "C-CODE-06",
+      "C-CODE-07"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py": [
+      "C-INFRA-01",
+      "C-INFRA-02",
+      "C-INFRA-03"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_infra_codebase_workflow.py": [
+      "C-CODE-09",
+      "C-CODE-10",
+      "C-CODE-11",
+      "C-CODE-12",
+      "C-INFRA-13",
+      "C-INFRA-14",
+      "C-INFRA-15"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py": [
+      "C-INFRA-06",
+      "C-INFRA-07",
+      "C-INFRA-08",
+      "C-INFRA-09",
+      "C-INFRA-10",
+      "C-INFRA-11",
+      "C-INFRA-12"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py": [
+      "C-CODE-08"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py": [
+      "C-INFRA-04",
+      "C-INFRA-05"
+    ]
+  }
+}

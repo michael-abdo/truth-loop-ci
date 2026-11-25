@@ -1,0 +1,349 @@
+{
+ "claim": "C-DASH-18",
+ "cases": [
+  {
+   "name": "a_no_op_moved_the_mtime",
+   "bad": {
+    "exit": 0,
+    "printed_changed": false,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": false,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "b_change_in_place_same_inode",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "c_mode_640_became_644",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 420,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "d_tmp_file_left_beside_the_page",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html",
+      "build-dashboard.html.tmp"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "e_leading_bom_dropped",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "\u00ef\u00bb\u00bf<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "\u00ef\u00bb\u00bf<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "\u00ef\u00bb\u00bf<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "f_second_write_says_changed_true",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": false,
+    "before": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": false,
+    "refusal_ok": false,
+    "before": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>before</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  },
+  {
+   "name": "g_invalid_byte_replaced_by_u_fffd",
+   "bad": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": true,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>be\u00fffore</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>be\u00ef\u00bf\u00bdfore</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   },
+   "good": {
+    "exit": 0,
+    "printed_changed": true,
+    "refusal_ok": true,
+    "before": {
+     "ino": 11,
+     "mode": 416,
+     "mtime_ns": 1000000000000000000,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>be\u00fffore</p>\n<!-- build-dashboard:data:begin -->\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    },
+    "after": {
+     "ino": 12,
+     "mode": 416,
+     "mtime_ns": 1795000000123456789,
+     "bytes": "<!doctype html>\n<title>acme</title>\n<p>be\u00fffore</p>\n<!-- build-dashboard:data:begin -->\n<script type=\"application/json\" id=\"build-data\">{\"ledger_time\":\"2026-01-01T00:00:00\",\"other_rows\":[],\"schema\":\"truth-build-dashboard/1\",\"slugs\":[{\"slug\":\"a\"}]}</script>\n<!-- build-dashboard:data:end -->\n<p>after</p>\n",
+     "listing": [
+      "build-dashboard.html"
+     ]
+    }
+   }
+  }
+ ]
+}

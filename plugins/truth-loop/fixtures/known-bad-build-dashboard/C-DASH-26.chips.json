@@ -1,0 +1,435 @@
+{
+ "cases": [
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "spec_check.py",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "a_checker_spec_check",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": null,
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "b_checker_inspection_no_model",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "   ",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "c_model_spaces",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "\u3000",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "d_model_ideographic_space",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": 5,
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "e_model_number",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "Inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "opus",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "f_checker_capital_i",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "red",
+    "reason": null,
+    "state": "failed",
+    "text": "failed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": null,
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "fail"
+    }
+   ],
+   "name": "g_failed_row_no_model",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/review",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "x",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": null,
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "review",
+     "status": "pass"
+    }
+   ],
+   "name": "h_review_row_wrong_checker",
+   "stage": "review",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "amber",
+    "reason": "open findings 1",
+    "state": "stale",
+    "text": "stale: open findings 1"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "x",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": null,
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    },
+    {
+     "at": "2026-11-20T10:00:01",
+     "closed_by": null,
+     "gate_id": 1,
+     "id": 1,
+     "op": "item",
+     "slug": "acme-a",
+     "status": "open",
+     "text": "finding on spec-inspection"
+    }
+   ],
+   "name": "i_open_item_and_wrong_checker",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  },
+  {
+   "bad": {
+    "color": "amber",
+    "reason": "not an inspection row",
+    "state": "stale",
+    "text": "stale: not an inspection row"
+   },
+   "bad_ledger_time": null,
+   "bad_outcome": null,
+   "cell": "acme-a/spec-inspection",
+   "fs": {
+    "a.md": {
+     "file": "content of a.md\n"
+    }
+   },
+   "good": {
+    "color": "green",
+    "reason": null,
+    "state": "passed",
+    "text": "passed"
+   },
+   "ledger": [
+    {
+     "at": "2026-11-20T10:00:00",
+     "checker": "inspection",
+     "id": 1,
+     "input_hash": "29eaa973ff8e5fc8d1c4cbedad4f8ab745546eb8db634d0f2792f70a869b997f",
+     "inputs": "[{\"path\": \"a.md\", \"sha256\": \"1ac8804ee1b2abc202b4ddc5d629faa90a5dad76e9b2bca64916a26afd6479e5\"}]",
+     "model": "  opus  ",
+     "op": "gate",
+     "report": null,
+     "slug": "acme-a",
+     "stage": "spec-inspection",
+     "status": "pass"
+    }
+   ],
+   "name": "j_model_padded_with_spaces",
+   "stage": "spec-inspection",
+   "view": [
+    "acme-a"
+   ]
+  }
+ ],
+ "claim": "C-DASH-26"
+}

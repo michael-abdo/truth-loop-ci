@@ -93,6 +93,7 @@ CHECK_LABELS = ("claims-check", "claims-check-final", "claims-check-spec")  # TL
 FOUR = ("mutant", "input", "breaks", "kill_row")  # a survivor's four keys (the S-row, the facts file)
 SURVIVORS_THROW = "mutant(s) the review called equivalent tell the builds apart"  # TL0's survivors throw
 COUNT_LISTS = ("pairs", "patch_only", "out_only", "no_result")  # claims 0.1 COUNT_OK: V.lanes[k]'s four lists
+COUNT_CONTROLS = "controls"  # its fifth list: read when the lane has the key (an array of strings), else it counts 0
 ABSENT = object()
 OPTS_PHASE_ANCHOR = "phase: currentPhase, prompt: text,"  # the C-stub's call record, where opts.phase joins it
 OPTS_PHASE_JS = "phase: currentPhase, opts_phase: o.phase ?? null, prompt: text,"
@@ -368,7 +369,9 @@ def count_read(a, lanes):
         if k in v["lanes"]:
             got = v["lanes"][k]
             if not (isinstance(got, dict) and all(isinstance(got.get(f), list)
-                                                  and all(isinstance(s, str) for s in got[f]) for f in COUNT_LISTS)):
+                                                  and all(isinstance(s, str) for s in got[f]) for f in COUNT_LISTS)
+                    and (COUNT_CONTROLS not in got or (isinstance(got[COUNT_CONTROLS], list)
+                                                       and all(isinstance(s, str) for s in got[COUNT_CONTROLS])))):
                 return None, "report unreadable"
     return v["lanes"], None
 
@@ -399,7 +402,7 @@ def lane_reasons(k, eq, r_round, lanes_v, what):
         out.append(f"saved runs not counted ({what})")
     else:
         got = lanes_v[k] if k in lanes_v else None
-        pairs = len(got["pairs"]) if got else 0
+        pairs = len(got["pairs"]) + len(got.get(COUNT_CONTROLS, [])) if got else 0  # pairs_k = pairs + controls
         m = sum(len(got[f]) for f in ("patch_only", "out_only", "no_result")) if got else 0
         if possible and pairs != r:
             out.append(f"{pairs} saved runs counted, {int(r)} reported run")
@@ -892,6 +895,7 @@ function jCount(a) {
   if (!jObj(V) || V.ok !== true || !jObj(V.lanes)) return { bad: 'report unreadable' }
   for (const k of JLANES) {
     if (jOwn(V.lanes, k) && !(jObj(V.lanes[k]) && ['pairs', 'patch_only', 'out_only', 'no_result'].every((f) => jStrs(V.lanes[k][f])))) return { bad: 'report unreadable' }
+    if (jOwn(V.lanes, k) && jOwn(V.lanes[k], 'controls') && !jStrs(V.lanes[k].controls)) return { bad: 'report unreadable' }
   }
   return { lanes: V.lanes }
 }
@@ -915,7 +919,7 @@ function jLaneSurvivors(eq, a) {
     if (cnt.bad) why.push(`saved runs not counted (${cnt.bad})`)
     else {
       const L = jOwn(cnt.lanes, k) ? cnt.lanes[k] : null
-      const pairs = L ? L.pairs.length : 0
+      const pairs = L ? L.pairs.length + (jOwn(L, 'controls') ? L.controls.length : 0) : 0
       const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0
       if (possible && pairs !== r) why.push(`${pairs} saved runs counted, ${r} reported run`)
       if (m > 0) why.push(`${m} saved faults without a complete run`)

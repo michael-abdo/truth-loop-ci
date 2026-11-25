@@ -152,7 +152,7 @@ class Ledger:
         return {"skip": True, "reason": "latest gate passed on these inputs", "input_hash": digest, "gate_id": g["id"]}
 
     def pills(self, slug=None, element=None):
-        """Derived only: verified = a passed ship gate for the slug; validated = latest signoff says yes."""
+        """Derived only: verified = a passed codebase gate for the slug; validated = latest signoff says yes."""
         q = "SELECT DISTINCT from_id FROM link WHERE from_kind='element'" + (" AND slug=?" if slug else "")
         elements = [r[0] for r in self.db.execute(q, (slug,) if slug else ()).fetchall()]
         if element:
@@ -161,9 +161,9 @@ class Ledger:
         for e in elements:
             s = self.db.execute("SELECT slug FROM link WHERE from_kind='element' AND from_id=? LIMIT 1", (e,)).fetchone()
             es = s[0] if s else slug
-            ship = self.db.execute("SELECT status FROM gate WHERE slug=? AND stage='ship' ORDER BY id DESC LIMIT 1", (es,)).fetchone()
+            cb = self.db.execute("SELECT status FROM gate WHERE slug=? AND stage='codebase' ORDER BY id DESC LIMIT 1", (es,)).fetchone()
             so = self.db.execute("SELECT verdict, owner FROM signoff WHERE element_id=? ORDER BY id DESC LIMIT 1", (e,)).fetchone()
-            out.append({"element": e, "slug": es, "verified": bool(ship and ship["status"] == "pass"), "validated": bool(so and so["verdict"] == "yes"), "owner": so["owner"] if so else None})
+            out.append({"element": e, "slug": es, "verified": bool(cb and cb["status"] == "pass"), "validated": bool(so and so["verdict"] == "yes"), "owner": so["owner"] if so else None})
         return out
 
     def orphans(self, slug=None):

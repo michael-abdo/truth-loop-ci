@@ -1,0 +1,1260 @@
+{
+  "claim": "C-CODE-08",
+  "lane": "ledger-pill",
+  "doc": "docs/specs/infra-codebase-claims.md",
+  "why": "pills(slug, element) derives verified from the gate row with the highest id among rows with the element's slug and stage exactly codebase; element, slug, validated, owner and the CLI shape keep the base rule (formal: pills(LG, W) = pills(LG0, W') with codebase written as ship and ship as ship-old). The base reads stage ship (ledger.py line 164).",
+  "base": {
+    "commit": "a142b02",
+    "dir": "plugins/truth-loop/skills/pipeline/scripts",
+    "files": {
+      "gate_phase.py": {
+        "lines": 812,
+        "sha256": "a1f2f8f885492925ac56391cbb3a5fdd27287c29ebcebae610bda6a956360f42"
+      },
+      "pipeline_config.py": {
+        "lines": 634,
+        "sha256": "ed84a37e45616b5fdc9557c41e85f29cc6cbf42ac86ef211cf533e1b0c3791b6"
+      },
+      "ledger.py": {
+        "lines": 265,
+        "sha256": "99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70"
+      }
+    }
+  },
+  "link": {
+    "slug": "s",
+    "from": "element:E-1",
+    "to": "requirement:R-1"
+  },
+  "checker": "acme-check",
+  "mirror": {
+    "codebase": "ship",
+    "ship": "ship-old"
+  },
+  "reads": [
+    {
+      "slug": "s",
+      "element": null
+    },
+    {
+      "slug": null,
+      "element": null
+    },
+    {
+      "slug": null,
+      "element": "E-1"
+    },
+    {
+      "slug": "s",
+      "element": "E-1"
+    }
+  ],
+  "cases": {
+    "08a": {
+      "setup": "codebase pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08b": {
+      "setup": "codebase pass, then codebase fail",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "codebase",
+          "fail"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08c": {
+      "setup": "codebase fail, then codebase pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "fail"
+        ],
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08d": {
+      "setup": "ship pass only (a hand-written row)",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "ship",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08e": {
+      "setup": "codebase pass under slug t only",
+      "writes": [
+        [
+          "gate",
+          "t",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08f": {
+      "setup": "none",
+      "writes": [],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": true,
+          "owner": null
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": "acme-owner"
+        }
+      ],
+      "today": "holds"
+    },
+    "08g": {
+      "setup": "codebase pass, plus signoff(s, E-1, acme-owner, D-1, yes)",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "signoff",
+          "s",
+          "E-1",
+          "acme-owner",
+          "D-1",
+          "yes"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": true,
+        "owner": "acme-owner"
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": true,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": true,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08h": {
+      "setup": "08a read through the CLI",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red",
+      "cli": [
+        [
+          "--repo",
+          "@REPO@",
+          "--slug",
+          "s",
+          "pills"
+        ],
+        [
+          "--repo",
+          "@REPO@",
+          "pills",
+          "--element",
+          "E-1"
+        ]
+      ]
+    },
+    "08i": {
+      "setup": "stage Codebase pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "Codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08j": {
+      "setup": "stage infra:runner-a pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "infra:runner-a",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08k": {
+      "setup": "codebase pass, then ship fail, infra:runner-a fail, Codebase fail",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "ship",
+          "fail"
+        ],
+        [
+          "gate",
+          "s",
+          "infra:runner-a",
+          "fail"
+        ],
+        [
+          "gate",
+          "s",
+          "Codebase",
+          "fail"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08l": {
+      "setup": "codebase fail, then ship pass, infra:runner-a pass, Codebase pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "fail"
+        ],
+        [
+          "gate",
+          "s",
+          "ship",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "infra:runner-a",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "Codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08m": {
+      "setup": "stages codebase-old, precodebase and codebase:A pass",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase-old",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "precodebase",
+          "pass"
+        ],
+        [
+          "gate",
+          "s",
+          "codebase:A",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08n": {
+      "setup": "codebase pass, signoff yes by acme-owner, then signoff no by acme-other",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "signoff",
+          "s",
+          "E-1",
+          "acme-owner",
+          "D-1",
+          "yes"
+        ],
+        [
+          "signoff",
+          "s",
+          "E-1",
+          "acme-other",
+          "D-2",
+          "no"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": "acme-other"
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": "acme-other"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": true,
+          "owner": "acme-other"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": "acme-owner"
+        }
+      ],
+      "today": "red"
+    },
+    "08o": {
+      "setup": "codebase pass, then a codebase line edited by hand to status PASS and replayed by rebuild",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate-edited",
+          "s",
+          "codebase",
+          "PASS"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08p": {
+      "setup": "codebase pass whose ledger line a hand edit stamps with a far-future at, replayed by rebuild, then a codebase fail",
+      "writes": [
+        [
+          "gate-at",
+          "s",
+          "codebase",
+          "pass",
+          "2999-12-31T23:59:59"
+        ],
+        [
+          "gate",
+          "s",
+          "codebase",
+          "fail"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08q": {
+      "setup": "codebase pass, then a codebase line edited by hand to status passed and replayed by rebuild",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate-edited",
+          "s",
+          "codebase",
+          "passed"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08r": {
+      "setup": "codebase pass, then a codebase line edited by hand to status 'pass ' (a trailing space) and replayed by rebuild",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "gate-edited",
+          "s",
+          "codebase",
+          "pass "
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08s": {
+      "setup": "codebase pass, plus a signoff (acme-owner, D-1, yes) on E-1 written under another slug t",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ],
+        [
+          "signoff",
+          "t",
+          "E-1",
+          "acme-owner",
+          "D-1",
+          "yes"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": true,
+        "validated": true,
+        "owner": "acme-owner"
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": false,
+          "validated": true,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": "acme-owner"
+        },
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": true,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    },
+    "08t": {
+      "setup": "E-1 linked under s, then linked again under t; a codebase pass under t only",
+      "writes": [
+        [
+          "link",
+          "t",
+          "element:E-1",
+          "claim:C-2"
+        ],
+        [
+          "gate",
+          "t",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "expect": {
+        "element": "E-1",
+        "slug": "s",
+        "verified": false,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-1",
+          "slug": "s",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "holds"
+    },
+    "08u": {
+      "setup": "codebase pass under s, read for E-9, an element with no link",
+      "writes": [
+        [
+          "gate",
+          "s",
+          "codebase",
+          "pass"
+        ]
+      ],
+      "reads": [
+        {
+          "slug": "s",
+          "element": "E-9"
+        }
+      ],
+      "expect": {
+        "element": "E-9",
+        "slug": "s",
+        "verified": true,
+        "validated": false,
+        "owner": null
+      },
+      "must_read_red": [
+        {
+          "element": "E-9",
+          "slug": "s",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        },
+        {
+          "element": "E-9",
+          "slug": null,
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ],
+      "today": "red"
+    }
+  },
+  "mutants": {
+    "read-left-at-ship": {
+      "why": "the read stays at stage ship, as the base reads it (line 164)",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1",
+          "with": "stage='ship' ORDER BY id DESC LIMIT 1"
+        }
+      ],
+      "rows": [
+        "08a",
+        "08c",
+        "08d",
+        "08g",
+        "08h",
+        "08k",
+        "08l",
+        "08n"
+      ],
+      "problem_contains": "key verified"
+    },
+    "any-stage-read": {
+      "why": "the latest gate row of any stage feeds verified",
+      "plant": [
+        {
+          "replace": "WHERE slug=? AND stage='codebase' ORDER BY id DESC LIMIT 1\", (es,)",
+          "with": "WHERE slug=? ORDER BY id DESC LIMIT 1\", (es,)"
+        }
+      ],
+      "rows": [
+        "08d",
+        "08i",
+        "08j",
+        "08k",
+        "08l",
+        "08m"
+      ],
+      "problem_contains": "key verified"
+    },
+    "slug-filter-dropped": {
+      "why": "the latest codebase row of any slug feeds verified",
+      "plant": [
+        {
+          "replace": "\"SELECT status FROM gate WHERE slug=? AND stage='codebase' ORDER BY id DESC LIMIT 1\", (es,)",
+          "with": "\"SELECT status FROM gate WHERE stage='codebase' ORDER BY id DESC LIMIT 1\", ()"
+        }
+      ],
+      "rows": [
+        "08e"
+      ],
+      "problem_contains": "key verified"
+    },
+    "stage-compared-without-case": {
+      "why": "stage Codebase counts as codebase",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1",
+          "with": "stage='codebase' COLLATE NOCASE ORDER BY id DESC LIMIT 1"
+        }
+      ],
+      "rows": [
+        "08i",
+        "08k",
+        "08l"
+      ],
+      "problem_contains": "key verified"
+    }
+  },
+  "test_only_mutants": {
+    "oldest-row-read": {
+      "why": "the lowest id wins instead of the highest",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1\", (es,)",
+          "with": "stage='codebase' ORDER BY id ASC LIMIT 1\", (es,)"
+        }
+      ],
+      "rows": [
+        "08b",
+        "08c",
+        "08o"
+      ],
+      "problem_contains": "key verified"
+    },
+    "fail-open-no-row": {
+      "why": "no codebase row reads verified true",
+      "plant": [
+        {
+          "replace": "\"verified\": bool(ship and ship[\"status\"] == \"pass\")",
+          "with": "\"verified\": bool(ship is None or ship[\"status\"] == \"pass\")"
+        }
+      ],
+      "rows": [
+        "08d",
+        "08e",
+        "08f",
+        "08i",
+        "08j",
+        "08m"
+      ],
+      "problem_contains": "key verified"
+    },
+    "owner-dropped": {
+      "why": "owner stops following the latest signoff (LG0's rule)",
+      "plant": [
+        {
+          "replace": "\"owner\": so[\"owner\"] if so else None",
+          "with": "\"owner\": None"
+        }
+      ],
+      "rows": [
+        "08g",
+        "08n"
+      ],
+      "problem_contains": "key owner"
+    },
+    "slug-taken-from-arg": {
+      "why": "es comes from the slug argument instead of the element's link (LG0's rule)",
+      "plant": [
+        {
+          "replace": "es = s[0] if s else slug",
+          "with": "es = slug"
+        }
+      ],
+      "rows": [
+        "08a",
+        "08b",
+        "08c",
+        "08d",
+        "08e",
+        "08f",
+        "08g",
+        "08h",
+        "08i",
+        "08j",
+        "08k",
+        "08l",
+        "08m",
+        "08n",
+        "08o"
+      ],
+      "problem_contains": "key slug"
+    },
+    "cli-key-renamed": {
+      "why": "the CLI object's key changes",
+      "plant": [
+        {
+          "replace": "out = {\"pills\": L.pills(n.slug, n.element)}",
+          "with": "out = {\"pill\": L.pills(n.slug, n.element)}"
+        }
+      ],
+      "rows": [
+        "08h"
+      ],
+      "problem_contains": "CLI"
+    },
+    "cli-prints-list": {
+      "why": "the CLI prints the bare list, not one object",
+      "plant": [
+        {
+          "replace": "out = {\"pills\": L.pills(n.slug, n.element)}",
+          "with": "out = L.pills(n.slug, n.element)"
+        }
+      ],
+      "rows": [
+        "08h"
+      ],
+      "problem_contains": "CLI"
+    },
+    "key-order-changed": {
+      "why": "the pill's keys come out in another order (same values): output no longer today's bytes",
+      "plant": [
+        {
+          "replace": "out.append({\"element\": e, \"slug\": es, ",
+          "with": "out.append({\"slug\": es, \"element\": e, "
+        }
+      ],
+      "rows": [
+        "08a",
+        "08h"
+      ],
+      "problem_contains": "key order"
+    },
+    "cli-output-sorted": {
+      "why": "the CLI prints its object with sorted keys: same parsed object, other bytes",
+      "plant": [
+        {
+          "replace": "print(json.dumps(out, default=str))",
+          "with": "print(json.dumps(out, default=str, sort_keys=True))"
+        }
+      ],
+      "rows": [
+        "08h"
+      ],
+      "problem_contains": "CLI mirror bytes"
+    },
+    "stage-prefix-match": {
+      "why": "any stage that starts with codebase feeds verified",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1",
+          "with": "stage GLOB 'codebase*' ORDER BY id DESC LIMIT 1"
+        }
+      ],
+      "rows": [
+        "08m"
+      ],
+      "problem_contains": "key verified"
+    },
+    "stage-suffix-match": {
+      "why": "any stage that ends with codebase feeds verified",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1",
+          "with": "stage GLOB '*codebase' ORDER BY id DESC LIMIT 1"
+        }
+      ],
+      "rows": [
+        "08m"
+      ],
+      "problem_contains": "key verified"
+    },
+    "other-stage-fail-demotes": {
+      "why": "a fail at any other stage of the slug turns verified false",
+      "plant": [
+        {
+          "replace": "\"verified\": bool(ship and ship[\"status\"] == \"pass\")",
+          "with": "\"verified\": bool(ship and ship[\"status\"] == \"pass\" and not self.db.execute(\"SELECT 1 FROM gate WHERE slug=? AND stage<>'codebase' AND status='fail'\", (es,)).fetchone())"
+        }
+      ],
+      "rows": [
+        "08k"
+      ],
+      "problem_contains": "key verified"
+    },
+    "legacy-ship-pass-counts": {
+      "why": "a ship pass also turns verified true, the legacy fallback open question 5 refuses",
+      "plant": [
+        {
+          "replace": "\"verified\": bool(ship and ship[\"status\"] == \"pass\")",
+          "with": "\"verified\": bool(ship and ship[\"status\"] == \"pass\" or self.db.execute(\"SELECT 1 FROM gate WHERE slug=? AND stage='ship' AND status='pass'\", (es,)).fetchone())"
+        }
+      ],
+      "rows": [
+        "08d",
+        "08l"
+      ],
+      "problem_contains": "key verified"
+    },
+    "signoff-oldest-read": {
+      "why": "validated and owner follow the first signoff, not the latest (LG0's rule)",
+      "plant": [
+        {
+          "replace": "SELECT verdict, owner FROM signoff WHERE element_id=? ORDER BY id DESC LIMIT 1",
+          "with": "SELECT verdict, owner FROM signoff WHERE element_id=? ORDER BY id ASC LIMIT 1"
+        }
+      ],
+      "rows": [
+        "08n"
+      ],
+      "problem_contains": "key validated"
+    },
+    "status-not-fail": {
+      "why": "any status but fail reads as a pass: a hand-edited PASS line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"] != \"fail\""
+        }
+      ],
+      "rows": [
+        "08o"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-case-folded": {
+      "why": "status compares without case: a hand-edited PASS line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"].lower() == \"pass\""
+        }
+      ],
+      "rows": [
+        "08o"
+      ],
+      "problem_contains": "key verified"
+    },
+    "latest-at-read": {
+      "why": "orders the gate rows by their at stamp instead of their id: an older row with a later stamp answers",
+      "plant": [
+        {
+          "replace": "stage='codebase' ORDER BY id DESC LIMIT 1\", (es,)",
+          "with": "stage='codebase' ORDER BY at DESC LIMIT 1\", (es,)"
+        }
+      ],
+      "rows": [
+        "08p"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-startswith-pass": {
+      "why": "any status that starts with pass reads as a pass: a hand-edited passed or 'pass ' line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"].startswith(\"pass\")"
+        }
+      ],
+      "rows": [
+        "08q",
+        "08r"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-stripped": {
+      "why": "the status compares after trimming spaces: a hand-edited 'pass ' line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"].strip() == \"pass\""
+        }
+      ],
+      "rows": [
+        "08r"
+      ],
+      "problem_contains": "key verified"
+    },
+    "status-pass-word-set": {
+      "why": "a set of pass words (pass, passed, ok) reads as a pass instead of the exact word: a hand-edited passed line turns verified true",
+      "plant": [
+        {
+          "replace": "ship[\"status\"] == \"pass\"",
+          "with": "ship[\"status\"] in (\"pass\", \"passed\", \"ok\")"
+        }
+      ],
+      "rows": [
+        "08q"
+      ],
+      "problem_contains": "key verified"
+    },
+    "signoff-slug-filter": {
+      "why": "the signoff read gains a slug filter: a signoff written under another slug no longer answers validated and owner (LG0's rule reads the latest signoff of the element whatever its slug)",
+      "plant": [
+        {
+          "replace": "\"SELECT verdict, owner FROM signoff WHERE element_id=? ORDER BY id DESC LIMIT 1\", (e,)",
+          "with": "\"SELECT verdict, owner FROM signoff WHERE element_id=? AND slug=? ORDER BY id DESC LIMIT 1\", (e, es)"
+        }
+      ],
+      "rows": [
+        "08s"
+      ],
+      "problem_contains": "key validated"
+    },
+    "link-read-last": {
+      "why": "the link read takes the element's last link, not its first (LG0's rule): a pass under the second link's slug turns verified true",
+      "plant": [
+        {
+          "replace": "\"SELECT slug FROM link WHERE from_kind='element' AND from_id=? LIMIT 1\"",
+          "with": "\"SELECT slug FROM link WHERE from_kind='element' AND from_id=? ORDER BY id DESC LIMIT 1\""
+        }
+      ],
+      "rows": [
+        "08t"
+      ],
+      "problem_contains": "key slug"
+    },
+    "unlinked-slug-none": {
+      "why": "an unlinked element gets no slug instead of the slug argument (LG0's rule)",
+      "plant": [
+        {
+          "replace": "es = s[0] if s else slug",
+          "with": "es = s[0] if s else None"
+        }
+      ],
+      "rows": [
+        "08u"
+      ],
+      "problem_contains": "key slug"
+    }
+  },
+  "live": {
+    "slug": "widget",
+    "tier": "A",
+    "modes": {
+      "canary": "yes",
+      "run": "all-pass",
+      "local": "all-pass"
+    },
+    "link": {
+      "from": "element:E-1",
+      "to": "requirement:R-1"
+    },
+    "before": {
+      "pills": [
+        {
+          "element": "E-1",
+          "slug": "widget",
+          "verified": false,
+          "validated": false,
+          "owner": null
+        }
+      ]
+    },
+    "after": {
+      "pills": [
+        {
+          "element": "E-1",
+          "slug": "widget",
+          "verified": true,
+          "validated": false,
+          "owner": null
+        }
+      ]
+    },
+    "today": "red: infra_gate.py and codebase_gate.py do not exist (T6, T7)"
+  }
+}

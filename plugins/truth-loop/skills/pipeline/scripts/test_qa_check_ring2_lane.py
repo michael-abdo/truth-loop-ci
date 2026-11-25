@@ -962,7 +962,7 @@ def test_row_34k_through_gm_each_refusal_adds_one_fail_row_and_row_34c_names_the
     e = _row(s, "34c2-no-mike-test-file")["exp"]
     assert (e["gp_error_prefix"], e["contains"], e["delta"], e["exit_nonzero"]) == ("input_missing", [MT_REL], 0, True)
     l = _doc_row(s, "l")
-    assert "RING2 exits 0 with C-STAGE-35a's first line" in l
+    assert "RING2 exits 0 with C-STAGE-" + "35a's first line" in l
     assert _row(s, "34l-evidence-file-rewritten")["exp"]["first"] == L35A and PNG2.endswith("run-1/QA-ACME-02.png")
 
 

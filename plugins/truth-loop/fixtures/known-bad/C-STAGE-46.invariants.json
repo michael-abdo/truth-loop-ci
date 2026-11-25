@@ -35,7 +35,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "ledger.py: disk bytes differ from 5e53a53"
+        "ledger.py: disk bytes differ from 5271499"
        ],
        "table_ok": true
       },
@@ -52,7 +52,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "gate_phase.py: disk bytes differ from 5e53a53"
+        "gate_phase.py: disk bytes differ from 5271499"
        ],
        "table_ok": true
       },
@@ -69,7 +69,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "pipeline_config.py: disk bytes differ from 5e53a53"
+        "pipeline_config.py: disk bytes differ from 5271499"
        ],
        "table_ok": true
       },
@@ -86,7 +86,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "spec_check.py: disk bytes differ from 5e53a53"
+        "spec_check.py: disk bytes differ from 5271499"
        ],
        "table_ok": true
       },
@@ -103,7 +103,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "dashboard.py: absent at 5e53a53 but present on disk"
+        "dashboard.py: absent at 5271499 but present on disk"
        ],
        "table_ok": true
       },
@@ -120,7 +120,7 @@
       "fields": {
        "accounted": true,
        "findings": [
-        "dashboard.py: disk bytes differ from 5e53a53"
+        "dashboard.py: disk bytes differ from 5271499"
        ],
        "table_ok": true
       },
@@ -1922,7 +1922,36 @@
       "err": "",
       "err_lines": 0,
       "fields": {
-       "matches": 1
+       "matches": 1,
+       "present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-missing-reads-as-zero-matches (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-empty-reads-as-zero-matches (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
       },
       "out": "",
       "out_bytes": 0,
@@ -1935,7 +1964,22 @@
       "err": "",
       "err_lines": 0,
       "fields": {
-       "matches": 1
+       "matches": 1,
+       "present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
       },
       "out": "",
       "out_bytes": 0,
@@ -1945,7 +1989,8 @@
    ],
    "exp": {
     "fields": {
-     "matches": 0
+     "matches": 0,
+     "present": true
     }
    },
    "good": [
@@ -1954,7 +1999,8 @@
       "err": "",
       "err_lines": 0,
       "fields": {
-       "matches": 0
+       "matches": 0,
+       "present": true
       },
       "out": "",
       "out_bytes": 0,

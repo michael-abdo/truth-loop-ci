@@ -1,0 +1,677 @@
+{
+ "claim": "C-INFRA-09",
+ "lane": "infra-script",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "Every row a proof writes is read back by its id and must match GP's answer, and both hashes must equal the first PC current_hash.",
+ "cases": {
+  "edit-during": {
+   "what": "the adapter edits a runner file while it runs: the row's hash differs from the first PC current_hash, so HASH_MISMATCH; a fresh PC read then sees the new row",
+   "setup": {
+    "adapter_mode": "edit-during"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "HASH_MISMATCH: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass",
+         "hash": "after"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fresh_pc": {
+      "verdicts": {
+       "red-canary": "pass",
+       "kill-shard": "missing"
+      }
+     }
+    }
+   ]
+  },
+  "edit-during-fail": {
+   "what": "the adapter edits a runner file and then fails: HASH_MISMATCH wins over PROOF_FAILED, the entry still shows status fail; a fresh PC read then sees the failed row at the new hash",
+   "setup": {
+    "adapter_mode": "edit-during-no-red"
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "HASH_MISMATCH: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "fail",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "fail",
+         "hash": "after"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "fresh_pc": {
+      "verdicts": {
+       "red-canary": "failed",
+       "kill-shard": "missing"
+      }
+     }
+    }
+   ]
+  },
+  "id-clash": {
+   "what": "a failed proof with two open items: the new row's id equals an item record's id that sits earlier in the jsonl; the read-back takes the gate row",
+   "setup": {
+    "seed": [
+     [
+      "red-canary",
+      "fail"
+     ]
+    ],
+    "items": [
+     "red-canary",
+     "red-canary"
+    ]
+   },
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "failed",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "missing",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-bogus-row-id": {
+   "what": "GP's row_id names no row: driver_void",
+   "tree": "gp:bogus-row-id",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-slug": {
+   "what": "GP's answer slug differs from the row's: driver_void",
+   "tree": "gp:slug",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-stage": {
+   "what": "GP's answer stage differs from the row's: driver_void",
+   "tree": "gp:stage",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-checker": {
+   "what": "GP's answer checker name differs from the row's: driver_void",
+   "tree": "gp:checker",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-status": {
+   "what": "GP's answer status differs from the row's: driver_void",
+   "tree": "gp:status",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "void-row-id-minus-1": {
+   "what": "the second proof's row_id points at the first proof's row: driver_void",
+   "tree": "gp:row-id-minus-1",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 2,
+       "error": "driver_void: kill-shard",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": "any",
+         "status": "any",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "hash-zero": {
+   "what": "GP's answer input_hash differs from the first PC current_hash: HASH_MISMATCH",
+   "tree": "gp:hash",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 1,
+       "error": "HASH_MISMATCH: red-canary",
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": null,
+         "status": null,
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "t6-rows-bo": {
+   "what": "each row reads back with the config slug, the stage, the proof name and the oracle hash",
+   "steps": [
+    {
+     "run": {
+      "args": [
+       "drive",
+       "--repo",
+       "@REPO@",
+       "--tier",
+       "A"
+      ],
+      "expect": {
+       "exit": 0,
+       "fields": {
+        "slug": "acme",
+        "stage": "infra:runner-a",
+        "runner": "runner-a",
+        "kind": "ci-hosted"
+       },
+       "proofs": [
+        {
+         "proof": "red-canary",
+         "vb": "unknown",
+         "row": 0,
+         "status": "pass",
+         "skipped": false
+        },
+        {
+         "proof": "kill-shard",
+         "vb": "unknown",
+         "row": 1,
+         "status": "pass",
+         "skipped": false
+        }
+       ],
+       "calls": [
+        "red-canary",
+        "kill-shard"
+       ],
+       "rows": [
+        {
+         "checker": "red-canary",
+         "status": "pass"
+        },
+        {
+         "checker": "kill-shard",
+         "status": "pass"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "mutants": {
+  "the hash check against the answer only": [
+   {
+    "name": "hash-answer-only",
+    "rows": [
+     "edit-during"
+    ]
+   }
+  ],
+  "the hash check against the row only": [
+   {
+    "name": "hash-row-only",
+    "rows": [
+     "hash-zero"
+    ]
+   }
+  ],
+  "the read-back skipped": [
+   {
+    "name": "no-read-back",
+    "rows": [
+     "void-bogus-row-id",
+     "void-status",
+     "void-row-id-minus-1"
+    ]
+   }
+  ],
+  "the slug taken from the feature slug": [
+   {
+    "name": "feature-slug",
+    "rows": [
+     "t6-rows-bo"
+    ]
+   }
+  ],
+  "the fail stop checked before the hash check": [
+   {
+    "name": "fail-before-hash",
+    "rows": [
+     "edit-during-fail"
+    ]
+   }
+  ],
+  "the read-back taking any record with the row's id (an item record wins over the gate row)": [
+   {
+    "name": "read-op-unchecked",
+    "rows": [
+     "id-clash"
+    ]
+   }
+  ]
+ }
+}

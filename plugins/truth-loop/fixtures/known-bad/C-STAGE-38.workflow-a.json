@@ -1137,7 +1137,8 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "other:docs/qa/acme-checks.toml",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
       "qc_row_input_files": [
        "other:docs/qa/acme-checks.toml",
        "SP"
@@ -1172,10 +1173,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "pass",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1205,7 +1207,8 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "pass",
-      "qc_row_first_input": "other:docs/qa/acme-checks.toml",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
       "qc_row_input_files": [
        "other:docs/qa/acme-checks.toml",
        "SP"
@@ -1214,6 +1217,65 @@
       "qc_row_model": null,
       "qc_row_status": "pass",
       "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "row-stores-both-check-files",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "row-stores-only-the-default-file",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
      }
     },
     {
@@ -1233,10 +1295,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1261,10 +1324,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "failx",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1289,10 +1353,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1317,10 +1382,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1329,7 +1395,7 @@
      }
     },
     {
-     "mutant": "auto:eq-qc_row_first_input",
+     "mutant": "auto:eq-qc_row_has_custom",
      "obs": {
       "delta_qa_checks": 1,
       "mike_test_error": "no-entry",
@@ -1345,10 +1411,40 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "CFx",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-qc_row_has_default",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,
@@ -1362,7 +1458,8 @@
      "n_gate_staging": 0,
      "n_staging_entries": 0,
      "qa_checks_status": "fail",
-     "qc_row_first_input": "CF",
+     "qc_row_has_custom": true,
+     "qc_row_has_default": false,
      "stopped_at": "qa-checks"
     }
    },
@@ -1383,10 +1480,11 @@
       "qa_checks_row_id": 10,
       "qa_checks_skipped": false,
       "qa_checks_status": "fail",
-      "qc_row_first_input": "CF",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
       "qc_row_input_files": [
-       "CF",
-       "SP"
+       "SP",
+       "CF"
       ],
       "qc_row_input_sha_ok": true,
       "qc_row_model": null,

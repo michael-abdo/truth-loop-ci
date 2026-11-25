@@ -5,6 +5,8 @@
 
 --config defaults to <repo>/.truth/pipeline.toml. Paths inside the config resolve against --repo.
 Claims: docs/specs/pipeline-config-claims.md (C-CFG-01..10). Tests: test_pipeline_config.py.
+The optional runner key `adapter` (one file path, any kind) joins the runner's hashed files; a config without it reads as before.
+Claims: docs/specs/infra-codebase-claims.md (C-INFRA-04, C-INFRA-05). Tests: test_pipeline_config_adapter.py.
 
 Stdout holds exactly one JSON object on every exit code; stderr is free text and never the verdict.
 Exit 0 = every mapping checked, none failed, none unknown, at least one mapping.
@@ -38,17 +40,17 @@ RANK = {"A": 0, "B": 1, "C": 2, "none": 3}
 TOP_KEYS = ("schema", "project", "tests", "runners", "gates")
 COMMON_KEYS = ("kind", "data", "proof")
 KIND_KEYS = {
-    "local": COMMON_KEYS,
-    "ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge"),
-    "self-hosted-ephemeral": COMMON_KEYS + ("workflow", "infra", "result_schema", "approvals"),
+    "local": COMMON_KEYS + ("adapter",),
+    "ci-hosted": COMMON_KEYS + ("workflow", "shards", "merge", "adapter"),
+    "self-hosted-ephemeral": COMMON_KEYS + ("workflow", "infra", "result_schema", "approvals", "adapter"),
 }
 KIND_REQUIRED = {
     "local": COMMON_KEYS,
     "ci-hosted": COMMON_KEYS + ("workflow",),
     "self-hosted-ephemeral": COMMON_KEYS + ("workflow", "infra", "result_schema", "approvals"),
 }
-UNION_KEYS = COMMON_KEYS + ("workflow", "shards", "merge", "infra", "result_schema", "approvals")
-PATH_KEYS = ("workflow", "shards", "merge", "infra", "result_schema")
+UNION_KEYS = COMMON_KEYS + ("workflow", "shards", "merge", "infra", "result_schema", "approvals", "adapter")
+PATH_KEYS = ("workflow", "shards", "merge", "infra", "result_schema", "adapter")
 EMPTY_COUNTS = {"gates": 0, "mappings": 0, "pass": 0, "advisory": 0, "fail": 0, "unknown": 0, "findings": 0}
 
 
@@ -387,9 +389,11 @@ def read_ledger(repo, jsonl):
 # ---- runner files, hash and proofs (C-CFG-05) --------------------------------------------------------
 def runner_files(repo, tbl, kind):
     """Returns (files, missing [(key, file)], complete). files = sorted unique relative paths."""
-    keys = ["workflow", "shards", "merge", "infra"]
+    keys = ["workflow", "shards", "merge", "infra", "adapter"]
     if kind == "ci-hosted":
-        keys = keys[:3]
+        keys = ["workflow", "shards", "merge", "adapter"]
+    elif kind == "local":
+        keys = ["adapter"]
     needed = {"ci-hosted": ("workflow",), "self-hosted-ephemeral": ("workflow", "infra")}.get(kind)
     complete = needed is not None
     files, missing = [], []
@@ -462,6 +466,12 @@ def evaluate_runner(repo, name, tbl, used_by, slug, gate_rows, item_rows, col):
     info = {"kind": kind, "data": tbl.get("data") if isinstance(tbl.get("data"), str) else None,
             "used_by": used_by, "files": [], "current_hash": None, "proofs": {}, "proven": None}
     if kind == "local":
+        if "adapter" in tbl:
+            info["files"], missing, _ = runner_files(repo, tbl, kind)
+            if used_by:
+                for key, fname in missing:
+                    col.add("RUNNER_FILE_MISSING", dotted(f"runners.{name}", key),
+                            f"{fname} does not exist or holds no regular file", (("runner", name),), runner=name, file=fname)
         return info
     files, missing, complete = runner_files(repo, tbl, kind)
     info["files"] = files

@@ -17,6 +17,13 @@ account, region, instance type, person or test command** from any one project.
   ```
   Exit 0 = clean. Exit 1 lists each leak as file:line:entry; fix it, never allow-list it.
   Exit 2 = nothing checked (missing deny list, zero entries, list inside the tree) and never passes.
+- **Lane commits in a multi-lane tests run** (each lane owns one test file) run only that lane's
+  own test file plus `agnostic_check.py`, not the full `skills` suite. The full suite runs once,
+  on the merged tests branch, before handoff and before any build. Every other commit runs the
+  full gate above.
+- **Relock pair** (a commit that changes locked bytes with their claims, then a handoff-only commit
+  that names it): both land through one `--no-ff` merge, and the full gate runs on the merge tree
+  before the merge commit. The first commit may read red on its side branch only.
 - The deny list names the forbidden words, so it lives **outside** the plugin, in the user's own
   config. Never add one to this tree (claim C-AGN-02 turns that red).
 - Claims `docs/specs/agnostic-claims.md` (C-AGN-01…03) · tests

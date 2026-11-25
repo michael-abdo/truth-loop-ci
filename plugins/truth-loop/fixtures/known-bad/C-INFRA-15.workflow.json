@@ -1,0 +1,143 @@
+{
+ "claim": "C-INFRA-15",
+ "lane": "workflow",
+ "doc": "docs/specs/infra-codebase-claims.md",
+ "why": "C-INFRA-15: with neither new arg, every scenario of every table the truth and gate-phase workflow tests read gives the record PW0 gives (calls, prompts, phases, options, schemas, logs, the return); the pair row shows the infra calls with the arg. Green today for the tables (the workflow is PW0), red for the pair.",
+ "cases": {
+  "15a_infra_present": {
+   "why": "the pair: with the infra arg, the infra-proof calls show after the base run's calls",
+   "today": "red",
+   "setup": {
+    "args_patch": {
+     "infra": {
+      "tier": "A"
+     }
+    }
+   },
+   "expect": {
+    "flow": {
+     "labels": [
+      "infra-proof:probe",
+      "infra-proof:drive"
+     ],
+     "titles": [
+      "Infra proof"
+     ],
+     "stopped_at": null
+    }
+   }
+  }
+ },
+ "mutants": [
+  {
+   "name": "the new phases never run",
+   "bf": false,
+   "why": "the infra arg changes nothing",
+   "plant": [
+    {
+     "replace": "const rest = async (t) => (t.stopped_at !== null || (!HAS_INFRA && !HAS_CODE) ? t : await newPhases())",
+     "with": "const rest = async (t) => t"
+    }
+   ],
+   "cases": [
+    "15a_infra_present"
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "file": "C-GATE-25.workflow",
+   "kind": "gate",
+   "suffix": ""
+  },
+  {
+   "file": "C-GATE-25.workflow.r4",
+   "kind": "gate",
+   "suffix": "_r4"
+  },
+  {
+   "file": "C-GATE-25.workflow.r5",
+   "kind": "gate",
+   "suffix": "_r5"
+  },
+  {
+   "file": "C-GATE-26.workflow",
+   "kind": "gate",
+   "suffix": ""
+  },
+  {
+   "file": "C-GATE-26.workflow.r4",
+   "kind": "gate",
+   "suffix": "_r4"
+  },
+  {
+   "file": "C-GATE-26.workflow.r5",
+   "kind": "gate",
+   "suffix": "_r5"
+  },
+  {
+   "file": "C-GATE-32",
+   "kind": "gate",
+   "suffix": "_r4"
+  },
+  {
+   "file": "C-GATE-32.r5",
+   "kind": "gate",
+   "suffix": "_r5"
+  },
+  {
+   "file": "C-TRUTH-21.workflow",
+   "kind": "truth",
+   "suffix": ""
+  },
+  {
+   "file": "C-TRUTH-22.workflow",
+   "kind": "truth",
+   "suffix": ""
+  },
+  {
+   "file": "C-TRUTH-23.workflow",
+   "kind": "truth",
+   "suffix": ""
+  },
+  {
+   "file": "C-TRUTH-25.workflow",
+   "kind": "truth",
+   "suffix": ""
+  },
+  {
+   "file": "C-TRUTH-27.workflow",
+   "kind": "truth",
+   "suffix": ""
+  },
+  {
+   "file": "C-TRUTH-28.workflow",
+   "kind": "truth",
+   "suffix": ""
+  }
+ ],
+ "table_mutants": [
+  {
+   "name": "RELAY_SCHEMA gains a key",
+   "bf": true,
+   "why": "every relay call's schema changes with no new arg",
+   "plant": [
+    {
+     "replace": "    resume: { type: 'object' }, error: { type: 'string' },",
+     "with": "    resume: { type: 'object' }, error: { type: 'string' }, phase: { type: 'string' },"
+    }
+   ]
+  },
+  {
+   "name": "four truth hits stop returning done(null) without infra",
+   "bf": true,
+   "why": "four truth hits drive the truth phases again with no new arg",
+   "plant": [
+    {
+     "replace": "  if (PH.every((ph) => hit[ph])) return done(null)",
+     "with": "  if (PH.every((ph) => hit[ph]) && (HAS_INFRA || HAS_CODE)) return done(null)"
+    }
+   ]
+  }
+ ]
+}

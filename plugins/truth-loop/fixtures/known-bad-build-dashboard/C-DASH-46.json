@@ -1,0 +1,242 @@
+{
+ "claim": "C-DASH-46",
+ "cases": [
+  {
+   "name": "a_https_link",
+   "expect": "loads",
+   "why": "a starter that holds <a href=\"https://acme.example/\">",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<h1>Build dashboard</h1>\n",
+     "replace": "<h1>Build dashboard</h1>\n<a href=\"https://acme.example/\">docs</a>\n",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "b_image_with_src",
+   "expect": "loads",
+   "why": "a starter that holds <img src=\"logo.png\">",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<h1>Build dashboard</h1>\n",
+     "replace": "<h1>Build dashboard</h1>\n<img src=\"logo.png\">\n",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "c_use_with_href",
+   "expect": "loads",
+   "why": "a starter that holds <use href=\"pictures.svg#flow\"/>",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<title>build pipeline: four rings, sixteen phases</title>\n",
+     "replace": "<title>build pipeline: four rings, sixteen phases</title>\n<use href=\"pictures.svg#flow\"/>\n",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "d_style_imports_a_file",
+   "expect": "loads",
+   "why": "a starter whose style holds @import \"base.css\";",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<style>\n",
+     "replace": "<style>\n@import \"base.css\";\n",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "e_url_with_two_slashes",
+   "expect": "loads",
+   "why": "a starter whose style holds background: url(//acme.example/x.png)",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "</style>",
+     "replace": ".x { background: url(//acme.example/x.png); }\n</style>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "f_font_family_without_generic",
+   "expect": "fonts",
+   "why": "a starter whose font-family reads \"Acme Sans\", Helvetica; with no generic family",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif;",
+     "replace": "font-family: \"Acme Sans\", Helvetica;",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "g_font_face_rule",
+   "expect": "fonts",
+   "why": "a starter that holds @font-face { font-family: Acme; }",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "</style>",
+     "replace": "@font-face { font-family: Acme; }\n</style>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "h_light_grey_below_4_5",
+   "expect": "contrast",
+   "why": "a starter whose light grey pair is #777777 on #ffffff (ratio 4.478)",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "--dash-grey-fg: #3d3d3d;",
+     "replace": "--dash-grey-fg: #777777;",
+     "count": 1
+    },
+    {
+     "find": "--dash-grey-bg: #ececec;",
+     "replace": "--dash-grey-bg: #ffffff;",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "i_dark_amber_at_4_4998",
+   "expect": "contrast",
+   "why": "a starter whose dark amber pair is #8a8940 on #1f1f1f (ratio 4.4998, which rounds to 4.50)",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "--dash-amber-fg: #f5d98a;",
+     "replace": "--dash-amber-fg: #8a8940;",
+     "count": 1
+    },
+    {
+     "find": "--dash-amber-bg: #3d2c05;",
+     "replace": "--dash-amber-bg: #1f1f1f;",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "j_red_bg_three_digits",
+   "expect": "tokens",
+   "why": "a starter whose --dash-red-bg is #fff, not # and six hex digits",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "--dash-red-bg: #fbe0e0;",
+     "replace": "--dash-red-bg: #fff;",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "k_no_dark_block",
+   "expect": "tokens",
+   "why": "a starter that holds its tokens under :root only, with no dark block",
+   "as": "starter",
+   "edits": [
+    {
+     "re": "@media \\(prefers-color-scheme: dark\\) \\{\\n  :root \\{\\n.*?\\n  \\}\\n\\}\\n",
+     "replace": "",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "l_dark_prelude_with_screen",
+   "expect": "tokens",
+   "why": "a starter whose dark prelude reads screen and (prefers-color-scheme: dark)",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "@media (prefers-color-scheme: dark) {",
+     "replace": "@media screen and (prefers-color-scheme: dark) {",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "m_rule_redeclares_red_fg",
+   "expect": "tokens",
+   "why": "a starter with a [data-status=red] rule that declares --dash-red-fg again",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "</style>",
+     "replace": "[data-status=red] { --dash-red-fg: #123456; }\n</style>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "n_chip_text_holds_the_repo_path",
+   "expect": "path",
+   "why": "a rendered page whose chip text holds the absolute path of R",
+   "as": "page",
+   "edits": [
+    {
+     "find": "<tbody id=\"slug-rows\"></tbody>",
+     "replace": "<tbody id=\"slug-rows\"><tr><th scope=\"row\">acme-one</th><td><span class=\"chip\" data-status=\"green\">@R@</span></td></tr></tbody>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "o_files_scanned_is_two",
+   "expect": "agnostic",
+   "why": "a stored run of agnostic_check.py that scanned two files, not three, because the starter held a NUL byte",
+   "runs": "run"
+  },
+  {
+   "name": "p_svg_with_xmlns",
+   "expect": "loads",
+   "why": "a starter whose svg start tag carries xmlns=\"http://www.w3.org/2000/svg\"",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<svg viewBox=\"0 0 940 340\" role=\"img\"",
+     "replace": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 940 340\" role=\"img\"",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "q_escaped_url_name",
+   "expect": "loads",
+   "why": "a starter whose style holds background: u\\72l(//acme.example/x.png), a url whose name a browser decodes from an escape",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "</style>",
+     "replace": ".x { background: u\\72l(//acme.example/x.png); }\n</style>",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "r_escaped_import",
+   "expect": "loads",
+   "why": "a starter whose style opens with @\\69mport \"base.css\";, an import rule whose name a browser decodes from an escape",
+   "as": "starter",
+   "edits": [
+    {
+     "find": "<style>\n",
+     "replace": "<style>\n@\\69mport \"base.css\";\n",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}
