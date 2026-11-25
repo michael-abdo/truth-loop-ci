@@ -1770,6 +1770,24 @@ def test_row_13c_range_past_the_end(repo):
             o, twin, what="row 13c")
 
 
+def test_row_13c_range_one_line_past_the_end(repo):
+    """@claim C-DDS-13 — row 13c: S-01#L1-11 in the design doc (S-01 holds ten lines, so the range ends one line
+    past the file's end) gives exit 1 and a finding range_past_end naming S-01; S-01#L1-10, the last valid
+    range, is the twin."""
+    repo.build(3)
+    path = repo.root / DESIGN_REL
+    original = path.read_bytes()
+    append_text(path, f"\nNote: {phrase()} (S-01#L1-11)\n")
+    o = sources_run(repo)
+    faults = judge_sources(o, {"rc": 1, "findings": [["range_past_end", "S-01"]]})
+    path.write_bytes(original)
+    append_text(path, f"\nNote: {phrase()} (S-01#L1-10)\n")
+    twin = sources_run(repo)
+    verdict(tag("a range one line past the end", faults)
+            + tag("twin with the last valid range", judge_sources(twin, {"rc": 0, "no_findings_at_all": True})),
+            o, twin, what="row 13c")
+
+
 def test_row_13d_duplicate_index_id(repo):
     """@claim C-DDS-13 — row 13d: a hand-appended copy of S-03's index line gives exit 1 and a finding duplicate_id
     naming S-03; the restored index is the twin."""
@@ -2011,6 +2029,36 @@ def test_row_14c_fresh_clone_fails_closed(repo):
     twin_rv = clone.rv(*rv_args)
     faults += tag("twin: RV record with S-02 restored on the clone", judge_ok(twin_rv))
     verdict(faults, first, second, third, twin_co, twin_rv, what="row 14c")
+
+
+@pytest.mark.parametrize("route", ["act", "agree"])
+def test_row_14c_conflict_commands_on_a_fresh_clone_fail_closed(repo, route):
+    """@claim C-DDS-14 — row 14c: on a fresh clone of G2 plus a CFL-01 added by CO conflict add (the captured files are ignored, no
+    check result exists), CO conflict act (send, cite S-01#L7-8) or conflict agree (cites S-02#L5-6 and S-03#L5-6)
+    gives the usage triple with stderr naming intake, not the exit-1 refusal (`a gated command gives the usage
+    triple until DC has written a result`); after DC --only sources on the clone, the same call gives the refusal
+    triple naming source_not_here and the first cited source; the same call on the source repo exits 0."""
+    repo.build(2)
+    need(repo.co("conflict", "add", "--kind", "concern", "--entries", "CON-ann-01,CON-bob-01", "--protects",
+                 f"CON-ann-01={word()};CON-bob-01={word()}", "--title", "t"), "CO conflict add (CFL-01)")
+    reason = phrase()
+    send = ["conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", reason, "--cite", "S-01#L7-8"]
+    if route == "agree":
+        need(repo.co(*send), "CO conflict act --act send")
+        args, source = ["conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6"], "S-02"
+    else:
+        args, source = send, "S-01"
+    clone = repo.fresh_clone()
+    first = clone.co(*args)
+    faults = tag("a conflict command before any DC", judge_usage(first, ("intake",)))
+    second = clone.dc("--only", "sources", snap=False)
+    faults += tag("DC --only sources on the clone", judge_sources(second, {
+        "rc": 0, "all_rows": "not_here", "rows_include": ["S-01", "S-02", "S-03", "S-04"]}))
+    third = clone.co(*args)
+    faults += tag("the same call after DC", judge_refusal(third, ("source_not_here", source)))
+    twin = repo.co(*args)
+    faults += tag("twin: the same call on the source repo", judge_ok(twin))
+    verdict(faults, first, second, third, twin, what="row 14c (conflict " + route + ")")
 
 
 def test_row_14d_decide_refuses_an_absent_captured_file(repo):

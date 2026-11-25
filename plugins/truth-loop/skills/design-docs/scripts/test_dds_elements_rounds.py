@@ -1340,6 +1340,52 @@ def test_34f_fenced_element_heading_is_not_read(mk):
     chk("no_finding", answer=a, find=None, names=["E-X-03"])
 
 
+@pytest.mark.parametrize("prefix", ["###", "#####", "######"])
+def test_34f_element_id_at_another_heading_level_is_not_an_element(mk, prefix):
+    """@claim C-DDS-34 — row 34f: a label-less `E-X-02 · t` heading at level 3, 5 or 6 (not level 4) after the element block is not read as an element: exit 0 and no finding names E-X-02; the same line at level 4 reads label_missing naming E-X-02."""
+    r = build(mk, 3)
+    twin = r.clone()
+    append_text(r, DOC, "\n%s E-X-02 · t\n" % prefix)
+    res, a = elements(r)
+    chk("exit_is", code=res.code, want=0)
+    chk("no_finding", answer=a, find=None, names=["E-X-02"])
+    append_text(twin, DOC, "\n#### E-X-02 · t\n")
+    res2, a2 = elements(twin)
+    chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
+
+
+@pytest.mark.parametrize("head", ["#### E-X-02", "#### E-X-02 t", "#### E-X-02 - t", "#### E-X-02 ·t",
+                                  "#### E-X-2 · t", "####E-X-02 · t"])
+def test_34f_element_heading_in_another_form_is_not_an_element(mk, head):
+    """@claim C-DDS-34 — row 34f: the heading rule is `^#### E-[A-Z0-9]+-[0-9]{2,} · `; a label-less heading missing its ` · ` separator, its space after the hashes or its two-digit number is not read as an element (exit 0, no finding names it), and the exact form reads label_missing naming E-X-02."""
+    r = build(mk, 3)
+    twin = r.clone()
+    append_text(r, DOC, "\n%s\n" % head)
+    res, a = elements(r)
+    chk("exit_is", code=res.code, want=0)
+    chk("no_finding", answer=a, find=None, names=["E-X-02"])
+    chk("no_finding", answer=a, find=None, names=["E-X-2"])
+    append_text(twin, DOC, "\n#### E-X-02 · t\n")
+    res2, a2 = elements(twin)
+    chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
+
+
+@pytest.mark.parametrize("ender", ["# notes", "## notes", "### notes", "#### notes"])
+def test_34f_a_heading_of_level_1_to_4_ends_the_element_block(mk, ender):
+    """@claim C-DDS-34 — row 34f: an element block ends at the next heading of level 1 to 4, so a `Confirms (draft):` line written after such a heading does not belong to E-X-01 and label_missing still names E-X-01 and the label; the same line after a level-5 heading stays in the block and reads clean."""
+    r = build(mk, 3)
+    twin = r.clone()
+    set_label(r, E1, "Confirms (draft)", None)
+    set_label(twin, E1, "Confirms (draft)", None)
+    append_text(r, DOC, "\n%s\nConfirms (draft): ann, bob\n" % ender)
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, "Confirms (draft)"])
+    append_text(twin, DOC, "\n##### notes\nConfirms (draft): ann, bob\n")
+    res2, a2 = elements(twin)
+    chk("exit_is", code=res2.code, want=0)
+    chk("no_finding", answer=a2, find="label_missing", names=[E1])
+
+
 def test_34_bo_signed_design_doc_reads_red(mk):
     """@claim C-DDS-34 — B_o: the plugin's signed design doc as the design doc names all 20 element ids."""
     r = build(mk, 2)
@@ -1457,6 +1503,35 @@ def test_35f_none_reference_to_a_missing_block(mk):
     add_line_after(r, E1, "What this one costs", "none: %s .truth/design-cos/acme-reasons.md#RSN-99" % ("0" * 64))
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="confirms_missing", names=[E1])
+
+
+@pytest.mark.parametrize("other", ["absent", "copy"])
+@pytest.mark.parametrize("form", ["none", "not_asked"])
+def test_35f_reference_with_a_real_hash_naming_another_file(mk, form, other):
+    """@claim C-DDS-35 — row 35f: a none or not-asked line whose reference holds the real hash of RSN block but names another file (`.truth/design-cos/other-reasons.md#RSN-NN`, absent or a byte copy of the reasons file) is not a valid reason reference: confirms_missing (none) or confirms_omits_person naming bob (not asked) still names E-X-01; the same line naming `.truth/design-cos/acme-reasons.md` reads clean."""
+    r = build(mk, 3, park=True)
+    ref = reason_ref(r, newest_rsn(r))
+    wrong = ref.replace("acme-reasons.md", "other-reasons.md")
+    assert wrong != ref
+    if other == "copy":
+        r.w(".truth/design-cos/other-reasons.md", r.r(REASONS))
+    twin = r.clone()
+    if form == "none":
+        set_label(r, E1, "Confirms (draft)", None)
+        set_label(twin, E1, "Confirms (draft)", None)
+        add_line_after(r, E1, "What this one costs", "none: " + wrong)
+        add_line_after(twin, E1, "What this one costs", "none: " + ref)
+        find, names = "confirms_missing", [E1]
+    else:
+        set_label(r, E1, "Confirms (draft)", "ann")
+        set_label(twin, E1, "Confirms (draft)", "ann")
+        add_line_after(r, E1, "Confirms (draft)", "not asked: bob " + wrong)
+        add_line_after(twin, E1, "Confirms (draft)", "not asked: bob " + ref)
+        find, names = "confirms_omits_person", [E1, "bob"]
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find=find, names=names)
+    res2, a2 = elements(twin)
+    chk("no_finding", answer=a2, find=find, names=names)
 
 
 # ---------------------------------------------------------------- C-DDS-36
@@ -1686,6 +1761,186 @@ def test_37f_hand_set_status_reads_red(mk, new):
     res2, a2 = dc(twin, "--only", "register")
     chk("exit_is", code=res2.code, want=0)
     chk("no_finding", answer=a2, find="status_no_act", names=["CFL-01"])
+
+
+def cfl_put(r, label, value, after=None):
+    """Hand-edit one line of the CFL-01 block. value None removes the line; "" leaves `label:` bare; a label with
+    no line is inserted after the `after` line (SetupFailed when neither exists)."""
+    hit = []
+
+    def fn(blk):
+        out = []
+        for ln in blk:
+            if ln.startswith(label + ":") and not hit:
+                hit.append(1)
+                if value is not None:
+                    out.append(("%s: %s" % (label, value)) if value != "" else label + ":")
+            else:
+                out.append(ln)
+            if after and not hit and ln.startswith(after + ":") and value is not None:
+                hit.append(1)
+                out.append(("%s: %s" % (label, value)) if value != "" else label + ":")
+        return out
+    r.w(CONFLICTS, edit_block(r.r(CONFLICTS), "CFL-01", 3, 3, fn))
+    if not hit:
+        raise SetupFailed("no %s line (and no %s line to put it after) in the CFL-01 block" % (label, after))
+
+
+def cfl_get(r, label):
+    for ln in cfl_block(r).split("\n"):
+        if ln.startswith(label + ":"):
+            return ln[len(label) + 1:].strip()
+    raise SetupFailed("no %s line in the CFL-01 block" % label)
+
+
+def register_red(r, find="status_no_act"):
+    res, a = dc(r, "--only", "register")
+    chk("finding", code=res.code, answer=a, find=find, names=["CFL-01"])
+
+
+def register_clean(r):
+    res, a = dc(r, "--only", "register")
+    chk("exit_is", code=res.code, want=0)
+    chk("no_finding", answer=a, find=None, names=["CFL-01"])
+
+
+WRONG_ACTS = [("for-review", "value-wins"), ("for-review", "park"), ("for-review", "bogus"),
+              ("owner-decided", "send"), ("owner-decided", "bogus"),
+              ("stakeholders-agreed", "value-wins"), ("stakeholders-agreed", "park")]
+
+
+@pytest.mark.parametrize("status,act", WRONG_ACTS)
+def test_37f_hand_set_wrong_act_with_a_valid_reason_reads_red(mk, status, act):
+    """@claim C-DDS-37 — row 37f: a status whose act line holds an act that does not move to it (for-review needs send; owner-decided needs value-wins, new-intent or park; stakeholders-agreed needs send) gives status_no_act naming CFL-01, though the reason and the cite are the real ones; the unedited block reached by the real commands reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, status)
+    twin = r.clone()
+    cfl_put(r, "act", act)
+    register_red(r)
+    register_clean(twin)
+
+
+REASON_FAULTS = ["reason_free_text", "reason_zero_hash", "reason_other_file", "reason_removed",
+                 "cite_removed", "cite_without_range", "cite_free_text"]
+
+
+@pytest.mark.parametrize("status", ["for-review", "owner-decided", "stakeholders-agreed"])
+@pytest.mark.parametrize("fault", REASON_FAULTS)
+def test_37f_hand_set_right_act_with_a_bad_reason_or_cite_reads_red(mk, status, fault):
+    """@claim C-DDS-37 — row 37f: a status whose act line is the right act but whose reason line holds free text, a reference of 64 zeros, a reference of the real hash naming another file, or nothing, or whose cite line holds nothing, `S-01` with no range, or free text, gives status_no_act naming CFL-01; the same block with the real reason and cite reads clean (the owner's act needs `with a reason and an owner session cite`)."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, status)
+    twin = r.clone()
+    if fault == "reason_free_text":
+        cfl_put(r, "reason", "busy")
+    elif fault == "reason_zero_hash":
+        cfl_put(r, "reason", "0" * 64 + " .truth/design-cos/acme-reasons.md#RSN-01")
+    elif fault == "reason_other_file":
+        cfl_put(r, "reason", cfl_get(r, "reason").replace("acme-reasons.md", "other-reasons.md"))
+    elif fault == "reason_removed":
+        cfl_put(r, "reason", None)
+    elif fault == "cite_removed":
+        cfl_put(r, "cite", None)
+    elif fault == "cite_without_range":
+        cfl_put(r, "cite", "S-01")
+    else:
+        cfl_put(r, "cite", "because")
+    register_red(r)
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("agreed", [None, "", "S-02#L5-6", "S-02#L5-6, S-02#L5-6", "agreed with it"])
+def test_37f_hand_set_agreed_with_missing_or_short_cites_reads_red(mk, agreed):
+    """@claim C-DDS-37 — row 37f: a CFL-01 block that holds the real send act, reason and cite and a hand-set `stakeholders-agreed` status, with no agreed line, an empty one, one cite, one cite twice, or free text, gives status_no_act naming CFL-01 (`conflict agree` writes two transcript cites); the block reached by the real send then agree reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    cfl_put(r, "status", "stakeholders-agreed")
+    if agreed is not None:
+        cfl_put(r, "agreed", agreed, after="status")
+    register_red(r)
+    run_ok(twin, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("agreed", ["S-02#L5-6, S-02#L7-8", "S-03#L5-6, S-03#L7-8"])
+def test_37f_hand_set_agreed_from_one_transcript_reads_red(mk, agreed):
+    """@claim C-DDS-37 — row 37f: a hand-set `stakeholders-agreed` block whose agreed line holds two ranges of one transcript (ann's S-02 twice, or bob's S-03 twice: nothing from the other person) gives status_no_act naming CFL-01, because agree needs `one transcript cite per named person`; the real agree with S-02 and S-03 reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    cfl_put(r, "status", "stakeholders-agreed")
+    cfl_put(r, "agreed", agreed, after="status")
+    register_red(r)
+    run_ok(twin, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("cite", ["S-03#L5-6", "S-02#L5-6", "S-04#L1-2", "S-09#L1-2"])
+@pytest.mark.parametrize("status", ["for-review", "owner-decided"])
+def test_37f_hand_set_act_cite_that_is_no_owner_session_reads_red(mk, status, cite):
+    """@claim C-DDS-37 — row 37f: a status whose act and reason are the real ones but whose cite line names a stakeholder's transcript (S-03, S-02), a system source (S-04) or a source the index lacks (S-09) gives status_no_act naming CFL-01, because only the owner's act `with a reason and an owner session cite` moves a status; the owner's S-01 cite reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, status)
+    twin = r.clone()
+    cfl_put(r, "cite", cite)
+    register_red(r)
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("word", ["resolved", "Open", "open extra", "for review", "agreed", ""])
+def test_37f_status_word_outside_the_four_reads_red(mk, word):
+    """@claim C-DDS-37 — row 37f: a CFL-01 block whose status line holds a word outside open, for-review, owner-decided and stakeholders-agreed gives exit 1 with a finding naming CFL-01 (`Statuses are open, owner-decided, for-review, stakeholders-agreed`; a hand-set status must not read clean); the real for-review block reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    cfl_put(r, "status", word)
+    register_red(r, find=None)
+    register_clean(twin)
+
+
+def test_37f_missing_status_line_reads_red(mk):
+    """@claim C-DDS-37 — row 37f: a CFL-01 block whose status line was deleted gives exit 1 with a finding naming CFL-01 (a conflict with no status must not read clean); the real for-review block reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    cfl_put(r, "status", None)
+    register_red(r, find=None)
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("second", ["stakeholders-agreed", "owner-decided", "open"])
+def test_37f_second_status_line_reads_red(mk, second):
+    """@claim C-DDS-37 — row 37f: a CFL-01 block holding the real `status: for-review` and a second, hand-written status line gives exit 1 with a finding naming CFL-01 (the block then names two statuses, and a status set by hand must not read clean behind the first); the real for-review block reads clean."""
+    r = build(mk, 2)
+    open_cfl(r)
+    real_route(r, "for-review")
+    twin = r.clone()
+    r.w(CONFLICTS, edit_block(r.r(CONFLICTS), "CFL-01", 3, 3,
+                              lambda blk: blk + ["status: " + second]))
+    register_red(r, find=None)
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("pair", [("S-02#L5-6", "S-02#L7-8"), ("S-03#L5-6", "S-03#L7-8")])
+def test_37d_agree_with_two_ranges_of_one_transcript_is_refused(mk, pair):
+    """@claim C-DDS-37 — row 37d: agree on the for-review CFL-01 (ann and bob) with two ranges of one transcript (S-02 twice, or S-03 twice: nothing from the other person) gives the refusal triple and leaves status for-review; with one range of S-02 and one of S-03 it sets stakeholders-agreed (`one transcript cite per named person`)."""
+    r = build(mk, 2)
+    open_cfl(r)
+    run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
+           "--cite", "S-01#L7-8")
+    twin = r.clone()
+    refuse(r, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", pair[0], "--cite", pair[1])
+    chk("has_text", text=cfl_block(r), word=["for-review"], absent_word=["stakeholders-agreed"])
+    run_ok(twin, "CO", "conflict", "agree", "--id", "CFL-01", "--cite", "S-02#L5-6", "--cite", "S-03#L5-6")
+    chk("has_text", text=cfl_block(twin), word=["stakeholders-agreed"])
 
 
 @pytest.mark.parametrize("route", ["act", "agree"])
