@@ -413,19 +413,19 @@ Covers: R-STAGE-01 (E-STAGE-03, E-STAGE-04).
 **Check.** Corpus01, each row on a fresh REPO:
 - 01a `--lint --bogus`; 01b `--lint --build --commit abcdef1`; 01c `--ring 3`; 01d `--build --commit abc`; 01e `--build --commit` plus 41 hex digits; 01f `--lint --commit abcdef1`; 01g `--ring 1 --adapters x`; 01h `--ring 2 --spec x`; 01i `--build --commit abcdef1 --spec x`; 01j `--lint` with no `--slug`; 01k `--slug ../x --lint`; 01l `--slug '' --lint`; 01m `--slug acme --slug acme --lint`; 01n `--lint --check-file` (no value, last); 01o no mode; 01p `--ring 1 --ring 2`; 01q `--prune --commit abcdef1`; 01r `--build` with no `--commit`; 01s `--lin`; 01t `--lint --build-read x`; 01u `--slug 'acme!' --lint`; 01v `--slug acme/x --lint`; 01w `--slug .acme --lint`; 01x `--slug` = `acme` plus LF, with `--lint`.
 - 01y `--repo @OUT@/nope --slug acme --lint` exits 2 and creates no `@OUT@/nope` (stdout and stderr shape unpinned).
-- 01z (the positive controls): `--lint` prints exactly `qa: lint ok checks=3` plus LF and exits 0; the same holds with `--slug v1.2-x_y` over `docs/qa/v1.2-x_y-checks.toml` (CF with its `slug` line set to `v1.2-x_y`), and with `--check-file @REPO@/qa-files/acme-checks.toml` after CF moves there and a decoy takes the default path (CHECKS_A minus QA-ACME-03, which alone prints `qa: lint fail checks=2 findings=1`), so the option decides which file QC reads. The same `--lint --check-file @REPO@/qa-files/none.toml`, with CF still at the default path, exits non-zero and prints no `qa: lint ok`. B1 with `--config @REPO@/conf/stage.toml` added (CFG_A moved there, no `.truth/qa.toml`) exits 0 with B1's stdout, so QC takes both path options.
+- 01z1–01z5 (the positive controls): 01z1-default `--lint` prints exactly `qa: lint ok checks=3` plus LF and exits 0; 01z2 is the same with `--slug v1.2-x_y` over `docs/qa/v1.2-x_y-checks.toml` (CF with its `slug` line set to `v1.2-x_y`); 01z3 is the same with `--check-file @REPO@/qa-files/acme-checks.toml` after CF moves there while a decoy takes the default path, so the option decides which file QC reads; 01z3b-decoy-alone runs the decoy alone (CHECKS_A minus QA-ACME-03), which exits 1 and prints `qa: lint fail checks=2 findings=1`. 01z4 runs `--lint --check-file @REPO@/qa-files/none.toml` with CF still at the default path and expects a non-zero exit and no `qa: lint ok`. 01z5 runs B1 with `--config @REPO@/conf/stage.toml` added (CFG_A moved there, no `.truth/qa.toml`) and expects exit 0 with B1's stdout, so QC takes both path options.
 
-**B_f.** `C-STAGE-01.qa-lint.json`: rows 01a–01x and 01y, each with `argv` (whole tokens; `@REPO@` and `@OUT@` filled at test time) and `expect` {exit 2, stdout_bytes 0, stderr_lines 1, snapshot `unchanged`} (01y: {exit 2, absent ["@OUT@/nope"]}), and row 01z (five argv) with {exit 0, stdout `qa: lint ok checks=3\n`} for the first three, {exit non-zero, no `qa: lint ok`} for the fourth and {exit 0, B1's stdout} for the fifth. Mutants that must turn the lane red: `--ring 3` read as ring 1; the usage text on stdout; `.truth/.gitignore` written before the argv check; argparse's `allow_abbrev` left on (01s passes as `--lint`); a repeated flag where the last one wins (01m passes); `--build-read` taken in a mode other than `--build` (01t passes); a slug test with `re.match` and no end anchor (01u and 01v pass), with a `$` anchor (01x passes) or with letters only (01z's second argv refuses); `--check-file` read and then ignored (01z's third argv prints `qa: lint fail checks=2 findings=1`); `--config` ignored (01z's fifth argv refuses with `no_config`).
+**B_f.** `C-STAGE-01.qa-lint.json`: rows 01a–01x and 01y, each with `argv` (whole tokens; `@REPO@` and `@OUT@` filled at test time) and `expect` {exit 2, stdout_bytes 0, stderr_lines 1, snapshot `unchanged`} (01y: {exit 2, absent ["@OUT@/nope"]}), and rows 01z1–01z5 (01z3b included) with {exit 0, stdout `qa: lint ok checks=3\n`} for 01z1 to 01z3, {exit 1, first line `qa: lint fail checks=2 findings=1`} for 01z3b, {exit non-zero, no `qa: lint ok`} for 01z4 and {exit 0, B1's stdout} for 01z5. Mutants that must turn the lane red: ring3-read-as-ring1 (caught by 01c, rc 2); usage-on-stdout (caught by 01a, rc 2); gitignore-before-argv-check (caught by 01a, rc 2); allow-abbrev-on (gets through at 01s, rc 0); repeat-last-wins (gets through at 01m, rc 0); build-read-in-any-mode (gets through at 01t, rc 0); slug-no-end-anchor (gets through at 01u and 01v, rc 0); slug-dollar-anchor (gets through at 01x, rc 0); slug-letters-only (fails at 01z2-slug-v1.2-x_y, rc 2, exp 0); check-file-read-then-ignored (fails at 01z3-check-file, rc 1, exp 0); config-ignored (fails at 01z5-config, rc 2, exp 0); creates-the-repo-folder (caught by 01y, rc 2); missing-check-file-read-as-default (gets through at 01z4-check-file-none, rc 0).
 
 **B_o.** A stock `argparse` parser: its `error()` writes a usage line plus an error line (two stderr lines, so 01a fails), and with `allow_abbrev` on it reads `--lin` as `--lint`. `re.match(r'^[A-Za-z0-9][A-Za-z0-9._-]*$', 'acme\n')` still returns a match, so a `$`-anchored slug test lets 01x through.
 
-**Tautology notes.** The §0.4 exists-assert runs first: Python alone exits 2 with one stderr line and empty stdout for a missing script, which would pass every refusal row. 01z keeps a script that refuses everything from passing, and its second argv keeps a slug test that refuses dots, dashes and underscores from passing. 01u to 01x hold one bad character each. A reason line that echoes 01x's slug with a raw LF reads as two lines, which breaks the spec's one-line rule on purpose. Expected values come from this block, never from QC. The decoy in 01z's third argv and the missing default config in its fifth leave each path option as the only road to the right answer.
+**Tautology notes.** The §0.4 exists-assert runs first: Python alone exits 2 with one stderr line and empty stdout for a missing script, which would make every refusal row green. 01z keeps a script that refuses everything from getting through, and its second argv keeps a slug test that refuses dots, dashes and underscores from getting through. 01u to 01x hold one bad character each. A reason line that echoes 01x's slug with a raw LF reads as two lines, which breaks the spec's one-line rule on purpose. Expected values come from this block, never from QC. The decoy in 01z's third argv and the missing default config in its fifth leave each path option as the only road to the right answer.
 
-**Today.** Red: QC absent. Red-today pair: 01z.
+**Today.** Red: QC absent. Red-today pair: 01z1-default.
 
 #### C-STAGE-02 · The first line names the outcome, and the exit code follows the gate rule
 
-Covers: R-STAGE-01 (E-STAGE-03, E-STAGE-04).
+Covers: R-STAGE-01 (E-STAGE-03, E-STAGE-04), R-STAGE-06 (the gate's exit and `no_verdict` rule), R-STAGE-23 (the ring-2 first line).
 
 **Predicate.** In a gate mode (`--lint`, `--ring 1`, `--ring 2`) QC exits 0, 1 or 2, and its first line agrees with the exit:
 - exit 0: the first line reads `qa: lint ok checks=<n>`, or `qa: ring=<r> checks=<n> pass=<n> fail=0 blocked=0 sha=<short(FH)>` (ring 2 adds ` false_positive=0`), and no finding line follows;
@@ -442,21 +442,23 @@ Run through GP, exit 0 adds one row with status pass, and exit 1 or 2 adds one r
 **Violation.** A first line that disagrees with the exit; `lint ok` with a finding line after it; `findings=<k>` ≠ the number of finding lines; a sha other than short(FH); an exit 1 or 2 that leaves no fail row; a row report whose first line differs from QC's.
 
 **Check.** Each case on a fresh REPO:
-- 02a GL → exit 0, stdout `qa: lint ok checks=3` plus LF; Δ(qa-checks) = 1, status pass, report first line `qa: lint ok checks=3`.
-- 02b CF with QA-ACME-01's `kind = "roughly"` → GL: stdout exactly `qa: lint fail checks=3 findings=1` LF `unknown_kind QA-ACME-01` LF, exit 1; one fail row whose report starts with that first line.
-- 02c CF with no `[[check]]` → GL: first line `no_verdict zero_checks`, exit 2, one fail row.
-- 02d G1 → GS: stdout `qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05` plus LF, exit 0, one pass row.
-- 02e B1, the fake driver in mode one-expect-fail, GS → first line `qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05`, finding lines exactly {expect_failed QA-ACME-01}, exit 1, one fail row.
-- 02f B1, mode stale-header, GS → first line starts `no_verdict build_mismatch`, exit 2, one fail row.
-- 02g B1 and no RJ or EJ: direct `QC --ring 1` → exit 2, first line `no_verdict no_header`; GS on the same state → GP refuses `input_missing: .truth/qa/acme/staging/evidence.json` (the first missing input in sorted order), row_id null, Δ(staging) = 0.
+- 02a-direct and 02a-gate: GL → exit 0, stdout `qa: lint ok checks=3` plus LF; Δ(qa-checks) = 1, status pass, report first line `qa: lint ok checks=3`.
+- 02b-direct and 02b-gate: CF with QA-ACME-01's `kind = "roughly"` → GL: stdout exactly `qa: lint fail checks=3 findings=1` LF `unknown_kind QA-ACME-01` LF, exit 1; one fail row whose report starts with that first line.
+- 02c-direct and 02c-gate: CF with no `[[check]]` → GL: first line `no_verdict zero_checks`, exit 2, one fail row.
+- 02d-direct and 02d-gate: G1 → GS: stdout `qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05` plus LF, exit 0, one pass row.
+- 02e-direct and 02e-gate: B1, the fake driver in mode one-expect-fail, GS → first line `qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05`, finding lines exactly {expect_failed QA-ACME-01}, exit 1, one fail row.
+- 02f-direct and 02f-gate: B1, mode stale-header, GS → first line starts `no_verdict build_mismatch`, exit 2, one fail row.
+- 02g-direct and 02g-gate: B1 and no RJ or EJ: direct `QC --ring 1` → exit 2, first line `no_verdict no_header`; GS on the same state → GP refuses `input_missing: .truth/qa/acme/staging/evidence.json` (the first missing input in sorted order), row_id null, Δ(staging) = 0.
+- 02h-two-findings-one-name-direct and 02h-two-findings-one-name-gate: CF with QA-ACME-01 and QA-ACME-02 both set to `kind = "roughly"` (both findings are `unknown_kind`) → GL: stdout `qa: lint fail checks=3 findings=2` LF, then the lines `unknown_kind QA-ACME-01` and `unknown_kind QA-ACME-02` LF, exit 1; one fail row whose report starts with the first line. Findings count lines, not distinct kinds.
+- 02i-ring2-first-line (direct only) B1 and the all-ran driver with the ring-2 setup (`gs`, `p3`): `--ring 2` → exit 0, stdout `qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0` plus LF, no finding line.
 
-**B_f.** `C-STAGE-02.qa-lint.json`: rows 02a–02g with the CF edit, the driver mode, the command and `expect` {exit, stdout or first line, findings, delta, status}. Mutants: `lint ok` printed while a finding line follows; `findings=` counting distinct names; sha from CH(QA-ACME-01) in place of FH; a 16-hex sha; exit 1 for zero_checks; the summary line printed last.
+**B_f.** `C-STAGE-02.qa-lint.json`: rows 02a–02h (each a -direct and a -gate row) and 02i (direct only), with the CF edit, the driver mode, the command and `expect` {exit, stdout or first line, findings, delta, status}. Mutants: ok-with-a-finding-line (fails at 02a-direct, rc 0, exp 0); findings-counts-distinct-names (caught by 02h-two-findings-one-name-direct, rc 1); sha-from-check-hash (fails at 02d-direct, rc 0, exp 0); sha-16-hex (fails at 02d-direct, rc 0, exp 0); zero-checks-exits-1 (caught by 02c-direct, rc 1); summary-line-last (caught by 02b-direct, rc 1); ring2-no-false-positive (fails at 02i-ring2-first-line, rc 0, exp 0).
 
 **B_o.** pytest and flake8 print findings first and the count last; under GP the stored report's first line would then name one finding, not the outcome, and the dashboard text and the workflow's reads would quote it.
 
 **Tautology notes.** Expected lines come as literals built from CHECKS_A and the §0.2 table, never read from QC. The row status comes from GP, which stays unedited, and the test reads the row itself rather than trusting QC's exit.
 
-**Today.** Red: QC absent. Red-today pair: 02a.
+**Today.** Red: QC absent. Red-today pair: 02a-direct.
 
 #### C-STAGE-03 · QC reads and writes only inside its fence
 
@@ -471,18 +473,18 @@ Covers: R-STAGE-01, R-STAGE-02 (E-STAGE-03, E-STAGE-04).
 **Violation.** A file outside the fence created, changed or removed; a new folder outside the fence; a change under HOME, TMPDIR or @OUT@; any change to CF or to `.truth/qa/widget/keep.txt`; exit 0 or a `qa: lint ok` line for a check file or spec outside REPO.
 
 **Check.**
-- 03a Per mode: a fresh REPO plus `.truth/qa/widget/keep.txt` = `keep` plus LF, a fresh HOME and TMPDIR, and `@OUT@/canary.txt`. Snapshot REPO (files with bytes outside D and `.truth/.gitignore`; folders other than `.truth/qa`), HOME, TMPDIR and @OUT@; run; compare. The `--lint` row also prints `qa: lint ok checks=3`.
-- 03b CF replaced by a link to `@OUT@/c.toml`, which holds the same 1449 bytes → `--lint` exits non-zero with no `qa: lint ok`; B1 exits 2 with first line `no_check_file`.
-- 03c `--lint --check-file @OUT@/c.toml` → the same as 03b's lint half; `--lint --spec @OUT@/s.md` (a copy of SPEC_A) → exits non-zero with no `qa: lint ok`.
-- 03d `--same-set` after G1 (no mike-test row, so exit 2) → TMPDIR holds the same entries after exit as before.
+- 03a-lint, 03a-build, 03a-ring1, 03a-ring2, 03a-same-set, 03a-verify-evidence and 03a-prune (per mode): a fresh REPO plus `.truth/qa/widget/keep.txt` = `keep` plus LF, a fresh HOME and TMPDIR, and `@OUT@/canary.txt`. Snapshot REPO (files with bytes outside D and `.truth/.gitignore`; folders other than `.truth/qa`), HOME, TMPDIR and @OUT@; run; compare. The `--lint` row also prints `qa: lint ok checks=3`.
+- 03b-link-lint and 03b-link-build: CF replaced by a link to `@OUT@/c.toml`, which holds the same 1449 bytes → `--lint` exits non-zero with no `qa: lint ok`; B1 exits 2 with first line `no_check_file`.
+- 03c-check-file-outside: `--lint --check-file @OUT@/c.toml` → the same as 03b's lint half; 03c-spec-outside: `--lint --spec @OUT@/s.md` (a copy of SPEC_A) → exits non-zero with no `qa: lint ok`.
+- 03d-same-set-no-mike-test-row: `--same-set` after G1 and GS (no mike-test row, so exit 2) → TMPDIR holds the same entries after exit as before.
 
-**B_f.** `C-STAGE-03.qa-lint.json`: rows 03a (one per mode, with its setup), 03b, 03c (two argv), 03d, each with `expect` {changed_outside_fence [], cf_sha256 = FH, lint_ok false where it applies}. Mutants: a cache file at `.truth/qa/.cache`; a write under `.truth/qa/widget/`; the same-set temp folder left behind; the CF link followed; QC rewriting CF (filling `spec_line_sha256`).
+**B_f.** `C-STAGE-03.qa-lint.json`: rows 03a (one per mode, with its setup), 03b, 03c (two argv), 03d, each with `expect` {changed_outside_fence [], cf_sha256 = FH, lint_ok false where it applies}. Mutants: cache-file-in-qa-folder (fails at 03a-lint, 03a-build, 03a-ring1, 03a-ring2, 03a-same-set, 03a-verify-evidence, 03a-prune, rc 0, exp 0); write-under-widget (fails at 03a-lint, 03a-build, 03a-ring1, 03a-ring2, 03a-same-set, 03a-verify-evidence, 03a-prune, rc 0, exp 0); same-set-temp-folder-left (caught by 03d-same-set-no-mike-test-row, rc 2); check-file-link-followed (gets through at 03b-link-lint, 03b-link-build, 03c-check-file-outside, 03c-spec-outside, rc 0); qc-rewrites-the-check-file (fails at 03a-lint, rc 0, exp 0).
 
 **B_o.** `pathlib.Path.read_text()` follows a link without a word, so a stock reader takes `@OUT@/c.toml` as the check file; `tempfile.mkdtemp()` with no cleanup leaves a `tmp…` folder in TMPDIR.
 
 **Tautology notes.** The snapshot holds folders as well as files, so an empty stray folder counts. The link target holds valid bytes, so only the fence rule, not a parse error, can refuse it.
 
-**Today.** Red: QC absent. Red-today pair: 03a's `--lint` row.
+**Today.** Red: QC absent. Red-today pair: 03a-lint.
 
 ### 1.2 The check file and lint
 
@@ -504,11 +506,11 @@ Covers: R-STAGE-02 (E-STAGE-01).
 - 04c `slug = "other"`; 04d `schema = "truth-qa-checks/2"`; 04e insert `owner = "x"` after the `spec` line → each exactly one finding line, and it starts `bad_file `.
 - 04f delete the `spec` line → exit 1, a finding line starting `bad_file `.
 - 04g CF cut right after its first `[[check`, plus LF (a parse failure) → exit 1, a finding line starting `bad_file `.
-- 04l append `[[exempt]]` and `requirement = "R-ACME-03"` with no reason, then again with `reason = " "` → each contains `exempt_no_reason R-ACME-03`.
-Rows that exit 1 with at least one finding line naming QA-ACME-01 (name unpinned): 04h `spec_line_sha256 = "ABC"`, and SL1 in upper case; 04i `title = " "`; 04j `plain = []`, and `plain = ["Open order 1.", " "]`; 04k `steps = []`.
+- 04l-no-reason: append `[[exempt]]` and `requirement = "R-ACME-03"` with no reason; 04l-blank-reason: the same with `reason = " "` → each contains `exempt_no_reason R-ACME-03`.
+Rows that exit 1 with at least one finding line naming QA-ACME-01 (name unpinned): 04h-abc `spec_line_sha256 = "ABC"`, and 04h-upper SL1 in upper case; 04i `title = " "`; 04j-empty `plain = []`, and 04j-blank `plain = ["Open order 1.", " "]`; 04k `steps = []`.
 Control 04z: CF = CHECKS_A → `qa: lint ok checks=3`, exit 0.
 
-**B_f.** `C-STAGE-04.qa-lint.json`: rows 04a–04l and 04z, each with `edit` (an exact line replace, insert, delete or cut on CHECKS_A) and `expect` {exit, findings_exact or findings_prefix or names_id}. Mutants: extra check keys ignored (04b passes); a missing key read as blank (04a passes); the schema tested with `startswith("truth-qa-checks/")` (04d passes); the top keys never checked (04e passes).
+**B_f.** `C-STAGE-04.qa-lint.json`: rows 04a–04g, 04h-abc, 04h-upper, 04i, 04j-empty, 04j-blank, 04k, 04l-no-reason, 04l-blank-reason and 04z, each with `edit` (an exact line replace, insert, delete or cut on CHECKS_A) and `expect` {exit, findings_exact or findings_prefix or names_id}. Mutants: extra-check-keys-ignored (gets through at 04b, rc 0); missing-key-read-as-blank (gets through at 04a, rc 0); schema-tested-by-startswith (gets through at 04d, rc 0); top-keys-never-checked (gets through at 04e, rc 0).
 
 **B_o.** `tomllib` accepts any extra key, and the usual `table.get("expect_text", "")` turns a missing key into a blank one with no word: the owner would read an empty expectation.
 
@@ -532,20 +534,20 @@ Covers: R-STAGE-03 (E-STAGE-01).
 - 05a insert `{do = "click"}` before the read step → exactly {bad_step QA-ACME-01}.
 - 05b insert `{do = "hover", target = "x"}` between the open and read steps → exactly {unknown_verb QA-ACME-01} (an unknown verb gets no key check).
 - 05c `kind = "roughly"` → exactly {unknown_kind QA-ACME-01} (an unknown kind gets no value check).
-- 05d the read target `".total > span"` → exactly {selector_target QA-ACME-01}; targets `"#total"`, `".total"`, `"items[1]"`, `"a::b"` and `"//div"` → each contains selector_target QA-ACME-01.
+- 05d-total-span: the read target `".total > span"` → exactly {selector_target QA-ACME-01}; 05d-hash, 05d-dot, 05d-index, 05d-colons and 05d-xpath (targets `"#total"`, `".total"`, `"items[1]"`, `"a::b"` and `"//div"`) → each contains selector_target QA-ACME-01.
 - 05e remove the read step → exactly {no_read QA-ACME-01, bad_expect QA-ACME-01}.
-- 05f expect `{kind = "visible", read = "total", value = "x"}`, `{kind = "equals", read = "total"}` and `{kind = "equals", read = "nope", value = "120.00"}` → each exactly {bad_expect QA-ACME-01}.
+- 05f-visible-value, 05f-equals-no-value, 05f-read-nope and 05f-absent-value: expect `{kind = "visible", read = "total", value = "x"}`, `{kind = "equals", read = "total"}`, `{kind = "equals", read = "nope", value = "120.00"}` and `{kind = "absent", read = "total", value = "x"}` → each exactly {bad_expect QA-ACME-01}.
 - 05g insert `{do = "type", target = "Search"}` → exactly {bad_step QA-ACME-01}.
 - 05h `human_only = "Feel the button click."` → `qa: lint ok checks=3`.
-- 05i (name unpinned; exit 1 and a finding line naming the check): `at = "orders/1"`; `as = "Total"` with `read = "Total"`; a second read step with `as = "total"`; QA-ACME-03's `value = "three"`; expect `{kind = "matches", read = "total", value = "("}`; a target `" "`.
-- 05j (accept): steps `[{do = "open", at = "/orders/1"}, {do = "wait_for", target = "Order total"}, {do = "type", target = "Search", text = "1"}, {do = "click", target = "Go"}, {do = "read", target = "Order total", as = "total"}]` → `qa: lint ok checks=3`; then the expect replaced in turn by `{kind = "matches", read = "total", value = '^1[0-9]{2}\.00$'}`, `{kind = "visible", read = "total"}` and `{kind = "absent", read = "total"}` → `qa: lint ok checks=3` each.
+- 05i-at `at = "orders/1"`; 05i-as-case `as = "Total"` with `read = "Total"`; 05i-second-read a second read step with `as = "total"`; 05i-three QA-ACME-03's `value = "three"`; 05i-regex expect `{kind = "matches", read = "total", value = "("}`; 05i-blank-target a target `" "`. Each exits 1 with a finding line naming the check (finding name unpinned).
+- 05j-steps (accept): steps `[{do = "open", at = "/orders/1"}, {do = "wait_for", target = "Order total"}, {do = "type", target = "Search", text = "1"}, {do = "click", target = "Go"}, {do = "read", target = "Order total", as = "total"}]` → `qa: lint ok checks=3`; then 05j-matches, 05j-visible and 05j-absent replace the expect in turn with `{kind = "matches", read = "total", value = '^1[0-9]{2}\.00$'}`, `{kind = "visible", read = "total"}` and `{kind = "absent", read = "total"}` → `qa: lint ok checks=3` each.
 - 05z each fault row put back → `qa: lint ok checks=3`.
 
-**B_f.** `C-STAGE-05.qa-lint.json`: rows 05a–05j and 05z with `edit` and `expect`. Mutants: `wait_for` missing from the verb list (05j fails); selector detection on `#` alone (`.total` and `items[1]` pass); `value` allowed on visible; a missing `value` allowed on equals; `as` names left unchecked against `read`.
+**B_f.** `C-STAGE-05.qa-lint.json`: rows 05a–05j and 05z with `edit` and `expect`. Mutants: wait-for-missing-from-verbs (fails at 05j-steps, rc 1, exp 0); selector-detected-on-hash-only (gets through at 05d-dot and 05d-index, rc 0); value-allowed-on-visible (gets through at 05f-visible-value, rc 0); missing-value-allowed-on-equals (gets through at 05f-equals-no-value, rc 0); as-names-unchecked-against-read (gets through at 05f-read-nope, rc 0); value-allowed-on-absent (gets through at 05f-absent-value, rc 0).
 
 **B_o.** Playwright's `page.locator(".total > span")` takes this string at once, and it breaks the day a class name changes; the owner's plain step names the label "Order total", so the two voices drift apart.
 
-**Tautology notes.** 05j and 05h keep a lint that refuses any rare form from passing; the exact sets keep one that sprays every finding from passing.
+**Tautology notes.** 05h, 05j-steps, 05j-matches, 05j-visible and 05j-absent keep a lint that refuses any rare form from passing; the exact sets keep one that sprays every finding from passing.
 
 **Today.** Red: QC absent. Red-today pair: 05a.
 
@@ -566,18 +568,21 @@ Covers: R-STAGE-04 (E-STAGE-02).
 **Check.**
 - 06a CF minus QA-ACME-03 → exit 1, stdout exactly `qa: lint fail checks=2 findings=1` LF `uncovered_requirement R-ACME-03` LF.
 - 06b 06a plus `[[exempt]]` with `requirement = "R-ACME-03"` and `reason = "covered by the demo"` → `qa: lint ok checks=2`, exit 0.
-- 06c QA-ACME-01's `requirement = "R-ACME-99"` → exit 1, contains `unknown_requirement QA-ACME-01` and `uncovered_requirement R-ACME-01`. Then CHECKS_A plus QA-ACME-04 (a copy of QA-ACME-01's block with `id = "QA-ACME-04"` and `requirement = "R-ACME-99"`) → contains `unknown_requirement QA-ACME-04`, and every finding line names QA-ACME-04.
+- 06b2 06a plus a `[[exempt]]` with `requirement = "R-ACME-03"` and no reason → exit 1, contains `uncovered_requirement R-ACME-03`.
+- 06c-requirement: QA-ACME-01's `requirement = "R-ACME-99"` → exit 1, contains `unknown_requirement QA-ACME-01` and `uncovered_requirement R-ACME-01`. Then 06c-fourth: CHECKS_A plus QA-ACME-04 (a copy of QA-ACME-01's block with `id = "QA-ACME-04"` and `requirement = "R-ACME-99"`) → contains `unknown_requirement QA-ACME-04`, and every finding line names QA-ACME-04.
 - 06d QA-ACME-02's `element = "E-ACME-01"` → exactly {requirement_not_citing QA-ACME-02}.
 - 06e QA-ACME-02's `element = "E-ACME-09"` → contains unknown_element QA-ACME-02, and every finding line reads unknown_element QA-ACME-02 or requirement_not_citing QA-ACME-02.
+- 06e2 QA-ACME-02's `element = "E-ACME-0"` (a prefix of a real element id) → contains unknown_element QA-ACME-02, and every finding line reads unknown_element QA-ACME-02 or requirement_not_citing QA-ACME-02.
 - 06f CHECKS_A plus `[[exempt]]` with `requirement = "R-ACME-99"` and `reason = "x"` → exactly {unknown_requirement R-ACME-99}.
-- 06g CF with the top keys only → exit 2, first line `no_verdict zero_checks`; the same plus three exempts (R-ACME-01 to 03, each with a reason) → the same.
+- 06g-bare: CF with the top keys only → exit 2, first line `no_verdict zero_checks`; 06g-exempts: the same plus three exempts (R-ACME-01 to 03, each with a reason) → the same.
 - 06h SP plus, after its last line, a fenced block holding `#### R-ACME-04 · Fake` and `Pass/fail: x` → `qa: lint ok checks=3`.
+- 06z (control) CHECKS_A unchanged → `qa: lint ok checks=3`, exit 0.
 
-**B_f.** `C-STAGE-06.qa-lint.json`: rows 06a–06h with the edits and `expect`. Mutants: zero checks → `qa: lint ok checks=0`; coverage counted from exempts with no reason; element matched by prefix (`E-ACME-0` style); fenced headers read as requirements (06h fails).
+**B_f.** `C-STAGE-06.qa-lint.json`: rows 06a–06h (06b2, 06c-requirement, 06c-fourth, 06e2, 06g-bare and 06g-exempts included) and 06z, with the edits and `expect`. Mutants: zero-checks-ok (gets through at 06g-bare and 06g-exempts, rc 0); exempt-without-reason-counts (caught by 06b2, rc 1); element-matched-by-prefix (gets through at 06e2, rc 0); fenced-headers-read (fails at 06h, rc 1, exp 0); exempt-ignored (fails at 06b, rc 1, exp 0); uncovered-ignored (gets through at 06a, rc 0); unknown-requirement-not-reported (caught by 06c-requirement, rc 1).
 
 **B_o.** Python's `all([])` reads True, so a coverage test written as `all(covered(r) for r in reqs)` passes an empty check list; zero_checks exists so an empty set never passes.
 
-**Tautology notes.** 06b and 06h keep a lint that flags every requirement from passing. 06c's QA-ACME-04 row adds an unknown citation while R-ACME-01 stays covered, so only the citation rule can fire.
+**Tautology notes.** 06b and 06h keep a lint that flags every requirement from passing. 06c-fourth adds an unknown citation while R-ACME-01 stays covered, so only the citation rule can fire.
 
 **Today.** Red: QC absent. Red-today pair: 06a.
 
@@ -597,13 +602,14 @@ Covers: R-STAGE-05 (E-STAGE-02).
 
 **Check.**
 - 07a SP's R-ACME-01 line changed to `Pass/fail: the order page total shows 120.00` (sha256 `badb541a9cc2f3d1eeddb42ee4001d85928205e03b070d3a3c463a110c6de18c`) → exactly {spec_moved QA-ACME-01}, exit 1.
-- 07b put back → `qa: lint ok checks=3`.
+- 07b the reword, a `--lint` run, then the line put back → `qa: lint ok checks=3`.
 - 07c R-ACME-01's Pass/fail line alone ends in CR LF → `qa: lint ok checks=3`.
-- 07d the test's own sha256 of the line equals the SL1 value in §0.2 (oracle check; a mismatch reads red).
+- The test function `test_c_stage_07_oracle_hashes_the_pass_fail_line`: the test's own sha256 of each of the three Pass/fail lines equals its SL1, SL2 and SL3 value in §0.2, in line order (a mismatch reads red).
 - 07e QA-ACME-01's `spec_line_sha256` = SL2 → exactly {spec_moved QA-ACME-01}.
 - 07f QA-ACME-01's `spec_line_sha256` = `841aaca4317de5be6c31241f7cad75abf6b3a325dbd78bd6eb8ebe2a4bd42e9a` (the line plus its LF) → exactly {spec_moved QA-ACME-01}.
+- 07z (control) CHECKS_A and SP unchanged → `qa: lint ok checks=3`, exit 0.
 
-**B_f.** `C-STAGE-07.qa-lint.json`: rows 07a–07f with the edits and `expect`. Mutants: the hash taken with the LF (07f passes, 07b fails); the CR kept (07c fails); only the text after the label hashed; the whole requirement block hashed.
+**B_f.** `C-STAGE-07.qa-lint.json`: rows 07a–07c, 07e, 07f and 07z with the edits and `expect`. Mutants: hash-with-lf (caught by 07a, rc 1; fails at 07b, rc 1, exp 0; gets through at 07f, rc 0); hash-after-label-only (caught by 07a, rc 1; fails at 07b, rc 1, exp 0); hash-whole-block (caught by 07a, rc 1; fails at 07b, rc 1, exp 0); cr-kept (fails at 07c, rc 1, exp 0); hash-never-compared (gets through at 07e, rc 0).
 
 **B_o.** `echo 'Pass/fail: …' | sha256sum` hashes the trailing newline too and gives `841aaca4…`, the most common way to fill this field by hand.
 
@@ -626,10 +632,11 @@ Covers: R-STAGE-02, R-STAGE-04 (E-STAGE-01, E-STAGE-02).
 **Check.**
 - 08a CHECKS_A plus one more copy of QA-ACME-01's block → finding lines exactly {duplicate_id QA-ACME-01}, first line ends `findings=1` (the `checks=` value unpinned here).
 - 08b two more copies → exactly {duplicate_id QA-ACME-01, duplicate_id QA-ACME-01}, first line ends `findings=2`.
-- 08c 08b run twice, with PYTHONHASHSEED 0 and then 1 → byte-equal stdout.
+- 08c 08b's input, four runs: `-I` twice, then `-s` with PYTHONHASHSEED 0 and then 1 (`-I` ignores the seed, so only the `-s` runs set it) → all four give byte-equal stdout and the same exit code (exit 1, `findings=2`, the two `duplicate_id QA-ACME-01` lines). 08c-d: 08d's input under the same four runs (exit 1, `findings=3`, the 08d lines).
 - 08d QA-ACME-01's `kind = "roughly"`, QA-ACME-02's `element = "E-ACME-01"`, QA-ACME-03 removed → first line `qa: lint fail checks=2 findings=3`, finding lines exactly {unknown_kind QA-ACME-01, requirement_not_citing QA-ACME-02, uncovered_requirement R-ACME-03}.
+- 08z (control) CHECKS_A unchanged → `qa: lint ok checks=3`, exit 0.
 
-**B_f.** `C-STAGE-08.qa-lint.json`: rows 08a–08d. Mutants: duplicates collected into a set (08b prints one line); `findings=` counting distinct names (08b reads 1); finding lines printed in set order (08c differs across seeds).
+**B_f.** `C-STAGE-08.qa-lint.json`: rows 08a–08d, 08c-d and 08z. Mutants: duplicates-in-a-set (caught by 08b, rc 1); findings-counts-distinct-names (caught by 08b, rc 1); finding-lines-in-set-order (caught by 08c and 08c-d, rc 1).
 
 **B_o.** Iterating a Python `set` of strings follows the per-process hash seed, so a lint that prints from a set changes its report bytes between runs, and GP stores a different report for the same input hash.
 
@@ -650,14 +657,15 @@ Covers: R-STAGE-07 (E-STAGE-03).
 **Violation.** A prepare digest that differs from the oracle's; a ring pass on a stale CH or FH; a ring refusal on an honest results file after a reorder.
 
 **Check.**
-- 09a G1, then PREP → stdout holds CH(QA-ACME-01), CH(QA-ACME-02) and CH(QA-ACME-03), first occurrences in that order.
+- 09a G1 and GS, then PREP → stdout holds CH(QA-ACME-01), CH(QA-ACME-02) and CH(QA-ACME-03), first occurrences in that order.
 - 09b In QA-ACME-01, move the `title` line to just after `human_only` → FH = `f59c1f164f957112031f6aa2c4bc4e46e49245a63ae9902e57a74a96051410f7`, CH(QA-ACME-01) unchanged. B1, the all-ran driver, then `QC --ring 1` → exit 0, first line `qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=f59c1f164f95`.
 - 09c The reword (§0.2), the all-ran driver, then QA-ACME-02's `check_sha256` set back to `051dd502…` → `QC --ring 1` exits 2 with first line `no_verdict check_hash QA-ACME-02`.
-- 09d `"Read the order total."` → `"Read the order total!"` → FH = `638a668762631931d9815785066c6cc82aa3df16620c5fc7d16db8fc828f483d`, CH(QA-ACME-01) = `772536d2537e263a892620ec5010bbd1126a7c107c1e047bbd02eda1d1ae3357`, CH(QA-ACME-02) and CH(QA-ACME-03) unchanged; the all-ran driver → exit 0 with `sha=638a66876263`; with QA-ACME-01's `check_sha256` set to `fd31c8b9…` → `no_verdict check_hash QA-ACME-01`.
+- 09d-ok and 09d-stale: `"Read the order total."` → `"Read the order total!"` → FH = `638a668762631931d9815785066c6cc82aa3df16620c5fc7d16db8fc828f483d`, CH(QA-ACME-01) = `772536d2537e263a892620ec5010bbd1126a7c107c1e047bbd02eda1d1ae3357`, CH(QA-ACME-02) and CH(QA-ACME-03) unchanged; 09d-ok: the all-ran driver → exit 0 with `sha=638a66876263`; 09d-stale: with QA-ACME-01's `check_sha256` set to `fd31c8b9…` → `no_verdict check_hash QA-ACME-01`.
 - 09e unchanged CF, the all-ran driver, then the header's and every line's `checks_file_sha256` set to 64 zeros → `no_verdict file_hash`.
-- 09f QA-ACME-01's `title = "Order tötal"` (1450 bytes; FH = `a58b61e124907513269c9a4e603aa2d53c724687b0d836786b5520b115028d9b`, CH(QA-ACME-01) = `39dc295c157884fb4fdb0d16fccc0f83bbe5cf90de02468cba7bdd55fb1e9e3d`) → the all-ran driver passes ring 1; with QA-ACME-01's `check_sha256` = `51809b1391b8bb079821d233472b268eb344c8593e8728dab66272bfff4710df` (the `ensure_ascii=True` digest) → `no_verdict check_hash QA-ACME-01`.
+- 09f-ok and 09f-stale: QA-ACME-01's `title = "Order tötal"` (1450 bytes; FH = `a58b61e124907513269c9a4e603aa2d53c724687b0d836786b5520b115028d9b`, CH(QA-ACME-01) = `39dc295c157884fb4fdb0d16fccc0f83bbe5cf90de02468cba7bdd55fb1e9e3d`) → 09f-ok: the all-ran driver passes ring 1; 09f-stale: with QA-ACME-01's `check_sha256` = `51809b1391b8bb079821d233472b268eb344c8593e8728dab66272bfff4710df` (the `ensure_ascii=True` digest) → `no_verdict check_hash QA-ACME-01`.
+- 09z (control) B1 and the all-ran driver, then `QC --ring 1` → exit 0, first line `qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05`.
 
-**B_f.** `C-STAGE-09.qa-lint.json`: rows 09a–09f with the CF edit, the results edit and `expect`. Mutants: CH over the raw TOML text of the block (09b fails); `ensure_ascii=True` (09f fails); FH read from the results header (09e passes as a pass); CH taken from the results line (09c passes).
+**B_f.** `C-STAGE-09.qa-lint.json`: rows 09a, 09b, 09c, 09d-ok, 09d-stale, 09e, 09f-ok, 09f-stale and 09z with the CF edit, the results edit and `expect`. Mutants: ch-over-raw-toml-text (fails at 09a, rc 0, exp 0; fails at 09b and 09d-ok, rc 2, exp 0); ensure-ascii-true (fails at 09f-ok, rc 2, exp 0; gets through at 09f-stale, rc 0); fh-from-results-header (gets through at 09e, rc 0); ch-from-results-line (gets through at 09c and 09d-stale, rc 0).
 
 **B_o.** `json.dumps(t, sort_keys=True)` with its default `", "` and `": "` separators gives `65798935e2074cbee43ff9d276bd717523f989ba57b29d167d427be8f109a869` for QA-ACME-01, not `fd31c8b9…`.
 
@@ -683,18 +691,18 @@ Covers: R-STAGE-06 (E-STAGE-02).
 
 **Check.**
 - 10a GL → exit 0, Δ(qa-checks) = 1; the row: status pass, checker `qa_check.py`, model null, json.loads(inputs) = [{"path": "docs/qa/acme-checks.toml", "sha256": FH}, {"path": "docs/specs/acme-spec.md", "sha256": the oracle's sha256 of SPEC_A}], report starts `qa: lint ok checks=3` plus LF.
-- 10b a second GL with nothing changed → exit 0, answer skipped true, Δ(qa-checks) = 0. Then the reword and GL → Δ(qa-checks) = 1, and the new row stores CF's sha256 = `ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb`.
+- 10b-skip a second GL with nothing changed → exit 0, answer skipped true, Δ(qa-checks) = 0. 10b-reword: the reword and GL → Δ(qa-checks) = 1, and the new row stores CF's sha256 = `ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb`.
 - 10c QR written as the qa inspector's mode full (§0.3); the probe `GP --repo REPO --slug acme --stage qa-checks-inspection --input CF --input SP --resume-only` → exit 0, skipped false; then `GP --repo REPO --slug acme --stage qa-checks-inspection --input CF --input SP --inspection --model opus --independent-of sonnet --status pass --report-file <REPO>/docs/inspections/acme-qa-checks-inspection.md --expect-input-hash <the probe's input_hash> --expect-input-stamp <the probe's input_stamp>` → exit 0, Δ(qa-checks-inspection) = 1, row checker `inspection`, model `opus`, status pass, report = `independent_of: sonnet` LF plus QR's text.
-- 10d 10c's second call with `--model` set to `sonnet`, `Sonnet` and `sonnet-5` in turn → each exit 2, error starts `same_model: `, Δ(qa-checks-inspection) = 0.
+- 10d-sonnet, 10d-Sonnet and 10d-sonnet-5: 10c's second call with `--model` set to `sonnet`, `Sonnet` and `sonnet-5` in turn → each exit 2, error starts `same_model: `, Δ(qa-checks-inspection) = 0.
 - 10e 10c's second call with `--status fail` (QR still opens `verdict: pass`) → exit 2, error starts `report_unreadable: `, Δ = 0.
 
-**B_f.** `C-STAGE-10.qa-lint.json`: rows 10a–10e with the command, the QR mode and `expect` {exit, delta, status, checker, model, inputs, report_prefix or report, error_prefix}. Mutants: the lint line written to stderr only (the stored report then starts `\n--- stderr ---`); a clock value on the lint line; QC filling `spec_line_sha256` into CF during lint (10b's second GL writes a row).
+**B_f.** `C-STAGE-10.qa-lint.json`: rows 10a–10e with the command, the QR mode and `expect` {exit, delta, status, checker, model, inputs, report_prefix or report, error_prefix}. Mutants: lint-line-on-stderr-only (fails at 10a, rc 0, exp 0); clock-value-on-lint-line (fails at 10a, rc 0, exp 0); qc-fills-spec-line-hash-into-cf (fails at 10b-skip, rc 0, exp 0); first-line-unchecked (gets through at 10e, rc 0); inspection-report-lacks-independent-of (fails at 10c, rc 0, exp 0); inspection-row-not-written (fails at 10c, rc 0, exp 0); reworded-file-skipped (fails at 10b-reword, rc 0, exp 0); same-model-accepted (gets through at 10d-sonnet, 10d-Sonnet, 10d-sonnet-5, rc 0); stale-input-hash-stored (fails at 10b-reword, rc 0, exp 0).
 
 **B_o.** `-- env python3 -I <S>/qa_check.py …` makes GP name the checker `env` (argv[0]'s basename, which `INTERPRETER_RE` does not match), so a wrapped call hides which checker ran.
 
-**Tautology notes.** Expected inputs come from the oracle's own sha256 of the two files, the report prefix stays a literal. 10d's three names cover equality, case and the substring rule, so an equality-only test fails the `sonnet-5` row. 10b makes both a GL that never resumes and one that always resumes fail.
+**Tautology notes.** Expected inputs come from the oracle's own sha256 of the two files, the report prefix stays a literal. 10d-sonnet, 10d-Sonnet and 10d-sonnet-5 cover equality, case and the substring rule, so an equality-only test fails the `sonnet-5` row. 10b-skip and 10b-reword make both a GL that never resumes and one that always resumes fail.
 
-**Today.** Red: QC absent (10a, 10b). 10c–10e hold at base, since GP stays unedited. Red-today pair: 10a.
+**Today.** Red: QC absent (10a, 10b-skip, 10b-reword). 10c–10e hold at base, since GP stays unedited. Red-today pair: 10a.
 
 #### C-STAGE-11 · The workflow runs lint as the only qa-checks checker, and a short inspection report never lands a pass
 
@@ -812,9 +820,9 @@ Covers: R-STAGE-10 (E-STAGE-04).
 - 14j BR mode other → the first line begins `build_mismatch` and holds the tokens `1234567` and `abcdef1`.
 Order rows (two faults; the earlier reason wins): 14k CF and CFG deleted → `no_check_file`; 14l 14c's key plus `environment = "prod"` → `bad_config`; 14m `environment = "prod"` and `driver = "nonesuch"` → `no_environment`; 14n `data = "real"` and `driver = "nonesuch"` → `data_not_synthetic`; 14o `driver = "nonesuch"` and no seed → `no_driver`; 14p no seed and BR none → `no_codebase_row`; 14q 14h's failed row and BR other → `codebase_not_passed`.
 Match rows: 14r BR mode b with `--commit abc1234` → exit 0, first line `build ok abc1234def driver_version=a0525dcd5b68`; 14s BR ok with `--commit abcdef1234567890ab` → exit 0; 14t BR `{"status":"ran","observed":{"build":"abcdef"}}` → `build_mismatch`; 14u BR ok with `--commit abcdef2` → `build_mismatch`.
-Path rows (`--build-read`; the default BR file removed in each): 14v BR mode ok copied to `REPO/conf/br.json` (absolute path) and `--build-read REPO/conf/br.json` added → exit 0, first line `build ok abcdef1234567890 driver_version=a0525dcd5b68`, BJ bytes = BJ_A; 14w the same copy at `@OUT@/br.json` (outside REPO) → `build_unreadable`; 14x no `--build-read` and no default BR file → `build_unreadable`.
+Path rows (`--build-read`; no default BR file in each): 14v BR mode ok copied to `REPO/conf/br.json` (absolute path) and `--build-read REPO/conf/br.json` added → exit 0, first line `build ok abcdef1234567890 driver_version=a0525dcd5b68`, BJ bytes = BJ_A; 14w the same copy at `@OUT@/br.json` (outside REPO) → `build_unreadable`; 14x no `--build-read` and no default BR file → `build_unreadable`.
 
-**B_f.** `C-STAGE-14.qa-build.json`: rows 14a–14x with the edits (CF, CFG, BR, ledger), the commit, the argv words and `expect` {exit, first_line_prefix, tokens, bj_absent, delta_rows 0; 14v also bj_sha256}. Mutants: no_driver tested before data_not_synthetic (14n); a prefix rule with no 7-character floor (14t passes); a blank build accepted (14i); `==` only (14r, 14s refuse); BJ written before the build check; the driver found by `os.path.exists` with no pattern (`README` resolves); `--build-read` ignored (14v refuses); a BR outside REPO read (14w passes).
+**B_f.** `C-STAGE-14.qa-build.json`: rows 14a–14x with the edits (CF, CFG, BR, ledger), the commit, the argv words and `expect` {exit, first_line_prefix, tokens, bj_absent, delta_rows 0; 14v also bj_sha256}. Mutants: driver-tested-before-data (caught by 14n, rc 2); prefix-no-floor (gets through at 14t, rc 0); blank-build-accepted (caught by 14i-blank, rc 2; gets through at 14i-empty, rc 0); equals-only (fails at 14r and 14s, rc 2, exp 0); bj-written-before-check (caught by 14a, 14b, 14c, 14d, 14e, 14f-nonesuch, 14f-README, 14f-Fake, 14f-1fake, 14f-dotdot, 14f-fake.md, 14g, 14h, 14i-none, 14i-bad, 14i-blocked, 14i-blank, 14i-empty, 14i-int, 14j, 14k, 14l, 14m, 14n, 14o, 14p, 14q, 14t, 14u, 14w, 14x, rc 2); driver-by-exists (gets through at 14f-README and 14f-dotdot, rc 0); build-read-ignored (fails at 14v, rc 2, exp 0); outside-repo-read (gets through at 14w, rc 0); non-string-build-coerced (caught by 14i-int, rc 2); mismatch-without-values (caught by 14j, rc 2); config-tested-first (caught by 14k, rc 2); environment-before-bad-config (caught by 14l, rc 2); driver-before-environment (caught by 14m, rc 2); codebase-before-driver (caught by 14o, rc 2); build-before-codebase (caught by 14p, rc 2); mismatch-before-codebase-state (caught by 14q, rc 2); loose-prefix-match (gets through at 14u, rc 0).
 
 **B_o.** `"abcdef1".startswith("")` returns True, so a prefix rule with no floor accepts an empty build id; `os.path.join(adapters, "../adapters/fake.md")` resolves to the real file.
 
@@ -838,12 +846,13 @@ Covers: R-STAGE-11 (E-STAGE-04).
 
 **Check.**
 - 15a B1 → exit 0, stdout exactly as the Predicate says; BJ = BJ_A (241 bytes, sha256 `cda91d09b1154b201abc7e737db02a0f2c5eaaaf88963437d7bc9c32d96f77d4`), its keys in the order build_id, driver, driver_version, environment, schema, slug, url.
-- 15b after 15a, `os.utime` sets BJ's times to 2001-01-01 00:00:00 UTC; B1 again → exit 0, the same stdout, BJ's sha256 and st_mtime_ns unchanged.
+- 15b after a first B1 run, `os.utime` sets BJ's times to 2001-01-01 00:00:00 UTC; B1 again → exit 0, the same stdout, BJ's sha256 and st_mtime_ns unchanged.
 - 15c one byte `!` appended to `@OUT@/adapters/fake.md`; B1 → first line `build ok abcdef1234567890 driver_version=24ba5664f8b6`, BJ's driver_version = `24ba5664f8b636aed5a58d5d865d03cea0f4c2694b1cd420de96e627644c39af`.
 - 15d BR `{"status":"ran","observed":{"build":"abcdef1234567890","driver_version":"<64 zeros>"}}` → BJ = BJ_A.
-- 15e a file `@OUT@/adapters/sub/x.md` = `x` plus LF → driver_version = `0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec`; in its place, a folder link `@OUT@/adapters/lnk` to `@OUT@/elsewhere` (which holds one file) → driver_version stays `a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06`.
+- 15e-file a file `@OUT@/adapters/sub/x.md` = `x` plus LF → driver_version = `0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec`.
+- 15e-link a folder link `@OUT@/adapters/lnk` to `@OUT@/elsewhere` (which holds `y.md` = `y` plus LF) → driver_version stays `a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06`.
 
-**B_f.** `C-STAGE-15.qa-build.json`: rows 15a–15e with the setup and `expect` {stdout, bj_sha256, mtime_unchanged, driver_version}. Mutants: DV taken from BR (15d); BJ written with `", "` and `": "` separators; keys in insertion order; BJ rewritten on every call (15b); the no-LF DV join (`54d624fd…`); links followed (15e).
+**B_f.** `C-STAGE-15.qa-build.json`: rows 15a–15d, 15e-file and 15e-link with the setup and `expect` {stdout, bj_sha256, mtime_unchanged, driver_version}. Mutants: dv-from-br (fails at 15d, rc 0, exp 0); spaced-separators (fails at 15a, rc 0, exp 0); insertion-order-keys (fails at 15a, rc 0, exp 0); rewrite-every-call (fails at 15b, rc 0, exp 0); no-lf-dv-join (fails at 15a, rc 0, exp 0); links-followed (fails at 15e-link, rc 0, exp 0); dv-ignores-adapter-bytes (fails at 15c, rc 0, exp 0); subfolders-not-walked (fails at 15e-file, rc 0, exp 0).
 
 **B_o.** `json.dump(obj, f)` writes spaced separators and no final LF, and a plain rewrite on every call moves the mtime even when the bytes match.
 
@@ -869,20 +878,22 @@ Covers: R-STAGE-12 (E-STAGE-04).
 - 16c `build_read` deleted; `build_read = []`; the build_read read step's `as = "version"`.
 - 16d `url = "ftp://staging.acme.example.invalid"`; `url = "staging.acme.example.invalid"`.
 - 16e `schema = "truth-qa-config/2"`. 16f CFG = the text `[environments` (no parse). 16g `profile` deleted; `data = 1`. 16h `[staging]` deleted; `environment` deleted from `[staging]`.
+- 16h-order a top key `extra = 1` and `environment = "prod"` in one file → first line begins `bad_config`, not `no_environment` (the shape check runs first).
 Other rows:
 - 16i `environment = "prod"` → first line begins `no_environment`.
 - 16j `timeout_s` deleted → stdout's second line `timeout_s=900`; `timeout_s = 30` → `timeout_s=30`; the first line begins `build ok` in both.
-- 16k REPO plus `.truth/pipeline.toml` = the bytes of the plugin's `docs/pipeline-config.example.toml`: `python3 -I <S>/pipeline_config.py --repo REPO` with CFG present, then with CFG removed → equal exit and byte-equal stdout; the same pair with no `.truth/pipeline.toml` → equal exit and byte-equal stdout.
+- 16k-toml REPO plus `.truth/pipeline.toml` = the bytes of the plugin's `docs/pipeline-config.example.toml`: `python3 -I <S>/pipeline_config.py --repo REPO` with CFG present, then with CFG removed → equal exit and byte-equal stdout; 16k-notoml: the same pair with no `.truth/pipeline.toml` → equal exit and byte-equal stdout.
 - 16l `.truth/pipeline.toml` = the text `not toml [` → B1 still writes BJ_A, and that file keeps its bytes.
-- 16m the config path: CFG_A moved to `@REPO@/conf/stage.toml` and `.truth/qa.toml` removed, B1 with `--config @REPO@/conf/stage.toml` → exit 0, BJ = BJ_A; the same with a decoy `.truth/qa.toml` that sets `[staging] driver = "README"` (alone it reads `no_driver`) → the same result; and with a valid CFG_A at `.truth/qa.toml` and `--config @REPO@/conf/none.toml` → exit 2, first line begins `no_config`, BJ absent, Δ rows 0 (the option never falls back to the default path).
+- 16m the config path: CFG_A moved to `@REPO@/conf/stage.toml` and `.truth/qa.toml` removed, B1 with `--config @REPO@/conf/stage.toml` → exit 0, BJ = BJ_A; the same with a decoy `.truth/qa.toml` that sets `[staging] driver = "README"` → the same result; and with a valid CFG_A at `.truth/qa.toml` and `--config @REPO@/conf/none.toml` → exit 2, first line begins `no_config`, BJ absent, Δ rows 0 (the option never falls back to the default path).
+- 16m-decoy-alone the decoy `.truth/qa.toml` with no other config and no `--config` → exit 2, first line begins `no_driver`, BJ absent, Δ rows 0.
 
-**B_f.** `C-STAGE-16.qa-build.json`: rows 16a–16m with the edit and `expect`. Mutants: `isinstance(v, int)` for timeout_s (`true` passes); extra keys ignored (16a); a default of 600 (16j); the url scheme unchecked (16d); bad_config tested after no_environment; QC reading `.truth/pipeline.toml` (16l); `--config` ignored, or the default path read when the named file lacks (16m).
+**B_f.** `C-STAGE-16.qa-build.json`: rows 16a–16m with the edit and `expect`. Mutants: bool-as-int-timeout (gets through at 16b-true, rc 0); extra-keys-ignored (gets through at 16a-top, 16a-env, 16a-staging, rc 0); default-600 (fails at 16j-default, rc 0, exp 0); url-scheme-unchecked (gets through at 16d-ftp and 16d-bare, rc 0); bad-config-after-environment (caught by 16h-order, rc 2); reads-pipeline-toml (fails at 16l, rc 2, exp 0); config-flag-ignored (fails at 16m-named and 16m-decoy, rc 2, exp 0); default-path-fallback (gets through at 16m-none, rc 0); non-positive-timeout-accepted (gets through at 16b-zero and 16b-negative, rc 0); string-timeout-accepted (gets through at 16b-string, rc 0); float-timeout-accepted (gets through at 16b-float, rc 0); build-read-optional (gets through at 16c-deleted, rc 0); empty-build-read-accepted (gets through at 16c-empty, rc 0); read-name-unchecked (gets through at 16c-as, rc 0); schema-version-unchecked (gets through at 16e, rc 0); missing-key-defaulted (gets through at 16g-profile and 16h-environment, rc 0); wrong-type-accepted (gets through at 16g-data, rc 0); missing-table-defaulted (gets through at 16h-staging, rc 0); parse-error-traceback (caught by 16f, rc 1); unknown-environment-as-bad-config (caught by 16i, rc 2); timeout-ignored (fails at 16j-30, rc 0, exp 0); pc-reads-cfg (fails at 16k-toml and 16k-notoml, rc 0); rewrites-pipeline-toml (fails at 16l, rc 0, exp 0); default-path-read-despite-flag (fails at 16m-decoy, rc 2, exp 0); bj-written-before-check (caught by 16a-top, 16a-env, 16a-staging, 16b-zero, 16b-negative, 16b-string, 16b-float, 16b-true, 16c-deleted, 16c-empty, 16c-as, 16d-ftp, 16d-bare, 16e, 16g-profile, 16g-data, 16h-staging, 16h-environment, 16f, 16h-order, 16i, 16m-decoy-alone, 16m-none, rc 2).
 
 **B_o.** `isinstance(True, int)` returns True in Python, so a type test written that way takes `timeout_s = true` as a one-second timeout.
 
 **Tautology notes.** CFG_A builds as written (C-STAGE-15), so each one-edit row can only fail by its own rule. 16j reads the default from the printed line. In 16m the decoy and the named file differ, so a QC that ignores `--config` fails by its own rule.
 
-**Today.** Red: QC absent. 16k holds at base (PC stays unedited and nothing reads CFG). Red-today pair: 16a.
+**Today.** Red: QC absent. 16k holds at base (PC stays unedited and nothing reads CFG). Red-today pair: 16a-top.
 
 #### C-STAGE-17 · No clock or random value enters build output or refusals
 
@@ -897,11 +908,11 @@ Covers: R-STAGE-10, R-STAGE-11 (E-STAGE-04).
 **Violation.** Any byte difference between the two runs of a pair.
 
 **Check.**
-- 17a B1 with TZ=UTC and PYTHONHASHSEED=0; BJ deleted; B1 at least 1.1 s later with TZ=Asia/Tokyo and PYTHONHASHSEED=1 → equal stdout and BJ bytes (= BJ_A).
-- 17b each named refusal row run twice in one REPO the same way → byte-equal stdout and stderr, exit 2 both times.
-- 17c a second REPO at another path, built the same way → B1's stdout and BJ bytes equal the first REPO's.
+- 17a B1 four times, BJ deleted before each run and at least 1.1 s between runs: `-s` with TZ=UTC and PYTHONHASHSEED=0, `-s` with TZ=Asia/Tokyo and PYTHONHASHSEED=1, `-I` with TZ=UTC, `-I` with TZ=Asia/Tokyo → all four exit 0 with equal stdout and equal BJ bytes (= BJ_A).
+- 17b-14a, 17b-14b, 17b-14g and 17b-14j (each named refusal row) run twice in one REPO: first `-I` with TZ=UTC, then 1.1 s later `-s` with TZ=Asia/Tokyo and PYTHONHASHSEED=1 → both exit 2, byte-equal stdout and stderr, stdout not empty.
+- 17c a second REPO at another path, built the same way → both exit 0, and B1's stdout and BJ bytes equal the first REPO's.
 
-**B_f.** `C-STAGE-17.qa-build.json`: rows 17a–17c with `expect` {equal true}. Mutants: a `built_at` key in BJ; the local time on a refusal line; a random temp name on stderr.
+**B_f.** `C-STAGE-17.qa-build.json`: rows 17a–17c with `expect` {equal true}. Mutants: built-at-key (fails at 17a, rc 0, exp 0); local-time-on-refusal (gets through at 17b-14a, 17b-14b, 17b-14g, 17b-14j, rc 0); random-temp-name-on-stderr (gets through at 17b-14a, 17b-14b, 17b-14g, 17b-14j, rc 0); local-time-on-build-line (fails at 17a, rc 0, exp 0); repo-path-in-bj (fails at 17c, rc 0, exp 0); repo-path-on-build-line (fails at 17c, rc 0, exp 0).
 
 **B_o.** `datetime.now().isoformat()` in a written file makes two builds of one commit differ, so BJ changes on every call and every staging row reads stale.
 
@@ -924,11 +935,11 @@ Covers: R-STAGE-16 (E-STAGE-06).
 **Check.**
 - 18a as built → B1 → the file = `ledger.db\nqa/\n`.
 - 18b the file deleted → B1 → `ledger.db\nqa/\n`.
-- 18c the file = `ledger.db\n*.tmp\n` → B1 → `ledger.db\n*.tmp\nqa/\n`; the file = `ledger.db` with no final LF → B1 → `ledger.db\nqa/\n`.
-- 18d the file = `ledger.db\nqa/\n` → B1 → byte-identical; 18a's B1 run a second time → byte-identical.
-- 18e after G1, `git -C REPO status --porcelain --untracked-files=all` prints no line that names a path under `.truth/qa/`.
+- 18c-lines the file = `ledger.db\n*.tmp\n` → B1 → `ledger.db\n*.tmp\nqa/\n`; 18c-no-lf the file = `ledger.db` with no final LF → B1 → `ledger.db\nqa/\n`.
+- 18d-present the file = `ledger.db\nqa/\n` → B1 → byte-identical; 18d-twice: 18a's B1 run a second time → byte-identical.
+- 18e after G1, `git -C REPO status --porcelain --untracked-files=all` exits 0 and prints no line that names a path under `.truth/qa/`; RJ exists; and a control read (with `.truth/.gitignore` = `ledger.db` plus LF) lists at least one `.truth/qa/` path.
 
-**B_f.** `C-STAGE-18.qa-build.json`: rows 18a–18e with the starting bytes and `expect` {bytes or git_lines_under_qa 0}. Mutants: an append glued onto a last line with no LF; the line added on every call (18d grows); the old lines replaced (18c); `qa` without the slash.
+**B_f.** `C-STAGE-18.qa-build.json`: rows 18a–18e with the starting bytes and `expect` {bytes or git_lines_under_qa 0}. Mutants: append-glued-to-last-line (fails at 18c-no-lf, rc 0, exp 0); line-added-every-call (fails at 18d-present and 18d-twice, rc 0, exp 0); old-lines-replaced (fails at 18a and 18c-lines, rc 0, exp 0); no-slash (fails at 18a, 18b, 18c-lines, rc 0, exp 0); created-without-ledger-line (fails at 18b, rc 0, exp 0); qa-line-missing (fails at 18e, rc 0, exp 0).
 
 **B_o.** `open(p, "a").write("qa/\n")` on a file whose last line lacks its LF writes `ledger.dbqa/`, and git then tracks the ledger database and every evidence file.
 

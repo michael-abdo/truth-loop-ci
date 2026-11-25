@@ -5,7 +5,8 @@
   "hash-with-lf",
   "hash-after-label-only",
   "hash-whole-block",
-  "cr-kept"
+  "cr-kept",
+  "hash-never-compared"
  ],
  "rows": [
   {
@@ -416,9 +417,9 @@
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "qa: lint fail checks=3 findings=2\nspec_moved QA-ACME-02\nspec_moved QA-ACME-03\n",
-      "out_bytes": 78,
-      "rc": 1
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
      }
     },
     {

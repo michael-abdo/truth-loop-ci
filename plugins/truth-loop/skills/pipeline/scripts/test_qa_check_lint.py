@@ -13,6 +13,7 @@ Rewrite fixtures: python3 test_qa_check_lint.py --regen
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -109,7 +110,8 @@ def _c01():
     return P.scen("C-STAGE-01", LANE,
                   ["ring3-read-as-ring1", "usage-on-stdout", "gitignore-before-argv-check", "allow-abbrev-on",
                    "repeat-last-wins", "build-read-in-any-mode", "slug-no-end-anchor", "slug-dollar-anchor",
-                   "slug-letters-only", "check-file-read-then-ignored", "config-ignored"], rows)
+                   "slug-letters-only", "check-file-read-then-ignored", "config-ignored",
+                   "creates-the-repo-folder", "missing-check-file-read-as-default"], rows)
 
 
 SCEN["C-STAGE-01"] = _c01()
@@ -149,7 +151,8 @@ def _c02():
                        {"exit": 1, "gp": {"ok": False, "status": "fail", "checker.exit": 2}, "delta": 1,
                         "row": {"status": "fail"}, "report_prefix": "no_verdict build_mismatch"}, "gs")
     rows += _gate_pair("02g", [BUILD], ["--ring", "1"], {"exit": 2, "first": "no_verdict no_header"},
-                       {"exit": 2, "gp": {"error": "input_missing: .truth/qa/acme/staging/evidence.json"},
+                       {"exit": 2, "gp": {"error": "input_missing: .truth/qa/acme/staging/evidence.json",
+                                          "row_id": None},
                         "delta": 0}, "gs")
     rows += _gate_pair("02h-two-findings-one-name", [["cf", rough12]], ["--lint"],
                        {"exit": 1, "first": lint_fail(3, 2),
@@ -157,9 +160,14 @@ def _c02():
                        _gexp(1, "fail", 1, lint_fail(3, 2)), "gl",
                        mut_d=[("findings-counts-distinct-names", {"out": lint_fail(3, 1) +
                                                                   "\nunknown_kind QA-ACME-01\nunknown_kind QA-ACME-02\n"})])
+    ring2 = "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=" + K.SHORT_FH
+    rows.append(P.R("02i-ring2-first-line", ["qc"] + S + ["--ring", "2"],
+                    {"exit": 0, "stdout": ring2 + " false_positive=0\n"},
+                    setup=[BUILD, DRV, ["gs"], ["p3"]],
+                    mut=[("ring2-no-false-positive", {"out": ring2 + "\n"})]))
     return P.scen("C-STAGE-02", LANE,
                   ["ok-with-a-finding-line", "findings-counts-distinct-names", "sha-from-check-hash", "sha-16-hex",
-                   "zero-checks-exits-1", "summary-line-last"], rows)
+                   "zero-checks-exits-1", "summary-line-last", "ring2-no-false-positive"], rows)
 
 
 SCEN["C-STAGE-02"] = _c02()
@@ -319,6 +327,8 @@ def _c05():
                  LFX("bad_expect QA-ACME-01"), mut=[("missing-value-allowed-on-equals", LINT_OK_RC)]),
         edit_row("05f-read-nope", [exp_ops('{kind = "equals", read = "nope", value = "120.00"}')],
                  LFX("bad_expect QA-ACME-01"), mut=[("as-names-unchecked-against-read", LINT_OK_RC)]),
+        edit_row("05f-absent-value", [exp_ops('{kind = "absent", read = "total", value = "x"}')],
+                 LFX("bad_expect QA-ACME-01"), mut=[("value-allowed-on-absent", LINT_OK_RC)]),
         edit_row("05g", [steps1(OPEN + ', {do = "type", target = "Search"}, ' + READ)], LFX("bad_step QA-ACME-01")),
         edit_row("05h", [rep('human_only = ""', 'human_only = "Feel the button click."')], {"exit": 0, "stdout": LINT_OK}),
         edit_row("05i-at", [rep(STEPS1, STEPS1.replace('at = "/orders/1"', 'at = "orders/1"'))], NAMES()),
@@ -342,7 +352,8 @@ def _c05():
     ]
     return P.scen("C-STAGE-05", LANE,
                   ["wait-for-missing-from-verbs", "selector-detected-on-hash-only", "value-allowed-on-visible",
-                   "missing-value-allowed-on-equals", "as-names-unchecked-against-read"], rows)
+                   "missing-value-allowed-on-equals", "as-names-unchecked-against-read",
+                   "value-allowed-on-absent"], rows)
 
 
 SCEN["C-STAGE-05"] = _c05()
@@ -436,7 +447,8 @@ def _c06():
         z_row("06z"),
     ]
     return P.scen("C-STAGE-06", LANE, ["zero-checks-ok", "exempt-without-reason-counts",
-                                       "element-matched-by-prefix", "fenced-headers-read"], rows)
+                                       "element-matched-by-prefix", "fenced-headers-read", "exempt-ignored",
+                                       "uncovered-ignored", "unknown-requirement-not-reported"], rows)
 
 
 SCEN["C-STAGE-06"] = _c06()
@@ -460,11 +472,10 @@ def _c07():
         edit_row("07e", [sl(K.PIN["SL2"])], LFX("spec_moved QA-ACME-01"),
                  mut=[("hash-never-compared", LINT_OK_RC)]),
         edit_row("07f", [sl(SL_LF)], LFX("spec_moved QA-ACME-01"),
-                 mut=[("hash-with-lf", {"rc": 1, "out": "qa: lint fail checks=3 findings=2\n"
-                                                         "spec_moved QA-ACME-02\nspec_moved QA-ACME-03\n", "err": ""})]),
+                 mut=[("hash-with-lf", LINT_OK_RC)]),
         z_row("07z"),
     ]
-    return P.scen("C-STAGE-07", LANE, hashes + ["cr-kept"], rows)
+    return P.scen("C-STAGE-07", LANE, hashes + ["cr-kept", "hash-never-compared"], rows)
 
 
 SCEN["C-STAGE-07"] = _c07()
@@ -623,7 +634,9 @@ def _c10():
         P.R("10e", ["gins", "opus", "fail"], e_exp, mut=[("first-line-unchecked", wrote)]),
     ]
     return P.scen("C-STAGE-10", LANE, ["lint-line-on-stderr-only", "clock-value-on-lint-line",
-                                       "qc-fills-spec-line-hash-into-cf"], rows)
+                                       "qc-fills-spec-line-hash-into-cf", "first-line-unchecked",
+                                       "inspection-report-lacks-independent-of", "inspection-row-not-written",
+                                       "reworded-file-skipped", "same-model-accepted", "stale-input-hash-stored"], rows)
 
 
 SCEN["C-STAGE-10"] = _c10()
@@ -637,8 +650,6 @@ SCEN["C-STAGE-10"] = _c10()
 # script missing. The GP rows of C-STAGE-10 (10c..10e) hold at base, since GP stays unedited: they read GREEN,
 # and a copied GP with one planted fault (GP_PATCHES) proves they can say NO.
 # =========================================================================================================
-import shutil  # noqa: E402
-
 GPS = "gate_phase.py"
 QC_ROWS_10 = ["10a", "10b-skip", "10b-reword"]
 GP_ROWS_10 = ["10c", "10d-sonnet", "10d-Sonnet", "10d-sonnet-5", "10e"]

@@ -4,7 +4,13 @@
  "mutants": [
   "lint-line-on-stderr-only",
   "clock-value-on-lint-line",
-  "qc-fills-spec-line-hash-into-cf"
+  "qc-fills-spec-line-hash-into-cf",
+  "first-line-unchecked",
+  "inspection-report-lacks-independent-of",
+  "inspection-row-not-written",
+  "reworded-file-skipped",
+  "same-model-accepted",
+  "stale-input-hash-stored"
  ],
  "rows": [
   {

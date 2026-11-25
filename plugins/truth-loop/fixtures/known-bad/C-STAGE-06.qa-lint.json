@@ -5,7 +5,10 @@
   "zero-checks-ok",
   "exempt-without-reason-counts",
   "element-matched-by-prefix",
-  "fenced-headers-read"
+  "fenced-headers-read",
+  "exempt-ignored",
+  "uncovered-ignored",
+  "unknown-requirement-not-reported"
  ],
  "rows": [
   {

@@ -7,7 +7,8 @@
   "sha-from-check-hash",
   "sha-16-hex",
   "zero-checks-exits-1",
-  "summary-line-last"
+  "summary-line-last",
+  "ring2-no-false-positive"
  ],
  "rows": [
   {
@@ -1929,7 +1930,8 @@
       "err": "",
       "err_lines": 0,
       "gp": {
-       "error": "input_missing: .truth/qa/acme/staging/evidence.json"
+       "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+       "row_id": null
       },
       "out": "",
       "out_bytes": 0,
@@ -1943,7 +1945,8 @@
       "err": "",
       "err_lines": 0,
       "gp": {
-       "error": "input_missing: .truth/qa/acme/staging/evidence.json"
+       "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+       "row_id": null
       },
       "out": "",
       "out_bytes": 0,
@@ -1957,7 +1960,23 @@
       "err": "",
       "err_lines": 0,
       "gp": {
-       "error": "other"
+       "error": "other",
+       "row_id": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:gp-row_id",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+       "row_id": "other"
       },
       "out": "",
       "out_bytes": 0,
@@ -1969,7 +1988,8 @@
     "delta": 0,
     "exit": 2,
     "gp": {
-     "error": "input_missing: .truth/qa/acme/staging/evidence.json"
+     "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+     "row_id": null
     }
    },
    "good": [
@@ -1979,7 +1999,8 @@
       "err": "",
       "err_lines": 0,
       "gp": {
-       "error": "input_missing: .truth/qa/acme/staging/evidence.json"
+       "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+       "row_id": null
       },
       "out": "",
       "out_bytes": 0,
@@ -2351,6 +2372,89 @@
        "QA-ACME-02"
       ]
      ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "ring2-no-false-positive",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0x\n",
+      "out_bytes": 79,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\nbad_check QA-ACME-99\n",
+      "out_bytes": 99,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "02i-ring2-first-line",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs"
+    ],
+    [
+     "p3"
     ]
    ]
   }
