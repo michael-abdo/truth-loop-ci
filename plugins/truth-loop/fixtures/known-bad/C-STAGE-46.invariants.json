@@ -40,7 +40,19 @@
   "qo-refusal-build_stale-writes-signoff",
   "qo-refusal-list_hash-writes-signoff",
   "qo-refusal-not_staged_pass-writes-signoff",
-  "qo-refusal-staging_not_green-writes-signoff"
+  "qo-refusal-staging_not_green-writes-signoff",
+  "qc-red-or-refused-path-writes-signoff-on-every-path",
+  "qc-lint-red-writes-signoff",
+  "qc-ring1-refusal-writes-signoff",
+  "qc-ring1-red-writes-signoff",
+  "qc-ring2-refusal-writes-signoff",
+  "qc-ring2-red-writes-signoff",
+  "qc-ring1-refusal-builds-the-signoff-call-at-run-time",
+  "qc-lint-red-appends-signoff-line-to-jsonl",
+  "qc-ring2-refusal-inserts-signoff-row-in-db-only",
+  "qc-ring1-red-writes-link-row",
+  "qc-ring2-red-writes-item-row",
+  "qc-lint-red-writes-artifact-row"
  ],
  "rows": [
   {
@@ -2638,6 +2650,962 @@
     }
    ],
    "name": "46g",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "red46"
+   ],
+   "bad": [
+    {
+     "mutant": "qc-red-or-refused-path-writes-signoff-on-every-path",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 6
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 6
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red",
+        "ring1_refusal",
+        "ring1_red",
+        "ring2_refusal",
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-refusal-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-builds-the-signoff-call-at-run-time",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-refusal-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-red-writes-link-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "link"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-item-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-writes-artifact-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-appends-an-op-outside-the-set (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "qa_pick"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-item-close-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item_close"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 1,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-calls",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1",
+        "lint_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-moved",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "x"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_ops",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "x"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts_jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": "other",
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts_db",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": "other",
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-item_close",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 1,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 4,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "appended_ops": [
+      "gate"
+     ],
+     "calls": [
+      "lint_red:1",
+      "ring1_refusal:1",
+      "ring1_red:1",
+      "ring2_refusal:2",
+      "ring2_red:1"
+     ],
+     "counts_db": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "counts_jsonl": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "item_close": 0,
+     "moved": [],
+     "mt_lines": 3,
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46h",
    "setup": [
     [
      "s46"

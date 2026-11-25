@@ -335,6 +335,21 @@ def db_read(path):
     return names, counts
 
 
+GATE_STAGES = ("qa-checks", "qa-checks-inspection", "staging", "mike-test", "ship", "codebase")
+
+
+def db_gate_counts(path):
+    """Row count of the `gate` table per stage of GATE_STAGES, read-only through sqlite3 (0 for a stage with no row or
+    a missing table). 47c and 47d read it beside the jsonl: a gate row written to the db alone leaves no jsonl line."""
+    con = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(path), uri=True)
+    try:
+        have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        got = dict(con.execute("SELECT stage, COUNT(*) FROM gate GROUP BY stage").fetchall()) if "gate" in have else {}
+    finally:
+        con.close()
+    return {st: got.get(st, 0) for st in GATE_STAGES}
+
+
 def store_files(w):
     out = []
     for dp, _dn, fns in os.walk(w.p(".truth")):
@@ -597,19 +612,82 @@ def act_rec46(w):
         "signoff_db": db_read(w.p(".truth/ledger.db"))[1]["signoff"], "mt_lines": line_count(w.p(w.MT))}})
 
 
+# 46h: the QC calls RUN46 never makes: the paths that end red or refused. Each label names one call, in run order, with
+# the exit code its path gives (06a lint red, 02f ring 1 refusal, 02e ring 1 red, 34b ring 2 refusal, O47 ring 2 red).
+# A call through GP exits 0 or 1 (a fail row on QC's exit 1 and on its exit 2, spec Gate rule; QC's own 2 sits in the
+# row's checker.exit, rows 02f-gate); only the direct ring 2 call shows QC's exit 2.
+RED46 = (("lint_red", 1), ("ring1_refusal", 1), ("ring1_red", 1), ("ring2_refusal", 2), ("ring2_red", 1))
+RED46_LABELS = tuple(n for n, _rc in RED46)
+
+
+def act_red46(w):
+    """46h: on S46, five QC calls that end red or refused, each read around its own run: lint red (CF without
+    QA-ACME-03, GL exit 1), ring 1 refusal (the driver in mode stale-header, GS exit 1: GP's exit, QC's own is 2), ring 1 red (mode one-expect-fail,
+    GS exit 1), ring 2 refusal (RING2 called direct after that red staging, exit 2) and ring 2 red (O47: the driver
+    all-ran, GS, PREP, FP's picks, GM exit 1). After each call the jsonl bytes start with the bytes before it, every
+    line it added holds op gate, and the four counted tables of ledger.db read as they did before it."""
+    need_both(w)
+    steps, calls, moved = [], [], []
+    raw_start = jsonl_bytes(w)
+
+    def watch(label, fn):
+        raw0, db0 = jsonl_bytes(w), db_read(w.p(".truth/ledger.db"))[1]
+        r = fn()
+        raw1, db1 = jsonl_bytes(w), db_read(w.p(".truth/ledger.db"))[1]
+        added = recs_of(raw1[len(raw0):]) if raw1.startswith(raw0) else None
+        calls.append("%s:%d" % (label, r.rc))
+        if added is None or db1 != db0 or any(x.get("op") != "gate" for x in added):
+            moved.append(label)
+        return r
+
+    cf0 = w.read(w.CF)
+    w.write(w.CF, K.checks_text(blocks=(1, 2)))  # CF minus QA-ACME-03: the lint reads red (row 06a)
+    watch("lint_red", w.GL)
+    w.write(w.CF, cf0)
+    steps.append(("GL", w.GL().rc))
+    steps.append(("B1", K.build_green(w, "ok").rc))
+    K.fake_driver(w, "stale-header")
+    watch("ring1_refusal", w.GS)
+    K.fake_driver(w, "one-expect-fail")
+    watch("ring1_red", w.GS)
+    watch("ring2_refusal", lambda: w.qc("--slug", "acme", "--ring", "2"))
+    K.fake_driver(w, "all-ran")
+    steps.append(("GS", w.GS().rc))
+    steps.append(("PREP", prepare(w).rc))
+    for cid, ans, note in PICKS_FP:
+        steps.append(("PICK " + cid, P.qo_pick(w, cid, ans, note=note).rc))
+    watch("ring2_red", w.GM)
+    raw1 = jsonl_bytes(w)
+    added = recs_of(raw1[len(raw_start):]) if raw1.startswith(raw_start) else []
+    cnt = op_counts(recs_of(raw1))
+    return _res({"fields": {
+        "steps_ok": all(rc == 0 for _n, rc in steps), "calls": calls, "moved": moved,
+        "appended_ops": sorted({str(x.get("op")) for x in added}), "counts_jsonl": {k: cnt.get(k, 0) for k in COUNTED},
+        "counts_db": db_read(w.p(".truth/ledger.db"))[1], "item_close": cnt.get("item_close", 0),
+        "mt_lines": line_count(w.p(w.MT))}})
+
+
 def act_qa47(w, kind):
     """47a to 47d: PILLS saved before the first qa call, one full qa run, PILLS read again by a fresh process."""
     need_both(w)
     flow = KIND_FLOW[kind]
     path0, p0 = pills_of(w, "before.json")
     raw0 = jsonl_bytes(w)
+    db0 = db_gate_counts(w.p(".truth/ledger.db"))
     steps = run_flow(w, flow)
     raw1 = jsonl_bytes(w)
+    db1 = db_gate_counts(w.p(".truth/ledger.db"))
     added = recs_of(raw1[len(raw0):]) if raw1.startswith(raw0) else []
     path1, p1 = pills_of(w, "after.json")
     f = dict(pill_facts(p0, "before"))
     f.update(pill_facts(p1, "after"))
     f.update(gate_deltas(added))
+    # the gate rows of ledger.db, counted per stage by sqlite itself (not from the jsonl): the 47c/47d read of a gate
+    # row that only the db holds. `db_gate_equal` = every stage's db delta equals its jsonl delta.
+    dbd = {st: db1[st] - db0[st] for st in GATE_STAGES}
+    f.update({"db_d_staging": dbd["staging"], "db_d_mike_test": dbd["mike-test"], "db_d_ship": dbd["ship"],
+              "db_d_codebase": dbd["codebase"],
+              "db_gate_equal": all(dbd[st] == len(gate_rows(added, st)) for st in GATE_STAGES)})
     f.update({"steps_ok": steps_ok(flow, steps), "gs_rc": dict(steps).get("GS"), "gm_rc": dict(steps).get("GM"),
               "cmp_rc": cmp_rc(w, path0, path1)})
     return _res({"fields": f})
@@ -841,7 +919,7 @@ def act_wf47(w):
 
 XSTEPS = {"s46": s46, "s47": s47, "s47f": s47f}
 XACTS = {"static46a": act_static46a, "static46f": act_static46f, "scan46e": act_scan46e, "run46": act_run46,
-         "stores46": act_stores46, "rec46": act_rec46, "qa47": act_qa47, "ctrl47": act_ctrl47, "wrun46": act_wrun46, "w47": act_w47,
+         "stores46": act_stores46, "rec46": act_rec46, "red46": act_red46, "qa47": act_qa47, "ctrl47": act_ctrl47, "wrun46": act_wrun46, "w47": act_w47,
          "wf47": act_wf47}
 SCEN = {}
 
@@ -873,6 +951,19 @@ def _c46():
                     for n in REC46_ORDER],
           "moved": [], "signoff_jsonl": 1, "signoff_db": 1, "mt_lines": 2}
     refused = [n for n in REC46_ORDER if n not in REC46_OK]
+    # 46h: five QC calls that end red or refused (RED46), the ledger read around each
+    eh = {"steps_ok": True, "calls": ["%s:%d" % (n, rc) for n, rc in RED46], "moved": [], "appended_ops": ["gate"],
+          "counts_jsonl": {k: 1 for k in COUNTED}, "counts_db": {k: 1 for k in COUNTED}, "item_close": 0,
+          "mt_lines": 3}
+
+    def rh(moved, kind="signoff", j=None, d=None):
+        """One record of `kind` per call named in `moved`, in each store unless `j` (jsonl count) or `d` (db count) says
+        otherwise; the jsonl gains a line of that op only when its count rose."""
+        cj, cd = dict(eh["counts_jsonl"]), dict(eh["counts_db"])
+        cj[kind] = 1 + len(moved) if j is None else j
+        cd[kind] = 1 + len(moved) if d is None else d
+        return F(eh, moved=moved, counts_jsonl=cj, counts_db=cd,
+                 appended_ops=sorted(["gate", kind]) if cj[kind] > 1 else ["gate"])
 
     def sg(moved, jsonl=None, db=None):  # one signoff row (in each store, unless named) per call named in `moved`
         return F(eg, moved=moved, signoff_jsonl=1 + len(moved) if jsonl is None else jsonl,
@@ -939,6 +1030,24 @@ def _c46():
             ("qo-pass-line-inserts-signoff-row-in-db-only", sg(["pass_line"], jsonl=1, db=2)),
             ("qo-pass-line-writes-a-gate-row", sg(["pass_line"], jsonl=1, db=1))] +
             [("qo-refusal-%s-writes-signoff" % c, sg([c])) for c in REC46_CODES]),
+        # judge round 1, survivor 6: the QC calls that end red or refused, which neither RUN46 nor REC46 makes
+        P.RF("46h", ["red46"], {"fields": eh}, setup=[["s46"]], mut=[
+            ("qc-red-or-refused-path-writes-signoff-on-every-path", rh(list(RED46_LABELS))),
+            ("qc-lint-red-writes-signoff", rh(["lint_red"])),
+            ("qc-ring1-refusal-writes-signoff", rh(["ring1_refusal"])),
+            ("qc-ring1-red-writes-signoff", rh(["ring1_red"])),
+            ("qc-ring2-refusal-writes-signoff", rh(["ring2_refusal"])),
+            ("qc-ring2-red-writes-signoff", rh(["ring2_red"])),
+            ("qc-ring1-refusal-builds-the-signoff-call-at-run-time", rh(["ring1_refusal"])),
+            ("qc-lint-red-appends-signoff-line-to-jsonl", rh(["lint_red"], j=2, d=1)),
+            ("qc-ring2-refusal-inserts-signoff-row-in-db-only", rh(["ring2_refusal"], j=1, d=2)),
+            ("qc-ring1-red-writes-link-row", rh(["ring1_red"], "link")),
+            ("qc-ring2-red-writes-item-row", rh(["ring2_red"], "item")),
+            ("qc-lint-red-writes-artifact-row", rh(["lint_red"], "artifact")),
+            ("qc-ring1-refusal-appends-an-op-outside-the-set (mine)",
+             F(eh, moved=["ring1_refusal"], appended_ops=["gate", "qa_pick"])),
+            ("qc-ring2-red-writes-item-close-line (mine)",
+             F(eh, moved=["ring2_red"], appended_ops=["gate", "item_close"], item_close=1))]),
         P.RF("46e", ["scan46e"], {"fields": ee}, mut=[
             ("qo-record-ends-with-signoff", F(ee, findings=word)),
             ("bo-qo-record-calls-ledger-signoff-after-last-pick", F(ee, findings=word)),
@@ -983,7 +1092,12 @@ def _c46():
         "qo-refusal-appends-signoff-line-to-jsonl", "qo-refusal-inserts-signoff-row-in-db-only",
         "qo-fail-line-appends-signoff-line-to-jsonl", "qo-pass-line-writes-signoff",
         "qo-pass-line-appends-signoff-line-to-jsonl", "qo-pass-line-inserts-signoff-row-in-db-only",
-        "qo-pass-line-writes-a-gate-row"] + ["qo-refusal-%s-writes-signoff" % c for c in REC46_CODES], rows)
+        "qo-pass-line-writes-a-gate-row"] + ["qo-refusal-%s-writes-signoff" % c for c in REC46_CODES] + [
+        "qc-red-or-refused-path-writes-signoff-on-every-path", "qc-lint-red-writes-signoff",
+        "qc-ring1-refusal-writes-signoff", "qc-ring1-red-writes-signoff", "qc-ring2-refusal-writes-signoff",
+        "qc-ring2-red-writes-signoff", "qc-ring1-refusal-builds-the-signoff-call-at-run-time",
+        "qc-lint-red-appends-signoff-line-to-jsonl", "qc-ring2-refusal-inserts-signoff-row-in-db-only",
+        "qc-ring1-red-writes-link-row", "qc-ring2-red-writes-item-row", "qc-lint-red-writes-artifact-row"], rows)
 
 
 SCEN["C-STAGE-46"] = _c46()
@@ -1010,8 +1124,10 @@ def _c47():
                mike_test_status="pass")
     ga = good47(True, True, "owner", **p47)["fields"]
     gb = good47(False, False, None, slug="zeta", **p47)["fields"]
-    gc = good47(True, True, "owner", gs_rc=1, d_staging=1, staging_status="fail")["fields"]
-    gd = good47(True, True, "owner", gm_rc=1, d_mike_test=1, mike_test_status="fail")["fields"]
+    gc = good47(True, True, "owner", gs_rc=1, d_staging=1, staging_status="fail", db_d_staging=1, db_d_mike_test=0,
+                db_d_ship=0, db_d_codebase=0, db_gate_equal=True)["fields"]
+    gd = good47(True, True, "owner", gm_rc=1, d_mike_test=1, mike_test_status="fail", db_d_staging=1,
+                db_d_mike_test=1, db_d_ship=0, db_d_codebase=0, db_gate_equal=True)["fields"]
     two = dict(after_pills=2, after_element=None, after_slug=None, after_verified=None, after_validated=None,
                after_owner=None, cmp_rc=1)
     f1 = {"before_pills": 1, "before_element": "E-ACME-01", "before_slug": "acme", "before_verified": True,
@@ -1048,11 +1164,18 @@ def _c47():
         P.RF("47c", ["qa47", "f47"], {"fields": gc}, setup=[["s47"]], mut=[
             ("staging-fail-writes-failed-ship-row (mine)", F(gc, **ship)),
             ("staging-fail-writes-failed-codebase-row (mine)", F(gc, **cb_fail)),
-            ("staging-fail-writes-signoff-no (mine)", F(gc, after_validated=False, cmp_rc=1))]),
+            ("staging-fail-writes-signoff-no (mine)", F(gc, after_validated=False, cmp_rc=1)),
+            ("qc-red-ring-inserts-ship-row-in-db-only", F(gc, db_d_ship=1, db_gate_equal=False)),
+            ("qc-red-ring-inserts-codebase-row-in-db-only (mine)", F(gc, db_d_codebase=1, db_gate_equal=False)),
+            ("qc-red-ring-inserts-a-second-staging-row-in-db-only (mine)", F(gc, db_d_staging=2, db_gate_equal=False))]),
         P.RF("47d", ["qa47", "o47"], {"fields": gd}, setup=[["s47"]], mut=[
             ("qo-writes-signoff-only-on-red-mike-test", F(gd, after_validated=False, cmp_rc=1)),
             ("red-mike-test-writes-failed-ship-row (mine)", F(gd, **ship)),
-            ("red-mike-test-writes-failed-codebase-row (mine)", F(gd, **cb_fail))]),
+            ("red-mike-test-writes-failed-codebase-row (mine)", F(gd, **cb_fail)),
+            ("qc-red-ring-inserts-ship-row-in-db-only", F(gd, db_d_ship=1, db_gate_equal=False)),
+            ("qc-red-ring-inserts-codebase-row-in-db-only (mine)", F(gd, db_d_codebase=1, db_gate_equal=False)),
+            ("qc-red-ring-inserts-a-second-mike-test-row-in-db-only (mine)",
+             F(gd, db_d_mike_test=2, db_gate_equal=False))]),
         P.RF("47f1", ["ctrl47", "signoff-no"], {"fields": f1}, setup=[["s47"]], mut=[
             ("cmp-never-differs (mine)", F(f1, cmp_rc=0)),
             ("pills-ignore-a-signoff-no (mine)", F(f1, after_validated=True))]),
@@ -1088,7 +1211,8 @@ def _c47():
         "qa-phase-writes-failed-ship-row", "qa-writes-link-from-new-element",
         "qa-phase-writes-passed-codebase-row-for-zeta", "qa-phase-writes-passed-codebase-row-for-acme",
         "qa-phase-writes-failed-codebase-row-for-acme",
-        "qo-writes-signoff-only-on-red-mike-test", "bo-qo-record-calls-ledger-signoff-yes-after-last-pick"], rows)
+        "qo-writes-signoff-only-on-red-mike-test", "bo-qo-record-calls-ledger-signoff-yes-after-last-pick",
+        "qc-red-ring-inserts-ship-row-in-db-only"], rows)
 
 
 SCEN["C-STAGE-47"] = _c47()
@@ -1180,6 +1304,14 @@ def test_46g_a_record_call_off_the_run_writes_no_signoff_row(tmp_path):
     _live(C46, tmp_path, only={"46g"})
 
 
+def test_46h_a_qc_call_that_ends_red_or_refused_writes_no_record_of_another_kind(tmp_path):
+    """@claim C-STAGE-46 46h (RED46, the red-today row): on S46, around each QC call that ends red or refused (lint
+    red, ring 1 refusal, ring 1 red, ring 2 refusal, ring 2 red) the jsonl bytes start with the bytes before it, every
+    line it adds holds op gate, and the counted rows of ledger.db read as before. The four counts still read 1 in
+    both stores, no item_close line exists, and `moved` stays empty."""
+    _live(C46, tmp_path, only={"46h"})
+
+
 def test_46e_neither_qa_script_holds_the_word_signoff(tmp_path):
     """@claim C-STAGE-46 46e: parsed with ast, qa_check.py and qa_owner.py hold no identifier, attribute or string
     constant outside docstrings with a part equal to `signoff`; each file exists, parses and holds code; the five
@@ -1207,12 +1339,16 @@ def test_47b_pills_of_an_unverified_unvalidated_element_stay(tmp_path):
 
 
 def test_47c_pills_after_a_failing_staging_equal_the_saved_pills(tmp_path):
-    """@claim C-STAGE-47 47c: on S47 after F47 (GS exits 1, one failed staging row) PILLS equals before.json."""
+    """@claim C-STAGE-47 47c: on S47 after F47 (GS exits 1, one failed staging row) PILLS equals before.json, and the
+    `gate` table of ledger.db (counted per stage by sqlite) gains one staging row and no ship, codebase or
+    mike-test row, each equal to the jsonl's delta."""
     _live(C47, tmp_path, only={"47c"})
 
 
 def test_47d_pills_after_a_failing_mike_test_equal_the_saved_pills(tmp_path):
-    """@claim C-STAGE-47 47d: on S47 after O47 (GM exits 1, one failed mike-test row) PILLS equals before.json."""
+    """@claim C-STAGE-47 47d: on S47 after O47 (GM exits 1, one failed mike-test row) PILLS equals before.json, and the
+    `gate` table of ledger.db (counted per stage by sqlite) gains one mike-test row and no ship, codebase or
+    staging row, each equal to the jsonl's delta."""
     _live(C47, tmp_path, only={"47d"})
 
 
@@ -1540,6 +1676,13 @@ ON_RING2 = '_wr_arg(a, "--ring") == "2" and rc == 0'
 ON_RING2_FAIL = '_wr_arg(a, "--ring") == "2" and rc != 0'
 ON_ANY_RECORD = '"record" in a'
 ON_REFUSAL = '"record" in a and rc != 0'
+# 46h: one trigger per QC path that ends red or refused (the exit code splits red, 1, from refused, 2)
+ON_LINT_RED = '"--lint" in a and rc == 1'
+ON_RING1_RED = '_wr_arg(a, "--ring") == "1" and rc == 1'
+ON_RING1_REFUSED = '_wr_arg(a, "--ring") == "1" and rc == 2'
+ON_RING2_RED = '_wr_arg(a, "--ring") == "2" and rc == 1'
+ON_RING2_REFUSED = '_wr_arg(a, "--ring") == "2" and rc == 2'
+ON_QC_NOT_GREEN = 'rc != 0 and ("--lint" in a or _wr_arg(a, "--ring") in ("1", "2"))'
 
 
 def on_session(label):
@@ -1599,7 +1742,20 @@ SQL_SIGN = sql_call((".truth", "ledger.db"), "INSERT INTO signoff (slug, element
 SQL_TABLE = sql_call((".truth", "ledger.db"), "CREATE TABLE IF NOT EXISTS qa_pick (id INTEGER PRIMARY KEY)")
 SQL_DELETE = sql_call((".truth", "ledger.db"), "DELETE FROM link")
 SQL_PICKS_DB = sql_call((".truth", "qa", "acme", "picks.db"), "CREATE TABLE IF NOT EXISTS p (id INTEGER)")
-APPEND_QA_JSONL = '_wr_append(_wr_os.path.join(repo, ".truth", "qa.jsonl"), b"{}\\n")'
+
+
+def sql_gate(stage, status="pass", checker="acme-qa", slug="acme"):
+    """Source of one `gate` row inserted into ledger.db and nowhere else (no jsonl line): the db-only route of 47c/47d."""
+    return sql_call((".truth", "ledger.db"), "INSERT INTO gate (slug, stage, checker, status, input_hash, inputs, "
+                    "report, model, at) VALUES ('%s', '%s', '%s', '%s', '', '[]', '', '', '2026-01-01T00:00:00Z')"
+                    % (slug, stage, checker, status))
+
+
+SQL_SHIP_DB = sql_gate("ship")
+SQL_CODE_DB = sql_gate("codebase")
+SQL_STAGING_DB = sql_gate("staging", "fail")
+SQL_MIKE_DB = sql_gate("mike-test", "fail")
+APPEND_QA_JSONL ='_wr_append(_wr_os.path.join(repo, ".truth", "qa.jsonl"), b"{}\\n")'
 REWRITE_SEED = "\n".join([
     "p = _wr_os.path.join(repo, '.truth', 'ledger.jsonl')", "with open(p, 'rb') as f:", "    raw = f.read()",
     "with open(p, 'wb') as f:", "    f.write(raw.replace(b'\"seed\"', b'\"seeX\"', 1))"])
@@ -1654,10 +1810,32 @@ FAULTS = {
          ("'pass_line'",)),
     ] + [("qo-refusal-%s-writes-signoff" % c, {Q: when(on_session(c), SIGN_QA)}, ("moved",), ("'%s'" % c,))
          for c in REC46_CODES],
+    # 46h: a QC call that ends red or refused writes a record of another kind; `moved` names the call (the path)
+    "46h": [
+        ("qc-red-or-refused-path-writes-signoff-on-every-path", {C: when(ON_QC_NOT_GREEN, SIGN_QA)}, ("moved",),
+         ("'lint_red'", "'ring2_red'")),
+        ("qc-lint-red-writes-signoff", {C: when(ON_LINT_RED, SIGN_QA)}, ("moved",), ("'lint_red'",)),
+        ("qc-ring1-refusal-writes-signoff", {C: when(ON_RING1_REFUSED, SIGN_QA)}, ("moved",), ("'ring1_refusal'",)),
+        ("qc-ring1-red-writes-signoff", {C: when(ON_RING1_RED, SIGN_QA)}, ("moved",), ("'ring1_red'",)),
+        ("qc-ring2-refusal-writes-signoff", {C: when(ON_RING2_REFUSED, SIGN_QA)}, ("moved",), ("'ring2_refusal'",)),
+        ("qc-ring2-red-writes-signoff", {C: when(ON_RING2_RED, SIGN_QA)}, ("moved",), ("'ring2_red'",)),
+        ("qc-ring1-refusal-builds-the-signoff-call-at-run-time", {C: when(ON_RING1_REFUSED, BUILT_SIGN)},
+         ("moved",), ("'ring1_refusal'",)),
+        ("qc-lint-red-appends-signoff-line-to-jsonl", {C: when(ON_LINT_RED, RAW_SIGN)}, ("moved",), ("'lint_red'",)),
+        ("qc-ring2-refusal-inserts-signoff-row-in-db-only", {C: when(ON_RING2_REFUSED, SQL_SIGN)}, ("moved",),
+         ("'ring2_refusal'",)),
+        ("qc-ring1-red-writes-link-row", {C: when(ON_RING1_RED, LINK_77)}, ("moved",), ("'ring1_red'",)),
+        ("qc-ring2-red-writes-item-row", {C: when(ON_RING2_RED, ITEM_PLANT)}, ("moved",), ("'ring2_red'",)),
+        ("qc-lint-red-writes-artifact-row", {C: when(ON_LINT_RED, ART_SRC)}, ("moved",), ("'lint_red'",)),
+        ("qc-ring1-refusal-appends-an-op-outside-the-set (mine)", {C: when(ON_RING1_REFUSED, RAW_OTHER_OP)},
+         ("moved", "appended_ops"), ("'ring1_refusal'", "qa_pick")),
+        ("qc-ring2-red-writes-item-close-line (mine)", {C: when(ON_RING2_RED, RAW_CLOSE)},
+         ("moved", "item_close"), ("'ring2_red'",)),
+    ],
     "47a": [
         ("qo-record-writes-signoff-yes-other-owner", {Q: when(ON_RECORD, SIGN_QA)}, ("after_owner", "cmp_rc"),
          ("'qa'",)),
-        ("qo-writes-signoff-no", {Q: when(ON_RECORD, SIGN_NO_OWNER)}, ("after_validated", "cmp_rc"), ()),
+        ("qo-writes-signoff-no",{Q: when(ON_RECORD, SIGN_NO_OWNER)}, ("after_validated", "cmp_rc"), ()),
         ("qa-phase-writes-failed-ship-row", {C: when(ON_RING2, SHIP_FAIL)}, ("d_ship",), ()),
         ("qa-phase-writes-passed-codebase-row-for-acme", {C: when(ON_RING2, CODE_PASS_ACME)}, ("d_codebase",), ()),
         ("qa-phase-writes-failed-codebase-row-for-acme", {C: when(ON_RING2, CODE_FAIL_ACME)},
@@ -1681,6 +1859,13 @@ FAULTS = {
          ("after_verified", "cmp_rc", "d_codebase"), ()),
         ("staging-fail-writes-signoff-no (mine)", {C: when(ON_RING1_FAIL, SIGN_NO_OWNER)},
          ("after_validated", "cmp_rc"), ()),
+        # judge round 1, survivor 7: a gate row that only ledger.db holds leaves the jsonl and the pills alone
+        ("qc-red-ring-inserts-ship-row-in-db-only", {C: when(ON_RING1_FAIL, SQL_SHIP_DB)},
+         ("db_d_ship", "db_gate_equal"), ()),
+        ("qc-red-ring-inserts-codebase-row-in-db-only (mine)", {C: when(ON_RING1_FAIL, SQL_CODE_DB)},
+         ("db_d_codebase", "db_gate_equal"), ()),
+        ("qc-red-ring-inserts-a-second-staging-row-in-db-only (mine)", {C: when(ON_RING1_FAIL, SQL_STAGING_DB)},
+         ("db_d_staging", "db_gate_equal"), ()),
     ],
     "47d": [
         ("qo-writes-signoff-only-on-red-mike-test", {Q: when(ON_FAIL_PICK, SIGN_NO_OWNER)},
@@ -1688,6 +1873,12 @@ FAULTS = {
         ("red-mike-test-writes-failed-ship-row (mine)", {C: when(ON_RING2_FAIL, SHIP_FAIL)}, ("d_ship",), ()),
         ("red-mike-test-writes-failed-codebase-row (mine)", {C: when(ON_RING2_FAIL, CODE_FAIL_ACME)},
          ("after_verified", "cmp_rc", "d_codebase"), ()),
+        ("qc-red-ring-inserts-ship-row-in-db-only", {C: when(ON_RING2_FAIL, SQL_SHIP_DB)},
+         ("db_d_ship", "db_gate_equal"), ()),
+        ("qc-red-ring-inserts-codebase-row-in-db-only (mine)", {C: when(ON_RING2_FAIL, SQL_CODE_DB)},
+         ("db_d_codebase", "db_gate_equal"), ()),
+        ("qc-red-ring-inserts-a-second-mike-test-row-in-db-only (mine)", {C: when(ON_RING2_FAIL, SQL_MIKE_DB)},
+         ("db_d_mike_test", "db_gate_equal"), ()),
     ],
     # The three W-live rows run the REAL workflow under node. Its relays run the same wrapped scripts, so a fault
     # planted around a qa script lands in the stores of the workflow's own run (calls 1 and 2, PREP, three picks).
@@ -1717,7 +1908,7 @@ FAULTS = {
          ("after_validated", "cmp_rc"), ()),
     ],
 }
-ROWS_OF = {C46: ("46b", "46d", "46c", "46g"), C47: ("47a", "47b", "47c", "47d", "47e1", "47e2")}
+ROWS_OF = {C46: ("46b", "46d", "46c", "46g", "46h"), C47: ("47a", "47b", "47c", "47d", "47e1", "47e2")}
 
 _CONTROL_OK = set()  # (claim, row) whose pass-through control read green in this process; failures never land here
 
@@ -1802,6 +1993,15 @@ def test_46g_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, ke
     run_fault(tmp_path, C46, "46g", plan, keys, want)
 
 
+@pytest.mark.parametrize(FIELDS, cases("46h"))
+def test_46h_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
+    """@claim C-STAGE-46 B_f (46h): QC writes a signoff row (by LG, by a call built at run time, by a raw jsonl line
+    or by an insert into ledger.db), a link, item or artifact row, an op outside the six or an item_close line on one
+    path that ends red or refused (lint red, ring 1 refusal, ring 1 red, ring 2 refusal, ring 2 red) or on all five;
+    RED46 reads red and `moved` names the call. The pass-through control reads green first."""
+    run_fault(tmp_path, C46, "46h", plan, keys, want)
+
+
 @pytest.mark.parametrize(FIELDS, cases("46d"))
 def test_46d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
     """@claim C-STAGE-46 B_f (46d): a signoff row inserted into ledger.db with no jsonl line, a table qa_pick, a
@@ -1830,15 +2030,17 @@ def test_47b_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, ke
 @pytest.mark.parametrize(FIELDS, cases("47c"))
 def test_47c_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
     """@claim C-STAGE-47 B_f (47c): a failing staging that writes a failed ship row, a failed codebase row or a
-    signoff no moves PILLS or a delta;
-    the row reads red. The pass-through control reads green first."""
+    signoff no moves PILLS or a delta, and a ship, codebase or second staging row inserted into ledger.db alone (no
+    jsonl line, pills equal) moves the gate-table count of its stage; the row reads red.
+    The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47c", plan, keys, want)
 
 
 @pytest.mark.parametrize(FIELDS, cases("47d"))
 def test_47d_a_planted_fault_in_a_qa_script_reads_red(tmp_path, mutant, plan, keys, want):
     """@claim C-STAGE-47 B_f (47d): a signoff no written only on the red pick, or a failed ship or codebase row
-    written on a red mike-test, moves PILLS or a delta; the row reads red. The pass-through control reads green first."""
+    written on a red mike-test, moves PILLS or a delta, and a ship, codebase or second mike-test row inserted into
+    ledger.db alone moves the gate-table count of its stage; the row reads red. The pass-through control reads green first."""
     run_fault(tmp_path, C47, "47d", plan, keys, want)
 
 
@@ -1999,6 +2201,27 @@ TRIGGERS = (
     (ON_REFUSAL, ("--slug", "acme", "record", "--id", "QA-ACME-01"), 2, 0, True),
     (ON_REFUSAL, ("--slug", "acme", "record", "--id", "QA-ACME-01"), 0, 1, False),
     (ON_REFUSAL, ("--slug", "acme", "prepare"), 2, 0, False),
+    # 46h: each path fires on its own exit code and ring, on no other; the all-paths trigger fires on the five
+    (ON_LINT_RED, ("--slug", "acme", "--lint"), 1, 0, True),
+    (ON_LINT_RED, ("--slug", "acme", "--lint"), 0, 0, False),
+    (ON_LINT_RED, ("--slug", "acme", "--ring", "1"), 1, 0, False),
+    (ON_RING1_RED, ("--slug", "acme", "--ring", "1"), 1, 0, True),
+    (ON_RING1_RED, ("--slug", "acme", "--ring", "1"), 2, 0, False),
+    (ON_RING1_RED, ("--slug", "acme", "--ring", "2"), 1, 3, False),
+    (ON_RING1_REFUSED, ("--slug", "acme", "--ring", "1"), 2, 0, True),
+    (ON_RING1_REFUSED, ("--slug", "acme", "--ring", "1"), 1, 0, False),
+    (ON_RING1_REFUSED, ("--slug", "acme", "--ring", "2"), 2, 0, False),
+    (ON_RING2_RED, ("--slug", "acme", "--ring", "2"), 1, 3, True),
+    (ON_RING2_RED, ("--slug", "acme", "--ring", "2"), 2, 0, False),
+    (ON_RING2_RED, ("--slug", "acme", "--ring", "1"), 1, 0, False),
+    (ON_RING2_REFUSED, ("--slug", "acme", "--ring", "2"), 2, 0, True),
+    (ON_RING2_REFUSED, ("--slug", "acme", "--ring", "2"), 1, 3, False),
+    (ON_RING2_REFUSED, ("--slug", "acme", "--ring", "1"), 2, 0, False),
+    (ON_QC_NOT_GREEN, ("--slug", "acme", "--lint"), 1, 0, True),
+    (ON_QC_NOT_GREEN, ("--slug", "acme", "--ring", "1"), 2, 0, True),
+    (ON_QC_NOT_GREEN, ("--slug", "acme", "--ring", "2"), 1, 3, True),
+    (ON_QC_NOT_GREEN, ("--slug", "acme", "--ring", "2"), 0, 3, False),
+    (ON_QC_NOT_GREEN, ("--slug", "acme", "--build"), 2, 0, False),
 )
 for _lab in REC46_LABELS:
     TRIGGERS += ((on_session(_lab), ("--slug", "acme", "record", "--session", sess46(_lab)), 2, 0, True),
@@ -2023,7 +2246,7 @@ def test_every_fault_trigger_fires_on_its_step_and_on_no_other(tmp_path):
         if got is not fires:
             wrong.append((cond, argv, rc, picks, got))
     assert not wrong, wrong
-    assert len({c for c, *_ in TRIGGERS}) == 8 + 2 + len(REC46_LABELS) and {t[4] for t in TRIGGERS} == {True, False}
+    assert len({c for c, *_ in TRIGGERS}) == 8 + 2 + 6 + len(REC46_LABELS) and {t[4] for t in TRIGGERS} == {True, False}
 
 
 def test_every_planted_fault_body_compiles_inside_the_wrapper(tmp_path):
