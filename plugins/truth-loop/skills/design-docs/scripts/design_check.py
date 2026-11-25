@@ -441,7 +441,8 @@ def empty_group(repo, cfg):
 
 # ---------------------------------------------------------------- the register group
 WAIVED_RE = re.compile(r"waived: ([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})")
-PARK_RE = re.compile(r"([0-9a-f]{64}) (\S+)#RSN-[0-9]{2,}")
+REF_RE = re.compile(r"([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})")
+ELEMENT_RE = re.compile(r"^#### (E-[A-Z0-9]+-[0-9]{2,}) · ")
 QUANT_WORDS = ("every", "all", "always", "never", "no")
 
 
@@ -508,8 +509,10 @@ def reason_hashes(text, ident):
     return {sha_bytes("\n".join(trimmed).encode("utf-8")), kept}
 
 
-def valid_waiver(repo, slug, text):
-    m = WAIVED_RE.fullmatch(text) if isinstance(text, str) else None
+def valid_reference(repo, slug, text):
+    """True when text reads `<hash> .truth/design-cos/<slug>-reasons.md#RSN-NN` and the hash equals a block hash
+    of that RSN block on disk."""
+    m = REF_RE.fullmatch(text) if isinstance(text, str) else None
     if not m:
         return False
     reasons_rel = ".truth/design-cos/" + slug + "-reasons.md"
@@ -517,6 +520,39 @@ def valid_waiver(repo, slug, text):
         return False
     hashes = reason_hashes(text_of(repo, reasons_rel), m.group(3))
     return hashes is not None and m.group(1) in hashes
+
+
+def valid_waiver(repo, slug, text):
+    if not isinstance(text, str) or not WAIVED_RE.fullmatch(text):
+        return False
+    return valid_reference(repo, slug, text[len("waived: "):])
+
+
+def element_blocks(text):
+    """{id: lines} of the element blocks of a design doc: a heading `#### E-…-NN · ` outside a code fence, up to the
+    line before the next h1 to h4 heading outside a code fence. Lines inside a code fence (and the fence lines) are
+    left out of the returned lines, so fenced text never reads as one of the element's labels."""
+    lines = text.split("\n")
+    fenced = []
+    inside = False
+    for ln in lines:
+        if ln.lstrip().startswith("```"):
+            fenced.append(True)  # the fence line itself never counts
+            inside = not inside
+        else:
+            fenced.append(inside)
+    out = {}
+    heading = re.compile(r"^#{1,4}\s")
+    for i, ln in enumerate(lines):
+        m = None if fenced[i] else ELEMENT_RE.match(ln)
+        if m:
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if not fenced[j] and heading.match(lines[j]):
+                    end = j
+                    break
+            out.setdefault(m.group(1), [lines[k] for k in range(i, end) if not fenced[k]])
+    return out
 
 
 def check_register(repo, cfg, slug):
@@ -548,8 +584,8 @@ def check_register(repo, cfg, slug):
             if o.get("status") != "confirmed":
                 add(notes, cos_rel, ident, "adv_unconfirmed", "the adversarial concern awaits the owner's confirm")
         if "park" in o:
-            if not isinstance(o["park"], str) or not PARK_RE.fullmatch(o["park"].strip()):
-                add(findings, cos_rel, ident, "park_no_reason", "the park key holds no reason reference")
+            if not valid_reference(repo, slug, o["park"]):
+                add(findings, cos_rel, ident, "park_no_reason", "the park key holds no reason reference that resolves")
         if ident.startswith("CON-") and not ident.startswith("CON-ADV-"):
             if ident not in placed and "park" not in o:
                 add(findings, cos_rel, ident, "concern_unplaced", "no decision names this concern and it is not parked")
@@ -564,45 +600,54 @@ def check_register(repo, cfg, slug):
             add(notes, dec_rel, ident, "advice_no_quantifier", "the intent holds none of every, all, always, never, no")
 
     open_decisions = set(i for i, lines in decisions.items() if "Open" in lines)
-    for rel in direct_files(repo, "docs/design", ".md"):
-        text = text_of(repo, rel)
-        elements = md_blocks(text, re.compile(r"^#### (E-[A-Z0-9]+-\d{2,})(?:\s|$)"), 4)
-        seen_open = set()
-        for ln in text.split("\n"):
+    # only the element blocks of docs/design/<slug>-design.md count (C-DDS-34's element rule)
+    design_rel = "docs/design/" + slug + "-design.md"
+    elements = element_blocks(text_of(repo, design_rel))
+    seen_open = set()
+    for eid, lines in elements.items():
+        for ln in lines:
             if ln.startswith("Cites:"):
                 for d in id_list(ln.split(":", 1)[1]):
                     if d in open_decisions and d not in seen_open:
                         seen_open.add(d)
-                        add(findings, rel, d, "decision_open_cited", "a design page cites a decision the owner has not confirmed")
-        for eid, lines in elements.items():
-            proposed = False
-            for d in id_list(line_value(lines, "Cites")):
-                dlines = decisions.get(d)
-                if dlines is None:
-                    continue
-                vals = set(id_list(line_value(dlines, "Values")))
-                for c in id_list(line_value(dlines, "Concerns")):
-                    blk = people.get(c)
-                    if blk is not None:
-                        vals.update(id_list(line_value(blk, "value")))
-                for v in vals:
-                    if v in by_id and by_id[v].get("status") == "proposed" and v.startswith("VAL-"):
-                        proposed = True
-            if proposed:
-                add(notes, rel, eid, "built_on_proposed", "this element rests on a value the person has not confirmed")
+                        add(findings, design_rel, d, "decision_open_cited",
+                            "a design element cites a decision the owner has not confirmed")
+    for eid, lines in elements.items():
+        proposed = False
+        for d in id_list(line_value(lines, "Cites")):
+            dlines = decisions.get(d)
+            if dlines is None:
+                continue
+            vals = set(id_list(line_value(dlines, "Values")))
+            for c in id_list(line_value(dlines, "Concerns")):
+                blk = people.get(c)
+                if blk is not None:
+                    vals.update(id_list(line_value(blk, "value")))
+            for v in vals:
+                if v in by_id and by_id[v].get("status") == "proposed" and v.startswith("VAL-"):
+                    proposed = True
+        if proposed:
+            add(notes, design_rel, eid, "built_on_proposed", "this element rests on a value the person has not confirmed")
 
     # the dimension gate
     cons = sum(1 for o in index if o["id"].startswith("CON-"))
     required = any(o.get("require") is True for o in dims)
     trig = cfg.get("dim_trigger", 3)
-    on = required or (isinstance(trig, int) and not isinstance(trig, bool) and cons > trig)
+    # 0 and "off" turn the count trigger off (R-DDS-18); only `dim require` turns the gate on then
+    on = required or (isinstance(trig, int) and not isinstance(trig, bool) and trig >= 1 and cons > trig)
     valid_dim = any(isinstance(o.get("object"), str) and o["object"].strip() and isinstance(o.get("property"), str)
                     and o["property"].strip() for o in dims)
-    waived = [o["waived"] for o in dims if isinstance(o.get("waived"), str)]
+    # every waived entry: a JSON `waived` value of any type, or a raw (non-JSON) line that starts with `waived`
+    waived = [o["waived"] for o in dims if "waived" in o]
     for ln in text_of(repo, dim_rel).split("\n"):
-        if WAIVED_RE.fullmatch(ln.strip()):
-            waived.append(ln.strip())
-    ok_waive = any(valid_waiver(repo, slug, w) for w in waived)
+        s = ln.strip()
+        if s.startswith("waived"):
+            waived.append(s)
+    good = [valid_waiver(repo, slug, w) for w in waived]
+    ok_waive = any(good)
+    if not all(good):
+        add(findings, dim_rel, "waived", "waiver_invalid",
+            "a waived entry holds no reason reference that resolves (a hash and the reasons file location)")
     if on and not valid_dim and not ok_waive:
         add(findings, dim_rel, "dimensions", "dimensions_missing", "the dimension gate is on and no dimension or valid waiver exists")
     if (trig == 0 or trig == "off") and not ok_waive:
