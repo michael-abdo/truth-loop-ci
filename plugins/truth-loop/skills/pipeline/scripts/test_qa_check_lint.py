@@ -406,6 +406,21 @@ TWO = {"checks": {"blocks": [1, 2]}}  # CHECKS_A minus QA-ACME-03
 # ---------------------------------------------------------------------------------------------------------
 # C-STAGE-06: requirement and element coverage; a gap and an empty set never pass
 # ---------------------------------------------------------------------------------------------------------
+def _row_06b2():
+    """06b2: an exempt with no reason reads exit 1 and `exempt_no_reason R-ACME-03` (R-STAGE-02's own finding). A build
+    may add `uncovered_requirement R-ACME-03` or leave it out (spec-literal R-STAGE-04 counts the entry as present),
+    so both stored good observations read clean."""
+    r = P.R("06b2", LINT, {"exit": 1, "findings_contains": ["exempt_no_reason R-ACME-03"]}, world=TWO,
+            setup=[["cf", [["append", exempt("R-ACME-03")]]]],
+            mut=[("exempt-without-reason-counts", {"rc": 0, "out": "qa: lint ok checks=2\n", "err": ""}),
+                 ("exempt-no-reason-not-reported", {"rc": 1, "out": "qa: lint fail checks=2 findings=1\n"
+                                                                     "uncovered_requirement R-ACME-03\n", "err": ""})])
+    r["good"].append({"obs": P.derive(r["good"][0]["obs"], {"out": "qa: lint fail checks=2 findings=2\n"
+                                                                    "exempt_no_reason R-ACME-03\n"
+                                                                    "uncovered_requirement R-ACME-03\n"})})
+    return r
+
+
 def _c06():
     ok2 = {"exit": 0, "stdout": "qa: lint ok checks=2\n"}
     unc3 = "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n"
@@ -415,10 +430,7 @@ def _c06():
             mut=[("uncovered-ignored", {"rc": 0, "out": "qa: lint ok checks=2\n", "err": ""})]),
         P.R("06b", LINT, ok2, world=TWO, setup=[["cf", [["append", exempt("R-ACME-03", "covered by the demo")]]]],
             mut=[("exempt-ignored", {"rc": 1, "out": unc3, "err": ""})]),
-        P.R("06b2", LINT, {"exit": 1, "findings_contains": ["uncovered_requirement R-ACME-03"]}, world=TWO,
-            setup=[["cf", [["append", exempt("R-ACME-03")]]]],
-            mut=[("exempt-without-reason-counts", {"rc": 1, "out": "qa: lint fail checks=2 findings=1\n"
-                                                                    "exempt_no_reason R-ACME-03\n", "err": ""})]),
+        _row_06b2(),
         edit_row("06c-requirement", [rep('requirement = "R-ACME-01"', 'requirement = "R-ACME-99"')],
                  {"exit": 1, "findings_contains": ["unknown_requirement QA-ACME-01", "uncovered_requirement R-ACME-01"]},
                  mut=[("unknown-requirement-not-reported", BAD_RC1("uncovered_requirement R-ACME-01"))]),
@@ -448,7 +460,8 @@ def _c06():
     ]
     return P.scen("C-STAGE-06", LANE, ["zero-checks-ok", "exempt-without-reason-counts",
                                        "element-matched-by-prefix", "fenced-headers-read", "exempt-ignored",
-                                       "uncovered-ignored", "unknown-requirement-not-reported"], rows)
+                                       "uncovered-ignored", "unknown-requirement-not-reported",
+                                       "exempt-no-reason-not-reported"], rows)
 
 
 SCEN["C-STAGE-06"] = _c06()

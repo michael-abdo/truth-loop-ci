@@ -8,7 +8,8 @@
   "fenced-headers-read",
   "exempt-ignored",
   "uncovered-ignored",
-  "unknown-requirement-not-reported"
+  "unknown-requirement-not-reported",
+  "exempt-no-reason-not-reported"
  ],
  "rows": [
   {
@@ -184,8 +185,18 @@
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "qa: lint fail checks=2 findings=1\nexempt_no_reason R-ACME-03\n",
-      "out_bytes": 61,
+      "out": "qa: lint ok checks=2\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "exempt-no-reason-not-reported",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 66,
       "rc": 1
      }
     },
@@ -194,8 +205,8 @@
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "qa: lint fail checks=3 findings=1\nuncovered_requirement R-ACME-03\n",
-      "out_bytes": 66,
+      "out": "qa: lint fail checks=3 findings=1\nexempt_no_reason R-ACME-03\n",
+      "out_bytes": 61,
       "rc": 2
      }
     },
@@ -213,7 +224,7 @@
    "exp": {
     "exit": 1,
     "findings_contains": [
-     "uncovered_requirement R-ACME-03"
+     "exempt_no_reason R-ACME-03"
     ]
    },
    "good": [
@@ -221,8 +232,17 @@
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "qa: lint fail checks=3 findings=1\nuncovered_requirement R-ACME-03\n",
-      "out_bytes": 66,
+      "out": "qa: lint fail checks=3 findings=1\nexempt_no_reason R-ACME-03\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=2\nexempt_no_reason R-ACME-03\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 93,
       "rc": 1
      }
     }
