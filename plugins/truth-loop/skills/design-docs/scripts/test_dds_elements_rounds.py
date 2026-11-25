@@ -1410,8 +1410,10 @@ def test_34f_element_id_at_another_heading_level_is_not_an_element(mk, prefix):
     chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
 
 
-@pytest.mark.parametrize("head", ["#### E-X-02", "#### E-X-02 t", pytest.param("#### E-X-02 - t", id="####-E-X-02-dash-t"), "#### E-X-02 ·t",
-                                  "#### E-X-2 · t", "####E-X-02 · t"])
+@pytest.mark.parametrize("head", ["#### E-X-02", "#### E-X-02 t", "#### E-X-02 - t", "#### E-X-02 ·t",
+                                  "#### E-X-2 · t", "####E-X-02 · t"],
+                         ids=["no-separator-no-title", "no-dot", "####-E-X-02-dash-t", "no-space-after-dot",
+                              "one-digit-number", "no-space-after-hashes"])
 def test_34f_element_heading_in_another_form_is_not_an_element(mk, head):
     """@claim C-DDS-34 — row 34f: the heading rule is `^#### E-[A-Z0-9]+-[0-9]{2,} · `; a label-less heading missing its ` · ` separator, its space after the hashes or its two-digit number is not read as an element (exit 0, no finding names it), and the exact form reads label_missing naming E-X-02."""
     r = build(mk, 3)
@@ -1923,7 +1925,8 @@ def test_37f_hand_set_right_act_with_a_bad_reason_or_cite_reads_red(mk, status, 
     register_clean(twin)
 
 
-@pytest.mark.parametrize("agreed", [None, "", "S-02#L5-6", "S-02#L5-6, S-02#L5-6", "agreed with it"])
+@pytest.mark.parametrize("agreed", [None, "", "S-02#L5-6", "S-02#L5-6, S-02#L5-6", "agreed with it"],
+                         ids=["no-line", "empty-line", "one-cite", "one-cite-twice", "free-text"])
 def test_37f_hand_set_agreed_with_missing_or_short_cites_reads_red(mk, agreed):
     """@claim C-DDS-37 — row 37f: a CFL-01 block that holds the real send act, reason and cite and a hand-set `stakeholders-agreed` status, with no agreed line, an empty one, one cite, one cite twice (`S-02#L5-6, S-02#L5-6`: one transcript, so short of one per named person), or free text, gives status_no_act naming CFL-01 (`conflict agree` writes two transcript cites); the block reached by the real send then agree reads clean."""
     r = build(mk, 2)
@@ -1938,7 +1941,8 @@ def test_37f_hand_set_agreed_with_missing_or_short_cites_reads_red(mk, agreed):
     register_clean(twin)
 
 
-@pytest.mark.parametrize("agreed", ["S-02#L5-6, S-02#L7-8", "S-03#L5-6, S-03#L7-8"])
+@pytest.mark.parametrize("agreed", ["S-02#L5-6, S-02#L7-8", "S-03#L5-6, S-03#L7-8"],
+                         ids=["s02-two-ranges", "s03-two-ranges"])
 def test_37f_hand_set_agreed_from_one_transcript_reads_red(mk, agreed):
     """@claim C-DDS-37 — row 37f: a hand-set `stakeholders-agreed` block whose agreed line holds two ranges of one transcript (S-02 twice, or S-03 twice) gives status_no_act naming CFL-01: two named people need two transcripts, counted by source id here: two ranges of one source give one cite, a reading of the C-DDS-37 Violation line, "an agree short of one transcript per person" (the test checks that each hand-set block reads red); the real agree with S-02 and S-03 reads clean."""
     r = build(mk, 2)
@@ -1992,7 +1996,8 @@ def test_37f_hand_set_act_cite_names_another_handles_session_reads_red(mk, statu
     register_clean(twin)
 
 
-@pytest.mark.parametrize("word", ["resolved", "Open", "open extra", "for review", "agreed", ""])
+@pytest.mark.parametrize("word", ["resolved", "Open", "open extra", "for review", "agreed", ""],
+                         ids=["resolved", "Open", "open-extra", "for-review-spaced", "agreed", "empty-word"])
 def test_37f_status_word_outside_the_four_reads_red(mk, word):
     """@claim C-DDS-37 — row 37f: a CFL-01 block whose status line holds a word outside open, for-review, owner-decided and stakeholders-agreed gives exit 1 with a finding naming CFL-01 (`Statuses are open, owner-decided, for-review, stakeholders-agreed`; a hand-set status must not read clean); the real for-review block reads clean."""
     r = build(mk, 2)
