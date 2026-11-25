@@ -2846,3 +2846,481 @@ def test_c_stage_39i_the_qa_arg_adds_the_owner_list_and_the_four_entries_and_cha
     The pin reads the predicate's "adds the key owner_list" (stronger than the row's "subset of"); today the base ignores
     qa, so the key stays absent and the row reads red."""
     check_row("39i", exp39("i"), live39i(tmp_path_factory), facts39i)
+
+
+# =====================================================================================================
+# C-STAGE-40  a confirmed staging hit skips the run; every other case deletes the old results and reruns every check
+#   skip <=> probe = hit and verify.exit = 0;  not skip => RJ, EJ, RN absent at the driver's start, |DRV| = 1,
+#   one new staging row, RJ lists every id of CF.  Two or more W-live calls on one REPO; the first with the defaults.
+# =====================================================================================================
+N_FILES40 = 2 * len(CF_IDS)  # EJ lists one .png and one .txt per check
+EV_OK40 = "evidence ok files=%d\n" % N_FILES40
+EV_BAD40 = "no_evidence QA-ACME-02\n"
+FIRST40 = 7  # the row id of call 1's staging row, in a modelled run
+H40 = K.sha(b"input_hash of the staging probe")
+NO_FILES40 = {"RJ": False, "EJ": False, "RN": False}
+ALL_FILES40 = {"RJ": True, "EJ": True, "RN": True}
+BRD40 = "Read the staging build into build-read.json"
+ROWS40 = "abcdefghijk"
+
+
+def tag40(run, c):
+    """The staging-related name of one call: BRD, BUILD, PROBE, VERIFY, DRV or GATE (None for any other call)."""
+    if run.is_relay(c):
+        t = run.tok(c)
+        if run.has_script(t, "gate_phase.py"):
+            if run.adjacent(t, "--stage", "staging"):
+                return "PROBE" if "--resume-only" in t else "GATE"
+            return None
+        if run.has_script(t, "qa_check.py"):
+            return "BUILD" if "--build" in t else ("VERIFY" if "--verify-evidence" in t else None)
+        return None
+    if "results.json" in c["prompt"]:
+        return "DRV"
+    return "BRD" if "build-read.json" in c["prompt"] else None
+
+
+def facts40(run):
+    """What a call shows about the skip and the rerun (live: pinned run.starts and run.x40; modelled: the same attributes)."""
+    tg = [(tag40(run, c), c) for c in run.CALLS]
+    seq = [t for t, _ in tg if t]
+    probes = [c for t, c in tg if t == "PROBE"]
+    verifies = [c for t, c in tg if t == "VERIFY"]
+    starts = getattr(run, "starts", None)
+    if starts is None:
+        starts = run.driver_starts()
+    x = getattr(run, "x40", {})
+    f = {"order_staging": seq, "n_brd": seq.count("BRD"), "n_build": seq.count("BUILD"), "n_probe_staging": seq.count("PROBE"),
+         "n_verify": seq.count("VERIFY"), "n_drv": seq.count("DRV"), "n_gate_staging": seq.count("GATE"),
+         "n_gate_mike_test": len(run.GATE("mike-test")), "n_probe_mike_test": len(run.PROBE("mike-test")),
+         "stopped_at": run.stopped_at, "n_starts": len(starts),
+         "start_present": sorted({k for s in starts for k, v in s.items() if v})}
+    f.update(entry_facts(run, "staging"))
+    f.update(entry_facts(run, "mike-test"))
+    f.update(ledger_facts(run, "staging"))
+    for s in ("mike-test", "qa-checks", "qa-checks-inspection"):
+        f["delta_" + s.replace("-", "_")] = run.delta(s)
+    e, rows = run.entry("staging"), run.new_rows("staging")
+    f["staging_row_id_is_new_row"] = bool(e and len(rows) == 1 and e.get("row_id") == rows[0]["id"])
+    f["staging_row_id_is_first"] = bool(e and e.get("row_id") is not None and e.get("row_id") == x.get("first_row_id"))
+    if probes:
+        a = probes[0].get("answer") if isinstance(probes[0].get("answer"), dict) else {}
+        res = a.get("resume") if isinstance(a.get("resume"), dict) else {}
+        err = a.get("error")
+        f.update({"probe_hit": a.get("process_exit") == 0 and a.get("skipped") is True, "probe_exit": a.get("process_exit"),
+                  "probe_gate_id": res.get("gate_id"), "probe_error": err.split(":")[0] if isinstance(err, str) else None})
+    if verifies:
+        lv = verifies[0].get("live") if isinstance(verifies[0].get("live"), dict) else {}
+        lines = [ln for ln in str(lv.get("stdout") or "").split("\n") if ln.strip()]
+        f.update({"verify_rc": lv.get("rc"), "verify_lines": lines,
+                  "verify_no_evidence_ids": [ln.split(" ", 1)[1] for ln in lines if ln.startswith("no_evidence ") and " " in ln]})
+    f.update(x)
+    return f
+
+
+def exp40(row):
+    if row == "a":
+        return {"eq": {"staging_skipped": True, "staging_row_id_is_first": True, "n_staging_entries": 1, "delta_staging": 0,
+                       "n_drv": 0, "n_gate_staging": 0, "n_starts": 0, "probe_hit": True, "verify_rc": 0,
+                       "verify_alone_rc": 0, "verify_alone_text_ok": True, "stopped_at": "mike-test",
+                       "mike_test_error": "waiting_for_owner"},
+                "order": {"order_staging": ["BRD", "BUILD", "PROBE", "VERIFY"]}}
+    if row == "h":
+        return {"eq": {"n_mike_test_entries": 1, "mike_test_row_id": None, "mike_test_status": None, "mike_test_skipped": False,
+                       "mike_test_error": "waiting_for_owner", "delta_mike_test": 0, "n_gate_mike_test": 0,
+                       "n_probe_mike_test": 0}}
+    eq = {"n_staging_entries": 1, "n_drv": 1, "n_starts": 1, "start_present": []}
+    order = ["BRD", "BUILD", "PROBE", "DRV"]
+    if row in "fg":
+        eq.update({"n_gate_staging": 0, "delta_staging": 0, "stopped_at": "staging", "staging_error": STOP41,
+                   "staging_row_id": None})
+    else:
+        eq.update({"n_gate_staging": 1, "delta_staging": 1, "staging_skipped": False, "staging_row_id_is_new_row": True,
+                   "rj_ids": sorted(CF_IDS)})
+        order.append("GATE")
+    exp = {"eq": eq, "ge": {"n_probe_staging": 1, "n_build": 1}, "order": {"order_staging": order}}
+    if row == "b":
+        eq.update({"probe_hit": True, "n_verify": 1, "verify_rc": 1, "verify_no_evidence_ids": ["QA-ACME-02"], "ej_runs": [2]})
+        exp["order"]["order_staging"] = ["BRD", "BUILD", "PROBE", "VERIFY", "DRV", "GATE"]
+    elif row == "c":
+        eq.update({"probe_hit": False, "bj_build_id": "1234567"})
+    elif row == "d":
+        eq.update({"probe_hit": False, "delta_qa_checks": 1, "delta_qa_checks_inspection": 1})
+    elif row == "e":
+        eq.update({"probe_hit": False, "probe_exit": 2, "probe_error": "input_missing", "row_input_sha_ok": True,
+                   "row_input_files": FILES41})
+    elif row == "f":
+        eq.update({"later_delta_staging": 1, "later_staging_status": "pass"})
+    elif row == "g":
+        eq.update({"rj_exists_after": False, "ej_exists_after": False})
+    elif row == "i":
+        eq.update({"probe_hit": False, "bj_dv_changed": True, "bj_build_id_same": True, "cf_same": True})
+    else:  # j, k
+        eq.update({"probe_hit": False})
+    return exp
+
+
+def probe_answer40(kind):
+    """The answer of the staging probe: a hit (an earlier row confirmed), a miss (an input changed) or input_missing."""
+    if kind == "hit":
+        return {"process_exit": 0, "ok": True, "skipped": True, "row_id": None, "status": None,
+                "resume": {"skip": True, "reason": "inputs unchanged", "input_hash": H40, "gate_id": FIRST40}}
+    if kind == "gone":
+        return {"process_exit": 2, "ok": False, "skipped": False, "error": "input_missing: " + K.World.RJ, "resume": None}
+    return {"process_exit": 0, "ok": False, "skipped": False,
+            "resume": {"skip": False, "reason": "input changed", "input_hash": H40, "gate_id": FIRST40, "changed": [K.World.CF]}}
+
+
+def verify_call40(rc, out):
+    cmd = " ".join(m_qc("--verify-evidence"))
+    c = m_relay(cmd, "verify", answer={"process_exit": rc})
+    c["live"] = {"cmd": cmd, "rc": rc, "stdout": out, "stderr": ""}
+    return c
+
+
+def x40_base(**kw):
+    x = {"first_row_id": FIRST40, "ej_n": N_FILES40, "rj_ids": sorted(CF_IDS), "ej_runs": [1], "rj_exists_after": True,
+         "ej_exists_after": True, "bj_build_id": K.BUILD_ID}
+    x.update(kw)
+    return x
+
+
+def x40_of(row):
+    """The files and facts of the disk after call 2 of `row`, when a conforming PW ran the claim's course."""
+    x = x40_base()
+    if row in "ah":
+        x.update({"verify_alone_rc": 0, "verify_alone_text_ok": True})
+        return x
+    x["ej_runs"] = [2]
+    if row == "c":
+        x["bj_build_id"] = "1234567"
+    if row == "i":
+        x.update({"bj_dv_changed": True, "bj_build_id_same": True, "cf_same": True})
+    if row == "f":
+        x.update({"later_delta_staging": 1, "later_staging_status": "pass"})
+    if row in "fg":
+        x.pop("rj_ids")
+        x.pop("ej_runs")
+        x.update({"rj_exists_after": False, "ej_exists_after": False})
+    return x
+
+
+def x40_idle(row):
+    """The same disk after a run that did not rerun the driver (the evidence still points into run-1)."""
+    x = x40_of(row)
+    x["ej_runs"] = [1]
+    if row == "e":
+        x.pop("rj_ids")
+        x["rj_exists_after"] = False
+    return x
+
+
+def rows40(row):
+    """The ledger rows the world of `row` adds besides the staging row (a reworded check file reruns both qa phases)."""
+    if row != "d":
+        return []
+    return [m_row("qa-checks", "pass", INS2, checker="qa_check"),
+            m_row("qa-checks-inspection", "pass", INS2, model="opus", checker="inspection")]
+
+
+def model40(row):
+    """The call list a conforming PW leaves on call 2 (the claim's own text). a and h: a confirmed hit, the run skips.
+    b: the probe hits, verify exits 1, the run reruns. c, d, e, i, j, k: the probe misses or refuses, the run reruns.
+    f and g: the rerun's driver leaves nothing, so the run stops at staging with no gate call."""
+    kind = "hit" if row in "abh" else ("gone" if row == "e" else "miss")
+    calls = [m_agent(BRD40, "build-read"), m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"),
+             m_relay(m_gp("staging", INS4, resume=True), "staging", answer=probe_answer40(kind))]
+    if row == "b":
+        calls.append(verify_call40(1, EV_BAD40))
+    if row in "ah":
+        calls.append(verify_call40(0, EV_OK40))
+        entries = [m_entry("staging", FIRST40, "pass", skipped=True), m_entry("mike-test", error="waiting_for_owner")]
+        mr = MRun(calls, entries, "mike-test", M_FILES, (), starts=())
+    elif row in "fg":
+        mr = MRun(calls + [m_agent(DRV_PROMPT + " results.json", "driver")], [m_entry("staging", error=STOP41)], "staging",
+                  M_FILES, (), starts=[dict(NO_FILES40)])
+    else:
+        rows = rows40(row) + [m_row("staging", "pass", INS4)]
+        calls += [m_agent(DRV_PROMPT + " results.json", "driver"),
+                  m_relay(m_gp("staging", INS4, m_qc("--ring", "1"), force=True), "staging")]
+        entries = [m_entry("staging", 100 + len(rows) - 1, "pass"), m_entry("mike-test", error="waiting_for_owner")]
+        mr = MRun(calls, entries, "mike-test", M_FILES, rows, starts=[dict(NO_FILES40)])
+    mr.x40 = x40_of(row)
+    return mr
+
+
+def skipped40(row, probe, verify):
+    """A PW that skips where the claim says it must rerun, in the world of `row`. probe: the answer it got ("hit", "miss",
+    "gone"). verify: "ok" (a call that exits 0), "fail" (a call that exits 1, ignored) or None (no call)."""
+    calls = [m_agent(BRD40, "build-read"), m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"),
+             m_relay(m_gp("staging", INS4, resume=True), "staging", answer=probe_answer40(probe))]
+    if verify:
+        calls.append(verify_call40(0, EV_OK40) if verify == "ok" else verify_call40(1, EV_BAD40))
+    entries = [m_entry("staging", FIRST40, "pass", skipped=True), m_entry("mike-test", error="waiting_for_owner")]
+    mr = MRun(calls, entries, "mike-test", M_FILES, rows40(row), starts=())
+    mr.x40 = x40_idle(row)
+    return mr
+
+
+def fatal40():
+    """A PW that reads the input_missing answer as a fatal error: the run stops at staging, no driver, no row."""
+    calls = [m_agent(BRD40, "build-read"), m_relay(" ".join(m_qc("--build", "--commit", COMMIT)), "build"),
+             m_relay(m_gp("staging", INS4, resume=True), "staging", answer=probe_answer40("gone"))]
+    mr = MRun(calls, [m_entry("staging", error="input_missing")], "staging", M_FILES, (), starts=())
+    mr.x40 = x40_idle("e")
+    return mr
+
+
+def _skip_alone(row):
+    return _become(lambda: skipped40(row, "miss", "ok"))
+
+
+def _idx40(mr, tag):
+    hit = [i for i, c in enumerate(mr.rec["calls"]) if tag40(mr, c) == tag]
+    assert len(hit) == 1, "the mutant's target %s matched %d calls, not one (a patch that hits nothing is an error)" % (tag, len(hit))
+    return hit[0]
+
+
+def _probe_before_build(mr):
+    cs, ib, ip = mr.rec["calls"], _idx40(mr, "BUILD"), _idx40(mr, "PROBE")
+    cs[ib], cs[ip] = cs[ip], cs[ib]
+
+
+def _old_files_kept(mr):
+    mr._starts = [dict(ALL_FILES40)]
+    for k in ("rj_exists_after", "ej_exists_after"):
+        if k in mr.x40:
+            mr.x40[k] = True
+
+
+def _rerun_failed_only(mr):
+    mr.x40["rj_ids"] = ["QA-ACME-02"]
+    mr.x40["ej_runs"] = [1, 2]
+
+
+def _new_row_on_skip(mr):
+    mr.after.append(dict(m_row("staging", "pass", INS4), id=900))
+    mr.rec["returned"]["phases"][0]["row_id"] = 900
+
+
+def _skipped_mike_test(mr):
+    mr.rec["calls"].append(m_relay(m_gp("mike-test", [K.World.MT], resume=True), "mike-test"))
+    mr.rec["returned"]["phases"][1].update({"row_id": FIRST40 + 1, "status": "pass", "skipped": True, "error": None})
+
+
+MUT40_A = [("probe-before-build", _probe_before_build), ("new-row-on-skip", _new_row_on_skip),
+           ("skipped-mike-test", _skipped_mike_test)]
+MUT40_B = [("hit-without-verify", _become(lambda: skipped40("b", "hit", None))),
+           ("skip-on-any-hit", _become(lambda: skipped40("b", "hit", "fail"))), ("old-files-kept", _old_files_kept),
+           ("rerun-failed-only", _rerun_failed_only), ("probe-before-build", _probe_before_build)]
+MUT40_C = [("skip-ignores-build-id", _become(lambda: skipped40("c", "hit", "ok"))), ("skip-by-verify-alone", _skip_alone("c")),
+           ("old-files-kept", _old_files_kept)]
+MUT40_D = [("skip-ignores-check-hash", _become(lambda: skipped40("d", "hit", "ok"))), ("skip-by-verify-alone", _skip_alone("d")),
+           ("old-files-kept", _old_files_kept)]
+MUT40_E = [("input-missing-as-hit", _become(lambda: skipped40("e", "gone", "ok"))), ("input-missing-fatal", _become(fatal40)),
+           ("old-files-kept", _old_files_kept)]
+MUT40_F = [("gate-over-absent-results", _gate_over_absent), ("stop-text-changed", _stop_text), ("old-files-kept", _old_files_kept)]
+MUT40_G = [("old-files-kept", _old_files_kept), ("gate-over-absent-results", _gate_over_absent)]
+MUT40_H = [("skipped-mike-test", _skipped_mike_test)]
+MUT40_I = [("skip-by-verify-alone", _skip_alone("i")), ("old-files-kept", _old_files_kept)]
+MUT40_J = [("skip-by-verify-alone", _skip_alone("j")), ("old-files-kept", _old_files_kept)]
+MUT40_K = [("skip-by-verify-alone", _skip_alone("k")), ("old-files-kept", _old_files_kept)]
+MUTANTS40 = ["probe-before-build", "hit-without-verify", "skip-on-any-hit", "input-missing-as-hit", "input-missing-fatal",
+             "old-files-kept", "rerun-failed-only", "new-row-on-skip", "skip-ignores-build-id", "skip-ignores-check-hash",
+             "skipped-mike-test", "skip-by-verify-alone", "gate-over-absent-results", "stop-text-changed"]
+
+
+def _c40():
+    muts = {"a": MUT40_A, "b": MUT40_B, "c": MUT40_C, "d": MUT40_D, "e": MUT40_E, "f": MUT40_F, "g": MUT40_G, "h": MUT40_H,
+            "i": MUT40_I, "j": MUT40_J, "k": MUT40_K}
+    rows = [MR("40" + r, exp40(r), (lambda r=r: model40(r)), facts40, muts[r], auto=r not in "jk") for r in ROWS40]
+    return SC("C-STAGE-40", MUTANTS40, rows)
+
+
+SCEN["C-STAGE-40"] = _c40()
+
+
+# ---- the live worlds of claim 40: two (row f: three) W-live calls on one REPO, the first with the defaults
+def _jkey40(w, rel, key):
+    """One key of a JSON file the run left (None when the file or the key is absent: a missing file reads red)."""
+    try:
+        return json.loads(w.read(rel))[key]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _rj_ids40(w):
+    try:
+        return sorted(r["id"] for r in json.loads(w.read(w.RJ))["results"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _ej_runs40(w):
+    try:
+        found = (re.search(r"/run-(\d+)/", f["path"]) for f in json.loads(w.read(w.EJ))["files"])
+        return sorted({int(m.group(1)) for m in found if m})
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _verify_alone40(w):
+    """The test's own `--verify-evidence` call over the same tree (it writes nothing): exit code and whether the stdout
+    reads `evidence ok files=<n>` with n = the file count of EJ. None, None when the call cannot run."""
+    try:
+        n = len(json.loads(w.read(w.EJ))["files"])
+        res = w.qc("--slug", SLUG, "--verify-evidence")
+    except (OSError, ValueError, KeyError, TypeError, AssertionError):
+        return None, None
+    return res.rc, res.out == "evidence ok files=%d\n" % n
+
+
+def _ev_gone40(case):
+    w = case.w
+    rel = w.D + "/staging/run-1/QA-ACME-02.png"
+    assert w.exists(rel), "40b needs the evidence file %s that call 1 writes; call 1 left none" % posixpath.basename(rel)
+    os.remove(w.p(rel))
+
+
+def _reword40(case):
+    case.w.write(case.w.CF, K.checks_text(reword=True))
+
+
+def _rj_gone40(case):
+    assert case.w.exists(case.w.RJ), "40e needs the results file that call 1 writes; call 1 left none"
+    os.remove(case.w.p(case.w.RJ))
+
+
+def _adapter40(case):
+    adp = os.path.join(case.adapters, "openclaw.md")
+    assert os.path.isfile(adp), "40i needs pipeline/adapters/openclaw.md in the run's plugin copy (absent at base; the build adds it)"
+    with open(adp, "ab") as fp:
+        fp.write(b"!")
+
+
+def _reindent40(rel):
+    def fn(case):
+        w = case.w
+        raw = w.read(rel).decode("utf-8")
+        new = json.dumps(json.loads(raw), indent=2) + "\n"
+        assert new != raw and json.loads(new) == json.loads(raw), "%s: the rewrite must change the bytes and keep the content" % rel
+        w.write(rel, new)
+    return fn
+
+
+# row: (the change between the calls, the args of call 2, the modes of call 2)
+LIVE40 = {"a": (None, {}, {}), "b": (_ev_gone40, {}, {}), "c": (None, {"qa": {"commit": "1234567"}}, {"br": "other"}),
+          "d": (_reword40, {}, {}), "e": (_rj_gone40, {}, {}), "f": (_reword40, {}, {"drv": "killed"}),
+          "g": (_reword40, {}, {"drv": "killed-disobedient"}), "i": (_adapter40, {}, {}),
+          "j": (_reindent40(K.World.RJ), {}, {}), "k": (_reindent40(K.World.EJ), {}, {})}
+
+
+def live40(factory, row):
+    """Call 2 of the world of `row`, pinned with the start snapshots and the disk facts. Row h reads row a's run."""
+    row = "a" if row == "h" else row
+    key = json.dumps(["40", row])
+    if key in _SHARED:
+        return _SHARED[key]
+    change, over, modes = LIVE40[row]
+    case = Case(factory.mktemp("c40" + row), "c40" + row)
+    w = case.w
+    r1 = case.run()
+    assert_run_clean(r1)
+    rows1, e1 = r1.new_rows("staging"), r1.entry("staging")
+    assert len(rows1) == 1 and e1 and e1.get("row_id") == rows1[0]["id"] and not e1.get("skipped"), (
+        "40%s needs call 1 to run the staging phase and write one row; it wrote %d (stopped_at %r, entries %r)" % (
+            row, len(rows1), r1.stopped_at, r1.entry_names()))
+    pre = {}
+    if row == "i":
+        pre = {"dv": _jkey40(w, w.BJ, "driver_version"), "bid": _jkey40(w, w.BJ, "build_id"), "cf": K.sha(w.read(w.CF))}
+    if change:
+        change(case)
+    run = case.run(over=over, modes=modes)
+    run.starts = run.driver_starts()
+    assert_run_clean(run)
+    x = {"first_row_id": rows1[0]["id"], "rj_ids": _rj_ids40(w), "ej_runs": _ej_runs40(w), "rj_exists_after": w.exists(w.RJ),
+         "ej_exists_after": w.exists(w.EJ), "bj_build_id": _jkey40(w, w.BJ, "build_id")}
+    if row == "a":
+        rc, ok = _verify_alone40(w)
+        x.update({"verify_alone_rc": rc, "verify_alone_text_ok": ok})
+    if row == "i":
+        dv = _jkey40(w, w.BJ, "driver_version")
+        x.update({"bj_dv_changed": pre["dv"] is not None and dv is not None and pre["dv"] != dv,
+                  "bj_build_id_same": pre["bid"] is not None and pre["bid"] == _jkey40(w, w.BJ, "build_id"),
+                  "cf_same": K.sha(w.read(w.CF)) == pre["cf"]})
+    if row == "f":
+        r3 = case.run(modes={"drv": "all-ran"})
+        assert_run_clean(r3)
+        rows3 = r3.new_rows("staging")
+        x.update({"later_delta_staging": len(rows3), "later_staging_status": rows3[0].get("status") if len(rows3) == 1 else None})
+    run.x40 = x
+    _SHARED[key] = run
+    return run
+
+
+def test_c_stage_40a_a_confirmed_hit_skips_the_run_and_writes_nothing(tmp_path_factory):
+    """@claim C-STAGE-40 call 2 with nothing changed: the staging entry reads skipped true with call 1's row id; no new
+    staging row, no driver step, no gate call; the order BRD, --build, probe, --verify-evidence; the test's own
+    --verify-evidence call reads exit 0 and `evidence ok files=<n>`; the run stops at mike-test, waiting_for_owner."""
+    check_row("40a", exp40("a"), live40(tmp_path_factory, "a"), facts40)
+
+
+def test_c_stage_40b_a_hit_whose_evidence_is_gone_reruns_every_check(tmp_path_factory):
+    """@claim C-STAGE-40 one evidence .png of run-1 deleted: the probe still hits, the verify call exits 1 with a
+    no_evidence line, the driver starts with none of results, evidence and run.json on disk, one new staging row,
+    and the evidence now points into run-2."""
+    check_row("40b", exp40("b"), live40(tmp_path_factory, "b"), facts40)
+
+
+def test_c_stage_40c_a_changed_build_id_misses_the_probe_and_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 qa.commit 1234567 with modes.br other (build.json now names build 1234567): a probe miss, one
+    driver step, one new staging row."""
+    check_row("40c", exp40("c"), live40(tmp_path_factory, "c"), facts40)
+
+
+def test_c_stage_40d_a_reworded_check_file_misses_the_probe_and_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 the reword: a probe miss, one driver step, one new staging row beside the new qa-checks and
+    qa-checks-inspection rows."""
+    check_row("40d", exp40("d"), live40(tmp_path_factory, "d"), facts40)
+
+
+def test_c_stage_40e_missing_results_make_the_probe_refuse_and_the_run_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 results.json deleted: the probe answers exit 2 with input_missing and writes no row; then one
+    driver step, one new staging row, and that row shows the results file present."""
+    check_row("40e", exp40("e"), live40(tmp_path_factory, "e"), facts40)
+
+
+def test_c_stage_40f_a_driver_that_dies_after_a_reword_stops_at_staging_and_a_later_call_passes(tmp_path_factory):
+    """@claim C-STAGE-40 modes.drv killed after the reword: stopped_at staging, the entry's error no_verdict no_header,
+    its row_id null, no gate call, no staging row; a later call with all-ran writes one staging row with status pass."""
+    check_row("40f", exp40("f"), live40(tmp_path_factory, "f"), facts40)
+
+
+def test_c_stage_40g_a_disobedient_driver_cannot_leave_old_results_to_pass_on(tmp_path_factory):
+    """@claim C-STAGE-40 old green, the reword, modes.drv killed-disobedient (it deletes nothing and writes nothing): the
+    same end as 40f, and results.json and evidence.json absent after the run (the workflow deleted them itself)."""
+    check_row("40g", exp40("g"), live40(tmp_path_factory, "g"), facts40)
+
+
+def test_c_stage_40h_a_skipped_staging_run_leaves_mike_test_waiting_with_no_row(tmp_path_factory):
+    """@claim C-STAGE-40 after 40a's second call the mike-test entry reads row_id null, status null, skipped false, error
+    waiting_for_owner; no new mike-test row; no gate call and no probe for mike-test."""
+    check_row("40h", exp40("h"), live40(tmp_path_factory, "h"), facts40)
+
+
+def test_c_stage_40i_an_edited_adapter_file_changes_the_driver_version_and_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 one byte appended to the adapter copy after call 1: --build writes a build.json with another
+    driver_version while build_id and the check file stay; a probe miss, one driver step, one new staging row."""
+    check_row("40i", exp40("i"), live40(tmp_path_factory, "i"), facts40)
+
+
+def test_c_stage_40j_a_results_file_with_other_bytes_misses_the_probe_and_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 results.json rewritten as the same JSON with a two-space indent: a probe miss, the driver starts
+    with none of the three files on disk, one driver step, one new staging row."""
+    check_row("40j", exp40("j"), live40(tmp_path_factory, "j"), facts40)
+
+
+def test_c_stage_40k_an_evidence_manifest_with_other_bytes_misses_the_probe_and_reruns(tmp_path_factory):
+    """@claim C-STAGE-40 evidence.json rewritten the same way (every evidence file intact, so a verify call alone would exit
+    0): a probe miss, one driver step, one new staging row."""
+    check_row("40k", exp40("k"), live40(tmp_path_factory, "k"), facts40)
