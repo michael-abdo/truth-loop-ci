@@ -6,12 +6,15 @@
   "blank-reason",
   "bound-high-64",
   "bound-low-4",
+  "case-blind-commit",
   "equal-without-collapse",
   "includes-dot-truth",
   "late-after-phase",
   "late-after-probe",
   "late-after-spec",
   "no-prefix",
+  "nullish-default-path",
+  "nullish-default-tier",
   "other-exact-text",
   "path-before-collapse",
   "regex-unanchored",
@@ -1063,6 +1066,61 @@
    "name": "37b:commit=\"abcdeg1\"",
    "qa": {
     "commit": "abcdeg1"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "case-blind-commit",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "b",
+   "name": "37b:commit=\"ABCDEF1\"",
+   "qa": {
+    "commit": "ABCDEF1"
    }
   },
   {
@@ -2480,6 +2538,188 @@
   {
    "bad": [
     {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    },
+    {
+     "mutant": "nullish-default-path",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "c",
+   "name": "37c:checks=null",
+   "qa": {
+    "checks": null,
+    "commit": "abcdef1"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "c",
+   "name": "37c:checks=true",
+   "qa": {
+    "checks": true,
+    "commit": "abcdef1"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "c",
+   "name": "37c:checks={}",
+   "qa": {
+    "checks": {},
+    "commit": "abcdef1"
+   }
+  },
+  {
+   "bad": [
+    {
      "mutant": "late-after-probe",
      "obs": {
       "calls": 1,
@@ -2982,6 +3222,188 @@
     "config": [
      "conf/stage.toml"
     ]
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    },
+    {
+     "mutant": "nullish-default-path",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=null",
+   "qa": {
+    "commit": "abcdef1",
+    "config": null
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=true",
+   "qa": {
+    "commit": "abcdef1",
+    "config": true
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "string-coercion",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config={}",
+   "qa": {
+    "commit": "abcdef1",
+    "config": {}
    }
   },
   {
@@ -3545,6 +3967,62 @@
     "tier": [
      "A"
     ]
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "nullish-default-tier",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "e",
+   "name": "37e:tier=null",
+   "qa": {
+    "commit": "abcdef1",
+    "tier": null
    }
   },
   {

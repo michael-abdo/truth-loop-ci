@@ -807,6 +807,10 @@ V37_EDITS = {
     "truthy-test": ("if (HAS_QA) {", "if (A.qa) {"),
     "regex-unanchored": ("/^[0-9a-f]{7,40}$/", "/[0-9a-f]{7,40}/"),
     "bound-low-4": ("{7,40}", "{4,40}"),
+    "case-blind-commit": ("/^[0-9a-f]{7,40}$/", "/^[0-9a-f]{7,40}$/i"),
+    "nullish-default-path": [("if ('checks' in Q) {", "if (Q.checks != null && 'checks' in Q) {"),
+                             ("if ('config' in Q) rel(", "if (Q.config != null && 'config' in Q) rel(")],
+    "nullish-default-tier": ("if ('tier' in Q && ", "if (Q.tier != null && 'tier' in Q && "),
     "bound-high-64": ("{7,40}", "{7,64}"),
     "throws-on-everything": ("  const Q = A.qa\n", "  const Q = A.qa\n  badQa('always')\n"),
     "includes-dot-truth": ("c.startsWith(`${collapse(A.repo)}/.truth/`)", "c.includes('.truth')"),
@@ -852,7 +856,13 @@ ALIAS37 = ("./" + SP_REL, "docs/qa/../specs/acme-spec.md", "./" + DS_REL, "./doc
 
 # the rows whose value a String() call would turn into a good one
 COERCE37 = ("37b:commit=1234567", '37b:commit=["abcdef1"]', '37c:checks=["docs/qa/acme-checks.toml"]',
-            '37d:config=["conf/stage.toml"]', '37e:tier=["A"]')
+            "37c:checks=null", "37c:checks=true", "37c:checks={}", '37d:config=["conf/stage.toml"]',
+            "37d:config=null", "37d:config=true", "37d:config={}", '37e:tier=["A"]')
+# the rows whose null a `?? default` read would turn into the default (the check file, the config, the tier A)
+NULLISH37_PATH = ("37c:checks=null", "37d:config=null")
+NULLISH37_TIER = ("37e:tier=null",)
+# the row whose upper-case commit a case-blind regex would take
+UPPER37 = "37b:commit=" + json.dumps("ABCDEF1")
 
 
 def _rows37():
@@ -861,16 +871,16 @@ def _rows37():
     for v in ("x", "", 1, 0, True, False, [], ["a"], None):
         rows.append(("37a:%s" % json.dumps(v), "a", v))
     rows.append(("37b:{}", "b", {}))
-    for v in ("zz", "abcdef", "abcdeg1", C41, " abcdef1", "abcdef1\n", "", "zz1234567zz", 1234567, ["abcdef1"]):
+    for v in ("zz", "abcdef", "abcdeg1", "ABCDEF1", C41, " abcdef1", "abcdef1\n", "", "zz1234567zz", 1234567, ["abcdef1"]):
         rows.append(("37b:commit=%s" % json.dumps(v), "b", {"commit": v}))
     for v in ("/abs/acme-checks.toml", "../x.toml", "docs/../../x.toml", "", "   ", ".truth/x.toml", "docs/../.truth/x.toml",
-              SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md") + ALIAS37 + (["docs/qa/acme-checks.toml"],):
+              SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md") + ALIAS37 + (["docs/qa/acme-checks.toml"], None, True, {}):
         rows.append(("37c:checks=%s" % json.dumps(v), "c", {"commit": COMMIT, "checks": v}))
-    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml", ["conf/stage.toml"]):
+    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml", ["conf/stage.toml"], None, True, {}):
         rows.append(("37d:config=%s" % json.dumps(v), "d", {"commit": COMMIT, "config": v}))
     rows.append(("37e:extra-key", "e", {"commit": COMMIT, "extra": 1}))
     rows.append(("37e:Tier-key", "e", {"commit": COMMIT, "Tier": "A"}))
-    for v in ("", "D", "a", "AB", ["A"]):
+    for v in ("", "D", "a", "AB", ["A"], None):
         rows.append(("37e:tier=%s" % json.dumps(v), "e", {"commit": COMMIT, "tier": v}))
     rows.append(("37f:commit-only", "f", {"commit": COMMIT}))
     rows.append(("37f:commit-of-40-digits", "f", {"commit": C40}))
@@ -968,12 +978,18 @@ def mut37(group, rid, qa, first):
             m.append(("bound-low-4", NO_THROW))
         if c == C41:
             m.append(("bound-high-64", NO_THROW))
+        if rid == UPPER37:
+            m.append(("case-blind-commit", NO_THROW))
     if rid == "37c:checks=" + json.dumps("docs/../.truth/x.toml"):
         m.append(("path-before-collapse", NO_THROW))
     if group == "c" and isinstance(qa.get("checks"), str) and qa["checks"] in ALIAS37:
         m.append(("equal-without-collapse", NO_THROW))
     if rid in COERCE37:
         m.append(("string-coercion", NO_THROW))
+    if rid in NULLISH37_PATH:
+        m.append(("nullish-default-path", NO_THROW))
+    if rid in NULLISH37_TIER:
+        m.append(("nullish-default-tier", NO_THROW))
     if rid == "37e:tier=" + json.dumps("a"):
         m.append(("tier-without-case", NO_THROW))
     if group in "fg":
@@ -985,10 +1001,11 @@ def mut37(group, rid, qa, first):
     return m
 
 
-MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "equal-without-collapse",
-             "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec", "no-prefix",
-             "other-exact-text", "path-before-collapse", "regex-unanchored", "string-coercion", "throws-on-everything",
-             "tier-without-case", "truthy-test", "typeerror-throw", "typeof-object"]
+MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "case-blind-commit",
+             "equal-without-collapse", "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec",
+             "no-prefix", "nullish-default-path", "nullish-default-tier", "other-exact-text", "path-before-collapse",
+             "regex-unanchored", "string-coercion", "throws-on-everything", "tier-without-case", "truthy-test",
+             "typeerror-throw", "typeof-object"]
 
 
 def _c37():
@@ -1042,26 +1059,29 @@ def test_c_stage_37a_a_qa_that_is_no_plain_object_throws_the_exact_message(tmp_p
 
 def test_c_stage_37b_a_missing_or_malformed_commit_throws(tmp_path):
     """@claim C-STAGE-37 row 37b: {} and a commit of zz, six digits, a non-hex digit, 41 digits, a leading space, a
-    trailing LF, empty, zz1234567zz each throw `pipeline: qa: <reason>` before any call."""
+    trailing LF, empty, zz1234567zz, upper-case ABCDEF1 each throw `pipeline: qa: <reason>` before any call."""
     reds = run_rows37(tmp_path, "c37b", group_rows37("b"))
     assert not reds, "37b: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("b")), show_reds(reds))
 
 
 def test_c_stage_37c_a_bad_checks_path_throws(tmp_path):
     """@claim C-STAGE-37 row 37c: checks absolute, outside the repo once . and .. collapse, blank, under .truth/, or
-    equal to SP, a design entry or the spec inspection report each throw before any call."""
+    equal to SP, a design entry or the spec inspection report, or no string (an array, null, true, an object), each throw
+    before any call."""
     reds = run_rows37(tmp_path, "c37c", group_rows37("c"))
     assert not reds, "37c: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("c")), show_reds(reds))
 
 
 def test_c_stage_37d_a_bad_config_path_throws(tmp_path):
-    """@claim C-STAGE-37 row 37d: config absolute, blank or outside the repo each throw before any call."""
+    """@claim C-STAGE-37 row 37d: config absolute, blank, outside the repo or no string (an array, null, true, an object)
+    each throw before any call."""
     reds = run_rows37(tmp_path, "c37d", group_rows37("d"))
     assert not reds, "37d: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("d")), show_reds(reds))
 
 
 def test_c_stage_37e_an_unknown_key_or_a_tier_outside_a_b_c_throws(tmp_path):
-    """@claim C-STAGE-37 row 37e: an extra key, the key Tier, and tier = "", D, a, AB each throw before any call."""
+    """@claim C-STAGE-37 row 37e: an extra key, the key Tier, and tier = "", D, a, AB, the array ["A"], null each throw before
+    any call."""
     reds = run_rows37(tmp_path, "c37e", group_rows37("e"))
     assert not reds, "37e: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("e")), show_reds(reds))
 
@@ -1098,6 +1118,9 @@ HIT37 = {
     "truthy-test": (['37a:""', "37a:0", "37a:false", "37a:null"], ("threw",)),
     "regex-unanchored": (["37b:commit=" + json.dumps(v) for v in (" abcdef1", "abcdef1\n", C41, "zz1234567zz")], ("threw",)),
     "bound-low-4": (["37b:commit=" + json.dumps("abcdef")], ("threw",)),
+    "case-blind-commit": ([UPPER37], ("threw",)),
+    "nullish-default-path": (list(NULLISH37_PATH), ("threw",)),
+    "nullish-default-tier": (list(NULLISH37_TIER), ("threw",)),
     "bound-high-64": (["37b:commit=" + json.dumps(C41)], ("threw",)),
     "throws-on-everything": ([r[0] for r in ROWS37 if r[1] in "fg"], ("threw",)),
     "includes-dot-truth": (["37f:truth-in-a-file-name"], ("threw",)),
