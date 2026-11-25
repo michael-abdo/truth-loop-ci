@@ -352,12 +352,12 @@ def facts29(out, cf_text):
 
 
 def g_diff_ok(out, cf_text, base_out):
-    """29g: the new CH(QA-ACME-03) replaced by its CHECKS_A value and L dropped; the line list equals 29a's (without
-    L) plus one contiguous run of inserted lines that sits inside span(QA-ACME-03) and holds the note."""
+    """29g: the new FH and CH(QA-ACME-03) replaced by their CHECKS_A values and L dropped; the line list equals 29a's
+    (without L) plus one contiguous run of inserted lines that sits inside span(QA-ACME-03) and holds the note."""
     p, _l, spans = layout(out, cf_text)
     if spans is None:
         return False
-    norm = out.replace(K.ch_map(cf_text)["QA-ACME-03"], K.PIN["CH3"])[:len(p)]
+    norm = out.replace(K.fh(cf_text), K.PIN["FH"]).replace(K.ch_map(cf_text)["QA-ACME-03"], K.PIN["CH3"])[:len(p)]
     new = norm.split("\n")[:-1]
     pb, _lb, _sb = layout(base_out, K.checks_text())
     base = pb.split("\n")[:-1]
@@ -1079,6 +1079,7 @@ NOWRITE33 = {"mt_sha_unchanged": True, "mt_mtime_unchanged": True, "ledger_ops_u
 L01, L02P, L03 = "QA-ACME-01 pass - s1 -", "QA-ACME-02 pass - s1 -", "QA-ACME-03 pass - s1 -"
 L02F = "QA-ACME-02 fail false_positive s1 wrong status"
 L02S2 = "QA-ACME-02 pass - s2 -"
+L03PF = "QA-ACME-03 pass false_positive s1 -"
 NONE3 = ["QA-ACME-0%d none - - -" % n for n in (1, 2, 3)]
 
 
@@ -1181,6 +1182,10 @@ def _c33():
         bad_row("33g-v-array", ed(["append", "[1]"]), ["bad_line 4"], bads("non_object_json_accepted", [])),
         row("33h-ok", g1p3, exp33w(0), wrote, rewrote),
         bad_row("33h-bad", g1p3 + [["mtedit", [["replace", 3, '"answer":"pass"', '"answer":""']]]], ["bad_line 3"], wrote, repaired),
+        row("33j-pass-with-finding", p1 + [["pick", "QA-ACME-02", "pass"], ["hl", "QA-ACME-03", "pass", "", "false_positive"]],
+            exp33(hdr(3, 2, 0, 1), [L01, L02P, L03PF]),
+            printed("pass_with_finding_counted_twice", hdr(3, 3, 0, 1), L01, L02P, L03PF),
+            printed("pass_with_finding_counted_as_pass", hdr(3, 3, 0, 0), L01, L02P, L03PF)),
         row("33i-moved-out", fp, exp33(hb, [L01, L02F, L03], first_exit_0=True, same_as_33b=True),
             ("bj_or_ledger_read", {"rc": 1, "out": "no_build\n", "fields": {"first_exit_0": True, "same_as_33b": False}}),
             a=["a33i"]),
@@ -1193,7 +1198,7 @@ def _c33():
                    "finding_not_shown", "fail_counted_as_false_positive", "unanswered_counted_as_answered",
                    "unanswered_lines_missing", "mt_created_by_audit", "no_mt_refused", "lines_in_mt_order",
                    "bad_line_printed_exit_0", "final_empty_piece_counted", "only_last_bad_line_named",
-                   "non_object_json_accepted"], rows)
+                   "non_object_json_accepted", "pass_with_finding_counted_twice", "pass_with_finding_counted_as_pass"], rows)
 
 
 SCEN["C-STAGE-33"] = _c33()
@@ -1286,7 +1291,7 @@ def _doc_para(n, label, text=None):
 # first principles. They hold at base (they never start QO or QC), so they read GREEN today.
 # ---------------------------------------------------------------------------------------------------------
 CLAIMS = (28, 29, 30, 31, 32, 33)
-DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghi"}
+DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghij"}
 # every "Mutants:" clause of a B_f paragraph in doc order: (a phrase the clause holds, the lane's mutants it maps to)
 DOC_MUTANTS = {
     28: [("first staging row taken as the latest", ["first_row_as_latest"]),
@@ -1375,7 +1380,9 @@ DOC_MUTANTS = {
          ("a bad line named with exit 0", ["bad_line_printed_exit_0"]),
          ("the empty piece after the last LF counted as a bad line", ["final_empty_piece_counted"]),
          ("only the last bad line named", ["only_last_bad_line_named"]),
-         ("a JSON array accepted as a line", ["non_object_json_accepted"])],
+         ("a JSON array accepted as a line", ["non_object_json_accepted"]),
+         ("a pass line that carries a false_positive finding counted twice", ["pass_with_finding_counted_twice"]),
+         ("a pass line that carries a false_positive finding counted as a pass", ["pass_with_finding_counted_as_pass"])],
 }
 
 
@@ -2020,7 +2027,7 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     assert "so p + f + fp = a." in pred, pred  # _doc_audit asserts the same sum over the lines it counts
     assert _cmd("QO", S + ["audit"]) in _doc_para(33, "Scope")
     rows = {r["name"]: r for r in SCEN[_claim(33)]["rows"]}
-    bul = {x: _doc_bullet(33, x) for x in "abcdefghi"}
+    bul = {x: _doc_bullet(33, x) for x in "abcdefghij"}
     tk = {x: _ticks(b) for x, b in bul.items()}
     ra, rb, rc, rd, re_, rf = (_row(33, n) for n in ("33a-p3", "33b-fp", "33c-hand-line", "33d-one-pick", "33e-no-mt",
                                                       "33f-latest-line"))
@@ -2046,6 +2053,15 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     assert (ra["exp"]["first"], ra["exp"]["findings_exact"]) == (tk["a"][0], tk["a"][1:])
     assert "line 3 exactly" in bul["b"] and len(tk["b"]) == 2, tk["b"]
     assert (rb["exp"]["first"], rb["exp"]["findings_exact"][3 - 2]) == tuple(tk["b"])  # line 1 = the header, so line 3 = the 2nd check
+    rj = _row(33, "33j-pass-with-finding")
+    assert bul["j"].startswith("- 33j PICK(QA-ACME-01, pass), PICK(QA-ACME-02, pass), then "
+                               'HL(QA-ACME-03, pass, "", false_positive) → exit 0, '), bul["j"]
+    assert rj["setup"] == [["g1"], ["prep"], ["pick", "QA-ACME-01", "pass"], ["pick", "QA-ACME-02", "pass"],
+                           ["hl", "QA-ACME-03", "pass", "", "false_positive"]], rj["setup"]
+    assert len(tk["j"]) == 2 and "as line 4" in bul["j"], tk["j"]
+    assert (rj["exp"]["first"], rj["exp"]["findings_exact"][2]) == tuple(tk["j"])
+    assert rj["exp"]["first"] == hdr(3, 2, 0, 1), "pass + fail + false_positive = answered, the line counted once"
+    assert "never as a pass" in bul["j"] and "R-STAGE-23" in bul["j"], bul["j"]
     assert tk["c"][0] == rc["setup"][-1][3] and len(tk["c"]) == 3, tk["c"]
     assert (rc["exp"]["first"], rc["exp"]["findings_exact"][2]) == (tk["c"][1], tk["c"][2])
     assert "as lines 3 and 4" in bul["d"] and len(tk["d"]) == 3, tk["d"]
@@ -2559,8 +2575,8 @@ def test_claim_29_rows_pin_the_docs_words_link_forbidden_tokens_and_each_bullets
     rg = _row(29, "29g")
     tk = _ticks(_doc_bullet(29, "g"))
     assert len(tk) == 1 and tk[0] == 'human_only = "%s"' % HUMAN_NOTE, tk
-    assert _doc_bullet(29, "g") == ("- 29g QA-ACME-03's `%s`, then G1 → in that stdout, replace the new "
-                                    "CH(QA-ACME-03) by its CHECKS_A value wherever it appears, and drop L; the "
+    assert _doc_bullet(29, "g") == ("- 29g QA-ACME-03's `%s`, then G1 → in that stdout, replace the new FH and the new "
+                                    "CH(QA-ACME-03) by their CHECKS_A values wherever they appear, and drop L; the "
                                     "result's line list equals 29a's (without L) plus one contiguous run of inserted "
                                     "lines that sits inside span(QA-ACME-03) and holds the note." % tk[0])
     assert HUMAN_ONLY == [["replace", 'human_only = ""', tk[0], "QA-ACME-03"]], HUMAN_ONLY
@@ -2947,7 +2963,7 @@ def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says
     assert model29(cf_ov) == with_exempt(tail=("exempt R-ACME-03: Paid.",)), "the model prints the reason after the marker"
     assert _false29(model29(cf_ov), cf_ov) == [], "the model's list for the short reason must read green"
 
-    # ---- 29g's own diff: the new CH(QA-ACME-03) put back, L dropped, then 29a's lines plus one contiguous run
+    # ---- 29g's own diff: the new FH and CH(QA-ACME-03) put back, L dropped, then 29a's lines plus one contiguous run
     def run_after_id(bl):
         bl[2].insert(1, bl[2].pop())
         bl[2][5] = "  link: " + link
@@ -2962,9 +2978,7 @@ def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says
          with_note(lambda bl: bl[2].insert(len(bl[2]) - 1, "  (ask the owner)")), base, True),
         ("the new hash of QA-ACME-03 on a line of its own beside the note",
          with_note(lambda bl: bl[2].append("  hash " + chg[IDS[2]])), base, True),
-        ("a header line with the file hash in both lists", with_note(head=["fh " + K.PIN["FH"]]), header_old, True),
-        ("a header line with the file hash in both lists, its value changed", with_note(head=["fh " + K.fh(cf_g)]),
-         header_old, False),
+        ("a header line with the file hash in both lists", with_note(head=["fh " + K.fh(cf_g)]), header_old, True),
         ("the note in the block of QA-ACME-02", with_note(lambda bl: bl[1].append(bl[2].pop())), base, False),
         ("the note ahead of the id line of QA-ACME-03", with_note(lambda bl: bl[2].insert(0, bl[2].pop())), base, False),
         ("an extra line in the block of QA-ACME-01 beside the note", with_note(lambda bl: bl[0].append("  (extra)")),

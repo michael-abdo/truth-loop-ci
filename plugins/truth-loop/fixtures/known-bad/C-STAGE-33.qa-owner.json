@@ -26,7 +26,9 @@
   "bad_line_printed_exit_0",
   "final_empty_piece_counted",
   "only_last_bad_line_named",
-  "non_object_json_accepted"
+  "non_object_json_accepted",
+  "pass_with_finding_counted_twice",
+  "pass_with_finding_counted_as_pass"
  ],
  "rows": [
   {
@@ -3218,6 +3220,276 @@
        "\"answer\":\"\""
       ]
      ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "audit"
+   ],
+   "bad": [
+    {
+     "mutant": "pass_with_finding_counted_twice",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=3 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "pass_with_finding_counted_as_pass",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=3 fail=0 false_positive=0\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1x\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 140,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\nbad_check QA-ACME-99\n",
+      "out_bytes": 160,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\n",
+      "out_bytes": 103,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:in-order-swapped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-02 pass - s1 -\nQA-ACME-01 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:in-order-value-dropped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\n\n",
+      "out_bytes": 104,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_sha_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": false
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_mtime_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": false,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": false,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "ledger_ops_unchanged": true,
+     "mt_mtime_unchanged": true,
+     "mt_sha_unchanged": true
+    },
+    "findings_exact": [
+     "QA-ACME-01 pass - s1 -",
+     "QA-ACME-02 pass - s1 -",
+     "QA-ACME-03 pass false_positive s1 -"
+    ],
+    "first": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1",
+    "in_order": [
+     "QA-ACME-01 pass - s1 -",
+     "QA-ACME-02 pass - s1 -",
+     "QA-ACME-03 pass false_positive s1 -"
+    ],
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "ledger_ops_unchanged": true,
+       "mt_mtime_unchanged": true,
+       "mt_sha_unchanged": true
+      },
+      "out": "audit checks=3 answered=3 pass=2 fail=0 false_positive=1\nQA-ACME-01 pass - s1 -\nQA-ACME-02 pass - s1 -\nQA-ACME-03 pass false_positive s1 -\n",
+      "out_bytes": 139,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "33j-pass-with-finding",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ],
+    [
+     "hl",
+     "QA-ACME-03",
+     "pass",
+     "",
+     "false_positive"
     ]
    ]
   },
