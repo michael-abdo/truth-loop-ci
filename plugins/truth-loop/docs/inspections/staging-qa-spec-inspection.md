@@ -51,6 +51,7 @@ Not verified: no Pass/fail line was run; the workflow JS was not read; `dashboar
 against the design only.
 
 ## Round 4 (revision 4, commit d9553ba): pass
+- Inspector: one separate agent that did not write revision 4; its name and model are not recorded here.
 - Change: the R-STAGE-33 Pass/fail line names one exception to "the existing workflow tests pass unchanged".
 - The inspector reports: `spec_check.py` exit 0, 33 requirements, 0 findings; no other line of the spec or design
   contradicts the new clause (E-STAGE-10's byte list does not name `meta.phases`).
@@ -63,4 +64,6 @@ against the design only.
   has its own item 16; (4) the Scope line of C-STAGE-45 sat badly beside the new clause.
 - After the inspection, bbcf725 corrected (1) and (3) in the revision note (spec line 22 only; no requirement or
   Pass/fail text changed, so no new inspection) and (4) in the claims. (2) stays as written.
+- Later, 2026-11-25: the owner signed the one-test exception (recorded in the revision 4 note). No requirement or Pass/fail
+  text changed, so no new inspection.
 Not verified: the full skills suite; that the qa build turns the shared reds green; the claims beyond 45i and 45j.
