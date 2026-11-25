@@ -1,6 +1,6 @@
 {
  "claim": "C-STAGE-29",
- "lane": "owner",
+ "lane": "qa-owner",
  "mutants": [
   "hash_over_p_plus_label",
   "p_without_final_lf",

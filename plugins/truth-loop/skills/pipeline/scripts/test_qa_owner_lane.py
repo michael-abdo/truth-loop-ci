@@ -1,4 +1,4 @@
-"""Lane owner of the staging QA tests: C-STAGE-28..33 of docs/specs/staging-qa-claims.md (R-STAGE-22, 24, 25).
+"""Lane qa-owner of the staging QA tests: C-STAGE-28..33 of docs/specs/staging-qa-claims.md (R-STAGE-22, 24, 25).
 
   C-STAGE-28  prepare refuses with one reason line, in the spec's order, and writes nothing
   C-STAGE-29  the ready list holds the check file's words in file order and nothing of staging
@@ -9,7 +9,7 @@
 
 The live tests run `qa_owner.py` (QO), absent at base, so each reads RED at once (K.need asserts the file; never a
 skip). Every row also builds its staging with `qa_check.py`, which is absent at base too. The offline tests read the
-stored known-bad fixtures (fixtures/known-bad/<claim>.owner.json): the verdict says NO on every modelled mutant, a
+stored known-bad fixtures (fixtures/known-bad/<claim>.qa-owner.json): the verdict says NO on every modelled mutant, a
 verdict that accepts everything reads red, a patch that hits nothing reads as an error, the stored file equals the
 scenario. They hold at base and read GREEN: they exercise the verdicts, never the missing tool.
 
@@ -32,7 +32,7 @@ import pytest
 import qa_kit as K
 import qa_proof as P
 
-LANE = "owner"
+LANE = "qa-owner"
 QOS = "qa_owner.py"
 QCS = "qa_check.py"  # every row builds its staging with it (the doc's G1), so the live tests need it too
 S = ["--slug", "acme"]
@@ -352,12 +352,12 @@ def facts29(out, cf_text):
 
 
 def g_diff_ok(out, cf_text, base_out):
-    """29g: the new FH and CH(QA-ACME-03) replaced by their CHECKS_A values and L dropped, the line list equals 29a's plus
-    one contiguous run of inserted lines that sits inside span(QA-ACME-03) and holds the note."""
+    """29g: the new CH(QA-ACME-03) replaced by its CHECKS_A value and L dropped; the line list equals 29a's (without
+    L) plus one contiguous run of inserted lines that sits inside span(QA-ACME-03) and holds the note."""
     p, _l, spans = layout(out, cf_text)
     if spans is None:
         return False
-    norm = out.replace(K.fh(cf_text), K.PIN["FH"]).replace(K.ch_map(cf_text)["QA-ACME-03"], K.PIN["CH3"])[:len(p)]
+    norm = out.replace(K.ch_map(cf_text)["QA-ACME-03"], K.PIN["CH3"])[:len(p)]
     new = norm.split("\n")[:-1]
     pb, _lb, _sb = layout(base_out, K.checks_text())
     base = pb.split("\n")[:-1]
@@ -1294,26 +1294,42 @@ DOC_MUTANTS = {
          ("build-id test skipped", ["build_id_test_skipped"]),
          ("not_all_pass reading line status only", ["not_all_pass_status_only"]),
          ("reason printed on stderr", ["reason_on_stderr"]),
-         ("widget row counted", ["widget_row_counted"])],
+         ("widget row counted", ["widget_row_counted"]),
+         ("stale tested before failed", ["stale_before_failed"]),
+         ("not_all_pass tested before stale", ["not_all_pass_before_stale"]),
+         ("prepare re-hashes each evidence file", ["rehashes_each_evidence_file"]),
+         ("prepare writes a ledger row", ["prepare_writes_a_ledger_row"]),
+         ("prepare creates MT", ["prepare_creates_mt"])],
     29: [("hash taken over P plus", ["hash_over_p_plus_label"]),
          ("P without its final LF", ["p_without_final_lf"]),
          ("steps printed unnumbered", ["steps_unnumbered"]),
          ("observed value added to each block", ["observed_value_in_block"]),
          ("`run=2` header line", ["run_header_line"]),
          ("exempts left out", ["exempts_left_out"]),
-         ("empty `human_only:` line", ["empty_human_only_line"])],
+         ("empty `human_only:` line", ["empty_human_only_line"]),
+         ("a PNG path printed after the list hash", ["png_path_printed"]),
+         ("counts printed before the list", ["counts_printed"]),
+         ("the list ignores the reword", ["list_ignores_the_reword"])],
     30: [("`allow_abbrev` left on", ["allow_abbrev_left_on"]),
          ("a repeated flag where the last wins (30i records a false positive) or the first wins (30i records a pass)",
           ["repeated_flag_last_wins", "repeated_flag_first_wins"]),
          ("slug joined into the path unchecked", ["slug_joined_unchecked"]),
-         ("prepare touching MT", ["prepare_touches_mt"])],
+         ("prepare touching MT", ["prepare_touches_mt"]),
+         ("a refusal row printing `recorded` on stdout", ["prints_recorded_line"]),
+         ("a refusal row printing `recorded` on stderr", ["prints_recorded_on_stderr"]),
+         ("audit writes a cache file", ["audit_writes_a_cache"])],
     31: [("answer lower-cased", ["answer_lowercased"]),
          ("answer stripped", ["answer_stripped"]),
          ("no_note testing only absence", ["no_note_tests_absence_only"]),
          ("build-id prefix match", ["build_id_prefix_match"]),
          ("list_hash computed through prepare's refusal path", ["list_hash_via_prepare_refusal"]),
          ("any two neighbours of K31 swapped", ["k31_neighbours_swapped"]),
-         ("line appended first and cut back on refusal", ["line_appended_then_cut_back"])],
+         ("line appended first and cut back on refusal", ["line_appended_then_cut_back"]),
+         ("`recorded` printed after the code", ["prints_recorded_line"]),
+         ("records instead of refusing", ["records_instead_of_refusing"]),
+         ("code printed after a word", ["code_not_first"]),
+         ("argparse `choices` usage in place of the code", ["argparse_choices_usage"]),
+         ("MT created before the refusal", ["mt_created_before_refusal"])],
     32: [("keys unsorted", ["keys_unsorted"]),
          ("default separators", ["default_separators"]),
          ("finding set on a pass", ["finding_set_on_pass"]),
@@ -1322,7 +1338,19 @@ DOC_MUTANTS = {
          ("fail print listing every check's evidence", ["fail_print_lists_every_check"]),
          ("evidence printed on a pass", ["evidence_printed_on_pass"]),
          ("signoff row written", ["signoff_row_written"]),
-         ("MT opened with `w`", ["mt_opened_with_w"])],
+         ("MT opened with `w`", ["mt_opened_with_w"]),
+         ("a fail print without its evidence", ["fail_print_without_evidence"]),
+         ("a fail print with no PNG path", ["fail_print_no_png_path"]),
+         ("a fail print with no TXT path", ["fail_print_no_txt_path"]),
+         ("a fail print with no observed value", ["fail_print_no_value"]),
+         ("a second line appended", ["second_line_appended"]),
+         ("earlier lines reserialized", ["earlier_lines_reserialized"]),
+         ("a note with quotes not escaped", ["note_not_escaped"]),
+         ("a non-ASCII note mangled", ["utf8_note_mangled"]),
+         ("a note's line break written raw", ["note_newline_raw"]),
+         ("a pass note dropped", ["note_dropped_on_pass"]),
+         ("a pass print with the note", ["note_printed_on_pass"]),
+         ("session hardcoded", ["session_hardcoded"])],
     33: [("recorded false positive counted as fail", ["false_positive_counted_as_fail"]),
          ("first line per id", ["first_line_per_id"]),
          ("answered counting MT lines", ["answered_counts_mt_lines"]),
@@ -1330,7 +1358,24 @@ DOC_MUTANTS = {
          ("numbering from 0", ["bad_line_numbered_from_0"]),
          ("only the first bad line named", ["only_first_bad_line_named"]),
          ("BJ or the ledger read", ["bj_or_ledger_read"]),
-         ("cache file written", ["audit_writes_a_cache"])],
+         ("cache file written", ["audit_writes_a_cache"]),
+         ("a false positive counted in both fail and false_positive", ["false_positive_counted_in_both"]),
+         ("a repeated key read as its last value", ["duplicate_key_last_wins"]),
+         ("audit repairs MT on a bad line", ["audit_repairs_mt"]),
+         ("audit rewrites MT with the same bytes", ["audit_rewrites_mt_same_bytes"]),
+         ("a blank note printed empty", ["blank_note_printed_empty"]),
+         ("a blank finding printed empty", ["blank_finding_printed_empty"]),
+         ("a finding not shown", ["finding_not_shown"]),
+         ("a plain fail counted as a false positive", ["fail_counted_as_false_positive"]),
+         ("unanswered checks counted as answered", ["unanswered_counted_as_answered"]),
+         ("unanswered checks left out of the lines", ["unanswered_lines_missing"]),
+         ("audit creates MT when none exists", ["mt_created_by_audit"]),
+         ("audit refuses when MT is absent", ["no_mt_refused"]),
+         ("lines in MT order, not CF order", ["lines_in_mt_order"]),
+         ("a bad line named with exit 0", ["bad_line_printed_exit_0"]),
+         ("the empty piece after the last LF counted as a bad line", ["final_empty_piece_counted"]),
+         ("only the last bad line named", ["only_last_bad_line_named"]),
+         ("a JSON array accepted as a line", ["non_object_json_accepted"])],
 }
 
 
@@ -1371,6 +1416,8 @@ def test_every_mutant_the_claims_doc_lists_maps_to_a_stored_mutant():
         assert len(clauses) == len(DOC_MUTANTS[n]), "claim %d: the doc lists %d mutants, the lane maps %d" % (
             n, len(clauses), len(DOC_MUTANTS[n]))
         have = set(SCEN[_claim(n)]["mutants"])
+        covered = {name for _words, names in DOC_MUTANTS[n] for name in names}
+        assert have == covered, "claim %d: the stored and doc-mapped mutants differ: %s" % (n, sorted(have ^ covered))
         rows = SCEN[_claim(n)]["rows"]
         for k, (clause, (words, names)) in enumerate(zip(clauses, DOC_MUTANTS[n])):
             assert words in clause, "claim %d clause %d: the doc says %r, the lane expects %r" % (n, k, clause, words)
@@ -1944,9 +1991,9 @@ def _doc_audit(mt):
             latest[d["id"]] = d
     got = [(c["id"], latest.get(c["id"])) for c in K.parse_checks(CHECKS_A)["check"]]
     done = [d for _, d in got if d]
-    p = sum(d["answer"] == "pass" for d in done)
-    f = sum(d["answer"] == "fail" and d["finding"] == "" for d in done)
     fp = sum(d["finding"] == "false_positive" for d in done)
+    p = sum(d["answer"] == "pass" and d["finding"] == "" for d in done)
+    f = sum(d["answer"] == "fail" and d["finding"] == "" for d in done)
     assert p + f + fp == len(done), (p, f, fp, len(done))  # the doc: p + f + fp = a
     lines = [" ".join([cid] + ([d["answer"], d["finding"] or "-", d["session"] or "-", d["note"] or "-"]
                                if d else ["none", "-", "-", "-"])) for cid, d in got]
@@ -1957,7 +2004,7 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     """@claim C-STAGE-33
     the header template and the line template of the Predicate rebuild the lane's hdr and its line shape; every Check
     bullet's literals sit in the rows of that letter at the place the bullet gives (first line, line 3, lines 3 and
-    4, three `none` lines, `--session s2`, the four `bad_line` sets with their edits and `exit 1`, the moved files of
+    4, three `none` lines, `--session s2`, the five `bad_line` sets with their edits and `exit 1`, the moved files of
     33i); each row's header and lines also equal the Predicate's rule applied to the MT its own setup builds, and each
     row's `bad_lines` equals the doc's bad-line rule applied to that MT; every row pins 33h's no-write snapshot."""
     pred = _doc_para(33, "Predicate")
@@ -1970,7 +2017,7 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     assert pred.startswith("**Predicate.** audit reads only MT and CF. Its first line reads "), pred
     assert ("prints a line exactly `bad_line <k>` (k counts from 1; the empty piece after the final LF counts as no line) "
             "and the run exits 1; otherwise exit 0. It never writes.") in pred and "does not parse as a JSON object" in pred
-    assert "so p + f + fp = a (open question 5)" in pred, pred  # _doc_audit asserts the same sum over the lines it counts
+    assert "so p + f + fp = a." in pred, pred  # _doc_audit asserts the same sum over the lines it counts
     assert _cmd("QO", S + ["audit"]) in _doc_para(33, "Scope")
     rows = {r["name"]: r for r in SCEN[_claim(33)]["rows"]}
     bul = {x: _doc_bullet(33, x) for x in "abcdefghi"}
@@ -2020,24 +2067,28 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
         first, lines = _doc_audit(mt)
         assert (r["exp"]["first"], r["exp"]["findings_exact"], r["exp"]["in_order"]) == (first, lines, lines), r["name"]
         assert r["act"] == ["qox"] + S + ["audit"] or r["name"] == "33i-moved-out", (r["name"], r["act"])
-    # 33g: the four edits, each with its `bad_line` lines, from the doc's own words
-    parts = re.split(r"; (?=\((?:ii|iii|iv)\) )", bul["g"])
-    assert len(parts) == 4 and parts[0].startswith("- 33g P3, then (i) ") and all("exit 1" in x for x in parts), parts
-    ti, tii, tiii, tiv = (_ticks(x) for x in parts)
-    k1, k2, k3 = (int(re.search(pat, x).group(1)) for pat, x in ((r"line (\d+)'s", parts[0]),
-                                                                  (r"appended as line (\d+)", parts[1]),
-                                                                  (r"line (\d+) with", parts[2])))
+    # 33g: the five edits, each with its `bad_line` lines, from the doc's own words
+    parts = re.split(r"; (?=\((?:ii|iii|iv|v)\) )", bul["g"])
+    assert len(parts) == 5 and parts[0].startswith("- 33g P3, then (i) ") and all("exit 1" in x for x in parts), parts
+    ti, tii, tiii, tiv, tv = (_ticks(x) for x in parts)
+    k1, k2, k3, k4 = (int(re.search(pat, x).group(1)) for pat, x in ((r"line (\d+)'s", parts[0]),
+                                                                      (r"appended as line (\d+)", parts[1]),
+                                                                      (r"line (\d+) with", parts[2]),
+                                                                      (r"appended as line (\d+)", parts[4])))
     assert len(ti) == 3 and len(tii) == 2 and len(tiii) == 3 and tiii[1] == "{" and "after its `{`" in parts[2]
     assert "(i) and (ii) at once" in parts[3] and "both `bad_line %d` and `bad_line %d`" % (k1, k2) in parts[3]
-    op_i, op_ii, op_iii = ["replace", k1, ti[0], ti[1]], ["append", tii[0]], ["brace", k3, tiii[0]]
+    assert len(tv) == 2 and tv[0] == "[1]", tv
+    op_i, op_ii, op_iii, op_v = ["replace", k1, ti[0], ti[1]], ["append", tii[0]], ["brace", k3, tiii[0]], ["append", tv[0]]
     for name, ops, shown in (("33g-i-answer-ok", [op_i], ["bad_line %d" % k1]),
                              ("33g-ii-not-json", [op_ii], ["bad_line %d" % k2]),
                              ("33g-iii-two-answers", [op_iii], ["bad_line %d" % k3]),
-                             ("33g-iv-both", [op_i, op_ii], ["bad_line %d" % k1, "bad_line %d" % k2])):
+                             ("33g-iv-both", [op_i, op_ii], ["bad_line %d" % k1, "bad_line %d" % k2]),
+                             ("33g-v-array", [op_v], ["bad_line %d" % k4])):
         r = _row(33, name)
         assert r["setup"] == [["g1"], ["p3"], ["mtedit", ops]], (name, r["setup"])
         assert r["exp"]["exit"] == 1 and r["exp"]["fields"]["bad_lines"] == shown, (name, r["exp"])
     assert [ti[2], tii[1], tiii[2]] == ["bad_line %d" % k for k in (k1, k2, k3)] and tiv == ["bad_line %d" % k1, "bad_line %d" % k2]
+    assert tv[1] == "bad_line %d" % k4, tv
     # 33h: every row pins the no-write snapshot and MT's sha256 (and, beside them, its mtime and the ledger's ops)
     assert "every row: QO's no-write snapshot unchanged and MT's sha256 unchanged" in bul["h"], bul["h"]
     for r in rows.values():
@@ -2140,13 +2191,16 @@ def test_claim_32_rows_pin_the_docs_prints_line_bytes_counts_note_cases_driver_v
         int(before), int(after), True, True), flc
     # 32d
     td = tk["d"]
-    assert len(td) == 7 and bul["d"].rstrip() == ("- 32d PICK(QA-ACME-01, pass) with `%s` → the line holds `%s`; with `%s` → `%s` of the line "
-                                                  "gives that note back; a pass with `%s` stores `%s` and prints exactly `%s`." % tuple(td)), bul["d"]
+    assert len(td) == 10 and bul["d"].rstrip() == ("- 32d PICK(QA-ACME-01, pass) with `%s` → the line holds `%s`; with `%s` → `%s` of the line "
+                                                  "gives that note back; a pass with `%s` stores `%s` and prints exactly `%s`; with `%s` → the line "
+                                                  "holds `%s`, not `%s`; with a note holding an LF → the line is still one MT line, equal to the formula's bytes."
+                                                  % tuple(td)), bul["d"]
     quote, utf = (td[i][len("--note '"):-1] for i in (0, 2))
     fine = td[5]
     assert td[0] == "--note '%s'" % quote and td[2] == "--note '%s'" % utf and td[4] == "--note " + fine, td
     assert td[1].encode("utf-8") == QUOTE_ESCAPE and td[3] == "json.loads" and "json.loads(" in inspect.getsource(rec_fields)
     assert td[6] == "recorded QA-ACME-01 pass" and not utf.isascii() and quote.isascii() and fine.isascii()
+    assert td[7] == "--session s2" and td[8] == '"session":"s2"' and td[9] == '"s1"', td
     for name, words in (("32d-quote", quote), ("32d-utf8", utf), ("32d-fine", fine)):
         r = rows[name]
         assert r["act"] == ["rec"] + pick(note=words) and r["setup"] == g1p, (name, r["act"], r["setup"])
@@ -2505,8 +2559,8 @@ def test_claim_29_rows_pin_the_docs_words_link_forbidden_tokens_and_each_bullets
     rg = _row(29, "29g")
     tk = _ticks(_doc_bullet(29, "g"))
     assert len(tk) == 1 and tk[0] == 'human_only = "%s"' % HUMAN_NOTE, tk
-    assert _doc_bullet(29, "g") == ("- 29g QA-ACME-03's `%s`, then G1 → in that stdout, replace the new FH and the new "
-                                    "CH(QA-ACME-03) by their CHECKS_A values wherever they appear, and drop L; the "
+    assert _doc_bullet(29, "g") == ("- 29g QA-ACME-03's `%s`, then G1 → in that stdout, replace the new "
+                                    "CH(QA-ACME-03) by its CHECKS_A value wherever it appears, and drop L; the "
                                     "result's line list equals 29a's (without L) plus one contiguous run of inserted "
                                     "lines that sits inside span(QA-ACME-03) and holds the note." % tk[0])
     assert HUMAN_ONLY == [["replace", 'human_only = ""', tk[0], "QA-ACME-03"]], HUMAN_ONLY
@@ -2893,7 +2947,7 @@ def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says
     assert model29(cf_ov) == with_exempt(tail=("exempt R-ACME-03: Paid.",)), "the model prints the reason after the marker"
     assert _false29(model29(cf_ov), cf_ov) == [], "the model's list for the short reason must read green"
 
-    # ---- 29g's own diff: the new FH and CH(QA-ACME-03) put back, L dropped, then 29a's lines plus one contiguous run
+    # ---- 29g's own diff: the new CH(QA-ACME-03) put back, L dropped, then 29a's lines plus one contiguous run
     def run_after_id(bl):
         bl[2].insert(1, bl[2].pop())
         bl[2][5] = "  link: " + link
@@ -2908,7 +2962,9 @@ def test_claim_29_notes_exempts_the_diff_and_the_row_fields_read_as_the_doc_says
          with_note(lambda bl: bl[2].insert(len(bl[2]) - 1, "  (ask the owner)")), base, True),
         ("the new hash of QA-ACME-03 on a line of its own beside the note",
          with_note(lambda bl: bl[2].append("  hash " + chg[IDS[2]])), base, True),
-        ("a header line with the file hash in both lists", with_note(head=["fh " + K.fh(cf_g)]), header_old, True),
+        ("a header line with the file hash in both lists", with_note(head=["fh " + K.PIN["FH"]]), header_old, True),
+        ("a header line with the file hash in both lists, its value changed", with_note(head=["fh " + K.fh(cf_g)]),
+         header_old, False),
         ("the note in the block of QA-ACME-02", with_note(lambda bl: bl[1].append(bl[2].pop())), base, False),
         ("the note ahead of the id line of QA-ACME-03", with_note(lambda bl: bl[2].insert(0, bl[2].pop())), base, False),
         ("an extra line in the block of QA-ACME-01 beside the note", with_note(lambda bl: bl[0].append("  (extra)")),
@@ -3425,23 +3481,34 @@ def _doc28_cases(text=None):
 
 
 def _rows28_named(paren, cases):
-    """The rows a `(...)` of the doc's 28 Mutants list names, as (letter, index among the lane's rows of that letter)."""
+    """The rows a `(...)` of the doc's 28 Mutants list names, as (letter, index among the lane's rows of that letter,
+    the reason that row must refuse with, or None where it must exit 0)."""
     m = re.fullmatch(r"28([a-z])'s (first|second) case exits 0", paren)
     if m:
-        return [(m.group(1), ("first", "second").index(m.group(2)))]
+        return [(m.group(1), ("first", "second").index(m.group(2)), None)]
+    m = re.fullmatch(r"28([a-z])'s (first|second) case exits 2 with `staging_not_green ([a-z_]+)`", paren)
+    if m:
+        return [(m.group(1), ("first", "second").index(m.group(2)), m.group(3))]
+    m = re.fullmatch(r"28([a-z])'s second PREP exits 2 with `staging_not_green ([a-z_]+)`", paren)
+    if m:  # 28h: its one row runs both PREP calls, and the second one refuses
+        assert len(cases[m.group(1)]) == 1, paren
+        return [(m.group(1), 0, m.group(2))]
     m = re.fullmatch(r"28([a-z])'s (.+) cases exit 0", paren)
     if m:
         words = re.split(r", | and ", m.group(2))
-        got = [(m.group(1), i) for i, c in enumerate(cases[m.group(1)]) for w in words
+        got = [(m.group(1), i, None) for i, c in enumerate(cases[m.group(1)]) for w in words
                if c["label"] == w or c["label"].startswith(w + " ") or c["label"].endswith(" " + w)]
         assert len(got) == len(words) == len(set(got)), (paren, got)
         return got
     m = re.fullmatch(r"28([a-z]) exits 0", paren)
     if m:
-        return [(m.group(1), i) for i in range(len(cases[m.group(1)]))]
+        return [(m.group(1), i, None) for i in range(len(cases[m.group(1)]))]
+    m = re.fullmatch(r"28([a-z]): .+", paren)
+    if m:  # 28i: its one row, with no exit code; the caller reads the change list and the facts the words give
+        return [(m.group(1), 0, None)]
     m = re.fullmatch(r"HP\(([\w-]+)\) exits 0", paren)
     if m:
-        got = [(x, i) for x, cs in cases.items() for i, c in enumerate(cs) if c["label"] == "HP(%s)" % m.group(1)]
+        got = [(x, i, None) for x, cs in cases.items() for i, c in enumerate(cs) if c["label"] == "HP(%s)" % m.group(1)]
         assert len(got) == 1, (paren, got)
         return got
     raise AssertionError("the doc's 28 Mutants list holds a parenthesis this guard has no reading for: %r" % (paren,))
@@ -3454,8 +3521,8 @@ def test_claim_28_rows_pin_the_docs_setups_argv_literals_and_the_rows_each_mutan
     four HP rows, the order pairs, the latest-row cases, the moved evidence file), with the argv of the doc's PREP row
     (28h: the second PREP of its own act); every refusal expects exit 2, the doc's one stdout line and an empty
     stderr, every clear row exit 0 with no refusal word, every row an unchanged snapshot; the rows each B_f mutant's
-    parenthesis names hold that mutant with the effect it states (exit 0), and every refusal row holds the reason
-    printed on stderr; the claim holds no row beside those."""
+    parenthesis names hold that mutant with the effect it states (exit 0, the refusal it prints, or 28i's ledger and MT
+    change), and every refusal row holds the reason printed on stderr; the claim holds no row beside those."""
     cases = _doc28_cases()
     assert sorted(cases) == list("abcdefghi"), sorted(cases)
     refusals = []
@@ -3479,7 +3546,7 @@ def test_claim_28_rows_pin_the_docs_setups_argv_literals_and_the_rows_each_mutan
     assert len(SCEN[_claim(28)]["rows"]) == sum(len(v) for v in cases.values()), [r["name"] for r in SCEN[_claim(28)]["rows"]]
     assert len(refusals) == 13, [r["name"] for r, _ in refusals]
     clauses = _doc_mutant_clauses(28)
-    assert len(clauses) == len(DOC_MUTANTS[28]) == 6, clauses
+    assert len(clauses) == len(DOC_MUTANTS[28]) == 11, clauses
     for clause, (words, names) in zip(clauses, DOC_MUTANTS[28]):
         assert words in clause, (clause, words)
         if " (" not in clause:  # a clause with no parenthesis names every refusal row: the reason on stderr
@@ -3490,13 +3557,23 @@ def test_claim_28_rows_pin_the_docs_setups_argv_literals_and_the_rows_each_mutan
                     2, "", "staging_not_green %s\n" % why), (r["name"], hit)
             continue
         assert clause.endswith(")"), clause
-        for letter, i in _rows28_named(clause[clause.index(" (") + 2:-1], cases):
+        paren = clause[clause.index(" (") + 2:-1]
+        for letter, i, why in _rows28_named(paren, cases):
             r = _rows_of(28, letter)[i]
             hit = [b["obs"] for b in r["bad"] if b["mutant"] in names]
-            assert hit and all(h["rc"] == 0 for h in hit), (clause, r["name"], hit)
+            assert len(hit) == 1, (clause, r["name"], hit)
+            h = hit[0]
+            if letter == "i":  # 28i has no exit code: each path the words name is in the change list, the facts hold
+                for path in re.findall(r"`([^`]+)`", paren):
+                    assert ["file", "repo/" + path] in h["changed"], (clause, h)
+                m = re.search(r"Δ\(staging\) is (\d+)", paren)
+                assert m is None or h["fields"]["staging_delta"] == int(m.group(1)), (clause, h)
+                assert "appears" not in paren or h["fields"]["mt_present"] is True, (clause, h)
+            elif why is None:
+                assert h["rc"] == 0, (clause, r["name"], hit)
+            else:  # a refusal printed in the clean row's place: exit 2 and the doc's one stdout line
+                assert (h["rc"], h["out"]) == (2, "staging_not_green %s\n" % why), (clause, r["name"], hit)
 
-
-# @@PART8@@
 
 # ---------------------------------------------------------------------------------------------------------
 # Offline checks of the stored rows (read GREEN today): each stored mutant reads red, the stored fixtures equal the

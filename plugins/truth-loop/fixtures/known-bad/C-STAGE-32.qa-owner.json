@@ -1,6 +1,6 @@
 {
  "claim": "C-STAGE-32",
- "lane": "owner",
+ "lane": "qa-owner",
  "mutants": [
   "keys_unsorted",
   "default_separators",

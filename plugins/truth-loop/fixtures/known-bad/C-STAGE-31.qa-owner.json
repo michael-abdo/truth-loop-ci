@@ -1,6 +1,6 @@
 {
  "claim": "C-STAGE-31",
- "lane": "owner",
+ "lane": "qa-owner",
  "mutants": [
   "answer_lowercased",
   "answer_stripped",
