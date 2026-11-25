@@ -1,6 +1,6 @@
 {
  "claim": "C-STAGE-30",
- "lane": "owner",
+ "lane": "qa-owner",
  "mutants": [
   "allow_abbrev_left_on",
   "repeated_flag_last_wins",

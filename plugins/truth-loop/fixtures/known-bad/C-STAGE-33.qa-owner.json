@@ -1,6 +1,6 @@
 {
  "claim": "C-STAGE-33",
- "lane": "owner",
+ "lane": "qa-owner",
  "mutants": [
   "false_positive_counted_as_fail",
   "false_positive_counted_in_both",
