@@ -8,7 +8,8 @@
   "earliest-line-per-id",
   "sha-from-another-file-or-whole-hash",
   "rj-among-inputs-or-model-passed",
-  "blocked-counts-anything"
+  "blocked-counts-anything",
+  "pass-with-finding-counted-as-pass"
  ],
  "rows": [
   {
@@ -2901,6 +2902,245 @@
      "fail",
      "",
      ""
+    ]
+   ]
+  },
+  {
+   "act": [
+    "ring2s",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "pass-with-finding-counted-as-pass",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": false,
+       "finding_count_ok": true,
+       "findings_equal_oracle": false,
+       "first_equals_oracle": false,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1x\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 105,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\nbad_check QA-ACME-99\n",
+      "out_bytes": 125,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\n",
+      "out_bytes": 78,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-first_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": false,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-findings_equal_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": false,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-exit_equals_oracle",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": false,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-sum_is_n",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": false
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-finding_count_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": false,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "fields": {
+     "exit_equals_oracle": true,
+     "finding_count_ok": true,
+     "findings_equal_oracle": true,
+     "first_equals_oracle": true,
+     "sum_is_n": true
+    },
+    "findings_exact": [
+     "false_positive QA-ACME-03"
+    ],
+    "first": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "exit_equals_oracle": true,
+       "finding_count_ok": true,
+       "findings_equal_oracle": true,
+       "first_equals_oracle": true,
+       "sum_is_n": true
+      },
+      "out": "qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1\nfalse_positive QA-ACME-03\n",
+      "out_bytes": 104,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "35g-pass-with-finding",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "pass"
+    ],
+    [
+     "hl",
+     "QA-ACME-03",
+     "pass",
+     "",
+     "false_positive"
     ]
    ]
   }

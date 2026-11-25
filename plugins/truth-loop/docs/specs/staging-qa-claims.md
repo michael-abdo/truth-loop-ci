@@ -767,7 +767,7 @@ Covers: R-STAGE-08 (E-STAGE-03).
 
 Covers: R-STAGE-09 (E-STAGE-03).
 
-**Predicate.** `QC --repo REPO --slug acme --same-set` copies `.truth/ledger.jsonl` into a temp folder outside REPO, replays it with LG, takes the latest (highest id) `staging` row and the latest `mike-test` row of slug acme, and compares the sha256 each stores for CF's path. Equal → exit 0 and stdout exactly `same-set ok sha=<short>` LF. Different → exit 1 and exactly `same-set differ staging_row=<id> sha=<short> mike_test_row=<id> sha=<short>` LF. A missing row → exit 2 and exactly `no_row <stage>` LF (`staging` when neither row exists). A failed replay → exit 2 and a line starting `no_row`. REPO and TMPDIR stay unchanged.
+**Predicate.** `QC --repo REPO --slug acme --same-set` copies `.truth/ledger.jsonl` into a temp folder outside REPO, replays it with LG, takes the latest (highest id) `staging` row and the latest `mike-test` row of slug acme, and compares the sha256 each stores for CF's path. Equal → exit 0 and stdout exactly `same-set ok sha=<short>` LF. Different → exit 1 and exactly `same-set differ staging_row=<id> sha=<short> mike_test_row=<id> sha=<short>` LF. A missing row → exit 2 and exactly `no_row <stage>` LF (staging is checked first, so `staging` when neither row exists). A failed replay → exit 2 and a line starting `no_row`. REPO and TMPDIR stay unchanged.
 
 **Scope.** `--same-set` on REPO after the runs a row names.
 
@@ -1410,7 +1410,7 @@ RING2 = `QC --repo REPO --slug acme --ring 2`, the direct call; GM wraps the sam
 
 Covers: R-STAGE-23, R-STAGE-08 (E-STAGE-08, E-STAGE-09, E-STAGE-03).
 
-**Predicate.** Ring 2 tests, in this order: `staging_not_green` (prepare's test of C-STAGE-28 holds, replayed from the ledger), then R-STAGE-08's three tests over the latest MT line per id (`file_hash`; `id_set` for an id in MT that CF lacks; `check_hash <id>`), then `stale_picks <id>` (a latest line's build_id ≠ BJ's), then `missing_pick <id>` (a CF id with no line; open question 4). For the first that holds it exits 2 and its first stdout line reads exactly `no_verdict <code>` or `no_verdict <code> <id>`, naming the first such id in CF order. Through GM each refusal adds exactly one fail row whose report opens with that line. It never re-hashes an evidence file.
+**Predicate.** Ring 2 tests, in this order: `staging_not_green` (prepare's test of C-STAGE-28 holds, replayed from the ledger, and that test reads RJ's line statuses and the findings ring 1 would print from the bytes of CF, BJ, RJ and EJ, not the row's status alone), then R-STAGE-08's three tests over the latest MT line per id (`file_hash`; `id_set` for an id in MT that CF lacks; `check_hash <id>`), then `stale_picks <id>` (a latest line's build_id ≠ BJ's), then `missing_pick <id>` (a CF id with no line; open question 4). For the first that holds it exits 2 and its first stdout line reads exactly `no_verdict <code>` or `no_verdict <code> <id>`, naming the first such id in CF order. Through GM each refusal adds exactly one fail row whose report opens with that line. It never re-hashes an evidence file.
 
 **Formal.** K34 = [staging_not_green, file_hash, id_set, check_hash, stale_picks, missing_pick]; code = first(k ∈ K34 | holds(k)) ⇒ exit 2 ∧ first = `no_verdict ` + code (+ ` ` + id for check_hash, stale_picks, missing_pick).
 
@@ -1447,15 +1447,15 @@ Covers: R-STAGE-23, R-STAGE-08 (E-STAGE-08, E-STAGE-09, E-STAGE-03).
 
 Covers: R-STAGE-23, R-STAGE-26 (E-STAGE-08, E-STAGE-09, E-STAGE-10).
 
-**Predicate.** With no refusal of C-STAGE-34, ring 2's first line reads exactly `qa: ring=2 checks=<n> pass=<p> fail=<f> blocked=0 sha=<short(FH)> false_positive=<fp>`, counted over the latest MT line per CF id: p = answer `pass`, f = answer `fail` with a blank finding, fp = finding `false_positive`, so p + f + fp = n. The finding lines consist of exactly one `false_positive <id>` per fp line and one `owner_fail <id>` per f line, never both for one id. It exits 0 iff p = n, else 1. Through GM the run adds one `mike-test` row: status pass iff exit 0, inputs exactly CF, BJ and MT with their sha256 now, model null.
+**Predicate.** With no refusal of C-STAGE-34, ring 2's first line reads exactly `qa: ring=2 checks=<n> pass=<p> fail=<f> blocked=0 sha=<short(FH)> false_positive=<fp>`, counted over the latest MT line per CF id, finding first: fp = finding `false_positive` whatever the answer, else p = answer `pass`, else f = every other line (answer `fail`), so p + f + fp = n. The finding lines consist of exactly one `false_positive <id>` per fp line and one `owner_fail <id>` per f line, never both for one id. It exits 0 iff p = n, else 1. Through GM the run adds one `mike-test` row: status pass iff exit 0, inputs exactly CF, BJ and MT with their sha256 now, model null.
 
-**Formal.** first = `qa: ring=2 checks={n} pass={p} fail={f} blocked=0 sha={short(FH)} false_positive={fp}` ∧ p + f + fp = n ∧ set(finding lines) = {`false_positive i` | fp(i)} ∪ {`owner_fail i` | f(i)} ∧ (exit = 0 ⇔ p = n).
+**Formal.** first = `qa: ring=2 checks={n} pass={p} fail={f} blocked=0 sha={short(FH)} false_positive={fp}` ∧ fp(i) ⇔ finding(i) = `false_positive`, p(i) ⇔ ¬fp(i) ∧ answer(i) = `pass`, f(i) ⇔ ¬fp(i) ∧ ¬p(i), and p + f + fp = n ∧ set(finding lines) = {`false_positive i` | fp(i)} ∪ {`owner_fail i` | f(i)} ∧ (exit = 0 ⇔ p = n).
 
 **Scope.** RING2 and GM after G1 and PREP on CHECKS_A unless a row says otherwise.
 
 **Min class.** E3 + E1; E2 for the row (status, inputs, model).
 
-**Violation.** A count that does not match the lines, a sum other than n, a missing or extra finding line, both kinds for one id, exit 0 beside a fail or false positive, or a row with another input set or a model.
+**Violation.** A count that does not match the lines, a sum other than n, a missing or extra finding line, both kinds for one id, a pass line with a `false_positive` finding counted as a pass, exit 0 beside a fail or false positive, or a row with another input set or a model.
 
 **Check.**
 - 35a P3, then GM → exit 0, Δ(mike-test) = 1, status pass, inputs exactly CF, BJ and MT with their sha256 now, model null; first line exactly `qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0`; no finding lines.
@@ -1464,8 +1464,9 @@ Covers: R-STAGE-23, R-STAGE-26 (E-STAGE-08, E-STAGE-09, E-STAGE-10).
 - 35d FP, then PICK(QA-ACME-02, pass) → exit 0 with 35a's first line; P3, then PICK(QA-ACME-02, fail) with `--note x` → `pass=2 fail=0` and `false_positive=1` on the first line, exit 1.
 - 35e CF = CHECKS_12: G1, PREP, then PICK pass for each of the twelve ids (FH and CH taken from that file) → `qa: ring=2 checks=12 pass=12 fail=0 blocked=0 sha=<short of its sha256> false_positive=0`, exit 0.
 - 35f every row: the first line's p + f + fp = n with blocked = 0, and the count of finding lines equals f + fp.
+- 35g PICK(QA-ACME-01, pass), PICK(QA-ACME-02, pass), then HL(QA-ACME-03, pass, "", false_positive) → `qa: ring=2 checks=3 pass=2 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=1`; finding lines exactly `false_positive QA-ACME-03`; exit 1. The finding decides first: the line counts as a false positive, never as a pass.
 
-**B_f.** `C-STAGE-35.qa-ring2.json`: rows 35a–35f with steps and `expect` {exit, first, findings, row}. Mutants: a stop at the first fail (35b prints one line); `owner_fail` beside `false_positive` (35b); fp counted inside fail (35b prints `fail=2`); the earliest line per id (35d); sha from another file or the whole hash (35a); RJ among the inputs or `--model` passed (35a); `blocked=` counting anything (35f).
+**B_f.** `C-STAGE-35.qa-ring2.json`: rows 35a–35g with steps and `expect` {exit, first, findings, row}. Mutants: a stop at the first fail (35b prints one line); `owner_fail` beside `false_positive` (35b); fp counted inside fail (35b prints `fail=2`); the earliest line per id (35d); sha from another file or the whole hash (35a); RJ among the inputs or `--model` passed (35a); `blocked=` counting anything (35f); a pass line with a `finding=false_positive` counted as a pass (35g).
 
 **B_o.** A ring 2 that returns at the first `fail` line names one false positive per run, so the owner's other misses surface one session at a time; 35b's two lines catch it.
 

@@ -127,7 +127,8 @@ def same_oracle(w):
 
 def mt_oracle(w):
     """What ring 2 prints when no refusal holds, from CF and the latest MT line of each CF id alone:
-    (exit, first line, finding lines). A later line of an id replaces an earlier one."""
+    (exit, first line, finding lines). A later line of an id replaces an earlier one. A line whose finding is
+    false_positive counts as a false positive whatever its answer, so it never counts as a pass."""
     cf = w.read(w.CF)
     ids = list(K.ch_map(cf.decode("utf-8")))
     latest = {}
@@ -139,11 +140,11 @@ def mt_oracle(w):
     lines = []
     for cid in ids:
         d = latest[cid]
-        if d["answer"] == "pass":
-            p += 1
-        elif d.get("finding") == "false_positive":
+        if d.get("finding") == "false_positive":
             fp += 1
             lines.append("false_positive " + cid)
+        elif d["answer"] == "pass":
+            p += 1
         else:
             f += 1
             lines.append("owner_fail " + cid)
@@ -483,6 +484,7 @@ ORA_C = (1, L35C, ["owner_fail QA-ACME-03"])
 ORA_D2 = (1, L35D, ["false_positive QA-ACME-02"])
 ORA_E = (0, L35E, [])
 ORA_F = (1, L35F, ["false_positive QA-ACME-02", "owner_fail QA-ACME-03"])
+ORA_G = (1, L35D, ["false_positive QA-ACME-03"])
 
 
 def _x2(rc, first, finds=None):
@@ -632,10 +634,15 @@ def _c35():
              setup=set_f, mut=[
                  ("blocked-counts-anything", ob2(1, nl.join([L35F.replace("blocked=0", "blocked=1"),
                                                              "false_positive QA-ACME-02", "owner_fail QA-ACME-03"]) + nl, ORA_F))]),
+        # 35g: a pass line that carries a false_positive finding is a false positive, never a pass
+        P.RF("35g-pass-with-finding", ["ring2s"] + RING2, _x2(1, L35D, ["false_positive QA-ACME-03"]), setup=g1p + [
+            _pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "pass", "", "false_positive"]], mut=[
+                ("pass-with-finding-counted-as-pass", ob2(0, L35A + nl, ORA_G))]),
     ]
     return P.scen("C-STAGE-35", LANE, ["stop-at-first-fail", "owner-fail-beside-false-positive", "fp-counted-inside-fail",
                                        "earliest-line-per-id", "sha-from-another-file-or-whole-hash",
-                                       "rj-among-inputs-or-model-passed", "blocked-counts-anything"], rows)
+                                       "rj-among-inputs-or-model-passed", "blocked-counts-anything",
+                                       "pass-with-finding-counted-as-pass"], rows)
 
 
 SCEN = {"C-STAGE-13": _c13(), "C-STAGE-34": _c34(), "C-STAGE-35": _c35()}
@@ -747,7 +754,7 @@ def _kinds(row):
     return [st[0] for st in row["setup"]]
 
 
-DOC_ROWS = {"C-STAGE-13": "abcde", "C-STAGE-34": "abcdefghijklm", "C-STAGE-35": "abcdef"}
+DOC_ROWS = {"C-STAGE-13": "abcde", "C-STAGE-34": "abcdefghijklm", "C-STAGE-35": "abcdefg"}
 DELTA = "Δ"       # the doc writes the row count as Δ(mike-test)
 
 
@@ -788,7 +795,8 @@ DOC_MUTANTS = {
                    "fp counted inside fail": "fp-counted-inside-fail", "the earliest line per id": "earliest-line-per-id",
                    "sha from another file or the whole hash": "sha-from-another-file-or-whole-hash",
                    "RJ among the inputs or `--model` passed": "rj-among-inputs-or-model-passed",
-                   "`blocked=` counting anything": "blocked-counts-anything"},
+                   "`blocked=` counting anything": "blocked-counts-anything",
+                   "a pass line with a `finding=false_positive` counted as a pass": "pass-with-finding-counted-as-pass"},
 }
 
 
@@ -807,7 +815,7 @@ def test_every_mutant_the_doc_names_has_one_lane_name_in_the_docs_order():
         phrases = _doc_mutant_phrases(claim)
         assert phrases == list(table), "%s: the doc's mutants read %r" % (claim, phrases)
         assert list(table.values()) == SCEN[claim]["mutants"], claim
-    assert [len(DOC_MUTANTS[c]) for c in sorted(DOC_MUTANTS)] == [5, 7, 7]
+    assert [len(DOC_MUTANTS[c]) for c in sorted(DOC_MUTANTS)] == [5, 7, 8]
 
 
 def test_the_commands_of_this_file_stand_in_the_doc():
@@ -828,7 +836,7 @@ def test_the_lines_and_rows_of_claim_13_stand_in_the_doc():
     and every row stores the line the doc names for it."""
     t = _claim_text("C-STAGE-13")
     for lit in ("same-set ok sha=<short>", "same-set differ staging_row=<id> sha=<short> mike_test_row=<id> sha=<short>",
-                "`no_row <stage>`", "(`staging` when neither row exists)", "A failed replay → exit 2 and a line starting `no_row`"):
+                "`no_row <stage>`", "(staging is checked first, so `staging` when neither row exists)", "A failed replay → exit 2 and a line starting `no_row`"):
         assert lit in t, lit
     a, b, c, e = (_doc_row("C-STAGE-13", x) for x in "abce")
     assert "G1, PREP, P3, GM (one mike-test row, status pass)" in a and "`same-set ok sha=%s`" % SHORT_FH in a
@@ -1143,6 +1151,7 @@ _MT_CASES = [
     ("35d2-pass-then-false-positive", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass"),
                                        ("QA-ACME-02", "fail", "x", _FP)], ORA_D2),
     ("35f-mixed-kinds", [("QA-ACME-01", "pass"), ("QA-ACME-02", "fail", "x", _FP), ("QA-ACME-03", "fail", "", "")], ORA_F),
+    ("35g-pass-with-finding", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass", "", _FP)], ORA_G),
 ]
 
 
@@ -2028,7 +2037,7 @@ def test_every_step_and_act_a_stored_row_names_has_a_handler_and_every_handler_o
 
 # (fewest, most) arguments each built-in setup step reads after its name, as the engine's `step` reads them (a[0], a[1] ...).
 _ARITY = {"cf": (1, 1), "sp": (1, 1), "write": (2, 2), "outwrite": (2, 2), "move": (2, 2), "linkout": (2, 2),
-          "build": (0, 1), "br": (1, 1), "driver": (1, 2), "rj": (3, 3), "rjh": (2, 2), "qcrun": (0, 99),
+          "build": (0, 1), "br": (1, 1), "driver": (1, 2), "rj": (3, 3), "rjh": (2, 2), "qcrun": (0, None),
           "gs": (0, 0), "gm": (0, 0), "gl": (0, 0), "prep": (0, 0), "p3": (0, 0)}
 
 
@@ -2048,8 +2057,9 @@ def test_each_step_of_a_stored_row_hands_its_handler_the_arguments_it_takes():
                     raise AssertionError("%s: step %r: %s" % (row["name"], kind, e))
                 continue
             lo, hi = _ARITY[kind]
-            assert lo <= len(args) <= hi, "%s: step %r takes %d to %d arguments, the row gives %d" % (
-                row["name"], kind, lo, hi, len(args))
+            ok = len(args) >= lo and (hi is None or len(args) <= hi)
+            assert ok, "%s: step %r takes %d to %s arguments, the row gives %d" % (
+                row["name"], kind, lo, "any" if hi is None else hi, len(args))
             if kind == "cf":
                 assert isinstance(args[0], list) and args[0], "%s: cf takes a list of edits" % row["name"]
             if kind == "driver":
@@ -2307,12 +2317,14 @@ _CLAIM_IDS = ("C-STAGE-13", "C-STAGE-34", "C-STAGE-35")
 _GENERATED = ("test_verdict_says_no_on_every_stored_mutant", "test_every_doc_mutant_has_a_stored_sample",
               "test_a_verdict_that_accepts_everything_reads_red", "test_a_patch_that_hits_nothing_reads_as_an_error",
               "test_stored_fixture_equals_the_scenario", "test_no_machine_path_in_a_fixture")
+# test_every_sample_patch_reads_red runs once over every claim (its body asserts each claim has a sample), so it is not listed.
 
 
 def test_every_test_of_this_file_cites_its_claims_and_each_claim_has_a_live_test_and_an_offline_test():
     """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 every test names the claims it covers as `@claim <id>` in its docstring
     and only the three claims of this lane; each claim has at least one live test (named `test_c_stage_<nn>_...` and citing that
-    claim alone) and at least one offline test; the generated tests of the offline half run once per claim of the scenario."""
+    claim alone) and at least one offline test; the generated tests of the offline half run once per claim of the scenario
+    (the sample-patch test runs once over every claim and asserts each claim has a sample)."""
     tests = {n: f for n, f in globals().items() if n.startswith("test_") and callable(f)}
     cites = {}
     for n, f in sorted(tests.items()):
