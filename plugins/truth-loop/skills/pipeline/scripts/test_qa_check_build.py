@@ -603,7 +603,8 @@ def _c17():
                               ("17b-14g", [["lginit"]], {"ledger": False}), ("17b-14j", [], None)):
         pre = [["br", "other" if tag.endswith("14j") else "ok"]]
         kw = {"world": world} if world else {}
-        rows.append(P.RF(tag, ["r17b"] + B1_ARGS, {"fields": f17b}, setup=pre + setup, mut=mut_b, **kw))
+        rows.append(P.RF(tag, ["r17b"] + B1_ARGS, {"exit": 2, "fields": f17b}, setup=pre + setup, mut=mut_b,
+                         good={"rc": 2}, **kw))  # a refusal exits 2 (R-STAGE-10): the stored runs say so, too
     f17c = {"both_exit_0": True, "same_stdout": True, "same_bj": True, "repos_differ": True, "bj_sha256": "@PIN:BJ@"}
     rows.append(P.RF("17c", ["r17c"] + B1_ARGS, {"fields": f17c}, setup=[["br", "ok"]],
                      mut=[("repo-path-in-bj", {"fields": dict(f17c, same_bj=False, bj_sha256="0" * 64)}),

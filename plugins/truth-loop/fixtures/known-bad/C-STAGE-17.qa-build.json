@@ -203,7 +203,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -220,7 +220,24 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
      }
     },
     {
@@ -237,7 +254,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -254,7 +271,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -271,7 +288,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -288,7 +305,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -305,11 +322,12 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
    "exp": {
+    "exit": 2,
     "fields": {
      "both_exit_2": true,
      "runs": 2,
@@ -332,7 +350,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
@@ -374,7 +392,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -391,7 +409,24 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
      }
     },
     {
@@ -408,7 +443,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -425,7 +460,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -442,7 +477,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -459,7 +494,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -476,11 +511,12 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
    "exp": {
+    "exit": 2,
     "fields": {
      "both_exit_2": true,
      "runs": 2,
@@ -503,7 +539,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
@@ -545,7 +581,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -562,7 +598,24 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
      }
     },
     {
@@ -579,7 +632,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -596,7 +649,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -613,7 +666,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -630,7 +683,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -647,11 +700,12 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
    "exp": {
+    "exit": 2,
     "fields": {
      "both_exit_2": true,
      "runs": 2,
@@ -674,7 +728,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
@@ -718,7 +772,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -735,7 +789,24 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
      }
     },
     {
@@ -752,7 +823,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -769,7 +840,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -786,7 +857,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -803,7 +874,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     },
     {
@@ -820,11 +891,12 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
    "exp": {
+    "exit": 2,
     "fields": {
      "both_exit_2": true,
      "runs": 2,
@@ -847,7 +919,7 @@
       },
       "out": "",
       "out_bytes": 0,
-      "rc": 0
+      "rc": 2
      }
     }
    ],
