@@ -975,7 +975,10 @@ def _c37():
         good = {"reason": "must be a plain object"} if group == "a" else None
         first = group not in seen
         seen.add(group)
-        rows.append(FR(rid, e, mut=mut37(group, rid, qa, first), good=good, auto=first, qa=qa, group=group))
+        muts = mut37(group, rid, qa, first)
+        if not muts and not first:
+            muts = [("accepts-bad-value", NO_THROW)]  # B_f: a validator that lets this one value through
+        rows.append(FR(rid, e, mut=muts, good=good, auto=first, qa=qa, group=group))
     return SC("C-STAGE-37", MUTANTS37, rows)
 
 
@@ -3324,3 +3327,95 @@ def test_c_stage_40k_an_evidence_manifest_with_other_bytes_misses_the_probe_and_
     """@claim C-STAGE-40 evidence.json rewritten the same way (every evidence file intact, so a verify call alone would exit
     0): a probe miss, one driver step, one new staging row."""
     check_row("40k", exp40("k"), live40(tmp_path_factory, "k"), facts40)
+
+
+# =====================================================================================================
+# The offline half. The stored files `fixtures/known-bad/<claim>.workflow-a.json` hold the lane's known-bad data:
+# per row the facts of the conforming model (good) and the facts of each modelled fault (bad: a B_f fault, a doc
+# mutant or a mechanical one). These tests read the STORED files (a missing file fails the test that needs it) and
+# need no qa_check.py, no qa_owner.py, no adapter and no `qa` arg, so they read GREEN today: they prove that the
+# verdict of this file can say NO, apart from the live rows that wait for the build.
+# =====================================================================================================
+LANE_CLAIMS = ["C-STAGE-11", "C-STAGE-37", "C-STAGE-38", "C-STAGE-39", "C-STAGE-40", "C-STAGE-41"]
+SAMPLE_PATCHES = P.sample_patches(SCEN)
+par_claim = pytest.mark.parametrize("claim", LANE_CLAIMS)
+
+
+@par_claim
+def test_offline_the_verdict_says_no_on_every_stored_mutant(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    each stored good observation of the claim reads clean and each stored bad one reads red under the verdict of this
+    file; every row holds both kinds, so no row can fake green."""
+    sc = P.load(claim, LANE)
+    goods, bads = P.can_say_no(sc, judge=fjudge)
+    assert goods >= 1 and bads >= 1
+    bare = [r["name"] for r in sc["rows"] if not r.get("good") or not r.get("bad") or not r.get("exp")]
+    assert not bare, "%s: rows with no expectation, no good or no bad observation: %r" % (claim, bare)
+
+
+@par_claim
+def test_offline_every_doc_mutant_has_a_stored_sample(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    every mutant the claim lists (`mutants` of its scenario) appears by name in a stored bad observation."""
+    P.mutants_covered(P.load(claim, LANE))
+
+
+@par_claim
+def test_offline_a_verdict_that_accepts_everything_reads_red(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    the null oracle: a verdict swapped for one that accepts every observation accepts a stored bad one, and the proof
+    reads that as a failure."""
+    assert P.null_oracle_red(P.load(claim, LANE)), "a verdict that accepts everything read green for " + claim
+
+
+def test_offline_a_patch_that_hits_nothing_reads_as_an_error():
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    the null target: an edit whose target is absent raises (never a silent no-op), the rows store no edit that
+    misses, and every text change a live row makes alters its base text."""
+    assert P.null_target_reads_error()
+    for claim in LANE_CLAIMS:
+        P.ops_hit_once(P.load(claim, LANE), {"cf": K.checks_text(), "sp": K.SPEC_A})
+    assert K.checks_text(reword=True) != K.checks_text(), "40d/40f/40g: the reword changes nothing"
+    assert RED_LINT39 != K.SPEC_A, "39e/39f: the red spec text changes nothing"
+    assert DECOY_OWNER != OWNER_M, "the decoy owner list changes nothing"
+
+
+@par_claim
+def test_offline_the_stored_fixture_equals_the_scenario(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    the stored file holds the bytes this file generates now (a stale file reads red; `--regen` rewrites it)."""
+    P.fx_current(claim, LANE, SCEN[claim])
+
+
+@par_claim
+def test_offline_no_machine_path_in_a_fixture(claim):
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    a stored file carries no path of this machine (invented names only)."""
+    assert P.no_abs_path(P.load(claim, LANE)) == []
+
+
+def test_offline_every_sample_patch_reads_red():
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    SAMPLE_PATCHES (claims doc 0.5): every stored mutant observation of the lane, each with its row's expectation,
+    reads red, and every claim of the lane has some."""
+    sp = P.sample_patches({c: P.load(c, LANE) for c in LANE_CLAIMS})
+    assert {x["claim"] for x in sp} == set(LANE_CLAIMS), "a claim of the lane has no sample patch"
+    for x in sp:
+        assert fjudge(x["exp"], x["obs"]), "sample patch %s/%s/%s reads green" % (x["claim"], x["row"], x["mutant"])
+
+
+def test_offline_every_test_cites_its_claim_and_every_claim_has_live_tests():
+    """@claim C-STAGE-11 @claim C-STAGE-37 @claim C-STAGE-38 @claim C-STAGE-39 @claim C-STAGE-40 @claim C-STAGE-41
+    each test of this file names the claims it proves (`@claim C-STAGE-NN` in its docstring), each of the six claims has
+    live tests that name it, and the scenarios of the file cover exactly the six claims."""
+    tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
+    bare = [n for n, f in tests if "@claim C-STAGE-" not in (f.__doc__ or "")]
+    assert not bare, "tests that cite no claim: %r" % bare
+    for claim in LANE_CLAIMS:
+        live = [n for n, f in tests if n.startswith("test_c_stage_") and ("@claim " + claim) in (f.__doc__ or "")]
+        assert live, "%s has no live test" % claim
+    assert sorted(SCEN) == LANE_CLAIMS
+
+
+if __name__ == "__main__":
+    P.lane_main(LANE, SCEN)
