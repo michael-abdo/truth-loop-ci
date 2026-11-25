@@ -5,7 +5,8 @@
   "default-folder-from-cwd",
   "exists-instead-of-file-test",
   "default-fixed-at-import",
-  "third-file-in-adp"
+  "third-file-in-adp",
+  "pattern-check-dropped"
  ],
  "rows": [
   {
@@ -1295,6 +1296,273 @@
     [
      "br",
      "ok"
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "tree",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1"
+   ],
+   "bad": [
+    {
+     "mutant": "pattern-check-dropped",
+     "obs": {
+      "absent_ok": false,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19g",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "driver = \"fake\"",
+       "driver = \"README\""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "absent_path": "@REPO@/.truth/qa/acme/build.json",
+   "act": [
+    "qcx",
+    "none",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "pattern-check-dropped",
+     "obs": {
+      "absent_ok": false,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "build ok abcdef1234567890 driver_version=a0525dcd5b68\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "xno_driver\n",
+      "out_bytes": 11,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-bj_present",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": true,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-rows_added",
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 1
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "absent": ".truth/qa/acme/build.json",
+    "exit": 2,
+    "fields": {
+     "bj_present": false,
+     "rows_added": 0
+    },
+    "first_prefix": "no_driver"
+   },
+   "good": [
+    {
+     "obs": {
+      "absent_ok": true,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_present": false,
+       "rows_added": 0
+      },
+      "out": "no_driver\n",
+      "out_bytes": 10,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "19h",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "cfg",
+     [
+      [
+       "replace",
+       "driver = \"fake\"",
+       "driver = \"Fake\""
+      ]
+     ]
+    ],
+    [
+     "fakecase"
     ]
    ]
   }

@@ -3999,32 +3999,100 @@
      "obs": {
       "err": "",
       "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
       "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
       "out_bytes": 61,
       "rc": 0
      }
     },
     {
-     "mutant": "auto:exit-zero",
+     "mutant": "auto:wrong-exit",
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "",
-      "out_bytes": 0,
-      "rc": 0
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 86,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05x\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 87,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nexpect_failed QA-ACME-01\nbad_check QA-ACME-99\n",
+      "out_bytes": 107,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-counts_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": false
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 86,
+      "rc": 1
      }
     }
    ],
    "exp": {
-    "exit_nonzero": true
+    "exit": 1,
+    "fields": {
+     "counts_ok": true
+    },
+    "findings_exact": [
+     "expect_failed QA-ACME-01"
+    ],
+    "first": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"
    },
    "good": [
     {
      "obs": {
       "err": "",
       "err_lines": 0,
-      "out": "",
-      "out_bytes": 0,
+      "fields": {
+       "counts_ok": true
+      },
+      "out": "qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05\nexpect_failed QA-ACME-01\n",
+      "out_bytes": 86,
       "rc": 1
      }
     }

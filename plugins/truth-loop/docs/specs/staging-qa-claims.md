@@ -959,8 +959,10 @@ Covers: R-STAGE-13 (E-STAGE-05).
 - 19d 19c with the cwd set to `@OUT@/decoy/scripts`, where `@OUT@/decoy/adapters/fake.md` exists, and PATH starting with `@OUT@/decoy/scripts` → still `no_driver`.
 - 19e a full copy of the skills tree at `@OUT@/copy/skills` plus `@OUT@/copy/skills/pipeline/adapters/fake.md` = `fake driver` plus LF; the copy's QC with `@DRIVER@` = fake and no `--adapters` → exit 0, BJ's driver_version = DV(`@OUT@/copy/skills/pipeline/adapters`).
 - 19f with `--adapters @OUT@/adapters`: `driver = "nonesuch"` → `no_driver`; a folder `@OUT@/adapters/ghost.md/` and `driver = "ghost"` → `no_driver`; `--adapters @OUT@/missing` (no such folder) with `driver = "fake"` → `no_driver`. Every row: exit 2 and BJ absent.
+- 19g with no `--adapters` and `driver = "README"` → `no_driver`: the shipped folder holds `README.md`, so only the name pattern refuses it. Exit 2 and BJ absent.
+- 19h with `--adapters @OUT@/adapters`, `@OUT@/adapters/Fake.md` written in exact case and `driver = "Fake"` → `no_driver`: a file test passes on any disk, so only the name pattern refuses it. Exit 2 and BJ absent.
 
-**B_f.** `C-STAGE-19.qa-adapters.json`: rows 19a–19f with cwd, PATH, CFG edit, flags and `expect`. Mutants: the default folder from the cwd (19d builds); `os.path.exists` in place of a file test (the `ghost` row builds); a default folder fixed at import from the tree's original path (19e reads the tree's folder); a third file shipped in ADP (19a).
+**B_f.** `C-STAGE-19.qa-adapters.json`: rows 19a–19h with cwd, PATH, CFG edit, flags and `expect`. Mutants: the default folder from the cwd (19d builds); `os.path.exists` in place of a file test (the `ghost` row builds); a default folder fixed at import from the tree's original path (19e reads the tree's folder); a third file shipped in ADP (19a); the name pattern dropped (19g and 19h build).
 
 **B_o.** `os.path.join(os.getcwd(), "..", "adapters")` works when a developer runs QC from its own folder and silently picks a decoy folder anywhere else; on a disk that ignores case, a file test alone also takes `Fake` as `fake.md` (C-STAGE-14, 14f).
 
@@ -978,16 +980,16 @@ Covers: R-STAGE-13 (E-STAGE-05).
 
 **Min class.** E3 (the shipped files and the checker's output) + E1.
 
-**Violation.** A README missing a named token; a fenced output example with `"pass"`, `"fail"`, `"passed"`, `"failed"` or `verdict`; a grep hit in `openclaw.md` with no forbidding word; `openclaw` in PW; ADP skipped by agnostic_check.
+**Violation.** A README missing a named token or the no-pass-or-fail sentence; a fenced output example with `"pass"`, `"fail"`, `"passed"`, `"failed"` or `verdict`; a grep hit in `openclaw.md` with no forbidding word; `openclaw` in PW; ADP skipped by agnostic_check.
 
 **Check.**
-- 20a README.md holds each of these words as a whole token: `steps`, `url`, `profile`, `id`, `status`, `observed`, `evidence`, `ran`, `blocked`, `reason`, `secret`, `consent`.
+- 20a README.md holds each of these words as a whole token: `steps`, `url`, `profile`, `id`, `status`, `observed`, `evidence`, `ran`, `blocked`, `reason`, `secret`, `consent`. It also says the driver returns no pass or fail field.
 - 20b for each ADP file, every fenced block (between lines that start with three backticks) holds no match of `"(pass|fail|passed|failed)"\s*:` or `verdict` (case-insensitive), and no line `status` whose value equals `pass`, `fail`, `passed` or `failed`.
 - 20c every line that `grep -n -i -E '"(pass|fail|passed|failed)"|verdict' ADP/openclaw.md` prints lies outside fenced blocks and holds `never`, `no` or `not` as a whole word (case-insensitive).
 - 20d `grep -c openclaw` on PW prints `0`; neither ADP file holds a text matching `[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}` (no account).
 - 20e a temp root `@OUT@/agn` holding a copy of ADP at `skills/pipeline/adapters/`, and a deny list `@OUT@/deny.txt` = `acmecorp` plus LF: agnostic_check → exit 0, `"hits": []`. With the line `see acmecorp` appended to the copy's `openclaw.md` → exit 1 and one hit whose file reads `skills/pipeline/adapters/openclaw.md`.
 
-**B_f.** `C-STAGE-20.qa-adapters.json`: rows 20a–20e with `expect`, plus planted variants: a fenced `{"id": "QA-X-01", "status": "pass"}` in README (20b reads it); `"verdict": "ok"` in prose with no forbidding word (20c); the word `openclaw` in a PW prompt (20d). Mutants: `adapters` added to agnostic_check's skip set in a copied tree (20e's planted line passes).
+**B_f.** `C-STAGE-20.qa-adapters.json`: rows 20a–20e with `expect`, plus planted variants: a fenced `{"id": "QA-X-01", "status": "pass"}` in README (20b reads it); `"verdict": "ok"` in prose with no forbidding word (20c); the word `openclaw` in a PW prompt (20d); the README sentence `It returns no pass or fail field.` changed to `It returns the answer.` (20a reads it). Mutants: `adapters` added to agnostic_check's skip set in a copied tree (20e's planted line passes).
 
 **B_o.** An adapter page that shows `{"status": "pass"}` as its sample answer teaches every driver to hand QC a verdict, which C-STAGE-21 then refuses on every run.
 
@@ -1054,7 +1056,7 @@ Covers: R-STAGE-15 (E-STAGE-05, E-STAGE-01).
 - 22a every cell of the table as one row.
 - 22b observed = {`status`: `120.00`} for QA-ACME-01 (the right value under another check's read name) → fail.
 - 22c CF's QA-ACME-01 expect value set to `119.00`, the driver honest (120.00) → fail.
-- 22d mode one-expect-fail (observed 119.00, CF unchanged) → fail; the same file plus `"expect": {"kind": "equals", "read": "total", "value": "119.00"}` on that line → exit ≠ 0.
+- 22d mode one-expect-fail (observed 119.00, CF unchanged) → fail; the same file plus `"expect": {"kind": "equals", "read": "total", "value": "119.00"}` on that line → exit 1, finding lines exactly {`expect_failed QA-ACME-01`}, first line as in 22d-1.
 - 22e mode paid-in-full → exit 0 under CF's `contains Paid`; CF's QA-ACME-02 expect changed to `{kind = "equals", read = "status", value = "Paid"}` with the same driver mode → exit 1, finding lines exactly {`expect_failed QA-ACME-02`}.
 
 **B_f.** `C-STAGE-22.qa-ring1.json`: one row per table cell plus 22b–22e. Mutants: `re.fullmatch` for matches (`20\.0` on `120.00` fails); `int(v) == int(value)` with no digit test (`+3`, ` 3`, `0_3` pass); `bool(v)` for visible (`"   "` passes); `not v` for absent (`""` passes); expect read from the results line (22d's second row passes); the read name ignored (22b passes).
