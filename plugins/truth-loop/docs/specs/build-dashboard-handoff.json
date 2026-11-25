@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "build-dashboard",
   "claims_path": "plugins/truth-loop/docs/specs/build-dashboard-claims.md",
-  "claims_commit_sha": "3d913197bb4b6a23bd6f89e3c878d122b73c71fc",
+  "claims_commit_sha": "c461a686251d9f5a35b77db5c49d14688701fcd9",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py",
   "test_files": [
     {
@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py",
-      "sha256": "7c84b15d372ba9387a8e134186608bb76d990660b1fe470f760d741dca3ad110"
+      "sha256": "180128e7c63c850f1254239f67aa104ba60b0f6ef3c31122051572cfd6a21095"
     }
   ],
   "test_ids": [
@@ -3651,9 +3651,10 @@
     "malformed_runner_tests": "sonnet",
     "malformed_runner_build": "sonnet",
     "malformed_runner_review": "haiku",
-    "spec_repin": "sonnet"
+    "spec_repin": "sonnet",
+    "stage_retire_row": "sonnet"
   },
-  "tests_worktree_head": "d270e4f25e4a81fdc769ed5f8e98190e171ef9ba",
+  "tests_worktree_head": "c461a686251d9f5a35b77db5c49d14688701fcd9",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/build-dashboard-claims-map.json",
     "sha256": "f3708365b965aadbd8f207938d58a29429ac9886fbdc6d4074b85d535df4b592",
