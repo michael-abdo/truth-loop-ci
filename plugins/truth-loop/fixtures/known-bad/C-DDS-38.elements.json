@@ -2342,6 +2342,347 @@
           ]
         }
       ]
+    },
+    "38h": {
+      "setup": "G2 plus `conflict add` for VAL-ann-01,VAL-bob-01 (CFL-01 `open`), no round script run; `DC --only register`; then `conflict act --id CFL-01 --act value-wins` with a reason and `--cite S-01#L7-8`; `DC --only register` again.",
+      "expect": "the first register run exits 1 with conflict_open naming CFL-01; the second exits 0",
+      "checks": [
+        {
+          "oracle": "finding",
+          "use": "38h open",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "conflict_open",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "conflict_open: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "conflict_open",
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "conflict_open: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "conflict_open: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "conflict_open: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "conflict_open: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "conflict_open: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "unrelated_finding: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "conflict_open",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "conflict_open: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "conflict_open",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "conflict_open",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "conflict_open",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "conflict_open",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "conflict_open",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "conflict_open",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "conflict_open: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "conflict_open",
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "38h register after the act",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "mutants": [
@@ -2408,6 +2749,13 @@
       "fault": "release exits 1 for the owner-decided conflict even when the person has the item (the twin)",
       "rows": [
         "38f"
+      ]
+    },
+    {
+      "id": "M38-10",
+      "fault": "the register check never raises conflict_open for an `open` entry",
+      "rows": [
+        "38h"
       ]
     }
   ]

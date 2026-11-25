@@ -1,6 +1,9 @@
 {
   "claims": {
     "C-DDS-01": {
+      "covers": [
+        "R-DDS-01"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-01.cli.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py"
@@ -8,6 +11,9 @@
       "title": "SKILL.md: seven steps in order, five scripts, the rerun rule, nothing named"
     },
     "C-DDS-02": {
+      "covers": [
+        "R-DDS-02"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-02.cli.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py"
@@ -15,6 +21,9 @@
       "title": "Strict command line: unknown, abbreviated, valueless, repeated and bare input exit 2 and create nothing"
     },
     "C-DDS-03": {
+      "covers": [
+        "R-DDS-02"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-03.cli.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py"
@@ -22,6 +31,10 @@
       "title": "One JSON line on exit 0 or 1; `ok` and `exit` tell the truth; exit 2 prints nothing"
     },
     "C-DDS-04": {
+      "covers": [
+        "R-DDS-02",
+        "R-DDS-09"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-04.cli.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py"
@@ -29,6 +42,9 @@
       "title": "Step gates read the last result, fresh by fingerprint; refusal order per \u00a74 open question 4"
     },
     "C-DDS-05": {
+      "covers": [
+        "R-DDS-03"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-05.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -36,6 +52,10 @@
       "title": "Config: exact keys, types and bounds; every script refuses a bad one with exit 2"
     },
     "C-DDS-06": {
+      "covers": [
+        "R-DDS-03",
+        "R-DDS-04"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-06.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -43,6 +63,10 @@
       "title": "The config is the skill's own: the pipeline config is neither read nor changed"
     },
     "C-DDS-07": {
+      "covers": [
+        "R-DDS-04",
+        "R-DDS-13"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-07.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -50,6 +74,13 @@
       "title": "Standard library only: no network module, no sibling import, subprocess in three scripts only"
     },
     "C-DDS-08": {
+      "covers": [
+        "R-DDS-04",
+        "R-DDS-11",
+        "R-DDS-31",
+        "R-DDS-36",
+        "R-DDS-42"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-08.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -57,6 +88,10 @@
       "title": "Protected files stay byte-equal; the ledger database is never opened; DEMO- is refused"
     },
     "C-DDS-09": {
+      "covers": [
+        "R-DDS-04",
+        "R-DDS-05"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-09.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -64,6 +99,10 @@
       "title": "Each command writes only its named files; slugs never cross"
     },
     "C-DDS-10": {
+      "covers": [
+        "R-DDS-05",
+        "R-DDS-36"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-10.config.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py"
@@ -71,6 +110,9 @@
       "title": "Standalone runs end to end; a later ledger gets the missing rows once"
     },
     "C-DDS-11": {
+      "covers": [
+        "R-DDS-06"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-11.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -78,6 +120,9 @@
       "title": "source_pin: next-id and add refuse every bad pin and write nothing"
     },
     "C-DDS-12": {
+      "covers": [
+        "R-DDS-07"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-12.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -85,6 +130,9 @@
       "title": "The index: append-only lines with hashes measured from the captured file"
     },
     "C-DDS-13": {
+      "covers": [
+        "R-DDS-08"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-13.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -92,6 +140,10 @@
       "title": "`--only sources`: drifted, unknown, out-of-range or duplicate sources fail; an absent file reads not_here"
     },
     "C-DDS-14": {
+      "covers": [
+        "R-DDS-02",
+        "R-DDS-08"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-14.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -99,6 +151,9 @@
       "title": "A cite needs its file; a fresh clone fails closed"
     },
     "C-DDS-15": {
+      "covers": [
+        "R-DDS-09"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-15.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -106,6 +161,9 @@
       "title": "The result file: merged groups whose fingerprints move with their own read set only"
     },
     "C-DDS-16": {
+      "covers": [
+        "R-DDS-09"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-16.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -113,6 +171,9 @@
       "title": "`--gate sources`: one real gate row per change, skipped on the same bytes"
     },
     "C-DDS-17": {
+      "covers": [
+        "R-DDS-10"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-17.sources.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py"
@@ -120,6 +181,9 @@
       "title": "Private by default: only a config glob makes a source public"
     },
     "C-DDS-18": {
+      "covers": [
+        "R-DDS-11"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-18.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -127,6 +191,9 @@
       "title": "Call records: inputs hashed from disk, class derived, refusals before any write"
     },
     "C-DDS-19": {
+      "covers": [
+        "R-DDS-11"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-19.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -134,6 +201,9 @@
       "title": "`--only privacy` re-derives every call's class from stored ids"
     },
     "C-DDS-20": {
+      "covers": [
+        "R-DDS-12"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-20.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -141,6 +211,9 @@
       "title": "Leak scan: no run of leak_words private words in a committed file"
     },
     "C-DDS-21": {
+      "covers": [
+        "R-DDS-13"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-21.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -148,6 +221,9 @@
       "title": "Subprocess: only ledger.py, gate_phase.py or dashboard.py, as argv lists, with no shell"
     },
     "C-DDS-22": {
+      "covers": [
+        "R-DDS-13"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-22.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -155,6 +231,9 @@
       "title": "No private words in any output"
     },
     "C-DDS-23": {
+      "covers": [
+        "R-DDS-14"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-23.privacy.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py"
@@ -162,6 +241,9 @@
       "title": "`.truth/.gitignore`: six lines, added only when missing, never clobbered"
     },
     "C-DDS-24": {
+      "covers": [
+        "R-DDS-14"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-24.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -169,6 +251,9 @@
       "title": "Register: open, owner first, entry blocks, an index with no text"
     },
     "C-DDS-25": {
+      "covers": [
+        "R-DDS-15"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-25.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -176,6 +261,9 @@
       "title": "Values: numbered per handle, proposed by default, confirmed only on the right source"
     },
     "C-DDS-26": {
+      "covers": [
+        "R-DDS-16"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-26.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -183,6 +271,9 @@
       "title": "ask-draft writes a local draft and sends nothing"
     },
     "C-DDS-27": {
+      "covers": [
+        "R-DDS-17"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-27.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -190,6 +281,9 @@
       "title": "Concerns: \"What if\", the person's own value, never merged; adversarial ones wait for the owner"
     },
     "C-DDS-28": {
+      "covers": [
+        "R-DDS-18"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-28.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -197,6 +291,9 @@
       "title": "Dimensions: the gate counts concerns, rounds need 20 cases from another model, waives carry a reference"
     },
     "C-DDS-29": {
+      "covers": [
+        "R-DDS-19"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-29.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -204,6 +301,14 @@
       "title": "Decisions: three-hash headings, concerns required, the owner confirms with an Act line"
     },
     "C-DDS-30": {
+      "covers": [
+        "R-DDS-15",
+        "R-DDS-17",
+        "R-DDS-18",
+        "R-DDS-19",
+        "R-DDS-20",
+        "R-DDS-23"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-30.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -211,6 +316,9 @@
       "title": "Every owner act needs the owner's own session cite"
     },
     "C-DDS-31": {
+      "covers": [
+        "R-DDS-20"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-31.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -218,6 +326,13 @@
       "title": "Every concern rolled or parked; a park carries a reason reference and gets no ledger row"
     },
     "C-DDS-32": {
+      "covers": [
+        "R-DDS-18",
+        "R-DDS-20",
+        "R-DDS-23",
+        "R-DDS-28",
+        "R-DDS-38"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-32.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py"
@@ -225,6 +340,10 @@
       "title": "Reason references are hashes and locations; reason text stays in the ignored reasons file"
     },
     "C-DDS-33": {
+      "covers": [
+        "R-DDS-20",
+        "R-DDS-43"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-33.register.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
@@ -233,6 +352,9 @@
       "title": "No L4, L5, Pass/fail or Test label or key in anything the skill writes"
     },
     "C-DDS-34": {
+      "covers": [
+        "R-DDS-21"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-34.elements.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -240,6 +362,9 @@
       "title": "Element shape: seven labels, known confirmed decisions, a chain to a concern"
     },
     "C-DDS-35": {
+      "covers": [
+        "R-DDS-22"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-35.elements.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -247,6 +372,12 @@
       "title": "The draft Confirms line covers every person the chain reaches"
     },
     "C-DDS-36": {
+      "covers": [
+        "R-DDS-29",
+        "R-DDS-33",
+        "R-DDS-41",
+        "R-DDS-43"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-36.elements.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -254,6 +385,9 @@
       "title": "Empty sets fail: no element, or an element with no required signer, never reads green"
     },
     "C-DDS-37": {
+      "covers": [
+        "R-DDS-23"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-37.elements.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -261,6 +395,9 @@
       "title": "Conflicts: owned entries, owner-only moves, agree only from for-review"
     },
     "C-DDS-38": {
+      "covers": [
+        "R-DDS-24"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-38.elements.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -268,6 +405,9 @@
       "title": "Conflict reader: listed pairs must be entries; open conflicts block ready; decided ones reach the packet"
     },
     "C-DDS-39": {
+      "covers": [
+        "R-DDS-25"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-39.rounds-a.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -275,6 +415,9 @@
       "title": "Round start: numbered round files, a private-capable drafter, ids and hashes only"
     },
     "C-DDS-40": {
+      "covers": [
+        "R-DDS-25"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-40.rounds-a.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -282,6 +425,9 @@
       "title": "Change table, doc diff, picture diff and open items track the bytes"
     },
     "C-DDS-41": {
+      "covers": [
+        "R-DDS-26"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-41.rounds-a.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -289,6 +435,9 @@
       "title": "Owner answers stay local; the round file holds ids and hashes"
     },
     "C-DDS-42": {
+      "covers": [
+        "R-DDS-27"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-42.rounds-a.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -296,6 +445,9 @@
       "title": "Check questions: restate, predict, break; coverage per element, picture and conflict; predict stays public"
     },
     "C-DDS-43": {
+      "covers": [
+        "R-DDS-28"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-43.rounds-a.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py"
@@ -303,6 +455,9 @@
       "title": "Grading: another model, support lines, the 12-word copy test, hash-bound matches, overrides"
     },
     "C-DDS-44": {
+      "covers": [
+        "R-DDS-29"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-44.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -310,6 +465,9 @@
       "title": "ready: a mark only on full coverage at the hashes now on disk, after a passed gate row"
     },
     "C-DDS-45": {
+      "covers": [
+        "R-DDS-30"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-45.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -317,6 +475,9 @@
       "title": "The owner loop stops on four rules and never forwards"
     },
     "C-DDS-46": {
+      "covers": [
+        "R-DDS-31"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-46.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -324,6 +485,9 @@
       "title": "Pictures: page init copies the starter once; page set splices the region and refuses new data- names"
     },
     "C-DDS-47": {
+      "covers": [
+        "R-DDS-32"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-47.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -331,6 +495,9 @@
       "title": "The lint: advice in rounds, a block at release, null without the dashboard script"
     },
     "C-DDS-48": {
+      "covers": [
+        "R-DDS-33"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-48.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -338,6 +505,9 @@
       "title": "Release gate: five fresh groups, a current ready mark, a passing lint"
     },
     "C-DDS-49": {
+      "covers": [
+        "R-DDS-33"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-49.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -345,6 +515,9 @@
       "title": "The packet: frozen by hash, one entry per element, never rewritten"
     },
     "C-DDS-50": {
+      "covers": [
+        "R-DDS-34"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-50.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -352,6 +525,9 @@
       "title": "One readable packet per stakeholder and a draft note: only their own concerns, nothing sent"
     },
     "C-DDS-51": {
+      "covers": [
+        "R-DDS-35"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-51.rounds-release.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py"
@@ -359,6 +535,9 @@
       "title": "With a ledger, release writes one element self-link per element before any packet file"
     },
     "C-DDS-52": {
+      "covers": [
+        "R-DDS-36"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-52.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -366,6 +545,9 @@
       "title": "record: a verdict lands only on the stakeholder's pinned words and the current bytes"
     },
     "C-DDS-53": {
+      "covers": [
+        "R-DDS-37"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-53.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -373,6 +555,9 @@
       "title": "Several stakeholders: the latest signoff row always equals the aggregate"
     },
     "C-DDS-54": {
+      "covers": [
+        "R-DDS-38"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-54.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -380,6 +565,9 @@
       "title": "A no returns to the loop: revise, defend or withdraw, and max_no"
     },
     "C-DDS-55": {
+      "covers": [
+        "R-DDS-39"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-55.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -387,6 +575,9 @@
       "title": "Reopen fails closed: an edit after a yes writes one reopened row, once"
     },
     "C-DDS-56": {
+      "covers": [
+        "R-DDS-40"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-56.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -394,6 +585,9 @@
       "title": "Withdraw: a removed element needs the signed yes of every required stakeholder"
     },
     "C-DDS-57": {
+      "covers": [
+        "R-DDS-41"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-57.verdicts.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -401,6 +595,9 @@
       "title": "signoff: exit 0 only when every condition holds, and it names what is missing"
     },
     "C-DDS-58": {
+      "covers": [
+        "R-DDS-42"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-58.handoff.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -408,6 +605,9 @@
       "title": "handoff-dashboard: sign-off, lint, one write, one check, and nothing else"
     },
     "C-DDS-59": {
+      "covers": [
+        "R-DDS-43"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-59.handoff.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -415,6 +615,10 @@
       "title": "The handoff file: ids, handles, hashes and locations only, once per element"
     },
     "C-DDS-60": {
+      "covers": [
+        "R-DDS-43",
+        "R-DDS-44"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-60.handoff.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py"
@@ -422,6 +626,18 @@
       "title": "handoff --check compares entry by entry and writes nothing; a second --handoff changes nothing"
     },
     "C-DDS-61": {
+      "covers": [
+        "R-DDS-02",
+        "R-DDS-06",
+        "R-DDS-11",
+        "R-DDS-15",
+        "R-DDS-23",
+        "R-DDS-26",
+        "R-DDS-27",
+        "R-DDS-28",
+        "R-DDS-36",
+        "R-DDS-38"
+      ],
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DDS-61.cli.json",
       "tests": [
         "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py"
@@ -429,7 +645,7 @@
       "title": "A value outside a closed list gets the usage triple"
     }
   },
-  "hash": "be293bf27e9285cdb3293374fcbb5f1a99b88f5f2ad3d749bae2f602ec49cfe9",
+  "hash": "f73d94c16c50dd18070bf1e0c8100ffd7b7de10b39940b66cb45044ae0b9be85",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-DDS-[0-9]+",
   "report": {
@@ -443,6 +659,7 @@
     },
     "exit": 0,
     "findings": {
+      "claims_without_covers": {},
       "duplicate_ids": [],
       "malformed_ids": {},
       "malformed_pins": [],
@@ -450,18 +667,489 @@
       "orphan_claims": [],
       "orphan_tests": [],
       "source_drift": [],
-      "unknown_ids": {}
+      "uncovered_requirements": [],
+      "unknown_covers": {},
+      "unknown_ids": {},
+      "unpinned_spec": []
     },
     "fixtures_checked": true,
-    "map_hash": "be293bf27e9285cdb3293374fcbb5f1a99b88f5f2ad3d749bae2f602ec49cfe9",
-    "ok": true
+    "map_hash": "f73d94c16c50dd18070bf1e0c8100ffd7b7de10b39940b66cb45044ae0b9be85",
+    "ok": true,
+    "spec": {
+      "covered_by": {
+        "R-DDS-01": [
+          "C-DDS-01"
+        ],
+        "R-DDS-02": [
+          "C-DDS-02",
+          "C-DDS-03",
+          "C-DDS-04",
+          "C-DDS-14",
+          "C-DDS-61"
+        ],
+        "R-DDS-03": [
+          "C-DDS-05",
+          "C-DDS-06"
+        ],
+        "R-DDS-04": [
+          "C-DDS-06",
+          "C-DDS-07",
+          "C-DDS-08",
+          "C-DDS-09"
+        ],
+        "R-DDS-05": [
+          "C-DDS-09",
+          "C-DDS-10"
+        ],
+        "R-DDS-06": [
+          "C-DDS-11",
+          "C-DDS-61"
+        ],
+        "R-DDS-07": [
+          "C-DDS-12"
+        ],
+        "R-DDS-08": [
+          "C-DDS-13",
+          "C-DDS-14"
+        ],
+        "R-DDS-09": [
+          "C-DDS-04",
+          "C-DDS-15",
+          "C-DDS-16"
+        ],
+        "R-DDS-10": [
+          "C-DDS-17"
+        ],
+        "R-DDS-11": [
+          "C-DDS-08",
+          "C-DDS-18",
+          "C-DDS-19",
+          "C-DDS-61"
+        ],
+        "R-DDS-12": [
+          "C-DDS-20"
+        ],
+        "R-DDS-13": [
+          "C-DDS-07",
+          "C-DDS-21",
+          "C-DDS-22"
+        ],
+        "R-DDS-14": [
+          "C-DDS-23",
+          "C-DDS-24"
+        ],
+        "R-DDS-15": [
+          "C-DDS-25",
+          "C-DDS-30",
+          "C-DDS-61"
+        ],
+        "R-DDS-16": [
+          "C-DDS-26"
+        ],
+        "R-DDS-17": [
+          "C-DDS-27",
+          "C-DDS-30"
+        ],
+        "R-DDS-18": [
+          "C-DDS-28",
+          "C-DDS-30",
+          "C-DDS-32"
+        ],
+        "R-DDS-19": [
+          "C-DDS-29",
+          "C-DDS-30"
+        ],
+        "R-DDS-20": [
+          "C-DDS-30",
+          "C-DDS-31",
+          "C-DDS-32",
+          "C-DDS-33"
+        ],
+        "R-DDS-21": [
+          "C-DDS-34"
+        ],
+        "R-DDS-22": [
+          "C-DDS-35"
+        ],
+        "R-DDS-23": [
+          "C-DDS-30",
+          "C-DDS-32",
+          "C-DDS-37",
+          "C-DDS-61"
+        ],
+        "R-DDS-24": [
+          "C-DDS-38"
+        ],
+        "R-DDS-25": [
+          "C-DDS-39",
+          "C-DDS-40"
+        ],
+        "R-DDS-26": [
+          "C-DDS-41",
+          "C-DDS-61"
+        ],
+        "R-DDS-27": [
+          "C-DDS-42",
+          "C-DDS-61"
+        ],
+        "R-DDS-28": [
+          "C-DDS-32",
+          "C-DDS-43",
+          "C-DDS-61"
+        ],
+        "R-DDS-29": [
+          "C-DDS-36",
+          "C-DDS-44"
+        ],
+        "R-DDS-30": [
+          "C-DDS-45"
+        ],
+        "R-DDS-31": [
+          "C-DDS-08",
+          "C-DDS-46"
+        ],
+        "R-DDS-32": [
+          "C-DDS-47"
+        ],
+        "R-DDS-33": [
+          "C-DDS-36",
+          "C-DDS-48",
+          "C-DDS-49"
+        ],
+        "R-DDS-34": [
+          "C-DDS-50"
+        ],
+        "R-DDS-35": [
+          "C-DDS-51"
+        ],
+        "R-DDS-36": [
+          "C-DDS-08",
+          "C-DDS-10",
+          "C-DDS-52",
+          "C-DDS-61"
+        ],
+        "R-DDS-37": [
+          "C-DDS-53"
+        ],
+        "R-DDS-38": [
+          "C-DDS-32",
+          "C-DDS-54",
+          "C-DDS-61"
+        ],
+        "R-DDS-39": [
+          "C-DDS-55"
+        ],
+        "R-DDS-40": [
+          "C-DDS-56"
+        ],
+        "R-DDS-41": [
+          "C-DDS-36",
+          "C-DDS-57"
+        ],
+        "R-DDS-42": [
+          "C-DDS-08",
+          "C-DDS-58"
+        ],
+        "R-DDS-43": [
+          "C-DDS-33",
+          "C-DDS-36",
+          "C-DDS-59",
+          "C-DDS-60"
+        ],
+        "R-DDS-44": [
+          "C-DDS-60"
+        ]
+      },
+      "path": "plugins/truth-loop/docs/specs/design-docs-skill-spec.md",
+      "requirement_ids": [
+        "R-DDS-01",
+        "R-DDS-02",
+        "R-DDS-03",
+        "R-DDS-04",
+        "R-DDS-05",
+        "R-DDS-06",
+        "R-DDS-07",
+        "R-DDS-08",
+        "R-DDS-09",
+        "R-DDS-10",
+        "R-DDS-11",
+        "R-DDS-12",
+        "R-DDS-13",
+        "R-DDS-14",
+        "R-DDS-15",
+        "R-DDS-16",
+        "R-DDS-17",
+        "R-DDS-18",
+        "R-DDS-19",
+        "R-DDS-20",
+        "R-DDS-21",
+        "R-DDS-22",
+        "R-DDS-23",
+        "R-DDS-24",
+        "R-DDS-25",
+        "R-DDS-26",
+        "R-DDS-27",
+        "R-DDS-28",
+        "R-DDS-29",
+        "R-DDS-30",
+        "R-DDS-31",
+        "R-DDS-32",
+        "R-DDS-33",
+        "R-DDS-34",
+        "R-DDS-35",
+        "R-DDS-36",
+        "R-DDS-37",
+        "R-DDS-38",
+        "R-DDS-39",
+        "R-DDS-40",
+        "R-DDS-41",
+        "R-DDS-42",
+        "R-DDS-43",
+        "R-DDS-44"
+      ],
+      "sha256": "d8063b4af3e86db76d9677544fb69d4bb0352abbb6d3ac0ae65493a331e8db5c"
+    }
   },
   "sources": [
     {
       "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims.md",
-      "sha256": "719590e2e32488a05e769338d7f85920e1e1ed5c7caaa7bf995de144fe7624aa"
+      "sha256": "a26df8760b22069c61a4e84e27816b8814feb10c0c845dfc288f2f177a08ee10"
     }
   ],
+  "spec": {
+    "covered_by": {
+      "R-DDS-01": [
+        "C-DDS-01"
+      ],
+      "R-DDS-02": [
+        "C-DDS-02",
+        "C-DDS-03",
+        "C-DDS-04",
+        "C-DDS-14",
+        "C-DDS-61"
+      ],
+      "R-DDS-03": [
+        "C-DDS-05",
+        "C-DDS-06"
+      ],
+      "R-DDS-04": [
+        "C-DDS-06",
+        "C-DDS-07",
+        "C-DDS-08",
+        "C-DDS-09"
+      ],
+      "R-DDS-05": [
+        "C-DDS-09",
+        "C-DDS-10"
+      ],
+      "R-DDS-06": [
+        "C-DDS-11",
+        "C-DDS-61"
+      ],
+      "R-DDS-07": [
+        "C-DDS-12"
+      ],
+      "R-DDS-08": [
+        "C-DDS-13",
+        "C-DDS-14"
+      ],
+      "R-DDS-09": [
+        "C-DDS-04",
+        "C-DDS-15",
+        "C-DDS-16"
+      ],
+      "R-DDS-10": [
+        "C-DDS-17"
+      ],
+      "R-DDS-11": [
+        "C-DDS-08",
+        "C-DDS-18",
+        "C-DDS-19",
+        "C-DDS-61"
+      ],
+      "R-DDS-12": [
+        "C-DDS-20"
+      ],
+      "R-DDS-13": [
+        "C-DDS-07",
+        "C-DDS-21",
+        "C-DDS-22"
+      ],
+      "R-DDS-14": [
+        "C-DDS-23",
+        "C-DDS-24"
+      ],
+      "R-DDS-15": [
+        "C-DDS-25",
+        "C-DDS-30",
+        "C-DDS-61"
+      ],
+      "R-DDS-16": [
+        "C-DDS-26"
+      ],
+      "R-DDS-17": [
+        "C-DDS-27",
+        "C-DDS-30"
+      ],
+      "R-DDS-18": [
+        "C-DDS-28",
+        "C-DDS-30",
+        "C-DDS-32"
+      ],
+      "R-DDS-19": [
+        "C-DDS-29",
+        "C-DDS-30"
+      ],
+      "R-DDS-20": [
+        "C-DDS-30",
+        "C-DDS-31",
+        "C-DDS-32",
+        "C-DDS-33"
+      ],
+      "R-DDS-21": [
+        "C-DDS-34"
+      ],
+      "R-DDS-22": [
+        "C-DDS-35"
+      ],
+      "R-DDS-23": [
+        "C-DDS-30",
+        "C-DDS-32",
+        "C-DDS-37",
+        "C-DDS-61"
+      ],
+      "R-DDS-24": [
+        "C-DDS-38"
+      ],
+      "R-DDS-25": [
+        "C-DDS-39",
+        "C-DDS-40"
+      ],
+      "R-DDS-26": [
+        "C-DDS-41",
+        "C-DDS-61"
+      ],
+      "R-DDS-27": [
+        "C-DDS-42",
+        "C-DDS-61"
+      ],
+      "R-DDS-28": [
+        "C-DDS-32",
+        "C-DDS-43",
+        "C-DDS-61"
+      ],
+      "R-DDS-29": [
+        "C-DDS-36",
+        "C-DDS-44"
+      ],
+      "R-DDS-30": [
+        "C-DDS-45"
+      ],
+      "R-DDS-31": [
+        "C-DDS-08",
+        "C-DDS-46"
+      ],
+      "R-DDS-32": [
+        "C-DDS-47"
+      ],
+      "R-DDS-33": [
+        "C-DDS-36",
+        "C-DDS-48",
+        "C-DDS-49"
+      ],
+      "R-DDS-34": [
+        "C-DDS-50"
+      ],
+      "R-DDS-35": [
+        "C-DDS-51"
+      ],
+      "R-DDS-36": [
+        "C-DDS-08",
+        "C-DDS-10",
+        "C-DDS-52",
+        "C-DDS-61"
+      ],
+      "R-DDS-37": [
+        "C-DDS-53"
+      ],
+      "R-DDS-38": [
+        "C-DDS-32",
+        "C-DDS-54",
+        "C-DDS-61"
+      ],
+      "R-DDS-39": [
+        "C-DDS-55"
+      ],
+      "R-DDS-40": [
+        "C-DDS-56"
+      ],
+      "R-DDS-41": [
+        "C-DDS-36",
+        "C-DDS-57"
+      ],
+      "R-DDS-42": [
+        "C-DDS-08",
+        "C-DDS-58"
+      ],
+      "R-DDS-43": [
+        "C-DDS-33",
+        "C-DDS-36",
+        "C-DDS-59",
+        "C-DDS-60"
+      ],
+      "R-DDS-44": [
+        "C-DDS-60"
+      ]
+    },
+    "path": "plugins/truth-loop/docs/specs/design-docs-skill-spec.md",
+    "requirement_ids": [
+      "R-DDS-01",
+      "R-DDS-02",
+      "R-DDS-03",
+      "R-DDS-04",
+      "R-DDS-05",
+      "R-DDS-06",
+      "R-DDS-07",
+      "R-DDS-08",
+      "R-DDS-09",
+      "R-DDS-10",
+      "R-DDS-11",
+      "R-DDS-12",
+      "R-DDS-13",
+      "R-DDS-14",
+      "R-DDS-15",
+      "R-DDS-16",
+      "R-DDS-17",
+      "R-DDS-18",
+      "R-DDS-19",
+      "R-DDS-20",
+      "R-DDS-21",
+      "R-DDS-22",
+      "R-DDS-23",
+      "R-DDS-24",
+      "R-DDS-25",
+      "R-DDS-26",
+      "R-DDS-27",
+      "R-DDS-28",
+      "R-DDS-29",
+      "R-DDS-30",
+      "R-DDS-31",
+      "R-DDS-32",
+      "R-DDS-33",
+      "R-DDS-34",
+      "R-DDS-35",
+      "R-DDS-36",
+      "R-DDS-37",
+      "R-DDS-38",
+      "R-DDS-39",
+      "R-DDS-40",
+      "R-DDS-41",
+      "R-DDS-42",
+      "R-DDS-43",
+      "R-DDS-44"
+    ],
+    "sha256": "d8063b4af3e86db76d9677544fb69d4bb0352abbb6d3ac0ae65493a331e8db5c"
+  },
   "tests": {
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py": [
       "C-DDS-01",

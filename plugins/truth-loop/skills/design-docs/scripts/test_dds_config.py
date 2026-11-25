@@ -1281,7 +1281,8 @@ BAD05 = {
             ("max_no = 0", ap_cfg(m_set("max_no", 0))),
             ("dim_trigger = -1", ap_cfg(m_set("dim_trigger", -1))),
             ("dim_trigger = never", ap_cfg(m_set("dim_trigger", "never"))),
-            ("signs = some", ap_cfg(m_stk("signs", "some")))],
+            ("signs = some", ap_cfg(m_stk("signs", "some"))),
+            ("signs = [all]", ap_cfg(m_stk("signs", ["all"])))],
     "05d": [("stakeholder adv", ap_cfg(m_stk("handle", "adv"))),
             ("owner adv", ap_cfg(m_own("adv"))),
             ("two stakeholders ann", ap_cfg(m_stk("handle", "ann", 1))),
@@ -1364,7 +1365,7 @@ def test_05b_wrong_types():
 
 
 def test_05c_out_of_range_values():
-    """@claim C-DDS-05  row 05c: leak_words under 6, a max_* under 1, a bad dim_trigger or a bad signs value gives the usage triple."""
+    """@claim C-DDS-05  row 05c: leak_words under 6, a max_* under 1, a bad dim_trigger or a bad signs value (a string other than all, or a list holding all) gives the usage triple."""
     fail_if(usage_row("05c", chain("plain")), "05c")
 
 
