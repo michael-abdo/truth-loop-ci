@@ -9,7 +9,7 @@
 Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The only child process is the
 gate driver named by --gate. Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
 The result file .truth/design-checks/<slug>.json holds, per group, ok and a fingerprint of the bytes read.
-The sources and register groups have their checks. The elements, rounds and privacy groups read ok for now.
+The sources, register and elements groups have their checks. The rounds and privacy groups read ok for now.
 """
 import datetime
 import fnmatch
@@ -198,7 +198,7 @@ def load_config(repo):
                 raise Usage("config: stakeholder " + k + " must be a string")
         signs = s.get("signs", [])
         if signs != "all":
-            if not isinstance(signs, list) or not all(isinstance(x, str) and ELEMENT_RE.fullmatch(x) for x in signs):
+            if not isinstance(signs, list) or not all(isinstance(x, str) and (x == "all" or ELEMENT_RE.fullmatch(x)) for x in signs):
                 raise Usage("config: stakeholder signs must be all or a list of element ids")
         cfg["stakeholders"].append({"handle": s["handle"], "signs": signs})
     real_repo = os.path.realpath(repo)
@@ -435,14 +435,14 @@ def check_sources(repo, cfg):
 
 
 def empty_group(repo, cfg):
-    """The elements, rounds and privacy groups have no checks yet: nothing found."""
+    """The rounds and privacy groups have no checks yet: nothing found."""
     return [], [], []
 
 
 # ---------------------------------------------------------------- the register group
 WAIVED_RE = re.compile(r"waived: ([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})")
 REF_RE = re.compile(r"([0-9a-f]{64}) (\S+)#(RSN-[0-9]{2,})")
-ELEMENT_RE = re.compile(r"^#### (E-[A-Z0-9]+-[0-9]{2,}) · ")
+ELEMENT_HEAD_RE = re.compile(r"^#### (E-[A-Z0-9]+-[0-9]{2,}) · ")
 QUANT_WORDS = ("every", "all", "always", "never", "no")
 
 
@@ -544,7 +544,7 @@ def element_blocks(text):
     out = {}
     heading = re.compile(r"^#{1,4}\s")
     for i, ln in enumerate(lines):
-        m = None if fenced[i] else ELEMENT_RE.match(ln)
+        m = None if fenced[i] else ELEMENT_HEAD_RE.match(ln)
         if m:
             end = len(lines)
             for j in range(i + 1, len(lines)):
@@ -634,6 +634,29 @@ def check_register(repo, cfg, slug):
         if not any(q in words for q in QUANT_WORDS):
             add(notes, dec_rel, ident, "advice_no_quantifier", "the intent holds none of every, all, always, never, no")
 
+    # the conflict entries (R-DDS-23, R-DDS-24): an open entry blocks ready; a moved status needs the owner's act
+    cfl_rel = "docs/decisions/" + slug + "-conflicts.md"
+    conflicts = md_blocks(strict(cfl_rel), re.compile(r"^### (CFL-\d{2,})(?:\s|$)"), 3)
+    for ident, lines in conflicts.items():
+        status = line_value(lines, "status")
+        if status == "open":
+            add(findings, cfl_rel, ident, "conflict_open", "the conflict entry has status open")
+            continue
+        want = {"for-review": ("send",), "owner-decided": ("value-wins", "new-intent", "park"),
+                "stakeholders-agreed": ("send",)}.get(status)
+        if want is None:
+            continue
+        act = line_value(lines, "act")
+        cite = line_value(lines, "cite") or ""
+        ok = (act in want and valid_reference(repo, slug, line_value(lines, "reason") or "")
+              and CITE_RE.fullmatch(cite) is not None)
+        if ok and status == "stakeholders-agreed":
+            agreed = CITE_RE.findall(line_value(lines, "agreed") or "")
+            ok = len(set(a[0] + "#" + a[1] + "-" + a[2] for a in agreed)) >= 2
+        if not ok:
+            add(findings, cfl_rel, ident, "status_no_act",
+                "the status " + status + " has no owner act with a reason and a cite behind it")
+
     open_decisions = set(i for i, lines in decisions.items() if "Open" in lines)
     # only the element blocks of docs/design/<slug>-design.md count (C-DDS-34's element rule)
     design_rel = "docs/design/" + slug + "-design.md"
@@ -697,6 +720,96 @@ def check_register(repo, cfg, slug):
                     add(findings, dim_rel, o["id"], "escape_unrecorded", "fewer new dimensions or adversarial concerns than escapes")
                 prev = d + a
     return findings, notes, []
+
+
+# ---------------------------------------------------------------- the elements group
+ELEMENT_LABELS = ("Cites", "Intent", "Decision", "Why this one", "What the other costs", "What this one costs",
+                  "Confirms (draft)")
+DECISION_ID_RE = re.compile(r"(?<![A-Za-z0-9-])D-[A-Z0-9]+-\d{2,}(?![A-Za-z0-9-])")
+NOT_ASKED_RE = re.compile(r"not asked: (\S+) (.+)")
+
+
+def signs_element(stakeholder, eid):
+    signs = stakeholder.get("signs")
+    return signs == "all" or (isinstance(signs, list) and ("all" in signs or eid in signs))
+
+
+def check_elements(repo, cfg, slug):
+    """Findings of the elements group (R-DDS-21, R-DDS-22): the element blocks of docs/design/<slug>-design.md
+    against the decisions file, the cos index and the config. Each item reads {file, id, code, detail}."""
+    design_rel = "docs/design/" + slug + "-design.md"
+    dec_rel = "docs/decisions/" + slug + "-decisions.md"
+    cos_rel = "docs/decisions/" + slug + "-cos-index.jsonl"
+    findings = []
+
+    def add(ident, code, detail):
+        findings.append({"file": design_rel, "id": ident, "code": code, "detail": detail})
+
+    elements = element_blocks(text_of(repo, design_rel))
+    if not elements:
+        add("design", "no_elements", "the design doc holds no element block")
+        return findings, [], []
+    decisions = md_blocks(text_of(repo, dec_rel), re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)"), 3)
+    by_id = {}
+    for o in jsonl_objs(text_of(repo, cos_rel)):
+        if isinstance(o.get("id"), str) and o["id"] not in by_id:
+            by_id[o["id"]] = o
+    known = [cfg["owner"]] + [s["handle"] for s in cfg["stakeholders"]]
+    for eid in sorted(elements):
+        lines = elements[eid]
+        for label in ELEMENT_LABELS:
+            if line_value(lines, label) is None:
+                add(eid, "label_missing", "no line of the block starts with " + label + ":")
+        cites = line_value(lines, "Cites")
+        cited = DECISION_ID_RE.findall(cites) if cites is not None else []
+        if cites is not None and not cited:
+            add(eid, "no_decision_cited", "the Cites line names no decision")
+        reached = []
+        found_any = False
+        for d in dict.fromkeys(cited):
+            blk = decisions.get(d)
+            if blk is None:
+                add(eid, "decision_unknown", "the decisions file holds no record of " + d)
+                continue
+            found_any = True
+            if "Open" in blk:
+                add(eid, "decision_open", "the cited decision " + d + " is still Open")
+            for c in id_list(line_value(blk, "Concerns")):
+                if c in by_id and by_id[c].get("layer") == "L2" and c not in reached:
+                    reached.append(c)
+        if found_any and not reached:
+            add(eid, "chain_no_concern", "the cited decisions reach no concern in the register")
+        people = []
+        for c in reached:
+            h = by_id[c].get("handle")
+            if isinstance(h, str) and h != "adv" and h not in people:
+                people.append(h)
+        excused = set()
+        none_ok = False
+        for ln in lines:
+            m = NOT_ASKED_RE.fullmatch(ln)
+            if m and valid_reference(repo, slug, m.group(2)):
+                excused.add(m.group(1))
+            if ln.startswith("none: ") and valid_reference(repo, slug, ln[len("none: "):]):
+                none_ok = True
+        confirms = line_value(lines, "Confirms (draft)")
+        handles = []
+        if confirms is None:
+            if not none_ok:
+                add(eid, "confirms_missing", "the block holds no Confirms (draft) line and no valid none line")
+        else:
+            handles = [h for h in re.split(r"[,\s]+", confirms) if h]
+            for h in dict.fromkeys(handles):
+                if h not in known:
+                    add(eid, "confirms_handle_unknown", "the Confirms line names " + h + ", a handle the config does not hold")
+            for h in people:
+                if h not in handles and h not in excused:
+                    add(eid, "confirms_omits_person", "the Confirms line leaves out " + h + ", who the chain reaches")
+        signers = set(h for h in handles if h in known)
+        signers.update(s["handle"] for s in cfg["stakeholders"] if signs_element(s, eid))
+        if not signers:
+            add(eid, "no_required_signer", "no Confirms handle and no stakeholder whose signs holds all or this element")
+    return findings, [], []
 
 
 # ---------------------------------------------------------------- the result file
@@ -780,6 +893,8 @@ def run_groups(repo, cfg, slug, names):
             rows = r
         elif name == "register":
             f, n, r = check_register(repo, cfg, slug)
+        elif name == "elements":
+            f, n, r = check_elements(repo, cfg, slug)
         else:
             f, n, r = empty_group(repo, cfg)
         findings += f
@@ -836,6 +951,9 @@ def gate_sources(repo, cfg, slug):
     if (not isinstance(ans, dict) or ans.get("exit") != proc.returncode
             or ans.get("ok") != (proc.returncode == 0)):
         raise Usage("the gate driver answer does not match its exit code")
+    chk = ans.get("checker")
+    if isinstance(chk, dict):
+        chk.pop("seconds", None)  # a wall-clock reading: two runs on the same bytes must print one Answer
     return proc.returncode, ans
 
 

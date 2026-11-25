@@ -274,7 +274,7 @@ def load_config(repo):
                 raise Usage("config: stakeholder " + k + " must be a string")
         signs = s.get("signs", [])
         if signs != "all":
-            if not isinstance(signs, list) or not all(isinstance(x, str) and ELEMENT_RE.fullmatch(x) for x in signs):
+            if not isinstance(signs, list) or not all(isinstance(x, str) and (x == "all" or ELEMENT_RE.fullmatch(x)) for x in signs):
                 raise Usage("config: stakeholder signs must be all or a list of element ids")
         cfg["stakeholders"].append({"handle": s["handle"], "signs": signs})
     real_repo = os.path.realpath(repo)
@@ -1168,6 +1168,25 @@ def label_scan(writes):
                 raise Refuse("label_line", "a written line would read as a layer or test label")
 
 
+def missing_cite_refusal(repo, cfg, slug, cmd, flags):
+    """A conflict act or agree whose cite names an indexed source with no captured file is a refusal (exit 1,
+    source_not_here), even though the deleted file also closed the step gate (R-DDS-23). None otherwise."""
+    if cmd not in (("conflict", "act"), ("conflict", "agree")):
+        return None
+    cites = flags.get("--cite")
+    cites = [cites] if isinstance(cites, str) else list(cites or [])
+    ctx = Ctx(repo, cfg, slug)
+    for c in cites:
+        try:
+            resolve_cite(ctx, c)
+        except Refuse as r:
+            if r.code == "source_not_here":
+                ident = r.ident or flags.get("--id")
+                return {"ok": False, "exit": 1, "code": r.code, "detail": r.detail, "id": ident,
+                        "findings": [r.finding] if r.finding else []}
+    return None
+
+
 def main(argv):
     cmd, flags = parse_argv(argv)
     repo = flags["--repo"]
@@ -1179,6 +1198,9 @@ def main(argv):
         raise Usage("design-docs.toml: " + one_line(e))
     slug = flags["--slug"]
     if not gate_open(repo, cfg, slug):
+        gone = missing_cite_refusal(repo, cfg, slug, cmd, flags)
+        if gone is not None:
+            return 1, gone
         raise Usage("intake is not finished: pin the sources and run design_check --only sources first")
     ctx = Ctx(repo, cfg, slug)
     if not ctx.src:
