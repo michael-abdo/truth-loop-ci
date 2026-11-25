@@ -1303,7 +1303,8 @@ DOC_MUTANTS = {
          ("exempts left out", ["exempts_left_out"]),
          ("empty `human_only:` line", ["empty_human_only_line"])],
     30: [("`allow_abbrev` left on", ["allow_abbrev_left_on"]),
-         ("repeated flag where the last wins", ["repeated_flag_last_wins", "repeated_flag_first_wins"]),
+         ("a repeated flag where the last wins (30i records a false positive) or the first wins (30i records a pass)",
+          ["repeated_flag_last_wins", "repeated_flag_first_wins"]),
          ("slug joined into the path unchecked", ["slug_joined_unchecked"]),
          ("prepare touching MT", ["prepare_touches_mt"])],
     31: [("answer lower-cased", ["answer_lowercased"]),
@@ -1362,17 +1363,23 @@ def test_every_row_the_claims_doc_names_has_a_stored_row():
 def test_every_mutant_the_claims_doc_lists_maps_to_a_stored_mutant():
     """@claim C-STAGE-28 @claim C-STAGE-29 @claim C-STAGE-30 @claim C-STAGE-31 @claim C-STAGE-32 @claim C-STAGE-33
     each clause of a B_f `Mutants:` list in the doc names one or two mutants of the lane, in the doc's order and
-    with the doc's words, and every one of them is a stored mutant of that claim."""
+    with the doc's words, and every one of them is a stored mutant of that claim; a clause that names a row (`30h`,
+    `33f prints 4`) means the lane stores that mutant's bad observation in a row of that letter."""
     text = _doc()
     for n in CLAIMS:
         clauses = _doc_mutant_clauses(n, text)
         assert len(clauses) == len(DOC_MUTANTS[n]), "claim %d: the doc lists %d mutants, the lane maps %d" % (
             n, len(clauses), len(DOC_MUTANTS[n]))
         have = set(SCEN[_claim(n)]["mutants"])
+        rows = SCEN[_claim(n)]["rows"]
         for k, (clause, (words, names)) in enumerate(zip(clauses, DOC_MUTANTS[n])):
             assert words in clause, "claim %d clause %d: the doc says %r, the lane expects %r" % (n, k, clause, words)
             for name in names:
                 assert name in have, "claim %d: the doc mutant %r has no stored mutant %r" % (n, clause, name)
+                shown = {r["name"][:3] for r in rows for b in r["bad"] if b["mutant"] == name}
+                for letter in sorted(set(re.findall(r"\b%d([a-z])\b" % n, clause))):
+                    assert "%d%s" % (n, letter) in shown, (
+                        "claim %d: the doc says row %d%s shows %r, the lane stores it in %s" % (n, n, letter, name, sorted(shown)))
 
 
 def _cmd(tool, words):
@@ -1548,6 +1555,9 @@ def test_the_pins_the_lane_stands_on_equal_the_claims_docs_table_and_recompute_f
         assert cks.count("@SL%d@" % n) == 1
         cks = cks.replace("@SL%d@" % n, sls[n - 1])
     assert len(cks.encode("utf-8")) == int(sizes.group(2)) and _sha(cks) == printed["FH"]
+    filled = re.search(r"\(CHECKS_A filled, (\d+) bytes\)", _doc_line("| FH (CHECKS_A filled", doc))  # the table's own size
+    assert filled and int(filled.group(1)) == int(sizes.group(2)) == len(CHECKS_A.encode("utf-8")), (
+        filled and filled.group(1), sizes.groups(), len(CHECKS_A.encode("utf-8")))
     assert printed["FH"][:12] == K.SHORT_FH and "short(FH) = `%s`" % K.SHORT_FH in doc
     chs = {t["id"]: _sha(_canon(t)) for t in K.parse_checks(cks)["check"]}
     assert [chs["QA-ACME-0%d" % n] for n in (1, 2, 3)] == [printed["CH1"], printed["CH2"], printed["CH3"]]
@@ -1957,8 +1967,10 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     for ph, val in (("<n>", 5), ("<a>", 1), ("<p>", 2), ("<f>", 3), ("<fp>", 4)):
         shaped = shaped.replace(ph, str(val))
     assert hdr(1, 2, 3, 4, n=5) == shaped, (hdr(1, 2, 3, 4, n=5), shaped)
-    assert "prints a line exactly `bad_line <k>` (k counts from 1;" in pred, pred
-    assert "the run exits 1; otherwise exit 0. It never writes." in pred and "does not parse as a JSON object" in pred
+    assert pred.startswith("**Predicate.** audit reads only MT and CF. Its first line reads "), pred
+    assert ("prints a line exactly `bad_line <k>` (k counts from 1; the empty piece after the final LF counts as no line) "
+            "and the run exits 1; otherwise exit 0. It never writes.") in pred and "does not parse as a JSON object" in pred
+    assert "so p + f + fp = a (open question 5)" in pred, pred  # _doc_audit asserts the same sum over the lines it counts
     assert _cmd("QO", S + ["audit"]) in _doc_para(33, "Scope")
     rows = {r["name"]: r for r in SCEN[_claim(33)]["rows"]}
     bul = {x: _doc_bullet(33, x) for x in "abcdefghi"}
@@ -2041,6 +2053,7 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
     assert ri["exp"]["fields"]["same_as_33b"] is True and ri["exp"]["fields"]["first_exit_0"] is True
     src = inspect.getsource(st_moveout)
     assert all(tok in src for tok in ("w.BJ", "w.RJ", "w.EJ", "w.CFG", "LG_REL", tk["i"][1], RUN1)), src
+    assert not re.search(r"\bw\.(MT|CF)\b|MT_REL", src), src  # "audit reads only MT and CF": 33i leaves those two in REPO
 
 
 def test_claim_32_rows_pin_the_docs_prints_line_bytes_counts_note_cases_driver_version_and_ledger_words():
@@ -2058,12 +2071,18 @@ def test_claim_32_rows_pin_the_docs_prints_line_bytes_counts_note_cases_driver_v
     assert len(keys) == 10 and keys == sorted(keys) == sorted(want_dict(pick())), keys
     for words in ("A record that passes every test of C-STAGE-31 appends exactly one line to MT, creating MT on first use",
                   'driver_version = BJ\'s; finding = `false_positive` for a `fail`, else ""',
+                  'For an ASCII-only line its bytes equal `json.dumps(d, sort_keys=True, separators=(",",":"))` plus LF',
                   "a non-ASCII note only round-trips",
                   "A `pass` prints exactly `recorded <id> pass` plus LF and no staging value.",
                   "A `fail` prints first `recorded <id> false_positive`, then that id's evidence paths from RJ and its "
                   "observed values, and nothing of another check.",
                   "The run adds no ledger record of any op."):
         assert words in pred, words
+    formal = _doc_para(32, "Formal")  # the same formula in the Formal paragraph, and the lane's oracle wears it
+    assert 'ASCII d ⇒ line = json.dumps(d, sort_keys=True, separators=(",",":")) + LF; ' in formal, formal
+    assert "bytes(MT_after) = bytes(MT_before) + line;" in formal and "count_op unchanged" in formal, formal
+    assert "".join('json.dumps(want_dict(argv, dv), sort_keys=True, separators=(",", ":"))'.split()) in "".join(
+        inspect.getsource(want_line).split())
     rows = {r["name"]: r for r in SCEN[_claim(32)]["rows"]}
     bul = {x: _doc_bullet(32, x) for x in "abcdef"}
     tk = {x: _ticks(b) for x, b in bul.items()}
