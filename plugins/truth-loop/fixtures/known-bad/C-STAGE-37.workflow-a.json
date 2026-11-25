@@ -2,17 +2,23 @@
  "claim": "C-STAGE-37",
  "lane": "workflow-a",
  "mutants": [
+  "accepts-bad-value",
+  "blank-reason",
+  "bound-high-64",
+  "bound-low-4",
+  "includes-dot-truth",
+  "late-after-phase",
   "late-after-probe",
   "late-after-spec",
-  "typeof-object",
-  "truthy-test",
-  "regex-unanchored",
-  "bound-low-4",
-  "bound-high-64",
-  "throws-on-everything",
-  "includes-dot-truth",
+  "no-prefix",
+  "other-exact-text",
   "path-before-collapse",
-  "tier-without-case"
+  "regex-unanchored",
+  "throws-on-everything",
+  "tier-without-case",
+  "truthy-test",
+  "typeerror-throw",
+  "typeof-object"
  ],
  "rows": [
   {
