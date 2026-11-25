@@ -8,6 +8,7 @@
   "spec_check-one-byte",
   "dashboard-planted-where-base-has-none",
   "dashboard-one-byte-edit",
+  "dashboard-deleted",
   "qo-record-ends-with-signoff",
   "qo-writes-link-row",
   "qo-writes-item-row",
@@ -121,6 +122,24 @@
        "accounted": true,
        "findings": [
         "dashboard.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-deleted",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "dashboard.py: the working tree differs from HEAD",
+        "dashboard.py: missing on disk"
        ],
        "table_ok": true
       },

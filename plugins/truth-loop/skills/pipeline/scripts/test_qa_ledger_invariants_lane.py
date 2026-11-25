@@ -16,8 +16,9 @@ What the checks read (claims doc 0.5, evidence floor E3 + E1 + E4):
 - 47 compares the bytes of `LG pills` (a fresh process, saved before the first qa call, compared with `cmp`) after
   each run the doc names; 47f holds on LG alone.
 
-Red today (checks 46b-46e and 47a-47e: qa_check.py and qa_owner.py do not exist, so every live run stops at the
-missing script) and green today (46a, 46f, 47f, the planted-fault controls and the offline fixture tests) are listed
+Red today (checks 46b-46d, the two real-script rows of 46e, and 47a-47e: qa_check.py and qa_owner.py do not exist,
+so every live run stops at the missing script) and green today (46a, 46f, 47f, the 46e controls, the planted-fault
+controls and the offline fixture tests) are listed
 in the lane report; "every check that cannot run FAILS, never skips": a missing tool (git, cmp, node) raises.
 
 Run:   python3 -m pytest skills/pipeline/scripts/test_qa_ledger_invariants_lane.py
@@ -822,6 +823,8 @@ def _c46():
             ("dashboard-planted-where-base-has-none",
              F(ea, findings=["dashboard.py: absent at %s but present on disk" % DEFAULT_BASE])),
             ("dashboard-one-byte-edit", F(ea, findings=["dashboard.py: disk bytes differ from %s" % DEFAULT_BASE])),
+            ("dashboard-deleted", F(ea, findings=["dashboard.py: the working tree differs from HEAD",
+                                                  "dashboard.py: missing on disk"])),
             ("wrong-base-ref-digests (mine)", F(ea, findings=["digest: ledger.py is not readable at x"],
                                                 table_ok=False)),
             ("tool-not-accounted (mine)", F(ea, accounted=False))]),
@@ -877,7 +880,8 @@ def _c46():
     ]
     return P.scen("C-STAGE-46", LANE, [
         "ledger-one-byte", "gate_phase-one-byte", "pipeline_config-one-byte", "spec_check-one-byte",
-        "dashboard-planted-where-base-has-none", "dashboard-one-byte-edit", "qo-record-ends-with-signoff",
+        "dashboard-planted-where-base-has-none", "dashboard-one-byte-edit", "dashboard-deleted",
+        "qo-record-ends-with-signoff",
         "qo-writes-link-row", "qo-writes-item-row", "qo-writes-artifact-row", "qc-build-writes-artifact-row-for-bj",
         "qo-appends-signoff-line-to-jsonl", "qo-inserts-signoff-table-row-no-jsonl", "qc-creates-table-qa_pick",
         "qo-writes-picks-db", "qo-writes-qa-jsonl", "dashboard-copy-names-owner_list",
@@ -1886,6 +1890,7 @@ STATIC_MUTANTS = {
           "spec_check-one-byte": "test_46a_one_byte_added_to_a_signed_tool_reads_red",
           "dashboard-planted-where-base-has-none": "test_46a_a_dashboard_where_the_base_has_none_reads_red",
           "dashboard-one-byte-edit": "test_46a_an_edit_of_a_dashboard_the_base_holds_reads_red",
+          "dashboard-deleted": "test_46a_a_dashboard_the_base_holds_is_a_present_tool_in_the_real_tree",
           "dashboard-copy-names-owner_list": "test_46f_a_dashboard_naming_a_qa_token_reads_red"},
     C47: {},
 }
