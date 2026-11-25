@@ -264,7 +264,7 @@
       ]
     },
     "05c": {
-      "setup": "Out of bounds: leak_words = 5, max_rounds = 0, max_no = 0, dim_trigger = -1, dim_trigger = 'never', signs = 'some' (not all and not a list of ids). The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
+      "setup": "Out of bounds: leak_words = 5, max_rounds = 0, max_no = 0, dim_trigger = -1, dim_trigger = 'never', signs = 'some' (not all and not a list of ids), signs = ['all'] (all is the string form only; a list holds element ids). The five calls: SP next-id at G0, DC --only sources at G1, CO value add at the g1o state (G2 start), RO start at G3, RV release at the g4 state (after G4's last full DC); each runs once with the broken config and once with the twin config, the bad part made valid.",
       "expect": "Each bad config: exit 2, 0-byte stdout, one stderr line that names .truth/design-docs.toml with no Traceback and no 'can't open file', snapshot of the repo unchanged. Each twin: exit other than 2 and one JSON line.",
       "red": [
         {
@@ -391,7 +391,8 @@
         "max_no = 0",
         "dim_trigger = -1",
         "dim_trigger = never",
-        "signs = some"
+        "signs = some",
+        "signs = [all]"
       ]
     },
     "05d": {
@@ -1082,6 +1083,14 @@
     {
       "id": "m05-bounds-skipped",
       "fault": "The loader skips every lower bound and the dim_trigger shape check.",
+      "way": "A script that runs on a bad config",
+      "turns_red": [
+        "05c"
+      ]
+    },
+    {
+      "id": "m05-signs-list-all-accepted",
+      "fault": "The loader takes a signs list that holds all, as it takes the string all.",
       "way": "A script that runs on a bad config",
       "turns_red": [
         "05c"

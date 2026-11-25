@@ -25,7 +25,8 @@ Assumptions (also in the report)
   `Confirms (draft):` line.
 - Rows 36b and 36c add `dim_trigger = 9` so four concerns need no dimension.
 - A required signer = a handle on the `Confirms (draft):` line, plus any
-  stakeholder whose `signs` holds the element id or "all".
+  stakeholder whose `signs` holds the element id or is the string "all"
+  (a list holding "all" is a bad config, row 05c).
 """
 import copy
 import hashlib
@@ -70,7 +71,7 @@ ROWS = {
     "C-DDS-34": ["34a", "34b", "34c", "34d", "34e", "34f"],
     "C-DDS-35": ["35a", "35b", "35c", "35d", "35e", "35f"],
     "C-DDS-36": ["36a", "36b", "36c", "36d"],
-    "C-DDS-37": ["37a", "37b", "37c", "37d", "37e", "37f", "37g"],
+    "C-DDS-37": ["37a", "37b", "37c", "37d", "37e", "37f", "37g", "37h"],
     "C-DDS-38": ["38a", "38b", "38c", "38d", "38e", "38f"],
     "C-DDS-39": ["39a", "39b", "39c", "39d"],
     "C-DDS-40": ["40a", "40b", "40c", "40d", "40e", "40f", "40g", "40h"],
@@ -1293,6 +1294,23 @@ def test_34d_label_must_start_the_line(mk, label):
     chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, label])
 
 
+@pytest.mark.parametrize("label", LABELS[:6],
+                         ids=["cites", "intent", "decision", "why-this-one", "what-the-other-costs",
+                              "what-this-one-costs"])
+def test_34d_valid_none_line_excuses_only_confirms(mk, label):
+    """@claim C-DDS-34 — row 34d: a valid none line excuses `Confirms (draft):` only; with any one of the other six labels removed, label_missing still names that element and that label, and none names `Confirms (draft):`."""
+    r = build(mk, 3, park=True)
+    set_label(r, E1, "Confirms (draft)", None)
+    add_line_after(r, E1, "What this one costs", "none: %s" % reason_ref(r, newest_rsn(r)))
+    res0, a0 = elements(r)
+    chk("no_finding", answer=a0, find="label_missing", names=[E1])
+    set_label(r, E1, label, None)
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, label])
+    chk("only_label", answer=a, eid=E1, label=label)
+    chk("no_finding", answer=a, find="label_missing", names=[E1, "Confirms (draft)"])
+
+
 @pytest.mark.parametrize("bad", [E1, E2])
 def test_34e_chain_no_concern(mk, bad):
     """@claim C-DDS-34 — row 34e: a decision whose Concerns line is hand-emptied gives chain_no_concern for the element citing it, not for one whose decision still holds a concern."""
@@ -1337,6 +1355,15 @@ def test_34f_fenced_element_heading_is_not_read(mk):
     append_text(r, DOC, "\n```\n#### E-X-03 · t\n```\n")
     res, a = elements(r)
     chk("exit_is", code=res.code, want=0)
+    chk("no_finding", answer=a, find=None, names=["E-X-03"])
+
+
+def test_34f_a_real_element_after_a_closed_fence_is_read(mk):
+    """@claim C-DDS-34 — row 34f: after a block `#### E-X-03 · t` with no labels inside a code fence (a line of three backticks before and after it), a real label-less `#### E-X-02 · t` heading outside the fence reads label_missing naming E-X-02, and no finding names E-X-03 (spec line 78: an element block runs to the next heading "outside a code fence", so the fence ends at its closing line)."""
+    r = build(mk, 3)
+    append_text(r, DOC, "\n```\n#### E-X-03 · t\n```\n\n#### E-X-02 · t\n")
+    res, a = elements(r)
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[E2])
     chk("no_finding", answer=a, find=None, names=["E-X-03"])
 
 
@@ -1443,7 +1470,7 @@ def test_35b_one_excuse_covers_one_person(mk):
 
 
 def test_35c_confirms_missing(mk):
-    """@claim C-DDS-35 — row 35c: no Confirms line gives confirms_missing; a valid none line clears it."""
+    """@claim C-DDS-35 — row 35c: no Confirms line gives confirms_missing; a valid none line clears it, and clears label_missing naming `Confirms (draft):` too."""
     r = build(mk, 3, park=True)
     set_label(r, E1, "Confirms (draft)", None)
     res, a = elements(r)
@@ -1451,11 +1478,13 @@ def test_35c_confirms_missing(mk):
     add_line_after(r, E1, "What this one costs", "none: %s" % reason_ref(r, newest_rsn(r)))
     res2, a2 = elements(r)
     chk("no_finding", answer=a2, find="confirms_missing", names=[E1])
+    chk("no_finding", answer=a2, find="label_missing", names=[E1, "Confirms (draft)"])
+    chk("no_finding", answer=a2, find="label_missing", names=[E1])
 
 
 @pytest.mark.parametrize("kind", ["free_text", "wrong_hash"])
 def test_35c_bad_none_keeps_missing(mk, kind):
-    """@claim C-DDS-35 — row 35c: a none line with free text or a reference of the wrong hash keeps confirms_missing."""
+    """@claim C-DDS-35 — row 35c: a none line with free text or a reference of the wrong hash keeps confirms_missing and label_missing naming `Confirms (draft):`."""
     r = build(mk, 3, park=True)
     set_label(r, E1, "Confirms (draft)", None)
     line = ("none: busy" if kind == "free_text" else
@@ -1463,6 +1492,7 @@ def test_35c_bad_none_keeps_missing(mk, kind):
     add_line_after(r, E1, "What this one costs", line)
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="confirms_missing", names=[E1])
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, "Confirms (draft)"])
 
 
 def test_35d_owner_concern_needs_owner(mk):
@@ -1497,18 +1527,19 @@ def test_35e_bad_excuse_keeps_omission(mk, kind):
 
 
 def test_35f_none_reference_to_a_missing_block(mk):
-    """@claim C-DDS-35 — row 35f: a none line whose reference names RSN-99 (no such block) keeps confirms_missing naming E-X-01."""
+    """@claim C-DDS-35 — row 35f: a none line whose reference names RSN-99 (no such block) keeps confirms_missing naming E-X-01 and label_missing naming E-X-01 and `Confirms (draft):`."""
     r = build(mk, 3, park=True)
     set_label(r, E1, "Confirms (draft)", None)
     add_line_after(r, E1, "What this one costs", "none: %s .truth/design-cos/acme-reasons.md#RSN-99" % ("0" * 64))
     res, a = elements(r)
     chk("finding", code=res.code, answer=a, find="confirms_missing", names=[E1])
+    chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, "Confirms (draft)"])
 
 
 @pytest.mark.parametrize("other", ["absent", "copy"])
 @pytest.mark.parametrize("form", ["none", "not_asked"])
 def test_35f_reference_with_a_real_hash_naming_another_file(mk, form, other):
-    """@claim C-DDS-35 — row 35f: a none or not-asked line whose reference holds the real hash of RSN block but names another file (`.truth/design-cos/other-reasons.md#RSN-NN`, absent or a byte copy of the reasons file) is not a valid reason reference: confirms_missing (none) or confirms_omits_person naming bob (not asked) still names E-X-01; the same line naming `.truth/design-cos/acme-reasons.md` reads clean."""
+    """@claim C-DDS-35 — row 35f: a none or not-asked line whose reference holds the real hash of RSN block but names another file (`.truth/design-cos/other-reasons.md#RSN-NN`, absent or a byte copy of the reasons file) is not a valid reason reference: confirms_missing and label_missing naming `Confirms (draft):` (none) or confirms_omits_person naming bob (not asked) still names E-X-01; the same line naming `.truth/design-cos/acme-reasons.md` reads clean."""
     r = build(mk, 3, park=True)
     ref = reason_ref(r, newest_rsn(r))
     wrong = ref.replace("acme-reasons.md", "other-reasons.md")
@@ -1532,6 +1563,9 @@ def test_35f_reference_with_a_real_hash_naming_another_file(mk, form, other):
     chk("finding", code=res.code, answer=a, find=find, names=names)
     res2, a2 = elements(twin)
     chk("no_finding", answer=a2, find=find, names=names)
+    if form == "none":
+        chk("finding", code=res.code, answer=a, find="label_missing", names=[E1, "Confirms (draft)"])
+        chk("no_finding", answer=a2, find="label_missing", names=[E1, "Confirms (draft)"])
 
 
 # ---------------------------------------------------------------- C-DDS-36
@@ -1605,7 +1639,7 @@ def test_36b_no_required_signer(mk):
     chk("names_ans", answer=a, x="E-Y-01")
 
 
-@pytest.mark.parametrize("sign", [["E-Y-01"], ["all"]])
+@pytest.mark.parametrize("sign", [pytest.param(["E-Y-01"], id="sign0"), pytest.param("all", id="all")])
 def test_36c_signer_twin_then_removal(mk, sign):
     """@claim C-DDS-36 — row 36c: a stakeholder who signs the element clears the block; removing the signing blocks release, signoff and handoff."""
     r = y_flow(mk, {"bob": sign})
@@ -1853,7 +1887,7 @@ def test_37f_hand_set_right_act_with_a_bad_reason_or_cite_reads_red(mk, status, 
 
 @pytest.mark.parametrize("agreed", [None, "", "S-02#L5-6", "S-02#L5-6, S-02#L5-6", "agreed with it"])
 def test_37f_hand_set_agreed_with_missing_or_short_cites_reads_red(mk, agreed):
-    """@claim C-DDS-37 — row 37f: a CFL-01 block that holds the real send act, reason and cite and a hand-set `stakeholders-agreed` status, with no agreed line, an empty one, one cite, one cite twice, or free text, gives status_no_act naming CFL-01 (`conflict agree` writes two transcript cites); the block reached by the real send then agree reads clean."""
+    """@claim C-DDS-37 — row 37f: a CFL-01 block that holds the real send act, reason and cite and a hand-set `stakeholders-agreed` status, with no agreed line, an empty one, one cite, one cite twice (`S-02#L5-6, S-02#L5-6`: one transcript, so short of one per named person), or free text, gives status_no_act naming CFL-01 (`conflict agree` writes two transcript cites); the block reached by the real send then agree reads clean."""
     r = build(mk, 2)
     open_cfl(r)
     real_route(r, "for-review")
@@ -1868,7 +1902,7 @@ def test_37f_hand_set_agreed_with_missing_or_short_cites_reads_red(mk, agreed):
 
 @pytest.mark.parametrize("agreed", ["S-02#L5-6, S-02#L7-8", "S-03#L5-6, S-03#L7-8"])
 def test_37f_hand_set_agreed_from_one_transcript_reads_red(mk, agreed):
-    """@claim C-DDS-37 — row 37f: a hand-set `stakeholders-agreed` block whose agreed line holds two ranges of one transcript (ann's S-02 twice, or bob's S-03 twice: nothing from the other person) gives status_no_act naming CFL-01, because agree needs `one transcript cite per named person`; the real agree with S-02 and S-03 reads clean."""
+    """@claim C-DDS-37 — row 37f: a hand-set `stakeholders-agreed` block whose agreed line holds two ranges of one transcript (S-02 twice, or S-03 twice) gives status_no_act naming CFL-01: two named people need two transcripts, counted by source id here: two ranges of one source give one cite, a reading of the C-DDS-37 Violation line, "an agree short of one transcript per person" (the test checks that each hand-set block reads red); the real agree with S-02 and S-03 reads clean."""
     r = build(mk, 2)
     open_cfl(r)
     real_route(r, "for-review")
@@ -1889,6 +1923,18 @@ def test_37f_hand_set_act_cite_that_is_no_owner_session_reads_red(mk, status, ci
     real_route(r, status)
     twin = r.clone()
     cfl_put(r, "cite", cite)
+    register_red(r)
+    register_clean(twin)
+
+
+@pytest.mark.parametrize("status", ["for-review", "owner-decided"])
+def test_37f_hand_set_act_cite_names_another_handles_session_reads_red(mk, status):
+    """@claim C-DDS-37 — row 37f: a status whose act and reason are the real ones but whose cite line is `S-05#L1-2`, a session source of ann (`session:ann-01`; the owner's own session is S-01), gives status_no_act naming CFL-01, because only the owner's act `with a reason and an owner session cite` moves a status, and the claims table says "an owner value needs the owner's own session cite and refuses another handle's session"; the owner's S-01 cite reads clean."""
+    r = build(mk, 2, s05=True)
+    open_cfl(r)
+    real_route(r, status)
+    twin = r.clone()
+    cfl_put(r, "cite", "S-05#L1-2")
     register_red(r)
     register_clean(twin)
 
@@ -1931,7 +1977,7 @@ def test_37f_second_status_line_reads_red(mk, second):
 
 @pytest.mark.parametrize("pair", [("S-02#L5-6", "S-02#L7-8"), ("S-03#L5-6", "S-03#L7-8")])
 def test_37d_agree_with_two_ranges_of_one_transcript_is_refused(mk, pair):
-    """@claim C-DDS-37 — row 37d: agree on the for-review CFL-01 (ann and bob) with two ranges of one transcript (S-02 twice, or S-03 twice: nothing from the other person) gives the refusal triple and leaves status for-review; with one range of S-02 and one of S-03 it sets stakeholders-agreed (`one transcript cite per named person`)."""
+    """@claim C-DDS-37 — row 37d: agree on the for-review CFL-01 (ann and bob) with two ranges of one transcript (S-02 twice, or S-03 twice) gives the refusal triple and leaves status for-review (two named people need two transcripts; a source counts once however many ranges cite it: the C-DDS-37 Violation line, "an agree short of one transcript per person"); with one range of S-02 and one of S-03 it sets stakeholders-agreed."""
     r = build(mk, 2)
     open_cfl(r)
     run_ok(r, "CO", "conflict", "act", "--id", "CFL-01", "--act", "send", "--reason-text", nwords(3),
@@ -1968,6 +2014,34 @@ def test_37g_missing_cite_file_refuses_the_owner_act(mk, route):
     chk("finding", code=res.code, answer=a, find="source_not_here", names=[src])
     res_t = t.run(*argv)
     chk("exit_is", code=res_t.code, want=0)
+
+
+SECOND_ACTS = [("value-wins", "owner-decided"), ("new-intent", "owner-decided"), ("park", "owner-decided"),
+               ("send", "for-review")]
+
+
+@pytest.mark.parametrize("act,status", SECOND_ACTS)
+def test_37h_second_owner_act_on_a_for_review_conflict(mk, act, status):
+    """@claim C-DDS-37 — row 37h: after `--act send` moved CFL-01 to for-review, a second owner act (value-wins, new-intent, park or send, a reason and the owner's cite) never leaves a block that reads as hand-set: either the second act gives the refusal triple, or it exits 0 and then `DC --only register` exits 0 with no finding naming CFL-01 (status_no_act included), and on the block's `status:` lines the status that new act sets appears and the other three status words do not. A refusal and a status line holding the new act's status both conform; the text does not choose between them (R-DDS-23: only the owner's act with a reason and an owner session cite moves a status). A status that reads as hand-set after two real commands fails."""
+    r = build(mk, 2)
+    open_cfl(r)
+    r.must(owner_act(r, "send"), "CO conflict act send", "CFL-01")
+    register_clean(r)  # the first act alone reads clean (37f's real-command twin)
+    before = r.snap()
+    res = owner_act(r, act)
+    if res.code == 1:
+        chk("refusal", res=res.d(), before=before, after=r.snap())
+        return
+    chk("exit_is", code=res.code, want=0)
+    res2, a2 = dc(r, "--only", "register")
+    # a status reached by two real commands, each with a reason and the owner's cite, must not read as hand-set
+    chk("no_finding", answer=a2, find="status_no_act", names=["CFL-01"])
+    chk("exit_is", code=res2.code, want=0)
+    register_clean(r)
+    others = [s for s in ("open", "for-review", "owner-decided", "stakeholders-agreed") if s != status]
+    # judge the status lines only: a build may keep act history elsewhere in the block, and the spec does not forbid it
+    status_lines = "\n".join(x for x in cfl_block(r).splitlines() if x.startswith("status:"))
+    chk("has_text", text=status_lines, word=[status], absent_word=others)
 
 
 # ---------------------------------------------------------------- C-DDS-38

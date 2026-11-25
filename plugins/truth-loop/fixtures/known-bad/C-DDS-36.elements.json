@@ -739,7 +739,7 @@
       ]
     },
     "36c": {
-      "setup": "The 36b repo twice more with bob's signs = [\"E-Y-01\"] and [\"all\"]; ready, release, every required yes, signoff and handoff; then signs set back to [] and a full DC.",
+      "setup": "The 36b repo twice more with bob's signs = [\"E-Y-01\"] and the string signs = \"all\"; ready, release, every required yes, signoff and handoff; then signs set back to [] and a full DC.",
       "expect": "the twins exit 0 at every step; after the removal release, signoff and handoff each exit 1 naming no_required_signer and E-Y-01",
       "checks": [
         {
@@ -1265,7 +1265,7 @@
     },
     {
       "id": "M36-8",
-      "fault": "the signs value `all` is not honoured",
+      "fault": "the string signs value `all` is not honoured",
       "rows": [
         "36c"
       ]

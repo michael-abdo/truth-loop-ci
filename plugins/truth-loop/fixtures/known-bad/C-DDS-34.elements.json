@@ -1744,8 +1744,8 @@
       ]
     },
     "34d": {
-      "setup": "G3 repo plus the intact element E-X-02, one run per label: that label's line removed from E-X-01 (labels 1, 3, 5, 7) or E-X-02 (labels 2, 4, 6); run `DC --only elements`. A second family: the label's line kept but written inside a longer line (`note Cites: ...`), for Cites, Why this one and Confirms (draft).",
-      "expect": "exit 1 with label_missing naming the broken element and exactly that label; no finding names the intact neighbour; a label that does not start its line counts as missing",
+      "setup": "G3 repo plus the intact element E-X-02, one run per label: that label's line removed from E-X-01 (labels 1, 3, 5, 7) or E-X-02 (labels 2, 4, 6); run `DC --only elements`. A second family: the label's line kept but written inside a longer line (`note Cites: ...`), for Cites, Why this one and Confirms (draft). A third family (one run per label other than Confirms): the element carries a valid `none: <reason reference>` line in place of Confirms and that label's line removed.",
+      "expect": "exit 1 with label_missing naming the broken element and exactly that label; no finding names the intact neighbour; a label that does not start its line counts as missing; with a valid none line in place of Confirms, each other removed label still gives label_missing naming it, and none names `Confirms (draft):`",
       "checks": [
         {
           "oracle": "finding",
@@ -5799,6 +5799,150 @@
               ]
             }
           ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34d valid none, no Confirms label",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": "label_missing",
+            "names": [
+              "E-X-01",
+              "Confirms (draft)"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "label_missing: E-X-01, Confirms (draft)"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-01",
+                  "Confirms (draft)"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-01, Confirms (draft)"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-01",
+                  "Confirms (draft)"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-01",
+                          "detail": "label_missing: E-X-01, Confirms (draft)"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-01",
+                  "Confirms (draft)"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": "label_missing",
+                "names": [
+                  "E-X-01",
+                  "Confirms (draft)"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": "label_missing: E-X-02, Confirms (draft)"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "label_missing",
+              "names": [
+                "E-X-01",
+                "Confirms (draft)"
+              ]
+            },
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "unrelated_finding: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "label_missing",
+              "names": [
+                "E-X-01",
+                "Confirms (draft)"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -6225,8 +6369,8 @@
       ]
     },
     "34f": {
-      "setup": "G3 repo with the lines `### D-X-01 · t`, `### CFL-01 · t`, `### CON-ann-01` appended after the element block; a second repo with a label-less `#### E-X-02 · t` block in docs/design/other.md, and its twin with the same block in the design doc.",
-      "expect": "exit 0 and no finding names D-X-01, CFL-01, CON-ann-01 or the other file's E-X-02; the twin reads label_missing naming E-X-02",
+      "setup": "G3 repo with the lines `### D-X-01 · t`, `### CFL-01 · t`, `### CON-ann-01` appended after the element block; a second repo with a label-less `#### E-X-02 · t` block in docs/design/other.md, and its twin with the same block in the design doc. A third repo: the same fenced `#### E-X-03 · t` block (a line of three backticks before and after it), then a real label-less `#### E-X-02 · t` block after the closing fence.",
+      "expect": "exit 0 and no finding names D-X-01, CFL-01, CON-ann-01 or the other file's E-X-02; the twin reads label_missing naming E-X-02; after the closed fence the real E-X-02 reads label_missing, and no finding names E-X-03",
       "checks": [
         {
           "oracle": "exit_is",
@@ -7071,6 +7215,422 @@
               ]
             }
           ]
+        },
+        {
+          "oracle": "finding",
+          "use": "34f real element after the closed fence",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "label_missing",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-X-02",
+                  "detail": "label_missing: E-X-02"
+                }
+              ],
+              "notes": []
+            },
+            "find": "label_missing",
+            "names": [
+              "E-X-02"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-01",
+                      "detail": "label_missing: E-X-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "label_missing: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-02",
+                      "detail": "unrelated_finding: E-X-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-029",
+                      "detail": "label_missing: E-X-029"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "label_missing",
+                "names": [
+                  "E-X-02"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "label_missing",
+              "names": [
+                "E-X-02"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "E-X-02",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "label_missing",
+              "names": [
+                "E-X-02"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-02",
+                    "detail": "label_missing: E-X-02"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "label_missing",
+              "names": [
+                "E-X-02"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "34f fenced block after the closed fence",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "E-X-03"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-X-03",
+                      "detail": "label_missing: E-X-03"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-03"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "label_missing",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "label_missing: E-X-03"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "E-X-03"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "label_missing",
+                          "file": "docs/design/acme-design.md",
+                          "id": "E-X-03",
+                          "detail": "label_missing: E-X-03"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": null,
+                "names": [
+                  "E-X-03"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": null,
+                "names": [
+                  "E-X-03"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "label_missing",
+                    "file": "docs/design/acme-design.md",
+                    "id": "E-X-01",
+                    "detail": "label_missing: E-X-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "E-X-03"
+              ]
+            }
+          ]
         }
       ]
     }
@@ -7166,6 +7726,27 @@
       "fault": "an Open decision raises decision_unknown instead of decision_open",
       "rows": [
         "34c"
+      ]
+    },
+    {
+      "id": "M34-13",
+      "fault": "a valid `none:` line excuses every label_missing of the element, not only `Confirms (draft):`",
+      "rows": [
+        "34d"
+      ]
+    },
+    {
+      "id": "M34-14",
+      "fault": "a valid `none:` line leaves label_missing naming `Confirms (draft):` raised",
+      "rows": [
+        "34d"
+      ]
+    },
+    {
+      "id": "M34-15",
+      "fault": "a code fence never closes: every heading after the opening fence line reads as inside the fence, so a real element after a closed fence is skipped",
+      "rows": [
+        "34f"
       ]
     }
   ],

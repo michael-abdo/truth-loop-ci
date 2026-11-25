@@ -1678,8 +1678,8 @@
       ]
     },
     "37d": {
-      "setup": "An open CFL-01 (S-05 a pinned session): agree from open; send; agree with one cite; agree with a session as the second cite; agree with S-02 and S-03. Then two more copies: one moved to owner-decided, one agreed already; agree again on each; a for-review twin of each agrees.",
-      "expect": "four refusal triples, then stakeholders-agreed with no owner-decided word; a refusal triple for an agree from owner-decided and from stakeholders-agreed, and the for-review twin passes",
+      "setup": "An open CFL-01 (S-05 a pinned session): agree from open; send; agree with one cite; agree with a session as the second cite; agree with S-02 and S-03. Then two more copies: one moved to owner-decided, one agreed already; agree again on each; a for-review twin of each agrees. A copy at for-review with two ranges of one transcript as the cites (S-02#L5-6 with S-02#L7-8, then S-03#L5-6 with S-03#L7-8); the for-review twin with one range of S-02 and one of S-03.",
+      "expect": "four refusal triples, then stakeholders-agreed with no owner-decided word; a refusal triple for an agree from owner-decided and from stakeholders-agreed, and the for-review twin passes; two ranges of one transcript give the refusal triple and leave for-review (a source counts once)",
       "checks": [
         {
           "oracle": "refusal",
@@ -3140,6 +3140,579 @@
               }
             }
           ]
+        },
+        {
+          "oracle": "refusal",
+          "use": "37d two ranges of one transcript",
+          "good": {
+            "res": {
+              "code": 1,
+              "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+              "err": ""
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            }
+          },
+          "bad": [
+            {
+              "why": "exit 0: the bad input went through",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 0, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 2 with empty stdout: a usage error, not a refusal",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: x\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says ok true",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says exit 0",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 0, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout is not JSON",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "refused\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds two lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": false}\n{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds one object spread over several lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\n \"ok\": false,\n \"exit\": 1\n}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout lacks the closing newline",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"ok\": false, \"exit\": 1}",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 2 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal wrote a new file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "docs/design/rounds/acme-r01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/rounds"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal changed a file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal made a folder",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/review"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no snapshots given",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "37d two ranges stay for-review",
+          "good": {
+            "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n",
+            "word": [
+              "for-review"
+            ],
+            "absent_word": [
+              "stakeholders-agreed"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the two ranges of one transcript moved the status to stakeholders-agreed",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: stakeholders-agreed\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "the status went back to open",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: open\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "for-review stays and stakeholders-agreed sits on a line of its own",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n- status: stakeholders-agreed\n",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "### CFL-01 · t\n- kind: value\n- entries: VAL-ann-01 (ann), VAL-bob-01 (bob)\n- protects VAL-ann-01: qzhvkmwtrb\n- protects VAL-bob-01: plxdnfgcyo\n- status: for-review\n"
+              }
+            }
+          ]
         }
       ]
     },
@@ -3280,8 +3853,8 @@
       ]
     },
     "37f": {
-      "setup": "An open CFL-01; on a copy the status word open replaced by hand with each of for-review, owner-decided, stakeholders-agreed; run `DC --only register`; twin: a real `conflict act --act value-wins`.",
-      "expect": "the hand-edited copies exit 1 with status_no_act naming CFL-01; the twin exits 0 with none",
+      "setup": "An open CFL-01; on a copy the status word open replaced by hand with each of for-review, owner-decided, stakeholders-agreed; run `DC --only register`; twin: a real `conflict act --act value-wins`. A fourth family: the real `for-review` CFL-01 with its status word replaced by hand with `resolved` or `agreed`; twin: the unedited `for-review` block. A fifth family: the real `for-review` CFL-01 with a hand-set `stakeholders-agreed` status whose agreed line holds two ranges of one transcript (S-02 twice, S-03 twice, or one range twice). A sixth family: for each of for-review and owner-decided, the real act and reason with the cite line `S-05#L1-2` (ann's session), and the real owner cite S-01 as the twin.",
+      "expect": "the hand-edited copies exit 1 with status_no_act naming CFL-01; the twin exits 0 with none; the `resolved` and `agreed` copies exit 1 with a finding naming CFL-01 (code not fixed); the unedited for-review twin exits 0; the hand-set agreed copies with one transcript exit 1 with status_no_act naming CFL-01; the another-session copies exit 1 with status_no_act naming CFL-01; the S-01 twins exit 0",
       "checks": [
         {
           "oracle": "finding",
@@ -3791,6 +4364,1152 @@
               ]
             }
           ]
+        },
+        {
+          "oracle": "finding",
+          "use": "37f word resolved",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "status_unknown",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "status_unknown: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "status_unknown: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "status_unknown: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_unknown",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "status_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "status_unknown: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "finding",
+          "use": "37f word agreed",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "status_unknown",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "status_unknown: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": null,
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "status_unknown: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_unknown: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_unknown",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "status_unknown: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": null,
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_unknown",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "status_unknown",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "status_unknown: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": null,
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "finding",
+          "use": "37f two ranges of one transcript",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "status_no_act",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "status_no_act: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "status_no_act",
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "status_no_act: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "unrelated_finding: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "status_no_act: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "status_no_act: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "finding",
+          "use": "37f another handle's session",
+          "good": {
+            "code": 1,
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "status_no_act",
+                  "file": "docs/design/acme-design.md",
+                  "id": "CFL-01",
+                  "detail": "status_no_act: CFL-01"
+                }
+              ],
+              "notes": []
+            },
+            "find": "status_no_act",
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "a broken input reads clean: exit 0 and no finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "exit 1 with no finding at all",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding naming the wrong ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-02",
+                      "detail": "status_no_act: CFL-02"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer lists the finding",
+              "input": {
+                "code": 0,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says ok true next to the finding",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": true,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 0 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 0,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the Answer says exit 2 while the process exits 1",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 2,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "code": 1,
+                "answer": null,
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "a finding of another code names the same ids",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "unrelated_finding",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "unrelated_finding: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names longer ids that only start with the wanted ones",
+              "input": {
+                "code": 1,
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-019",
+                      "detail": "status_no_act: CFL-019"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "CFL-01",
+                    "id": "",
+                    "detail": ""
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "code": 1,
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "x"
+                  },
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "status_no_act: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -4266,6 +5985,901 @@
           ]
         }
       ]
+    },
+    "37h": {
+      "setup": "An open CFL-01 moved to for-review by the real `conflict act --act send` (a reason and --cite S-01#L7-8); `DC --only register` reads clean. Then a second owner act on it, four runs: value-wins, new-intent, park, send, each with a reason and the owner's cite.",
+      "expect": "each run gives the refusal triple (files unchanged), or exits 0, and then `DC --only register` exits 0 with no status_no_act naming CFL-01 and the block's status lines hold the status that act sets (owner-decided for the first three, for-review for send) and no other status word; a refusal and one status line both conform",
+      "checks": [
+        {
+          "oracle": "refusal",
+          "use": "37h second act refused",
+          "good": {
+            "res": {
+              "code": 1,
+              "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+              "err": ""
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              },
+              "dirs": [
+                ".truth",
+                ".truth/design-cos",
+                "docs",
+                "docs/design"
+              ]
+            }
+          },
+          "bad": [
+            {
+              "why": "exit 0: the bad input went through",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 0, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 2 with empty stdout: a usage error, not a refusal",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "usage: x\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says ok true",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": true}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "exit 1 but the Answer says exit 0",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 0, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout is not JSON",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "refused\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds two lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"exit\": 1, \"ok\": false}\n{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout holds one object spread over several lines",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\n \"ok\": false,\n \"exit\": 1\n}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "stdout lacks the closing newline",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"ok\": false, \"exit\": 1}",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 0 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the process exits 2 while the Answer says exit 1",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "{\"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal wrote a new file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "docs/design/rounds/acme-r01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/rounds"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal changed a file",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "the refusal made a folder",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design"
+                  ]
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    ".truth/design-cos/acme-people.md": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "dirs": [
+                    ".truth",
+                    ".truth/design-cos",
+                    "docs",
+                    "docs/design",
+                    "docs/design/review"
+                  ]
+                }
+              }
+            },
+            {
+              "why": "no snapshots given",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"error\": \"refused\", \"exit\": 1, \"ok\": false}\n",
+                  "err": ""
+                }
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "37h second act accepted",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "no_finding",
+          "use": "37h no status_no_act after the second act",
+          "good": {
+            "answer": {
+              "ok": true,
+              "exit": 0,
+              "findings": [],
+              "notes": []
+            },
+            "find": "status_no_act",
+            "names": [
+              "CFL-01"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the Answer holds the finding",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "CFL-01",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding names the ids in its detail only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "status_no_act",
+                      "file": "docs/design/acme-design.md",
+                      "id": "-",
+                      "detail": "status_no_act: CFL-01"
+                    }
+                  ],
+                  "notes": []
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "the finding sits in a nested group of the Answer",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "groups": {
+                    "elements": {
+                      "findings": [
+                        {
+                          "code": "status_no_act",
+                          "file": "docs/design/acme-design.md",
+                          "id": "CFL-01",
+                          "detail": "status_no_act: CFL-01"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "find": "status_no_act",
+                "names": [
+                  "CFL-01"
+                ]
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "status_no_act",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-02",
+                    "detail": "status_no_act: CFL-02"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            },
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "unrelated_finding",
+                    "file": "docs/design/acme-design.md",
+                    "id": "CFL-01",
+                    "detail": "unrelated_finding: CFL-01"
+                  }
+                ],
+                "notes": []
+              },
+              "find": "status_no_act",
+              "names": [
+                "CFL-01"
+              ]
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "37h register exit after the second act",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "37h status line holds owner-decided",
+          "good": {
+            "text": "status: owner-decided",
+            "word": [
+              "owner-decided"
+            ],
+            "absent_word": [
+              "open",
+              "for-review",
+              "stakeholders-agreed"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the status line of the old act stays next to the new one",
+              "input": {
+                "text": "status: for-review\nstatus: owner-decided",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "open",
+                  "for-review",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "the status stayed open",
+              "input": {
+                "text": "status: open",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "open",
+                  "for-review",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "the status moved to stakeholders-agreed",
+              "input": {
+                "text": "status: stakeholders-agreed",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "open",
+                  "for-review",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "open",
+                  "for-review",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "word": [
+                  "owner-decided"
+                ],
+                "absent_word": [
+                  "open",
+                  "for-review",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "status: owner-decided"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "has_text",
+          "use": "37h status line holds for-review",
+          "good": {
+            "text": "status: for-review",
+            "word": [
+              "for-review"
+            ],
+            "absent_word": [
+              "open",
+              "owner-decided",
+              "stakeholders-agreed"
+            ]
+          },
+          "bad": [
+            {
+              "why": "the status line of the old act stays next to the new one",
+              "input": {
+                "text": "status: owner-decided\nstatus: for-review",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "open",
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "the status stayed open",
+              "input": {
+                "text": "status: open",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "open",
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "the status moved to stakeholders-agreed",
+              "input": {
+                "text": "status: stakeholders-agreed",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "open",
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no text at all",
+              "input": {
+                "text": null,
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "open",
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "an empty text",
+              "input": {
+                "text": "",
+                "word": [
+                  "for-review"
+                ],
+                "absent_word": [
+                  "open",
+                  "owner-decided",
+                  "stakeholders-agreed"
+                ]
+              }
+            },
+            {
+              "why": "no condition to check",
+              "input": {
+                "text": "status: for-review"
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "mutants": [
@@ -4409,6 +7023,35 @@
       "fault": "the second entry id sits nowhere in the block",
       "rows": [
         "37a"
+      ]
+    },
+    {
+      "id": "M37-22",
+      "fault": "DC register reads any status word as clean (a status outside the four, such as `resolved` or `agreed`, raises nothing)",
+      "rows": [
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-23",
+      "fault": "agree and the register count cites, not distinct transcripts: two ranges of one transcript pass for two people",
+      "rows": [
+        "37d",
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-24",
+      "fault": "the owner's session check is skipped: a cite that names another handle's session counts as the owner's",
+      "rows": [
+        "37f"
+      ]
+    },
+    {
+      "id": "M37-25",
+      "fault": "a second owner act writes its status after the old status line and keeps the old line",
+      "rows": [
+        "37h"
       ]
     }
   ]
