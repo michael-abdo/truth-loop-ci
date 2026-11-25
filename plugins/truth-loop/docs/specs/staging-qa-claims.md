@@ -2,7 +2,7 @@
 
 > source: staging-qa-spec.md sha256:75e1c92d362a68995f7e2b711d869740f344efc5da36123c18887d394e98d746
 > source: ../design/staging-qa-design.md sha256:b2fa86ad5ae4fa937125e5d2fb7f02a48fa524cd7e589feefff65e56122928d1
-> source: ../inspections/staging-qa-spec-inspection.md sha256:830a9c406b84eeb1eda74b119219890fac964d1cdb736a1aa1e972109baa14a7
+> source: ../inspections/staging-qa-spec-inspection.md sha256:2eb0cc73e6063cfd21a4e8d5288f84ff6ce2a6ca7b746a46a9153338523ed836
 > source: ../inspections/staging-qa-design-inspection.md sha256:596338e2f885ade82359c21a6e8073102ff7443395d8bc2ad384d271cde75337
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
 > source: ../../skills/pipeline/scripts/ledger.py sha256:d5dee7bd2832221545b7805d89aa8faafca46e6cc5607605e9ce5f28426ab985

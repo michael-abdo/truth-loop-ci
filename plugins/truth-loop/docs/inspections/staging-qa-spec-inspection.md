@@ -49,3 +49,18 @@ Order note: `record` refusals run in the order written, `list_hash` and `staging
   file alone, so the list bytes need no ledger read (default: compute them without the ledger).
 Not verified: no Pass/fail line was run; the workflow JS was not read; `dashboard.py` chip output was checked
 against the design only.
+
+## Round 4 (revision 4, commit d9553ba): pass
+- Change: the R-STAGE-33 Pass/fail line names one exception to "the existing workflow tests pass unchanged".
+- The inspector reports: `spec_check.py` exit 0, 33 requirements, 0 findings; no other line of the spec or design
+  contradicts the new clause (E-STAGE-10's byte list does not name `meta.phases`).
+- Scratch run of 11 test files, four titles added and the dashboard test's old body put back: 119 red before, 120 red
+  after. Only `test_c_dash_51_meta_gains_exactly_one_entry_at_index_2` counts `meta.phases` entries; 45i turned green;
+  45j and the sample-workflow 45 test turned red from the restored old body, not from the titles.
+- Non-blocking: (1) the revision note called open question 16 "signed"; the signed design's item 16 covers the driver
+  timeout only, and the `meta.phases` sentence stands as the spec's own revision 2 default, with no owner signature;
+  (2) "retires" reads stale: the tree has held the retired body since c461a68, and 45j pins it; (3) the dashboard spec
+  has its own item 16; (4) the Scope line of C-STAGE-45 sat badly beside the new clause.
+- After the inspection, bbcf725 corrected (1) and (3) in the revision note (spec line 22 only; no requirement or
+  Pass/fail text changed, so no new inspection) and (4) in the claims. (2) stays as written.
+Not verified: the full skills suite; that the qa build turns the shared reds green; the claims beyond 45i and 45j.
