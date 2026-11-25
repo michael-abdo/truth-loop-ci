@@ -1793,6 +1793,21 @@ def blank(x):
     return not isinstance(x, str) or not x.strip()
 
 
+QA_STAGE_WORDS = (("inspect", "inspection"), ("check", "checks"), ("stag", "staging"), ("mike", "owner"), ("owner", "owner"))
+QA_STAGE_ORDER = ["checks", "inspection", "owner", "staging"]  # the four stages, each once, sorted
+
+
+def qa_stage(title):
+    """The qa stage a title names: the stage of the first prefix in QA_STAGE_WORDS, in that order, that starts one of the
+    title's words; None when no word starts with a prefix. The prefixes come from the design's stage ids (qa-checks,
+    qa-checks-inspection, staging, mike-test), so a junk title names no stage."""
+    words = re.findall(r"[a-z]+", str(title).lower())
+    for prefix, stage in QA_STAGE_WORDS:
+        if any(w.startswith(prefix) for w in words):
+            return stage
+    return None
+
+
 def J45i(X, final=True):
     p = Pr()
     base, now = X["base"], X["now"]
@@ -1814,6 +1829,8 @@ def J45i(X, final=True):
             p.ok(isinstance(e, dict) and not blank(e.get(f)), "45i: added phase %d has a blank or missing %s: %s" % (i, f, clip(e)))
     titles = [e.get("title") for e in ents if isinstance(e, dict)]
     p.ok(len(titles) == len(ents) and len(set(titles)) == len(titles), "45i: the titles of meta.phases do not differ from one another: %s" % clip(titles))
+    named = [qa_stage(e.get("title")) for e in ents[7:] if isinstance(e, dict)]
+    p.ok(sorted(map(str, named)) == QA_STAGE_ORDER, "45i: the four added titles do not name the four qa stages once each (checks, inspection, owner, staging): %s" % clip(titles))
     p.ok(now.get("same") is True, "45i: a second evaluation of the meta literal gives another value")
     return p.p
 
@@ -1825,6 +1842,8 @@ WORKFLOW_TESTS = ("test_gate_phase_workflow.py", "test_gate_phase_r4_workflow.py
 # the one retirement of the claims' section 5: this file may differ from its base bytes inside this one function only
 RETIRE_FILE = "test_build_dashboard_workflow.py"
 RETIRE_FUNC = "test_c_dash_51_meta_gains_exactly_one_entry_at_index_2"
+# sha256 of the body HEAD holds for RETIRE_FUNC (the lines of its span, joined by newlines): a builder may not edit the retirement
+RETIRED_BODY_SHA256 = "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5"
 
 
 def func_span(lines, name):
@@ -1846,12 +1865,15 @@ def func_span(lines, name):
 
 
 def retire_obs(base_bytes, now_bytes):
-    """What the one-function exception needs: whether the function stands in both texts and every changed line (base side and
-    working side) that lies outside it. `outside` holds one short text per changed block outside the function."""
+    """What the one-function exception needs: whether the function stands in both texts, the sha256 of its body in the working
+    text (`body_sha`, None when it does not stand), and every changed line (base side and working side) that lies outside it.
+    `outside` holds one short text per changed block outside the function."""
     import difflib
     a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
     sa, sb = func_span(a, RETIRE_FUNC), func_span(b, RETIRE_FUNC)
-    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": []}
+    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": [], "body_sha": None}
+    if sb is not None:
+        out["body_sha"] = K.sha("\n".join(b[sb[0]:sb[1] + 1]))
     if sa is None or sb is None:
         return out
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
@@ -1904,9 +1926,11 @@ def J45j(X, final=True):
             ret = X.get("retire") if n == RETIRE_FILE else None
             if ret is None:
                 p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
-            else:  # the one retirement: a difference inside `RETIRE_FUNC` alone is allowed
+            else:  # the one retirement: a difference inside `RETIRE_FUNC` alone is allowed, and only in the body HEAD holds
                 if not (ret["found_base"] and ret["found_now"]):
                     p.p.append("45j: %s differs from the base commit's and the retired function %s does not stand in both texts" % (n, RETIRE_FUNC))
+                elif ret["body_sha"] != RETIRED_BODY_SHA256:
+                    p.p.append("45j: the retired function %s in %s differs from the body HEAD holds (sha256 %s, pinned %s): a builder may not edit it" % (RETIRE_FUNC, n, str(ret["body_sha"])[:12], RETIRED_BODY_SHA256[:12]))
                 for o in ret["outside"][:3]:
                     p.p.append("45j: %s differs from the base commit's outside the retired function %s: %s" % (n, RETIRE_FUNC, o))
     st = X["static"]
@@ -2033,6 +2057,13 @@ SAMPLE_OPS = [
 ]
 ALL_ROWS_45 = tuple("45" + c for c in "abcdefghijk")
 REC_ROWS = ("45a", "45b", "45c", "45d", "45e", "45f", "45g", "45h")
+# the four qa titles with no stage word: only 45i reads red
+JUNK_QA_META = (
+    "    { title: 'Alpha', detail: 'only with the qa arg: the checks file lint, recorded as one row' },\n"
+    "    { title: 'Beta', detail: 'only with the qa arg: a different-model reader inspects the checks file' },\n"
+    "    { title: 'Gamma', detail: 'only with the qa arg: the staging run recorded as one row' },\n"
+    "    { title: 'Delta', detail: 'only with the qa arg: the owner picks, then the second ring' },\n"
+)
 # name -> (ops on the sample, rows that must read red). Measured on the sample: a row that stops before the Dashboard match
 # phase never reaches an added block, so two mutants leave 45b, 45e and 45f green.
 PW_MUTANTS = {
@@ -2047,6 +2078,8 @@ PW_MUTANTS = {
     "qa_relay_before_guard": ([["insert_before", "if (HAS_QA) {", "await relay('qa-probe', 'true')"]], ("45a", "45c", "45d", "45g", "45h")),
     "meta_phases_from_args": ([["replace", META_CLOSE, "  ].concat(args && args.qa ? [{ title: 'Extra', detail: 'x' }] : []),\n}\n\n// ---- inputs"]], ("45i",)),
     "meta_without_new_titles": ([["replace", QA_META_ENTRIES, ""]], ("45i",)),
+    "junk_qa_titles": ([["replace", QA_META_ENTRIES, JUNK_QA_META]], ("45i",)),
+    "two_qa_titles_one_stage": ([["replace", "{ title: 'QA checks inspection', detail:", "{ title: 'QA checks again', detail:"]], ("45i",)),
     "base_title_edited": ([["replace", "{ title: 'Spec inspection', detail:", "{ title: 'Spec inspections', detail:"]], ("45i",)),
     # the claim says any of the seven: the last base entry, the one a three-entry reading would miss
     "base_title_edited_last": ([["replace", "{ title: 'Codebase', detail:", "{ title: 'Codebase run', detail:"]], ("45i",)),
@@ -2845,7 +2878,8 @@ MUT45 = ["owner_list null added to returned", "one word added to the spec-inspec
          "meta.phases built from args", "meta.phases without the four titles", "a base title edited",
          "unguarded added line with no qa text", "one existing test file edited",
          "a line of test_build_dashboard_workflow.py outside the retired function edited",
-         "the retired function removed from test_build_dashboard_workflow.py"]
+         "the retired function removed from test_build_dashboard_workflow.py", "junk QA titles", "two QA titles name one stage",
+         "the retired function's body edited in test_build_dashboard_workflow.py"]
 STEP45 = (("spec", "Spec", "model-c"), ("spec-inspection", "Spec inspection", "opus"), ("dashboard-probe", "Dashboard match", "model-c"),
           ("dashboard-answer", "Dashboard match", "model-c"), ("dashboard-read", "Dashboard match", "opus"))
 W45 = {"a": (None, 5), "b": ("spec", 1), "c": (None, 3), "d": (None, 5), "e": ("spec", 1), "f": ("spec-inspection", 4), "g": ("dashboard-match", 5)}
@@ -3005,6 +3039,12 @@ def r45i():
     def dup(n):
         n["phases"][9] = dict(n["phases"][9], title="Codebase")
 
+    def junk_titles(n):
+        n["phases"][7:] = [dict(e, title=t) for e, t in zip(n["phases"][7:], ("Alpha", "Beta", "Gamma", "Delta"))]
+
+    def two_one_stage(n):
+        n["phases"][8] = dict(n["phases"][8], title="QA checks again")
+
     return row("45i", {"base": copy.deepcopy(BASE_META), "now": {"phases": BASE_META + NEW_META, "same": True}}, [
         ("meta.phases built from args", "did not evaluate in an empty context", lambda X: X.update(now={"error": "ReferenceError: args is not defined"})),
         ("meta.phases without the four titles", "holds 7 entries", now(lambda n: n.update(phases=list(BASE_META)))),
@@ -3013,6 +3053,8 @@ def r45i():
         ("a base title edited", "base phase 5 detail differs", now(redetail_mid)),
         ("added phase with a blank detail", "blank or missing detail", now(blank_detail)),
         ("added title repeating another", "do not differ", now(dup)),
+        ("junk QA titles", "do not name the four qa stages once each", now(junk_titles)),
+        ("two QA titles name one stage", "do not name the four qa stages once each", now(two_one_stage)),
         ("meta literal giving another value on the second read", "second evaluation", now(lambda n: n.update(same=False))),
     ])
 
@@ -3034,9 +3076,13 @@ def r45j():
     def static(k, v):
         return lambda X: X["static"].update({k: v})
 
-    def retired_only(X):  # the allowed difference: the retirement inside its one function
+    def retired_only(X):  # the allowed difference: the retirement inside its one function, with the body HEAD holds
         X["now"][RETIRE_FILE] = K.sha("the retired body")
-        X["retire"] = {"found_base": True, "found_now": True, "outside": []}
+        X["retire"] = {"found_base": True, "found_now": True, "outside": [], "body_sha": RETIRED_BODY_SHA256}
+
+    def body_edit(X):  # the same function with its body changed: the pin reads it as a difference the exception does not allow
+        retired_only(X)
+        X["retire"]["body_sha"] = K.sha("the body with its assert gutted")
 
     def outside(X):
         retired_only(X)
@@ -3065,6 +3111,7 @@ def r45j():
         ("syntax error in PW", "node --check does not pass", static("node", False)),
         ("a line of test_build_dashboard_workflow.py outside the retired function edited", "outside the retired function", outside),
         ("the retired function removed from test_build_dashboard_workflow.py", "does not stand in both texts", func_gone),
+        ("the retired function's body edited in test_build_dashboard_workflow.py", "differs from the body HEAD holds", body_edit),
         ("one existing test file edited", "differs from the base commit's", file_edited_no_retire),
     ])
     good["bad"] = bad["bad"]
@@ -3319,6 +3366,8 @@ MUTANT_WHY = {
     "qa_relay_before_guard": "PW makes",
     "meta_phases_from_args": "did not evaluate in an empty context",
     "meta_without_new_titles": "holds 7 entries",
+    "junk_qa_titles": "do not name the four qa stages once each",
+    "two_qa_titles_one_stage": "do not name the four qa stages once each",
     "base_title_edited": "base phase 1 title differs",
     "base_title_edited_last": "base phase 6 title differs",
     "base_detail_edited_middle": "base phase 5 detail differs",
