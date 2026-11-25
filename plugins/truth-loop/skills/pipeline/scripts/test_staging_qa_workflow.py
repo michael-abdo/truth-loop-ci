@@ -821,6 +821,11 @@ V37_EDITS = {
                         ("if (typeof p !== 'string' || !p.trim()) badQa(", "p = String(p); if (!p.trim()) badQa("),
                         ("!['A', 'B', 'C'].includes(Q.tier)", "!['A', 'B', 'C'].includes(String(Q.tier))")],
     "tier-without-case": ("!['A', 'B', 'C'].includes(Q.tier)", "!['A', 'B', 'C'].includes(String(Q.tier).toUpperCase())"),
+    "checks-refuses-qa-report": ("for (const f of [A.spec, ...A.design, REPORT])",
+                                 "for (const f of [A.spec, ...A.design, REPORT, `docs/inspections/${A.slug}-qa-checks-inspection.md`])"),
+    "config-equals-input": ("if ('config' in Q) rel('config', Q.config)",
+                            "if ('config' in Q) { const c = rel('config', Q.config); for (const f of [A.spec, ...A.design, REPORT]) "
+                            "if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('config names an input or a report') }"),
     "typeerror-throw": ("throw new Error(`pipeline: qa: ${why}`)", "throw new TypeError(`pipeline: qa: ${why}`)"),
     "no-prefix": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error(`pipeline: ${why}`)"),
     "blank-reason": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error('pipeline: qa: ')"),
@@ -851,6 +856,7 @@ DS_REL = K.World.DS
 
 
 # the same file as SP, DS and the spec inspection report, written with a `.` or a `..` segment (PW collapses both)
+SPEC_REPORT_REL = "docs/inspections/acme-spec-inspection.md"
 ALIAS37 = ("./" + SP_REL, "docs/qa/../specs/acme-spec.md", "./" + DS_REL, "./docs/inspections/acme-spec-inspection.md")
 
 
@@ -863,6 +869,10 @@ NULLISH37_PATH = ("37c:checks=null", "37d:config=null")
 NULLISH37_TIER = ("37e:tier=null",)
 # the row whose upper-case commit a case-blind regex would take
 UPPER37 = "37b:commit=" + json.dumps("ABCDEF1")
+# the good rows whose `config` names SP or the spec inspection report (the SP-equality refusal covers `checks` only), and
+# the good row whose `checks` names the qa-checks inspection report (the Formal refuses the spec inspection report only)
+CONFIG_INPUT37 = ("37f:config-names-sp", "37f:config-names-spec-report")
+QA_REPORT37 = "37f:checks-names-qa-report"
 
 
 def _rows37():
@@ -887,6 +897,9 @@ def _rows37():
     rows.append(("37f:all-four-keys-defaults", "f", {"commit": COMMIT, "checks": "docs/qa/acme-checks.toml", "config": ".truth/qa.toml", "tier": "A"}))
     rows.append(("37f:all-four-keys-custom", "f", {"commit": COMMIT, "checks": "qa-files/acme-checks.toml", "config": "conf/stage.toml", "tier": "B"}))
     rows.append(("37f:truth-in-a-file-name", "f", {"commit": COMMIT, "checks": "docs/qa/acme.truth-checks.toml"}))
+    rows.append(("37f:config-names-sp", "f", {"commit": COMMIT, "config": SP_REL}))
+    rows.append(("37f:config-names-spec-report", "f", {"commit": COMMIT, "config": SPEC_REPORT_REL}))
+    rows.append(("37f:checks-names-qa-report", "f", {"commit": COMMIT, "checks": QR_REL}))
     rows.append(("37g:control", "g", {"commit": COMMIT}))
     return rows
 
@@ -998,11 +1011,17 @@ def mut37(group, rid, qa, first):
     if rid == "37f:truth-in-a-file-name":
         m.append(("includes-dot-truth", {"threw": True, "deliberate": True, "message": PREFIX37 + " checks lies under .truth/",
                                          "reason": "checks lies under .truth/", "calls": 0, "phase_calls": 0, "ret_null": True}))
+    if rid in CONFIG_INPUT37:
+        m.append(("config-equals-input", {"threw": True, "deliberate": True, "message": PREFIX37 + " config names an input or a report",
+                                          "reason": "config names an input or a report", "calls": 0, "phase_calls": 0, "ret_null": True}))
+    if rid == QA_REPORT37:
+        m.append(("checks-refuses-qa-report", {"threw": True, "deliberate": True, "message": PREFIX37 + " checks names an input or a report",
+                                               "reason": "checks names an input or a report", "calls": 0, "phase_calls": 0, "ret_null": True}))
     return m
 
 
 MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "case-blind-commit",
-             "equal-without-collapse", "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec",
+             "checks-refuses-qa-report", "config-equals-input", "equal-without-collapse", "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec",
              "no-prefix", "nullish-default-path", "nullish-default-tier", "other-exact-text", "path-before-collapse",
              "regex-unanchored", "string-coercion", "throws-on-everything", "tier-without-case", "truthy-test",
              "typeerror-throw", "typeof-object"]
@@ -1088,7 +1107,8 @@ def test_c_stage_37e_an_unknown_key_or_a_tier_outside_a_b_c_throws(tmp_path):
 
 def test_c_stage_37f_a_well_formed_qa_passes_validation_and_the_run_starts(tmp_path):
     """@claim C-STAGE-37 row 37f: commit alone, a 40-digit commit, the four keys at their defaults, the four keys at
-    custom paths with tier B, and a check file with `.truth` inside its name: no throw and at least one call."""
+    custom paths with tier B, a check file with `.truth` inside its name, `config` naming SP or the spec inspection report,
+    and `checks` naming the qa-checks inspection report: no throw and at least one call."""
     reds = run_rows37(tmp_path, "c37f", group_rows37("f"))
     assert not reds, "37f: %d of %d rows read red\n%s" % (len(reds), len(group_rows37("f")), show_reds(reds))
 
@@ -1119,6 +1139,8 @@ HIT37 = {
     "regex-unanchored": (["37b:commit=" + json.dumps(v) for v in (" abcdef1", "abcdef1\n", C41, "zz1234567zz")], ("threw",)),
     "bound-low-4": (["37b:commit=" + json.dumps("abcdef")], ("threw",)),
     "case-blind-commit": ([UPPER37], ("threw",)),
+    "checks-refuses-qa-report": ([QA_REPORT37], ("threw",)),
+    "config-equals-input": (list(CONFIG_INPUT37), ("threw",)),
     "nullish-default-path": (list(NULLISH37_PATH), ("threw",)),
     "nullish-default-tier": (list(NULLISH37_TIER), ("threw",)),
     "bound-high-64": (["37b:commit=" + json.dumps(C41)], ("threw",)),

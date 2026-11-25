@@ -16,7 +16,8 @@
   "bare existence test of the check file",
   "count of [[ tables instead of [[check]] tables",
   "existence test on the default path while qa.checks names another",
-  "lint-red file read as no file"
+  "lint-red file read as no file",
+  "substring test for [[check]] instead of a header scan"
  ],
  "rows": [
   {
@@ -11388,6 +11389,1561 @@
     }
    ],
    "name": "44h"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "tier ignored, every tier acts as A",
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": "python3 -I @S@/gate_phase.py --repo @REPO@ --slug acme --stage qa-checks --input @REPO@/docs/qa/acme-checks.toml --input @REPO@/docs/specs/acme-spec.md -- python3 -I @S@/qa_check.py --repo @REPO@ --slug acme --ring 0",
+          "exit": 0,
+          "kind": "relay",
+          "marks": [],
+          "model": null,
+          "relay": true
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 1,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": 3,
+           "skipped": false,
+           "status": "fail"
+          }
+         ],
+         "stopped_at": "qa-checks"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa lint: spec_moved QA-ACME-01",
+           "id": 3,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014"
+            },
+            {
+             "path": "@REPO@/docs/specs/acme-spec.md",
+             "sha256": "0d128a5fa8894cfdcf1447e4ef0f4315e27a4fefcd2b7590287377eaf35abb91"
+            }
+           ],
+           "lines": [
+            "spec_moved QA-ACME-01"
+           ],
+           "model": null,
+           "status": "fail"
+          }
+         ],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": "python3 -I @S@/gate_phase.py --repo @REPO@ --slug acme --stage qa-checks --input @REPO@/docs/qa/acme-checks.toml --input @REPO@/docs/specs/acme-spec.md -- python3 -I @S@/qa_check.py --repo @REPO@ --slug acme --ring 0",
+          "exit": 0,
+          "kind": "relay",
+          "marks": [],
+          "model": null,
+          "relay": true
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 1,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": 3,
+           "skipped": false,
+           "status": "fail"
+          }
+         ],
+         "stopped_at": "qa-checks"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa lint: spec_moved QA-ACME-01",
+           "id": 3,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014"
+            },
+            {
+             "path": "@REPO@/docs/specs/acme-spec.md",
+             "sha256": "0d128a5fa8894cfdcf1447e4ef0f4315e27a4fefcd2b7590287377eaf35abb91"
+            }
+           ],
+           "lines": [
+            "spec_moved QA-ACME-01"
+           ],
+           "model": null,
+           "status": "fail"
+          }
+         ],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     },
+     "why": "entry order"
+    },
+    {
+     "mutant": "substring test for [[check]] instead of a header scan",
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": "python3 -I @S@/gate_phase.py --repo @REPO@ --slug acme --stage qa-checks --input @REPO@/docs/qa/acme-checks.toml --input @REPO@/docs/specs/acme-spec.md -- python3 -I @S@/qa_check.py --repo @REPO@ --slug acme --ring 0",
+          "exit": 0,
+          "kind": "relay",
+          "marks": [],
+          "model": null,
+          "relay": true
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 1,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": 3,
+           "skipped": false,
+           "status": "fail"
+          }
+         ],
+         "stopped_at": "qa-checks"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa lint: spec_moved QA-ACME-01",
+           "id": 3,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014"
+            },
+            {
+             "path": "@REPO@/docs/specs/acme-spec.md",
+             "sha256": "0d128a5fa8894cfdcf1447e4ef0f4315e27a4fefcd2b7590287377eaf35abb91"
+            }
+           ],
+           "lines": [
+            "spec_moved QA-ACME-01"
+           ],
+           "model": null,
+           "status": "fail"
+          }
+         ],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": "python3 -I @S@/gate_phase.py --repo @REPO@ --slug acme --stage qa-checks --input @REPO@/docs/qa/acme-checks.toml --input @REPO@/docs/specs/acme-spec.md -- python3 -I @S@/qa_check.py --repo @REPO@ --slug acme --ring 0",
+          "exit": 0,
+          "kind": "relay",
+          "marks": [],
+          "model": null,
+          "relay": true
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 1,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": 3,
+           "skipped": false,
+           "status": "fail"
+          }
+         ],
+         "stopped_at": "qa-checks"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa lint: spec_moved QA-ACME-01",
+           "id": 3,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014"
+            },
+            {
+             "path": "@REPO@/docs/specs/acme-spec.md",
+             "sha256": "0d128a5fa8894cfdcf1447e4ef0f4315e27a4fefcd2b7590287377eaf35abb91"
+            }
+           ],
+           "lines": [
+            "spec_moved QA-ACME-01"
+           ],
+           "model": null,
+           "status": "fail"
+          }
+         ],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     },
+     "why": "entry order"
+    },
+    {
+     "mutant": "agent step made for a not_run phase",
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": null,
+          "exit": null,
+          "kind": "qa-inspector",
+          "marks": [
+           "-qa-checks-inspection.md"
+          ],
+          "model": null,
+          "relay": false
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [
+         {
+          "answer": false,
+          "cmd": null,
+          "exit": null,
+          "kind": "qa-inspector",
+          "marks": [
+           "-qa-checks-inspection.md"
+          ],
+          "model": null,
+          "relay": false
+         }
+        ],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     },
+     "why": "qa inspector, build-read and driver steps"
+    },
+    {
+     "mutant": "row written for a not_run phase",
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 1
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05",
+           "id": 5,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+            },
+            {
+             "path": "@REPO@/.truth/qa/acme/build.json",
+             "sha256": "77f18e4791c1f19b2afe5b331daeeb4be94a17bfae2370f1c4b03a043f42c558"
+            },
+            {
+             "path": "@REPO@/.truth/qa/acme/staging/results.json",
+             "sha256": "2207bd21e551d412d435190edbe56d9f8eaad5056af5981e8519cc039830c973"
+            }
+           ],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ]
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 1
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": [
+          {
+           "checker": "qa_check.py",
+           "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05",
+           "id": 5,
+           "inputs": [
+            {
+             "path": "@REPO@/docs/qa/acme-checks.toml",
+             "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+            },
+            {
+             "path": "@REPO@/.truth/qa/acme/build.json",
+             "sha256": "77f18e4791c1f19b2afe5b331daeeb4be94a17bfae2370f1c4b03a043f42c558"
+            },
+            {
+             "path": "@REPO@/.truth/qa/acme/staging/results.json",
+             "sha256": "2207bd21e551d412d435190edbe56d9f8eaad5056af5981e8519cc039830c973"
+            }
+           ],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ]
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     },
+     "why": "rows written for the four stages"
+    },
+    {
+     "mutant": "stopped_at of a not_run run set to one of the four",
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": "staging"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": "staging"
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     },
+     "why": "stopped_at"
+    }
+   ],
+   "exp": {
+    "claim": "C-STAGE-44",
+    "row": "44i"
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": [
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       },
+       {
+        "S": "@S@",
+        "calls": [],
+        "delta": {
+         "dashboard-match": 0,
+         "mike-test": 0,
+         "qa-checks": 0,
+         "qa-checks-inspection": 0,
+         "spec": 1,
+         "spec-inspection": 1,
+         "staging": 0
+        },
+        "files": {
+         "bj": null,
+         "cf": "8ed08e2794b8dad67f556d967c34eb134b0bbcb72719b38f86685be60aea1014",
+         "mt": null,
+         "rj_ids": null
+        },
+        "mt": null,
+        "problems": [],
+        "repo": "@REPO@",
+        "returned": {
+         "phases": [
+          {
+           "error": null,
+           "phase": "spec",
+           "row_id": 1,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "spec-inspection",
+           "row_id": 2,
+           "skipped": false,
+           "status": "pass"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "qa-checks-inspection",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "dashboard-match",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "staging",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          },
+          {
+           "error": null,
+           "phase": "mike-test",
+           "row_id": null,
+           "skipped": false,
+           "status": "not_run"
+          }
+         ],
+         "stopped_at": null
+        },
+        "rows": {
+         "dashboard-match": [],
+         "mike-test": [],
+         "qa-checks": [],
+         "qa-checks-inspection": [],
+         "spec": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec ok",
+           "id": 1,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "spec-inspection": [
+          {
+           "checker": "spec_check.py",
+           "first": "spec inspection ok",
+           "id": 2,
+           "inputs": [],
+           "lines": [],
+           "model": null,
+           "status": "pass"
+          }
+         ],
+         "staging": []
+        },
+        "threw": null,
+        "threw_name": null
+       }
+      ],
+      "x": {
+       "O": {
+        "dashboard-match": {
+         "error": null,
+         "phase": "dashboard-match",
+         "skipped": false,
+         "status": "not_run"
+        },
+        "spec": {
+         "error": null,
+         "phase": "spec",
+         "skipped": false,
+         "status": "pass"
+        },
+        "spec-inspection": {
+         "error": null,
+         "phase": "spec-inspection",
+         "skipped": false,
+         "status": "pass"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "name": "44i"
   }
  ]
 }
