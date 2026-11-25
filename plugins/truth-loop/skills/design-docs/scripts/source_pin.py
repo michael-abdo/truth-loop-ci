@@ -359,7 +359,10 @@ def main(argv):
     repo = flags["--repo"]
     if not os.path.isdir(repo):
         raise Usage("--repo is not an existing directory")
-    cfg = load_config(repo)
+    try:
+        cfg = load_config(repo)
+    except Usage as e:
+        raise Usage("design-docs.toml: " + one_line(e))
     index_path = os.path.join(repo, cfg["sources_dir"], "index.jsonl")
     lines, raw = read_index(index_path)
     if cmd == "next-id":

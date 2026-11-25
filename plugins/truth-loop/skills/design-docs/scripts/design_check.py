@@ -980,7 +980,7 @@ def python3_path():
 def gate_sources(repo, cfg, slug):
     repo = os.path.abspath(repo)  # the driver runs with cwd=repo, so a relative path would resolve twice
     if not cfg["ledger"]:
-        raise Usage("--gate needs ledger = true in the config")
+        raise Usage("design-docs.toml: --gate needs ledger = true in the config")
     inputs = direct_files(repo, "docs/design", ".md")
     irel = index_rel(cfg)
     if os.path.isfile(os.path.join(repo, irel)):
@@ -1022,7 +1022,10 @@ def main(argv):
     if not os.path.isdir(repo):
         raise Usage("--repo is not an existing directory")
     slug = flags["--slug"]
-    cfg = load_config(repo)
+    try:
+        cfg = load_config(repo)
+    except Usage as e:
+        raise Usage("design-docs.toml: " + one_line(e))
     if mode in ("signoff", "handoff", "handoff-dashboard"):
         raise Usage("--" + mode + (" --check" if "--check" in flags else "") + " is not built in this release")
     if mode == "gate":
