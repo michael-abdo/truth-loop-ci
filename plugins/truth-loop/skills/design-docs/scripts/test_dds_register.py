@@ -1611,11 +1611,13 @@ ACT_LINES = {"decision confirm": "L5-6", "park": "L7-8", "concern confirm": "L7-
              "conflict act": "L7-8", "owner value confirmed": "L1-2"}
 
 
-def act_state(w):
+def act_state(w, g0=True):
     """G2 with the pins S-05 (session:ann-01) and S-06 (session:owner-01), the dimension gate forced on, and the
     four targets of the six owner acts: an Open D-X-02 on CON-ann-01, CON-ann-02 in no decision, an unconfirmed
-    CON-ADV-01 and an open CFL-01 between VAL-ann-01 and VAL-bob-01."""
-    w.g0().g1(extra_sessions=("session:ann-01", "session:owner-01")).g2(check=False)
+    CON-ADV-01 and an open CFL-01 between VAL-ann-01 and VAL-bob-01. g0=False: the caller built G0 already."""
+    if g0:
+        w.g0()
+    w.g1(extra_sessions=("session:ann-01", "session:owner-01")).g2(check=False)
     w.must("CO", "dim", "require")
     w.must("CO", *dec_add("X", "u", "every " + w.nw(3), ["CON-ann-01"]))
     w.concern("ann", "VAL-ann-01", "S-02#L7-8")
@@ -1678,12 +1680,37 @@ def test_c_dds_30b_another_handles_session_is_refused_for_every_act(w):
     run_every_act(w)
 
 
+def session_alias_transcript(w):
+    """act_state in a repo whose [roots] also maps an alias named `session` (to the notes folder), plus one more
+    pin: a transcript whose locator reads `session:own-01`, the owner's session locator spelled through that
+    alias, then `DC --only sources` again so the intake gate covers it. Returns the new pin's id (S-07)."""
+    w.g0()
+    cfg = w.R / ".truth" / "design-docs.toml"
+    text = cfg.read_text(encoding="utf-8")
+    assert '[roots]\n' in text, "the config holds no [roots] table"
+    cfg.write_text(text.replace('[roots]\n', '[roots]\nsession = "notes"\n', 1), encoding="utf-8")
+    act_state(w, g0=False)
+    data = w.nonce_file().encode()
+    (w.R / "notes" / "own-01").write_bytes(data)
+    sid = w.pin("transcript", "session:own-01", "txt", data, "m1")
+    assert sid == "S-07", "the transcript pin got %s, not S-07" % sid
+    w.must("DC", "--only", "sources")
+    return sid
+
+
 def test_c_dds_30c_a_transcript_is_refused_for_every_act(w):
     """@claim C-DDS-30 -- 30c: each of the six acts with a cite to the transcript S-02 gives the refusal triple;
-    twin: the same six acts at S-01 exit 0."""
+    twin: the same six acts at S-01 exit 0. Second leg, in its own repo: [roots] maps an alias named `session`, and
+    S-07 pins a transcript whose locator reads `session:own-01`; the predicate asks for a session source, so each of
+    the six acts at S-07 gives the refusal triple too, and the twin at S-01 exits 0. A check that reads only the
+    locator's handle passes this transcript and fails here."""
     act_state(w)
     refuse_every_act(w, "S-02")
     run_every_act(w)
+    alias = W(w.tmp / "session-alias")
+    sid = session_alias_transcript(alias)
+    refuse_every_act(alias, sid)
+    run_every_act(alias)
 
 
 def test_c_dds_30d_a_system_source_is_refused_for_every_act(w):
