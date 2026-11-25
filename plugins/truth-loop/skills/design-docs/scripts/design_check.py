@@ -198,7 +198,7 @@ def load_config(repo):
                 raise Usage("config: stakeholder " + k + " must be a string")
         signs = s.get("signs", [])
         if signs != "all":
-            if not isinstance(signs, list) or not all(isinstance(x, str) and (x == "all" or ELEMENT_RE.fullmatch(x)) for x in signs):
+            if not isinstance(signs, list) or not all(isinstance(x, str) and ELEMENT_RE.fullmatch(x) for x in signs):
                 raise Usage("config: stakeholder signs must be all or a list of element ids")
         cfg["stakeholders"].append({"handle": s["handle"], "signs": signs})
     real_repo = os.path.realpath(repo)
@@ -528,19 +528,25 @@ def valid_waiver(repo, slug, text):
     return valid_reference(repo, slug, text[len("waived: "):])
 
 
-def element_blocks(text):
+def element_blocks(text, dups=None):
     """{id: lines} of the element blocks of a design doc: a heading `#### E-…-NN · ` outside a code fence, up to the
     line before the next h1 to h4 heading outside a code fence. Lines inside a code fence (and the fence lines) are
-    left out of the returned lines, so fenced text never reads as one of the element's labels."""
+    left out of the returned lines, so fenced text never reads as one of the element's labels. A fence opens with
+    ``` or ~~~ and closes with the same mark. The first block of an id is kept; a later block of the same id is
+    appended to `dups` when that list is given."""
     lines = text.split("\n")
     fenced = []
-    inside = False
+    mark = None
     for ln in lines:
-        if ln.lstrip().startswith("```"):
+        stripped = ln.lstrip()
+        if mark is None and (stripped.startswith("```") or stripped.startswith("~~~")):
+            mark = stripped[:3]
             fenced.append(True)  # the fence line itself never counts
-            inside = not inside
+        elif mark is not None and stripped.startswith(mark):
+            mark = None
+            fenced.append(True)
         else:
-            fenced.append(inside)
+            fenced.append(mark is not None)
     out = {}
     heading = re.compile(r"^#{1,4}\s")
     for i, ln in enumerate(lines):
@@ -551,7 +557,11 @@ def element_blocks(text):
                 if not fenced[j] and heading.match(lines[j]):
                     end = j
                     break
-            out.setdefault(m.group(1), [lines[k] for k in range(i, end) if not fenced[k]])
+            if m.group(1) in out:
+                if dups is not None and m.group(1) not in dups:
+                    dups.append(m.group(1))
+            else:
+                out[m.group(1)] = [lines[k] for k in range(i, end) if not fenced[k]]
     return out
 
 
@@ -636,26 +646,92 @@ def check_register(repo, cfg, slug):
 
     # the conflict entries (R-DDS-23, R-DDS-24): an open entry blocks ready; a moved status needs the owner's act
     cfl_rel = "docs/decisions/" + slug + "-conflicts.md"
-    conflicts = md_blocks(strict(cfl_rel), re.compile(r"^### (CFL-\d{2,})(?:\s|$)"), 3)
+    cfl_text = strict(cfl_rel)
+    conflicts = md_blocks(cfl_text, re.compile(r"^### (CFL-\d{2,})(?:\s|$)"), 3)
+    src = {}
+    try:
+        for o in read_index(os.path.join(repo, index_rel(cfg))):
+            src.setdefault(o["id"], o)
+    except Usage:
+        src = {}  # an unreadable source index shows in the sources group; here no cite resolves
+    owner = cfg["owner"]
     for ident, lines in conflicts.items():
+        # fail closed: one status line, and one line of each label the act leaves
+        labels = {}
+        for ln in lines:
+            for lab in ("status", "act", "reason", "cite", "agreed"):
+                if ln.startswith(lab + ":"):
+                    labels[lab] = labels.get(lab, 0) + 1
         status = line_value(lines, "status")
-        if status == "open":
+        if labels.get("status", 0) == 1 and status == "open":
             add(findings, cfl_rel, ident, "conflict_open", "the conflict entry has status open")
             continue
         want = {"for-review": ("send",), "owner-decided": ("value-wins", "new-intent", "park"),
                 "stakeholders-agreed": ("send",)}.get(status)
-        if want is None:
-            continue
-        act = line_value(lines, "act")
-        cite = line_value(lines, "cite") or ""
-        ok = (act in want and valid_reference(repo, slug, line_value(lines, "reason") or "")
-              and CITE_RE.fullmatch(cite) is not None)
+        ok = want is not None and all(n == 1 for n in labels.values())
+        if ok:
+            ok = (line_value(lines, "act") in want
+                  and valid_reference(repo, slug, line_value(lines, "reason") or ""))
+        if ok:
+            # the owner's act cites the owner's own session
+            cm = CITE_RE.fullmatch(line_value(lines, "cite") or "")
+            line = src.get(cm.group(1)) if cm else None
+            ok = (line is not None and line.get("kind") == "session"
+                  and re.fullmatch(r"session:" + re.escape(owner) + r"-\d{2,}", str(line.get("locator", ""))) is not None)
         if ok and status == "stakeholders-agreed":
-            agreed = CITE_RE.findall(line_value(lines, "agreed") or "")
-            ok = len(set(a[0] + "#" + a[1] + "-" + a[2] for a in agreed)) >= 2
+            # one transcript source for each named person, and two sources at least
+            sids = []
+            for a in CITE_RE.findall(line_value(lines, "agreed") or ""):
+                if a[0] not in sids:
+                    sids.append(a[0])
+            ok = all(src.get(s, {}).get("kind") == "transcript" for s in sids)
+            people = []
+            for ln in lines:
+                pm = re.match(r"^(\S+) \(([^)]*)\) protects:", ln)
+                if pm and pm.group(2) not in ("", "-", "adv", owner) and pm.group(2) not in people:
+                    people.append(pm.group(2))
+            if ok:
+                ok = len(sids) >= max(2, len(people))
+            if ok:
+                ties = {}
+                for s in sids:
+                    who = set()
+                    for o in index:
+                        cm = CITE_RE.match(o["cite"]) if isinstance(o.get("cite"), str) else None
+                        if cm and cm.group(1) == s and isinstance(o.get("handle"), str) and o["handle"] not in ("", "adv"):
+                            who.add(o["handle"])
+                    loc = src[s].get("locator")
+                    if isinstance(loc, str) and ":" in loc:
+                        who.add(os.path.basename(loc.split(":", 1)[1]).split(".")[0])
+                    ties[s] = who
+                owner_of = {}
+
+                def take(p, seen):
+                    for s, who in ties.items():
+                        if p in who and s not in seen:
+                            seen.add(s)
+                            if s not in owner_of or take(owner_of[s], seen):
+                                owner_of[s] = p
+                                return True
+                    return False
+
+                ok = all(take(p, set()) for p in people)
         if not ok:
             add(findings, cfl_rel, ident, "status_no_act",
-                "the status " + status + " has no owner act with a reason and a cite behind it")
+                "the status " + str(status) + " has no owner act with a reason and a cite behind it")
+
+    # the pairs a conflict-reader call listed (R-DDS-24): each needs a CFL entry that names both ids
+    named = [set(re.findall(r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+", line_value(lines, "entries") or ""))
+             for lines in conflicts.values()]
+    readers = md_blocks(cfl_text, re.compile(r"^### (RDR-\d{2,}-\d{2,})(?:\s|$)"), 3)
+    for lines in readers.values():
+        for ln in lines:
+            if ln.startswith("pair:"):
+                pair = ln.split(":", 1)[1].strip()
+                ids = [x.strip() for x in pair.split(",")]
+                if not any(all(i in n for i in ids) for n in named):
+                    add(findings, cfl_rel, pair, "conflict_missing",
+                        "the conflict reader listed this pair and no conflict entry names both ids")
 
     open_decisions = set(i for i, lines in decisions.items() if "Open" in lines)
     # only the element blocks of docs/design/<slug>-design.md count (C-DDS-34's element rule)
@@ -731,7 +807,7 @@ NOT_ASKED_RE = re.compile(r"not asked: (\S+) (.+)")
 
 def signs_element(stakeholder, eid):
     signs = stakeholder.get("signs")
-    return signs == "all" or (isinstance(signs, list) and ("all" in signs or eid in signs))
+    return signs == "all" or (isinstance(signs, list) and eid in signs)
 
 
 def check_elements(repo, cfg, slug):
@@ -745,7 +821,8 @@ def check_elements(repo, cfg, slug):
     def add(ident, code, detail):
         findings.append({"file": design_rel, "id": ident, "code": code, "detail": detail})
 
-    elements = element_blocks(text_of(repo, design_rel))
+    dups = []
+    elements = element_blocks(text_of(repo, design_rel), dups)
     if not elements:
         add("design", "no_elements", "the design doc holds no element block")
         return findings, [], []
@@ -755,9 +832,18 @@ def check_elements(repo, cfg, slug):
         if isinstance(o.get("id"), str) and o["id"] not in by_id:
             by_id[o["id"]] = o
     known = [cfg["owner"]] + [s["handle"] for s in cfg["stakeholders"]]
+    for eid in dups:
+        add(eid, "element_duplicate", "the design doc holds two element blocks with this id")
     for eid in sorted(elements):
         lines = elements[eid]
+        none_ok = False
+        for ln in lines:
+            if ln.startswith("none: ") and valid_reference(repo, slug, ln[len("none: "):]):
+                none_ok = True
         for label in ELEMENT_LABELS:
+            # a valid `none:` line takes the place of the Confirms (draft) line (R-DDS-22)
+            if label == "Confirms (draft)" and none_ok:
+                continue
             if line_value(lines, label) is None:
                 add(eid, "label_missing", "no line of the block starts with " + label + ":")
         cites = line_value(lines, "Cites")
@@ -785,20 +871,17 @@ def check_elements(repo, cfg, slug):
             if isinstance(h, str) and h != "adv" and h not in people:
                 people.append(h)
         excused = set()
-        none_ok = False
         for ln in lines:
             m = NOT_ASKED_RE.fullmatch(ln)
             if m and valid_reference(repo, slug, m.group(2)):
                 excused.add(m.group(1))
-            if ln.startswith("none: ") and valid_reference(repo, slug, ln[len("none: "):]):
-                none_ok = True
         confirms = line_value(lines, "Confirms (draft)")
         handles = []
         if confirms is None:
             if not none_ok:
                 add(eid, "confirms_missing", "the block holds no Confirms (draft) line and no valid none line")
         else:
-            handles = [h for h in re.split(r"[,\s]+", confirms) if h]
+            handles = [h.strip() for h in confirms.split(",") if h.strip()]
             for h in dict.fromkeys(handles):
                 if h not in known:
                     add(eid, "confirms_handle_unknown", "the Confirms line names " + h + ", a handle the config does not hold")

@@ -77,7 +77,7 @@ SPECS = {
     ("conflict", "add"): (("--kind", "--entries", "--protects", "--title"), (), (), ()),
     ("conflict", "act"): (("--id", "--act"), ("--reason-text", "--cite"), (), ()),
     ("conflict", "agree"): (("--id",), (), ("--cite",), ()),
-    ("conflict", "reader-result"): ((), ("--call",), ("--pair",), ()),
+    ("conflict", "reader-result"): (("--call",), (), ("--pair",), ()),
 }
 CLOSED = {
     ("value", "add", "--status"): ("proposed", "confirmed"),
@@ -176,8 +176,8 @@ def parse_argv(argv):
     for f in INT_FLAGS:
         if f in flags and not INT_RE.fullmatch(flags[f]):
             raise Usage(f + " must be a whole number")
-    if cmd == ("conflict", "reader-result"):
-        raise Usage("conflict reader-result is not built in this release")
+    if cmd == ("conflict", "reader-result") and "--pair" not in flags:
+        raise Usage("conflict reader-result needs --pair")
     return cmd, flags
 
 
@@ -274,7 +274,7 @@ def load_config(repo):
                 raise Usage("config: stakeholder " + k + " must be a string")
         signs = s.get("signs", [])
         if signs != "all":
-            if not isinstance(signs, list) or not all(isinstance(x, str) and (x == "all" or ELEMENT_RE.fullmatch(x)) for x in signs):
+            if not isinstance(signs, list) or not all(isinstance(x, str) and ELEMENT_RE.fullmatch(x) for x in signs):
                 raise Usage("config: stakeholder signs must be all or a list of element ids")
         cfg["stakeholders"].append({"handle": s["handle"], "signs": signs})
     real_repo = os.path.realpath(repo)
@@ -398,21 +398,28 @@ def sources_fingerprint(repo, cfg):
     return sha_bytes(("\n".join(lines)).encode("utf-8"))
 
 
-def gate_open(repo, cfg, slug):
+def stored_sources_fingerprint(repo, slug):
+    """The fingerprint of an ok sources group in the stored result file, or None when the file is absent, unreadable,
+    of another schema, or holds no ok sources group."""
     raw = read_bytes(os.path.join(repo, ".truth", "design-checks", slug + ".json"))
     if raw is None:
-        return False
+        return None
     try:
         obj = json.loads(raw.decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        return False
+        return None
     if not isinstance(obj, dict) or obj.get("schema") != RESULT_SCHEMA or not isinstance(obj.get("groups"), dict):
-        return False
+        return None
     g = obj["groups"].get("sources")
     if not (isinstance(g, dict) and g.get("ok") is True and isinstance(g.get("fingerprint"), str)
             and HEX64_RE.fullmatch(g["fingerprint"])):
-        return False
-    return g["fingerprint"] == sources_fingerprint(repo, cfg)
+        return None
+    return g["fingerprint"]
+
+
+def gate_open(repo, cfg, slug):
+    stored = stored_sources_fingerprint(repo, slug)
+    return stored is not None and stored == sources_fingerprint(repo, cfg)
 
 
 # ---------------------------------------------------------------- paths
@@ -1050,6 +1057,53 @@ def do_conflict_act(ctx, flags):
     return {"ok": True, "exit": 0, "id": ident}
 
 
+PERSON_LINE_RE = re.compile(r"^(\S+) \(([^)]*)\) protects:")
+
+
+def named_people(ctx, blk):
+    """The distinct stakeholder handles a conflict block names on its `ID (handle) protects:` lines. The owner
+    agrees through the owner's own session act, so the owner is not counted; `-` and `adv` name nobody."""
+    out = []
+    for ln in blk:
+        m = PERSON_LINE_RE.match(ln)
+        if m:
+            h = m.group(2)
+            if h not in ("", "-", "adv") and h != ctx.cfg["owner"] and h not in out:
+                out.append(h)
+    return out
+
+
+def transcript_people(ctx, sid, objs):
+    """The handles a transcript source belongs to: a register entry of that handle cites it, or the file name in
+    its locator is that handle (`notes:ann.txt`)."""
+    out = set()
+    for o in objs:
+        m = CITE_ARG_RE.match(o.get("cite", "")) if isinstance(o.get("cite"), str) else None
+        h = o.get("handle")
+        if m and m.group(1) == sid and isinstance(h, str) and h not in ("", "adv"):
+            out.add(h)
+    loc = ctx.src.get(sid, {}).get("locator")
+    if isinstance(loc, str) and ":" in loc:
+        out.add(os.path.basename(loc.split(":", 1)[1]).split(".")[0])
+    return out
+
+
+def people_matched(people, ties):
+    """True when every person can take a different source that is tied to them (a matching, by augmenting paths)."""
+    owner_of = {}
+
+    def take(p, seen):
+        for s, who in ties.items():
+            if p in who and s not in seen:
+                seen.add(s)
+                if s not in owner_of or take(owner_of[s], seen):
+                    owner_of[s] = p
+                    return True
+        return False
+
+    return all(take(p, set()) for p in people)
+
+
 def do_conflict_agree(ctx, flags):
     ident = flags["--id"]
     cites = flags.get("--cite", [])
@@ -1058,10 +1112,19 @@ def do_conflict_agree(ctx, flags):
     blk = lines[b[1]:b[2]]
     if label_value(blk, "status") != "for-review":
         raise Refuse("bad_status", "the conflict is not for review", ident)
-    if len(set(cites)) < 2:
-        raise Refuse("cites_missing", "agreement needs two different cites", ident)
+    sids = []
     for c in cites:
-        transcript_cite(ctx, c)
+        line = transcript_cite(ctx, c)
+        if line["id"] not in sids:
+            sids.append(line["id"])
+    people = named_people(ctx, blk)
+    if len(sids) < max(2, len(people)):
+        raise Refuse("cites_missing", "agreement needs one transcript source for each named person, and two at least",
+                     ident)
+    _raws, objs = ctx.index() if ctx.opened() else ([], [])
+    ties = {s: transcript_people(ctx, s, objs) for s in sids}
+    if not people_matched(people, ties):
+        raise Refuse("cites_person", "each named person needs a transcript of their own among the cites", ident)
     new = []
     for ln in blk:
         if ln.startswith("status:"):
@@ -1069,6 +1132,58 @@ def do_conflict_agree(ctx, flags):
         else:
             new.append(ln)
     ctx.put("conflicts", set_block(text, b[1], b[2], new))
+    return {"ok": True, "exit": 0, "id": ident}
+
+
+def do_conflict_reader_result(ctx, flags):
+    """Record the pairs a conflict-reader call listed (R-DDS-24). The call must stand in its round file with role
+    conflict-reader and a model other than the drafter's; each pair names two distinct entries of this register."""
+    call = flags["--call"]
+    m = CALL_RE.fullmatch(call)
+    if not m:
+        raise Refuse("bad_call", "a call reads R:I")
+    r, i = int(m.group(1)), int(m.group(2))
+    rel = "docs/design/rounds/%s-r%02d.json" % (ctx.slug, r)
+    raw = read_bytes(os.path.join(ctx.repo, rel))
+    if raw is None:
+        raise Refuse("call_unknown", "the call names no round file")
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        raise Refuse("call_unknown", "the round file is unreadable")
+    calls = obj.get("calls") if isinstance(obj, dict) else None
+    if not isinstance(calls, list) or i < 1 or i > len(calls) or not isinstance(calls[i - 1], dict):
+        raise Refuse("call_unknown", "the call is not in the round file")
+    entry = calls[i - 1]
+    if entry.get("role") != "conflict-reader":
+        raise Refuse("call_role", "the call is not a conflict-reader call")
+    model = entry.get("model")
+    if not isinstance(model, str) or model == obj.get("drafter_model"):
+        raise Refuse("call_model", "the conflict reader is the drafter's model")
+    if not ctx.opened():
+        raise Refuse("not_open", "the register is not open")
+    _raws, objs = ctx.index()
+    known = set(o["id"] for o in objs)
+    known.update(b[0] for b in decision_blocks(ctx.text("decisions")))
+    known.update(ctx.src)
+    pairs = []
+    for p in flags["--pair"]:
+        ids = p.split(",")
+        if len(ids) != 2 or ids[0] == "" or ids[1] == "" or ids[0] == ids[1]:
+            raise Refuse("bad_pair", "a pair reads ID,ID with two different ids")
+        for e in ids:
+            if e not in known:
+                raise Refuse("unknown_entry", "a listed id is not an entry of this register", e)
+        if p not in pairs:
+            pairs.append(p)
+    ident = "RDR-%02d-%02d" % (r, i)
+    block = ["### " + ident, "call: %d:%d" % (r, i)] + ["pair: " + p for p in pairs]
+    text = ctx.text("conflicts")
+    got = find_block(text, ident)
+    if got is None:
+        ctx.put("conflicts", append_block(text, "# Conflicts for " + ctx.slug, block))
+    else:
+        ctx.put("conflicts", set_block(text, got[0], got[1], block + [""]))
     return {"ok": True, "exit": 0, "id": ident}
 
 
@@ -1154,6 +1269,7 @@ HANDLERS = {
     ("conflict", "add"): do_conflict_add,
     ("conflict", "act"): do_conflict_act,
     ("conflict", "agree"): do_conflict_agree,
+    ("conflict", "reader-result"): do_conflict_reader_result,
 }
 
 
@@ -1170,8 +1286,13 @@ def label_scan(writes):
 
 def missing_cite_refusal(repo, cfg, slug, cmd, flags):
     """A conflict act or agree whose cite names an indexed source with no captured file is a refusal (exit 1,
-    source_not_here), even though the deleted file also closed the step gate (R-DDS-23). None otherwise."""
+    source_not_here), even though the deleted file also closed the step gate (R-DDS-23). None otherwise.
+    This beats the step gate only for a repo that had a finished intake: a stored result with an ok sources group
+    must exist (a fresh clone, or a result that never held an ok sources group, stays at the exit-2 intake message),
+    and the cited file's absence is what the refusal reports."""
     if cmd not in (("conflict", "act"), ("conflict", "agree")):
+        return None
+    if stored_sources_fingerprint(repo, slug) is None:
         return None
     cites = flags.get("--cite")
     cites = [cites] if isinstance(cites, str) else list(cites or [])
