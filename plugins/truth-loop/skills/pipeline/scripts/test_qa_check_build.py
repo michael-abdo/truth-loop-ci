@@ -151,7 +151,11 @@ def _qc_with(w, flag, extra_env, args):
 
 
 def act_r17a(w, *args):
-    """B1 four times with BJ deleted before each, at least 1.1 s apart, another zone and seed each time."""
+    """B1 four times with BJ deleted before each, at least 1.1 s apart; each run gets another zone.
+
+    The two -s runs take seeds 0 and 1. The two -I runs ignore PYTHONHASHSEED (-I implies -E), so the
+    seed varies only on the -s runs.
+    """
     runs = []
     for k, (flag, env) in enumerate(SEEDED):
         if k:
@@ -577,7 +581,7 @@ def _c16():
                    "read-name-unchecked", "schema-version-unchecked", "missing-key-defaulted",
                    "wrong-type-accepted", "missing-table-defaulted", "parse-error-traceback",
                    "unknown-environment-as-bad-config", "timeout-ignored", "pc-reads-cfg",
-                   "rewrites-pipeline-toml", "default-path-read-despite-flag"], rows)
+                   "rewrites-pipeline-toml", "default-path-read-despite-flag", "bj-written-before-check"], rows)
 
 
 SCEN["C-STAGE-16"] = _c16()

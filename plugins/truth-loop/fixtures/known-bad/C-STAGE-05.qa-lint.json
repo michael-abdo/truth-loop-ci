@@ -6,7 +6,8 @@
   "selector-detected-on-hash-only",
   "value-allowed-on-visible",
   "missing-value-allowed-on-equals",
-  "as-names-unchecked-against-read"
+  "as-names-unchecked-against-read",
+  "value-allowed-on-absent"
  ],
  "rows": [
   {
@@ -1015,6 +1016,98 @@
        "replace",
        "expect = {kind = \"equals\", read = \"total\", value = \"120.00\"}",
        "expect = {kind = \"equals\", read = \"nope\", value = \"120.00\"}",
+       "QA-ACME-01"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "value-allowed-on-absent",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nbad_expect QA-ACME-01\n",
+      "out_bytes": 56,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1x\nbad_expect QA-ACME-01\n",
+      "out_bytes": 57,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nbad_expect QA-ACME-01\nbad_check QA-ACME-99\n",
+      "out_bytes": 77,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_exact": [
+     "bad_expect QA-ACME-01"
+    ],
+    "first": "qa: lint fail checks=3 findings=1"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nbad_expect QA-ACME-01\n",
+      "out_bytes": 56,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "05f-absent-value",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "expect = {kind = \"equals\", read = \"total\", value = \"120.00\"}",
+       "expect = {kind = \"absent\", read = \"total\", value = \"x\"}",
        "QA-ACME-01"
       ]
      ]

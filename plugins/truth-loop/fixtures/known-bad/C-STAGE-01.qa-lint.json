@@ -12,7 +12,9 @@
   "slug-dollar-anchor",
   "slug-letters-only",
   "check-file-read-then-ignored",
-  "config-ignored"
+  "config-ignored",
+  "creates-the-repo-folder",
+  "missing-check-file-read-as-default"
  ],
  "rows": [
   {
