@@ -364,7 +364,7 @@ def check_sources(repo, cfg):
     """Findings, notes and rows of the sources group (R-DDS-08, R-DDS-10)."""
     irel = index_rel(cfg)
     lines = read_index(os.path.join(repo, irel))
-    findings, notes = set(), set()
+    findings, notes = set(), []
     first, seen_twice = {}, set()
     superseded = set()
     for o in lines:
@@ -428,8 +428,8 @@ def check_sources(repo, cfg):
                 if counts[sid] is not None and b > counts[sid]:
                     findings.add((rel, sid, "range_past_end", "the cited line range runs past the captured file"))
             if sid in superseded:
-                notes.add((rel, sid, "may_be_stale",
-                           "line %d cites a source that a later pin replaced" % lineno))
+                notes.append((rel, sid, "may_be_stale",
+                              "line %d cites a source that a later pin replaced" % lineno))
     to_list = lambda s: [{"file": f, "id": i, "code": c, "detail": d} for f, i, c, d in sorted(s, key=lambda t: t[:3] + (t[3],))]
     return to_list(findings), to_list(notes), rows
 
@@ -679,7 +679,7 @@ def check_register(repo, cfg, slug):
             ok = (line is not None and line.get("kind") == "session"
                   and re.fullmatch(r"session:" + re.escape(owner) + r"-\d{2,}", str(line.get("locator", ""))) is not None)
         if ok and status == "stakeholders-agreed":
-            # one transcript source for each named person, and two sources at least
+            # one transcript source for each named person, and at least one source (one per named person when people are named)
             sids = []
             for a in CITE_RE.findall(line_value(lines, "agreed") or ""):
                 if a[0] not in sids:
