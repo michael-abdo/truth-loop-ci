@@ -1410,7 +1410,7 @@ def test_34f_element_id_at_another_heading_level_is_not_an_element(mk, prefix):
     chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
 
 
-@pytest.mark.parametrize("head", ["#### E-X-02", "#### E-X-02 t", "#### E-X-02 - t", "#### E-X-02 ·t",
+@pytest.mark.parametrize("head", ["#### E-X-02", "#### E-X-02 t", pytest.param("#### E-X-02 - t", id="####-E-X-02-dash-t"), "#### E-X-02 ·t",
                                   "#### E-X-2 · t", "####E-X-02 · t"])
 def test_34f_element_heading_in_another_form_is_not_an_element(mk, head):
     """@claim C-DDS-34 — row 34f: the heading rule is `^#### E-[A-Z0-9]+-[0-9]{2,} · `; a label-less heading missing its ` · ` separator, its space after the hashes or its two-digit number is not read as an element (exit 0, no finding names it), and the exact form reads label_missing naming E-X-02."""
@@ -1426,7 +1426,8 @@ def test_34f_element_heading_in_another_form_is_not_an_element(mk, head):
     chk("finding", code=res2.code, answer=a2, find="label_missing", names=[E2])
 
 
-@pytest.mark.parametrize("ender", ["# notes", "## notes", "### notes", "#### notes"])
+@pytest.mark.parametrize("ender", ["# notes", "## notes", "### notes", "#### notes"],
+                         ids=["level-1-notes", "level-2-notes", "level-3-notes", "level-4-notes"])
 def test_34f_a_heading_of_level_1_to_4_ends_the_element_block(mk, ender):
     """@claim C-DDS-34 — row 34f: an element block ends at the next heading of level 1 to 4, so a `Confirms (draft):` line written after such a heading does not belong to E-X-01 and label_missing still names E-X-01 and the label; the same line after a level-5 heading stays in the block and reads clean."""
     r = build(mk, 3)
