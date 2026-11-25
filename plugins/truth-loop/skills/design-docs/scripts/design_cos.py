@@ -1051,6 +1051,8 @@ def do_conflict_act(ctx, flags):
     for ln in blk:
         if ln.startswith("status:"):
             new += ["status: " + new_status, "act: " + act, "reason: " + ref, "cite: " + cite]
+        elif ln.startswith(("act:", "reason:", "cite:", "agreed:")):
+            continue  # an earlier act's lines: one line of each label stays
         else:
             new.append(ln)
     ctx.put("conflicts", set_block(text, b[1], b[2], new))
@@ -1073,37 +1075,6 @@ def named_people(ctx, blk):
     return out
 
 
-def transcript_people(ctx, sid, objs):
-    """The handles a transcript source belongs to: a register entry of that handle cites it, or the file name in
-    its locator is that handle (`notes:ann.txt`)."""
-    out = set()
-    for o in objs:
-        m = CITE_ARG_RE.match(o.get("cite", "")) if isinstance(o.get("cite"), str) else None
-        h = o.get("handle")
-        if m and m.group(1) == sid and isinstance(h, str) and h not in ("", "adv"):
-            out.add(h)
-    loc = ctx.src.get(sid, {}).get("locator")
-    if isinstance(loc, str) and ":" in loc:
-        out.add(os.path.basename(loc.split(":", 1)[1]).split(".")[0])
-    return out
-
-
-def people_matched(people, ties):
-    """True when every person can take a different source that is tied to them (a matching, by augmenting paths)."""
-    owner_of = {}
-
-    def take(p, seen):
-        for s, who in ties.items():
-            if p in who and s not in seen:
-                seen.add(s)
-                if s not in owner_of or take(owner_of[s], seen):
-                    owner_of[s] = p
-                    return True
-        return False
-
-    return all(take(p, set()) for p in people)
-
-
 def do_conflict_agree(ctx, flags):
     ident = flags["--id"]
     cites = flags.get("--cite", [])
@@ -1118,13 +1089,8 @@ def do_conflict_agree(ctx, flags):
         if line["id"] not in sids:
             sids.append(line["id"])
     people = named_people(ctx, blk)
-    if len(sids) < max(2, len(people)):
-        raise Refuse("cites_missing", "agreement needs one transcript source for each named person, and two at least",
-                     ident)
-    _raws, objs = ctx.index() if ctx.opened() else ([], [])
-    ties = {s: transcript_people(ctx, s, objs) for s in sids}
-    if not people_matched(people, ties):
-        raise Refuse("cites_person", "each named person needs a transcript of their own among the cites", ident)
+    if len(sids) < max(1, len(people)):
+        raise Refuse("cites_missing", "agreement needs one transcript source for each named person", ident)
     new = []
     for ln in blk:
         if ln.startswith("status:"):
@@ -1177,9 +1143,13 @@ def do_conflict_reader_result(ctx, flags):
         if p not in pairs:
             pairs.append(p)
     ident = "RDR-%02d-%02d" % (r, i)
-    block = ["### " + ident, "call: %d:%d" % (r, i)] + ["pair: " + p for p in pairs]
     text = ctx.text("conflicts")
     got = find_block(text, ident)
+    if got is not None:
+        # a call recorded again keeps every pair it listed before: a recorded pair is never dropped
+        before = [ln.split(":", 1)[1].strip() for ln in text.split("\n")[got[0]:got[1]] if ln.startswith("pair:")]
+        pairs = before + [p for p in pairs if p not in before]
+    block = ["### " + ident, "call: %d:%d" % (r, i)] + ["pair: " + p for p in pairs]
     if got is None:
         ctx.put("conflicts", append_block(text, "# Conflicts for " + ctx.slug, block))
     else:

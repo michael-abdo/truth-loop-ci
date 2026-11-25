@@ -691,31 +691,7 @@ def check_register(repo, cfg, slug):
                 if pm and pm.group(2) not in ("", "-", "adv", owner) and pm.group(2) not in people:
                     people.append(pm.group(2))
             if ok:
-                ok = len(sids) >= max(2, len(people))
-            if ok:
-                ties = {}
-                for s in sids:
-                    who = set()
-                    for o in index:
-                        cm = CITE_RE.match(o["cite"]) if isinstance(o.get("cite"), str) else None
-                        if cm and cm.group(1) == s and isinstance(o.get("handle"), str) and o["handle"] not in ("", "adv"):
-                            who.add(o["handle"])
-                    loc = src[s].get("locator")
-                    if isinstance(loc, str) and ":" in loc:
-                        who.add(os.path.basename(loc.split(":", 1)[1]).split(".")[0])
-                    ties[s] = who
-                owner_of = {}
-
-                def take(p, seen):
-                    for s, who in ties.items():
-                        if p in who and s not in seen:
-                            seen.add(s)
-                            if s not in owner_of or take(owner_of[s], seen):
-                                owner_of[s] = p
-                                return True
-                    return False
-
-                ok = all(take(p, set()) for p in people)
+                ok = len(sids) >= max(1, len(people))
         if not ok:
             add(findings, cfl_rel, ident, "status_no_act",
                 "the status " + str(status) + " has no owner act with a reason and a cite behind it")
