@@ -9,7 +9,10 @@
 Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The only child process is the
 gate driver named by --gate. Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
 The result file .truth/design-checks/<slug>.json holds, per group, ok and a fingerprint of the bytes read.
-The sources, register and elements groups have their checks. The rounds and privacy groups read ok for now.
+Each group also stores its finding pairs [code, id], so design_round.py can read them without a second run.
+The rounds group holds change_no_cause, coverage_gap and predict_private. The privacy group re-derives the class of
+every stored call, compares the input hashes, and scans the committed files for a run of leak_words words of a private
+file; its answer carries scanned and skipped counts and a not_here note for each private file absent from the disk.
 """
 import datetime
 import fnmatch
@@ -299,22 +302,57 @@ def index_rel(cfg):
     return cfg["sources_dir"].replace("\\", "/").rstrip("/") + "/index.jsonl"
 
 
-def page_bytes(repo, cfg):
-    """The page's bytes with the data block between the markers replaced by one newline; raw when the page
-    lacks exactly one marker pair. None when the page is absent."""
-    raw = read_file(os.path.join(repo, cfg["page"]))
-    if raw is None or not os.path.isfile(os.path.join(repo, cfg["page"])):
+# >>> shared:rounds
+# One reading of the revision-round files, used by design_check.py and design_round.py alike (R-DDS-04: no sibling
+# import, so each script holds the same region). The fingerprint of a group, the block hashes of the design doc and
+# the page, and the class of one call input all come from here.
+RS_FENCE_RE = re.compile(r"^\s{0,3}(```|~~~)")
+RS_ELEMENT_RE = re.compile(r"^#### (E-[A-Z0-9]+-\d{2,}) · ")
+RS_DECISION_RE = re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)")
+RS_PEOPLE_RE = re.compile(r"^### ((?:VAL|CON)-[A-Za-z0-9]+-\d{2,})(?:\s|$)")
+RS_ANSWER_RE = re.compile(r"^### (A-r\d{2,}-\d{2,})(?:\s|$)")
+RS_CONFLICT_RE = re.compile(r"^### (CFL-\d{2,})(?:\s|$)")
+RS_SOURCE_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9-])(S-\d{2,})(?![A-Za-z0-9-])")
+RS_ATTRS = ("data-phase", "data-element", "data-ring")
+RS_MARK_BEGIN = b"<!-- build-dashboard:data:begin -->"
+RS_MARK_END = b"<!-- build-dashboard:data:end -->"
+
+
+def rs_sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def rs_read(path):
+    """The bytes of a regular file, or None."""
+    try:
+        if not os.path.isfile(path):
+            return None
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
         return None
-    if raw.count(PAGE_BEGIN) == 1 and raw.count(PAGE_END) == 1:
-        a = raw.index(PAGE_BEGIN) + len(PAGE_BEGIN)
-        b = raw.index(PAGE_END)
+
+
+def rs_text(repo, rel):
+    raw = rs_read(os.path.join(repo, rel))
+    return "" if raw is None else raw.decode("utf-8", "replace")
+
+
+def page_bytes(repo, cfg):
+    """The page's bytes with the data block between the markers replaced by one newline; raw when the page lacks
+    exactly one marker pair. None when the page is absent."""
+    raw = rs_read(os.path.join(repo, cfg["page"]))
+    if raw is None:
+        return None
+    if raw.count(RS_MARK_BEGIN) == 1 and raw.count(RS_MARK_END) == 1:
+        a = raw.index(RS_MARK_BEGIN) + len(RS_MARK_BEGIN)
+        b = raw.index(RS_MARK_END)
         if a <= b:
             return raw[:a] + b"\n" + raw[b:]
     return raw
 
 
-# ---------------------------------------------------------------- fingerprints
-def read_set(repo, cfg, group):
+def rs_read_set(repo, cfg, group):
     """The repo-relative files one group reads (the page is handled apart), sorted, each once."""
     config = [CONFIG_REL]
     index = [index_rel(cfg)]
@@ -333,23 +371,326 @@ def read_set(repo, cfg, group):
     elif group == "rounds":
         files = rounds
     else:
-        files = rounds + captured
+        files = rounds + captured + direct_files(repo, "docs/design", ".json") + tree_files(repo, "docs/design/review")
     return sorted(set(f for f in files if os.path.isfile(os.path.join(repo, f))))
 
 
-def fingerprint(repo, cfg, group):
+def rs_fingerprint(repo, cfg, group):
     lines = []
-    for rel in read_set(repo, cfg, group):
-        data = read_file(os.path.join(repo, rel))
+    for rel in rs_read_set(repo, cfg, group):
+        data = rs_read(os.path.join(repo, rel))
         if data is None:
             continue
-        lines.append(rel + " " + sha_bytes(data))
+        lines.append(rel + " " + rs_sha(data))
     if group in ("rounds", "privacy"):
         page = page_bytes(repo, cfg)
         if page is not None:
-            lines.append(cfg["page"].replace("\\", "/") + " " + sha_bytes(page))
+            lines.append(cfg["page"].replace("\\", "/") + " " + rs_sha(page))
     lines.sort()
-    return sha_bytes(("\n".join(lines)).encode("utf-8"))
+    return rs_sha(("\n".join(lines)).encode("utf-8"))
+
+
+def rs_register_parts(repo, cfg):
+    """Two hashes that split the register read set: `core` holds everything except the design docs, the conflict
+    lists and the reasons file, `design` holds the design docs. A round may start after a design doc moved when the elements group has
+    checked it since, and after a conflict list or the reasons file moved (an owner act writes both), because the
+    register tolerates open conflicts."""
+    core, design = [], []
+    for rel in rs_read_set(repo, cfg, "register"):
+        data = rs_read(os.path.join(repo, rel))
+        if data is None:
+            continue
+        line = rel + " " + rs_sha(data)
+        if rel.startswith("docs/design/"):
+            design.append(line)
+        elif not rel.endswith(("-conflicts.md", "-reasons.md")):
+            core.append(line)
+    return (rs_sha("\n".join(sorted(core)).encode("utf-8")), rs_sha("\n".join(sorted(design)).encode("utf-8")))
+
+
+def rs_result(repo, slug):
+    """The stored groups of a valid result file: {name: {ok, fingerprint, findings: [[code, id]]}}."""
+    raw = rs_read(os.path.join(repo, ".truth", "design-checks", slug + ".json"))
+    if raw is None:
+        return {}
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return {}
+    if not isinstance(obj, dict) or obj.get("schema") != RESULT_SCHEMA or not isinstance(obj.get("groups"), dict):
+        return {}
+    out = {}
+    for name, g in obj["groups"].items():
+        if (name in GROUPS and isinstance(g, dict) and isinstance(g.get("ok"), bool)
+                and isinstance(g.get("fingerprint"), str) and HEX64_RE.fullmatch(g["fingerprint"])):
+            pairs = []
+            for p in g.get("findings", []) if isinstance(g.get("findings"), list) else []:
+                if isinstance(p, list) and len(p) == 2 and all(isinstance(x, str) for x in p):
+                    pairs.append([p[0], p[1]])
+            out[name] = {"ok": g["ok"], "fingerprint": g["fingerprint"], "findings": pairs}
+            for k in ("core", "design"):
+                if isinstance(g.get(k), str) and HEX64_RE.fullmatch(g[k]):
+                    out[name][k] = g[k]
+    return out
+
+
+def rs_trim(lines):
+    out = list(lines)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def rs_block_sha(lines):
+    return rs_sha("\n".join(rs_trim(lines)).encode("utf-8"))
+
+
+def rs_md_blocks(text, ident_re, top):
+    """{id: lines} of the blocks whose heading matches ident_re; a block ends before the next heading of level
+    1 to `top`. The first block of an id wins."""
+    lines = text.split("\n")
+    out = {}
+    heading = re.compile(r"^#{1,%d}\s" % top)
+    for i, ln in enumerate(lines):
+        m = ident_re.match(ln)
+        if m and m.group(1) not in out:
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if heading.match(lines[j]):
+                    end = j
+                    break
+            out[m.group(1)] = lines[i:end]
+    return out
+
+
+def rs_infence(lines):
+    flags = []
+    inside = False
+    for ln in lines:
+        if RS_FENCE_RE.match(ln):
+            inside = not inside
+            flags.append(True)
+        else:
+            flags.append(inside)
+    return flags
+
+
+def rs_element_blocks(text):
+    """{id: lines} of the element blocks of a design doc, fence lines and fenced text kept, so the lines hash the way
+    a reader sees the block. A heading inside a fence ends nothing."""
+    lines = text.split("\n")
+    fl = rs_infence(lines)
+    out = {}
+    for i, ln in enumerate(lines):
+        if fl[i]:
+            continue
+        m = RS_ELEMENT_RE.match(ln)
+        if m and m.group(1) not in out:
+            end = len(lines)
+            for j in range(i + 1, len(lines)):
+                if not fl[j] and re.match(r"^#{1,4}\s", lines[j]):
+                    end = j
+                    break
+            out[m.group(1)] = lines[i:end]
+    return out
+
+
+def rs_pictures(pb):
+    """[(id, sha256)] of the svg elements of the page bytes, in page order. The id is the id attribute of the
+    opening tag, else svg-N by position."""
+    out = []
+    if pb is None:
+        return out
+    for k, m in enumerate(re.finditer(rb"<svg\b.*?</svg>", pb, re.S | re.I), 1):
+        blob = m.group(0)
+        head = re.match(rb"<svg\b[^>]*>", blob, re.I)
+        idm = re.search(rb"(?<![A-Za-z0-9-])id\s*=\s*[\"']([^\"']+)[\"']", head.group(0)) if head else None
+        out.append((idm.group(1).decode("utf-8", "replace") if idm else "svg-%d" % k, rs_sha(blob)))
+    return out
+
+
+def rs_tags(pb):
+    """{attr: [values in first-occurrence order]} of the data-phase, data-element and data-ring tags of the page."""
+    out = {}
+    text = pb.decode("utf-8", "replace") if pb is not None else ""
+    for attr in RS_ATTRS:
+        seen = []
+        for m in re.finditer(r"(?<![A-Za-z0-9-])" + attr + r"\s*=\s*[\"']([^\"']*)[\"']", text):
+            if m.group(1) not in seen:
+                seen.append(m.group(1))
+        out[attr] = seen
+    return out
+
+
+def rs_snapshot(repo, cfg, slug):
+    """What the round files remember of the design now: element, decision and picture hashes, the tag lists and the
+    hash of every doc and of the page."""
+    design = rs_text(repo, "docs/design/" + slug + "-design.md")
+    elements = dict((i, rs_block_sha(l)) for i, l in rs_element_blocks(design).items())
+    decisions = dict((i, rs_block_sha(l)) for i, l in rs_md_blocks(
+        rs_text(repo, "docs/decisions/" + slug + "-decisions.md"), RS_DECISION_RE, 3).items())
+    pb = page_bytes(repo, cfg)
+    pics = {}
+    for pid, h in rs_pictures(pb):
+        pics.setdefault(pid, h)
+    doc_sha = {}
+    for rel in direct_files(repo, "docs/design", ".md") + tree_files(repo, "docs/decisions"):
+        data = rs_read(os.path.join(repo, rel))
+        if data is not None:
+            doc_sha[rel] = rs_sha(data)
+    return {"elements": elements, "decisions": decisions, "pictures": pics, "tags": rs_tags(pb),
+            "doc_sha": doc_sha, "page_sha": rs_sha(pb) if pb is not None else None}
+
+
+def rs_rounds(repo, slug):
+    """[(n, rel, obj or None)] of the round files docs/design/rounds/<slug>-rNN.json, by number. obj is None when the
+    file does not parse to an object of the round schema."""
+    pat = re.compile(re.escape(slug) + r"-r(\d{2,})\.json")
+    out = []
+    for rel in direct_files(repo, "docs/design/rounds", ".json"):
+        m = pat.fullmatch(rel.rsplit("/", 1)[1])
+        if not m:
+            continue
+        raw = rs_read(os.path.join(repo, rel))
+        obj = None
+        try:
+            o = json.loads(raw.decode("utf-8")) if raw is not None else None
+            if isinstance(o, dict) and o.get("schema") == "truth-design-round/1":
+                obj = o
+        except (ValueError, UnicodeDecodeError):
+            obj = None
+        out.append((int(m.group(1)), rel, obj))
+    out.sort(key=lambda t: t[0])
+    return out
+
+
+def rs_matches(rounds):
+    """The set of (id, block hash) that some grade of some round binds with match or override."""
+    out = set()
+    for _n, _rel, o in rounds:
+        if not o:
+            continue
+        for g in o.get("grades", []) if isinstance(o.get("grades"), list) else []:
+            if isinstance(g, dict) and g.get("grade") in ("match", "override") and isinstance(g.get("bound"), dict):
+                b = g["bound"]
+                if isinstance(b.get("id"), str) and isinstance(b.get("sha256"), str):
+                    out.add((b["id"], b["sha256"]))
+    return out
+
+
+def rs_source_rows(repo, cfg):
+    """{id: (object, raw line)} of the first index line of each id; an unreadable line is skipped."""
+    out = {}
+    raw = rs_read(os.path.join(repo, index_rel(cfg)))
+    if raw is None:
+        return out
+    for ln in raw.decode("utf-8", "replace").split("\n"):
+        if not ln.strip():
+            continue
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(o, dict) and isinstance(o.get("id"), str) and o["id"] not in out:
+            out[o["id"]] = (o, ln)
+    return out
+
+
+def rs_source_public(cfg, row):
+    loc = row.get("locator")
+    return (row.get("kind") != "session" and row.get("class") == "public" and isinstance(loc, str)
+            and any(fnmatch.fnmatchcase(loc, p) for p in cfg["public_locators"]))
+
+
+def rs_people_rel(cfg, slug):
+    return ("docs/decisions/" + slug + "-people.md") if cfg["commit_register"] else (
+        ".truth/design-cos/" + slug + "-people.md")
+
+
+def rs_inherent_private(iid):
+    return iid == "REGISTER" or iid.startswith(("A-", "VAL-", "CON-"))
+
+
+def rs_open_conflicts(repo, slug):
+    """[(id, [entry ids])] of the conflict entries whose status is open, in file order. A conflict sent for review waits on its people, not on the owner."""
+    text = rs_text(repo, "docs/decisions/" + slug + "-conflicts.md")
+    out = []
+    for ident, lines in rs_md_blocks(text, RS_CONFLICT_RE, 3).items():
+        status, entries = None, []
+        for ln in lines:
+            if ln.startswith("status:"):
+                status = ln.split(":", 1)[1].strip()
+            elif ln.startswith("entries:"):
+                entries = [x.strip() for x in ln.split(":", 1)[1].split(",") if x.strip()]
+        if status == "open":
+            out.append((ident, entries))
+    return out
+
+
+def rs_input(repo, cfg, slug, iid):
+    """(class, sha256, present) of one call input as the bytes on disk give it now, or None when nothing here holds
+    the id. The class comes from the input, never from a flag (R-DDS-11)."""
+    if re.fullmatch(r"S-\d{2,}", iid):
+        row = rs_source_rows(repo, cfg).get(iid)
+        if row is None:
+            return None
+        cls = "public" if rs_source_public(cfg, row[0]) else "private"
+        caps = [rel for i, rel in captured_files(repo) if i == iid]
+        data = rs_read(os.path.join(repo, caps[0])) if caps else None
+        if data is not None:
+            return (cls, rs_sha(data), True)
+        return (cls, rs_sha(row[1].encode("utf-8")), False)
+    if iid == "REGISTER":
+        data = rs_read(os.path.join(repo, rs_people_rel(cfg, slug)))
+        return None if data is None else ("private", rs_sha(data), True)
+    if re.fullmatch(r"(?:VAL|CON)-[A-Za-z0-9]+-\d{2,}", iid):
+        blocks = rs_md_blocks(rs_text(repo, rs_people_rel(cfg, slug)), RS_PEOPLE_RE, 3)
+        if iid in blocks:
+            return ("private", rs_block_sha(blocks[iid]), True)
+        for ln in rs_text(repo, "docs/decisions/" + slug + "-cos-index.jsonl").split("\n"):
+            try:
+                o = json.loads(ln)
+            except ValueError:
+                continue
+            if isinstance(o, dict) and o.get("id") == iid:
+                return ("public", rs_sha(ln.encode("utf-8")), True)
+        return None
+    m = re.fullmatch(r"A-r(\d{2,})-\d{2,}", iid)
+    if m:
+        blocks = rs_md_blocks(rs_text(repo, ".truth/design-rounds/r" + m.group(1) + "-answers.md"), RS_ANSWER_RE, 3)
+        return ("private", rs_block_sha(blocks[iid]), True) if iid in blocks else None
+    if re.fullmatch(r"E-[A-Z0-9]+-\d{2,}", iid) or re.fullmatch(r"D-[A-Z0-9]+-\d{2,}", iid):
+        if iid.startswith("E-"):
+            blocks = rs_element_blocks(rs_text(repo, "docs/design/" + slug + "-design.md"))
+        else:
+            blocks = rs_md_blocks(rs_text(repo, "docs/decisions/" + slug + "-decisions.md"), RS_DECISION_RE, 3)
+        if iid not in blocks:
+            return None
+        rows = rs_source_rows(repo, cfg)
+        cls = "public"
+        for sm in RS_SOURCE_TOKEN_RE.finditer("\n".join(blocks[iid])):
+            row = rows.get(sm.group(1))
+            if row is not None and not rs_source_public(cfg, row[0]):
+                cls = "private"
+        return (cls, rs_block_sha(blocks[iid]), True)
+    if re.fullmatch(r"Q-r\d{2,}-\d{2,}", iid):
+        rows = rs_source_rows(repo, cfg)
+        for _n, _rel, o in rs_rounds(repo, slug):
+            for q in (o or {}).get("questions", []) if isinstance((o or {}).get("questions"), list) else []:
+                if isinstance(q, dict) and q.get("id") == iid and isinstance(q.get("sha256"), str):
+                    cls = "public"
+                    for s in q.get("from", []) if isinstance(q.get("from"), list) else []:
+                        row = rows.get(s)
+                        if row is not None and not rs_source_public(cfg, row[0]):
+                            cls = "private"
+                    return (cls, q["sha256"], True)
+        return None
+    return None
+# <<< shared:rounds
+
+
+read_set = rs_read_set
+fingerprint = rs_fingerprint
 
 
 # ---------------------------------------------------------------- the sources group
@@ -434,9 +775,232 @@ def check_sources(repo, cfg):
     return to_list(findings), to_list(notes), rows
 
 
-def empty_group(repo, cfg):
-    """The rounds and privacy groups have no checks yet: nothing found."""
-    return [], [], []
+# ---------------------------------------------------------------- the rounds and privacy groups
+ANSWER_BLOCK_RE = re.compile(r"^### (A-r\d{2,}-\d{2,})(?:\s|$)")
+RSN_BLOCK_RE = re.compile(r"^### (RSN-\d+)(?:\s|$)")
+ANSWERS_FILE_RE = re.compile(r"r(\d{2,})-answers\.md")
+
+
+def rs_words(text):
+    return re.findall(r"[^\W_]+", text.casefold())
+
+
+def rs_list(obj, key):
+    v = obj.get(key) if isinstance(obj, dict) else None
+    return v if isinstance(v, list) else []
+
+
+def check_rounds(repo, cfg, slug):
+    """The rounds group (R-DDS-25 to R-DDS-28): a change with no cause, a predict question from a private source, and
+    an element, picture or open conflict that no match covers and no live question in the latest round reaches."""
+    findings = []
+
+    def add(rel, ident, code, detail):
+        findings.append({"file": rel, "id": ident, "code": code, "detail": detail})
+
+    rounds = rs_rounds(repo, slug)
+    if not rounds:
+        return [], [], []
+    rows = rs_source_rows(repo, cfg)
+    for _n, rel, o in rounds:
+        if o is None:
+            add(rel, "file", "round_corrupt", "the file is not a round object of the round schema")
+            continue
+        for c in rs_list(o, "changes"):
+            if isinstance(c, dict) and not c.get("cause"):
+                add(rel, str(c.get("id")), "change_no_cause", "the change names no cause")
+        for q in rs_list(o, "questions"):
+            if isinstance(q, dict) and q.get("kind") == "predict":
+                for s in rs_list(q, "from"):
+                    row = rows.get(s) if isinstance(s, str) else None
+                    if row is not None and not rs_source_public(cfg, row[0]):
+                        add(rel, str(q.get("id")), "predict_private", "a predict question draws on a private source")
+    good = [t for t in rounds if t[2] is not None]
+    if not good:
+        return sorted(findings, key=lambda e: (e["file"], e["id"], e["code"])), [], []
+    _n, lrel, latest = good[-1]
+    snap = rs_snapshot(repo, cfg, slug)
+    matches = rs_matches(rounds)
+    answers = [a for a in rs_list(latest, "answers") if isinstance(a, dict)]
+    grades = [g for g in rs_list(latest, "grades") if isinstance(g, dict)]
+    live = set()
+    for q in rs_list(latest, "questions"):
+        if not isinstance(q, dict) or not isinstance(q.get("target"), str):
+            continue
+        mine = [a for a in answers if a.get("question") == q.get("id")]
+        returned = False
+        if mine:
+            g = [x for x in grades if x.get("answer") == mine[-1].get("id")]
+            returned = bool(g) and g[-1].get("grade") == "copied"
+        if not returned:
+            live.add(q["target"])
+    for eid, h in sorted(snap["elements"].items()):
+        if (eid, h) not in matches and eid not in live:
+            add(lrel, eid, "coverage_gap", "the element has no match at its current text and no question in the latest round")
+    for pid, h in sorted(snap["pictures"].items()):
+        if (pid, h) not in matches and pid not in live:
+            add(lrel, pid, "coverage_gap", "the picture has no match at its current bytes and no question in the latest round")
+    for cid, _entries in rs_open_conflicts(repo, slug):
+        if cid not in live:
+            add(lrel, cid, "coverage_gap", "the open conflict has no question in the latest round")
+    findings.sort(key=lambda e: (e["file"], e["id"], e["code"]))
+    return findings, [], []
+
+
+def rs_not_here_id(iid):
+    m = re.fullmatch(r"(A-r\d{2,})-\d{2,}", iid)
+    return m.group(1) if m else iid
+
+
+def check_privacy(repo, cfg, slug):
+    """The privacy group (R-DDS-11, R-DDS-12): the class of every stored call re-derived from its inputs, the input
+    hashes compared with the bytes now on disk, and a scan of the committed files for a run of leak_words words of
+    a private file. Returns (findings, notes, counts)."""
+    findings, notes = [], []
+    seen = set()
+
+    def add(into, rel, ident, code, detail):
+        into.append({"file": rel, "id": ident, "code": code, "detail": detail})
+
+    def absent(ident, rel, detail):
+        if ident not in seen:
+            seen.add(ident)
+            add(notes, rel, ident, "not_here", detail)
+
+    private_models = set(cfg["private_models"])
+    rounds = rs_rounds(repo, slug)
+    answers_expected = set()
+    for n, rel, o in rounds:
+        if o is None:
+            continue
+        if rs_list(o, "answers"):
+            answers_expected.add(n)
+        for k, c in enumerate(rs_list(o, "calls"), 1):
+            if not isinstance(c, dict):
+                continue
+            cid = "%d:%d" % (n, k)
+            inputs = [i for i in rs_list(c, "inputs") if isinstance(i, dict) and isinstance(i.get("id"), str)]
+            if not inputs:
+                add(findings, rel, cid, "call_no_inputs", "the call lists no input")
+            derived = "public"
+            for inp in inputs:
+                iid = inp["id"]
+                got = rs_input(repo, cfg, slug, iid)
+                if got is None:
+                    if rs_inherent_private(iid):
+                        derived = "private"
+                    absent(rs_not_here_id(iid), rel, "the input is not here to read")
+                    continue
+                cls, sha, present = got
+                if cls == "private":
+                    derived = "private"
+                if not present:
+                    absent(rs_not_here_id(iid), rel, "the input file is not here to read")
+                    continue
+                if inp.get("sha256") != sha:
+                    add(findings, rel, iid, "input_hash_differs", "the bytes of the input differ from the stored hash (call " + cid + ")")
+            if c.get("owner_graded") is True:
+                add(notes, rel, cid, "owner_graded", "the owner judged this call, no model did")
+            elif derived == "private" and c.get("model") not in private_models:
+                add(findings, rel, cid, "class_model_mismatch",
+                    "the inputs make the call private, and its model is not on private_models")
+
+    # which element each answer answered, and that element's words now
+    answer_target = {}
+    for _n, _rel, o in rounds:
+        if o is None:
+            continue
+        qt = dict((q.get("id"), q.get("target")) for q in rs_list(o, "questions") if isinstance(q, dict))
+        for a in rs_list(o, "answers"):
+            if isinstance(a, dict) and isinstance(a.get("id"), str):
+                answer_target[a["id"]] = qt.get(a.get("question"))
+    element_words = dict((i, rs_words("\n".join(l))) for i, l in rs_element_blocks(
+        rs_text(repo, "docs/design/" + slug + "-design.md")).items())
+
+    # the leak scan
+    n_words = cfg["leak_words"]
+    units = []
+    scanned = skipped = 0
+    captured = {}
+    for sid, rel in captured_files(repo):
+        captured.setdefault(sid, rel)
+    for sid, (row, _ln) in sorted(rs_source_rows(repo, cfg).items()):
+        if rs_source_public(cfg, row):
+            continue
+        data = rs_read(os.path.join(repo, captured[sid])) if sid in captured else None
+        if data is None:
+            skipped += 1
+            absent(sid, CAPTURED_REL, "the private capture is not here to scan against")
+            continue
+        scanned += 1
+        units.append((sid, rs_words(data.decode("utf-8", "replace")), set()))
+    if not cfg["commit_register"]:
+        data = rs_read(os.path.join(repo, rs_people_rel(cfg, slug)))
+        if data is not None:
+            scanned += 1
+            units.append(("REGISTER", rs_words(data.decode("utf-8", "replace")), set()))
+    reasons = rs_read(os.path.join(repo, ".truth/design-cos/" + slug + "-reasons.md"))
+    if reasons is not None:
+        scanned += 1
+        for ident, lines in rs_md_blocks(reasons.decode("utf-8", "replace"), RSN_BLOCK_RE, 3).items():
+            units.append((ident, rs_words("\n".join(lines)), set()))
+    for rel in tree_files(repo, ".truth/design-rounds"):
+        m = ANSWERS_FILE_RE.fullmatch(rel.rsplit("/", 1)[-1])
+        if not m or cfg["commit_answers"]:
+            continue
+        data = rs_read(os.path.join(repo, rel))
+        if data is not None:
+            scanned += 1
+            # an answer that repeats the text of the element it answers holds nothing private: that text is committed
+            # already, so a run it shares with its element is a copy (R-DDS-31), not a leak
+            text = data.decode("utf-8", "replace")
+            ident = "A-r" + m.group(1)
+            blocks = rs_md_blocks(text, ANSWER_BLOCK_RE, 3)
+            if not blocks:
+                units.append((ident, rs_words(text), set()))
+            for aid, lines in blocks.items():
+                target = answer_target.get(aid)
+                own = element_words.get(target) if target else None
+                units.append((ident, rs_words("\n".join(lines)), own or set()))
+    if not cfg["commit_answers"]:
+        for n in sorted(answers_expected):
+            if not os.path.isfile(os.path.join(repo, ".truth/design-rounds/r%02d-answers.md" % n)):
+                absent("A-r%02d" % n, ".truth/design-rounds", "the answers file is not here to scan against")
+
+    grams = []
+    for ident, ws, own in units:
+        g = set(" ".join(ws[i:i + n_words]) for i in range(len(ws) - n_words + 1))
+        if own:
+            g -= set(" ".join(own[i:i + n_words]) for i in range(len(own) - n_words + 1))
+        grams.append((ident, g))
+    committed = set(direct_files(repo, "docs/design", ".md") + direct_files(repo, "docs/design", ".json")
+                    + tree_files(repo, "docs/design/rounds") + tree_files(repo, "docs/design/review")
+                    + tree_files(repo, "docs/decisions"))
+    irel = index_rel(cfg)
+    if os.path.isfile(os.path.join(repo, irel)):
+        committed.add(irel)
+    texts = {}
+    for rel in sorted(committed):
+        data = rs_read(os.path.join(repo, rel))
+        if data is not None:
+            texts[rel] = data
+    page = page_bytes(repo, cfg)
+    if page is not None:
+        texts[cfg["page"].replace("\\", "/")] = page
+    for rel in sorted(texts):
+        ws = rs_words(texts[rel].decode("utf-8", "replace"))
+        if len(ws) < n_words:
+            continue
+        have = set(" ".join(ws[i:i + n_words]) for i in range(len(ws) - n_words + 1))
+        hit = set()
+        for ident, g in grams:
+            if g & have and ident not in hit:
+                hit.add(ident)
+                add(findings, rel, ident, "leaked_run",
+                    "a run of %d or more words of %s appears in this file" % (n_words, ident))
+    key = lambda e: (e["file"], e["id"], e["code"])
+    findings.sort(key=key)
+    return findings, notes, {"scanned": scanned, "skipped": skipped}
 
 
 # ---------------------------------------------------------------- the register group
@@ -877,22 +1441,9 @@ def result_path(repo, slug):
 
 
 def read_result(repo, slug):
-    """The stored groups of a valid result file: {name: {ok, fingerprint}}. Corrupt or foreign reads empty."""
-    raw = read_file(result_path(repo, slug))
-    if raw is None:
-        return {}
-    try:
-        obj = json.loads(raw.decode("utf-8"))
-    except (ValueError, UnicodeDecodeError):
-        return {}
-    if not isinstance(obj, dict) or obj.get("schema") != RESULT_SCHEMA or not isinstance(obj.get("groups"), dict):
-        return {}
-    out = {}
-    for name, g in obj["groups"].items():
-        if (name in GROUPS and isinstance(g, dict) and isinstance(g.get("ok"), bool)
-                and isinstance(g.get("fingerprint"), str) and HEX64_RE.fullmatch(g["fingerprint"])):
-            out[name] = {"ok": g["ok"], "fingerprint": g["fingerprint"]}
-    return out
+    """The stored groups of a valid result file: {name: {ok, fingerprint, findings: [[code, id]]}}. Corrupt or
+    foreign reads empty."""
+    return rs_result(repo, slug)
 
 
 def group_closed(repo, cfg, slug, group):
@@ -945,6 +1496,7 @@ def write_result(repo, slug, ran):
 # ---------------------------------------------------------------- modes
 def run_groups(repo, cfg, slug, names):
     findings, notes, rows = [], [], []
+    extra = {}
     ran = {}
     for name in names:
         if name == "sources":
@@ -954,17 +1506,25 @@ def run_groups(repo, cfg, slug, names):
             f, n, r = check_register(repo, cfg, slug)
         elif name == "elements":
             f, n, r = check_elements(repo, cfg, slug)
+        elif name == "rounds":
+            f, n, r = check_rounds(repo, cfg, slug)
         else:
-            f, n, r = empty_group(repo, cfg)
+            f, n, r = check_privacy(repo, cfg, slug)
+            extra.update(r)
         findings += f
         notes += n
-        ran[name] = {"ok": not f, "fingerprint": fingerprint(repo, cfg, name)}
+        ran[name] = {"ok": not f, "fingerprint": fingerprint(repo, cfg, name),
+                     "findings": sorted([e["code"], e["id"]] for e in f)}
+        if name == "register":
+            ran[name]["core"], ran[name]["design"] = rs_register_parts(repo, cfg)
     write_result(repo, slug, ran)
     key = lambda e: (e["file"], e["id"], e["code"])
     findings.sort(key=key)
     notes.sort(key=key)
     code = 1 if findings else 0
-    return code, {"ok": code == 0, "exit": code, "findings": findings, "notes": notes, "rows": rows}
+    ans = {"ok": code == 0, "exit": code, "findings": findings, "notes": notes, "rows": rows}
+    ans.update(extra)
+    return code, ans
 
 
 def python3_path():
