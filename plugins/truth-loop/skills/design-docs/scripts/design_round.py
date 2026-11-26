@@ -1322,7 +1322,7 @@ def run_lint(repo, cfg):
     script = os.path.join(repo, cfg["pipeline_scripts"], "dashboard.py")
     if not os.path.isfile(script):
         return None, []
-    argv = [python3_path(), "-I", script, "--repo", repo, "--page", os.path.join(repo, cfg["page"]), "--lint"]
+    argv = [python3_path(), "-I", script, "--repo", repo, "--page", cfg["page"].replace("\\", "/"), "--lint"]
     try:
         proc = subprocess.run(argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, shell=False)
