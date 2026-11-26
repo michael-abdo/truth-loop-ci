@@ -8,7 +8,7 @@
   "bound-low-4",
   "case-blind-commit",
   "checks-refuses-qa-report",
-  "config-equals-input",
+  "config-accepts-input",
   "equal-without-collapse",
   "includes-dot-truth",
   "late-after-phase",
@@ -3171,6 +3171,118 @@
   {
    "bad": [
     {
+     "mutant": "config-accepts-input",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"docs/specs/acme-spec.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "docs/specs/acme-spec.md"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "config-accepts-input",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"docs/inspections/acme-spec-inspection.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "docs/inspections/acme-spec-inspection.md"
+   }
+  },
+  {
+   "bad": [
+    {
      "mutant": "string-coercion",
      "obs": {
       "calls": 3,
@@ -4243,106 +4355,6 @@
    "qa": {
     "checks": "docs/qa/acme.truth-checks.toml",
     "commit": "abcdef1"
-   }
-  },
-  {
-   "bad": [
-    {
-     "mutant": "throws-on-everything",
-     "obs": {
-      "calls": 0,
-      "deliberate": true,
-      "message": "pipeline: qa: always",
-      "phase_calls": 0,
-      "reason": "always",
-      "ret_null": true,
-      "threw": true
-     }
-    },
-    {
-     "mutant": "config-equals-input",
-     "obs": {
-      "calls": 0,
-      "deliberate": true,
-      "message": "pipeline: qa: config names an input or a report",
-      "phase_calls": 0,
-      "reason": "config names an input or a report",
-      "ret_null": true,
-      "threw": true
-     }
-    }
-   ],
-   "exp": {
-    "false": [
-     "threw"
-    ],
-    "ge": {
-     "calls": 1
-    }
-   },
-   "good": [
-    {
-     "obs": {
-      "calls": 1,
-      "threw": false
-     }
-    }
-   ],
-   "group": "f",
-   "name": "37f:config-names-sp",
-   "qa": {
-    "commit": "abcdef1",
-    "config": "docs/specs/acme-spec.md"
-   }
-  },
-  {
-   "bad": [
-    {
-     "mutant": "throws-on-everything",
-     "obs": {
-      "calls": 0,
-      "deliberate": true,
-      "message": "pipeline: qa: always",
-      "phase_calls": 0,
-      "reason": "always",
-      "ret_null": true,
-      "threw": true
-     }
-    },
-    {
-     "mutant": "config-equals-input",
-     "obs": {
-      "calls": 0,
-      "deliberate": true,
-      "message": "pipeline: qa: config names an input or a report",
-      "phase_calls": 0,
-      "reason": "config names an input or a report",
-      "ret_null": true,
-      "threw": true
-     }
-    }
-   ],
-   "exp": {
-    "false": [
-     "threw"
-    ],
-    "ge": {
-     "calls": 1
-    }
-   },
-   "good": [
-    {
-     "obs": {
-      "calls": 1,
-      "threw": false
-     }
-    }
-   ],
-   "group": "f",
-   "name": "37f:config-names-spec-report",
-   "qa": {
-    "commit": "abcdef1",
-    "config": "docs/inspections/acme-spec-inspection.md"
    }
   },
   {
