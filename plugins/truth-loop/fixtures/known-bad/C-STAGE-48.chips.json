@@ -1,0 +1,5545 @@
+{
+ "claim": "C-STAGE-48",
+ "lane": "chips",
+ "mutants": [
+  "text-count-passed",
+  "text-count-failed",
+  "text-blocked-count",
+  "text-false-positive",
+  "skip-rehash",
+  "mike-test-from-staging",
+  "span-only-count",
+  "qa-checks-chip",
+  "qa-checks-row-hidden",
+  "report-false-positive",
+  "pw-staging-without-ej",
+  "pw-mike-test-without-mt",
+  "b_o-count-12"
+ ],
+ "rows": [
+  {
+   "bad": [
+    {
+     "mutant": "text-count-passed",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed 12/12"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed 12/12"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "b_o-count-12",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed 12"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed 12"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "span-only-count",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed 12/12"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-mike-test-colored",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "green",
+         "passed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-empty-text",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": ""
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         ""
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-span-color-differs",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-no-span",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": []
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-block-entry-missing",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": null
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-block-key-missing",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "grey"
+     },
+     "staging": {
+      "color": "green"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48a"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "mech-fresh-reads-green",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-fresh-text-empty",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": ""
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "grey",
+         ""
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "grey"
+     },
+     "staging": {
+      "color": "grey"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "grey",
+         "not run"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48a-grey"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "text-count-failed",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed 1"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed 1"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "text-blocked-count",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "blocked 1"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "blocked 1"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mike-test-from-staging",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "failed"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-names-a-check",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": true,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "grey"
+     },
+     "staging": {
+      "color": "red"
+     }
+    },
+    "no_qa_id": true
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48b"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "mech-amber-on-same-bytes",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/build.json",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/build.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/build.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "green"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48c-control"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "skip-rehash",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-names-other-path",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed docs/qa/acme-checks.toml",
+        "state": "stale",
+        "text": "stale: input changed docs/qa/acme-checks.toml"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed docs/qa/acme-checks.toml"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-empty",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": null,
+        "state": "stale",
+        "text": "stale"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/build.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-amber-text-not-stale",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/build.json",
+        "state": "stale",
+        "text": "failed: input changed .truth/qa/acme/build.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/build.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-amber-state-passed",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/build.json",
+        "state": "passed",
+        "text": "stale: input changed .truth/qa/acme/build.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/build.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "amber",
+      "reason_has": ".truth/qa/acme/build.json"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/build.json",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/build.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/build.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48c"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "skip-rehash",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-parse-failure-amber",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "inputs not parsed",
+        "state": "stale",
+        "text": "stale: inputs not parsed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: inputs not parsed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "amber",
+      "reason_has": "docs/qa/acme-checks.toml"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed docs/qa/acme-checks.toml",
+        "state": "stale",
+        "text": "stale: input changed docs/qa/acme-checks.toml"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed docs/qa/acme-checks.toml"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48d-i"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "skip-rehash",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-parse-failure-amber",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "inputs not parsed",
+        "state": "stale",
+        "text": "stale: inputs not parsed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: inputs not parsed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "amber",
+      "reason_has": ".truth/qa/acme/staging/results.json"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/staging/results.json",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48d-ii"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "skip-rehash",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "pw-staging-without-ej",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-parse-failure-amber",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "inputs not parsed",
+        "state": "stale",
+        "text": "stale: inputs not parsed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: inputs not parsed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "amber",
+      "reason_has": ".truth/qa/acme/staging/evidence.json"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/staging/evidence.json",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/evidence.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/staging/evidence.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48d-iii"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "skip-rehash",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "pw-staging-without-ej",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input missing .truth/qa/acme/staging/results.json",
+        "state": "stale",
+        "text": "stale: input missing .truth/qa/acme/staging/results.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing .truth/qa/acme/staging/results.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-names-both-paths",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input missing .truth/qa/acme/staging/evidence.json; input missing .truth/qa/acme/staging/results.json",
+        "state": "stale",
+        "text": "stale: input missing .truth/qa/acme/staging/evidence.json; input missing .truth/qa/acme/staging/results.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing .truth/qa/acme/staging/evidence.json; input missing .truth/qa/acme/staging/results.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-names-no-path",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "inputs not parsed",
+        "state": "stale",
+        "text": "stale: inputs not parsed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: inputs not parsed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-names-other-path",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input missing docs/qa/acme-checks.toml",
+        "state": "stale",
+        "text": "stale: input missing docs/qa/acme-checks.toml"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing docs/qa/acme-checks.toml"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-names-other-slug",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input missing .truth/qa/other/staging/evidence.json",
+        "state": "stale",
+        "text": "stale: input missing .truth/qa/other/staging/evidence.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing .truth/qa/other/staging/evidence.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-reason-empty",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": null,
+        "state": "stale",
+        "text": "stale"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing .truth/qa/acme/staging/evidence.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "amber",
+      "reason_only": ".truth/qa/acme/staging/evidence.json"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input missing .truth/qa/acme/staging/evidence.json",
+        "state": "stale",
+        "text": "stale: input missing .truth/qa/acme/staging/evidence.json"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input missing .truth/qa/acme/staging/evidence.json"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48d-iv"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "mech-mike-test-not-run",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-staging-grey",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "staging": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "green",
+         "passed"
+        ]
+       ],
+       "staging": [
+        [
+         "grey",
+         "not run"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "green"
+     },
+     "staging": {
+      "color": "green"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "green",
+         "passed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48e-green"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "pw-mike-test-without-mt",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "green",
+         "passed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-staging-follows-mt",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/mike-test.jsonl",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       "staging": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/mike-test.jsonl",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ]
+       ],
+       "staging": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "amber",
+      "reason_has": ".truth/qa/acme/mike-test.jsonl"
+     },
+     "staging": {
+      "color": "green"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "amber",
+        "reason": "input changed .truth/qa/acme/mike-test.jsonl",
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "amber",
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48e-mt"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "mech-fail-reads-green",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "green",
+         "passed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "text-count-failed",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed 1"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "failed 1"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "red"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "failed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48e-red"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "qa-checks-chip",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "qa-checks",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection"
+      ],
+      "other_text": "qa-checks, qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": true
+      }
+     }
+    },
+    {
+     "mutant": "qa-checks-row-hidden",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks-inspection"
+      ],
+      "other_text": "qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": true
+      }
+     }
+    },
+    {
+     "mutant": "mech-qa-checks-inspection-chip",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "qa-checks-inspection",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection"
+      ],
+      "other_text": "qa-checks, qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": true
+      }
+     }
+    },
+    {
+     "mutant": "mech-staging-in-other-rows",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection",
+       "staging"
+      ],
+      "other_text": "qa-checks, qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": true
+      }
+     }
+    },
+    {
+     "mutant": "mech-words-missing-from-page",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection"
+      ],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-rendered-list-lacks-one-word",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection"
+      ],
+      "other_text": "qa-checks",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-other-rows-missing",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": null,
+      "other_text": "qa-checks, qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": true
+      }
+     }
+    }
+   ],
+   "exp": {
+    "no_chip_for": [
+     "qa-checks",
+     "qa-checks-inspection"
+    ],
+    "other_has": [
+     "qa-checks",
+     "qa-checks-inspection"
+    ],
+    "other_lacks": [
+     "staging",
+     "mike-test"
+    ],
+    "words_has": [
+     "qa-checks",
+     "qa-checks-inspection"
+    ]
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks",
+       "qa-checks-inspection"
+      ],
+      "other_text": "qa-checks, qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": true
+      }
+     }
+    }
+   ],
+   "name": "48f-dw"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "mech-phantom-qa-row",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [
+       "qa-checks"
+      ],
+      "other_text": "qa-checks",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": true,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-phantom-qa-inspection-word",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "qa-checks-inspection",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": true
+      }
+     }
+    },
+    {
+     "mutant": "mech-other-rows-reads-empty-not-none",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "mech-other-rows-missing-from-the-page",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": null,
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "other_lacks": [
+     "qa-checks",
+     "qa-checks-inspection"
+    ],
+    "other_text_is": "none",
+    "words_lacks": [
+     "qa-checks",
+     "qa-checks-inspection"
+    ]
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48f-d12"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "text-blocked-count",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "blocked 1"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "blocked 1"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "text-blocked-line",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed: blocked QA-ACME-02"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed: blocked QA-ACME-02"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "staging": {
+      "color": "red"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "grey",
+        "reason": null,
+        "state": "not run",
+        "text": "not run"
+       },
+       "staging": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "grey",
+         "not run"
+        ]
+       ],
+       "staging": [
+        [
+         "red",
+         "failed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48g-blocked"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "report-false-positive",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "false_positive 1"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "false_positive 1"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    },
+    {
+     "mutant": "text-false-positive",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed false_positive"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "failed false_positive"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "exp": {
+    "chips": {
+     "mike-test": {
+      "color": "red"
+     }
+    }
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "block": {
+       "mike-test": {
+        "color": "red",
+        "reason": null,
+        "state": "failed",
+        "text": "failed"
+       },
+       "staging": {
+        "color": "green",
+        "reason": null,
+        "state": "passed",
+        "text": "passed"
+       }
+      },
+      "chip_phases": [
+       "build",
+       "claim",
+       "codebase",
+       "dashboard-lint",
+       "dashboard-match",
+       "demo",
+       "design-signoff",
+       "handoff",
+       "infra-proof",
+       "mike-test",
+       "review",
+       "spec",
+       "spec-inspection",
+       "staging",
+       "test",
+       "trail"
+      ],
+      "other_rows": [],
+      "other_text": "none",
+      "qa_id": false,
+      "spans": {
+       "mike-test": [
+        [
+         "red",
+         "failed"
+        ]
+       ],
+       "staging": [
+        [
+         "green",
+         "passed"
+        ]
+       ]
+      },
+      "words": {
+       "qa-checks": false,
+       "qa-checks-inspection": false
+      }
+     }
+    }
+   ],
+   "name": "48g-fp"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "text-count-passed",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed 12/12"
+        ],
+        "state": "passed",
+        "text": "passed 12/12"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "text-count-failed",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed 1"
+        ],
+        "state": "failed",
+        "text": "failed 1"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "text-blocked-count",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "blocked 1"
+        ],
+        "state": "failed",
+        "text": "blocked 1"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "text-false-positive",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "false_positive 1"
+        ],
+        "state": "failed",
+        "text": "false_positive 1"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "span-only-count",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed 12/12"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "mech-text-same-set",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed same-set"
+        ],
+        "state": "failed",
+        "text": "failed same-set"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "mech-text-equals",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed=ok"
+        ],
+        "state": "passed",
+        "text": "passed=ok"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "mech-constant-staging",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    },
+    {
+     "mutant": "mech-no-grey-staging",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    }
+   ],
+   "exp": {
+    "all_four": [
+     "staging"
+    ],
+    "form_all": true
+   },
+   "good": [
+    {
+     "name": "good-0",
+     "obs": {
+      "chips": [
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "staging",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "fresh",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "staging",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "green",
+        "color": "green",
+        "phase": "mike-test",
+        "spans": [
+         "passed"
+        ],
+        "state": "passed",
+        "text": "passed"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "staging",
+        "spans": [
+         "stale: input changed .truth/qa/acme/staging/results.json"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/staging/results.json"
+       },
+       {
+        "case": "amber",
+        "color": "amber",
+        "phase": "mike-test",
+        "spans": [
+         "stale: input changed .truth/qa/acme/mike-test.jsonl"
+        ],
+        "state": "stale",
+        "text": "stale: input changed .truth/qa/acme/mike-test.jsonl"
+       },
+       {
+        "case": "red",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "red",
+        "color": "grey",
+        "phase": "mike-test",
+        "spans": [
+         "not run"
+        ],
+        "state": "not run",
+        "text": "not run"
+       },
+       {
+        "case": "blocked",
+        "color": "red",
+        "phase": "staging",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       },
+       {
+        "case": "fp",
+        "color": "red",
+        "phase": "mike-test",
+        "spans": [
+         "failed"
+        ],
+        "state": "failed",
+        "text": "failed"
+       }
+      ]
+     }
+    }
+   ],
+   "name": "48g"
+  }
+ ]
+}

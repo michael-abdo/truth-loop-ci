@@ -1,0 +1,5836 @@
+{
+ "claim": "C-STAGE-21",
+ "lane": "qa-ring1",
+ "mutants": [
+  "only-pass-fail-statuses-refused",
+  "verdict-top-level-only",
+  "dv-only-when-present",
+  "reason-presence-only",
+  "missing-rj-read-as-zero-results",
+  "driver-version-not-compared",
+  "refuses-everything"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-v1",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-v1",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-1"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-v2",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-v2",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-2"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-v3",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-v3",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-3"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "verdict-top-level-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-v4",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-4"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "verdict-top-level-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-v4",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "verdict-key-4"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-fail",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-fail",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "fail"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-passed",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "passed"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-passed",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "passed"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-failed",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "failed"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-failed",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "failed"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-skipped",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "skipped"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "only-pass-fail-statuses-refused",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-skipped",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "status",
+     "skipped"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "verdict-top-level-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdictx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_verdict"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21a-obs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-03",
+     "observed",
+     {
+      "count": "3",
+      "verdict": "pass"
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "verdict-top-level-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_verdict",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_verdict\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21a-obs",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-03",
+     "observed",
+     {
+      "count": "3",
+      "verdict": "pass"
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_headerx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict no_header"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21b-nohdr",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "no-header"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict no_header",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21b-nohdr",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "no-header"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_headerx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict no_header"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21b-badjson",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "bad-json"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict no_header",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict no_header\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21b-badjson",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "bad-json"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-rj-read-as-zero-results",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_headerx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict no_header"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21b-rjgone",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/results.json"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_headerx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict no_header"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21b-empty",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rjtext",
+     "[]\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict build_mismatch\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict build_mismatchx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict build_mismatch"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict build_mismatch\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21c-stale",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "stale-header"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict build_mismatch",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict build_mismatch\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21c-stale",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "stale-header"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "driver-version-not-compared",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_versionx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_version"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21d-wrongdv",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "wrong-dv"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "driver-version-not-compared",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_version",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21d-wrongdv",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "wrong-dv"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "driver-version-not-compared",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dv-only-when-present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_versionx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_version"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21d-nodv",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "no-dv"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "driver-version-not-compared",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "dv-only-when-present",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict driver_version",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict driver_version\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21d-nodv",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "no-dv"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_resultsx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict bad_results"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21e-noreason",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-no-reason"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict bad_results",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21e-noreason",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-no-reason"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "reason-presence-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_resultsx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict bad_results"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21e-empty",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02",
+     {
+      "QA-ACME-02": {
+       "reason": ""
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "reason-presence-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict bad_results",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21e-empty",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02",
+     {
+      "QA-ACME-02": {
+       "reason": ""
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "reason-presence-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_resultsx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict bad_results"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict bad_results\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21e-spaces",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02",
+     {
+      "QA-ACME-02": {
+       "reason": "   "
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gs"
+   ],
+   "bad": [
+    {
+     "mutant": "reason-presence-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=2 fail=0 blocked=1 sha=dc5381ca0a05\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict bad_results",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict bad_results\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "21g-21e-spaces",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "blocked-02",
+     {
+      "QA-ACME-02": {
+       "reason": "   "
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "missing-rj-read-as-zero-results",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_headerx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict no_header"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict no_header\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21f-killed",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "bang"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "killed"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "driver-version-not-compared",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_versionx\n",
+      "out_bytes": 27,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict driver_version"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_version\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "21f-disobedient",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "bang"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "killed-disobedient"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "refuses-everything",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict driver_verdict\n",
+      "out_bytes": 26,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 82,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "findings_none": true,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "21z",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  }
+ ]
+}

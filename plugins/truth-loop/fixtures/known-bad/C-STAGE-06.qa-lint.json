@@ -1,0 +1,1020 @@
+{
+ "claim": "C-STAGE-06",
+ "lane": "qa-lint",
+ "mutants": [
+  "zero-checks-ok",
+  "exempt-without-reason-counts",
+  "element-matched-by-prefix",
+  "fenced-headers-read",
+  "exempt-ignored",
+  "uncovered-ignored",
+  "unknown-requirement-not-reported",
+  "exempt-no-reason-not-reported"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "uncovered-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 66,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1x\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 67,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\nbad_check QA-ACME-99\n",
+      "out_bytes": 87,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "stdout": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06a",
+   "setup": [],
+   "world": {
+    "checks": {
+     "blocks": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "exempt-ignored",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=2\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "06b",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "append",
+       "\n[[exempt]]\nrequirement = \"R-ACME-03\"\nreason = \"covered by the demo\"\n"
+      ]
+     ]
+    ]
+   ],
+   "world": {
+    "checks": {
+     "blocks": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "exempt-without-reason-counts",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=2\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "exempt-no-reason-not-reported",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=1\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nexempt_no_reason R-ACME-03\n",
+      "out_bytes": 61,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_contains": [
+     "exempt_no_reason R-ACME-03"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nexempt_no_reason R-ACME-03\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=2 findings=2\nexempt_no_reason R-ACME-03\nuncovered_requirement R-ACME-03\n",
+      "out_bytes": 93,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06b2",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "append",
+       "\n[[exempt]]\nrequirement = \"R-ACME-03\"\n"
+      ]
+     ]
+    ]
+   ],
+   "world": {
+    "checks": {
+     "blocks": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "unknown-requirement-not-reported",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nuncovered_requirement R-ACME-01\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=2\nunknown_requirement QA-ACME-01\nuncovered_requirement R-ACME-01\n",
+      "out_bytes": 97,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=2\nuncovered_requirement R-ACME-01\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-1-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=2\nunknown_requirement QA-ACME-01\n",
+      "out_bytes": 65,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_contains": [
+     "unknown_requirement QA-ACME-01",
+     "uncovered_requirement R-ACME-01"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=2\nunknown_requirement QA-ACME-01\nuncovered_requirement R-ACME-01\n",
+      "out_bytes": 97,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06c-requirement",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "requirement = \"R-ACME-01\"",
+       "requirement = \"R-ACME-99\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement QA-ACME-04\n",
+      "out_bytes": 65,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:stray-finding-names-another-check",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement QA-ACME-04\nbad_check QA-ACME-01\n",
+      "out_bytes": 86,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "all_name": "QA-ACME-04",
+    "exit": 1,
+    "findings_contains": [
+     "unknown_requirement QA-ACME-04"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement QA-ACME-04\n",
+      "out_bytes": 65,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06c-fourth",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "append",
+       "\n[[check]]\nid = \"QA-ACME-04\"\nelement = \"E-ACME-01\"\nrequirement = \"R-ACME-99\"\nspec_line_sha256 = \"ac01c94f9b1f3cfcabc7c2526447f41fc5af8f779cc501619ebaae86ce1a9d5f\"\ntitle = \"Order total\"\nplain = [\"Open order 1.\", \"Read the order total.\"]\nexpect_text = \"The total reads 120.00.\"\nhuman_only = \"\"\nsteps = [{do = \"open\", at = \"/orders/1\"}, {do = \"read\", target = \"Order total\", as = \"total\"}]\nexpect = {kind = \"equals\", read = \"total\", value = \"120.00\"}\n"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nrequirement_not_citing QA-ACME-02\n",
+      "out_bytes": 68,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1x\nrequirement_not_citing QA-ACME-02\n",
+      "out_bytes": 69,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nrequirement_not_citing QA-ACME-02\nbad_check QA-ACME-99\n",
+      "out_bytes": 89,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_exact": [
+     "requirement_not_citing QA-ACME-02"
+    ],
+    "first": "qa: lint fail checks=3 findings=1"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nrequirement_not_citing QA-ACME-02\n",
+      "out_bytes": 68,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06d",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "element = \"E-ACME-02\"",
+       "element = \"E-ACME-01\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\n",
+      "out_bytes": 61,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stray-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\nbad_file stray\n",
+      "out_bytes": 76,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_contains": [
+     "unknown_element QA-ACME-02"
+    ],
+    "findings_within": [
+     "unknown_element QA-ACME-02",
+     "requirement_not_citing QA-ACME-02"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06e",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "element = \"E-ACME-02\"",
+       "element = \"E-ACME-09\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "element-matched-by-prefix",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\n",
+      "out_bytes": 61,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stray-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\nbad_file stray\n",
+      "out_bytes": 76,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:contained-finding-0-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_contains": [
+     "unknown_element QA-ACME-02"
+    ],
+    "findings_within": [
+     "unknown_element QA-ACME-02",
+     "requirement_not_citing QA-ACME-02"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_element QA-ACME-02\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06e2",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "element = \"E-ACME-02\"",
+       "element = \"E-ACME-0\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement R-ACME-99\n",
+      "out_bytes": 64,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1x\nunknown_requirement R-ACME-99\n",
+      "out_bytes": 65,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement R-ACME-99\nbad_check QA-ACME-99\n",
+      "out_bytes": 85,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:finding-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\n",
+      "out_bytes": 34,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "findings_exact": [
+     "unknown_requirement R-ACME-99"
+    ],
+    "first": "qa: lint fail checks=3 findings=1"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nunknown_requirement R-ACME-99\n",
+      "out_bytes": 64,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "06f",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "append",
+       "\n[[exempt]]\nrequirement = \"R-ACME-99\"\nreason = \"x\"\n"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=0\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "06g-bare",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "cut_after",
+       "spec = \"docs/specs/acme-spec.md\"\n",
+       ""
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=0\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "06g-exempts",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "cut_after",
+       "spec = \"docs/specs/acme-spec.md\"\n",
+       ""
+      ],
+      [
+       "append",
+       "\n[[exempt]]\nrequirement = \"R-ACME-01\"\nreason = \"r1\"\n\n[[exempt]]\nrequirement = \"R-ACME-02\"\nreason = \"r2\"\n\n[[exempt]]\nrequirement = \"R-ACME-03\"\nreason = \"r3\"\n"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "fenced-headers-read",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint fail checks=3 findings=1\nuncovered_requirement R-ACME-04\n",
+      "out_bytes": 66,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "06h",
+   "setup": [
+    [
+     "sp",
+     [
+      [
+       "append",
+       "\n```\n#### R-ACME-04 · Fake\nPass/fail: x\n```\n"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "06z",
+   "setup": []
+  }
+ ]
+}

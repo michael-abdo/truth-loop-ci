@@ -1,0 +1,755 @@
+{
+ "claim": "C-STAGE-26",
+ "lane": "qa-ring1",
+ "mutants": [
+  "size-test-in-place-of-a-hash",
+  "empty-list-reads-ok",
+  "cache-written-under-d",
+  "one-line-per-file-not-per-fault",
+  "unlisted-file-removed"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-written-under-d",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        ".truth/qa/acme/verify-cache.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\n",
+      "out_bytes": 20,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6x\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\nbad_check QA-ACME-99\n",
+      "out_bytes": 41,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "evidence ok files=6\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "26a",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02x\n",
+      "out_bytes": 24,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nbad_check QA-ACME-99\n",
+      "out_bytes": 44,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\n",
+      "out_bytes": 23,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "stdout": "no_evidence QA-ACME-02\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\n",
+      "out_bytes": 23,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "26b",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.png"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "size-test-in-place-of-a-hash",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=6\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence_hash QA-ACME-03\n",
+      "out_bytes": 25,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence_hash QA-ACME-03x\n",
+      "out_bytes": 26,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence_hash QA-ACME-03\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence_hash QA-ACME-03\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "stdout": "evidence_hash QA-ACME-03\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence_hash QA-ACME-03\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "26c",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-1/QA-ACME-03.txt",
+     "Item count: 4\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "one-line-per-file-not-per-fault",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\nevidence_ok QA-ACME-01\nevidence_ok QA-ACME-03\nevidence_ok QA-ACME-02\nevidence_ok QA-ACME-01\n",
+      "out_bytes": 140,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "contains": [
+     "no_evidence QA-ACME-02",
+     "evidence_hash QA-ACME-03"
+    ],
+    "exit": 1,
+    "stdout_bytes": 48,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "26bc",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-1/QA-ACME-03.txt",
+     "Item count: 4\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "no_text": "evidence ok",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "26d-gone",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/evidence.json"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "no_text": "evidence ok",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "26d-badjson",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/evidence.json",
+     "not json"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "empty-list-reads-ok",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "evidence ok files=0\n",
+      "out_bytes": 20,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "no_text": "evidence ok",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "26d-empty",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/evidence.json",
+     "{\"files\":[],\"schema\":\"truth-qa-evidence/1\",\"slug\":\"acme\"}\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcv",
+    "--slug",
+    "acme",
+    "--verify-evidence"
+   ],
+   "bad": [
+    {
+     "mutant": "cache-written-under-d",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        ".truth/qa/acme/verify-cache.json"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "unlisted-file-removed",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        ".truth/qa/acme/staging/run-1/stray.png"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "contains": [
+     "no_evidence QA-ACME-02",
+     "evidence_hash QA-ACME-03"
+    ],
+    "exit": 1,
+    "stdout_bytes": 48,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "no_evidence QA-ACME-02\nevidence_hash QA-ACME-03\n",
+      "out_bytes": 48,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "26e",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "rm",
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.png"
+    ],
+    [
+     "wr",
+     ".truth/qa/acme/staging/run-1/QA-ACME-03.txt",
+     "Item count: 4\n"
+    ],
+    [
+     "png",
+     ".truth/qa/acme/staging/run-1/stray.png"
+    ]
+   ]
+  }
+ ]
+}

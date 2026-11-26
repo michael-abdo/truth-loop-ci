@@ -1,0 +1,1102 @@
+{
+ "claim": "C-STAGE-17",
+ "lane": "qa-build",
+ "mutants": [
+  "built-at-key",
+  "local-time-on-refusal",
+  "random-temp-name-on-stderr",
+  "local-time-on-build-line",
+  "repo-path-in-bj",
+  "repo-path-on-build-line"
+ ],
+ "rows": [
+  {
+   "act": [
+    "r17a",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "built-at-key",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "efd899fe99af66e1a9e88dc165288646337b176a0ff1398a87e011adec4fa1a0",
+       "runs": 4,
+       "same_bj": false,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "local-time-on-build-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 4,
+       "same_bj": true,
+       "same_stdout": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-runs",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 5,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-all_exit_0",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": false,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 4,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 4,
+       "same_bj": true,
+       "same_stdout": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_bj",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 4,
+       "same_bj": false,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@x",
+       "runs": 4,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "all_exit_0": true,
+     "bj_sha256": "@PIN:BJ@",
+     "runs": 4,
+     "same_bj": true,
+     "same_stdout": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "all_exit_0": true,
+       "bj_sha256": "@PIN:BJ@",
+       "runs": 4,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "17a",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "r17b",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "local-time-on-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "random-temp-name-on-stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:field-runs",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 3,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-both_exit_2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": false,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "both_exit_2": true,
+     "runs": 2,
+     "same_stderr": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "17b-14a",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "rm",
+     "docs/qa/acme-checks.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "r17b",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "local-time-on-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "random-temp-name-on-stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:field-runs",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 3,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-both_exit_2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": false,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "both_exit_2": true,
+     "runs": 2,
+     "same_stderr": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "17b-14b",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "rm",
+     ".truth/qa.toml"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "r17b",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "local-time-on-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "random-temp-name-on-stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:field-runs",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 3,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-both_exit_2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": false,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "both_exit_2": true,
+     "runs": 2,
+     "same_stderr": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "17b-14g",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "lginit"
+    ]
+   ],
+   "world": {
+    "ledger": false
+   }
+  },
+  {
+   "act": [
+    "r17b",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "local-time-on-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "random-temp-name-on-stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:field-runs",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 3,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-both_exit_2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": false,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": false,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-same_stderr",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": false,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_nonempty",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "both_exit_2": true,
+     "runs": 2,
+     "same_stderr": true,
+     "same_stdout": true,
+     "stdout_nonempty": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "both_exit_2": true,
+       "runs": 2,
+       "same_stderr": true,
+       "same_stdout": true,
+       "stdout_nonempty": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "17b-14j",
+   "setup": [
+    [
+     "br",
+     "other"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "r17c",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "repo-path-in-bj",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": false,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "repo-path-on-build-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": true,
+       "same_stdout": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-both_exit_0",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": false,
+       "repos_differ": true,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_stdout",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": true,
+       "same_stdout": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-same_bj",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": false,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-repos_differ",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": true,
+       "repos_differ": false,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-bj_sha256",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@x",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "bj_sha256": "@PIN:BJ@",
+     "both_exit_0": true,
+     "repos_differ": true,
+     "same_bj": true,
+     "same_stdout": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "bj_sha256": "@PIN:BJ@",
+       "both_exit_0": true,
+       "repos_differ": true,
+       "same_bj": true,
+       "same_stdout": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "17c",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  }
+ ]
+}

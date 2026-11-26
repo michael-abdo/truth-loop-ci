@@ -1,0 +1,1990 @@
+{
+ "claim": "C-STAGE-38",
+ "lane": "workflow-a",
+ "mutants": [
+  "build-read-prompt-names-an-adapter",
+  "build-read-target-renamed",
+  "command-names-openclaw",
+  "commit-cut-to-seven",
+  "commit-dropped",
+  "config-default-path-named",
+  "custom-check-file-ignored-by-build",
+  "custom-check-file-ignored-by-lint",
+  "custom-check-file-ignored-by-prepare",
+  "custom-check-file-ignored-by-staging-gate",
+  "custom-config-ignored",
+  "drv-prompt-no-900",
+  "drv-prompt-no-adapters-folder",
+  "drv-prompt-no-delete-rule",
+  "drv-prompt-no-staging-driver",
+  "drv-prompt-no-timeout-rule",
+  "drv-prompt-no-timeout_s",
+  "owner-list-first-check-missing",
+  "owner-list-holds-decoy-ids-too",
+  "owner-list-null",
+  "owner-list-second-check-missing",
+  "owner-list-third-check-missing",
+  "prompt-names-fake",
+  "prompt-names-openclaw",
+  "pw-text-names-openclaw",
+  "row-stores-both-check-files",
+  "row-stores-only-the-default-file"
+ ],
+ "rows": [
+  {
+   "bad": [
+    {
+     "mutant": "drv-prompt-no-staging-driver",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": false,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "drv-prompt-no-timeout_s",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": false,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "drv-prompt-no-900",
+     "obs": {
+      "drv_900": false,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "drv-prompt-no-adapters-folder",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": false,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "drv-prompt-no-delete-rule",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": false,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": false,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "drv-prompt-no-timeout-rule",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": false,
+      "drv_timeout_key": true,
+      "drv_timeout_word": false,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:eq-n_drv",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 2
+     }
+    },
+    {
+     "mutant": "auto:true-drv_driver_key",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": false,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_timeout_key",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": false,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_900",
+     "obs": {
+      "drv_900": false,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_adapters",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": false,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_delete",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": false,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_f_results",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": false,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_f_evidence",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": false,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_f_run",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": false,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_timeout_word",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": false,
+      "n_drv": 1
+     }
+    },
+    {
+     "mutant": "auto:true-drv_header_word",
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": false,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "n_drv": 1
+    },
+    "true": [
+     "drv_driver_key",
+     "drv_timeout_key",
+     "drv_900",
+     "drv_adapters",
+     "drv_delete",
+     "drv_f_results",
+     "drv_f_evidence",
+     "drv_f_run",
+     "drv_timeout_word",
+     "drv_header_word"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "drv_900": true,
+      "drv_adapters": true,
+      "drv_delete": true,
+      "drv_driver_key": true,
+      "drv_f_evidence": true,
+      "drv_f_results": true,
+      "drv_f_run": true,
+      "drv_header_word": true,
+      "drv_timeout_key": true,
+      "drv_timeout_word": true,
+      "n_drv": 1
+     }
+    }
+   ],
+   "name": "38a"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "prompt-names-openclaw",
+     "obs": {
+      "banned_hits": [
+       "agent:openclaw"
+      ],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "prompt-names-fake",
+     "obs": {
+      "banned_hits": [
+       "agent:fake"
+      ],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "command-names-openclaw",
+     "obs": {
+      "banned_hits": [
+       "relay:openclaw"
+      ],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "build-read-prompt-names-an-adapter",
+     "obs": {
+      "banned_hits": [
+       "agent:openclaw"
+      ],
+      "brd_banned_hits": [
+       "openclaw"
+      ],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "build-read-target-renamed",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 1,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:eq-banned_hits",
+     "obs": {
+      "banned_hits": [
+       "x"
+      ],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:eq-brd_banned_hits",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [
+       "x"
+      ],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:eq-n_drv",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 2,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:eq-brd_without_token",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 1,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:ge-n_brd",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 0,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    },
+    {
+     "mutant": "auto:ge-n_scanned",
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 5
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "banned_hits": [],
+     "brd_banned_hits": [],
+     "brd_without_token": 0,
+     "n_drv": 1
+    },
+    "ge": {
+     "n_brd": 1,
+     "n_scanned": 6
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "banned_hits": [],
+      "brd_banned_hits": [],
+      "brd_without_token": 0,
+      "n_brd": 1,
+      "n_drv": 1,
+      "n_scanned": 11
+     }
+    }
+   ],
+   "name": "38b"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "pw-text-names-openclaw",
+     "obs": {
+      "grep_count": "1"
+     }
+    },
+    {
+     "mutant": "auto:eq-grep_count",
+     "obs": {
+      "grep_count": "0x"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "grep_count": "0"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "grep_count": "0"
+     }
+    }
+   ],
+   "name": "38c"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "commit-dropped",
+     "obs": {
+      "build_commit_ok": false,
+      "build_commits": [],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    },
+    {
+     "mutant": "auto:ge-n_build",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 0
+     }
+    },
+    {
+     "mutant": "auto:true-build_commit_ok",
+     "obs": {
+      "build_commit_ok": false,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    },
+    {
+     "mutant": "auto:true-build_repo_ok",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": false,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    },
+    {
+     "mutant": "auto:true-build_slug_ok",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": false,
+      "n_build": 1
+     }
+    }
+   ],
+   "exp": {
+    "ge": {
+     "n_build": 1
+    },
+    "true": [
+     "build_commit_ok",
+     "build_repo_ok",
+     "build_slug_ok"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    }
+   ],
+   "name": "38d-7"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "commit-cut-to-seven",
+     "obs": {
+      "build_commit_ok": false,
+      "build_commits": [
+       "0123456"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    },
+    {
+     "mutant": "commit-dropped",
+     "obs": {
+      "build_commit_ok": false,
+      "build_commits": [],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    }
+   ],
+   "exp": {
+    "ge": {
+     "n_build": 1
+    },
+    "true": [
+     "build_commit_ok",
+     "build_repo_ok",
+     "build_slug_ok"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "0123456789abcdef0123456789abcdef01234567"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "n_build": 1
+     }
+    }
+   ],
+   "name": "38d-40"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-check-file-ignored-by-lint",
+     "obs": {
+      "cmds_with_default_path": 1,
+      "gate_qa_checks_inputs": [
+       "other:docs/qa/acme-checks.toml",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [
+       "qa-checks:other:docs/qa/acme-checks.toml"
+      ],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 5,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 1,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "custom-check-file-ignored-by-build",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 1,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "custom-check-file-ignored-by-staging-gate",
+     "obs": {
+      "cmds_with_default_path": 1,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "other:docs/qa/acme-checks.toml",
+      "gates_without_cf": [
+       "staging:other:docs/qa/acme-checks.toml"
+      ],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 5,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 1,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "custom-check-file-ignored-by-prepare",
+     "obs": {
+      "cmds_with_default_path": 1,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-stopped_at",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-testx"
+     }
+    },
+    {
+     "mutant": "auto:eq-mike_test_error",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_ownerx",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_gate_qa_checks",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 2,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-gate_qa_checks_inputs",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP",
+       "x"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-gate_staging_first_input",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CFx",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-qcalls_off_cf",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 1,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-cmds_with_default_path",
+     "obs": {
+      "cmds_with_default_path": 1,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-gates_without_cf",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [
+       "x"
+      ],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:ge-n_qcalls",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 2,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:ge-n_cf_gates",
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 2,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "cmds_with_default_path": 0,
+     "gate_qa_checks_inputs": [
+      "CF",
+      "SP"
+     ],
+     "gate_staging_first_input": "CF",
+     "gates_without_cf": [],
+     "mike_test_error": "waiting_for_owner",
+     "n_gate_qa_checks": 1,
+     "qcalls_off_cf": 0,
+     "stopped_at": "mike-test"
+    },
+    "ge": {
+     "n_cf_gates": 3,
+     "n_qcalls": 3
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "cmds_with_default_path": 0,
+      "gate_qa_checks_inputs": [
+       "CF",
+       "SP"
+      ],
+      "gate_staging_first_input": "CF",
+      "gates_without_cf": [],
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_cf_gates": 6,
+      "n_gate_qa_checks": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_qcalls": 3,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qcalls_off_cf": 0,
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "name": "38e"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-check-file-ignored-by-lint",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "mike_test_error": "waiting_for_owner",
+     "stopped_at": "mike-test"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "name": "38f-i"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-check-file-ignored-by-lint",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "row-stores-both-check-files",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "row-stores-only-the-default-file",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "other:docs/qa/acme-checks.toml",
+       "SP"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-stopped_at",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checksx"
+     }
+    },
+    {
+     "mutant": "auto:eq-qa_checks_status",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "failx",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_staging_entries",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_gate_staging",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-qc_row_has_custom",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": false,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    },
+    {
+     "mutant": "auto:eq-qc_row_has_default",
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": true,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "n_gate_staging": 0,
+     "n_staging_entries": 0,
+     "qa_checks_status": "fail",
+     "qc_row_has_custom": true,
+     "qc_row_has_default": false,
+     "stopped_at": "qa-checks"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_qa_checks": 1,
+      "mike_test_error": "no-entry",
+      "mike_test_row_id": "no-entry",
+      "mike_test_skipped": "no-entry",
+      "mike_test_status": "no-entry",
+      "n_gate_staging": 0,
+      "n_mike_test_entries": 0,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 0,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "fail",
+      "qc_row_has_custom": true,
+      "qc_row_has_default": false,
+      "qc_row_input_files": [
+       "SP",
+       "CF"
+      ],
+      "qc_row_input_sha_ok": true,
+      "qc_row_model": null,
+      "qc_row_status": "fail",
+      "stopped_at": "qa-checks"
+     }
+    }
+   ],
+   "name": "38f-ii"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-config-ignored",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "config-default-path-named",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "other:.truth/qa.toml"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-stopped_at",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-testx"
+     }
+    },
+    {
+     "mutant": "auto:eq-mike_test_error",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_ownerx",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-build_config",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf",
+       "x"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:ge-n_build",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 0,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "build_config": [
+      "conf"
+     ],
+     "mike_test_error": "waiting_for_owner",
+     "stopped_at": "mike-test"
+    },
+    "ge": {
+     "n_build": 1
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "name": "38g"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-config-ignored",
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "build_config": [
+      "conf"
+     ],
+     "mike_test_error": "waiting_for_owner",
+     "stopped_at": "mike-test"
+    },
+    "ge": {
+     "n_build": 1
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "build_commit_ok": true,
+      "build_commits": [
+       "abcdef1"
+      ],
+      "build_config": [
+       "conf"
+      ],
+      "build_repo_ok": true,
+      "build_slug_ok": true,
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_build": 1,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "name": "38g-decoy"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "custom-check-file-ignored-by-prepare",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-71 Order total\nQA-ACME-72 Order status\nQA-ACME-73 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "owner-list-null",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": null,
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "owner-list-holds-decoy-ids-too",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\nQA-ACME-71 Order total\nQA-ACME-72 Order status\nQA-ACME-73 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "owner-list-first-check-missing",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "owner-list-second-check-missing",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "owner-list-third-check-missing",
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "exp": {
+    "has": {
+     "owner_list": [
+      "QA-ACME-01",
+      "QA-ACME-02",
+      "QA-ACME-03"
+     ]
+    },
+    "lacks": {
+     "owner_list": [
+      "QA-ACME-7"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "mike_test_error": "waiting_for_owner",
+      "mike_test_row_id": null,
+      "mike_test_skipped": false,
+      "mike_test_status": null,
+      "n_gate_staging": 1,
+      "n_mike_test_entries": 1,
+      "n_qa_checks_entries": 1,
+      "n_staging_entries": 1,
+      "owner_list": "QA-ACME-01 Order total\nQA-ACME-02 Order status\nQA-ACME-03 Item count\n",
+      "qa_checks_error": null,
+      "qa_checks_row_id": 10,
+      "qa_checks_skipped": false,
+      "qa_checks_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    }
+   ],
+   "name": "38h"
+  }
+ ]
+}

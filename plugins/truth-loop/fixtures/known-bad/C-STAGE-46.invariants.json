@@ -1,0 +1,4686 @@
+{
+ "claim": "C-STAGE-46",
+ "lane": "invariants",
+ "mutants": [
+  "ledger-one-byte",
+  "gate_phase-one-byte",
+  "pipeline_config-one-byte",
+  "spec_check-one-byte",
+  "dashboard-planted-where-base-has-none",
+  "dashboard-one-byte-edit",
+  "dashboard-deleted",
+  "qo-record-ends-with-signoff",
+  "qo-writes-link-row",
+  "qo-writes-item-row",
+  "qo-writes-artifact-row",
+  "qc-build-writes-artifact-row-for-bj",
+  "qo-appends-signoff-line-to-jsonl",
+  "qo-inserts-signoff-table-row-no-jsonl",
+  "qc-creates-table-qa_pick",
+  "qo-writes-picks-db",
+  "qo-writes-qa-jsonl",
+  "dashboard-copy-names-owner_list",
+  "bo-qo-record-calls-ledger-signoff-after-last-pick",
+  "qo-record-writes-signoff-on-every-path",
+  "qo-record-writes-signoff-on-every-refusal",
+  "qo-record-writes-signoff-on-the-fail-line",
+  "qo-refusal-builds-the-signoff-call-at-run-time",
+  "qo-refusal-appends-signoff-line-to-jsonl",
+  "qo-refusal-inserts-signoff-row-in-db-only",
+  "qo-fail-line-appends-signoff-line-to-jsonl",
+  "qo-pass-line-writes-signoff",
+  "qo-pass-line-appends-signoff-line-to-jsonl",
+  "qo-pass-line-inserts-signoff-row-in-db-only",
+  "qo-pass-line-writes-a-gate-row",
+  "qo-refusal-bad_answer-writes-signoff",
+  "qo-refusal-no_note-writes-signoff",
+  "qo-refusal-unknown_id-writes-signoff",
+  "qo-refusal-file_hash-writes-signoff",
+  "qo-refusal-check_hash-writes-signoff",
+  "qo-refusal-build_stale-writes-signoff",
+  "qo-refusal-list_hash-writes-signoff",
+  "qo-refusal-not_staged_pass-writes-signoff",
+  "qo-refusal-staging_not_green-writes-signoff",
+  "qc-red-or-refused-path-writes-signoff-on-every-path",
+  "qc-lint-red-writes-signoff",
+  "qc-ring1-refusal-writes-signoff",
+  "qc-ring1-red-writes-signoff",
+  "qc-ring2-refusal-writes-signoff",
+  "qc-ring2-red-writes-signoff",
+  "qc-ring1-refusal-builds-the-signoff-call-at-run-time",
+  "qc-lint-red-appends-signoff-line-to-jsonl",
+  "qc-ring2-refusal-inserts-signoff-row-in-db-only",
+  "qc-ring1-red-writes-link-row",
+  "qc-ring2-red-writes-item-row",
+  "qc-lint-red-writes-artifact-row"
+ ],
+ "rows": [
+  {
+   "act": [
+    "static46a"
+   ],
+   "bad": [
+    {
+     "mutant": "ledger-one-byte",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "ledger.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "gate_phase-one-byte",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "gate_phase.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "pipeline_config-one-byte",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "pipeline_config.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "spec_check-one-byte",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "spec_check.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-planted-where-base-has-none",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "dashboard.py: absent at 5271499 but present on disk"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-one-byte-edit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "dashboard.py: disk bytes differ from 5271499"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-deleted",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "dashboard.py: the working tree differs from HEAD",
+        "dashboard.py: missing on disk"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "wrong-base-ref-digests (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "digest: ledger.py is not readable at x"
+       ],
+       "table_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "tool-not-accounted (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": false,
+       "findings": [],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-findings",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [
+        "x"
+       ],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-accounted",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": false,
+       "findings": [],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-table_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [],
+       "table_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "accounted": true,
+     "findings": [],
+     "table_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "accounted": true,
+       "findings": [],
+       "table_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46a",
+   "setup": []
+  },
+  {
+   "act": [
+    "run46"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-ends-with-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-link-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "link"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-item-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-artifact-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "counts": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-build-writes-artifact-row-for-bj",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "counts": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "bo-qo-record-calls-ledger-signoff-after-last-pick",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-run-rewrites-a-seed-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 0,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": false,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-run-writes-item-close-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item_close"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 1,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-run-skips-the-mike-test-gate-row (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 0,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 2,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        null
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-seed_counts",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": "other",
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-prefix_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": false,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_ops",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "x"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-line_delta",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 4,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_qa_checks",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 2,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_staging",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 2,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_mike_test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 2,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_inspection",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-new_status",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass",
+        "x"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 4,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": "other",
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-item_close",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 1,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "appended_ops": [
+      "gate"
+     ],
+     "counts": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "d_inspection": 0,
+     "d_mike_test": 1,
+     "d_qa_checks": 1,
+     "d_staging": 1,
+     "item_close": 0,
+     "line_delta": 3,
+     "mt_lines": 3,
+     "new_status": [
+      "pass",
+      "pass",
+      "pass"
+     ],
+     "prefix_ok": true,
+     "seed_counts": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "item_close": 0,
+       "line_delta": 3,
+       "mt_lines": 3,
+       "new_status": [
+        "pass",
+        "pass",
+        "pass"
+       ],
+       "prefix_ok": true,
+       "seed_counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46b",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "stores46"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-inserts-signoff-table-row-no-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": false,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-creates-table-qa_pick",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [
+        "qa_pick"
+       ],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-picks-db",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl",
+        ".truth/qa/acme/picks.db"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-qa-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-run-adds-an-op-outside-the-set (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [
+        "qa_pick"
+       ],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qa-run-drops-a-table (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [
+        "item"
+       ],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": false,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-seed_rows",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": "other",
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-rows_equal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": false,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-extra_tables",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [
+        "x"
+       ],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-missing_tables",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [
+        "x"
+       ],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ops_outside",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [
+        "x"
+       ],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-store_files",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl",
+        ".truth/ledger.db"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "extra_tables": [],
+     "missing_tables": [],
+     "ops_outside": [],
+     "rows_equal": true,
+     "seed_rows": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "steps_ok": true,
+     "store_files": [
+      ".truth/ledger.db",
+      ".truth/ledger.jsonl",
+      ".truth/qa/acme/mike-test.jsonl"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "extra_tables": [],
+       "missing_tables": [],
+       "ops_outside": [],
+       "rows_equal": true,
+       "seed_rows": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "steps_ok": true,
+       "store_files": [
+        ".truth/ledger.db",
+        ".truth/ledger.jsonl",
+        ".truth/qa/acme/mike-test.jsonl"
+       ]
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46d",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec46"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-writes-signoff-on-every-path",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer",
+        "no_note",
+        "unknown_id",
+        "file_hash",
+        "check_hash",
+        "build_stale",
+        "list_hash",
+        "pass_line",
+        "fail_line",
+        "not_staged_pass",
+        "staging_not_green"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 12,
+       "signoff_jsonl": 12,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-record-writes-signoff-on-every-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer",
+        "no_note",
+        "unknown_id",
+        "file_hash",
+        "check_hash",
+        "build_stale",
+        "list_hash",
+        "not_staged_pass",
+        "staging_not_green"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 10,
+       "signoff_jsonl": 10,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-record-writes-signoff-on-the-fail-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "fail_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-builds-the-signoff-call-at-run-time",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "no_note"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "unknown_id"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-fail-line-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "fail_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-pass-line-writes-a-gate-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "pass_line"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-bad_answer-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "bad_answer"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-no_note-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "no_note"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-unknown_id-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "unknown_id"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-file_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "file_hash"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-check_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "check_hash"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-build_stale-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "build_stale"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-list_hash-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "list_hash"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-not_staged_pass-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "not_staged_pass"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-refusal-staging_not_green-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "staging_not_green"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-calls",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green",
+        "bad_answer:2:bad_answer"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-moved",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [
+        "x"
+       ],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-signoff_jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 2,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-signoff_db",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 2,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 3,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "calls": [
+      "bad_answer:2:bad_answer",
+      "no_note:2:no_note",
+      "unknown_id:2:unknown_id",
+      "file_hash:2:file_hash",
+      "check_hash:2:check_hash",
+      "build_stale:2:build_stale",
+      "list_hash:2:list_hash",
+      "pass_line:0:recorded",
+      "fail_line:0:recorded",
+      "not_staged_pass:2:not_staged_pass",
+      "staging_not_green:2:staging_not_green"
+     ],
+     "moved": [],
+     "mt_lines": 2,
+     "signoff_db": 1,
+     "signoff_jsonl": 1,
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "calls": [
+        "bad_answer:2:bad_answer",
+        "no_note:2:no_note",
+        "unknown_id:2:unknown_id",
+        "file_hash:2:file_hash",
+        "check_hash:2:check_hash",
+        "build_stale:2:build_stale",
+        "list_hash:2:list_hash",
+        "pass_line:0:recorded",
+        "fail_line:0:recorded",
+        "not_staged_pass:2:not_staged_pass",
+        "staging_not_green:2:staging_not_green"
+       ],
+       "moved": [],
+       "mt_lines": 2,
+       "signoff_db": 1,
+       "signoff_jsonl": 1,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46g",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "red46"
+   ],
+   "bad": [
+    {
+     "mutant": "qc-red-or-refused-path-writes-signoff-on-every-path",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 6
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 6
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red",
+        "ring1_refusal",
+        "ring1_red",
+        "ring2_refusal",
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-refusal-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-builds-the-signoff-call-at-run-time",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-refusal-inserts-signoff-row-in-db-only",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-red-writes-link-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "link"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-item-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-lint-red-writes-artifact-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "lint_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring1-refusal-appends-an-op-outside-the-set (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "qa_pick"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "ring1_refusal"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-ring2-red-writes-item-close-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item_close"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 1,
+       "moved": [
+        "ring2_red"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-calls",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1",
+        "lint_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-moved",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [
+        "x"
+       ],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_ops",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "x"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts_jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": "other",
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts_db",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": "other",
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-item_close",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 1,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 4,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "appended_ops": [
+      "gate"
+     ],
+     "calls": [
+      "lint_red:1",
+      "ring1_refusal:1",
+      "ring1_red:1",
+      "ring2_refusal:2",
+      "ring2_red:1"
+     ],
+     "counts_db": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "counts_jsonl": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "item_close": 0,
+     "moved": [],
+     "mt_lines": 3,
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "calls": [
+        "lint_red:1",
+        "ring1_refusal:1",
+        "ring1_red:1",
+        "ring2_refusal:2",
+        "ring2_red:1"
+       ],
+       "counts_db": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "counts_jsonl": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "item_close": 0,
+       "moved": [],
+       "mt_lines": 3,
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46h",
+   "setup": [
+    [
+     "s46"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "scan46e"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-ends-with-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [
+        "Constant 'signoff'"
+       ],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "bo-qo-record-calls-ledger-signoff-after-last-pick",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [
+        "Constant 'signoff'"
+       ],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "scan-fires-on-a-docstring (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 1,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "scan-cannot-fire (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 0,
+        "planted_attr": 0,
+        "planted_sql": 0,
+        "planted_subprocess": 0
+       },
+       "findings": [],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "scan-accepts-an-empty-file (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [],
+       "structure_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-structure_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [],
+       "structure_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-findings",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [
+        "x"
+       ],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-controls",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": "other",
+       "findings": [],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "controls": {
+      "docstring_only": 0,
+      "planted_adjacent": 1,
+      "planted_attr": 1,
+      "planted_sql": 1,
+      "planted_subprocess": 1
+     },
+     "findings": [],
+     "structure_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "controls": {
+        "docstring_only": 0,
+        "planted_adjacent": 1,
+        "planted_attr": 1,
+        "planted_sql": 1,
+        "planted_subprocess": 1
+       },
+       "findings": [],
+       "structure_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46e",
+   "setup": []
+  },
+  {
+   "act": [
+    "static46f"
+   ],
+   "bad": [
+    {
+     "mutant": "dashboard-copy-names-owner_list",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 1,
+       "present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-missing-reads-as-zero-matches (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "dashboard-empty-reads-as-zero-matches (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-matches",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 1,
+       "present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "matches": 0,
+     "present": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "matches": 0,
+       "present": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46f",
+   "setup": []
+  },
+  {
+   "act": [
+    "wrun46"
+   ],
+   "bad": [
+    {
+     "mutant": "qo-record-ends-with-signoff",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "signoff:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-link-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "link"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 2,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "link:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-item-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "item"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 2,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "item:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-writes-artifact-row",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "counts": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "artifact:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qc-build-writes-artifact-row-for-bj",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "artifact",
+        "gate"
+       ],
+       "counts": {
+        "artifact": 2,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "artifact:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "qo-appends-signoff-line-to-jsonl",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "signoff:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "bo-qo-record-calls-ledger-signoff-after-last-pick",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "signoff"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 2
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "signoff:None"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-rewrites-a-seed-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 0,
+       "d_qa_checks": 0,
+       "d_staging": 0,
+       "prefix_ok": false,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-appends-a-ship-gate-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "gate:ship"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-appends-a-dashboard-match-gate-line (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "gate:dashboard-match"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-skips-the-qa-checks-gate-row (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 0,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-skips-the-inspection-gate-row (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 0,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-runs-staging-again-in-call-2 (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 2,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-writes-two-mike-test-rows (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 2,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "workflow-never-reaches-mike-test (mine)",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 0,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-steps_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-prefix_ok",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": false,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_ops",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate",
+        "x"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-stages_outside",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [
+        "x"
+       ],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_qa_checks",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 2,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_inspection",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 2,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_staging",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 2,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-d_mike_test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 2,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-counts",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": "other",
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "fields": {
+     "appended_ops": [
+      "gate"
+     ],
+     "counts": {
+      "artifact": 1,
+      "item": 1,
+      "link": 1,
+      "signoff": 1
+     },
+     "d_inspection": 1,
+     "d_mike_test": 1,
+     "d_qa_checks": 1,
+     "d_staging": 1,
+     "prefix_ok": true,
+     "stages_outside": [],
+     "steps_ok": true
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_ops": [
+        "gate"
+       ],
+       "counts": {
+        "artifact": 1,
+        "item": 1,
+        "link": 1,
+        "signoff": 1
+       },
+       "d_inspection": 1,
+       "d_mike_test": 1,
+       "d_qa_checks": 1,
+       "d_staging": 1,
+       "prefix_ok": true,
+       "stages_outside": [],
+       "steps_ok": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "46c",
+   "setup": [
+    [
+     "s46"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  }
+ ]
+}

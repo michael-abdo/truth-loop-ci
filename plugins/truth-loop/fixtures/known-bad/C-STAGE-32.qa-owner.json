@@ -1,0 +1,2522 @@
+{
+ "claim": "C-STAGE-32",
+ "lane": "qa-owner",
+ "mutants": [
+  "keys_unsorted",
+  "default_separators",
+  "finding_set_on_pass",
+  "finding_blank_on_fail",
+  "driver_version_from_adapters_now",
+  "fail_print_lists_every_check",
+  "evidence_printed_on_pass",
+  "signoff_row_written",
+  "mt_opened_with_w",
+  "fail_print_without_evidence",
+  "fail_print_no_png_path",
+  "fail_print_no_txt_path",
+  "fail_print_no_value",
+  "second_line_appended",
+  "earlier_lines_reserialized",
+  "note_not_escaped",
+  "utf8_note_mangled",
+  "note_newline_raw",
+  "note_dropped_on_pass",
+  "note_printed_on_pass",
+  "session_hardcoded"
+ ],
+ "rows": [
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "keys_unsorted",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "default_separators",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "finding_set_on_pass",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "evidence_printed_on_pass",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": false
+      },
+      "out": "recorded QA-ACME-01 pass\n.truth/qa/acme/staging/run-1/QA-ACME-01.png\n.truth/qa/acme/staging/run-1/QA-ACME-01.txt\n120.00\n",
+      "out_bytes": 120,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "second_line_appended",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-no_staging_words",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "before_lines": 0,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1,
+     "no_staging_words": true
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "no_staging_words": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32a-pass",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-02",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "wrong status"
+   ],
+   "bad": [
+    {
+     "mutant": "finding_blank_on_fail",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "keys_unsorted",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "default_separators",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "fail_print_lists_every_check",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": false
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n.truth/qa/acme/staging/run-1/QA-ACME-01.png\n.truth/qa/acme/staging/run-1/QA-ACME-01.txt\n.truth/qa/acme/staging/run-1/QA-ACME-03.png\n.truth/qa/acme/staging/run-1/QA-ACME-03.txt\n120.00\n3\n",
+      "out_bytes": 313,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "fail_print_without_evidence",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n",
+      "out_bytes": 35,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "fail_print_no_png_path",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 84,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "fail_print_no_txt_path",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\nPaid\n",
+      "out_bytes": 84,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "fail_print_no_value",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\n",
+      "out_bytes": 123,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "second_line_appended",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 3,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positivex\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 129,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-other_checks_absent",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": false
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 3,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 2,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "contains": [
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.png",
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.txt",
+     "Paid"
+    ],
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "before_lines": 1,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 2,
+     "other_checks_absent": true
+    },
+    "first": "recorded QA-ACME-02 false_positive",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2,
+       "other_checks_absent": true
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32b-fail",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "mt_opened_with_w",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1,
+       "mt_prefix_kept": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "earlier_lines_reserialized",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 3,
+       "first_is_32a": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "second_line_appended",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 5,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 4,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 5,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-first_is_32a",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_prefix_kept",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "before_lines": 3,
+     "first_is_32a": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 4,
+     "mt_prefix_kept": true
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 3,
+       "first_is_32a": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 4,
+       "mt_prefix_kept": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32c-after-fp",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "pick",
+     "QA-ACME-01",
+     "pass"
+    ],
+    [
+     "pick",
+     "QA-ACME-02",
+     "fail",
+     "wrong status"
+    ],
+    [
+     "pick",
+     "QA-ACME-03",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "say \"hi\""
+   ],
+   "bad": [
+    {
+     "mutant": "note_not_escaped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "appended_roundtrip": false,
+       "has_quote_escape": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_roundtrip",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": false,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-has_quote_escape",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "appended_roundtrip": true,
+     "has_quote_escape": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "appended_roundtrip": true,
+       "has_quote_escape": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32d-quote",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "naïve ✓"
+   ],
+   "bad": [
+    {
+     "mutant": "utf8_note_mangled",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_roundtrip",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_roundtrip": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_roundtrip": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32d-utf8",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "fine"
+   ],
+   "bad": [
+    {
+     "mutant": "note_dropped_on_pass",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "note_printed_on_pass",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass fine\n",
+      "out_bytes": 30,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32d-fine",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s2"
+   ],
+   "bad": [
+    {
+     "mutant": "session_hardcoded",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32d-session",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "line one\nline two"
+   ],
+   "bad": [
+    {
+     "mutant": "note_newline_raw",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32d-newline",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "recb",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1"
+   ],
+   "bad": [
+    {
+     "mutant": "driver_version_from_adapters_now",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 passx\n",
+      "out_bytes": 26,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\nbad_check QA-ACME-99\n",
+      "out_bytes": 46,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": false
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "ledger_ops_unchanged": true
+    },
+    "stdout": "recorded QA-ACME-01 pass\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "ledger_ops_unchanged": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32e-bang",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ],
+    [
+     "restore_fake"
+    ]
+   ],
+   "world": {
+    "bang": true
+   }
+  },
+  {
+   "act": [
+    "rec",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-02",
+    "--answer",
+    "fail",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH2@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--note",
+    "wrong status"
+   ],
+   "bad": [
+    {
+     "mutant": "signoff_row_written",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/ledger.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "finding_blank_on_fail",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positivex\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 129,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-ledger_ops_unchanged",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": false,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-appended_exact",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": false,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-mt_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 2
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-before_lines",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 1,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "contains": [
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.png",
+     ".truth/qa/acme/staging/run-1/QA-ACME-02.txt",
+     "Paid"
+    ],
+    "exit": 0,
+    "fields": {
+     "appended_exact": true,
+     "before_lines": 0,
+     "ledger_ops_unchanged": true,
+     "mt_lines": 1
+    },
+    "first": "recorded QA-ACME-02 false_positive",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "appended_exact": true,
+       "before_lines": 0,
+       "ledger_ops_unchanged": true,
+       "mt_lines": 1
+      },
+      "out": "recorded QA-ACME-02 false_positive\n.truth/qa/acme/staging/run-1/QA-ACME-02.png\n.truth/qa/acme/staging/run-1/QA-ACME-02.txt\nPaid\n",
+      "out_bytes": 128,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "32f-first-fail",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  }
+ ]
+}

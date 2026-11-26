@@ -1,0 +1,2590 @@
+{
+ "claim": "C-STAGE-36",
+ "lane": "qa-ring1",
+ "mutants": [
+  "all-of-empty-list-passes-ring2",
+  "ring1-zero-results-read-as-clean",
+  "zero-checks-after-r08-tests",
+  "exempts-counted-as-checks",
+  "zero-checks-after-staging-test",
+  "ring-line-after-the-refusal"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ring1-zero-results-read-as-clean",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true,
+       "no_ring_line": false
+      },
+      "out": "qa: ring=1 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36a",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gsr"
+   ],
+   "bad": [
+    {
+     "mutant": "ring1-zero-results-read-as-clean",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-report_no_ring_line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "report_no_ring_line": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict zero_checks",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "36a-gs",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "all-of-empty-list-passes-ring2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true,
+       "no_ring_line": false
+      },
+      "out": "qa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36b",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmr"
+   ],
+   "bad": [
+    {
+     "mutant": "all-of-empty-list-passes-ring2",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0 false_positive=0\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-report_no_ring_line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "report_no_ring_line": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict zero_checks",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "36b-gm",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-after-r08-tests",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "zero-checks-after-r08-tests-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36c-1",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cftext",
+     "cf0"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-after-staging-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "zero-checks-after-picks-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36c-2",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cftext",
+     "cf0"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ring-line-after-the-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\nqa: ring=1 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0\n",
+      "out_bytes": 84,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36d-1",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "ring-line-after-the-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\nqa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=c60eef8c64a0 false_positive=0\n",
+      "out_bytes": 101,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36d-2",
+   "setup": [
+    [
+     "cftext",
+     "cf0"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "exempts-counted-as-checks",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true,
+       "no_ring_line": false
+      },
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=d9d43803d2f7\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36a-x",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gsr"
+   ],
+   "bad": [
+    {
+     "mutant": "exempts-counted-as-checks",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=d9d43803d2f7\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-report_no_ring_line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "report_no_ring_line": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict zero_checks",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "36a-x-gs",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "all-of-empty-list-passes-ring2",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "counts_ok": true,
+       "no_ring_line": false
+      },
+      "out": "qa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=d9d43803d2f7 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36b-x",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gmr"
+   ],
+   "bad": [
+    {
+     "mutant": "all-of-empty-list-passes-ring2",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 0
+       },
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "report": "qa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=d9d43803d2f7 false_positive=0\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-report-first",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "xno_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": true,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 2,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 3
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    },
+    {
+     "mutant": "auto:field-report_no_ring_line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": false
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 1,
+    "fields": {
+     "report_no_ring_line": true
+    },
+    "gp": {
+     "checker.exit": 2,
+     "exit": 1,
+     "ok": false,
+     "status": "fail"
+    },
+    "report_first": "no_verdict zero_checks",
+    "row": {
+     "status": "fail"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "report_no_ring_line": true
+      },
+      "gp": {
+       "checker": {
+        "exit": 2
+       },
+       "exit": 1,
+       "ok": false,
+       "status": "fail"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "report": "no_verdict zero_checks\n",
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "name": "36b-x-gm",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-after-r08-tests",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "zero-checks-after-r08-tests-id-set",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict id_set\n",
+      "out_bytes": 18,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36c-x-1",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cftext",
+     "cf0x"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "zero-checks-after-staging-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "zero-checks-after-picks-test",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict stale_picks QA-ACME-01\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36c-x-2",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "cftext",
+     "cf0x"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ring-line-after-the-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\nqa: ring=1 checks=0 pass=0 fail=0 blocked=0 sha=d9d43803d2f7\n",
+      "out_bytes": 84,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36d-1-x",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "ring-line-after-the-refusal",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\nqa: ring=2 checks=0 pass=0 fail=0 blocked=0 sha=d9d43803d2f7 false_positive=0\n",
+      "out_bytes": 101,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checksx\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-no_ring_line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": false
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "no_ring_line": true
+    },
+    "first": "no_verdict zero_checks"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "no_ring_line": true
+      },
+      "out": "no_verdict zero_checks\n",
+      "out_bytes": 23,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "36d-2-x",
+   "setup": [
+    [
+     "cftext",
+     "cf0x"
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "drv",
+     "all-ran"
+    ],
+    [
+     "hpr"
+    ],
+    [
+     "mtempty"
+    ]
+   ]
+  }
+ ]
+}

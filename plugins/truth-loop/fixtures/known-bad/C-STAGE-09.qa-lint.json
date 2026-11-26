@@ -1,0 +1,714 @@
+{
+ "claim": "C-STAGE-09",
+ "lane": "qa-lint",
+ "mutants": [
+  "ch-over-raw-toml-text",
+  "ensure-ascii-true",
+  "fh-from-results-header",
+  "ch-from-results-line"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qo",
+    "--slug",
+    "acme",
+    "prepare"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-over-raw-toml-text",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "QA-ACME-01 1111111111111111111111111111111111111111111111111111111111111111\nQA-ACME-02 2222222222222222222222222222222222222222222222222222222222222222\nQA-ACME-03 3333333333333333333333333333333333333333333333333333333333333333\n",
+      "out_bytes": 228,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "@PIN:CH1@\n@PIN:CH2@\n@PIN:CH3@\n",
+      "out_bytes": 30,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:in-order-swapped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "@PIN:CH2@\n@PIN:CH1@\n@PIN:CH3@\n",
+      "out_bytes": 30,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:in-order-value-dropped",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "@PIN:CH1@\n@PIN:CH2@\n\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "in_order": [
+     "@PIN:CH1@",
+     "@PIN:CH2@",
+     "@PIN:CH3@"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "@PIN:CH1@\n@PIN:CH2@\n@PIN:CH3@\n",
+      "out_bytes": 30,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "09a",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "gs"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-over-raw-toml-text",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=f59c1f164f95\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=f59c1f164f95x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=f59c1f164f95"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=f59c1f164f95\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "09b",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "delete",
+       "title = \"Order total\""
+      ],
+      [
+       "insert_after",
+       "human_only = \"\"",
+       "title = \"Order total\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-from-results-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=ff2311dee706\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-02"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-02\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "09c",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-02",
+     "check_sha256",
+     "@PIN:CH2@"
+    ]
+   ],
+   "world": {
+    "checks": {
+     "reword": true
+    }
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-over-raw-toml-text",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=638a66876263\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=638a66876263x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=638a66876263"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=638a66876263\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "09d-ok",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "\"Read the order total.\"",
+       "\"Read the order total!\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ch-from-results-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=638a66876263\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "09d-stale",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "\"Read the order total.\"",
+       "\"Read the order total!\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "@PIN:CH1@"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "fh-from-results-header",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=000000000000\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hashx\n",
+      "out_bytes": 22,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict file_hash"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict file_hash\n",
+      "out_bytes": 21,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "09e",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "rjh",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+     "rj",
+     "*",
+     "checks_file_sha256",
+     "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ensure-ascii-true",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=a58b61e12490\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=a58b61e12490x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=a58b61e12490"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=a58b61e12490\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "09f-ok",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "title = \"Order total\"",
+       "title = \"Order tötal\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "ensure-ascii-true",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=a58b61e12490\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01x\n",
+      "out_bytes": 34,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict check_hash QA-ACME-01"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict check_hash QA-ACME-01\n",
+      "out_bytes": 33,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "09f-stale",
+   "setup": [
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "title = \"Order total\"",
+       "title = \"Order tötal\"",
+       "QA-ACME-01"
+      ]
+     ]
+    ],
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "rj",
+     "QA-ACME-01",
+     "check_sha256",
+     "51809b1391b8bb079821d233472b268eb344c8593e8728dab66272bfff4710df"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "1"
+   ],
+   "bad": [
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05x\n",
+      "out_bytes": 62,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+      "out_bytes": 61,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "09z",
+   "setup": [
+    [
+     "build",
+     "ok"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ]
+   ]
+  }
+ ]
+}

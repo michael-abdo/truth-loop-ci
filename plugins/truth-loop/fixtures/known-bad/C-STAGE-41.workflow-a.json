@@ -1,0 +1,2355 @@
+{
+ "claim": "C-STAGE-41",
+ "lane": "workflow-a",
+ "mutants": [
+  "evidence-dropped",
+  "force-dropped",
+  "gate-over-absent-results",
+  "inputs-reordered",
+  "model-added",
+  "other-ring",
+  "resume-only-added",
+  "row-hash-stale",
+  "row-with-a-model",
+  "run-path-added",
+  "stop-text-changed"
+ ],
+ "rows": [
+  {
+   "bad": [
+    {
+     "mutant": "model-added",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": true,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--model",
+       "sonnet",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "force-dropped",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": false,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "inputs-reordered",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "BJ",
+       "CF",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "evidence-dropped",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 3,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "run-path-added",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ",
+       "other:.truth/qa/acme/staging/run-1/QA-ACME-01.png"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 5,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [
+       ".truth/qa/acme/staging/run-1/QA-ACME-01.png"
+      ],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "other-ring",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "2"
+      ]
+     }
+    },
+    {
+     "mutant": "resume-only-added",
+     "obs": {
+      "delta_staging": 1,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "row-with-a-model",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": "sonnet",
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "row-hash-stale",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": false,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-n_gate",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 2,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-tok_head",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force",
+       "x"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-n_input_flags",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 5,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-input_files",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ",
+       "x"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-tok_tail",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1",
+       "x"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-has_model",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": true,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-has_resume",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": true,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-run_inputs",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [
+       "x"
+      ],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-row_input_files",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF",
+       "x"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-row_input_sha_ok",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": false,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-row_model",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": "x",
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-delta_staging",
+     "obs": {
+      "delta_staging": 2,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-row_status",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "passx",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-staging_status",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "passx",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-n_drv",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 2,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "delta_staging": 1,
+     "has_model": false,
+     "has_resume": false,
+     "input_files": [
+      "CF",
+      "BJ",
+      "RJ",
+      "EJ"
+     ],
+     "n_drv": 1,
+     "n_gate": 1,
+     "n_input_flags": 4,
+     "row_input_files": [
+      "BJ",
+      "EJ",
+      "RJ",
+      "CF"
+     ],
+     "row_input_sha_ok": true,
+     "row_model": null,
+     "row_status": "pass",
+     "run_inputs": [],
+     "staging_status": "pass",
+     "tok_head": [
+      "python3",
+      "-I",
+      "<S>/gate_phase.py",
+      "--repo",
+      "<REPO>",
+      "--slug",
+      "acme",
+      "--stage",
+      "staging",
+      "--force"
+     ],
+     "tok_tail": [
+      "--",
+      "python3",
+      "-I",
+      "<S>/qa_check.py",
+      "--repo",
+      "<REPO>",
+      "--slug",
+      "acme",
+      "--ring",
+      "1"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "name": "41a"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "model-added",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": true,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "fail",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "fail",
+      "stopped_at": "staging",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--model",
+       "sonnet",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "force-dropped",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": false,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "fail",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "fail",
+      "stopped_at": "staging",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "delta_staging": 1,
+     "has_model": false,
+     "has_resume": false,
+     "input_files": [
+      "CF",
+      "BJ",
+      "RJ",
+      "EJ"
+     ],
+     "n_drv": 1,
+     "n_gate": 1,
+     "n_input_flags": 4,
+     "row_input_files": [
+      "BJ",
+      "EJ",
+      "RJ",
+      "CF"
+     ],
+     "row_input_sha_ok": true,
+     "row_model": null,
+     "row_status": "fail",
+     "run_inputs": [],
+     "staging_status": "fail",
+     "stopped_at": "staging",
+     "tok_head": [
+      "python3",
+      "-I",
+      "<S>/gate_phase.py",
+      "--repo",
+      "<REPO>",
+      "--slug",
+      "acme",
+      "--stage",
+      "staging",
+      "--force"
+     ],
+     "tok_tail": [
+      "--",
+      "python3",
+      "-I",
+      "<S>/qa_check.py",
+      "--repo",
+      "<REPO>",
+      "--slug",
+      "acme",
+      "--ring",
+      "1"
+     ]
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "fail",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "fail",
+      "stopped_at": "staging",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "name": "41b"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "gate-over-absent-results",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "fail",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 9,
+      "staging_skipped": false,
+      "staging_status": "fail",
+      "stopped_at": "staging",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "stop-text-changed",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_gate",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_drv",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 2,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:eq-stopped_at",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "stagingx"
+     }
+    },
+    {
+     "mutant": "auto:eq-staging_error",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_headerx",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:eq-staging_row_id",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": "x",
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:eq-delta_staging",
+     "obs": {
+      "delta_staging": 1,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    },
+    {
+     "mutant": "auto:ge-n_build",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 0,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "delta_staging": 0,
+     "n_drv": 1,
+     "n_gate": 0,
+     "staging_error": "no_verdict no_header",
+     "staging_row_id": null,
+     "stopped_at": "staging"
+    },
+    "ge": {
+     "n_build": 1
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    }
+   ],
+   "name": "41c"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "gate-over-absent-results",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "fail",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 9,
+      "staging_skipped": false,
+      "staging_status": "fail",
+      "stopped_at": "staging",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "stop-text-changed",
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "delta_staging": 0,
+     "n_drv": 1,
+     "n_gate": 0,
+     "staging_error": "no_verdict no_header",
+     "staging_row_id": null,
+     "stopped_at": "staging"
+    },
+    "ge": {
+     "n_build": 1
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_staging": 0,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "staging_error": "no_verdict no_header",
+      "staging_row_id": null,
+      "staging_skipped": false,
+      "staging_status": null,
+      "stopped_at": "staging"
+     }
+    }
+   ],
+   "name": "41d"
+  },
+  {
+   "bad": [
+    {
+     "mutant": "gate-over-absent-results",
+     "obs": {
+      "delta_staging": 1,
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 0,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test"
+     }
+    },
+    {
+     "mutant": "auto:eq-n_drv",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 2,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-n_gate",
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 2,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    },
+    {
+     "mutant": "auto:eq-delta_staging",
+     "obs": {
+      "delta_staging": 2,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "delta_staging": 1,
+     "n_drv": 1,
+     "n_gate": 1
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta_staging": 1,
+      "has_force": true,
+      "has_model": false,
+      "has_resume": false,
+      "input_files": [
+       "CF",
+       "BJ",
+       "RJ",
+       "EJ"
+      ],
+      "n_build": 1,
+      "n_drv": 1,
+      "n_gate": 1,
+      "n_input_flags": 4,
+      "n_staging_entries": 1,
+      "row_input_files": [
+       "BJ",
+       "EJ",
+       "RJ",
+       "CF"
+      ],
+      "row_input_sha_ok": true,
+      "row_model": null,
+      "row_status": "pass",
+      "run_inputs": [],
+      "staging_error": null,
+      "staging_row_id": 7,
+      "staging_skipped": false,
+      "staging_status": "pass",
+      "stopped_at": "mike-test",
+      "tok_head": [
+       "python3",
+       "-I",
+       "<S>/gate_phase.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--stage",
+       "staging",
+       "--force"
+      ],
+      "tok_tail": [
+       "--",
+       "python3",
+       "-I",
+       "<S>/qa_check.py",
+       "--repo",
+       "<REPO>",
+       "--slug",
+       "acme",
+       "--ring",
+       "1"
+      ]
+     }
+    }
+   ],
+   "name": "41e"
+  }
+ ]
+}

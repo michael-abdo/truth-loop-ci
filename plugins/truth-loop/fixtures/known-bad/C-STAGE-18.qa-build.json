@@ -1,0 +1,694 @@
+{
+ "claim": "C-STAGE-18",
+ "lane": "qa-build",
+ "mutants": [
+  "append-glued-to-last-line",
+  "line-added-every-call",
+  "old-lines-replaced",
+  "no-slash",
+  "created-without-ledger-line",
+  "qa-line-missing"
+ ],
+ "rows": [
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "no-slash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "old-lines-replaced",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "qa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18a",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "no-slash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "created-without-ledger-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "qa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18b",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "gitignore",
+     null
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "old-lines-replaced",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "qa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "no-slash",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\n*.tmp\nqa\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\n*.tmp\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\n*.tmp\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\n*.tmp\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\n*.tmp\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18c-lines",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "gitignore",
+     "ledger.db\n*.tmp\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "append-glued-to-last-line",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.dbqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18c-no-lf",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "gitignore",
+     "ledger.db"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "line-added-every-call",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18d-present",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "gitignore",
+     "ledger.db\nqa/\n"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qcx",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "line-added-every-call",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-gitignore",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\nx"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "gitignore": "ledger.db\nqa/\n"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "gitignore": "ledger.db\nqa/\n"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18d-twice",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "qcrun",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1",
+     "--adapters",
+     "@OUT@/adapters"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "s18e"
+   ],
+   "bad": [
+    {
+     "mutant": "qa-line-missing",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": true,
+       "git_rc": 0,
+       "qa_lines": 5
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": true,
+       "git_rc": 0,
+       "qa_lines": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-git_rc",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": true,
+       "git_rc": 1,
+       "qa_lines": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-qa_lines",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": true,
+       "git_rc": 0,
+       "qa_lines": 1
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-evidence_present",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": false,
+       "git_rc": 0,
+       "qa_lines": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:field-control_sees_files",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": false,
+       "evidence_present": true,
+       "git_rc": 0,
+       "qa_lines": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "fields": {
+     "control_sees_files": true,
+     "evidence_present": true,
+     "git_rc": 0,
+     "qa_lines": 0
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "control_sees_files": true,
+       "evidence_present": true,
+       "git_rc": 0,
+       "qa_lines": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "18e",
+   "setup": [
+    [
+     "g1"
+    ]
+   ]
+  }
+ ]
+}

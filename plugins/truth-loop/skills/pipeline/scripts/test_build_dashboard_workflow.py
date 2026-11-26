@@ -1300,9 +1300,17 @@ def test_c_dash_51_pinned_scripts_unchanged():
 
 
 def test_c_dash_51_meta_gains_exactly_one_entry_at_index_2(runner):
-    """C-DASH-51: meta (read by evaluating its literal in a fresh vm, never by import) keeps its keys, name and description,
-    and phases is WF0's list with exactly one entry inserted at index 2. Red until the build step adds it."""
-    assert v51_meta(runner.meta_of(checkout_text()), runner.meta_of(wf0_text())) == []
+    """C-DASH-51 (body retired by the test author for C-STAGE-45i, claims section 5): meta (read by evaluating its literal in a
+    fresh vm, never by import) keeps its keys, name and description, and its first seven phases are WF0's list with exactly one
+    entry inserted at index 2; four more entries follow, each with a non-blank title and detail, titles apart from the seven."""
+    new = runner.meta_of(checkout_text())
+    phases = new.get("phases")
+    assert isinstance(phases, list) and len(phases) == 11, f"meta.phases holds {phases if not isinstance(phases, list) else len(phases)} entries, not eleven (seven plus four)"
+    extra = phases[7:]
+    assert all(isinstance(e, dict) and isinstance(e.get("title"), str) and e["title"].strip() and isinstance(e.get("detail"), str) and e["detail"].strip() for e in extra), f"an added entry has a blank or missing title or detail: {extra}"
+    titles = [e["title"] for e in phases]
+    assert len(set(titles)) == len(titles), f"the eleven titles do not differ from one another: {titles}"
+    assert v51_meta(dict(new, phases=phases[:7]), runner.meta_of(wf0_text())) == []
 
 
 def test_c_dash_51_recordings_equal_wf0_without_build_page(sweep_checkout):

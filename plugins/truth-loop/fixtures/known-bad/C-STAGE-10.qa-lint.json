@@ -1,0 +1,1629 @@
+{
+ "claim": "C-STAGE-10",
+ "lane": "qa-lint",
+ "mutants": [
+  "lint-line-on-stderr-only",
+  "clock-value-on-lint-line",
+  "qc-fills-spec-line-hash-into-cf",
+  "first-line-unchecked",
+  "inspection-report-lacks-independent-of",
+  "inspection-row-not-written",
+  "reworded-file-skipped",
+  "same-model-accepted",
+  "stale-input-hash-stored"
+ ],
+ "rows": [
+  {
+   "act": [
+    "gl"
+   ],
+   "bad": [
+    {
+     "mutant": "lint-line-on-stderr-only",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "\n--- stderr ---\nqa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "clock-value-on-lint-line",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3 at=2026-11-23T10:00:00Z\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-checker",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "other",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-model",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "other",
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-inputs_parsed",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": "other",
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-ok",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": false,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 1,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-skipped",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:gp-checker.name",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "other"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 0,
+    "gp": {
+     "checker.name": "qa_check.py",
+     "exit": 0,
+     "ok": true,
+     "skipped": false,
+     "status": "pass"
+    },
+    "report_prefix": "qa: lint ok checks=3\n",
+    "row": {
+     "checker": "qa_check.py",
+     "inputs_parsed": [
+      {
+       "path": "docs/qa/acme-checks.toml",
+       "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+      },
+      {
+       "path": "docs/specs/acme-spec.md",
+       "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+      }
+     ],
+     "model": null,
+     "status": "pass"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "checker": {
+        "name": "qa_check.py"
+       },
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "report": "qa: lint ok checks=3\n",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "name": "10a",
+   "setup": []
+  },
+  {
+   "act": [
+    "gl"
+   ],
+   "bad": [
+    {
+     "mutant": "qc-fills-spec-line-hash-into-cf",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "exit": 0,
+       "ok": true,
+       "skipped": false,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": null,
+       "skipped": true,
+       "status": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": null,
+       "skipped": true,
+       "status": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:gp-skipped",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": null,
+       "skipped": false,
+       "status": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:gp-row_id",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": "other",
+       "skipped": true,
+       "status": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:gp-status",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": null,
+       "skipped": true,
+       "status": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "delta": 0,
+    "exit": 0,
+    "gp": {
+     "row_id": null,
+     "skipped": true,
+     "status": null
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "row_id": null,
+       "skipped": true,
+       "status": null
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "10b-skip",
+   "setup": [
+    [
+     "gl"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gl"
+   ],
+   "bad": [
+    {
+     "mutant": "stale-input-hash-stored",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "qa_check.py",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": null,
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "reworded-file-skipped",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": null
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-inputs_parsed",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "inputs_parsed": "other",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 0,
+    "row": {
+     "inputs_parsed": [
+      {
+       "path": "docs/qa/acme-checks.toml",
+       "sha256": "ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb"
+      },
+      {
+       "path": "docs/specs/acme-spec.md",
+       "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+      }
+     ],
+     "status": "pass"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "ff2311dee7069bbcc327f09a80ac19abce0d11a3703dde6dbfcd22ce2e5992eb"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "name": "10b-reword",
+   "setup": [
+    [
+     "gl"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "expect_text = \"The status says Paid.\"",
+       "expect_text = \"The status reads Paid.\"",
+       "QA-ACME-02"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "act": [
+    "gins",
+    "opus",
+    "pass"
+   ],
+   "bad": [
+    {
+     "mutant": "inspection-row-not-written",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": null
+     }
+    },
+    {
+     "mutant": "inspection-report-lacks-independent-of",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "verdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 1,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 2,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-status",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "other"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-checker",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "other",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-model",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "other",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-inputs_parsed",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": "other",
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:row-report",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "other",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "exp": {
+    "delta": 1,
+    "exit": 0,
+    "fields": {
+     "probe_has_stamp": true,
+     "probe_rc": 0,
+     "probe_skipped": false
+    },
+    "row": {
+     "checker": "inspection",
+     "inputs_parsed": [
+      {
+       "path": "docs/qa/acme-checks.toml",
+       "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+      },
+      {
+       "path": "docs/specs/acme-spec.md",
+       "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+      }
+     ],
+     "model": "opus",
+     "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+     "status": "pass"
+    }
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "probe_has_stamp": true,
+       "probe_rc": 0,
+       "probe_skipped": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "name": "10c",
+   "setup": []
+  },
+  {
+   "act": [
+    "gins",
+    "sonnet",
+    "pass"
+   ],
+   "bad": [
+    {
+     "mutant": "same-model-accepted",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-gp-error",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "delta": 0,
+    "exit": 2,
+    "gp_error_prefix": "same_model: "
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "10d-sonnet",
+   "setup": []
+  },
+  {
+   "act": [
+    "gins",
+    "Sonnet",
+    "pass"
+   ],
+   "bad": [
+    {
+     "mutant": "same-model-accepted",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-gp-error",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "delta": 0,
+    "exit": 2,
+    "gp_error_prefix": "same_model: "
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "10d-Sonnet",
+   "setup": []
+  },
+  {
+   "act": [
+    "gins",
+    "sonnet-5",
+    "pass"
+   ],
+   "bad": [
+    {
+     "mutant": "same-model-accepted",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-gp-error",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "delta": 0,
+    "exit": 2,
+    "gp_error_prefix": "same_model: "
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "same_model: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "10d-sonnet-5",
+   "setup": []
+  },
+  {
+   "act": [
+    "gins",
+    "opus",
+    "fail"
+   ],
+   "bad": [
+    {
+     "mutant": "first-line-unchecked",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "exit": 0,
+       "ok": true,
+       "status": "pass"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 0,
+      "row": {
+       "checker": "inspection",
+       "inputs_parsed": [
+        {
+         "path": "docs/qa/acme-checks.toml",
+         "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+        },
+        {
+         "path": "docs/specs/acme-spec.md",
+         "sha256": "db30979113ddc838996e2743cd198c2b5b795ed11db52bcd660826f1dddf8a29"
+        }
+       ],
+       "model": "opus",
+       "report": "independent_of: sonnet\nverdict: pass\npair QA-ACME-01 ok\npair QA-ACME-02 ok\npair QA-ACME-03 ok\n",
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "report_unreadable: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:wrong-delta",
+     "obs": {
+      "delta": 1,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "report_unreadable: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-gp-error",
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "other"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "delta": 0,
+    "exit": 2,
+    "gp_error_prefix": "report_unreadable: "
+   },
+   "good": [
+    {
+     "obs": {
+      "delta": 0,
+      "err": "",
+      "err_lines": 0,
+      "gp": {
+       "error": "report_unreadable: x"
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "10e",
+   "setup": []
+  }
+ ]
+}

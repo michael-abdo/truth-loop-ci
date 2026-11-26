@@ -1,4 +1,4 @@
-# Design-docs skill — spec
+# Design-docs skill — spec (revision 2)
 
 Design: `docs/design/design-docs-skill-design.md` (E-DDS-01…20, revision 3, signed by the owner on 2026-11-21 with
 every open-question default as written). Inspection: `docs/inspections/design-docs-skill-design-inspection.md`
@@ -12,6 +12,14 @@ value, L2 concern, L2.5 dimensions and L3 intent, and no layer after L3. It writ
 binding Pass/fail and no code (R-DDS-21, R-DDS-22). The plugin names no project, company, account, person,
 tool or model; every fixture uses invented names.
 
+**Revision 2 (2026-11-21).** Fixes from the inspection of revision 1. No requirement is added or removed (44 stay).
+- B1: three config keys the signed design's open questions 13, 14 and 15 allow, `sources_dir`, `commit_register` and `dim_trigger`, now exist in R-DDS-03, with R-DDS-07, R-DDS-12, R-DDS-14 and R-DDS-18 reading them. R-DDS-03 no longer says no key renames a folder, and R-DDS-18 no longer says the trigger stays 3.
+- B2: `--signoff`, `ready` and `release` exit 1 with `no_elements` or `no_required_signer` instead of passing on an empty set (Shared rules, R-DDS-29, R-DDS-33, R-DDS-41, R-DDS-43).
+- B3: `release` needs five named groups, each present, ok and equal to the bytes now on disk; a partial `--only` run merges by group (R-DDS-09, R-DDS-33).
+- B4: an act whose cite needs a captured file that is absent exits 1 with `source_not_here` (Shared rules, R-DDS-08, R-DDS-14, R-DDS-15, R-DDS-17, R-DDS-18, R-DDS-19, R-DDS-20, R-DDS-23, R-DDS-36).
+- Defaults taken: R-DDS-10 flags a session line only when its model is off `private_models`; an owner-act cite needs the owner's handle in the session locator (Shared rules); the leak scan prints `not_here` notes and scanned and skipped counts (R-DDS-12); `SKILL.md` says to rerun `design_check.py --only sources` after each act (R-DDS-01); `--owner-graded` stays self-declared and shows as a note (R-DDS-11); `start --drafter-model` gets the `private_models` check (R-DDS-25).
+- Checked in the code: `pipeline_config.py` exits 1 on an unknown key (it reports an `UNKNOWN_KEY` finding); the sentence below now says so.
+
 Today's behaviour, read from the code. `skills/design-docs/` does not exist. `ledger.py` has the sub-commands
 `init`, `artifact`, `gate`, `resume`, `link`, `item`, `signoff`, `pills`, `orphans`, `rebuild` and `log`; its link
 kinds are `element, requirement, claim, test, commit` (a `--to decision:<ID>` call exits 2, an
@@ -22,7 +30,7 @@ kinds are `element, requirement, claim, test, commit` (a `--to decision:<ID>` ca
 repo, and records pass for exit 0 and fail for any other exit; its stage pattern is `[a-z][a-z0-9-]*` with an
 optional `:<runner>` suffix and its slug pattern is `[A-Za-z0-9][A-Za-z0-9._-]*`; it exits 0 for a pass or a skip,
 1 for a fail row and 2 for a usage or driver fault (including `ledger_stale`). `pipeline_config.py` reads
-`.truth/pipeline.toml` only and exits 1 on an unknown key; it holds no `private_models` key and this build does
+`.truth/pipeline.toml` only and exits 1 with an `UNKNOWN_KEY` finding on an unknown key; it holds no `private_models` key and this build does
 not add one, so `private_models` is a key of the skill's own file `.truth/design-docs.toml` (R-DDS-03). `dashboard.py`
 and the starter page `skills/pipeline/templates/build-dashboard.html` come from `docs/specs/build-dashboard-spec.md`
 (revision 2) and are not yet in the tree; this spec uses only the command line that spec fixes
@@ -35,8 +43,8 @@ gitignored) → R-DDS-26; 3 (leak scan 8 words) → R-DDS-12; 4 (copy test 12 wo
 R-DDS-28; 6 (gate stages under "other rows") → R-DDS-09 and R-DDS-29; 7 (reopen label) → R-DDS-39; 8 (aggregate
 write order) → R-DDS-37; 9 (round cap and `max_no`) → R-DDS-30 and R-DDS-38; 10 (lint before the dashboard script
 exists) → R-DDS-32 and R-DDS-33; 11 (call transcripts) → R-DDS-06; 12 (the design's own elements need shapes) →
-Non-goals and open question 12; 13 (folder layout) → R-DDS-03; 14 (register gitignored, index committed) →
-R-DDS-14; 15 (dimension trigger 3) → R-DDS-18; 16 (conflict reader) → R-DDS-24; 17 (parked concerns have no
+Non-goals and open question 12; 13 (folder layout) → R-DDS-03 (`sources_dir`); 14 (register gitignored, index committed) →
+R-DDS-14 and R-DDS-03 (`commit_register`); 15 (dimension trigger 3) → R-DDS-18 and R-DDS-03 (`dim_trigger`); 16 (conflict reader) → R-DDS-24; 17 (parked concerns have no
 ledger row) → R-DDS-20; 18 (no outward message) → R-DDS-16 and R-DDS-34; 19 (the manifest carries no words) →
 R-DDS-43; 20 (draft `Confirms` optional with `none`) → R-DDS-22; 21 (standalone sign-off lives in the review
 log) → R-DDS-05 and R-DDS-37.
@@ -82,8 +90,21 @@ the `sources` group stale until `design_check.py --only sources` runs again.
   that block, a space, and the location `.truth/design-cos/<slug>-reasons.md#RSN-NN`. No committed file holds a
   reason's text (open question 4).
 - **The owner's act.** An owner act (confirming a decision, parking a concern, moving a conflict) names a pinned
-  source of kind `session` by `--cite S-NN#L<a>-<b>` that resolves under R-DDS-08. A move with no such cite is
-  refused, exit 1, nothing written.
+  source of kind `session` by `--cite S-NN#L<a>-<b>` that resolves under R-DDS-08 and whose locator
+  `session:<handle>-NN` holds the owner's handle (`[owner]`); a session source of any other handle does not count.
+  A move with no such cite is refused, exit 1, nothing written.
+- **A cite needs its file.** A command that takes `--cite` reads the captured file the cite names. When that file is
+  absent (captured files are gitignored, so a fresh clone lacks them), the command exits 1 with the code
+  `source_not_here` naming the id, and writes nothing. It never passes on the index line alone. The `sources` check
+  group is softer: it reads an absent file as a `not_here` row (R-DDS-08).
+- **The sources folder.** `<sources_dir>` is the config key `sources_dir` (R-DDS-03, default `docs/design/sources`).
+  Every path this spec writes as `docs/design/sources/…` reads `<sources_dir>/…`.
+- **Empty sets fail.** An element's required signers are the handles on its `Confirms (draft):` line plus the config
+  stakeholders whose `signs` holds `all` or the element id (R-DDS-22). A repo with no element block in
+  `docs/design/*.md` is `no_elements`; an element with no required signer is `no_required_signer`. `design_round.py
+  ready`, `design_review.py release` and `design_check.py --signoff` each exit 1 on either, naming the element, and
+  write nothing. An element that holds `none: <reason hash> <file location>` and has no config signer is therefore
+  `no_required_signer` too.
 - **Exit codes.** 0 = done or clean. 1 = a rule refused the act or a check found faults (nothing is written by
   a refused command). 2 = a usage refusal, a missing or unreadable input, a bad config, or a step gate (R-DDS-02).
   On exit 0 and exit 1 stdout holds exactly one JSON object on one line with at least the keys `ok` and `exit`;
@@ -109,8 +130,10 @@ Elements: E-DDS-01
 each step says which script and sub-command runs it and which check decides it. The skill is interactive: `SKILL.md`
 states that the owner answers in the session and that no step is a workflow script. `SKILL.md` names the five
 scripts, says each is added through the claims, tests, review and handoff loop, and names no project, tool or
-model. The folder holds `SKILL.md` and `scripts/` and nothing else this spec adds.
-Pass/fail: a test reads `SKILL.md` and finds the seven step names in the order intake, people, revision rounds, ready, stakeholder review, sign-off, handoff, each named script file exists in `skills/design-docs/scripts/`, and `agnostic_check.py --root .` on the plugin folder reports no hit.
+model. `SKILL.md` tells the agent to rerun `design_check.py --only sources` after each act (each pin, each owner act
+and each write that cites a source), so the step gates read a fresh result (R-DDS-02). The folder holds `SKILL.md`
+and `scripts/` and nothing else this spec adds.
+Pass/fail: a test reads `SKILL.md` and finds the seven step names in the order intake, people, revision rounds, ready, stakeholder review, sign-off, handoff, finds a sentence with `after each act` and `design_check.py --only sources`, each named script file exists in `skills/design-docs/scripts/`, and `agnostic_check.py --root .` on the plugin folder reports no hit.
 
 #### R-DDS-02 · One command line shape, exit codes and step gates for the five scripts
 Elements: E-DDS-01
@@ -130,7 +153,7 @@ recomputed from the files now on disk.
 Pass/fail: with no check result file, `design_cos.py --repo R --slug S open` exits 2 with empty stdout and writes no file; after a clean `design_check.py --only sources` it exits 0; after one byte of a captured file changes it exits 2 again; `--rep R`, `--bogus`, a bare word and `-h` each exit 2 and create no file.
 
 #### R-DDS-03 · The config file `.truth/design-docs.toml`
-Elements: E-DDS-02, E-DDS-04, E-DDS-14, E-DDS-16
+Elements: E-DDS-02, E-DDS-03, E-DDS-04, E-DDS-05, E-DDS-07, E-DDS-14, E-DDS-16
 The skill reads one file, `<repo>/.truth/design-docs.toml`, with `tomllib`, and never reads `.truth/pipeline.toml`
 or `pipeline_config.py`. Keys (all optional unless written required): `schema = "truth-design-docs/1"` (required);
 `ledger` (bool, default false); `pipeline_scripts` (repo-relative folder holding `ledger.py`, `gate_phase.py` and
@@ -138,15 +161,15 @@ or `pipeline_config.py`. Keys (all optional unless written required): `schema = 
 `docs/design/build-dashboard.html`); `read_tools` (list of strings: the read tools the project allows; a
 write-capable tool is never listed); `public_locators` (list of glob strings); `private_models` (list of model
 names; empty or absent means no private source may be read); `max_rounds` (int ≥ 1, default 5); `max_no` (int ≥ 1,
-default 3); `leak_words` (int ≥ 6, default 8); `commit_answers` (bool, default false); `[roots]` (alias → repo-relative
+default 3); `leak_words` (int ≥ 6, default 8); `commit_answers` (bool, default false); `dim_trigger` (int ≥ 1, default 3; the integer `0` or the string `"off"` turns the count trigger off and is valid only with a `waived:` line, R-DDS-18); `sources_dir` (repo-relative folder, default `docs/design/sources`, never absolute, never holding `..`, never a link that leaves the repo); `commit_register` (bool, default false); `[roots]` (alias → repo-relative
 folder); `[owner]` with `handle`; and `[[stakeholders]]`, each with `handle`, `role` (a label), `signs` (the string
 `all` or a list of element ids) and `channel` (a label for the owner's own use). A handle is unique across the
-owner and the stakeholders and is never `adv`. Any other key, a wrong type, `leak_words` under 6, a `max_*` under 1,
+owner and the stakeholders and is never `adv`. Any other key, a wrong type, `leak_words` under 6, a `max_*` under 1, a `dim_trigger` under 0 or a string other than `"off"`,
 a duplicate or bad handle, a path that is absolute or holds `..`, `ledger = true` with a `pipeline_scripts`
 folder that lacks `ledger.py` or `gate_phase.py`, or a missing file exits 2 from every script that reads it. The
-folders named in the design (`docs/design/sources/`, `docs/design/rounds/`, `docs/design/review/`,
-`docs/decisions/`) stand as written; no key renames them.
-Pass/fail: a config with an unknown key, with `leak_words = 5`, with a stakeholder handle `adv`, with two stakeholders named `ann`, and with `ledger = true` and no `ledger.py` in `pipeline_scripts` each make every script exit 2 with empty stdout; a config holding only `schema` and `[owner]` is accepted and `design_check.py --only sources` on an empty index exits 0.
+folders `docs/design/rounds/`, `docs/design/review/` and `docs/decisions/` stand as written; only `sources_dir` renames
+`docs/design/sources/`, and no key changes the `docs/design/*.md` element rule.
+Pass/fail: a config with an unknown key, with `leak_words = 5`, with a stakeholder handle `adv`, with two stakeholders named `ann`, and with `ledger = true` and no `ledger.py` in `pipeline_scripts` each make every script exit 2 with empty stdout; `dim_trigger = 0`, `sources_dir = "/abs"`, `sources_dir = "../x"`, `sources_dir` naming a link out of the repo, and `commit_register = "yes"` each make every script exit 2 except `dim_trigger = 0`, which is accepted; a config holding only `schema` and `[owner]` is accepted, `design_check.py --only sources` on an empty index exits 0, and the defaults read as 3, `docs/design/sources` and false.
 
 #### R-DDS-04 · No network, no sibling import, no protected file
 Elements: E-DDS-01, E-DDS-04
@@ -188,7 +211,7 @@ Pass/fail: `add` with `--tool` absent from `read_tools` exits 1 and the index by
 
 #### R-DDS-07 · The index: one line per pull, hashes computed by the script
 Elements: E-DDS-03
-`docs/design/sources/index.jsonl` is append-only, one JSON object per line, UTF-8, `sort_keys`, each line ending
+`<sources_dir>/index.jsonl` (default `docs/design/sources/index.jsonl`) is append-only, one JSON object per line, UTF-8, `sort_keys`, each line ending
 `\n`, the folder created when missing. A line holds the keys `id`, `kind`, `locator`, `at`, `sha256`, `bytes`,
 `class`, `model`, `supersedes`. `locator` is the canonical string (an `mcp` locator as compact JSON with sorted
 keys; the others as typed). `at` is `YYYY-MM-DDTHH:MM:SS±HH:MM` (local time with its offset). `sha256` and `bytes`
@@ -196,7 +219,7 @@ come from the captured file's bytes; no flag, environment variable or file carri
 `private` (R-DDS-10). `supersedes` is the id of the latest earlier line with the same locator, or `null`. `add`
 never rewrites, removes or reorders a line, and refuses (exit 1, no write) an id already in the index. A re-pull
 of a locator writes a new id and leaves the old line.
-Pass/fail: after two `add` calls with one locator the index holds two lines, line 2 has `supersedes` equal to line 1's id and line 1 is byte for byte as written; `add` with an id already present exits 1 and the index is unchanged; the `sha256` of each line equals `sha256sum` of its captured file; `add --sha256 x` exits 2.
+Pass/fail: after two `add` calls with one locator the index holds two lines, line 2 has `supersedes` equal to line 1's id and line 1 is byte for byte as written; `add` with an id already present exits 1 and the index is unchanged; the `sha256` of each line equals `sha256sum` of its captured file; `add --sha256 x` exits 2; with `sources_dir = "design/src"` the index lands at `design/src/index.jsonl` and no file appears at `docs/design/sources/`.
 
 #### R-DDS-08 · Source cites and the source check
 Elements: E-DDS-03
@@ -208,16 +231,16 @@ register files and reports `unknown_source` for a cite of an id no index line ho
 cite whose range lies outside the captured file (a file that is absent cannot be range-checked: its row reads
 `not_here`); reports `duplicate_id` for two index lines with one id; reports, for every cite of an id that a newer line
 supersedes, one note `may_be_stale` (a note, never a finding). A captured file that is absent reads `not_here,
-cannot re-hash` in the `rows` list (amber), never `ok`, and never makes the group fail by itself. The JSON holds `ok`,
+cannot re-hash` in the `rows` list (amber), never `ok`, and never makes the group fail by itself; a command that needs the cite to resolve is stricter and exits 1 with `source_not_here` (Shared rules). The JSON holds `ok`,
 `exit`, `findings` (each `file`, `id`, `code`, `detail`, sorted by file, id, code), `notes` and `rows` (each `id`
 and `state` of `ok`, `changed` or `not_here`).
-Pass/fail: editing one byte of a captured file makes `design_check.py --only sources` exit 1 with `hash_mismatch` naming that id; a cite of `S-99` exits 1 with `unknown_source`; a cite `S-01#L1-9999` on a 10-line file exits 1 with `range_past_end`; deleting the captured file gives exit 0 with the row `not_here` and no `ok` row for that id; a re-pull makes the old cite print one `may_be_stale` note and exit 0.
+Pass/fail: editing one byte of a captured file makes `design_check.py --only sources` exit 1 with `hash_mismatch` naming that id; a cite of `S-99` exits 1 with `unknown_source`; a cite `S-01#L1-9999` on a 10-line file exits 1 with `range_past_end`; deleting the captured file gives exit 0 with the row `not_here` and no `ok` row for that id; a re-pull makes the old cite print one `may_be_stale` note and exit 0; after the captured file of `S-01` is deleted, `design_cos.py value add --cite S-01#L1-2` and `design_review.py record` citing `S-01` each exit 1 with `source_not_here` and leave every file as it was.
 
 #### R-DDS-09 · The `design-sources` gate row and the check result file
 Elements: E-DDS-03
 Every run of `design_check.py` that writes no row of its own writes `.truth/design-checks/<slug>.json` (gitignored):
 `{"schema": "truth-design-check/1", "at": …, "groups": {"<name>": {"ok": bool, "fingerprint": <hex>}}}` for each
-group it ran (`sources`, `privacy`, `register`, `elements`, `rounds`). A fingerprint is the sha256 of the sorted
+of the five groups `sources`, `privacy`, `register`, `elements` and `rounds` that the run ran. A run with `--only <group>` merges into the existing file: it replaces only the groups it ran and keeps the others as they were (their stored fingerprints go stale by themselves when bytes change); a run with no `--only` runs all five and replaces all five; the first run on a fresh repo writes only the groups it ran. A fingerprint is the sha256 of the sorted
 `<path> <sha256>` lines over every file the group reads: `sources` reads the config, the index and every file under
 `.truth/sources/`; `register` reads the config, the index, `.truth/design-cos/`, `docs/decisions/` and
 `docs/design/*.md`; `elements` reads `docs/design/*.md`, `docs/decisions/` and the cos index; `rounds` reads the
@@ -228,7 +251,7 @@ python3 -I <this folder>/design_check.py --repo R --slug S --only sources`, run 
 (the only mode that calls `gate_phase.py`); the checker name on the row is `design_check.py`, a captured file that is
 absent is not an input, and `resume` skips the stage only on the same bytes. The stage `design-sources` is not in the
 dashboard's phase table, so the page lists it under "other rows" and colors nothing.
-Pass/fail: after `design_check.py --only sources` the file `.truth/design-checks/S.json` holds `groups.sources.ok` true; with `ledger = true`, `--gate sources` writes one `gate` row with stage `design-sources` and checker `design_check.py`, a second call with no change skips (the driver prints `"skipped": true`) and writes no row, and after one captured byte changes the next call writes a new row with status `fail`.
+Pass/fail: after `design_check.py --only sources` the file `.truth/design-checks/S.json` holds `groups.sources.ok` true; with `ledger = true`, `--gate sources` writes one `gate` row with stage `design-sources` and checker `design_check.py`, a second call with no change skips (the driver prints `"skipped": true`) and writes no row, and after one captured byte changes the next call writes a new row with status `fail`; `--only sources` then `--only register` leave both groups in the file, and a later `--only sources` replaces only `sources`.
 
 #### R-DDS-10 · Private by default; `private_models` guards the pin
 Elements: E-DDS-04
@@ -236,8 +259,9 @@ A source's class is `public` only when its canonical locator matches an entry of
 `fnmatch.fnmatchcase`; nothing the agent passes can mark a source public. `source_pin.py add` for a `private` source
 with an empty or absent `private_models` exits 1 and writes nothing. The line records the reading model in `model`.
 `design_check.py --only sources` reports `reader_off_list` for a `private` line whose `model` is not in
-`private_models`, and for every `session` line (a session source is always `private`, whatever the list says).
-Pass/fail: a locator that matches no `public_locators` entry pins as `private`; with `private_models` empty a private `add` exits 1 and the index is unchanged; with `private_models = ["m1"]` an `add --model m2` writes the line and `design_check.py --only sources` then exits 1 with `reader_off_list`; a locator that matches `public_locators` pins as `public`.
+`private_models`. A `session` source is always `private` (whatever the list says), so it is flagged on the same rule only: a session line whose
+`model` is off `private_models`; a session line whose model is on the list reads clean.
+Pass/fail: a locator that matches no `public_locators` entry pins as `private`; with `private_models` empty a private `add` exits 1 and the index is unchanged; with `private_models = ["m1"]` an `add --model m2` writes the line and `design_check.py --only sources` then exits 1 with `reader_off_list`; a session line with `--model m1` on the list reads clean and one with `--model m2` exits 1 with `reader_off_list`; a locator that matches `public_locators` pins as `public`.
 
 #### R-DDS-11 · Every model call is recorded with its inputs; the class is derived, never trusted
 Elements: E-DDS-04, E-DDS-05, E-DDS-07, E-DDS-10, E-DDS-13
@@ -251,25 +275,25 @@ hash) and stores `{"id", "sha256"}` for each. The call's class is derived by the
 flag: `private` when any input id is a private source, `REGISTER`, a `VAL` or `CON` id, an owner answer, session
 text, or an `E-…`, `D-…` or `Q-…` whose block or `from` list cites a private source id; otherwise `public`. A
 `private` call with `--model` off `private_models` exits 1 and writes nothing. A call with `--owner-graded` records
-`"model": "owner"` and `"owner_graded": true`. A call with no `--input` exits 1. The roles `grader`,
+`"model": "owner"` and `"owner_graded": true`; the flag is the agent's own declaration and no script can check it, so `design_check.py --only privacy` prints one note `owner_graded` (round, index and role) for each such call, which is how it is logged for the owner's review. A call with no `--input` exits 1. The roles `grader`,
 `conflict-reader` and `case-writer` with `--model` equal to the round's `drafter_model` exit 1. `design_check.py
 --only privacy` re-derives every call's class from its stored ids and reports `class_model_mismatch` for a derived
 `private` call whose model is off `private_models` (a recorded class is never read), `call_no_inputs` for a call with no
 input ids and hashes, and `input_hash_differs` for an input whose stored hash differs from the bytes now on disk (an
 input whose file is gitignored and absent reads as a note `not_here`, never a finding).
-Pass/fail: a `call` that lists a private source id with a model off the list exits 1 and the round file is unchanged, even when a hand-edited entry writes class `public` (`design_check.py --only privacy` exits 1 with `class_model_mismatch`); a hand-edited call entry with no inputs exits 1 with `call_no_inputs`; the same grader call with `--owner-graded` and no cleared second model exits 0 and the round file says `owner_graded`; a `grader` call on the drafter's model exits 1.
+Pass/fail: a `call` that lists a private source id with a model off the list exits 1 and the round file is unchanged, even when a hand-edited entry writes class `public` (`design_check.py --only privacy` exits 1 with `class_model_mismatch`); a hand-edited call entry with no inputs exits 1 with `call_no_inputs`; the same grader call with `--owner-graded` and no cleared second model exits 0, the round file says `owner_graded` and `design_check.py --only privacy` prints the note `owner_graded` for it and exits 0; a `grader` call on the drafter's model exits 1.
 
 #### R-DDS-12 · The leak scan: no run of the private words in a committed file
 Elements: E-DDS-04, E-DDS-05, E-DDS-12
 `design_check.py --only privacy` scans the committed files (`docs/design/*.md`, the page outside its data region,
 `docs/design/sources/index.jsonl`, `docs/design/rounds/*.json`, `docs/design/review/*`, `docs/decisions/*`, the
-handoff file) against every private captured file present in `.truth/sources/`, the people file, the reasons
+handoff file) against every private captured file present in `.truth/sources/`, the people file (unless `commit_register = true`, R-DDS-14), the reasons
 file and, unless `commit_answers = true`, every file in `.truth/design-rounds/*-answers.md`. A run of `leak_words`
 (default 8, never below 6) consecutive words of a scanned private file that also appears in a committed file is a
 finding `leaked_run` naming the committed file and the private id (the source id, `REGISTER`, `RSN-NN` or `A-rNN`).
-A shorter run passes. The finding prints the file and id and no word of the run. With `commit_answers = true` the
+A shorter run passes. The finding prints the file and id and no word of the run. The JSON also holds `scanned` (the count of private files read) and `skipped` (the count of private files absent), and one `notes` entry `not_here` naming the id of each absent one, so a scan that read nothing never looks clean by itself. With `commit_answers = true` the
 answers files are not scanned (the design's open question 2).
-Pass/fail: a design doc that copies exactly 8 words of a private captured file exits 1 with `leaked_run` naming the doc and the source id, and copying 7 words exits 0; the printed JSON holds none of the 8 words; a committed round file that copies 8 words of an answer file exits 1, and with `commit_answers = true` it exits 0.
+Pass/fail: a design doc that copies exactly 8 words of a private captured file exits 1 with `leaked_run` naming the doc and the source id, and copying 7 words exits 0; the printed JSON holds none of the 8 words; a committed round file that copies 8 words of an answer file exits 1, and with `commit_answers = true` it exits 0; after one private captured file is deleted the scan prints a `not_here` note naming its id and `skipped` equal to 1, with `scanned` one lower.
 
 #### R-DDS-13 · Subprocess targets and script output
 Elements: E-DDS-04
@@ -283,23 +307,24 @@ Pass/fail: a test lists the `subprocess` call sites of the five scripts and find
 
 #### R-DDS-14 · The register of people: the owner first, handles from the config
 Elements: E-DDS-05
-`design_cos.py --repo R --slug S open` creates the people file `.truth/design-cos/<slug>-people.md` (gitignored)
+`design_cos.py --repo R --slug S open` creates the people file `.truth/design-cos/<slug>-people.md` (gitignored; with
+`commit_register = true` it is `docs/decisions/<slug>-people.md` instead, committed, and not in `.truth/.gitignore`)
 and the committed index `docs/decisions/<slug>-cos-index.jsonl`, and registers the owner (the `[owner]` handle)
 before any stakeholder. An entry is a block `### <ID>` in the people file with the lines `person:`, `layer:` (`L1`
 or `L2`), `status:` (`proposed` or `confirmed`), `value:` (concerns only), `cite:` and `text:`. The index holds one
 line per entry, with `id`, `handle`, `layer`, `status`, `cite` and `block_sha256` (the sha256 of the entry's
 block), never the text. A command naming a handle absent from the config exits 1. An entry whose `cite` is missing
-or fails R-DDS-08 exits 1. Owner entries are written before any stakeholder entry: a stakeholder entry with no
+or fails R-DDS-08 exits 1 (`source_not_here` when the cited file is absent). Owner entries are written before any stakeholder entry: a stakeholder entry with no
 owner entry in the index exits 1. A command that proposes values, concerns or intents records its model call
-under R-DDS-11 with the register or the session source as input, so it runs on a `private_models` model.
-Pass/fail: `design_cos.py value add --handle zed …` with `zed` absent from the config exits 1; a stakeholder value `add` before any owner entry exits 1; an entry with no `--cite` exits 1; the committed index holds no run of 8 words from the people file (`design_check.py --only privacy` exits 0) and the people file path is in `.truth/.gitignore`.
+under R-DDS-11 with the register or the session source as input, so it runs on a `private_models` model; a committed people file still counts as private input there, and the leak scan does not read it (R-DDS-12) because it is committed on purpose.
+Pass/fail: `design_cos.py value add --handle zed …` with `zed` absent from the config exits 1; a stakeholder value `add` before any owner entry exits 1; an entry with no `--cite` exits 1; the committed index holds no run of 8 words from the people file (`design_check.py --only privacy` exits 0) and the people file path is in `.truth/.gitignore`; with `commit_register = true` the people file sits at `docs/decisions/S-people.md`, is absent from `.truth/.gitignore`, and `design_check.py --only privacy` still exits 0.
 
 #### R-DDS-15 · Values: proposed from pinned sources, confirmed only by a person's own words
 Elements: E-DDS-05
 `design_cos.py … value add --handle H --text T --cite S-NN#L<a>-<b> [--status proposed|confirmed]` writes
 `VAL-<handle>-NN` (the number is the next for that handle; default status `proposed`). Status `confirmed` needs a
 cite whose source is of kind `session` for the owner's own entries, and of kind `transcript` for a stakeholder's
-entry; a stakeholder value cited to a `session` source exits 1 (an owner session never confirms a stakeholder).
+entry; a stakeholder value cited to a `session` source exits 1 (an owner session never confirms a stakeholder); a cite whose captured file is absent exits 1 with `source_not_here`.
 The skill saves the owner's answer in the session verbatim as a source of kind `session` first (R-DDS-06); it
 asks for the person's own words to confirm or correct a proposed value; silence confirms nothing, so an
 unanswered value stays `proposed`. Every packet and round marks anything built on a `proposed` value as such
@@ -322,7 +347,7 @@ Elements: E-DDS-06
 `design_cos.py … concern add --handle H --value VAL-<handle>-NN --cite S-NN#L<a>-<b> --text T` writes
 `CON-<handle>-NN`. The text starts `What if` (case-sensitive, then a space). The command exits 1, writing
 nothing, for a value id the register does not hold, a value of a different handle, a missing or invalid cite, or
-text not starting `What if`. Concerns are never merged across people: two concerns with near-identical text from
+text not starting `What if`, or a cite whose captured file is absent (`source_not_here`; the same holds for `concern confirm`). Concerns are never merged across people: two concerns with near-identical text from
 two handles stay two ids. A concern found without a person's words is allowed only as `concern add --adversarial
 --text T --cite …`, which writes `CON-ADV-NN` with no person and no value, status `proposed`, and
 `design_cos.py … concern confirm --id CON-ADV-NN --cite S-NN#L<a>-<b>` is the owner's act (Shared rules) that sets
@@ -332,9 +357,10 @@ Pass/fail: a concern with `--value VAL-zed-01` for an unregistered value exits 1
 
 #### R-DDS-18 · Dimensions: the trigger, the record and the outside reader
 Elements: E-DDS-07
-The L2.5 gate is required when the register holds more than 3 independent concerns (default 3; a lower number
-by config key `dim_trigger` is not added: the number stays 3) or the owner asks for exhaustive coverage
-(`design_cos.py … dim require`). `design_cos.py … dim add --object O --property P` writes `DIM-NN` to
+The L2.5 gate is required when the register holds more than `dim_trigger` independent concerns (config key, int ≥ 1, default 3; a lower number
+makes the gate come sooner) or the owner asks for exhaustive coverage (`design_cos.py … dim require`, which forces the gate whatever the key says).
+The key is never off by itself: `dim_trigger = 0` or `"off"` is valid only while the register holds a `waived:` line, and with the trigger off and no
+`waived:` line `design_check.py --only register` exits 1 with `trigger_off_unwaived`. `design_cos.py … dim add --object O --property P` writes `DIM-NN` to
 `docs/decisions/<slug>-dimensions.jsonl` (open question 11). `dim round --n N --cases C --escapes X --case-writer-call
 <round>:<index>` records one dimension round: the count of cases and of escapes, naming the recorded `case-writer`
 call (R-DDS-11); `--cases` under 20 with `--escapes 0` exits 1; the case writer's call must be on a model other
@@ -342,9 +368,9 @@ than the round's drafter model and, when its inputs are private, on `private_mod
 An escaping case becomes a new `DIM-NN` or a `CON-ADV-NN`; `design_check.py --only register` reports
 `escape_unrecorded` for a `dim round` with `--escapes` greater than the new `DIM` and `CON-ADV` records it names.
 The loop repeats until no case escapes or 3 rounds pass; leftovers go into the next round's open items. A project
-under the trigger writes `design_cos.py … dim waive --reason-text T --cite S-NN#L<a>-<b>` (the owner's act),
+under the trigger writes `design_cos.py … dim waive --reason-text T --cite S-NN#L<a>-<b>` (the owner's act; a cite whose captured file is absent exits 1 with `source_not_here`),
 which writes the line `waived: <reason hash> <file location>` as a reason reference (Shared rules) and no text.
-Pass/fail: 4 concerns with no dimension record and no `waived` line make `design_check.py --only register` exit 1 with `dimensions_missing`; a `waived` line holding free text instead of a hash and a location exits 1; `dim round --cases 12 --escapes 0` exits 1; a case-writer call on the drafter's model exits 1; one with register input off `private_models` exits 1; 3 concerns or fewer with no record exit 0.
+Pass/fail: 4 concerns with no dimension record and no `waived` line make `design_check.py --only register` exit 1 with `dimensions_missing`; a `waived` line holding free text instead of a hash and a location exits 1; `dim round --cases 12 --escapes 0` exits 1; a case-writer call on the drafter's model exits 1; one with register input off `private_models` exits 1; 3 concerns or fewer with no record exit 0; with `dim_trigger = 2` three concerns and no record exit 1 with `dimensions_missing`; with `dim_trigger = 0` and no `waived:` line the check exits 1 with `trigger_off_unwaived`, and with a valid `waived:` line it exits 0.
 
 #### R-DDS-19 · Concerns roll up to intents; each intent is a decision the owner confirms
 Elements: E-DDS-08
@@ -353,17 +379,17 @@ Elements: E-DDS-08
 for that area) with the lines `Intent:`, `Concerns:` (the ids), `Values:` (the ids) and `Open`. `decision confirm --id
 D-… --cite S-NN#L<a>-<b>` is the owner's act; it replaces `Open` with `Confirmed by owner: <YYYY-MM-DD>` (the clock's
 date) and adds an `Act:` line holding the cite. The skill writes only the intent, never an L4 failure line (the Claim
-phase negates the intent). A `decision add` with no `--concern`, or with a concern id the register lacks, exits 1.
+phase negates the intent). A `decision add` with no `--concern`, or with a concern id the register lacks, exits 1; a `decision confirm` whose cite names an absent captured file exits 1 with `source_not_here`.
 `design_check.py --only register` reports `advice_no_quantifier` as a note for an intent holding none of the whole
 words `every`, `all`, `always`, `never`, `no` (case folded), and `decision_open_cited` for a decision still `Open`
 that a design element cites.
-Pass/fail: a `decision add` with no concern exits 1 and the decisions file is unchanged; the heading `### D-X-01 · t` is written with three hashes; an intent "It works well" lists the note `advice_no_quantifier` and the check still exits 0; `confirm` with no `--cite` exits 1; a decision still `Open` cited by an element makes the check exit 1 with `decision_open_cited`.
+Pass/fail: a `decision add` with no concern exits 1 and the decisions file is unchanged; the heading `### D-X-01 · t` is written with three hashes; an intent "It works well" lists the note `advice_no_quantifier` and the check still exits 0; `confirm` with no `--cite` exits 1, and `confirm` citing a `session` source whose locator holds a handle other than the owner's exits 1; a decision still `Open` cited by an element makes the check exit 1 with `decision_open_cited`.
 
 #### R-DDS-20 · Every concern ends rolled or parked; no L4, L5 or Pass/fail line is written
 Elements: E-DDS-08
 Every concern of every person ends in one of two states: named in the `Concerns:` line of at least one decision, or
 `parked` by `design_cos.py … park --concern CON-… --reason-text T --cite S-NN#L<a>-<b>` (the owner's act; the text is written to the reasons
-file and the park's reason reference to the cos index; `--reason-text` empty exits 1). `design_check.py --only register`
+file and the park's reason reference to the cos index; `--reason-text` empty exits 1, and a cite whose captured file is absent exits 1 with `source_not_here`). `design_check.py --only register`
 reports `concern_unplaced` for a concern in neither state (this also blocks `design_round.py ready`), `park_no_reason`
 for a park with no reason reference, and `decision_no_concern` for a decision whose `Concerns:` line is empty or
 names an id the register lacks. A pinned objection of a stakeholder to a parked concern reopens it in the review log
@@ -407,7 +433,7 @@ Elements: E-DDS-10
 status `open`. Statuses are `open`, `owner-decided`, `for-review`, `stakeholders-agreed`. Only the owner moves a status, by
 `conflict act --id CFL-NN --act value-wins|new-intent|send|park --reason-text T --cite S-NN#L<a>-<b>` (the owner's act, the
 reason a reference): `value-wins`, `new-intent` and `park` set `owner-decided`; `send` sets `for-review`. A move with no
-owner act cite exits 1. `conflict agree --id CFL-NN --cite S-NN#L<a>-<b> [--cite …]` sets `stakeholders-agreed` from
+owner act cite exits 1, and so does a cite whose captured file is absent (`source_not_here`; the same holds for `conflict agree`). `conflict agree --id CFL-NN --cite S-NN#L<a>-<b> [--cite …]` sets `stakeholders-agreed` from
 `for-review` only, with one `transcript` cite per named person. Two sources that disagree join the list with kind
 `source`. The skill never picks.
 Pass/fail: a `conflict act` with no `--cite` exits 1 and the file is unchanged; `--act send` writes `for-review`; `conflict agree` from `open` exits 1; two sources in disagreement written with `--kind source` appear as `CFL-01`; a status written by hand with no act cite makes `design_check.py --only register` exit 1 with `status_no_act`.
@@ -427,7 +453,7 @@ Pass/fail: a pair the reader lists that the file lacks makes `design_check.py --
 
 #### R-DDS-25 · A revision round: the change table, two diffs and the open items
 Elements: E-DDS-12
-`design_round.py --repo R --slug S start --drafter-model M` begins round N (the next number after the last round file) and
+`design_round.py --repo R --slug S start --drafter-model M` begins round N (the next number after the last round file; the drafter reads the register and the owner's answers, so M must be on `private_models` like any private call, R-DDS-11, else it exits 1 and writes no file) and
 writes `docs/design/rounds/<slug>-rNN.json` (`schema "truth-design-round/1"`) and one readable page
 `.truth/design-rounds/rNN-page.md` (gitignored; open question 19) of five parts. (1) The change table: every element, picture
 and decision whose block hash differs from the previous round's, each row with its cause (a source cite `S-NN#…`, or an owner answer id
@@ -439,7 +465,7 @@ neither rolled nor parked, each element with no source cite, each source no elem
 check questions (R-DDS-27). The round file stores ids and hashes only. A round with a changed block and no cause makes
 `design_check.py --only rounds` exit 1 with `change_no_cause`. The skill drafts and redraws; it never decides a
 contradiction between sources.
-Pass/fail: a round after an element edit with no cause cite makes `design_check.py --only rounds` exit 1 with `change_no_cause` naming the element; the same edit with `--cause S-02#L1-3` exits 0; an `open` conflict appears in part (4) of every round until `conflict act` closes it; moving one `data-element` shape in the page lists it under `moved` in part (3).
+Pass/fail: a round after an element edit with no cause cite makes `design_check.py --only rounds` exit 1 with `change_no_cause` naming the element; the same edit with `--cause S-02#L1-3` exits 0; an `open` conflict appears in part (4) of every round until `conflict act` closes it; moving one `data-element` shape in the page lists it under `moved` in part (3); with `private_models = ["m1"]`, `start --drafter-model m2` exits 1 and writes no round file.
 
 #### R-DDS-26 · Owner answers stay local; the round file holds hashes
 Elements: E-DDS-12
@@ -480,15 +506,15 @@ Pass/fail: an answer copying 12 words of its element's text records `copied` and
 Elements: E-DDS-13
 `design_round.py … ready --round N` exits 0 and writes the ready mark `docs/design/rounds/<slug>-ready.json` (`schema
 "truth-design-ready/1"`, the round, the hash of each `docs/design/*.md`, the page hash, the index sha256, the round file
-sha256) only when every element and every picture holds a `match` (or an owner override) at the hashes now on disk, and
-the `register` and `sources` groups pass (R-DDS-20, R-DDS-24). Otherwise it exits 1, naming the first ungraded element,
+sha256) only when the repo holds at least one element, every element has a required signer (Shared rules), every element and every picture holds a `match` (or an owner override) at the hashes now on disk, and
+the `register` and `sources` groups pass (R-DDS-20, R-DDS-24; a group missing from the check result reads not ok). Otherwise it exits 1, naming the first ungraded element (or `no_elements`, or `no_required_signer` with the element),
 and writes nothing. With `ledger = true` it first runs `gate_phase.py --repo R --slug S --stage design-ready --input <each
 docs/design/*.md> --input <page> --input docs/design/sources/index.jsonl --input docs/design/rounds/<slug>-rNN.json --
 python3 -I <this folder>/design_check.py --repo R --slug S` and writes the mark only when the driver exits 0 (a driver
 exit 1 makes `ready` exit 1, a driver exit 2 makes it exit 2). The checker name on the row is `design_check.py`; the
 stage `design-ready` is not in the dashboard's phase table and shows under "other rows". After an owner override the mark
 is written and the round file names the override.
-Pass/fail: `ready` with one element ungraded exits 1 naming it and `docs/design/rounds/<slug>-ready.json` does not exist; with every element matched it exits 0, the mark holds the hashes now on disk, and with a ledger one `gate` row with stage `design-ready` exists; after an owner override it writes the row and the round file names the override; editing one design doc byte afterwards makes `design_review.py release` exit 1.
+Pass/fail: `ready` with one element ungraded exits 1 naming it and `docs/design/rounds/<slug>-ready.json` does not exist; with every element matched it exits 0, the mark holds the hashes now on disk, and with a ledger one `gate` row with stage `design-ready` exists; after an owner override it writes the row and the round file names the override; editing one design doc byte afterwards makes `design_review.py release` exit 1; a repo with no element exits 1 with `no_elements` and an element with no required signer exits 1 with `no_required_signer`, each with no mark written.
 
 #### R-DDS-30 · The owner loop stops on four rules and never forwards
 Elements: E-DDS-14
@@ -523,14 +549,16 @@ Pass/fail: with a page tagging an element no design doc holds, `release` exits 1
 
 #### R-DDS-33 · The review packet, frozen by hash
 Elements: E-DDS-16
-`design_review.py --repo R --slug S release` exits 1, writing nothing, unless: the latest check result (R-DDS-09) has every group
-`ok` on the bytes now on disk; the ready mark (R-DDS-29) holds the hashes now on disk; and, where `dashboard.py` exists, its `--lint` exits
+`design_review.py --repo R --slug S release` exits 1, writing nothing, unless: the latest check result (R-DDS-09) holds all five groups (`sources`,
+`privacy`, `register`, `elements`, `rounds`), each `ok`, and each recorded fingerprint equals the one recomputed from the bytes now on disk (a group that is missing
+from the file reads not ok; the findings are `group_missing`, `group_not_ok` and `group_stale`, each naming the group); the repo holds at least one element and each has a
+required signer (Shared rules: `no_elements`, `no_required_signer`); the ready mark (R-DDS-29) holds the hashes now on disk; and, where `dashboard.py` exists, its `--lint` exits
 0 (R-DDS-32). It then writes `docs/design/review/<slug>-pNN.json` (`schema "truth-design-packet/1"`): the packet id `P-<slug>-NN`;
 one entry per element with its id, block hash and required stakeholders (the `Confirms (draft):` handles plus the config's
 role-wide signers, R-DDS-22); the sha256 of every `docs/design/*.md` file and the page hash; the source ids cited (a private source as an id
 only); `page_linted` (bool); and any withdrawal items (R-DDS-40). Stakeholders come from the config. A later edit needs a new packet; a
 packet is never rewritten.
-Pass/fail: `release` with a failed `design-ready` check, a failed lint, or a design doc changed after `ready` exits 1 and `docs/design/review/` holds no new file; a good `release` writes `docs/design/review/S-p01.json` holding one entry per element, no private source text, and a second `release` writes `S-p02.json` and leaves `S-p01.json` byte for byte as it was.
+Pass/fail: `release` with a failed `design-ready` check, a failed lint, or a design doc changed after `ready` exits 1 and `docs/design/review/` holds no new file; a result file holding only the `sources` group makes `release` exit 1 with `group_missing` for the other four, and one stale fingerprint exits 1 with `group_stale`; a repo with no element exits 1 with `no_elements` and an element with no required signer with `no_required_signer`; a good `release` writes `docs/design/review/S-p01.json` holding one entry per element, no private source text, and a second `release` writes `S-p02.json` and leaves `S-p01.json` byte for byte as it was.
 
 #### R-DDS-34 · One readable packet per stakeholder, and a draft note; nothing is sent
 Elements: E-DDS-16, E-DDS-09
@@ -557,7 +585,7 @@ Pass/fail: on a fresh ledger, `release` for a packet of two elements writes two 
 Elements: E-DDS-17
 A reply is a source of kind `transcript` (R-DDS-06). `design_review.py … record --packet P-<slug>-NN --element E-… --handle H
 --verdict yes|no --cite S-NN#L<a>-<b>` exits 1, writing no row, unless the cite resolves (R-DDS-08) to a pinned `transcript`
-source holding the range (the owner's own sign-off cites a `session` source; open question 10), the handle is a required
+source holding the range (a cite whose captured file is absent exits 1 with `source_not_here`) (the owner's own sign-off cites a `session` source whose locator holds the owner's handle; open question 10), the handle is a required
 stakeholder of that element, and the element's block hash still equals the packet's (otherwise exit 1 naming the element).
 The agent may propose the mapping from a reply to elements and verdicts; the owner confirms it before `record` runs. The
 decision id is the first `D-…` of the element's `Cites:` line (open question 8). With a ledger, `record` runs `ledger.py --repo R --slug S
@@ -609,12 +637,12 @@ Pass/fail: a withdrawn element signed by both required stakeholders writes `:wit
 
 #### R-DDS-41 · `design_check.py --signoff`: complete only on current, matching rows
 Elements: E-DDS-19
-`design_check.py --repo R --slug S --signoff` exits 0 only when: every element in `docs/design/*.md` has, in the review log, a `yes` from every required stakeholder on
+`design_check.py --repo R --slug S --signoff` exits 0 only when: at least one element exists in `docs/design/*.md` (else the finding `no_elements`); every element has a required signer (Shared rules; else `no_required_signer` naming it); every element has, in the review log, a `yes` from every required stakeholder on
 its current block hash; no conflict is `open`; no concern is neither rolled nor parked; no decision is `Open`; the `sources` group passes; no element has an
 unwithdrawn reopen row (R-DDS-39, R-DDS-40); and, when `.truth/ledger.jsonl` exists, every `ledger_row` id the review log names matches a ledger row of the same
 element, owner and verdict (a mismatch exits 1 naming the line). The command runs `reopen-scan` first. It prints `{"ok", "exit", "missing": […], "findings": […]}`, each `missing` entry the element and
 the handle that has not said yes. This ends the skill's own work.
-Pass/fail: with one required stakeholder's yes missing, `--signoff` exits 1 naming the element and the handle; with every yes it exits 0 in a repo with no ledger and no dashboard script; a review-log line naming ledger row 7 when the ledger row 7 is a `no`, or when the ledger has no row 7, makes it exit 1 naming that line.
+Pass/fail: with one required stakeholder's yes missing, `--signoff` exits 1 naming the element and the handle; with every yes it exits 0 in a repo with no ledger and no dashboard script; a review-log line naming ledger row 7 when the ledger row 7 is a `no`, or when the ledger has no row 7, makes it exit 1 naming that line; a repo with no element exits 1 with `no_elements` and an element with no required signer exits 1 with `no_required_signer`, so an empty review log never passes.
 
 #### R-DDS-42 · `design_check.py --handoff-dashboard`: the page goes to the dashboard
 Elements: E-DDS-19
@@ -627,7 +655,7 @@ Pass/fail: with the dashboard present, `--handoff-dashboard` exits 0, prints `bu
 
 #### R-DDS-43 · The handoff file: ids, handles, hashes and locations only
 Elements: E-DDS-20
-After sign-off, `design_check.py --repo R --slug S --handoff` exits 1 while any sign-off is missing, and otherwise writes `docs/design/<slug>-design-handoff.json`, version 1
+After sign-off, `design_check.py --repo R --slug S --handoff` exits 1 while any sign-off is missing (or while `--signoff` would exit 1, `no_elements` and `no_required_signer` included), and otherwise writes `docs/design/<slug>-design-handoff.json`, version 1
 (`"version": 1`), holding: per element its id, block hash, the decision ids it satisfies, the concern ids and person handles it answers, the source ids cited, its draft
 `Confirms` handles, and its sign-off state per stakeholder (packet id, verdict, review-log line number); the decisions with their intents' locations (file and `D-` id); every parked concern with a reason reference
 (hash and location); every conflict with its status and a reason reference; the dimension record (file and sha256) or its `waived` line (a reason reference); the page path and page hash; the source index path and sha256; the sha256 of every
@@ -656,7 +684,7 @@ Pass/fail: changing one design doc by one byte after `--handoff` makes `--handof
 
 ## Open questions (each with the default this spec builds)
 
-1. **Config keys beyond the design's six (R-DDS-03):** the design names `public_locators`, `private_models`, `max_rounds`, `max_no`, the stakeholder fields and `ledger`; it is silent on the rest. Default: also `schema`, `pipeline_scripts` (default `skills/pipeline/scripts`), `page`, `read_tools`, `leak_words`, `commit_answers`, `[roots]` and `[owner]`, exactly as R-DDS-03 lists them; any other key exits 2.
+1. **Config keys beyond the design's six (R-DDS-03):** the design names `public_locators`, `private_models`, `max_rounds`, `max_no`, the stakeholder fields and `ledger`, and (its open questions 13 to 15) a sources folder, a register switch and a dimension trigger; it is silent on the rest. Default: those three as `sources_dir`, `commit_register` and `dim_trigger`, and also `schema`, `pipeline_scripts` (default `skills/pipeline/scripts`), `page`, `read_tools`, `leak_words`, `commit_answers`, `[roots]` and `[owner]`, exactly as R-DDS-03 lists them; any other key exits 2.
 2. **How a locator matches `public_locators` (R-DDS-10):** the design says "matches an entry". Default: `fnmatch.fnmatchcase` of the canonical locator string against each entry.
 3. **Whose words a `transcript` holds (R-DDS-15):** a transcript source names no speaker, so a script cannot check that a confirmed value rests on that person's own words. Default: the script checks the source kind only; the owner's `--status confirmed` act is the claim, and the cite is on record.
 4. **Where reason text lives (Shared rules):** the design says a reference is a hash plus a file location and does not say which file. Default: `.truth/design-cos/<slug>-reasons.md`, blocks `### RSN-NN`, gitignored; the committed files and the manifest carry only the hash and the location.
