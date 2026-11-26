@@ -534,7 +534,7 @@ def rs_snapshot(repo, cfg, slug):
     for pid, h in rs_pictures(pb):
         pics.setdefault(pid, h)
     doc_sha = {}
-    for rel in direct_files(repo, "docs/design", ".md") + tree_files(repo, "docs/decisions"):
+    for rel in direct_files(repo, "docs/design", ".md"):
         data = rs_read(os.path.join(repo, rel))
         if data is not None:
             doc_sha[rel] = rs_sha(data)
@@ -647,13 +647,6 @@ def rs_input(repo, cfg, slug, iid):
         blocks = rs_md_blocks(rs_text(repo, rs_people_rel(cfg, slug)), RS_PEOPLE_RE, 3)
         if iid in blocks:
             return ("private", rs_block_sha(blocks[iid]), True)
-        for ln in rs_text(repo, "docs/decisions/" + slug + "-cos-index.jsonl").split("\n"):
-            try:
-                o = json.loads(ln)
-            except ValueError:
-                continue
-            if isinstance(o, dict) and o.get("id") == iid:
-                return ("public", rs_sha(ln.encode("utf-8")), True)
         return None
     m = re.fullmatch(r"A-r(\d{2,})-\d{2,}", iid)
     if m:
@@ -939,6 +932,10 @@ def check_privacy(repo, cfg, slug):
         if data is not None:
             scanned += 1
             units.append(("REGISTER", rs_words(data.decode("utf-8", "replace")), set()))
+        elif os.path.isfile(os.path.join(repo, "docs/decisions/" + slug + "-cos-index.jsonl")):
+            # the register was opened, and its gitignored people file is not here now
+            skipped += 1
+            absent("REGISTER", rs_people_rel(cfg, slug), "the people file is not here to scan against")
     reasons = rs_read(os.path.join(repo, ".truth/design-cos/" + slug + "-reasons.md"))
     if reasons is not None:
         scanned += 1
@@ -965,6 +962,7 @@ def check_privacy(repo, cfg, slug):
     if not cfg["commit_answers"]:
         for n in sorted(answers_expected):
             if not os.path.isfile(os.path.join(repo, ".truth/design-rounds/r%02d-answers.md" % n)):
+                skipped += 1
                 absent("A-r%02d" % n, ".truth/design-rounds", "the answers file is not here to scan against")
 
     grams = []

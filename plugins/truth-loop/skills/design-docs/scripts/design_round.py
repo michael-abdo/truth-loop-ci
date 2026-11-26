@@ -896,7 +896,7 @@ def rs_snapshot(repo, cfg, slug):
     for pid, h in rs_pictures(pb):
         pics.setdefault(pid, h)
     doc_sha = {}
-    for rel in direct_files(repo, "docs/design", ".md") + tree_files(repo, "docs/decisions"):
+    for rel in direct_files(repo, "docs/design", ".md"):
         data = rs_read(os.path.join(repo, rel))
         if data is not None:
             doc_sha[rel] = rs_sha(data)
@@ -1009,13 +1009,6 @@ def rs_input(repo, cfg, slug, iid):
         blocks = rs_md_blocks(rs_text(repo, rs_people_rel(cfg, slug)), RS_PEOPLE_RE, 3)
         if iid in blocks:
             return ("private", rs_block_sha(blocks[iid]), True)
-        for ln in rs_text(repo, "docs/decisions/" + slug + "-cos-index.jsonl").split("\n"):
-            try:
-                o = json.loads(ln)
-            except ValueError:
-                continue
-            if isinstance(o, dict) and o.get("id") == iid:
-                return ("public", rs_sha(ln.encode("utf-8")), True)
         return None
     m = re.fullmatch(r"A-r(\d{2,})-\d{2,}", iid)
     if m:
@@ -1123,6 +1116,13 @@ def read_pending(ctx, rel):
     if rel in ctx.writes:
         return ctx.writes[rel].decode("utf-8")
     return read_text(os.path.join(ctx.repo, rel))
+
+
+def owner_decisions(repo, cfg, slug, items):
+    """Each open item as an owner decision with its default: an open conflict parks, an element with no match keeps
+    its words as they stand."""
+    conflicts = set(c for c, _e in rs_open_conflicts(repo, slug))
+    return [{"id": i, "default": "park" if i in conflicts else "keep as written"} for i in items]
 
 
 def open_items(repo, cfg, slug, rounds):
@@ -1326,8 +1326,9 @@ def run_lint(repo, cfg):
     try:
         proc = subprocess.run(argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, shell=False)
-    except OSError:
-        return None, []
+    except OSError as e:
+        raise Refuse("lint_not_started", "the dashboard lint did not start: " + one_line(type(e).__name__ + " " + (e.strerror or "")),
+                     "lint")
     err = [one_line(x) for x in proc.stderr.decode("utf-8", "replace").split("\n") if x.strip()]
     faults = None
     try:
@@ -1533,12 +1534,9 @@ def do_grade(ctx, flags):
     if not m:
         raise Usage("--call reads R:I")
     cr, ci = int(m.group(1)), int(m.group(2))
-    if cr == n:
-        cobj = obj
-    elif cr in [t[0] for t in rs_rounds(repo, slug)]:
-        cobj = load_round(ctx, cr)
-    else:
-        raise Refuse("unknown_call", "no round " + str(cr) + " holds that call", flags["--call"])
+    if cr != n:
+        raise Refuse("call_other_round", "the grader call must come from round " + str(n), flags["--call"])
+    cobj = obj
     if ci < 1 or ci > len(cobj["calls"]) or not isinstance(cobj["calls"][ci - 1], dict):
         raise Refuse("unknown_call", "no call " + flags["--call"] + " is recorded", flags["--call"])
     call = cobj["calls"][ci - 1]
@@ -1633,15 +1631,28 @@ def mark_is_current(repo, cfg, slug):
     return current_mark_parts(repo, cfg, slug, mark["round"]) == mark
 
 
+def full_check_clean(repo, cfg, slug):
+    """True when the stored result of the last full design_check run holds all five groups, each ok and each
+    fingerprint equal to the bytes on disk now: the same answer a full run gives (exit 0). A script of this skill
+    cannot start design_check (R-DDS-13), so it reads the run the checker stored."""
+    stored = rs_result(repo, slug)
+    for g in GROUPS:
+        got = stored.get(g)
+        if got is None or not got["ok"] or got["fingerprint"] != rs_fingerprint(repo, cfg, g):
+            return False
+    return True
+
+
 def do_stop_check(ctx, flags):
     repo, cfg, slug = ctx.repo, ctx.cfg, ctx.slug
     have = rs_rounds(repo, slug)
-    if mark_is_current(repo, cfg, slug):
+    if mark_is_current(repo, cfg, slug) and full_check_clean(repo, cfg, slug):
         return {"ok": True, "exit": 0, "stop": "ready"}
     top = have[-1][0]
     items = open_items(repo, cfg, slug, have)
     if top >= cfg["max_rounds"] and items:
-        return {"ok": True, "exit": 0, "stop": "cap", "open": items}
+        return {"ok": True, "exit": 0, "stop": "cap", "open": items,
+                "decisions": owner_decisions(repo, cfg, slug, items)}
     good = [t for t in have if t[2] is not None]
     if len(good) >= 2:
         a, b = good[-2][2], good[-1][2]
@@ -1695,6 +1706,25 @@ def finding_dicts(pairs, rel):
     return [{"file": rel, "id": i, "code": c, "detail": "the stored check holds this finding"} for c, i in pairs]
 
 
+def elements_without_signer(repo, cfg, slug):
+    """The element ids with no required signer, read from the design doc and the config as they stand now: a handle
+    on the Confirms (draft) line that the config knows, or a stakeholder whose signs holds all or this element."""
+    known = set([cfg["owner"]] + [s["handle"] for s in cfg["stakeholders"]])
+    out = []
+    blocks = rs_element_blocks(rs_text(repo, "docs/design/" + slug + "-design.md"))
+    for eid in sorted(blocks):
+        confirms = label_value(blocks[eid], "Confirms (draft)")
+        handles = [h.strip() for h in confirms.split(",") if h.strip()] if confirms is not None else []
+        signers = set(h for h in handles if h in known)
+        for st in cfg["stakeholders"]:
+            signs = st.get("signs")
+            if signs == "all" or (isinstance(signs, list) and eid in signs):
+                signers.add(st["handle"])
+        if not signers:
+            out.append(eid)
+    return out
+
+
 def do_ready(ctx, flags):
     repo, cfg, slug = ctx.repo, ctx.cfg, ctx.slug
     n = int(flags["--round"])
@@ -1714,15 +1744,12 @@ def do_ready(ctx, flags):
     snap = rs_snapshot(repo, cfg, slug)
     if not snap["elements"]:
         raise Refuse("no_elements", "the design doc holds no element", "elements")
-    elg = stored.get("elements")
-    if elg is not None and elg["fingerprint"] == rs_fingerprint(repo, cfg, "elements"):
-        for c, i in elg["findings"]:
-            if c in ("no_elements", "no_required_signer"):
-                findings.append({"file": "docs/design/" + slug + "-design.md", "id": i, "code": c,
-                                 "detail": "the stored elements check holds this finding"})
-        if findings:
-            raise Refuse(findings[0]["code"], "the elements group holds findings: "
-                         + ", ".join(f["id"] for f in findings), findings[0]["id"], findings)
+    unsigned = elements_without_signer(repo, cfg, slug)
+    if unsigned:
+        raise Refuse("no_required_signer", "no required signer for: " + ", ".join(unsigned), unsigned[0],
+                     [{"file": "docs/design/" + slug + "-design.md", "id": i, "code": "no_required_signer",
+                       "detail": "no Confirms handle and no stakeholder whose signs holds all or this element"}
+                      for i in unsigned])
     opened = [c for c, _e in rs_open_conflicts(repo, slug)]
     if opened:
         raise Refuse("conflict_open", "an open conflict blocks ready: " + ", ".join(opened), opened[0],
