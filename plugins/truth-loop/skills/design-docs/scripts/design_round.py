@@ -752,17 +752,46 @@ def rs_fingerprint(repo, cfg, group):
     return rs_sha(("\n".join(lines)).encode("utf-8"))
 
 
+def rs_without_concerns(rel, data):
+    """The bytes of a people file or a cos index without its concern entries (ids that start CON-); other files as read.
+    Reading, not stated in the claims (C-DDS-04 against row 49b): a concern add or park between register checks does
+    not stale the `core` hash at a round start, because the register already tolerates `concern_unplaced` there (C-DDS-04
+    row 04k, spec open question 1) and row 49b adds and parks a concern, then starts round 1 with no register rerun.
+    A value block moving still stales it (row 04o). `ready` and `release` read the whole fingerprint, so a concern
+    edit still blocks them until the register runs again."""
+    if rel.endswith("-people.md"):
+        keep, skip = [], False
+        for ln in data.decode("utf-8", "replace").split("\n"):
+            if ln.startswith("### "):
+                skip = ln.startswith("### CON-")
+            if not skip:
+                keep.append(ln)
+        return "\n".join(keep).encode("utf-8")
+    if rel.endswith("-cos-index.jsonl"):
+        keep = []
+        for ln in data.decode("utf-8", "replace").split("\n"):
+            try:
+                obj = json.loads(ln)
+            except ValueError:
+                obj = None  # a line that is no JSON object (a blank last line, say) stays in the hashed bytes as it is
+            if not (isinstance(obj, dict) and str(obj.get("id", "")).startswith("CON-")):
+                keep.append(ln)
+        return "\n".join(keep).encode("utf-8")
+    return data
+
+
 def rs_register_parts(repo, cfg):
     """Two hashes that split the register read set: `core` holds everything except the design docs, the conflict
     lists and the reasons file, `design` holds the design docs. A round may start after a design doc moved when the elements group has
-    checked it since, and after a conflict list or the reasons file moved (an owner act writes both), because the
-    register tolerates open conflicts."""
+    checked it since, and after a conflict list, the reasons file or a concern entry moved (an owner act writes
+    them), because the register tolerates open conflicts and unplaced concerns. The concern blocks of the people
+    file and the concern lines of the cos index stay out of `core`; a value block moving still counts."""
     core, design = [], []
     for rel in rs_read_set(repo, cfg, "register"):
         data = rs_read(os.path.join(repo, rel))
         if data is None:
             continue
-        line = rel + " " + rs_sha(data)
+        line = rel + " " + rs_sha(rs_without_concerns(rel, data))
         if rel.startswith("docs/design/"):
             design.append(line)
         elif not rel.endswith(("-conflicts.md", "-reasons.md")):
@@ -1139,8 +1168,9 @@ def open_items(repo, cfg, slug, rounds):
 def gate_people(repo, cfg, slug, tolerant, relaxed=False):
     """Exit 2 naming people unless the stored register group is current. A group that is not ok passes only when
     every stored finding is a conflict or a concern the owner still has to place (tolerant). With relaxed (a round
-    start), a register that moved only in a conflict list, or only in a design doc that the elements group has
-    checked since, still counts: the owner loop edits both between rounds, and ready demands a current register."""
+    start), a register that moved only in a conflict list, the reasons file, a concern entry (rs_without_concerns;
+    a reading for C-DDS-04 against row 49b, not stated in the claims), or only in a design doc that the elements group
+    has checked since, still counts: the owner loop edits these between rounds, and ready demands a current register."""
     g = rs_result(repo, slug).get("register")
     if g is None:
         raise Usage("people is not finished: run design_check --only register first")

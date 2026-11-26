@@ -390,17 +390,46 @@ def rs_fingerprint(repo, cfg, group):
     return rs_sha(("\n".join(lines)).encode("utf-8"))
 
 
+def rs_without_concerns(rel, data):
+    """The bytes of a people file or a cos index without its concern entries (ids that start CON-); other files as read.
+    Reading, not stated in the claims (C-DDS-04 against row 49b): a concern add or park between register checks does
+    not stale the `core` hash at a round start, because the register already tolerates `concern_unplaced` there (C-DDS-04
+    row 04k, spec open question 1) and row 49b adds and parks a concern, then starts round 1 with no register rerun.
+    A value block moving still stales it (row 04o). `ready` and `release` read the whole fingerprint, so a concern
+    edit still blocks them until the register runs again."""
+    if rel.endswith("-people.md"):
+        keep, skip = [], False
+        for ln in data.decode("utf-8", "replace").split("\n"):
+            if ln.startswith("### "):
+                skip = ln.startswith("### CON-")
+            if not skip:
+                keep.append(ln)
+        return "\n".join(keep).encode("utf-8")
+    if rel.endswith("-cos-index.jsonl"):
+        keep = []
+        for ln in data.decode("utf-8", "replace").split("\n"):
+            try:
+                obj = json.loads(ln)
+            except ValueError:
+                obj = None  # a line that is no JSON object (a blank last line, say) stays in the hashed bytes as it is
+            if not (isinstance(obj, dict) and str(obj.get("id", "")).startswith("CON-")):
+                keep.append(ln)
+        return "\n".join(keep).encode("utf-8")
+    return data
+
+
 def rs_register_parts(repo, cfg):
     """Two hashes that split the register read set: `core` holds everything except the design docs, the conflict
     lists and the reasons file, `design` holds the design docs. A round may start after a design doc moved when the elements group has
-    checked it since, and after a conflict list or the reasons file moved (an owner act writes both), because the
-    register tolerates open conflicts."""
+    checked it since, and after a conflict list, the reasons file or a concern entry moved (an owner act writes
+    them), because the register tolerates open conflicts and unplaced concerns. The concern blocks of the people
+    file and the concern lines of the cos index stay out of `core`; a value block moving still counts."""
     core, design = [], []
     for rel in rs_read_set(repo, cfg, "register"):
         data = rs_read(os.path.join(repo, rel))
         if data is None:
             continue
-        line = rel + " " + rs_sha(data)
+        line = rel + " " + rs_sha(rs_without_concerns(rel, data))
         if rel.startswith("docs/design/"):
             design.append(line)
         elif not rel.endswith(("-conflicts.md", "-reasons.md")):
@@ -863,6 +892,14 @@ def check_privacy(repo, cfg, slug):
     private_models = set(cfg["private_models"])
     rounds = rs_rounds(repo, slug)
     answers_expected = set()
+    last_read = {}  # input id -> the last round whose calls read it; an earlier round's read is history
+    for n, _rel, o in rounds:
+        if o is None:
+            continue
+        for c in rs_list(o, "calls"):
+            for i in (rs_list(c, "inputs") if isinstance(c, dict) else []):
+                if isinstance(i, dict) and isinstance(i.get("id"), str):
+                    last_read[i["id"]] = max(n, last_read.get(i["id"], n))
     for n, rel, o in rounds:
         if o is None:
             continue
@@ -890,7 +927,11 @@ def check_privacy(repo, cfg, slug):
                 if not present:
                     absent(rs_not_here_id(iid), rel, "the input file is not here to read")
                     continue
-                if inp.get("sha256") != sha:
+                # Reading, not stated in the claims (C-DDS-19 against row 49c): the hash of an input counts in the
+                # last round whose calls read it. After an edit and a later round that read the input again, the
+                # earlier round's stored hash is history, not a leak signal, so it gives no input_hash_differs;
+                # the later round's hash still has to equal the bytes on disk.
+                if inp.get("sha256") != sha and last_read.get(iid, n) == n:
                     add(findings, rel, iid, "input_hash_differs", "the bytes of the input differ from the stored hash (call " + cid + ")")
             if c.get("owner_graded") is True:
                 add(notes, rel, cid, "owner_graded", "the owner judged this call, no model did")
@@ -1471,9 +1512,28 @@ def ensure_gitignore(repo):
         fh.write(add)
 
 
+def stored_privacy_counts(repo, slug):
+    """{scanned, skipped} of the stored privacy group when both are whole numbers, else {}."""
+    raw = rs_read(result_path(repo, slug))
+    try:
+        obj = json.loads(raw.decode("utf-8")) if raw is not None else None
+        g = obj["groups"]["privacy"]
+        if (isinstance(g["scanned"], int) and not isinstance(g["scanned"], bool)
+                and isinstance(g["skipped"], int) and not isinstance(g["skipped"], bool)):
+            return {"scanned": g["scanned"], "skipped": g["skipped"]}
+    except (ValueError, UnicodeDecodeError, KeyError, TypeError):
+        pass
+    return {}
+
+
 def write_result(repo, slug, ran):
     """Merge the groups that ran into the stored ones and write the file atomically. ran: {name: {ok, fingerprint}}."""
     groups = read_result(repo, slug)
+    if "privacy" in groups and "privacy" not in ran:
+        # the shared reader keeps four members of a group; the leak-scan counts of a stored privacy group stay with it
+        counts = stored_privacy_counts(repo, slug)
+        if counts:
+            groups["privacy"].update(counts)
     groups.update(ran)
     now = datetime.datetime.now().astimezone().replace(microsecond=0)
     body = {"schema": RESULT_SCHEMA, "at": now.isoformat(),
@@ -1515,6 +1575,8 @@ def run_groups(repo, cfg, slug, names):
                      "findings": sorted([e["code"], e["id"]] for e in f)}
         if name == "register":
             ran[name]["core"], ran[name]["design"] = rs_register_parts(repo, cfg)
+        if name == "privacy":
+            ran[name]["scanned"], ran[name]["skipped"] = r["scanned"], r["skipped"]
     write_result(repo, slug, ran)
     key = lambda e: (e["file"], e["id"], e["code"])
     findings.sort(key=key)
