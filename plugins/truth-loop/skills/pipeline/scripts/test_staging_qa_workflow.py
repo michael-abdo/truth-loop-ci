@@ -829,6 +829,10 @@ V37_EDITS = {
                                  "if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('checks"),
     "config-accepts-input": ("    const c = rel('config', Q.config)\n    for (const f of [A.spec, ...A.design, REPORT]) if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('config names an input or a report')\n",
                              "    rel('config', Q.config)\n"),
+    "config-skips-design": ("for (const f of [A.spec, ...A.design, REPORT]) if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('config",
+                            "for (const f of [A.spec, REPORT]) if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('config"),
+    "config-equal-without-collapse": ("if (c === collapse(f.startsWith('/') ? f : `${A.repo}/${f}`)) badQa('config",
+                                      "if (Q.config === f || `${A.repo}/${Q.config}` === f) badQa('config"),
     "typeerror-throw": ("throw new Error(`pipeline: qa: ${why}`)", "throw new TypeError(`pipeline: qa: ${why}`)"),
     "no-prefix": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error(`pipeline: ${why}`)"),
     "blank-reason": ("throw new Error(`pipeline: qa: ${why}`)", "throw new Error('pipeline: qa: ')"),
@@ -877,6 +881,12 @@ UPPER37 = "37b:commit=" + json.dumps("ABCDEF1")
 # the good row whose `checks` names the qa-checks inspection report (the Formal refuses the spec inspection report only)
 CONFIG_INPUT37 = ("37d:config=" + json.dumps(SP_REL), "37d:config=" + json.dumps(SPEC_REPORT_REL))
 QA_REPORT37 = "37f:checks-names-qa-report"
+# the throw rows whose `config` names a design entry (plain, and written with a `./` segment): a config check that loops
+# over the spec and the report only reads them as good
+CONFIG_DESIGN37 = ("37d:config=" + json.dumps(DS_REL), "37d:config=" + json.dumps("./" + DS_REL))
+# the throw rows whose `config` names SP, a design entry or the report with a `.` or `..` segment: an equality tested on
+# the raw string, before PW collapses it, reads them as good
+CONFIG_ALIAS37 = tuple("37d:config=" + json.dumps(v) for v in ALIAS37)
 
 
 def _rows37():
@@ -890,7 +900,7 @@ def _rows37():
     for v in ("/abs/acme-checks.toml", "../x.toml", "docs/../../x.toml", "", "   ", ".truth/x.toml", "docs/../.truth/x.toml",
               SP_REL, DS_REL, "docs/inspections/acme-spec-inspection.md") + ALIAS37 + (["docs/qa/acme-checks.toml"], None, True, {}):
         rows.append(("37c:checks=%s" % json.dumps(v), "c", {"commit": COMMIT, "checks": v}))
-    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml", SP_REL, SPEC_REPORT_REL, ["conf/stage.toml"], None, True, {}):
+    for v in ("/abs/qa.toml", "", "   ", "../qa.toml", "docs/../../qa.toml", SP_REL, DS_REL, SPEC_REPORT_REL) + ALIAS37 + (["conf/stage.toml"], None, True, {}):
         rows.append(("37d:config=%s" % json.dumps(v), "d", {"commit": COMMIT, "config": v}))
     rows.append(("37e:extra-key", "e", {"commit": COMMIT, "extra": 1}))
     rows.append(("37e:Tier-key", "e", {"commit": COMMIT, "Tier": "A"}))
@@ -1015,6 +1025,10 @@ def mut37(group, rid, qa, first):
                                          "reason": "checks lies under .truth/", "calls": 0, "phase_calls": 0, "ret_null": True}))
     if rid in CONFIG_INPUT37:
         m.append(("config-accepts-input", NO_THROW))
+    if rid in CONFIG_DESIGN37:
+        m.append(("config-skips-design", NO_THROW))
+    if rid in CONFIG_ALIAS37:
+        m.append(("config-equal-without-collapse", NO_THROW))
     if rid == QA_REPORT37:
         m.append(("checks-refuses-qa-report", {"threw": True, "deliberate": True, "message": PREFIX37 + " checks names an input or a report",
                                                "reason": "checks names an input or a report", "calls": 0, "phase_calls": 0, "ret_null": True}))
@@ -1022,7 +1036,8 @@ def mut37(group, rid, qa, first):
 
 
 MUTANTS37 = ["accepts-bad-value", "blank-reason", "bound-high-64", "bound-low-4", "case-blind-commit",
-             "checks-refuses-qa-report", "config-accepts-input", "equal-without-collapse", "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec",
+             "checks-refuses-qa-report", "config-accepts-input", "config-equal-without-collapse", "config-skips-design",
+             "equal-without-collapse", "includes-dot-truth", "late-after-phase", "late-after-probe", "late-after-spec",
              "no-prefix", "nullish-default-path", "nullish-default-tier", "other-exact-text", "path-before-collapse",
              "regex-unanchored", "string-coercion", "throws-on-everything", "tier-without-case", "truthy-test",
              "typeerror-throw", "typeof-object"]
@@ -1142,6 +1157,8 @@ HIT37 = {
     "case-blind-commit": ([UPPER37], ("threw",)),
     "checks-refuses-qa-report": ([QA_REPORT37], ("threw",)),
     "config-accepts-input": (list(CONFIG_INPUT37), ("threw",)),
+    "config-skips-design": (list(CONFIG_DESIGN37), ("threw",)),
+    "config-equal-without-collapse": (list(CONFIG_ALIAS37), ("threw",)),
     "nullish-default-path": (list(NULLISH37_PATH), ("threw",)),
     "nullish-default-tier": (list(NULLISH37_TIER), ("threw",)),
     "bound-high-64": (["37b:commit=" + json.dumps(C41)], ("threw",)),
