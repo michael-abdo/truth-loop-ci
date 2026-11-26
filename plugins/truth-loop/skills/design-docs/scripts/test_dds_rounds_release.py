@@ -1181,6 +1181,36 @@ def test_44i_an_ungraded_picture_refuses_ready(tmp_path):
     assert twin.mark() is not None, "44i twin: ready with the picture graded writes no mark"
 
 
+def test_44i_a_picture_edited_after_its_grade_refuses_ready(tmp_path):
+    """@claim C-DDS-44 row 44i, hash leg: p1 graded match, then p1's svg bytes change (page set): ready exits 1 naming p1 and writes no mark; the bytes restored give the twin."""
+    rig = Rig(tmp_path / "e", layout="inv")
+    rig.g1(); rig.g2(); rig.g3()
+    rig.start(1)
+    rig.page_init()
+    rig.qa(1, "E-X-01")
+    rig.qa(1, picture="p1")                                   # p1 graded match at its bytes now on disk
+    page = rig.p(PAGE_REL)
+    keep = page.read_bytes()
+    edited = keep.replace(b'<svg id="p1">', b'<svg id="p1"><title>' + rig.n.word().encode() + b'</title>', 1)
+    assert edited != keep, "setup: the picture bytes did not change"
+    f = rig.work / "F-p1-edit.html"
+    put(f, edited)
+    rig.ok("ro", "page", "set", "--from", str(f))
+    assert region(page.read_bytes()) == region(keep), "setup: page set moved the data region"
+    assert page.read_bytes() != keep, "setup: the page bytes did not change"
+    rig.dc()                                                  # full DC: the exit stays unread
+    before = rig.snap()
+    o = refusal_obs(rig, before, rig.ready(1), mark=MARK_REL)
+    bad = j_refusal(o, must_name=("p1",), no_file=("mark",))
+    assert not bad, explain("44i edited", bad)
+    f2 =rig.work / "F-p1-keep.html"                          # twin: the old bytes come back
+    put(f2, keep)
+    rig.ok("ro", "page", "set", "--from", str(f2))
+    assert page.read_bytes() == keep, "twin setup: the page bytes did not return"
+    rig.finish(1)
+    assert rig.mark() is not None, "44i edited twin: ready with the picture bytes restored writes no mark"
+
+
 # ============================================================================= C-DDS-45 · the owner loop
 @judge
 def j_stop(o, want, must_name=(), err_has=()):
@@ -1769,6 +1799,30 @@ def test_48d_a_design_doc_changed_after_ready_blocks_release(tmp_path):
     released(rig.release(), "48d twin")
 
 
+def test_48d_a_prelude_edit_outside_every_element_blocks_release_with_every_group_fresh(tmp_path):
+    """@claim C-DDS-48 row 48d, mark leg alone: a prelude line added above the first element and a fresh full DC leave all five groups ok and fresh, yet release exits 1 and writes no file; the doc restored gives the twin."""
+    rig = fresh(tmp_path, "pre")
+    rig.g4()
+    doc = rig.p(DOC_REL)
+    keep = doc.read_bytes()
+    put(doc, rig.n.phrase().encode() + b"\n\n" + keep)
+    assert doc.read_bytes() != keep, "setup: the doc bytes did not change"
+    full = rig.dc()                               # exit read below, with the groups
+    g = groups_of(rig)
+    assert full.rc == 0 and g and all(v.get("ok") for v in g.values()), \
+        "setup: the prelude line must leave every group ok: rc %s groups %r" % (full.rc, {k: v.get("ok") for k, v in g.items()})
+    before = rig.snap()
+    o = rev_obs(rig, before, rig.release())
+    bad = JUDGES["j48"](o)
+    assert not bad, explain("48d prelude", bad)
+    a = o.get("answer") or {}
+    grp = [f for f in (a.get("findings") or []) if str(f.get("code", "")).startswith("group_")]
+    assert not grp, "48d prelude: a group finding blocked release, so the mark compare did not: %r" % grp
+    doc.write_bytes(keep)                         # twin: the doc bytes come back and a full DC runs
+    rig.dc(expect=0)
+    released(rig.release(), "48d prelude twin")
+
+
 def test_48e_a_failing_design_ready_row_blocks_release(tmp_path):
     """@claim C-DDS-48 row 48e: in L the real gate driver appends a fail row on a one-input set: release exits 1, no file."""
     rig = Rig(tmp_path, ledger=True)
@@ -2163,6 +2217,28 @@ def test_50b_each_file_holds_only_its_own_persons_value_and_concern(tmp_path):
          "bob_words": sorted(nonce_in(t["VAL-bob-01"]) | nonce_in(t["CON-bob-01"]))}
     bad = JUDGES["j50b"](o)
     assert not bad, explain("50b", bad)
+
+
+def test_50b_a_decision_that_ties_one_persons_concern_to_the_others_value_leaks_neither(tmp_path):
+    """@claim C-DDS-50 row 50b, cross-person decision: D-X-02 carries ann's concern and bob's value and the element cites it: ann's file holds no nonce word of VAL-bob-01, and bob's none of CON-ann-01 or VAL-ann-01."""
+    rig = fresh(tmp_path, "x")
+    t = rig.t
+    rig.ok("co", "decision", "add", "--area", "X", "--title", "u", "--intent", "every " + rig.n.phrase(),
+           "--concern", "CON-ann-01", "--value", "VAL-bob-01")
+    rig.ok("co", "decision", "confirm", "--id", "D-X-02", "--cite", "S-01#L5-6")
+    rig.write_doc([rig.element_text("E-X-01", "t", cites="D-X-01, D-X-02")])
+    for grp in ("sources", "register", "elements"):
+        rig.dc("--only", grp, expect=0)
+    rig.g4()
+    rig.g5()
+    o = {"ann": stake(rig, "ann"), "bob": stake(rig, "bob"),
+         "ann_words": sorted(nonce_in(t["VAL-ann-01"]) | nonce_in(t["CON-ann-01"])),
+         "bob_words": sorted(nonce_in(t["VAL-bob-01"]) | nonce_in(t["CON-bob-01"]))}
+    bad = JUDGES["j50b"](o)
+    assert not bad, explain("50b cross", bad)
+    for who, own in (("ann", "ann_words"), ("bob", "bob_words")):
+        assert set(o[own]) & set(words_of(o[who])), \
+            "50b cross: %s's file holds none of its own nonce words, so the check proves nothing" % who
 
 
 def test_50c_a_proposed_value_marks_the_file_and_a_confirmed_one_does_not(tmp_path):

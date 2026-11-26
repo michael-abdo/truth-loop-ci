@@ -1703,6 +1703,27 @@ def test_36c_signer_twin_then_removal(mk, sign):
         chk("names_ans", answer=a, x="E-Y-01")
 
 
+@pytest.mark.parametrize("sign", [pytest.param(["E-Y-01"], id="sign0"), pytest.param("all", id="all")])
+def test_36c_release_alone_names_a_removed_signer(mk, sign):
+    """@claim C-DDS-36 — row 36c, release leg alone: with bob's signing of E-Y-01 removed and a fresh full DC, release exits 1 naming no_required_signer and E-Y-01 and writes no file; the twin with the signing in place releases."""
+    r = y_flow(mk, {"bob": sign})
+    r.full_dc()
+    run_ok(r, "RO", "ready", "--round", 1)
+    r.full_dc()
+    run_ok(r, "RV", "release")                    # twin: a signer exists, so release exits 0
+    r.cfg["signs"] = {}
+    r.write_config()
+    r.full_dc()                                   # exit 0 or 1: unread
+    before = r.snap()
+    res = r.run("RV", "release")
+    a = answer(res)
+    chk("exit_is", code=res.code, want=1)
+    chk("names_ans", answer=a, x="no_required_signer")
+    chk("names_ans", answer=a, x="E-Y-01")
+    chk("no_new_under", before=before, after=r.snap(), prefix="docs/design/review/")
+    chk("no_new_under", before=before, after=r.snap(), prefix=".truth/design-review/")
+
+
 def test_36d_signoff_lists_missing_signers(mk):
     """@claim C-DDS-36 — row 36d: signoff with an empty log exits 1 and lists the element with ann and with bob as missing."""
     r = build(mk, 5)
