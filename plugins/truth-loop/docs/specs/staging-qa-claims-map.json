@@ -1,0 +1,449 @@
+{
+  "claims": {
+    "C-STAGE-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-01.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py"
+      ],
+      "title": "A usage refusal exits 2 with empty stdout and one stderr line, and writes nothing"
+    },
+    "C-STAGE-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-02.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "The first line names the outcome, and the exit code follows the gate rule"
+    },
+    "C-STAGE-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-03.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "QC reads and writes only inside its fence"
+    },
+    "C-STAGE-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-04.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "The check file takes exactly the pinned top keys and check keys"
+    },
+    "C-STAGE-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-05.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "The step and expect grammar refuses what a driver could misread"
+    },
+    "C-STAGE-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-06.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "Every check cites a real requirement and element; a gap and an empty set never pass"
+    },
+    "C-STAGE-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-07.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "spec_line_sha256 pins the exact Pass/fail line"
+    },
+    "C-STAGE-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-08.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "Findings form a multiset with one line per fault, and the count matches the lines"
+    },
+    "C-STAGE-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-09.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "Both hashes come from the bytes on disk, never from a results file"
+    },
+    "C-STAGE-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-10.qa-lint.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py"
+      ],
+      "title": "The qa-checks gate runs lint alone, and the inspection gate refuses a same-model reader"
+    },
+    "C-STAGE-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-11.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "The workflow runs lint as the only qa-checks checker, and a short inspection report never lands a pass"
+    },
+    "C-STAGE-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-12.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Ring 1 refuses results for another file, id set or check, in that order"
+    },
+    "C-STAGE-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-13.qa-ring2.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py"
+      ],
+      "title": "same-set answers from a ledger replay alone and writes nothing"
+    },
+    "C-STAGE-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-14.qa-build.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py"
+      ],
+      "title": "build refuses each missing piece in order, with no row and no build.json"
+    },
+    "C-STAGE-15": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-15.qa-build.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py"
+      ],
+      "title": "build.json bytes and driver_version come from the script, and a same-bytes rebuild leaves the file alone"
+    },
+    "C-STAGE-16": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-16.qa-build.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py"
+      ],
+      "title": "The config file keeps an exact shape, with one default and no reach into the pipeline config"
+    },
+    "C-STAGE-17": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-17.qa-build.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py"
+      ],
+      "title": "No clock or random value enters build output or refusals"
+    },
+    "C-STAGE-18": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-18.qa-build.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py"
+      ],
+      "title": "build puts qa/ in .truth/.gitignore once and keeps every other line"
+    },
+    "C-STAGE-19": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-19.qa-adapters.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py"
+      ],
+      "title": "The driver name resolves to one file in one folder, found by the script's own location"
+    },
+    "C-STAGE-20": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-20.qa-adapters.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py"
+      ],
+      "title": "The contract names the shape and the forbidden acts, and no adapter output carries a verdict"
+    },
+    "C-STAGE-21": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-21.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Ring 1 refuses a driver answer that holds a verdict, lacks a header, or comes from another build or driver"
+    },
+    "C-STAGE-22": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-22.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Ring 1 applies each check's own expect from the check file"
+    },
+    "C-STAGE-23": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-23.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Evidence faults become findings, and the counts add up"
+    },
+    "C-STAGE-24": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-24.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py"
+      ],
+      "title": "A recorded false positive blocks a plain staging rerun until the check or the driver changes"
+    },
+    "C-STAGE-25": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-25.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Each run adds a row and a manifest, and ring 1 reads only listed files inside the repo"
+    },
+    "C-STAGE-26": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-26.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "verify-evidence re-hashes the manifest's files and writes nothing"
+    },
+    "C-STAGE-27": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-27.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "prune keeps the newest run per build and every folder the manifest points into"
+    },
+    "C-STAGE-28": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-28.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "prepare refuses with one reason line, in the spec's order, and writes nothing"
+    },
+    "C-STAGE-29": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-29.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "The ready list holds the check file's words in file order and nothing of staging"
+    },
+    "C-STAGE-30": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-30.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "QO refuses a bad command line with exit 2 and no write, and prepare and audit never write"
+    },
+    "C-STAGE-31": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-31.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "record refuses in the spec's order, prints the code first and writes no line"
+    },
+    "C-STAGE-32": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-32.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "record appends one exact line and shows staging only beside a false positive"
+    },
+    "C-STAGE-33": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-33.qa-owner.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py"
+      ],
+      "title": "audit reads back the owner's words from MT and CF alone, counts like ring 2, and writes nothing"
+    },
+    "C-STAGE-34": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-34.qa-ring2.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py"
+      ],
+      "title": "Ring 2 refuses in the spec's order and never decides from evidence files"
+    },
+    "C-STAGE-35": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-35.qa-ring2.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py"
+      ],
+      "title": "Ring 2's counts add up, every false positive carries a name, and the row holds three inputs and no model"
+    },
+    "C-STAGE-36": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-36.qa-ring1.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py"
+      ],
+      "title": "Zero checks never pass either ring"
+    },
+    "C-STAGE-37": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-37.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "The qa arg refuses a bad shape before any agent runs, and a good one passes"
+    },
+    "C-STAGE-38": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-38.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "The driver step and the build call carry the spec's tokens, name no adapter, and follow a custom check-file or config path"
+    },
+    "C-STAGE-39": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-39.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "The four qa phases run in the spec's order, and any earlier stop ends the run before staging"
+    },
+    "C-STAGE-40": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-40.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "A confirmed staging hit skips the run; every other case deletes the old results and reruns every check"
+    },
+    "C-STAGE-41": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-41.workflow-a.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py"
+      ],
+      "title": "The staging gate call carries the spec's form, and absent results stop the run with no row"
+    },
+    "C-STAGE-42": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-42.workflow-b.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py"
+      ],
+      "title": "The owner list follows a green staging only, the run waits for the owner's picks, and the gate then runs ring 2 over his file"
+    },
+    "C-STAGE-43": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-43.workflow-b.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py"
+      ],
+      "title": "A red owner test names every failing id; a plain rerun stays red, and only a changed check file or driver clears it"
+    },
+    "C-STAGE-44": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-44.workflow-b.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py"
+      ],
+      "title": "Tiers decide whether the four qa phases run"
+    },
+    "C-STAGE-45": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-45.workflow-b.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py"
+      ],
+      "title": "With no qa arg the workflow stays today's, byte for byte"
+    },
+    "C-STAGE-46": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-46.invariants.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py"
+      ],
+      "title": "The five signed tools stay unedited, and no qa run adds a table, a store or a record of another kind"
+    },
+    "C-STAGE-47": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-47.invariants.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py"
+      ],
+      "title": "Pills stay byte for byte after a full qa run, passing or failing"
+    },
+    "C-STAGE-48": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-STAGE-48.chips.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py"
+      ],
+      "title": "The staging and mike-test chips show state only, and the qa-checks stages list under other rows"
+    }
+  },
+  "hash": "966858a793ccb686680e4a564a716d362adddbfecada54f790e3292f3783e1c3",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-STAGE-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 48,
+      "claims_with_tests": 48,
+      "known_bad": 48,
+      "source_pins": 12,
+      "table_row_definitions": 0,
+      "test_files": 10
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "966858a793ccb686680e4a564a716d362adddbfecada54f790e3292f3783e1c3",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/staging-qa-claims.md",
+      "sha256": "61c6ccfe4b45c3bba97553ac9b7196ed5e87b90c33877c244208bd17f5bfae34"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py": [
+      "C-STAGE-19",
+      "C-STAGE-20"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py": [
+      "C-STAGE-14",
+      "C-STAGE-15",
+      "C-STAGE-16",
+      "C-STAGE-17",
+      "C-STAGE-18"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py": [
+      "C-STAGE-01",
+      "C-STAGE-02",
+      "C-STAGE-03",
+      "C-STAGE-04",
+      "C-STAGE-05",
+      "C-STAGE-06",
+      "C-STAGE-07",
+      "C-STAGE-08",
+      "C-STAGE-09",
+      "C-STAGE-10"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py": [
+      "C-STAGE-12",
+      "C-STAGE-21",
+      "C-STAGE-22",
+      "C-STAGE-23",
+      "C-STAGE-24",
+      "C-STAGE-25",
+      "C-STAGE-26",
+      "C-STAGE-27",
+      "C-STAGE-36"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py": [
+      "C-STAGE-01",
+      "C-STAGE-13",
+      "C-STAGE-24",
+      "C-STAGE-34",
+      "C-STAGE-35"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py": [
+      "C-STAGE-15",
+      "C-STAGE-48"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py": [
+      "C-STAGE-46",
+      "C-STAGE-47"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py": [
+      "C-STAGE-28",
+      "C-STAGE-29",
+      "C-STAGE-30",
+      "C-STAGE-31",
+      "C-STAGE-32",
+      "C-STAGE-33"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py": [
+      "C-STAGE-11",
+      "C-STAGE-37",
+      "C-STAGE-38",
+      "C-STAGE-39",
+      "C-STAGE-40",
+      "C-STAGE-41"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py": [
+      "C-STAGE-42",
+      "C-STAGE-43",
+      "C-STAGE-44",
+      "C-STAGE-45"
+    ]
+  }
+}
