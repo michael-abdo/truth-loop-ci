@@ -9,6 +9,8 @@
   "case-blind-commit",
   "checks-refuses-qa-report",
   "config-accepts-input",
+  "config-equal-without-collapse",
+  "config-skips-design",
   "equal-without-collapse",
   "includes-dot-truth",
   "late-after-phase",
@@ -3227,6 +3229,62 @@
   {
    "bad": [
     {
+     "mutant": "config-skips-design",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"docs/design/acme-design.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "docs/design/acme-design.md"
+   }
+  },
+  {
+   "bad": [
+    {
      "mutant": "config-accepts-input",
      "obs": {
       "calls": 3,
@@ -3278,6 +3336,244 @@
    "qa": {
     "commit": "abcdef1",
     "config": "docs/inspections/acme-spec-inspection.md"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "config-equal-without-collapse",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"./docs/specs/acme-spec.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "./docs/specs/acme-spec.md"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "config-equal-without-collapse",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"docs/qa/../specs/acme-spec.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "docs/qa/../specs/acme-spec.md"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "config-skips-design",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    },
+    {
+     "mutant": "config-equal-without-collapse",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"./docs/design/acme-design.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "./docs/design/acme-design.md"
+   }
+  },
+  {
+   "bad": [
+    {
+     "mutant": "config-equal-without-collapse",
+     "obs": {
+      "calls": 3,
+      "deliberate": false,
+      "message": null,
+      "phase_calls": 3,
+      "reason": "",
+      "ret_null": false,
+      "threw": false,
+      "threw_name": null,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "exp": {
+    "eq": {
+     "calls": 0,
+     "phase_calls": 0,
+     "workflow_calls": 0
+    },
+    "nonblank": [
+     "reason"
+    ],
+    "prefix": {
+     "message": "pipeline: qa:"
+    },
+    "true": [
+     "threw",
+     "deliberate",
+     "ret_null"
+    ]
+   },
+   "good": [
+    {
+     "obs": {
+      "calls": 0,
+      "deliberate": true,
+      "message": "pipeline: qa:x",
+      "phase_calls": 0,
+      "reason": "x",
+      "ret_null": true,
+      "threw": true,
+      "workflow_calls": 0
+     }
+    }
+   ],
+   "group": "d",
+   "name": "37d:config=\"./docs/inspections/acme-spec-inspection.md\"",
+   "qa": {
+    "commit": "abcdef1",
+    "config": "./docs/inspections/acme-spec-inspection.md"
    }
   },
   {
