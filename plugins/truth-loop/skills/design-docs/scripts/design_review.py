@@ -1369,6 +1369,15 @@ def read_signoffs(repo, slug):
     return rows
 
 
+def latest_signoff_verdict(repo, slug, eid, handle):
+    """The verdict of the last signoff row this handle holds on this element, or None when it holds none."""
+    verdict = None
+    for r in read_signoffs(repo, slug):
+        if r.get("element_id") == eid and r.get("owner") == handle:
+            verdict = r.get("verdict")
+    return verdict
+
+
 def reopen_scan(repo, cfg, slug):
     """Write one reopened row and one reopen line for each element whose block changed since the latest packet that held
     it and whose latest verdict is a yes. The ids of the elements it reopened."""
@@ -1494,7 +1503,7 @@ def settle_rows(repo, cfg, slug, log, packets, blocks, signers):
             for i, o in list(enumerate(log.objs)):
                 if (o.get("kind") == "reply" and o.get("element") == eid and o.get("packet") == pid
                         and o.get("verdict") == "yes" and o.get("handle") == h and log.row_of(i) is None):
-                    rid = twin_row(log, i)      # a repeat of an earlier identical reply shares that reply's row
+                    rid = twin_row(repo, slug, log, i)  # a repeat of an earlier identical reply shares that reply's row
                     if rid is None:
                         rid = ledger_signoff(repo, cfg, slug, eid, h, dec, "yes")
                         written.append(rid)
@@ -1502,10 +1511,13 @@ def settle_rows(repo, cfg, slug, log, packets, blocks, signers):
     return written
 
 
-def twin_row(log, i):
+def twin_row(repo, slug, log, i):
     """The ledger row of the earliest reply line before line i that is identical to it (same packet, element, handle,
-    verdict and cite) and has a row, or None."""
+    verdict and cite) and has a row, or None. A repeat shares that row only while the handle's latest signoff on the
+    element still holds the same verdict (C-DDS-53); otherwise the repeat gets a row of its own."""
     o = log.objs[i]
+    if latest_signoff_verdict(repo, slug, o.get("element"), o.get("handle")) != o.get("verdict"):
+        return None
     for j in range(i):
         p = log.objs[j]
         if p.get("kind") == "reply" and all(p.get(k) == o.get(k) for k in ("packet", "element", "handle", "verdict", "cite")):
@@ -1568,9 +1580,13 @@ def do_record(ctx, flags):
                 and o.get("handle") == handle and o.get("verdict") == verdict and o.get("cite") == flags["--cite"]):
             same = i
     # every record appends one reply line (R-DDS-36); a repeat of an identical reply carries that reply's ledger row
-    # (if it has one) and so adds no ledger row of its own
+    # (if it has one) and so adds no ledger row of its own, but only while the handle's latest signoff still holds the
+    # same verdict (C-DDS-53); a repeat after a later, different signoff gets a row of its own
+    twin = None if same is None else log.row_of(same)
+    if twin is not None and latest_signoff_verdict(repo, slug, eid, handle) != verdict:
+        twin = None
     log.add({"kind": "reply", "packet": pid, "element": eid, "handle": handle, "verdict": verdict,
-             "cite": flags["--cite"], "ledger_row": None if same is None else log.row_of(same)})
+             "cite": flags["--cite"], "ledger_row": twin})
     try:
         rows = settle_rows(repo, cfg, slug, log, packets, blocks, signers)
     except Refuse:
