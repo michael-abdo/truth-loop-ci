@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "design-docs-skill",
   "claims_path": "plugins/truth-loop/docs/specs/design-docs-skill-claims.md",
-  "claims_commit_sha": "507e5c27c151f111a784e9962aa8e3c90e112c7b",
+  "claims_commit_sha": "7801fc0f48ea5984e18c617fe4fe1a9ff09f2139",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
   "test_files": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py",
-      "sha256": "fd4c119d0a0253651815fb47419b7d202488f3660d66ba08b56065b798e5086e"
+      "sha256": "bc66187848face16a8806257d5a2ef16defdb28fee2d508fc002461d999a3dc3"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
@@ -19,7 +19,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py",
-      "sha256": "7210f02728b22e7c540204fceffdd50018937a03d1b12c7c7ecb756f34b21709"
+      "sha256": "284abfd3d84008623bc9cf39433b2399d452244f57bbfb5a2cb408f4219e6460"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "6909e5c34c9b99a38bc246eb55fdd5a291354caf6658996871c45ae56084e885"
+      "sha256": "be1040c4afd8ab64534c2f78a06070ac841bc439ada484d0863d20945f2487f0"
     }
   ],
   "test_ids": [
@@ -629,6 +629,8 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53c_a_no_lands_at_once_and_stays_the_latest_row",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53d_a_no_after_a_yes_leaves_no_yes_row",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53e_a_yes_never_counts_for_a_later_packet",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53f_a_repeat_with_another_cite_writes_its_own_row",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53g_a_repeat_after_a_later_no_writes_a_new_row",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_54d_a_revise_release_needs_a_new_block_hash",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_54e_the_next_round_page_lists_the_returned_element_first",
@@ -1379,7 +1381,9 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_dds_14_known_bad_reads_red",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_dds_15_known_bad_reads_red",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_dds_16_known_bad_reads_red",
-      "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_dds_17_known_bad_reads_red"
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_dds_17_known_bad_reads_red",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53f_a_repeat_with_another_cite_writes_its_own_row",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_53g_a_repeat_after_a_later_no_writes_a_new_row"
     ]
   },
   "authored_by": {
@@ -1388,7 +1392,7 @@
     "review": "haiku",
     "relock_rows_review": "opus"
   },
-  "tests_worktree_head": "fb7ab7ef639a10adc2f81fbc53941d090e8c2f7a",
+  "tests_worktree_head": "7801fc0f48ea5984e18c617fe4fe1a9ff09f2139",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "5ab5fb8bdb0d8a0c2b5333ee83ea188ab33e69c50674afb0cc3e86e544da9d6c",

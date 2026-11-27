@@ -1341,6 +1341,35 @@ def test_c_dds_53e_a_yes_never_counts_for_a_later_packet(world):
     check_latest_row(w)
 
 
+def test_c_dds_53f_a_repeat_with_another_cite_writes_its_own_row(world):
+    """@claim C-DDS-53  row 53f (L at G5): ann yes on S-02#L5-6, bob yes (two rows), then ann yes on S-02#L9-10 writes exactly one
+    new row for ann: a repeat shares its twin's row only when the cite matches too, so the same verdict on another cite is a new reply."""
+    w = world().build("g5", ledger=True)
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "53f ann yes cite A")
+    w.ok(w.rec("bob", "yes"), "53f bob yes")
+    assert row_pairs(w) == [("ann", "yes"), ("bob", "yes")], "53f: rows before the repeat %r" % (row_pairs(w),)
+    n = len(w.signoffs())
+    w.ok(w.rec("ann", "yes", "S-02#L9-10"), "53f ann yes cite B")
+    new = [(r.get("owner"), r.get("verdict")) for r in w.signoffs()[n:]]
+    assert new == [("ann", "yes")], "53f: the repeat on cite B wrote %r (one ann yes row expected)" % (new,)
+    check_latest_row(w)
+
+
+def test_c_dds_53g_a_repeat_after_a_later_no_writes_a_new_row(world):
+    """@claim C-DDS-53  row 53g (L at G5): ann yes, bob yes, ann no, then ann yes again on the first cite writes one new ann yes row;
+    the twin of the first yes is no longer the latest word, because the handle's latest signoff is the no."""
+    w = world().build("g5", ledger=True)
+    w.ok(w.rec("ann", "yes"), "53g ann yes")
+    w.ok(w.rec("bob", "yes"), "53g bob yes")
+    w.ok(w.rec("ann", "no"), "53g ann no")
+    assert row_pairs(w)[-1] == ("ann", "no"), "53g: after ann's no the rows are %r" % (row_pairs(w),)
+    n = len(w.signoffs())
+    w.ok(w.rec("ann", "yes"), "53g ann yes again")
+    new = [(r.get("owner"), r.get("verdict")) for r in w.signoffs()[n:]]
+    assert new == [("ann", "yes")], "53g: the repeat after the no wrote %r (one ann yes row expected)" % (new,)
+    check_latest_row(w)
+
+
 # =============================================================================================
 # C-DDS-54  A no returns to the loop: revise, defend or withdraw, and max_no
 # =============================================================================================

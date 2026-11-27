@@ -1116,6 +1116,7 @@ def t_flow(R):
             raise StepFail(f"[slug {TSLUG}, seed {SEED}] '{which} {' '.join(args)[:60]}' wanted exit 0 and one "
                            f"JSON line; got {o.brief()}")
 
+    step("DC", "--only", "sources")
     step("CO", "open")
     step("CO", "value", "add", "--handle", "own", "--text", phrase("tv-own"), "--cite", "S-01#L1-2",
          "--status", "confirmed")
@@ -1128,7 +1129,6 @@ def t_flow(R):
     step("CO", "decision", "add", "--area", "Z", "--title", "t", "--intent", "every " + phrase("tintent"),
          "--concern", "CON-ann-01", "--concern", "CON-bob-01")
     step("CO", "decision", "confirm", "--id", "D-Z-01", "--cite", "S-01#L5-6")
-    step("DC", "--only", "sources")
     step("DC", "--only", "register")
     put(Path(R) / "docs" / "design" / f"{TSLUG}-design.md", design_doc("tintent", "tg3", area="Z"))
     for g in ("sources", "register", "elements"):
