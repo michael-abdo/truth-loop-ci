@@ -1452,7 +1452,8 @@ def reply_decision(blocks, packets, log, o):
 def settle_rows(repo, cfg, slug, log, packets, blocks, signers):
     """With a ledger: the rows every log line is due, in the order of the spec. First each no without a row, in log order;
     then, for each element whose required handles all hold a yes on the packet that holds the element at its hash, one
-    yes row for each handle whose latest reply has none, in handle order. The ids it wrote."""
+    yes row for each yes reply of those handles that has none, handle by handle in handle order and each handle's replies
+    in log order (an identical repeat takes its twin's row). The ids it wrote."""
     written = []
     if not cfg["ledger"]:
         return written
@@ -1490,11 +1491,28 @@ def settle_rows(repo, cfg, slug, log, packets, blocks, signers):
         if not all(h in latest and log.objs[latest[h]].get("verdict") == "yes" for h in required):
             continue
         for h in sorted(required):
-            if log.row_of(latest[h]) is None:
-                rid = ledger_signoff(repo, cfg, slug, eid, h, dec, "yes")
-                log.land(latest[h], rid)
-                written.append(rid)
+            for i, o in list(enumerate(log.objs)):
+                if (o.get("kind") == "reply" and o.get("element") == eid and o.get("packet") == pid
+                        and o.get("verdict") == "yes" and o.get("handle") == h and log.row_of(i) is None):
+                    rid = twin_row(log, i)      # a repeat of an earlier identical reply shares that reply's row
+                    if rid is None:
+                        rid = ledger_signoff(repo, cfg, slug, eid, h, dec, "yes")
+                        written.append(rid)
+                    log.land(i, rid)
     return written
+
+
+def twin_row(log, i):
+    """The ledger row of the earliest reply line before line i that is identical to it (same packet, element, handle,
+    verdict and cite) and has a row, or None."""
+    o = log.objs[i]
+    for j in range(i):
+        p = log.objs[j]
+        if p.get("kind") == "reply" and all(p.get(k) == o.get(k) for k in ("packet", "element", "handle", "verdict", "cite")):
+            rid = log.row_of(j)
+            if rid is not None:
+                return rid
+    return None
 
 
 def target_of(blocks, signers, packet, eid):
@@ -1544,13 +1562,15 @@ def do_record(ctx, flags):
     if tgt["decision"] is None:
         raise Refuse("no_decision", "the Cites line of %s holds no decision id" % eid, eid)
     log = Log(repo, slug)
-    last = None
-    for o in log.objs:
-        if o.get("kind") == "reply" and o.get("packet") == pid and o.get("element") == eid and o.get("handle") == handle:
-            last = o
-    if last is None or last.get("verdict") != verdict or last.get("cite") != flags["--cite"]:
-        log.add({"kind": "reply", "packet": pid, "element": eid, "handle": handle, "verdict": verdict,
-                 "cite": flags["--cite"], "ledger_row": None})
+    same = None
+    for i, o in enumerate(log.objs):
+        if (o.get("kind") == "reply" and o.get("packet") == pid and o.get("element") == eid
+                and o.get("handle") == handle and o.get("verdict") == verdict and o.get("cite") == flags["--cite"]):
+            same = i
+    # every record appends one reply line (R-DDS-36); a repeat of an identical reply carries that reply's ledger row
+    # (if it has one) and so adds no ledger row of its own
+    log.add({"kind": "reply", "packet": pid, "element": eid, "handle": handle, "verdict": verdict,
+             "cite": flags["--cite"], "ledger_row": None if same is None else log.row_of(same)})
     try:
         rows = settle_rows(repo, cfg, slug, log, packets, blocks, signers)
     except Refuse:
