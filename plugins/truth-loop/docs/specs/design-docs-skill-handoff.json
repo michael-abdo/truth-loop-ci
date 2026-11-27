@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "ecfa19ca7038e0559fbd87bf0ba5b2cd97f206e9aa405617b70f91328fa158b2"
+      "sha256": "6909e5c34c9b99a38bc246eb55fdd5a291354caf6658996871c45ae56084e885"
     }
   ],
   "test_ids": [
@@ -652,6 +652,8 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55i_no_edit_means_no_reopen",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55k_a_reopen_names_the_latest_packet_that_held_the_element[dc-signoff]",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55k_a_reopen_names_the_latest_packet_that_held_the_element[reopen-scan]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff",
@@ -692,6 +694,7 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[equal]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[subset]",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59l_an_unreadable_reason_reaches_the_manifest_as_null_never_as_raw_text",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60a_an_unchanged_g7_checks_clean_and_writes_nothing",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
@@ -702,7 +705,8 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60i_a_page_byte_outside_the_markers_is_field_differs",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs",
-    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding"
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60m_every_changed_conflict_parked_and_dimension_leaf_is_a_finding"
   ],
   "baseline": {
     "failing": [
@@ -1273,6 +1277,8 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55h_in_a_ledger_the_latest_signoff_row_decides",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55i_no_edit_means_no_reopen",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55j_a_new_signed_packet_clears_the_reopen_row",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55k_a_reopen_names_the_latest_packet_that_held_the_element[dc-signoff]",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_55k_a_reopen_names_the_latest_packet_that_held_the_element[reopen-scan]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56a_a_withdrawal_item_is_signed_by_every_required_stakeholder",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56b_without_a_ledger_signoff_waits_for_every_withdrawal_yes",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_56c_a_block_deleted_with_no_withdrawal_fails_signoff",
@@ -1313,6 +1319,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[equal]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[subset]",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_59l_an_unreadable_reason_reaches_the_manifest_as_null_never_as_raw_text",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60a_an_unchanged_g7_checks_clean_and_writes_nothing",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
@@ -1323,7 +1330,8 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60i_a_page_byte_outside_the_markers_is_field_differs",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs",
-      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding"
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60m_every_changed_conflict_parked_and_dimension_leaf_is_a_finding"
     ],
     "passing": [
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py::test_C_DDS_01_fixture_bf_planted_faults_read_red",
@@ -1380,7 +1388,7 @@
     "review": "haiku",
     "relock_rows_review": "opus"
   },
-  "tests_worktree_head": "ec77f26965e66abf8b1c9dff460121a2c09341a0",
+  "tests_worktree_head": "fb7ab7ef639a10adc2f81fbc53941d090e8c2f7a",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "5ab5fb8bdb0d8a0c2b5333ee83ea188ab33e69c50674afb0cc3e86e544da9d6c",
