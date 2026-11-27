@@ -15,27 +15,27 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
-      "sha256": "c13c1554adf9038aa76d6bd3b68e158a9eefa21c7a1b05b1268f6ef1b784eeb0"
+      "sha256": "37e5949bd03ad3bc9633103ab04dfcc896f455223937b6fd100a9bfdae07b370"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py",
-      "sha256": "af1f1788095d79026485bad42b986b3b11a1b77b497aa5c20a401dc65fca968e"
+      "sha256": "7210f02728b22e7c540204fceffdd50018937a03d1b12c7c7ecb756f34b21709"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
-      "sha256": "3e4fb060e02e2c44a89398b5b9038cb088f9e77a9451c2b57d9b6b45549fb6e5"
+      "sha256": "2c92e1f9e88fc041694b3587a1c643aef6d515998ebe3f214679b96520b90f40"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py",
-      "sha256": "fe3366c2439f74d39573664891cdb41af23599cface8a26b1274e6032e623686"
+      "sha256": "321161ed4569e1063e366f1fad1b0b0b434ef2b266e9f49b24d5dfdc973a9bd2"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py",
-      "sha256": "11ca16f49fabedd0f0da4d43359fb6749263ba9365d8656783ba0acf8f748d83"
+      "sha256": "f6f74aa4e764b34df74271a675595a8f729c3e4d02aa49fb955ee997cfb0abd3"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "e30df8f730233d7433765d50f1657ef762119f69790297a3526c36060b4fd22c"
+      "sha256": "ecfa19ca7038e0559fbd87bf0ba5b2cd97f206e9aa405617b70f91328fa158b2"
     }
   ],
   "test_ids": [
@@ -203,6 +203,8 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36a_no_elements_blocks_every_gate[release]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36a_no_elements_blocks_every_gate[signoff]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36b_no_required_signer",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_release_alone_names_a_removed_signer[all]",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_release_alone_names_a_removed_signer[sign0]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_signer_twin_then_removal[all]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_signer_twin_then_removal[sign0]",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36d_signoff_lists_missing_signers",
@@ -491,6 +493,7 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44f_an_owner_override_counts_as_coverage",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44g_a_missing_group_reads_not_ok",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44h_a_none_line_without_a_signer_refuses_ready",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44i_a_picture_edited_after_its_grade_refuses_ready",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44i_an_ungraded_picture_refuses_ready",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_45_bf_the_judges_read_the_known_bad_owner_loop_observations_red",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_45a_stop_ready",
@@ -519,6 +522,7 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48b_a_failed_group_reads_not_ok_for_release_though_ready_passed",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48c_one_changed_byte_of_the_round_page_reads_stale",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48d_a_design_doc_changed_after_ready_blocks_release",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48d_a_prelude_edit_outside_every_element_blocks_release_with_every_group_fresh",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48e_a_failing_design_ready_row_blocks_release",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48f_no_ready_mark_gives_the_usage_triple",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_49_bf_the_judges_read_the_known_bad_packet_observations_red",
@@ -529,6 +533,7 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_49e_a_config_signer_joins_the_confirms_handles",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50_bf_the_judges_read_the_known_bad_stakeholder_file_observations_red",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50b_a_decision_that_ties_one_persons_concern_to_the_others_value_leaks_neither",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50b_each_file_holds_only_its_own_persons_value_and_concern",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50c_a_proposed_value_marks_the_file_and_a_confirmed_one_does_not",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50d_a_draft_note_exists_and_holds_something",
@@ -848,6 +853,8 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36a_no_elements_blocks_every_gate[release]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36a_no_elements_blocks_every_gate[signoff]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36b_no_required_signer",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_release_alone_names_a_removed_signer[all]",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_release_alone_names_a_removed_signer[sign0]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_signer_twin_then_removal[all]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36c_signer_twin_then_removal[sign0]",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py::test_36d_signoff_lists_missing_signers",
@@ -1123,6 +1130,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44f_an_owner_override_counts_as_coverage",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44g_a_missing_group_reads_not_ok",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44h_a_none_line_without_a_signer_refuses_ready",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44i_a_picture_edited_after_its_grade_refuses_ready",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_44i_an_ungraded_picture_refuses_ready",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_45a_stop_ready",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_45b_the_sixth_start_is_refused_and_stop_check_says_cap",
@@ -1147,6 +1155,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48b_a_failed_group_reads_not_ok_for_release_though_ready_passed",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48c_one_changed_byte_of_the_round_page_reads_stale",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48d_a_design_doc_changed_after_ready_blocks_release",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48d_a_prelude_edit_outside_every_element_blocks_release_with_every_group_fresh",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48e_a_failing_design_ready_row_blocks_release",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_48f_no_ready_mark_gives_the_usage_triple",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_49a_the_packet_holds_its_parts_from_the_tests_own_reads",
@@ -1155,6 +1164,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_49d_the_counts_come_from_the_scan_and_an_absent_file_is_skipped",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_49e_a_config_signer_joins_the_confirms_handles",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50b_a_decision_that_ties_one_persons_concern_to_the_others_value_leaks_neither",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50b_each_file_holds_only_its_own_persons_value_and_concern",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50c_a_proposed_value_marks_the_file_and_a_confirmed_one_does_not",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py::test_50d_a_draft_note_exists_and_holds_something",
@@ -1370,7 +1380,7 @@
     "review": "haiku",
     "relock_rows_review": "opus"
   },
-  "tests_worktree_head": "507e5c27c151f111a784e9962aa8e3c90e112c7b",
+  "tests_worktree_head": "ec77f26965e66abf8b1c9dff460121a2c09341a0",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "5ab5fb8bdb0d8a0c2b5333ee83ea188ab33e69c50674afb0cc3e86e544da9d6c",

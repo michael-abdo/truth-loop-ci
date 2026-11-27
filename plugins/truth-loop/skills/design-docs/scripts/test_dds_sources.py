@@ -32,10 +32,15 @@ How the file keeps itself honest (doctrine R5, R6, R13, R17):
     refuses everything fails. One run per row; no retry to green.
   * Scripts run as `python3 -I <script>` in their own process from a folder outside the scratch repo, with a
     scrubbed environment. The only claimant-style environment variables are the two the rows 12g and 17h name.
+  * Speed: each builder (G0 .. G7) runs its scripts once per pytest run for a given start state and is kept as
+    a template; every later test restores its own private, writable copy of that repo (see _Stages), so no test
+    sees another test's writes. A template state draws its `secrets` text once per run.
 """
+import atexit
 import contextlib
 import copy
 import datetime as dt
+import functools
 import hashlib
 import json
 import os
@@ -43,11 +48,15 @@ import re
 import secrets
 import shlex
 import shutil
+import stat
 import string
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+import time
+import types
+import zlib
+from pathlib import Path, PurePath
 
 import pytest
 
@@ -735,6 +744,212 @@ def judge_ran(o):
     return f
 
 
+# ----------------------------------------------------------------------------------------------------------
+# Stage templates (speed only; no assertion reads them). A wrapped stage builder runs its scripts once per pytest
+# run for each start state: the key holds the builder's name and arguments, the builder's own fields (paths with
+# the test's temp folder replaced by "<base>"), TZ, a 15-minute clock slot (every TZ offset is a multiple of 15
+# minutes, so a stored date never crosses midnight in any zone), and the sha256 of every byte, mode and link
+# under the repo (.git included) and under the rest of the temp folder. The first call keeps a copy of the
+# finished repo as a template. Every later call with the same key deletes the test's repo and copies the template
+# in its place (copytree, symlinks kept, mtimes kept), then sets the fields the builder changed, appends what it
+# appended to the nonce lists and returns what it returned (in fields and return values only, the template's temp
+# folder path reads as this test's). Each test so still gets its own private, writable repo; a write in one test
+# never reaches the template or another test. A state is never kept when the build wrote outside the repo, when
+# any byte under the repo (loose git objects unzipped) names the temp folder, when git packed its objects, or
+# when the build fails; those states run the scripts every time, as before. DDS_STAGE_STATS=1 prints the hit
+# count at exit.
+# ----------------------------------------------------------------------------------------------------------
+class _Stages:
+    SLOT = 900
+
+    def __init__(self, base, root, grow=(), skip=()):
+        self.base, self.root = base, root
+        self.grow = [tuple(g.split(".")) for g in grow]
+        self.skip = set(skip)
+        self.memo, self.never = {}, set()
+        self.dir, self.depth, self.n = None, 0, 0
+        self.hits = self.misses = 0
+        if os.environ.get("DDS_STAGE_STATS"):
+            atexit.register(lambda: sys.stderr.write("dds-stage %s hits=%d misses=%d\n"
+                                                     % (__name__, self.hits, self.misses)))
+
+    # -- a stable, comparable view of any value (paths under the temp folder read "<base>")
+    def canon(self, o, subs, drop=()):
+        if isinstance(o, (str, PurePath)):
+            s = str(o)
+            for a in subs:
+                s = s.replace(a, "<base>")
+            return ("p" if isinstance(o, PurePath) else "s", s)
+        if isinstance(o, bytes):
+            for a in subs:
+                o = o.replace(a.encode(), b"<base>")
+            return ("b", o)
+        if o is None or isinstance(o, (bool, int, float)):
+            return o
+        if isinstance(o, (list, tuple)):
+            return (type(o).__name__, tuple(self.canon(x, subs) for x in o))
+        if isinstance(o, dict):
+            return ("d", tuple(sorted((repr(self.canon(k, subs)), self.canon(v, subs)) for k, v in o.items())))
+        if isinstance(o, (set, frozenset)):
+            return ("set", tuple(sorted(repr(self.canon(x, subs)) for x in o)))
+        if isinstance(o, (types.FunctionType, types.MethodType, types.BuiltinFunctionType)):
+            return ("fn", getattr(o, "__qualname__", repr(o)))
+        if hasattr(o, "__dict__"):
+            return ("o", type(o).__qualname__, self.fields(o, subs, drop))
+        return ("r", type(o).__qualname__, repr(o))
+
+    def fields(self, o, subs, drop=()):
+        out = []
+        for k in sorted(vars(o)):
+            if k in self.skip and o is self.obj or (k,) in drop:
+                continue
+            sub = tuple(p[1:] for p in drop if len(p) > 1 and p[0] == k)
+            out.append((k, self.canon(vars(o)[k], subs, sub)))
+        return tuple(out)
+
+    # -- one hash over a folder tree; optionally reports whether any byte names the temp folder
+    @staticmethod
+    def tree(top, skip=None, needles=()):
+        top = Path(top)
+        if not os.path.lexists(top):
+            return "absent", False
+        h, leak = hashlib.sha256(), False
+        for dp, dn, fn in os.walk(top):
+            dn.sort()
+            if skip is not None:
+                dn[:] = [d for d in dn if Path(dp) / d != skip]
+            for name in dn + sorted(fn):
+                p = Path(dp) / name
+                rel = str(p.relative_to(top))
+                st = os.lstat(p)
+                if stat.S_ISLNK(st.st_mode):
+                    t = os.readlink(p)
+                    h.update(("l\0%s\0%s\0" % (rel, t)).encode())
+                    leak = leak or any(n.decode() in t for n in needles)
+                elif stat.S_ISDIR(st.st_mode):
+                    h.update(("d\0%s\0%o\0" % (rel, st.st_mode & 0o7777)).encode())
+                else:
+                    data = p.read_bytes()
+                    h.update(("f\0%s\0%o\0%s\0" % (rel, st.st_mode & 0o7777, hashlib.sha256(data).hexdigest())).encode())
+                    if needles and not leak:
+                        if "/objects/pack/" in "/" + rel.replace(os.sep, "/"):
+                            leak = True
+                        if "/objects/" in "/" + rel.replace(os.sep, "/"):
+                            try:
+                                data = data + b"\0" + zlib.decompress(data)
+                            except zlib.error:
+                                pass
+                        leak = leak or any(n in data for n in needles)
+        return h.hexdigest(), leak
+
+    def rebase(self, o, pairs):
+        """A copy of o with the template's temp folder renamed to this test's (fields and return values only)."""
+        if isinstance(o, str):
+            s = str(o)
+            for a, b in pairs:
+                s = s.replace(a, b)
+            return s if type(o) is str else type(o)(s)
+        if isinstance(o, PurePath):
+            return type(o)(self.rebase(str(o), pairs))
+        if isinstance(o, bytes):
+            for a, b in pairs:
+                o = o.replace(a.encode(), b.encode())
+            return o
+        if isinstance(o, list):
+            return [self.rebase(x, pairs) for x in o]
+        if isinstance(o, tuple):
+            return tuple(self.rebase(x, pairs) for x in o)
+        if isinstance(o, dict):
+            return {self.rebase(k, pairs): self.rebase(v, pairs) for k, v in o.items()}
+        if isinstance(o, (set, frozenset)):
+            return type(o)(self.rebase(x, pairs) for x in o)
+        if hasattr(o, "__dict__") and not isinstance(o, (type, types.FunctionType, types.MethodType)):
+            c = copy.copy(o)
+            for k, v in vars(o).items():
+                setattr(c, k, self.rebase(v, pairs))
+            return c
+        return o
+
+    def get(self, o, path):
+        for k in path:
+            o = getattr(o, k)
+        return o
+
+    def __call__(self, fn):
+        @functools.wraps(fn)
+        def run(*args, **kw):
+            if self.depth:
+                return fn(*args, **kw)
+            obj = self.obj = args[0]
+            base, root = Path(self.base(obj)), Path(self.root(obj))
+            subs = sorted({str(base), os.path.realpath(base)}, key=len, reverse=True)
+            needles = tuple(s.encode() for s in subs)
+            before = dict(self.fields(obj, subs, self.grow))
+            key = hashlib.sha256(repr((
+                fn.__qualname__, self.canon(args[1:], subs), self.canon(kw, subs), sorted(before.items()),
+                os.environ.get("TZ"), int(time.time() // self.SLOT),
+                self.tree(root)[0], self.tree(base, skip=root)[0])).encode()).hexdigest()
+            hit = self.memo.get(key)
+            if hit is not None:
+                self.hits += 1
+                tpl, tb, attrs, deltas, ret = hit
+                pairs = sorted({(tb[0], str(base)), (tb[1], os.path.realpath(base))},
+                               key=lambda x: len(x[0]), reverse=True)
+                if os.path.lexists(root):
+                    shutil.rmtree(root)
+                root.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(tpl, root, symlinks=True)
+                for k, v in attrs.items():
+                    setattr(obj, k, self.rebase(copy.deepcopy(v), pairs))
+                for path, d in deltas:
+                    g = self.get(obj, path)
+                    if isinstance(g, list):
+                        g.extend(self.rebase(copy.deepcopy(d), pairs))
+                    else:
+                        g |= self.rebase(d, pairs)
+                return obj if ret is _Stages else self.rebase(copy.deepcopy(ret), pairs)
+            self.misses += 1
+            side = self.tree(base, skip=root)[0]
+            grow0 = []
+            for path in self.grow:
+                g = self.get(obj, path)
+                grow0.append(len(g) if isinstance(g, list) else set(g))
+            self.depth += 1
+            try:
+                ret = fn(*args, **kw)
+            finally:
+                self.depth -= 1
+            if key in self.never:
+                return ret
+            after = dict(self.fields(obj, subs, self.grow))
+            attrs = {k: vars(obj)[k] for k in after if before.get(k) != after[k]}
+            deltas = []
+            for path, g0 in zip(self.grow, grow0):
+                g = self.get(obj, path)
+                deltas.append((path, list(g[g0:]) if isinstance(g, list) else set(g) - g0))
+            keep = (set(before) <= set(after)
+                    and not any(p[0] in attrs and len(p) > 1 for p in self.grow)
+                    and self.tree(base, skip=root)[0] == side
+                    and os.path.isdir(root) and not os.path.islink(root)
+                    and not self.tree(root, needles=needles)[1])
+            if not keep:
+                self.never.add(key)
+                return ret
+            if self.dir is None:
+                self.dir = Path(tempfile.mkdtemp(prefix="dds-stage-"))
+                atexit.register(shutil.rmtree, self.dir, True)
+            self.n += 1
+            tpl = self.dir / ("t%04d" % self.n)
+            shutil.copytree(root, tpl, symlinks=True)
+            self.memo[key] = (tpl, (str(base), os.path.realpath(base)), copy.deepcopy(attrs), copy.deepcopy(deltas),
+                              _Stages if ret is obj else copy.deepcopy(ret))
+            return ret
+        return run
+
+
+_stage = _Stages(base=lambda r: r.base, root=lambda r: r.root)
+
+
 # --------------------------------------------------------------------------------------------------------------
 # the harness: scratch repos, the process runner, snapshots
 # --------------------------------------------------------------------------------------------------------------
@@ -1089,6 +1304,7 @@ class Repo:
         return [json.loads(ln) for ln in Path(self.spy_log).read_text(encoding="utf-8").splitlines() if ln.strip()]
 
     # ---- builders
+    @_stage
     def init(self, **cfg):
         self.cfg = dict(cfg)
         self.git("init", "-q")
@@ -1102,6 +1318,7 @@ class Repo:
         self.put(".truth/design-docs.toml", render_toml(**cfg))
         self.level = 0
 
+    @_stage
     def init_l(self, **cfg):
         self.variant_l = True
         self.init(ledger=True, pipeline_scripts="pipe", **cfg)
@@ -1153,12 +1370,14 @@ class Repo:
             data = nonce_file_text() if src is None else self.text[src]
             self.pin(kind, loc, ext, data, model=model, tool=tool, expect_id=f"S-{k:02d}")
 
+    @_stage
     def _g1(self):
         self.pins_g1()
         o = self.dc("--only", "sources")
         need(o, "DC --only sources after the pins")
         self.g1_dc = [o["t0"], o["t1"]]
 
+    @_stage
     def _g2(self):
         need(self.co("open"), "CO open")
         need(self.co("value", "add", "--handle", "own", "--text", phrase(), "--cite", "S-01#L1-2",
@@ -1180,6 +1399,7 @@ class Repo:
         need(self.dc("--only", "register"), "DC --only register after the register")
         self.after_g2_register = self.result()
 
+    @_stage
     def _g3(self):
         block = (f"#### E-X-01 · t\nCites: D-X-01\nIntent: every {self.intent}\n"
                  f"Decision: {phrase()} (S-04#L1-2)\nWhy this one: {phrase()}\nWhat the other costs: {phrase()}\n"
@@ -1203,15 +1423,18 @@ class Repo:
                      "--call", call_id, "--support", "L1-2"), f"RO grade ({grade})")
         return call_id
 
+    @_stage
     def _g4(self):
         self.round_to_grade("match")
         need(self.dc(), "DC (full) before ready")
         need(self.ro("ready", "--round", "1"), "RO ready")
         need(self.dc(), "DC (full) after ready")
 
+    @_stage
     def _g5(self):
         need(self.rv("release"), "RV release")
 
+    @_stage
     def _g6(self):
         need(self.rv("record", "--packet", PACKET, "--element", "E-X-01", "--handle", "ann", "--verdict", "yes",
                      "--cite", "S-02#L5-6"), "RV record (ann)")
@@ -1219,6 +1442,7 @@ class Repo:
                      "--cite", "S-03#L5-6"), "RV record (bob)")
         need(self.dc("--signoff"), "DC --signoff")
 
+    @_stage
     def _g7(self):
         need(self.dc("--handoff"), "DC --handoff")
         need(self.dc("--handoff", "--check"), "DC --handoff --check")

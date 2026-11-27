@@ -17,6 +17,9 @@ Method: each test builds its own scratch repo (git init in tmp, never the real t
 scripts as `python3 -I <script> --repo R --slug S ...` with the working folder W outside R, and reads
 only what the claims doc defines (snapshots, block hashes, word runs, findings, notes). Helpers, the
 audit wrapper and the AST scanner live in this file. Nothing is imported from another lane.
+Speed: each builder G0 .. G7 runs its scripts once per pytest run for a given start state and is kept as
+a template; every later test restores its own private, writable copy of that repo (see _Stages), so no
+test sees another test's writes. A template state draws its nonce words once per run.
 
 Red today: all 60 tests fail at base. The two D rows (rows 21c and 22a with variant D) stay red until the
 real dashboard.py and the starter page exist. No test passes today, so none acts as a tripwire.
@@ -28,16 +31,24 @@ the rows it turns red. Run from the plugin root:
   python3 -m pytest -q skills/design-docs/scripts/test_dds_privacy.py
 """
 import ast
+import atexit
+import copy
+import functools
 import hashlib
 import json
 import os
 import random
 import re
 import shutil
+import stat
 import string
 import subprocess
 import sys
-from pathlib import Path
+import tempfile
+import time
+import types
+import zlib
+from pathlib import Path, PurePath
 
 import pytest
 
@@ -575,6 +586,212 @@ def refusal_triple(lab, res, before, allow=()):
     return ans
 
 
+# ----------------------------------------------------------------------------------------------------------
+# Stage templates (speed only; no assertion reads them). A wrapped stage builder runs its scripts once per pytest
+# run for each start state: the key holds the builder's name and arguments, the builder's own fields (paths with
+# the test's temp folder replaced by "<base>"), TZ, a 15-minute clock slot (every TZ offset is a multiple of 15
+# minutes, so a stored date never crosses midnight in any zone), and the sha256 of every byte, mode and link
+# under the repo (.git included) and under the rest of the temp folder. The first call keeps a copy of the
+# finished repo as a template. Every later call with the same key deletes the test's repo and copies the template
+# in its place (copytree, symlinks kept, mtimes kept), then sets the fields the builder changed, appends what it
+# appended to the nonce lists and returns what it returned (in fields and return values only, the template's temp
+# folder path reads as this test's). Each test so still gets its own private, writable repo; a write in one test
+# never reaches the template or another test. A state is never kept when the build wrote outside the repo, when
+# any byte under the repo (loose git objects unzipped) names the temp folder, when git packed its objects, or
+# when the build fails; those states run the scripts every time, as before. DDS_STAGE_STATS=1 prints the hit
+# count at exit.
+# ----------------------------------------------------------------------------------------------------------
+class _Stages:
+    SLOT = 900
+
+    def __init__(self, base, root, grow=(), skip=()):
+        self.base, self.root = base, root
+        self.grow = [tuple(g.split(".")) for g in grow]
+        self.skip = set(skip)
+        self.memo, self.never = {}, set()
+        self.dir, self.depth, self.n = None, 0, 0
+        self.hits = self.misses = 0
+        if os.environ.get("DDS_STAGE_STATS"):
+            atexit.register(lambda: sys.stderr.write("dds-stage %s hits=%d misses=%d\n"
+                                                     % (__name__, self.hits, self.misses)))
+
+    # -- a stable, comparable view of any value (paths under the temp folder read "<base>")
+    def canon(self, o, subs, drop=()):
+        if isinstance(o, (str, PurePath)):
+            s = str(o)
+            for a in subs:
+                s = s.replace(a, "<base>")
+            return ("p" if isinstance(o, PurePath) else "s", s)
+        if isinstance(o, bytes):
+            for a in subs:
+                o = o.replace(a.encode(), b"<base>")
+            return ("b", o)
+        if o is None or isinstance(o, (bool, int, float)):
+            return o
+        if isinstance(o, (list, tuple)):
+            return (type(o).__name__, tuple(self.canon(x, subs) for x in o))
+        if isinstance(o, dict):
+            return ("d", tuple(sorted((repr(self.canon(k, subs)), self.canon(v, subs)) for k, v in o.items())))
+        if isinstance(o, (set, frozenset)):
+            return ("set", tuple(sorted(repr(self.canon(x, subs)) for x in o)))
+        if isinstance(o, (types.FunctionType, types.MethodType, types.BuiltinFunctionType)):
+            return ("fn", getattr(o, "__qualname__", repr(o)))
+        if hasattr(o, "__dict__"):
+            return ("o", type(o).__qualname__, self.fields(o, subs, drop))
+        return ("r", type(o).__qualname__, repr(o))
+
+    def fields(self, o, subs, drop=()):
+        out = []
+        for k in sorted(vars(o)):
+            if k in self.skip and o is self.obj or (k,) in drop:
+                continue
+            sub = tuple(p[1:] for p in drop if len(p) > 1 and p[0] == k)
+            out.append((k, self.canon(vars(o)[k], subs, sub)))
+        return tuple(out)
+
+    # -- one hash over a folder tree; optionally reports whether any byte names the temp folder
+    @staticmethod
+    def tree(top, skip=None, needles=()):
+        top = Path(top)
+        if not os.path.lexists(top):
+            return "absent", False
+        h, leak = hashlib.sha256(), False
+        for dp, dn, fn in os.walk(top):
+            dn.sort()
+            if skip is not None:
+                dn[:] = [d for d in dn if Path(dp) / d != skip]
+            for name in dn + sorted(fn):
+                p = Path(dp) / name
+                rel = str(p.relative_to(top))
+                st = os.lstat(p)
+                if stat.S_ISLNK(st.st_mode):
+                    t = os.readlink(p)
+                    h.update(("l\0%s\0%s\0" % (rel, t)).encode())
+                    leak = leak or any(n.decode() in t for n in needles)
+                elif stat.S_ISDIR(st.st_mode):
+                    h.update(("d\0%s\0%o\0" % (rel, st.st_mode & 0o7777)).encode())
+                else:
+                    data = p.read_bytes()
+                    h.update(("f\0%s\0%o\0%s\0" % (rel, st.st_mode & 0o7777, hashlib.sha256(data).hexdigest())).encode())
+                    if needles and not leak:
+                        if "/objects/pack/" in "/" + rel.replace(os.sep, "/"):
+                            leak = True
+                        if "/objects/" in "/" + rel.replace(os.sep, "/"):
+                            try:
+                                data = data + b"\0" + zlib.decompress(data)
+                            except zlib.error:
+                                pass
+                        leak = leak or any(n in data for n in needles)
+        return h.hexdigest(), leak
+
+    def rebase(self, o, pairs):
+        """A copy of o with the template's temp folder renamed to this test's (fields and return values only)."""
+        if isinstance(o, str):
+            s = str(o)
+            for a, b in pairs:
+                s = s.replace(a, b)
+            return s if type(o) is str else type(o)(s)
+        if isinstance(o, PurePath):
+            return type(o)(self.rebase(str(o), pairs))
+        if isinstance(o, bytes):
+            for a, b in pairs:
+                o = o.replace(a.encode(), b.encode())
+            return o
+        if isinstance(o, list):
+            return [self.rebase(x, pairs) for x in o]
+        if isinstance(o, tuple):
+            return tuple(self.rebase(x, pairs) for x in o)
+        if isinstance(o, dict):
+            return {self.rebase(k, pairs): self.rebase(v, pairs) for k, v in o.items()}
+        if isinstance(o, (set, frozenset)):
+            return type(o)(self.rebase(x, pairs) for x in o)
+        if hasattr(o, "__dict__") and not isinstance(o, (type, types.FunctionType, types.MethodType)):
+            c = copy.copy(o)
+            for k, v in vars(o).items():
+                setattr(c, k, self.rebase(v, pairs))
+            return c
+        return o
+
+    def get(self, o, path):
+        for k in path:
+            o = getattr(o, k)
+        return o
+
+    def __call__(self, fn):
+        @functools.wraps(fn)
+        def run(*args, **kw):
+            if self.depth:
+                return fn(*args, **kw)
+            obj = self.obj = args[0]
+            base, root = Path(self.base(obj)), Path(self.root(obj))
+            subs = sorted({str(base), os.path.realpath(base)}, key=len, reverse=True)
+            needles = tuple(s.encode() for s in subs)
+            before = dict(self.fields(obj, subs, self.grow))
+            key = hashlib.sha256(repr((
+                fn.__qualname__, self.canon(args[1:], subs), self.canon(kw, subs), sorted(before.items()),
+                os.environ.get("TZ"), int(time.time() // self.SLOT),
+                self.tree(root)[0], self.tree(base, skip=root)[0])).encode()).hexdigest()
+            hit = self.memo.get(key)
+            if hit is not None:
+                self.hits += 1
+                tpl, tb, attrs, deltas, ret = hit
+                pairs = sorted({(tb[0], str(base)), (tb[1], os.path.realpath(base))},
+                               key=lambda x: len(x[0]), reverse=True)
+                if os.path.lexists(root):
+                    shutil.rmtree(root)
+                root.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(tpl, root, symlinks=True)
+                for k, v in attrs.items():
+                    setattr(obj, k, self.rebase(copy.deepcopy(v), pairs))
+                for path, d in deltas:
+                    g = self.get(obj, path)
+                    if isinstance(g, list):
+                        g.extend(self.rebase(copy.deepcopy(d), pairs))
+                    else:
+                        g |= self.rebase(d, pairs)
+                return obj if ret is _Stages else self.rebase(copy.deepcopy(ret), pairs)
+            self.misses += 1
+            side = self.tree(base, skip=root)[0]
+            grow0 = []
+            for path in self.grow:
+                g = self.get(obj, path)
+                grow0.append(len(g) if isinstance(g, list) else set(g))
+            self.depth += 1
+            try:
+                ret = fn(*args, **kw)
+            finally:
+                self.depth -= 1
+            if key in self.never:
+                return ret
+            after = dict(self.fields(obj, subs, self.grow))
+            attrs = {k: vars(obj)[k] for k in after if before.get(k) != after[k]}
+            deltas = []
+            for path, g0 in zip(self.grow, grow0):
+                g = self.get(obj, path)
+                deltas.append((path, list(g[g0:]) if isinstance(g, list) else set(g) - g0))
+            keep = (set(before) <= set(after)
+                    and not any(p[0] in attrs and len(p) > 1 for p in self.grow)
+                    and self.tree(base, skip=root)[0] == side
+                    and os.path.isdir(root) and not os.path.islink(root)
+                    and not self.tree(root, needles=needles)[1])
+            if not keep:
+                self.never.add(key)
+                return ret
+            if self.dir is None:
+                self.dir = Path(tempfile.mkdtemp(prefix="dds-stage-"))
+                atexit.register(shutil.rmtree, self.dir, True)
+            self.n += 1
+            tpl = self.dir / ("t%04d" % self.n)
+            shutil.copytree(root, tpl, symlinks=True)
+            self.memo[key] = (tpl, (str(base), os.path.realpath(base)), copy.deepcopy(attrs), copy.deepcopy(deltas),
+                              _Stages if ret is obj else copy.deepcopy(ret))
+            return ret
+        return run
+
+
+_stage = _Stages(base=lambda lab: lab.base, root=lambda lab: lab.R, grow=("nonce.used", "res"))
+
+
 # ------------------------------------------------------------------------------------------------
 # builders G0 .. G7 (claims doc 0.2) and the variants L and D
 # ------------------------------------------------------------------------------------------------
@@ -595,6 +812,7 @@ def pin(lab, sid, kind, locator, model, content, tool=None, ext="txt"):
     return lab.run("SP", *args)
 
 
+@_stage
 def g0(lab, **extras):
     """G0: git init, local user, nonce files, the config. No commit is made."""
     if lab.variant in ("L", "D"):
@@ -625,6 +843,7 @@ def g0(lab, **extras):
     return lab
 
 
+@_stage
 def g1(lab):
     """G1: pin S-01 (session), S-02 and S-03 (transcripts), S-04 (system, public); `DC --only sources`."""
     lab.t["own"] = lab.nonce.lines()
@@ -635,6 +854,7 @@ def g1(lab):
     ok_run(lab.run("DC", "--only", "sources"))
 
 
+@_stage
 def g2(lab, ann_text=None):
     """G2: the register. `ann_text` overrides VAL-ann-01's text (row 20g)."""
     t = lab.t
@@ -657,6 +877,7 @@ def g2(lab, ann_text=None):
     ok_run(lab.run("DC", "--only", "register"))
 
 
+@_stage
 def g3(lab):
     """G3: the design doc with one element block (fresh phrases; the Intent equals D-X-01's)."""
     t = lab.t
@@ -708,6 +929,7 @@ def picture_flow(lab):
                    "--grade", "match", "--call", "1:2", "--support", "L1-2"))
 
 
+@_stage
 def g4(lab):
     """G4: round 1 (element question, answer, grader call 1:1, match, full DC, ready, full DC)."""
     t = lab.t
@@ -737,11 +959,13 @@ def g4(lab):
         ok_run(lab.run("DC"))
 
 
+@_stage
 def g5(lab):
     """G5: release. Writes packet P-acme-01, stakeholder files for ann and bob, the note."""
     ok_run(lab.run("RV", "release"))
 
 
+@_stage
 def g6(lab):
     """G6: both stakeholders record yes on E-X-01; sign-off."""
     ok_run(lab.run("RV", "record", "--packet", "P-acme-01", "--element", "E-X-01", "--handle", "ann",
@@ -751,6 +975,7 @@ def g6(lab):
     ok_run(lab.run("DC", "--signoff"))
 
 
+@_stage
 def g7(lab):
     """G7: handoff manifest and its check."""
     ok_run(lab.run("DC", "--handoff"))
