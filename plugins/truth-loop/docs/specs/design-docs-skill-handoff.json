@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "e30df8f730233d7433765d50f1657ef762119f69790297a3526c36060b4fd22c"
+      "sha256": "48e714d73a619bc9a636d3ac456a8e82b4618e993d7d4a9d9e3540da0ca50696"
     }
   ],
   "test_ids": [
@@ -1380,7 +1380,7 @@
     "review": "haiku",
     "relock_rows_review": "opus"
   },
-  "tests_worktree_head": "488b6f4544c974501060dc14d624d209d038f9e3",
+  "tests_worktree_head": "4bdf7fe6bcbd6d0cc927085e9d13dd29acb0d487",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "5ab5fb8bdb0d8a0c2b5333ee83ea188ab33e69c50674afb0cc3e86e544da9d6c",
