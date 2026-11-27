@@ -915,8 +915,21 @@ def page_flow(lab):
     ok_run(lab.run("RO", "page", "set", "--from", str(f)))
 
 
+def page_picture_ids(page):
+    """Picture ids of the page bytes, in page order: the id attribute of each <svg ...> opening tag, else svg-N by 1-based
+    position among all svg elements. Copied from test_dds_verdicts_handoff.py (row 58a), since this lane imports nothing from another."""
+    out = []
+    for k, m in enumerate(re.finditer(rb"<svg\b.*?</svg>", page, re.S | re.I), 1):
+        head = re.match(rb"<svg\b[^>]*>", m.group(0), re.I).group(0)
+        idm = re.search(rb"(?<![A-Za-z0-9-])id\s*=\s*[\"']([^\"']+)[\"']", head)
+        out.append(idm.group(1).decode() if idm else "svg-%d" % k)
+    return out
+
+
 def picture_flow(lab):
-    """Variant D: question, answer, grader call on m3 and `match` grade for picture `pe`."""
+    """Variant D: question, answer, grader call on m3 and `match` grade for picture `pe`, then the same for every other
+    picture of the set page (the starter template's own bare <svg> elements), in page order. Round 1 then holds a match
+    for each picture id on the real page, so no picture is left without a match or a question."""
     t = lab.t
     t["q2"] = lab.nonce.phrase(6)
     ok_run(lab.run("RO", "question", "add", "--round", "1", "--picture", "pe", "--kind", "restate", "--text", t["q2"]))
@@ -927,6 +940,18 @@ def picture_flow(lab):
     assert deep_get(r.ans, "call") == "1:2", "picture grader call must print 1:2\n" + r.brief()
     ok_run(lab.run("RO", "grade", "--round", "1", "--question", "Q-r01-02", "--answer", "A-r01-02",
                    "--grade", "match", "--call", "1:2", "--support", "L1-2"))
+    ids = page_picture_ids(lab.readb(P_PAGE))
+    assert "pe" in ids, "the set page holds no picture `pe`: %r" % (ids,)
+    # the question numbers continue after Q-r01-02 (element question 1, picture pe 2), one per remaining picture
+    others = [pid for pid in ids if pid != "pe"]
+    for n, pid in enumerate(others, 3):
+        q, a = "Q-r01-%02d" % n, "A-r01-%02d" % n
+        ok_run(lab.run("RO", "question", "add", "--round", "1", "--picture", pid, "--kind", "restate", "--text", lab.nonce.phrase(6)))
+        ok_run(lab.run("RO", "answer", "--round", "1", "--question", q, "--kind", "answer", "--text", lab.nonce.phrase(10)))
+        r = ok_run(lab.run("RO", "call", "--round", "1", "--role", "grader", "--model", "m3", "--input", a, "--input", q))
+        assert deep_get(r.ans, "call") == "1:%d" % n, "picture %s grader call must print 1:%d\n%s" % (pid, n, r.brief())
+        ok_run(lab.run("RO", "grade", "--round", "1", "--question", q, "--answer", a,
+                       "--grade", "match", "--call", "1:%d" % n, "--support", "L1-2"))
 
 
 @_stage
