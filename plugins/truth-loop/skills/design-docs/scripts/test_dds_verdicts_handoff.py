@@ -200,6 +200,16 @@ def stripped_page_hash(page):
     return sha(page[:i] + b"\n" + page[j:])
 
 
+def page_picture_ids(page):
+    """Picture ids of the page bytes, in page order: the id attribute of each <svg ...> opening tag, else svg-N by 1-based position among all svg elements."""
+    out = []
+    for k, m in enumerate(re.finditer(rb"<svg\b.*?</svg>", page, re.S | re.I), 1):
+        head = re.match(rb"<svg\b[^>]*>", m.group(0), re.I).group(0)
+        idm = re.search(rb"(?<![A-Za-z0-9-])id\s*=\s*[\"']([^\"']+)[\"']", head)
+        out.append(idm.group(1).decode() if idm else "svg-%d" % k)
+    return out
+
+
 def iter_nodes(v):
     yield v
     if isinstance(v, dict):
@@ -847,7 +857,9 @@ class World:
         f = self.work / "F-page.html"
         f.write_bytes(page.replace(BEGIN, b'<svg id="pe">' + rects + b"</svg>" + BEGIN, 1))
         self.ok(self.ro("page", "set", "--from", f), "RO page set (D)")
-        return ["pe"]
+        # The starter template holds svg elements of its own (two bare <svg> tags, so ids svg-N by position);
+        # every picture of the set page needs a question in round 1, so ask about all of them, in page order.
+        return page_picture_ids(self.read(PAGE_REL))
 
     def run_dashboard(self, *a):
         """The test's own run of R/pipe/dashboard.py --repo R --page <page> <a...>."""
@@ -2949,3 +2961,138 @@ def test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding(world
         w.write(rel, good)
     assert not faults, "60l: %d of %d changes were not found:\n  %s" % (len(faults), len(cases), "\n  ".join(faults[:8]))
     w.ok(w.dc("--handoff", "--check"), "60l twin (the manifest restored)")
+
+
+def rich_g7(world):
+    """The state of row 59d: G6, then CON-ann-02 added and parked, an owner-decided conflict CFL-01 and a dimension waiver, a full DC, then DC --handoff.
+    Returns the world; the conflict, the parked concern and the dimension each hold a reason reference in the manifest."""
+    w = world().build("g6")
+    w.ok(w.co("concern", "add", "--handle", "ann", "--value", "VAL-ann-01", "--cite", "S-02#L7-8", "--text", "What if " + w.phrase()), "rich G7 CO concern add (CON-ann-02)")
+    w.ok(w.co("park", "--concern", "CON-ann-02", "--reason-text", w.phrase(), "--cite", "S-01#L7-8"), "rich G7 CO park CON-ann-02")
+    w.ok(w.co("conflict", "add", "--kind", "value", "--entries", "VAL-ann-01,VAL-bob-01", "--protects", "VAL-ann-01=%s;VAL-bob-01=%s" % (w.phrase(), w.phrase()), "--title", "t"), "rich G7 CO conflict add (CFL-01)")
+    w.ok(w.co("conflict", "act", "--id", "CFL-01", "--act", "value-wins", "--reason-text", w.phrase(), "--cite", "S-01#L7-8"), "rich G7 CO conflict act value-wins")
+    w.ok(w.co("dim", "waive", "--reason-text", w.phrase(), "--cite", "S-01#L7-8"), "rich G7 CO dim waive")
+    full = w.dc()
+    w.ok(w.dc("--handoff"), "rich G7 DC --handoff (the full DC before it gave: %s)" % full.brief())
+    return w
+
+
+def test_c_dds_59l_an_unreadable_reason_reaches_the_manifest_as_null_never_as_raw_text(world):
+    """@claim C-DDS-59  row 59l (new; the rich G7 of row 59d): a reason reference the docs cannot back is written to the manifest as JSON null, never as the raw text.
+    The conflict's `reason:` line in the conflicts file replaced by the text `stale <nonce>` (no hash, no location), and the parked concern's `park` value in the
+    cos-index file the same way; the manifest edited by hand to null for both reasons; DC --handoff --check then exits 0 (the docs read null for both).  The unedited
+    manifest, still holding the two good references, is the red twin: exit 1 with field_differs naming the member.  The test goes through --check because the sign-off
+    gate refuses to write a manifest over a bad reason (row 59d writes the good references)."""
+    w = rich_g7(world)
+    rel = MANIFEST_REL % w.slug
+    good = w.read(rel)
+    m = json.loads(good)
+    w.ok(w.dc("--handoff", "--check"), "59l twin (the rich manifest, untouched docs)")
+    cfl_rel = "docs/decisions/%s-conflicts.md" % w.slug
+    idx_rel = "docs/decisions/%s-cos-index.jsonl" % w.slug
+    cfl_old = w.text(cfl_rel)
+    idx_old = w.text(idx_rel)
+    raw_cfl, raw_park = "stale " + w.nonce.word(), "stale " + w.nonce.word()
+    # the conflicts file: the reason line of CFL-01 swapped for raw text
+    lines = cfl_old.split("\n")
+    at = [i for i, ln in enumerate(lines) if ln.startswith("reason:")]
+    assert len(at) == 1, "59l: test bug: %d reason: line(s) in the conflicts file: %r" % (len(at), cfl_old)
+    lines[at[0]] = "reason: " + raw_cfl
+    w.write(cfl_rel, "\n".join(lines))
+    # the cos-index file: the park value of CON-ann-02 swapped for raw text
+    out, hit = [], 0
+    for ln in idx_old.split("\n"):
+        o = json.loads(ln) if ln.strip() else None
+        if isinstance(o, dict) and o.get("id") == "CON-ann-02" and "park" in o:
+            o["park"] = raw_park
+            hit += 1
+            ln = json.dumps(o)
+        out.append(ln)
+    assert hit == 1, "59l: test bug: %d park line(s) of CON-ann-02 in the cos-index file: %r" % (hit, idx_old)
+    w.write(idx_rel, "\n".join(out))
+    # the red twin: the manifest still holds the good references
+    before = w.snap()
+    r = w.dc("--handoff", "--check")
+    a = w.refusal_triple(r, before, "59l red twin (good references in the manifest, raw text in the docs)")
+    assert finding(a, "field_differs", "conflicts") and finding(a, "field_differs", "parked"), "59l red twin: no field_differs naming conflicts and parked: %r" % (a,)
+    # the manifest the docs now read: null for both reasons
+    n = json.loads(good)
+    cs = [c for c in n["conflicts"] if isinstance(c, dict) and c.get("id") == "CFL-01"]
+    ps = [p for p in n["parked"] if isinstance(p, dict) and p.get("id") == "CON-ann-02"]
+    assert len(cs) == 1 and len(ps) == 1 and cs[0].get("reason") and ps[0].get("reason"), "59l: test bug: the rich manifest holds no reason for CFL-01 and CON-ann-02: %r" % (m,)
+    cs[0]["reason"], ps[0]["reason"] = None, None
+    put_manifest(w, n)
+    assert raw_cfl not in w.text(rel) and raw_park not in w.text(rel), "59l: test bug: the edited manifest holds the raw text"
+    w.ok(w.dc("--handoff", "--check"), "59l DC --handoff --check (the docs hold raw reasons, the manifest holds null for both)")
+    # and a manifest that copies the raw text is not the docs' reading
+    c = json.loads(json.dumps(n))
+    [x for x in c["conflicts"] if x.get("id") == "CFL-01"][0]["reason"] = raw_cfl
+    put_manifest(w, c)
+    failing_check(w, "59l (the manifest copies the raw conflict reason)", "field_differs", "conflicts")
+    w.write(rel, good)
+    w.write(cfl_rel, cfl_old)
+    w.write(idx_rel, idx_old)
+    w.ok(w.dc("--handoff", "--check"), "59l twin (docs and manifest restored)")
+
+
+def test_c_dds_60m_every_changed_conflict_parked_and_dimension_leaf_is_a_finding(world):
+    """@claim C-DDS-60  row 60m (new; the rich G7 of row 59d, so the conflicts, parked and dimensions members hold entries): each leaf under the manifest's
+    `conflicts`, `parked`, `dimensions` and `decisions` members changed one at a time gives exit 1 with field_differs naming that member and the snapshot unchanged;
+    the untouched file is the twin and exits 0 (before and after).  Row 60l runs a plain G7, where conflicts and parked are empty lists and dimensions is null,
+    so it cannot see a check that skips one of them."""
+    w = rich_g7(world)
+    rel = MANIFEST_REL % w.slug
+    good = w.read(rel)
+    m = json.loads(good)
+    w.ok(w.dc("--handoff", "--check"), "60m twin (the untouched rich manifest)")
+    members = ("conflicts", "parked", "dimensions", "decisions")
+    cases = []
+    for member in members:
+        mine = [(p, x) for p, x in leaf_paths(m) if p and p[0] == member]
+        floor = 3 if member == "dimensions" else 2
+        assert len(mine) >= floor, "60m: test bug: only %d leaf(s) under %s in the rich manifest: %r" % (len(mine), member, m.get(member))
+        cases += [(member, "the leaf at %s (%r)" % ("/".join(map(str, p)), x), with_leaf(m, p, leaf_changed(x))) for p, x in mine]
+    faults = []
+    for member, what, bad in cases:
+        assert bad != m, "60m: test bug: %s did not change the manifest" % what
+        put_manifest(w, bad)
+        before = w.snap()
+        r = w.dc("--handoff", "--check")
+        a = r.ans
+        if r.rc != 1 or a is None or a.get("ok") is not False or a.get("exit") != 1:
+            faults.append("%s: wanted exit 1 with an ok:false Answer: %s" % (what, r.brief()))
+        elif not finding(a, "field_differs", member):
+            faults.append("%s: no field_differs naming %s: %r" % (what, member, a.get("findings")))
+        same, why = w.same_snap(before)
+        if not same:
+            faults.append("%s: %s" % (what, why))
+        w.write(rel, good)
+    assert not faults, "60m: %d of %d changes were not found:\n  %s" % (len(faults), len(cases), "\n  ".join(faults[:8]))
+    w.ok(w.dc("--handoff", "--check"), "60m twin (the manifest restored)")
+
+
+@pytest.mark.parametrize("command", ["reopen-scan", "dc-signoff"])
+def test_c_dds_55k_a_reopen_names_the_latest_packet_that_held_the_element(world, command):
+    """@claim C-DDS-55  row 55k (new; L, one fresh world per command): the block changes against the LATEST packet that held it, not the first.
+    Both yes on P-acme-01, an edit, a reopen-scan, round 2 and P-acme-02 (it holds the edited block), both yes on P-acme-02, then a second edit: the one new
+    reopen LOG line (written by RV reopen-scan, or by DC --signoff in the other run) holds old_hash equal to the hash P-acme-02 carries (the first edit's block),
+    not the hash P-acme-01 carries, and new_hash equal to the second edit's block."""
+    w, h_old, h_new = edited_g6(world)
+    w.ok(w.rv("reopen-scan"), "55k first RV reopen-scan")
+    w.next_round(2, only=["E-X-01"])
+    w.ok(w.rv("release"), "55k release (P-acme-02)")
+    assert w.packet_path(2).exists(), "55k: no acme-p02.json"
+    w.ok(w.rec("ann", "yes", "S-02#L7-8", packet="P-acme-02"), "55k ann yes on P-acme-02")
+    w.ok(w.rec("bob", "yes", "S-03#L7-8", packet="P-acme-02"), "55k bob yes on P-acme-02")
+    w.ok(w.dc("--signoff"), "55k DC --signoff after both yes on P-acme-02")
+    assert h_old != h_new, "55k: test bug: the first edit left the hash alone"
+    n_sign, n_log = len(w.ledger_rows("signoff")), len(w.log_lines())
+    old2, new2 = w.edit_doc("E-X-01", "Why this one")
+    h_new2 = element_hash(new2.decode(), "E-X-01")
+    assert len({h_old, h_new, h_new2}) == 3, "55k: test bug: the three block hashes are not three different values"
+    if command == "reopen-scan":
+        w.ok(w.rv("reopen-scan"), "55k second RV reopen-scan")
+    else:
+        r = w.dc("--signoff")
+        assert r.rc == 1, "55k: DC --signoff after the second edit wanted exit 1: %s" % r.brief()
+    assert_one_reopen(w, h_new, h_new2, n_sign, n_log, "55k " + command)
