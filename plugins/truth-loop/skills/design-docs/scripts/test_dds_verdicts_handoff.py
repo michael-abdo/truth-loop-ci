@@ -948,7 +948,11 @@ def test_c_dds_52f_reply_lines_hold_exactly_the_seven_keys(world):
 
 def test_c_dds_52g_signoff_argv_and_ledger_ids_land_in_log(world):
     """@claim C-DDS-52  row 52g (L, spy at pipe/ledger.py): the signoff argv are exact and each printed id is a ledger_row in LOG."""
-    w = world().build("g5", ledger=True, spy=True)
+    # The spy goes in after G5, as in the 51c/51d rows: gate_phase.py imports ledger from its own folder,
+    # so a spy at R/pipe/ledger.py during G4 would stand in for that module and break RO ready.
+    w = world().build("g5", ledger=True)
+    w.spy("ledger")
+    assert w.spy_calls("ledger") == [], "52g setup: the spy log holds calls before any record"
     w.ok(w.rec("ann", "yes"), "52g ann yes")
     w.ok(w.rec("bob", "yes"), "52g bob yes")
     calls = [c for c in w.spy_calls("ledger") if "signoff" in c["argv"]]
