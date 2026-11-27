@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """design_round.py: the revision rounds of the design-docs skill (R-DDS-25 .. R-DDS-32).
 
-  design_round.py --repo R --slug S start --drafter-model M [--cause C ...]
+  design_round.py --repo R --slug S start --drafter-model M [--cause C]
   design_round.py --repo R --slug S question add --round N (--element E | --picture ID | --conflict CFL-NN)
                                                  --kind restate|predict|break --text T [--input-source S-NN | --fixture T]
   design_round.py --repo R --slug S answer --round N --question Q --kind answer|redirect --text T [--element E]
@@ -66,7 +66,7 @@ STK_KEYS = {"handle", "role", "signs", "channel"}
 
 # sub-command words -> (required flags, optional flags, repeatable flags, boolean flags)
 SPECS = {
-    ("start",): (("--drafter-model",), (), ("--cause",), ()),
+    ("start",): (("--drafter-model",), ("--cause",), (), ()),
     ("question", "add"): (("--round", "--kind", "--text"), ("--element", "--picture", "--conflict", "--input-source",
                                                            "--fixture"), (), ()),
     ("answer",): (("--round", "--question", "--kind", "--text"), ("--element",), (), ()),
@@ -1191,9 +1191,9 @@ def gate_people(repo, cfg, slug, tolerant, relaxed=False):
 
 
 def split_causes(raw):
-    """[(target or None, cite)] of the --cause values."""
+    """[(target or None, cite)] of the one --cause value (start takes one cause; None when absent)."""
     out = []
-    for v in raw:
+    for v in ([raw] if raw is not None else []):
         if "=" in v:
             t, c = v.split("=", 1)
             out.append((t, c))
@@ -1208,7 +1208,7 @@ def cause_refusal(repo, cfg, slug, flags):
     if stored_sources_fingerprint(repo, slug) is None:
         return None
     ctx = Ctx(repo, cfg, slug)
-    for _t, c in split_causes(flags.get("--cause", [])):
+    for _t, c in split_causes(flags.get("--cause")):
         if CITE_ARG_RE.fullmatch(c):
             try:
                 resolve_cite(ctx, c)
@@ -1441,7 +1441,7 @@ def do_start(ctx, flags):
         items = open_items(repo, cfg, slug, have)
         if items:
             raise Refuse("round_cap", "the round cap is reached; open: " + ", ".join(items), items[0])
-    causes = split_causes(flags.get("--cause", []))
+    causes = split_causes(flags.get("--cause"))
     check_cause_cites(ctx, causes, have)
     snap = rs_snapshot(repo, cfg, slug)
     prev = None
