@@ -15,27 +15,27 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
-      "sha256": "26865872a66e2a424d2b911abf268be684499194d7370334b15e736f47f197d0"
+      "sha256": "37e5949bd03ad3bc9633103ab04dfcc896f455223937b6fd100a9bfdae07b370"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py",
-      "sha256": "af1f1788095d79026485bad42b986b3b11a1b77b497aa5c20a401dc65fca968e"
+      "sha256": "7210f02728b22e7c540204fceffdd50018937a03d1b12c7c7ecb756f34b21709"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
-      "sha256": "3e4fb060e02e2c44a89398b5b9038cb088f9e77a9451c2b57d9b6b45549fb6e5"
+      "sha256": "2c92e1f9e88fc041694b3587a1c643aef6d515998ebe3f214679b96520b90f40"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py",
-      "sha256": "c26a9b9a61c5824253a6493cdc983b05a822826991525562a08a1ad3b77b2b29"
+      "sha256": "321161ed4569e1063e366f1fad1b0b0b434ef2b266e9f49b24d5dfdc973a9bd2"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py",
-      "sha256": "11ca16f49fabedd0f0da4d43359fb6749263ba9365d8656783ba0acf8f748d83"
+      "sha256": "f6f74aa4e764b34df74271a675595a8f729c3e4d02aa49fb955ee997cfb0abd3"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "48e714d73a619bc9a636d3ac456a8e82b4618e993d7d4a9d9e3540da0ca50696"
+      "sha256": "ecfa19ca7038e0559fbd87bf0ba5b2cd97f206e9aa405617b70f91328fa158b2"
     }
   ],
   "test_ids": [
@@ -1380,7 +1380,7 @@
     "review": "haiku",
     "relock_rows_review": "opus"
   },
-  "tests_worktree_head": "4bdf7fe6bcbd6d0cc927085e9d13dd29acb0d487",
+  "tests_worktree_head": "ec77f26965e66abf8b1c9dff460121a2c09341a0",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
     "sha256": "5ab5fb8bdb0d8a0c2b5333ee83ea188ab33e69c50674afb0cc3e86e544da9d6c",
