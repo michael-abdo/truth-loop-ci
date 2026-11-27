@@ -4,10 +4,14 @@
   design_check.py --repo R --slug S                      full run: five groups
   design_check.py --repo R --slug S --only G             one group: sources, register, elements, rounds, privacy
   design_check.py --repo R --slug S --gate sources       the sources group, through the ledger's gate driver
-  (--signoff, --handoff [--check] and --handoff-dashboard parse, then stop: not built in this release)
+  design_check.py --repo R --slug S --signoff            the stakeholder gate: who has not said yes, what stands open
+  design_check.py --repo R --slug S --handoff            the handoff file docs/design/<slug>-design-handoff.json
+  design_check.py --repo R --slug S --handoff --check    the handoff file against the docs, entry by entry; writes nothing
+  design_check.py --repo R --slug S --handoff-dashboard  sign-off, then the build page: lint, one write, one check
 
-Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The only child process is the
-gate driver named by --gate. Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
+Run as `python3 -I design_check.py ...`. Stdlib only; no sibling import. The child processes are the gate driver
+named by --gate, the pipeline ledger.py (sign-off rows) and the pipeline dashboard.py (--handoff-dashboard).
+Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one stderr line.
 The result file .truth/design-checks/<slug>.json holds, per group, ok and a fingerprint of the bytes read.
 Each group also stores its finding pairs [code, id], so design_round.py can read them without a second run.
 The rounds group holds change_no_cause, coverage_gap and predict_private. The privacy group re-derives the class of
@@ -1636,6 +1640,584 @@ def gate_sources(repo, cfg, slug):
     return proc.returncode, ans
 
 
+# ---------------------------------------------------------------- the signoff gate (R-DDS-41)
+class Refuse(Exception):
+    """A refusal that reads as an exit 1 Answer."""
+
+    def __init__(self, code, detail, finding=None):
+        Exception.__init__(self, detail)
+        self.code, self.detail, self.finding = code, detail, finding
+
+
+def so_finding(rel, ident, code, detail):
+    return {"file": rel, "id": ident, "code": code, "detail": detail}
+
+
+def log_rel_of(slug):
+    return "docs/design/review/%s-reviews.jsonl" % slug
+
+
+def read_log(repo, slug):
+    """[(line number from 1, object)] of the review log. A missing file holds none; a line that is not a JSON
+    object is unreadable input."""
+    out = []
+    for n, ln in enumerate(text_of(repo, log_rel_of(slug)).split("\n"), 1):
+        if not ln.strip():
+            continue
+        try:
+            obj = json.loads(ln)
+        except ValueError:
+            raise Usage("the review log holds a line that is not JSON")
+        if not isinstance(obj, dict):
+            raise Usage("the review log holds a line that is not an object")
+        out.append((n, obj))
+    return out
+
+
+def read_packets(repo, slug):
+    """[{n, id, rel, obj}] of the packets that parse, in packet order."""
+    out = []
+    pat = re.compile(re.escape(slug) + r"-p(\d{2,})\.json")
+    for rel in direct_files(repo, "docs/design/review", ".json"):
+        m = pat.fullmatch(rel.rsplit("/", 1)[1])
+        if not m:
+            continue
+        raw = read_file(os.path.join(repo, rel))
+        try:
+            obj = json.loads(raw.decode("utf-8")) if raw is not None else None
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(obj, dict) or not isinstance(obj.get("elements"), list):
+            continue
+        pid = obj.get("id") if isinstance(obj.get("id"), str) else "P-%s-%02d" % (slug, int(m.group(1)))
+        out.append({"n": int(m.group(1)), "id": pid, "rel": rel, "obj": obj})
+    out.sort(key=lambda p: p["n"])
+    return out
+
+
+def packet_entry(packet, eid):
+    """(entry, is a withdrawal) of one element in a packet: the elements list first, then the withdrawals."""
+    for e in packet["obj"].get("elements") or []:
+        if isinstance(e, dict) and e.get("id") == eid:
+            return e, False
+    wd = packet["obj"].get("withdrawals")
+    for e in wd if isinstance(wd, list) else []:
+        if isinstance(e, dict) and e.get("id") == eid:
+            return e, True
+    return None, False
+
+
+def first_decision_of(lines):
+    m = DECISION_ID_RE.search(line_value(lines, "Cites") or "")
+    return m.group(0) if m else None
+
+
+def read_signoffs(repo, slug):
+    """The signoff rows of the ledger file for this slug, in file order. A missing file holds none."""
+    rows = []
+    for ln in text_of(repo, ".truth/ledger.jsonl").split("\n"):
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(o, dict) and o.get("op") == "signoff" and o.get("slug", slug) == slug:
+            rows.append(o)
+    return rows
+
+
+def ledger_signoff(repo, cfg, slug, eid, owner, decision, verdict):
+    """One ledger signoff row through the pipeline script; the id it printed."""
+    root = os.path.abspath(repo)
+    script = os.path.join(root, cfg["pipeline_scripts"], "ledger.py")
+    argv = [python3_path(), "-I", script, "--repo", root, "--slug", slug, "signoff", "--element", eid,
+            "--owner", owner, "--decision", decision, "--verdict", verdict]
+    try:
+        proc = subprocess.run(argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, shell=False)
+        bad = proc.returncode != 0
+        why = "the ledger signoff exited %d" % proc.returncode
+    except OSError as e:
+        proc, bad, why = None, True, "the ledger signoff did not start: " + type(e).__name__
+    rid = None
+    if not bad:
+        try:
+            o = json.loads(proc.stdout.decode("utf-8", "replace").strip().split("\n")[-1])
+            rid = o.get("id") if isinstance(o, dict) else None
+        except (ValueError, IndexError):
+            rid = None
+        if not is_int(rid):
+            bad, why = True, "the ledger signoff printed no row id"
+    if bad:
+        raise Refuse("ledger_failed", "%s for element %s" % (why, eid),
+                     so_finding(".truth/ledger.jsonl", eid, "ledger_failed", why))
+    return rid
+
+
+def write_log_lines(repo, slug, lines):
+    """Write the whole review log (one JSON object per line) atomically."""
+    path = os.path.join(repo, log_rel_of(slug))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    ensure_gitignore(repo)
+    tmp = path + ".tmp-%d" % os.getpid()
+    try:
+        with open(tmp, "wb") as fh:
+            fh.write(("\n".join(lines) + "\n").encode("utf-8"))
+        os.replace(tmp, path)
+    finally:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+
+
+def reopen_scan(repo, cfg, slug, write=True):
+    """Write one reopened row and one reopen line for each element whose block changed since the latest packet that held
+    it and whose latest verdict is a yes. The ids of the elements it reopened. With write False it writes nothing and
+    returns the ids of the elements whose reopen stands due."""
+    packets = read_packets(repo, slug)
+    if not packets:
+        return []
+    blocks = rs_element_blocks(rs_text(repo, "docs/design/" + slug + "-design.md"))
+    raws = [ln for ln in text_of(repo, log_rel_of(slug)).split("\n") if ln.strip()]
+    objs = [o for _, o in read_log(repo, slug)]
+    rows = read_signoffs(repo, slug) if cfg["ledger"] else None
+    done = []
+    for eid, lines in blocks.items():
+        h = rs_block_sha(lines)
+        held = [p for p in packets if packet_entry(p, eid)[0] is not None and not packet_entry(p, eid)[1]]
+        if not held:
+            continue
+        old = packet_entry(held[-1], eid)[0].get("sha256")
+        if old == h:
+            continue
+        verdict = None
+        if rows is not None:
+            mine = [r for r in rows if r.get("element_id") == eid]
+            verdict = mine[-1].get("verdict") if mine else None
+        else:
+            for o in objs:
+                if o.get("element") != eid:
+                    continue
+                if o.get("kind") == "reply":
+                    verdict = o.get("verdict")
+                elif o.get("kind") == "reopen":
+                    verdict = "no"
+        if verdict != "yes":
+            continue
+        if not write:
+            done.append(eid)
+            continue
+        rid = None
+        if cfg["ledger"]:
+            rid = ledger_signoff(repo, cfg, slug, eid, "reopened", (first_decision_of(lines) or eid) + ":reopened", "no")
+            rows.append({"op": "signoff", "id": rid, "element_id": eid, "owner": "reopened", "verdict": "no"})
+        obj = {"kind": "reopen", "element": eid, "old_hash": old, "new_hash": h, "ledger_row": rid}
+        objs.append(obj)
+        raws.append(json.dumps(obj, sort_keys=True))
+        write_log_lines(repo, slug, raws)
+        done.append(eid)
+    return done
+
+
+def so_signers(cfg, blocks):
+    """{element id: sorted handles}: the Confirms (draft) handles the config knows plus each stakeholder who signs it."""
+    known = set([cfg["owner"]] + [s["handle"] for s in cfg["stakeholders"]])
+    out = {}
+    for eid, lines in blocks.items():
+        who = set(h.strip() for h in (line_value(lines, "Confirms (draft)") or "").split(",") if h.strip() in known)
+        for st in cfg["stakeholders"]:
+            if signs_element(st, eid):
+                who.add(st["handle"])
+        out[eid] = sorted(who)
+    return out
+
+
+def open_decisions_of(repo, slug):
+    """[(file, id)] of the decision blocks that still hold a line that reads exactly Open."""
+    rel = "docs/decisions/" + slug + "-decisions.md"
+    out = []
+    for ident, lines in md_blocks(text_of(repo, rel), re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)"), 3).items():
+        if any(ln.strip() == "Open" for ln in lines):
+            out.append((rel, ident))
+    return out
+
+
+def latest_yes(replies, handle):
+    """True when the latest reply of this handle among the (packet, handle, verdict) tuples reads yes."""
+    last = None
+    for r in replies:
+        if r[1] == handle:
+            last = r[2]
+    return last == "yes"
+
+
+def signoff_gate(repo, cfg, slug, scan=True):
+    """The Answer of DC --signoff: who has not said yes, and what else stands open. With scan False the reopen scan
+    stays out (the caller has read it without writing)."""
+    packets = read_packets(repo, slug)
+    if not packets:
+        raise Usage("no stakeholder review packet exists yet: run release first")
+    rel_design = "docs/design/" + slug + "-design.md"
+    try:
+        if scan:
+            reopen_scan(repo, cfg, slug)
+    except Refuse as e:
+        f = [e.finding] if e.finding else [so_finding(".truth/ledger.jsonl", "reopen", e.code, e.detail)]
+        return 1, {"ok": False, "exit": 1, "missing": [], "findings": f}
+    blocks = rs_element_blocks(rs_text(repo, rel_design))
+    log = read_log(repo, slug)
+    findings, missing = [], []
+    if not blocks:
+        findings.append(so_finding(rel_design, "elements", "no_elements", "the design doc holds no element block"))
+    signers = so_signers(cfg, blocks)
+    by_element = {}
+    for _, o in log:
+        if o.get("kind") == "reply":
+            by_element.setdefault(o.get("element"), []).append((o.get("packet"), o.get("handle"), o.get("verdict")))
+    for eid, lines in blocks.items():
+        who = signers.get(eid, [])
+        if not who:
+            findings.append(so_finding(rel_design, eid, "no_required_signer",
+                                       "no stakeholder confirms or signs this element"))
+            continue
+        h = rs_block_sha(lines)
+        held = set(p["id"] for p in packets if packet_entry(p, eid)[0] is not None
+                   and not packet_entry(p, eid)[1] and packet_entry(p, eid)[0].get("sha256") == h)
+        mine = [r for r in by_element.get(eid, []) if r[0] in held]
+        lacking = [x for x in who if not latest_yes(mine, x)]
+        if lacking:
+            missing.append({"element": eid, "handles": lacking,
+                            "detail": "no yes on the current block of %s from %s" % (eid, ", ".join(lacking))})
+    # an element that left the design doc needs a withdrawal every item signer has said yes to
+    ever = []
+    for p in packets:
+        for e in p["obj"].get("elements") or []:
+            if isinstance(e, dict) and isinstance(e.get("id"), str) and e["id"] not in ever:
+                ever.append(e["id"])
+    for eid in ever:
+        if eid in blocks:
+            continue
+        cleared = False
+        for p in packets:
+            e, wd = packet_entry(p, eid)
+            if e is None or not wd:
+                continue
+            who = [x for x in e.get("signers", []) if isinstance(x, str)]
+            mine = [r for r in by_element.get(eid, []) if r[0] == p["id"]]
+            if who and all(latest_yes(mine, x) for x in who):
+                cleared = True
+        if not cleared:
+            findings.append(so_finding(rel_design, eid, "unwithdrawn_element",
+                                       "the element left the design doc and no withdrawal of it is signed by every signer"))
+    f, _, _ = check_register(repo, cfg, slug)
+    findings += f
+    for rel, ident in open_decisions_of(repo, slug):
+        findings.append(so_finding(rel, ident, "decision_open", "the decision stands Open"))
+    f, _, _ = check_sources(repo, cfg)
+    findings += f
+    if os.path.isfile(os.path.join(repo, ".truth", "ledger.jsonl")):
+        rows = {}
+        for r in read_signoffs(repo, slug):
+            rows[str(r.get("id"))] = r
+        lrel = log_rel_of(slug)
+        for n, o in log:
+            if o.get("ledger_row") is None or o.get("kind") not in ("reply", "reopen", "ledger"):
+                continue
+            row = rows.get(str(o.get("ledger_row")))
+            want_owner = "reopened" if o.get("kind") == "reopen" else o.get("handle")
+            want_verdict = "no" if o.get("kind") == "reopen" else o.get("verdict")
+            if (row is None or row.get("element_id") != o.get("element") or row.get("owner") != want_owner
+                    or row.get("verdict") != want_verdict):
+                findings.append(so_finding(lrel, str(n), "ledger_row_mismatch",
+                                           "line %d of the review log names a ledger row that does not match it" % n))
+    findings.sort(key=lambda e: (e["file"], e["id"], e["code"]))
+    code = 1 if (findings or missing) else 0
+    return code, {"ok": code == 0, "exit": code, "missing": missing, "findings": findings}
+
+
+# ---------------------------------------------------------------- the handoff (R-DDS-42, R-DDS-43, R-DDS-44)
+HANDOFF_VERSION = 1
+DASH_DATA_TAG = b'<script type="application/json" id="build-data">'
+
+
+def manifest_rel_of(slug):
+    return "docs/design/" + slug + "-design-handoff.json"
+
+
+PAGE_NO_STRIP = "the page lacks exactly one marker pair with the begin marker first: it has no stripped page to hash"
+
+
+def handoff_page(repo, cfg):
+    """(member, ok) of the page for the handoff file. No page file gives (None, True). A page with exactly one marker
+    pair, begin first, gives its path and the sha256 of its stripped page. Any other page has no stripped page and
+    gives (None, False): a command that needs the page hash then exits 1 (claims section 0.1, page hash)."""
+    raw = rs_read(os.path.join(repo, cfg["page"]))
+    if raw is None:
+        return None, True
+    if raw.count(RS_MARK_BEGIN) == 1 and raw.count(RS_MARK_END) == 1:
+        a = raw.index(RS_MARK_BEGIN) + len(RS_MARK_BEGIN)
+        b = raw.index(RS_MARK_END)
+        if a <= b:
+            return {"path": cfg["page"], "sha256": rs_sha(raw[:a] + b"\n" + raw[b:])}, True
+    return None, False
+
+
+def handoff_manifest(repo, cfg, slug):
+    """The handoff file as an object: ids, handles, hashes and locations only, one item per element (R-DDS-43). It
+    reads the disk and writes nothing; the same inputs give the same object."""
+    design_rel = "docs/design/" + slug + "-design.md"
+    dec_rel = "docs/decisions/" + slug + "-decisions.md"
+    cos_rel = "docs/decisions/" + slug + "-cos-index.jsonl"
+    dim_rel = "docs/decisions/" + slug + "-dimensions.jsonl"
+    cfl_rel = "docs/decisions/" + slug + "-conflicts.md"
+    blocks = rs_element_blocks(rs_text(repo, design_rel))
+    decisions = md_blocks(text_of(repo, dec_rel), re.compile(r"^### (D-[A-Z0-9]+-\d{2,})(?:\s|$)"), 3)
+    index = [o for o in jsonl_objs(text_of(repo, cos_rel)) if isinstance(o.get("id"), str)]
+    by_id = {}
+    for o in index:
+        by_id.setdefault(o["id"], o)
+    packets = read_packets(repo, slug)
+    replies = {}
+    for n, o in read_log(repo, slug):
+        if o.get("kind") == "reply":
+            replies.setdefault(o.get("element"), []).append((n, o.get("packet"), o.get("handle"), o.get("verdict")))
+    signers = so_signers(cfg, blocks)
+    elements = []
+    for eid in sorted(blocks):
+        lines = blocks[eid]
+        h = rs_block_sha(lines)
+        cited = list(dict.fromkeys(DECISION_ID_RE.findall(line_value(lines, "Cites") or "")))
+        reached = []
+        for d in cited:
+            for c in id_list(line_value(decisions.get(d) or [], "Concerns")):
+                if c in by_id and by_id[c].get("layer") == "L2" and c not in reached:
+                    reached.append(c)
+        people = sorted(set(by_id[c].get("handle") for c in reached
+                            if isinstance(by_id[c].get("handle"), str) and by_id[c].get("handle") != "adv"))
+        sources = sorted(set(RS_SOURCE_TOKEN_RE.findall("\n".join(lines))))
+        confirms = list(dict.fromkeys(x.strip() for x in (line_value(lines, "Confirms (draft)") or "").split(",")
+                                      if x.strip()))
+        held = set(p["id"] for p in packets if packet_entry(p, eid)[0] is not None
+                   and not packet_entry(p, eid)[1] and packet_entry(p, eid)[0].get("sha256") == h)
+        states = []
+        for handle in signers.get(eid, []):
+            last = None
+            for r in replies.get(eid, []):
+                if r[1] in held and r[2] == handle:
+                    last = r
+            if last is not None:
+                states.append({"handle": handle, "packet": last[1], "verdict": last[3], "log_line": last[0]})
+        elements.append({"id": eid, "doc": design_rel, "block_sha256": h, "decisions": cited, "concerns": reached,
+                         "people": people, "sources": sources, "confirms_draft": confirms, "signoffs": states})
+    decs = [{"id": d, "intent": dec_rel + "#" + d} for d in sorted(decisions)]
+    parked = []
+    for o in sorted(index, key=lambda x: x["id"]):
+        if "park" in o:
+            ref = o["park"] if valid_reference(repo, slug, o["park"]) else None
+            parked.append({"id": o["id"], "reason": ref})
+    conflicts = []
+    for ident, lines in sorted(md_blocks(text_of(repo, cfl_rel), re.compile(r"^### (CFL-\d{2,})(?:\s|$)"), 3).items()):
+        reason = line_value(lines, "reason")
+        conflicts.append({"id": ident, "status": line_value(lines, "status"),
+                          "reason": reason if valid_reference(repo, slug, reason or "") else None})
+    dims = None
+    dim_raw = read_file(os.path.join(repo, dim_rel))
+    if dim_raw is not None and os.path.isfile(os.path.join(repo, dim_rel)):
+        waived = []
+        for ln in dim_raw.decode("utf-8", "replace").split("\n"):
+            s = ln.strip()
+            if not s:
+                continue
+            try:
+                o = json.loads(s)
+            except ValueError:
+                o = None
+            cand = o.get("waived") if isinstance(o, dict) else (s if s.startswith("waived") else None)
+            if valid_waiver(repo, slug, cand) and cand not in waived:
+                waived.append(cand)
+        dims = {"file": dim_rel, "sha256": sha_bytes(dim_raw), "waived": sorted(waived)}
+    page = handoff_page(repo, cfg)[0]
+    irel = index_rel(cfg)
+    iraw = rs_read(os.path.join(repo, irel))
+    docs = {}
+    for rel in direct_files(repo, "docs/design", ".md"):
+        raw = rs_read(os.path.join(repo, rel))
+        if raw is not None:
+            docs[rel] = rs_sha(raw)
+    return {"version": HANDOFF_VERSION, "elements": elements, "decisions": decs, "parked": parked,
+            "conflicts": conflicts, "dimensions": dims, "page": page,
+            "source_index": {"path": irel, "sha256": None if iraw is None else rs_sha(iraw)}, "docs": docs}
+
+
+def handoff_bytes(m):
+    return (json.dumps(m, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def handoff_gate(repo, cfg, slug):
+    """(code, Answer) of the sign-off conditions, read only: a due reopen is named, never written (R-DDS-43)."""
+    due = reopen_scan(repo, cfg, slug, write=False)
+    code, ans = signoff_gate(repo, cfg, slug, scan=False)
+    if due:
+        lrel = log_rel_of(slug)
+        ans["findings"] = sorted(ans["findings"] + [
+            so_finding(lrel, eid, "reopen_due", "the block of %s changed after a yes: a reopen stands due" % eid)
+            for eid in due], key=lambda e: (e["file"], e["id"], e["code"]))
+        code = 1
+        ans["ok"], ans["exit"] = False, 1
+    return code, ans
+
+
+def handoff_write(repo, cfg, slug):
+    """DC --handoff: the sign-off conditions, then the handoff file, written only when its bytes change."""
+    code, ans = handoff_gate(repo, cfg, slug)
+    if code != 0:
+        return code, ans
+    if not handoff_page(repo, cfg)[1]:
+        return 1, {"ok": False, "exit": 1, "findings": [so_finding(cfg["page"], "page", "page_markers_bad", PAGE_NO_STRIP)]}
+    rel = manifest_rel_of(slug)
+    data = handoff_bytes(handoff_manifest(repo, cfg, slug))
+    path = os.path.join(repo, rel)
+    if rs_read(path) != data:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + ".tmp-%d" % os.getpid()
+        try:
+            with open(tmp, "wb") as fh:
+                fh.write(data)
+            os.replace(tmp, path)
+        finally:
+            if os.path.lexists(tmp):
+                os.unlink(tmp)
+    return 0, {"ok": True, "exit": 0, "manifest": rel}
+
+
+def handoff_check(repo, cfg, slug):
+    """DC --handoff --check: the handoff file against a fresh reading of the docs, entry by entry (R-DDS-44)."""
+    rel = manifest_rel_of(slug)
+    raw = rs_read(os.path.join(repo, rel))
+    if raw is None:
+        raise Usage("no handoff file at " + rel + ": run --handoff first")
+    try:
+        got = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        raise Usage("the handoff file " + rel + " is not JSON")
+    if not isinstance(got, dict):
+        raise Usage("the handoff file " + rel + " holds no JSON object")
+    v = got.get("version")
+    if not is_int(v) or v != HANDOFF_VERSION:
+        raise Usage("the handoff file " + rel + " is not version 1")
+    want = handoff_manifest(repo, cfg, slug)
+    findings = []
+
+    def add(f, ident, code, detail):
+        findings.append({"file": f, "id": ident, "code": code, "detail": detail})
+
+    # the design docs, path by path
+    gd = got.get("docs")
+    if not isinstance(gd, dict):
+        add(rel, "docs", "doc_changed", "the docs member is not an object of paths and hashes")
+    else:
+        for p in sorted(set(gd) | set(want["docs"])):
+            if p not in want["docs"]:
+                add(p, "docs", "doc_changed", "the handoff file lists a design doc the disk does not hold")
+            elif p not in gd:
+                add(p, "docs", "doc_changed", "the design doc is missing from the handoff file")
+            elif gd[p] != want["docs"][p]:
+                add(p, "docs", "doc_changed", "the design doc's sha256 differs from the handoff file")
+    # the element items, id by id
+    ge = got.get("elements")
+    wanted = dict((it["id"], it) for it in want["elements"])
+    if not isinstance(ge, list):
+        add(rel, "elements", "field_differs", "the elements member is not a list")
+    else:
+        seen = []
+        for it in ge:
+            eid = it.get("id") if isinstance(it, dict) else None
+            if not isinstance(eid, str):
+                add(rel, "elements", "field_differs", "an element item holds no id")
+                continue
+            if eid in seen:
+                add(rel, eid, "field_differs", "the handoff file holds two items of this element")
+                continue
+            seen.append(eid)
+            if eid not in wanted:
+                add(rel, eid, "element_unknown", "the handoff file holds an element the design doc lacks")
+            elif it != wanted[eid]:
+                keys = sorted(k for k in set(it) | set(wanted[eid]) if it.get(k) != wanted[eid].get(k))
+                add(rel, eid, "field_differs", "the item differs at " + ", ".join(keys))
+        for eid in sorted(wanted):
+            if eid not in seen:
+                add(rel, eid, "element_missing", "the design doc holds an element the handoff file lacks")
+    # every other member, as a whole
+    where = {"page": cfg["page"], "source_index": index_rel(cfg),
+             "dimensions": "docs/decisions/" + slug + "-dimensions.jsonl",
+             "decisions": "docs/decisions/" + slug + "-decisions.md",
+             "parked": "docs/decisions/" + slug + "-cos-index.jsonl",
+             "conflicts": "docs/decisions/" + slug + "-conflicts.md"}
+    page_ok = handoff_page(repo, cfg)[1]
+    if not page_ok:
+        add(cfg["page"], "page", "field_differs", PAGE_NO_STRIP)
+    for k in sorted(set(got) | set(want)):
+        if k in ("version", "docs", "elements") or (k == "page" and not page_ok):
+            continue
+        if k not in want:
+            add(rel, k, "field_differs", "the handoff file holds a member the format does not know")
+        elif k not in got or got[k] != want[k]:
+            add(where.get(k, rel), k, "field_differs", "the member " + k + " differs from the docs")
+    findings.sort(key=lambda e: (e["file"], e["id"], e["code"]))
+    if findings:
+        return 1, {"ok": False, "exit": 1, "findings": findings}
+    return 0, {"ok": True, "exit": 0, "findings": []}
+
+
+def dash_markers_ok(raw):
+    """One begin and one end marker, begin first, and the build-data element between them."""
+    if raw is None or raw.count(RS_MARK_BEGIN) != 1 or raw.count(RS_MARK_END) != 1:
+        return False
+    a = raw.index(RS_MARK_BEGIN) + len(RS_MARK_BEGIN)
+    b = raw.index(RS_MARK_END)
+    return a <= b and DASH_DATA_TAG in raw[a:b]
+
+
+def handoff_dashboard(repo, cfg, slug):
+    """DC --handoff-dashboard: the sign-off gate, then the pipeline dashboard.py: --lint, one --slug write, one --check
+    (R-DDS-42). It writes no ledger row; any failure ends the run there with exit 1."""
+    code, ans = signoff_gate(repo, cfg, slug)
+    if code != 0:
+        return code, ans
+    root = os.path.abspath(repo)
+    script = os.path.join(root, cfg["pipeline_scripts"], "dashboard.py")
+    page = cfg["page"]
+
+    def refuse(ident, code, detail):
+        return 1, {"ok": False, "exit": 1, "findings": [so_finding(page, ident, code, detail)]}
+
+    if not os.path.isfile(script):
+        return refuse("dashboard", "dashboard_missing", "the pipeline scripts hold no dashboard.py")
+    base = [python3_path(), "-I", script, "--repo", root, "--page", page]
+
+    def call(extra):
+        try:
+            proc = subprocess.run(base + extra, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, shell=False)
+            return proc.returncode
+        except OSError:
+            return None
+
+    rc = call(["--lint"])
+    if rc != 0:
+        return refuse("lint", "dashboard_lint_failed", "dashboard.py --lint exited %s" % rc)
+    if not dash_markers_ok(rs_read(os.path.join(root, page))):
+        return refuse("markers", "page_markers_bad",
+                      "the page lacks one begin marker, one end marker in order, or the build-data element between them")
+    rc = call(["--slug", slug])
+    if rc != 0:
+        return refuse("write", "dashboard_write_failed", "dashboard.py --slug exited %s" % rc)
+    rc = call(["--check"])
+    if rc != 0:
+        return refuse("check", "dashboard_check_failed", "dashboard.py --check exited %s" % rc)
+    line = "build_page = " + page
+    sys.stderr.write(line + "\n")
+    return 0, {"ok": True, "exit": 0, "arg_line": line}
+
+
 def main(argv):
     mode, flags = parse_argv(argv)
     repo = flags["--repo"]
@@ -1646,8 +2228,12 @@ def main(argv):
         cfg = load_config(repo)
     except Usage as e:
         raise Usage("design-docs.toml: " + one_line(e))
-    if mode in ("signoff", "handoff", "handoff-dashboard"):
-        raise Usage("--" + mode + (" --check" if "--check" in flags else "") + " is not built in this release")
+    if mode == "signoff":
+        return signoff_gate(repo, cfg, slug)
+    if mode == "handoff-dashboard":
+        return handoff_dashboard(repo, cfg, slug)
+    if mode == "handoff":
+        return handoff_check(repo, cfg, slug) if "--check" in flags else handoff_write(repo, cfg, slug)
     if mode == "gate":
         return gate_sources(repo, cfg, slug)
     names = [flags["--only"]] if mode == "only" else list(GROUPS)
