@@ -1942,6 +1942,24 @@ def manifest_rel_of(slug):
     return "docs/design/" + slug + "-design-handoff.json"
 
 
+PAGE_NO_STRIP = "the page lacks exactly one marker pair with the begin marker first: it has no stripped page to hash"
+
+
+def handoff_page(repo, cfg):
+    """(member, ok) of the page for the handoff file. No page file gives (None, True). A page with exactly one marker
+    pair, begin first, gives its path and the sha256 of its stripped page. Any other page has no stripped page and
+    gives (None, False): a command that needs the page hash then exits 1 (claims section 0.1, page hash)."""
+    raw = rs_read(os.path.join(repo, cfg["page"]))
+    if raw is None:
+        return None, True
+    if raw.count(RS_MARK_BEGIN) == 1 and raw.count(RS_MARK_END) == 1:
+        a = raw.index(RS_MARK_BEGIN) + len(RS_MARK_BEGIN)
+        b = raw.index(RS_MARK_END)
+        if a <= b:
+            return {"path": cfg["page"], "sha256": rs_sha(raw[:a] + b"\n" + raw[b:])}, True
+    return None, False
+
+
 def handoff_manifest(repo, cfg, slug):
     """The handoff file as an object: ids, handles, hashes and locations only, one item per element (R-DDS-43). It
     reads the disk and writes nothing; the same inputs give the same object."""
@@ -2016,8 +2034,7 @@ def handoff_manifest(repo, cfg, slug):
             if valid_waiver(repo, slug, cand) and cand not in waived:
                 waived.append(cand)
         dims = {"file": dim_rel, "sha256": sha_bytes(dim_raw), "waived": sorted(waived)}
-    pb = page_bytes(repo, cfg)
-    page = None if pb is None else {"path": cfg["page"], "sha256": rs_sha(pb)}
+    page = handoff_page(repo, cfg)[0]
     irel = index_rel(cfg)
     iraw = rs_read(os.path.join(repo, irel))
     docs = {}
@@ -2053,6 +2070,8 @@ def handoff_write(repo, cfg, slug):
     code, ans = handoff_gate(repo, cfg, slug)
     if code != 0:
         return code, ans
+    if not handoff_page(repo, cfg)[1]:
+        return 1, {"ok": False, "exit": 1, "findings": [so_finding(cfg["page"], "page", "page_markers_bad", PAGE_NO_STRIP)]}
     rel = manifest_rel_of(slug)
     data = handoff_bytes(handoff_manifest(repo, cfg, slug))
     path = os.path.join(repo, rel)
@@ -2132,8 +2151,11 @@ def handoff_check(repo, cfg, slug):
              "decisions": "docs/decisions/" + slug + "-decisions.md",
              "parked": "docs/decisions/" + slug + "-cos-index.jsonl",
              "conflicts": "docs/decisions/" + slug + "-conflicts.md"}
+    page_ok = handoff_page(repo, cfg)[1]
+    if not page_ok:
+        add(cfg["page"], "page", "field_differs", PAGE_NO_STRIP)
     for k in sorted(set(got) | set(want)):
-        if k in ("version", "docs", "elements"):
+        if k in ("version", "docs", "elements") or (k == "page" and not page_ok):
             continue
         if k not in want:
             add(rel, k, "field_differs", "the handoff file holds a member the format does not know")
