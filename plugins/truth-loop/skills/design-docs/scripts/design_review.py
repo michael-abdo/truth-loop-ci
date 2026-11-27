@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""design_review.py: the stakeholder review of the design-docs skill (R-DDS-32 .. R-DDS-35).
+"""design_review.py: the stakeholder review of the design-docs skill (R-DDS-32 .. R-DDS-40).
 
   design_review.py --repo R --slug S release
+  design_review.py --repo R --slug S record --packet P --element E --handle H --verdict yes|no --cite C [--decision D]
+  design_review.py --repo R --slug S decide --element E --act revise|defend|withdraw [--reason-text T --cite C]
+  design_review.py --repo R --slug S withdraw --element E [--reason-text T --cite C]   (same as decide --act withdraw)
+  design_review.py --repo R --slug S reopen-scan
+
+record, decide, withdraw and reopen-scan need a released packet (the step gate: exit 2 naming stakeholder review).
 
 Run as `python3 -I design_review.py ...`. Stdlib only. No sibling import. The only child processes are the
 dashboard lint (when the pipeline folder holds dashboard.py) and, with a ledger, one ledger.py link call per element.
@@ -60,6 +66,10 @@ STK_KEYS = {"handle", "role", "signs", "channel"}
 # sub-command words -> (required flags, optional flags, repeatable flags, boolean flags)
 SPECS = {
     ("release",): ((), (), (), ()),
+    ("record",): (("--packet", "--element", "--handle", "--verdict", "--cite"), ("--decision",), (), ()),
+    ("decide",): (("--element", "--act"), ("--reason-text", "--cite"), (), ()),
+    ("withdraw",): (("--element",), ("--reason-text", "--cite"), (), ()),
+    ("reopen-scan",): ((), (), (), ()),
 }
 
 
@@ -1115,6 +1125,487 @@ def link_elements(repo, cfg, slug, pins):
                          [make_finding(".truth/ledger.jsonl", eid, "link_failed", why)])
 
 
+# ---------------------------------------------------------------- the review log, the packets and the ledger rows
+ACTS = ("revise", "defend", "withdraw")
+VERDICTS = ("yes", "no")
+
+
+def log_rel(slug):
+    return "%s/%s-reviews.jsonl" % (REVIEW_REL, slug)
+
+
+def reasons_rel(slug):
+    return ".truth/design-cos/%s-reasons.md" % slug
+
+
+def design_rel(slug):
+    return "docs/design/" + slug + "-design.md"
+
+
+class Log:
+    """The review log: its lines as they stand on disk. The file only grows: a line already on disk never changes. A ledger
+    row that lands for a line on disk arrives as a later `ledger` line naming that line (R-DDS-36); a line this call added
+    takes its row id in place, since it is not on disk yet."""
+
+    def __init__(self, repo, slug):
+        self.rel = log_rel(slug)
+        self.raws, self.objs = [], []
+        for ln in read_text(os.path.join(repo, self.rel)).split("\n"):
+            if not ln.strip():
+                continue
+            try:
+                obj = json.loads(ln)
+            except ValueError:
+                raise Usage("the review log holds a line that is not JSON")
+            if not isinstance(obj, dict):
+                raise Usage("the review log holds a line that is not an object")
+            self.raws.append(ln)
+            self.objs.append(obj)
+        self.disk = len(self.objs)
+        self.landed = {}
+        for obj in self.objs:
+            self.note_ledger(obj)
+        self.dirty = False
+
+    def note_ledger(self, obj):
+        """A `ledger` line gives the reply line it names (its 1-based line) that row id, when the two agree."""
+        if obj.get("kind") != "ledger" or obj.get("ledger_row") is None:
+            return
+        n = obj.get("line")
+        if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= len(self.objs):
+            return
+        o = self.objs[n - 1]
+        if o.get("kind") == "reply" and all(o.get(k) == obj.get(k) for k in ("packet", "element", "handle", "verdict", "cite")):
+            self.landed[n - 1] = obj["ledger_row"]
+
+    def add(self, obj):
+        self.raws.append(json.dumps(obj, sort_keys=True))
+        self.objs.append(obj)
+        self.note_ledger(obj)
+        self.dirty = True
+
+    def row_of(self, i):
+        """The ledger row id of line i (from 0): its own value, else the one a later `ledger` line gave it, else None."""
+        if self.objs[i].get("ledger_row") is not None:
+            return self.objs[i]["ledger_row"]
+        return self.landed.get(i)
+
+    def land(self, i, rid):
+        """Record that ledger row rid landed for line i: in place for a line this call added, else as a new `ledger` line."""
+        o = self.objs[i]
+        if i >= self.disk:
+            o["ledger_row"] = rid
+            self.raws[i] = json.dumps(o, sort_keys=True)
+            self.dirty = True
+            return
+        self.add({"kind": "ledger", "line": i + 1, "packet": o.get("packet"), "element": o.get("element"),
+                  "handle": o.get("handle"), "verdict": o.get("verdict"), "cite": o.get("cite"), "ledger_row": rid})
+
+    def data(self):
+        return ("\n".join(self.raws) + "\n").encode("utf-8")
+
+
+def read_packets(repo, slug):
+    """[{n, id, rel, obj}] of the packets that parse, in packet order."""
+    out = []
+    for rel in direct_files(repo, REVIEW_REL, ".json"):
+        m = PACKET_FILE_RE.fullmatch(rel.rsplit("/", 1)[1])
+        if not m or m.group(1) != slug:
+            continue
+        raw = read_bytes(os.path.join(repo, rel))
+        try:
+            obj = json.loads(raw.decode("utf-8")) if raw is not None else None
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(obj, dict) or obj.get("schema") != PACKET_SCHEMA or not isinstance(obj.get("elements"), list):
+            continue
+        pid = obj.get("id") if isinstance(obj.get("id"), str) else "P-%s-%02d" % (slug, int(m.group(2)))
+        out.append({"n": int(m.group(2)), "id": pid, "rel": rel, "obj": obj})
+    out.sort(key=lambda p: p["n"])
+    return out
+
+
+def packet_entry(packet, eid):
+    """(entry, is a withdrawal) of one element in a packet: the elements list first, then the withdrawals."""
+    for e in packet["obj"].get("elements") or []:
+        if isinstance(e, dict) and e.get("id") == eid:
+            return e, False
+    wd = packet["obj"].get("withdrawals")
+    for e in wd if isinstance(wd, list) else []:
+        if isinstance(e, dict) and e.get("id") == eid:
+            return e, True
+    return None, False
+
+
+def latest_holder(packets, eid, h):
+    """The latest packet whose element entry (not a withdrawal) holds this block hash, or None."""
+    found = None
+    for p in packets:
+        e, wd = packet_entry(p, eid)
+        if e is not None and not wd and e.get("sha256") == h:
+            found = p
+    return found
+
+
+def first_decision(lines):
+    """The first D- id of the element's Cites line, or None."""
+    m = DEC_RE.search(label_value(lines, "Cites") or "")
+    return m.group(0) if m else None
+
+
+def trim_block(lines):
+    out = list(lines)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def block_hash(lines):
+    return sha_bytes("\n".join(trim_block(lines)).encode("utf-8"))
+
+
+def append_block(text, header, block):
+    if not text:
+        text = header + "\n\n"
+    elif not text.endswith("\n"):
+        text += "\n"
+    return text + "\n".join(block) + "\n\n"
+
+
+def add_reason(repo, slug, writes, reason_text):
+    """Append an RSN block to the pending reasons file; the reference `<block hash> <file>#RSN-NN`."""
+    rel = reasons_rel(slug)
+    text = writes[rel].decode("utf-8") if rel in writes else read_text(os.path.join(repo, rel))
+    ids = re.findall(r"^### RSN-(\d+)", text, re.M)
+    n = max([int(x) for x in ids] + [0]) + 1
+    block = ["### RSN-%02d" % n, "text: " + reason_text]
+    writes[rel] = append_block(text, "# Reasons for " + slug, block).encode("utf-8")
+    return "%s %s#RSN-%02d" % (block_hash(block), rel, n)
+
+
+def source_map(repo, cfg):
+    src = {}
+    for o in read_source_index(os.path.join(repo, index_rel(cfg))):
+        if isinstance(o.get("id"), str) and o["id"] not in src:
+            src[o["id"]] = o
+    return src
+
+
+def resolve_cite(repo, cfg, src, cite):
+    """The source line of a cite that exists, whose captured file is here and whose range fits. Refuse otherwise."""
+    if cite is None or cite == "":
+        raise Refuse("cite_missing", "a cite is required")
+    m = CITE_ARG_RE.fullmatch(cite)
+    if not m:
+        raise Refuse("bad_cite", "a cite reads S-NN#La-b")
+    sid = m.group(1)
+    a = int(m.group(2))
+    b = int(m.group(3)) if m.group(3) is not None else a
+    irel = index_rel(cfg)
+    if sid not in src:
+        raise Refuse("unknown_source", "no index line holds " + sid, sid,
+                     make_finding(irel, sid, "unknown_source", "no index line holds this id"))
+    paths = [rel for i, rel in captured_files(repo) if i == sid]
+    data = read_bytes(os.path.join(repo, paths[0])) if paths else None
+    if data is None:
+        raise Refuse("source_not_here", "the captured file of " + sid + " is not here", sid,
+                     make_finding(irel, sid, "source_not_here", "the captured file of this source is not in the repo"))
+    if a < 1 or a > b or b > count_lines(data):
+        raise Refuse("range_past_end", "the cited range of " + sid + " does not fit its file", sid,
+                     make_finding(paths[0], sid, "range_past_end", "the cited line range is empty, reversed or past the end"))
+    return src[sid]
+
+
+def session_cite(repo, cfg, src, cite, who):
+    """The owner signs and decides with a cite to the owner's own session; anyone else needs a transcript."""
+    line = resolve_cite(repo, cfg, src, cite)
+    if who is None:
+        m = SESSION_RE.fullmatch(line.get("locator", "")) if isinstance(line.get("locator"), str) else None
+        if line.get("kind") != "session" or not m or m.group(1) != cfg["owner"]:
+            raise Refuse("owner_cite", "this act needs a cite to the owner's own session")
+    elif line.get("kind") != "transcript":
+        raise Refuse("transcript_cite", "this act needs a cite to a transcript")
+    return line
+
+
+def ledger_signoff(repo, cfg, slug, eid, owner, decision, verdict):
+    """One ledger signoff row through the pipeline script; the id it printed."""
+    root = os.path.abspath(repo)
+    script = os.path.join(root, cfg["pipeline_scripts"], "ledger.py")
+    argv = [python3_path(), "-I", script, "--repo", root, "--slug", slug, "signoff", "--element", eid,
+            "--owner", owner, "--decision", decision, "--verdict", verdict]
+    try:
+        proc = subprocess.run(argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, shell=False)
+        bad = proc.returncode != 0
+        why = "the ledger signoff exited %d" % proc.returncode
+    except OSError as e:
+        proc, bad, why = None, True, "the ledger signoff did not start: " + type(e).__name__
+    rid = None
+    if not bad:
+        try:
+            o = json.loads(proc.stdout.decode("utf-8", "replace").strip().split("\n")[-1])
+            rid = o.get("id") if isinstance(o, dict) else None
+        except (ValueError, IndexError):
+            rid = None
+        if not is_int(rid):
+            bad, why = True, "the ledger signoff printed no row id"
+    if bad:
+        raise Refuse("ledger_failed", "%s for element %s" % (why, eid), eid,
+                     make_finding(".truth/ledger.jsonl", eid, "ledger_failed", why))
+    return rid
+
+
+def read_signoffs(repo, slug):
+    """The signoff rows of the ledger file for this slug, in file order. A missing file holds none."""
+    rows = []
+    for ln in read_text(os.path.join(repo, ".truth", "ledger.jsonl")).split("\n"):
+        try:
+            o = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(o, dict) and o.get("op") == "signoff" and o.get("slug", slug) == slug:
+            rows.append(o)
+    return rows
+
+
+def reopen_scan(repo, cfg, slug):
+    """Write one reopened row and one reopen line for each element whose block changed since the latest packet that held
+    it and whose latest verdict is a yes. The ids of the elements it reopened."""
+    packets = read_packets(repo, slug)
+    if not packets:
+        return []
+    blocks = rs_element_blocks(rs_text(repo, design_rel(slug)))
+    log = Log(repo, slug)
+    rows = read_signoffs(repo, slug) if cfg["ledger"] else None
+    done = []
+    for eid, lines in blocks.items():
+        h = rs_block_sha(lines)
+        held = [p for p in packets if packet_entry(p, eid)[0] is not None and not packet_entry(p, eid)[1]]
+        if not held:
+            continue
+        old = packet_entry(held[-1], eid)[0].get("sha256")
+        if old == h:
+            continue
+        verdict = None
+        if rows is not None:
+            mine = [r for r in rows if r.get("element_id") == eid]
+            verdict = mine[-1].get("verdict") if mine else None
+        else:
+            for o in log.objs:
+                if o.get("element") != eid:
+                    continue
+                if o.get("kind") == "reply":
+                    verdict = o.get("verdict")
+                elif o.get("kind") == "reopen":
+                    verdict = "no"
+        if verdict != "yes":
+            continue
+        rid = None
+        if cfg["ledger"]:
+            rid = ledger_signoff(repo, cfg, slug, eid, "reopened", (first_decision(lines) or eid) + ":reopened", "no")
+            rows.append({"op": "signoff", "id": rid, "element_id": eid, "owner": "reopened", "verdict": "no"})
+        log.add({"kind": "reopen", "element": eid, "old_hash": old, "new_hash": h, "ledger_row": rid})
+        commit_writes(repo, {log.rel: log.data()})
+        done.append(eid)
+    return done
+
+
+def last_decision_line(log, eid):
+    found = None
+    for i, o in enumerate(log.objs):
+        if o.get("kind") == "decision" and o.get("element") == eid:
+            found = (i, o)
+    return found
+
+
+def no_indexes(log, eid):
+    return [i for i, o in enumerate(log.objs) if o.get("kind") == "reply" and o.get("element") == eid and o.get("verdict") == "no"]
+
+
+def decision_gate(cfg, log, eid, h):
+    """A (code, detail) when release must not take this element yet, else None."""
+    nos = no_indexes(log, eid)
+    if len(nos) >= cfg["max_no"]:
+        if not any(i > nos[-1] and o.get("kind") == "decision" and o.get("element") == eid for i, o in enumerate(log.objs)):
+            return ("decision_needed", "%d no replies stand on %s and no decision follows the latest; run decide" % (len(nos), eid))
+    last = last_decision_line(log, eid)
+    if last is not None and last[1].get("act") == "revise" and last[1].get("sha256") == h:
+        return ("revise_unchanged", "%s was decided as revise and its block is the same; edit it first" % eid)
+    return None
+
+
+def reply_decision(blocks, packets, log, o):
+    """The decision id a ledger row of this reply carries, or None when nothing names one."""
+    eid = o.get("element")
+    for p in packets:
+        if p["id"] == o.get("packet"):
+            e, wd = packet_entry(p, eid)
+            if e is not None and wd and isinstance(e.get("decision"), str):
+                return e["decision"] + ":withdrawn"
+    if eid in blocks:
+        return first_decision(blocks[eid])
+    last = last_decision_line(log, eid)
+    return last[1].get("decision") if last is not None and isinstance(last[1].get("decision"), str) else None
+
+
+def settle_rows(repo, cfg, slug, log, packets, blocks, signers):
+    """With a ledger: the rows every log line is due, in the order of the spec. First each no without a row, in log order;
+    then, for each element whose required handles all hold a yes on the packet that holds the element at its hash, one
+    yes row for each handle whose latest reply has none, in handle order. The ids it wrote."""
+    written = []
+    if not cfg["ledger"]:
+        return written
+    for i, o in enumerate(list(log.objs)):
+        if o.get("kind") == "reply" and o.get("verdict") == "no" and log.row_of(i) is None:
+            dec = reply_decision(blocks, packets, log, o)
+            if dec is None:
+                continue
+            rid = ledger_signoff(repo, cfg, slug, o["element"], o["handle"], dec, "no")
+            log.land(i, rid)
+            written.append(rid)
+    seen = []
+    for o in log.objs:
+        if o.get("kind") == "reply" and o.get("element") not in seen:
+            seen.append(o.get("element"))
+    for eid in seen:
+        if eid in blocks:
+            holder = latest_holder(packets, eid, rs_block_sha(blocks[eid]))
+            required = signers.get(eid, [])
+            dec = first_decision(blocks[eid])
+            pid = holder["id"] if holder is not None else None
+        else:
+            holder, required, dec = None, [], None
+            for p in packets:
+                e, wd = packet_entry(p, eid)
+                if e is not None and wd and isinstance(e.get("decision"), str):
+                    holder, required, dec = p, [x for x in e.get("signers", []) if isinstance(x, str)], e["decision"] + ":withdrawn"
+            pid = holder["id"] if holder is not None else None
+        if holder is None or not required or dec is None:
+            continue
+        latest = {}
+        for i, o in enumerate(log.objs):
+            if o.get("kind") == "reply" and o.get("element") == eid and o.get("packet") == pid:
+                latest[o.get("handle")] = i
+        if not all(h in latest and log.objs[latest[h]].get("verdict") == "yes" for h in required):
+            continue
+        for h in sorted(required):
+            if log.row_of(latest[h]) is None:
+                rid = ledger_signoff(repo, cfg, slug, eid, h, dec, "yes")
+                log.land(latest[h], rid)
+                written.append(rid)
+    return written
+
+
+def target_of(blocks, signers, packet, eid):
+    """{hash, signers, decision, withdrawn} of one element in one packet for a reply, or a refusal that names the element."""
+    entry, wd = packet_entry(packet, eid)
+    if entry is None:
+        raise Refuse("element_not_in_packet", "packet %s holds no element %s" % (packet["id"], eid), eid,
+                     make_finding(packet["rel"], eid, "element_not_in_packet", "the packet holds no such element"))
+    if wd:
+        who = [x for x in entry.get("signers", []) if isinstance(x, str)]
+        dec = entry.get("decision") if isinstance(entry.get("decision"), str) else None
+        return {"hash": entry.get("sha256"), "signers": who, "decision": dec, "withdrawn": True}
+    if eid not in blocks or rs_block_sha(blocks[eid]) != entry.get("sha256"):
+        raise Refuse("element_changed", "element %s changed since packet %s" % (eid, packet["id"]), eid,
+                     make_finding(packet["rel"], eid, "element_changed", "the block hash is not the packet's hash"))
+    return {"hash": entry.get("sha256"), "signers": signers.get(eid, []), "decision": first_decision(blocks[eid]),
+            "withdrawn": False}
+
+
+def do_record(ctx, flags):
+    repo, cfg, slug = ctx.repo, ctx.cfg, ctx.slug
+    pid, eid, handle, verdict = flags["--packet"], flags["--element"], flags["--handle"], flags["--verdict"]
+    packets = read_packets(repo, slug)
+    if not packets:
+        raise Usage("no stakeholder review packet exists yet: run release first")
+    packet = None
+    for p in packets:
+        if p["id"] == pid:
+            packet = p
+    if packet is None:
+        raise Refuse("unknown_packet", "no packet " + pid, pid)
+    blocks = rs_element_blocks(rs_text(repo, design_rel(slug)))
+    signers = required_signers(cfg, blocks)
+    if handle not in [cfg["owner"]] + [s["handle"] for s in cfg["stakeholders"]]:
+        raise Refuse("unknown_handle", "no such handle " + handle, handle)
+    tgt = target_of(blocks, signers, packet, eid)
+    if handle not in tgt["signers"]:
+        raise Refuse("not_a_signer", "%s is not a required signer of %s" % (handle, eid), eid)
+    src = source_map(repo, cfg)
+    session_cite(repo, cfg, src, flags["--cite"], None if handle == cfg["owner"] else handle)
+    given = flags.get("--decision")
+    if given is not None:
+        if given.startswith("DEMO-"):
+            raise Refuse("demo_decision", "a decision id that starts DEMO- is refused", eid)
+        if given != tgt["decision"]:
+            raise Refuse("decision_mismatch", "the decision id of %s is %s" % (eid, tgt["decision"]), eid)
+    if tgt["decision"] is None:
+        raise Refuse("no_decision", "the Cites line of %s holds no decision id" % eid, eid)
+    log = Log(repo, slug)
+    last = None
+    for o in log.objs:
+        if o.get("kind") == "reply" and o.get("packet") == pid and o.get("element") == eid and o.get("handle") == handle:
+            last = o
+    if last is None or last.get("verdict") != verdict or last.get("cite") != flags["--cite"]:
+        log.add({"kind": "reply", "packet": pid, "element": eid, "handle": handle, "verdict": verdict,
+                 "cite": flags["--cite"], "ledger_row": None})
+    try:
+        rows = settle_rows(repo, cfg, slug, log, packets, blocks, signers)
+    except Refuse:
+        if log.dirty:
+            commit_writes(repo, {log.rel: log.data()})
+        raise
+    if log.dirty:
+        ctx.writes[log.rel] = log.data()
+    ans = {"ok": True, "exit": 0, "id": pid, "packet": pid, "element": eid, "handle": handle, "verdict": verdict,
+           "ledger_rows": rows}
+    nos = [o for o in log.objs if o.get("kind") == "reply" and o.get("element") == eid and o.get("verdict") == "no"]
+    if verdict == "no" and len(nos) >= cfg["max_no"]:  # each `no` Answer from the max_no-th on (§0.6)
+        ans["owner_decision"] = {"element": eid, "count": len(nos), "choices": list(ACTS),
+                                 "cites": [o.get("cite") for o in nos],
+                                 "detail": "%d no replies stand on %s; run decide with revise, defend or withdraw" % (len(nos), eid)}
+    return ans
+
+
+def do_decide(ctx, flags):
+    repo, cfg, slug = ctx.repo, ctx.cfg, ctx.slug
+    eid, act = flags["--element"], flags["--act"]
+    blocks = rs_element_blocks(rs_text(repo, design_rel(slug)))
+    packets = read_packets(repo, slug)
+    held = [p for p in packets if packet_entry(p, eid)[0] is not None]
+    if eid not in blocks and not held:
+        raise Refuse("unknown_element", "no element " + eid + " in the design doc or in a packet", eid)
+    reason, cite = flags.get("--reason-text"), flags.get("--cite")
+    if reason is not None and (reason == "" or cite is None):
+        raise Refuse("reason_missing", "a reason text needs a cite to the owner's session and some words")
+    check_text(reason)
+    if cite is not None:
+        session_cite(repo, cfg, source_map(repo, cfg), cite, None)
+    if eid in blocks:
+        h, dec = rs_block_sha(blocks[eid]), first_decision(blocks[eid])
+    else:
+        h, dec = packet_entry(held[-1], eid)[0].get("sha256"), None
+    log = Log(repo, slug)
+    if dec is None:
+        prior = last_decision_line(log, eid)
+        dec = prior[1].get("decision") if prior is not None and isinstance(prior[1].get("decision"), str) else None
+    ref = add_reason(repo, slug, ctx.writes, reason) if reason is not None else None
+    log.add({"kind": "decision", "element": eid, "act": act, "reason": ref, "cite": cite, "decision": dec, "sha256": h})
+    ctx.writes[log.rel] = log.data()
+    return {"ok": True, "exit": 0, "id": eid, "element": eid, "act": act}
+
+
+def do_withdraw(ctx, flags):
+    """`withdraw --element E` records the same decision line as `decide --element E --act withdraw` (R-DDS-40)."""
+    return do_decide(ctx, dict(flags, **{"--act": "withdraw"}))
+
+
+def do_reopen_scan(ctx, flags):
+    return {"ok": True, "exit": 0, "reopened": list(ctx.reopened)}
+
+
 # ---------------------------------------------------------------- release
 def do_release(ctx, flags):
     repo, cfg, slug = ctx.repo, ctx.cfg, ctx.slug
@@ -1135,6 +1626,11 @@ def do_release(ctx, flags):
         if not who:
             findings.append(make_finding(drel, eid, "no_required_signer",
                                          "no Confirms handle and no stakeholder whose signs holds all or this element"))
+    log = Log(repo, slug)
+    for eid, lines in blocks.items():
+        gate = decision_gate(cfg, log, eid, rs_block_sha(lines))
+        if gate is not None:
+            findings.append(make_finding(log.rel, eid, gate[0], gate[1]))
     conflicts = read_conflicts(repo, slug)
     have_file = set(h for who in signers.values() for h in who)  # the owner too, when the owner is a required signer (§0.6)
     known = set(s["handle"] for s in cfg["stakeholders"])
@@ -1169,11 +1665,28 @@ def do_release(ctx, flags):
     for eid, lines in blocks.items():
         entries.append({"id": eid, "sha256": rs_block_sha(lines), "signers": signers[eid]})
         cited.update(RS_SOURCE_TOKEN_RE.findall("\n".join(lines)))
+    withdrawals = []
+    earlier = read_packets(repo, slug)
+    decided = {}
+    for o in log.objs:
+        if o.get("kind") == "decision" and isinstance(o.get("element"), str):
+            decided[o["element"]] = o
+    for eid, o in decided.items():
+        if o.get("act") != "withdraw" or eid in blocks:
+            continue
+        if any(packet_entry(p, eid)[1] for p in earlier):
+            continue
+        carried = [packet_entry(p, eid)[0] for p in earlier if packet_entry(p, eid)[0] is not None]
+        if not carried:
+            continue
+        item = {"id": eid, "sha256": carried[-1].get("sha256"), "signers": list(carried[-1].get("signers") or []),
+                "withdraw": True, "decision": o.get("decision")}
+        withdrawals.append(item)
     packet = {"schema": PACKET_SCHEMA, "id": pid, "slug": slug, "round": mark["round"], "elements": entries,
               "docs": docs,
               "page": {"path": cfg["page"].replace("\\", "/"), "sha256": sha_bytes(pb)} if pb is not None else None,
               "sources": sorted(cited), "page_linted": lint is not None, "scanned": counts["scanned"],
-              "skipped": counts["skipped"], "withdrawals": []}
+              "skipped": counts["skipped"], "withdrawals": withdrawals}
     people, decisions = read_people(repo, cfg, slug), read_decisions(repo, slug)
     order = list(blocks)
     writes = {}
@@ -1194,7 +1707,29 @@ def do_release(ctx, flags):
 
 
 # ---------------------------------------------------------------- main
-HANDLERS = {("release",): do_release}
+HANDLERS = {("release",): do_release, ("record",): do_record, ("decide",): do_decide,
+            ("withdraw",): do_withdraw, ("reopen-scan",): do_reopen_scan}
+# the commands that rest on a released packet (the spec's step gates, R-DDS-02)
+PACKET_STEP = {("record",), ("decide",), ("withdraw",), ("reopen-scan",)}
+
+
+def check_args(cmd, flags):
+    """The values that must come from a short list; anything else is a usage refusal before any file moves."""
+    if cmd == ("record",):
+        if flags["--verdict"] not in VERDICTS:
+            raise Usage("--verdict reads yes or no")
+        if not HANDLE_RE.fullmatch(flags["--handle"]):
+            raise Usage("--handle is not a valid handle")
+        if not ELEMENT_RE.fullmatch(flags["--element"]):
+            raise Usage("--element is not an element id")
+    elif cmd == ("decide",):
+        if flags["--act"] not in ACTS:
+            raise Usage("--act reads revise, defend or withdraw")
+        if not ELEMENT_RE.fullmatch(flags["--element"]):
+            raise Usage("--element is not an element id")
+    elif cmd == ("withdraw",):
+        if not ELEMENT_RE.fullmatch(flags["--element"]):
+            raise Usage("--element is not an element id")
 
 
 def main(argv):
@@ -1206,8 +1741,12 @@ def main(argv):
         cfg = load_config(repo)
     except Usage as e:
         raise Usage("design-docs.toml: " + one_line(e))
+    check_args(cmd, flags)
+    if cmd in PACKET_STEP and not read_packets(repo, flags["--slug"]):
+        raise Usage("stakeholder review: no released packet exists yet; run release first")
     ctx = Ctx(repo, cfg, flags["--slug"])
     try:
+        ctx.reopened = reopen_scan(repo, cfg, flags["--slug"])
         ans = HANDLERS[cmd](ctx, flags)
     except Refuse as r:
         fl = r.finding

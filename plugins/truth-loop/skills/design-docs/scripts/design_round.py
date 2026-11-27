@@ -1241,10 +1241,67 @@ def part_heading(k, text):
     return "(%d) %s" % (k, text)
 
 
+REVIEW_PACKET_RE = re.compile(r"(.+)-p(\d{2,})\.json")
+
+
+def returned_elements(repo, slug):
+    """[(element, [cite, ...])] of each element a stakeholder sent back (R-DDS-38): its latest reply or reopen line in the
+    review log is a `no` reply, on the latest packet that holds it; the cites are those of every handle whose latest
+    reply on that packet is a `no`. A log or packet that does not parse names nothing."""
+    latest = {}
+    for rel in direct_files(repo, "docs/design/review", ".json"):
+        m = REVIEW_PACKET_RE.fullmatch(rel.rsplit("/", 1)[1])
+        if not m or m.group(1) != slug:
+            continue
+        raw = read_bytes(os.path.join(repo, rel))
+        try:
+            obj = json.loads(raw.decode("utf-8")) if raw is not None else None
+        except (ValueError, UnicodeDecodeError):
+            continue
+        if not isinstance(obj, dict) or not isinstance(obj.get("elements"), list):
+            continue
+        pid = obj.get("id") if isinstance(obj.get("id"), str) else "P-%s-%02d" % (slug, int(m.group(2)))
+        for e in obj["elements"]:
+            if isinstance(e, dict) and isinstance(e.get("id"), str):
+                if e["id"] not in latest or latest[e["id"]][0] < int(m.group(2)):
+                    latest[e["id"]] = (int(m.group(2)), pid)
+    try:
+        lines = parse_jsonl(read_text(os.path.join(repo, "docs/design/review/%s-reviews.jsonl" % slug)), "review log")
+    except Usage:
+        return []
+    last, order = {}, []
+    for o in lines:
+        eid = o.get("element")
+        if not isinstance(eid, str) or o.get("kind") not in ("reply", "reopen"):
+            continue
+        if eid not in order:
+            order.append(eid)
+        last[eid] = o
+    out = []
+    for eid in order:
+        o = last[eid]
+        if o.get("kind") != "reply" or o.get("verdict") != "no":
+            continue
+        pid = o.get("packet")
+        if eid in latest and latest[eid][1] != pid:
+            continue
+        per = {}
+        for x in lines:
+            if x.get("kind") == "reply" and x.get("element") == eid and x.get("packet") == pid:
+                per[x.get("handle")] = x
+        cites = [x.get("cite") for _h, x in sorted(per.items(), key=lambda kv: str(kv[0]))
+                 if x.get("verdict") == "no" and isinstance(x.get("cite"), str)]
+        out.append((eid, cites))
+    return out
+
+
 def build_page(cfg, slug, n, snap, prev, changes, repo):
-    """The five-part page of one round, as text. Every line stays terse so a line names its id and one state."""
+    """The five-part page of one round, as text. Every line stays terse so a line names its id and one state.
+    An element a stakeholder sent back with a `no` comes first, with its pinned reply cites (R-DDS-38)."""
     lines = ["# Round %d" % n, ""]
     lines.append(part_heading(1, "Change table, with each cause"))
+    for eid, cites in returned_elements(repo, slug):
+        lines.append("- %s returned no %s" % (eid, " ".join(cites) if cites else "NONE"))
     if changes:
         for c in changes:
             cause = " ".join(c["cause"]) if c["cause"] else "NONE"
