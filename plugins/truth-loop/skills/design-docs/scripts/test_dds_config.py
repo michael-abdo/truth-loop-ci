@@ -690,6 +690,9 @@ class Chain:
         r("CO", "decision", "add", "--area", "X", "--title", "t", "--intent", "every " + phrase("intent"),
           "--concern", "CON-ann-01", "--concern", "CON-bob-01")
         r("CO", "decision", "confirm", "--id", "D-X-01", "--cite", "S-01#L5-6")
+        if self.variant in ("dt0", "dtoff", "dt1"):
+            # the dimension gate: trigger 0 or "off" needs a valid waiver, and trigger 1 is on at two concerns
+            r("CO", "dim", "waive", "--reason-text", phrase("waive-dt"), "--cite", "S-01#L7-8")
         r("DC", "--only", "sources")
         r("DC", "--only", "register")
 
@@ -1300,8 +1303,8 @@ BAD05 = {
     "05g": [("config file absent", ap_absent),
             ("config is invalid TOML", ap_text("schema = \n"))],
 }
-ACCEPT05 = [("dim_trigger = 0", "dt0", "g2a"), ('dim_trigger = "off"', "dtoff", "g2a"),
-            ("dim_trigger = 1", "dt1", "g2a"), ("max_rounds = 1", "mr1", "g5"),
+ACCEPT05 = [("dim_trigger = 0", "dt0", "g5"), ('dim_trigger = "off"', "dtoff", "g5"),
+            ("dim_trigger = 1", "dt1", "g5"), ("max_rounds = 1", "mr1", "g5"),
             ("max_no = 1", "mn1", "g5"), ("leak_words = 6", "lw6", "g5")]
 
 
@@ -1399,7 +1402,7 @@ class Logged:
 
 
 def test_05h_boundary_values_accepted():
-    """@claim C-DDS-05  row 05h: boundary values load (exit 0, one JSON line, ok true); schema plus [owner] runs SP next-id and DC --only sources with exit 0 and ok true."""
+    """@claim C-DDS-05  row 05h: boundary values load (exit 0, one JSON line, ok true) through the whole chain to g5, so all five scripts (SP, CO, DC, RO, RV) read dim_trigger 0, "off" and 1; schema plus [owner] runs SP next-id and DC --only sources with exit 0 and ok true."""
     faults = []
     for label, var, state in ACCEPT05:
         ch = chain(var)
@@ -2298,6 +2301,10 @@ def test_10_known_bad_fixture_reads_red_and_green_where_it_must():
 # Row 06d: the sha256 of skills/pipeline/scripts/pipeline_config.py as it stood at the base commit e4fb4bf (the blob of the last commit that touched it,
 # 736a814, is the same bytes).  A constant, never HEAD, so a build that edits and commits the file cannot move the baseline.
 PC_BASE_SHA256 = "ed84a37e45616b5fdc9557c41e85f29cc6cbf42ac86ef211cf533e1b0c3791b6"
+# The dds build itself never edits the file.  truth-loop/v2 commit fba860c (2026-11-21, infra-codebase config-adapter) did, so a tree that holds the
+# dds build merged into v2 carries that blob.  Exactly these two blobs pass, each named by its commit; any third blob stays red.
+PC_V2_SHA256 = "e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21"
+PC_KNOWN_SHA256 = (PC_BASE_SHA256, PC_V2_SHA256)
 
 
 # ---- row 06c runs last: the hash was fixed at import, before any skill call of this file
@@ -2319,8 +2326,8 @@ def test_06d_pipeline_config_py_keeps_the_bytes_of_the_base_commit():
     commit's blob (a committed edit changes the working file, so it reads as a mismatch here though it would pass the HEAD comparison of 06c)."""
     faults = []
     now = sha(PIPE / "pipeline_config.py")
-    if now != PC_BASE_SHA256:
-        faults.append("pipeline_config.py has sha256 %s, the base commit's blob has %s" % (now, PC_BASE_SHA256))
-    if PC_DISK0 != PC_BASE_SHA256:
+    if now not in PC_KNOWN_SHA256:
+        faults.append("pipeline_config.py has sha256 %s, the base commit's blob has %s (or truth-loop/v2 fba860c's blob %s)" % (now, PC_BASE_SHA256, PC_V2_SHA256))
+    if PC_DISK0 not in PC_KNOWN_SHA256:
         faults.append("pipeline_config.py already differed from the base blob before this file ran a call")
     fail_if(faults, "06d")
