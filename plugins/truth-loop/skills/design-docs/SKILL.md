@@ -29,7 +29,7 @@ Close the step with `design_check.py --only register`: every concern rolled up o
 
 ## 3. Revision rounds
 
-Draft the design in the docs, then test it by asking questions of it. Open a round with `design_round.py start`, with one cause for any change since the last round. Put each question to the draft and record the reply with `design_round.py answer`. Record each grader run with `design_round.py call`, grade each reply with `design_round.py grade`, and ask whether the loop may stop with `design_round.py stop-check`. Keep the picture of the design current with `design_round.py page`.
+Draft the design in the docs, then test it by asking questions of it. Open a round with `design_round.py start`, with one cause for any change since the last round. Open each question with `design_round.py question add --round N --kind restate|predict|break --text T` and exactly one of `--element E`, `--picture ID` or `--conflict CFL-NN`; it prints the question id. Put the question to the draft and record the reply with `design_round.py answer --round N --question Q --kind answer|redirect --text T`, where `Q` holds the id that `question add` printed. Record each grader run with `design_round.py call`, grade each reply with `design_round.py grade`, and ask whether the loop may stop with `design_round.py stop-check`. Keep the picture of the design current with `design_round.py page`.
 Close the step with `design_check.py --only rounds`: the latest round file passes the rounds group.
 
 ## 4. Ready
