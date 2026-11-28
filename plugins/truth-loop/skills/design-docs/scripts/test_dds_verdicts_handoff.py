@@ -71,8 +71,9 @@ END = b"<!-- build-dashboard:data:end -->"
 RNG = random.SystemRandom()
 PAGE_REL = "docs/design/build-dashboard.html"
 DASH_SPY = """import json, os, sys
-LOG = %r
-SETTINGS = %r
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LOG = os.path.join(ROOT, "logs", "dashboard.log")
+SETTINGS = os.path.join(ROOT, "logs", "dashboard.settings.json")
 argv = sys.argv[1:]
 with open(LOG, "a") as f:
     f.write(json.dumps({"argv": argv, "cwd": os.getcwd(), "isolated": sys.flags.isolated}) + "\\n")
@@ -746,13 +747,16 @@ class World:
         """Put a spy at R/pipe/<name>.py that logs one JSON line per call, then runs the real script."""
         real = PIPE_SRC / (name + ".py")
         log = self.logs / (name + ".log")
+        # LOG comes from the spy's own location (<root>/r/pipe/<name>.py -> <root>/logs/<name>.log) at run time, so
+        # the repo bytes never name the temp folder and the stage cache can keep spy-world stages; REAL lies outside it.
         src = (
             "import json, os, subprocess, sys\n"
-            "LOG = %r\nREAL = %r\n"
+            "ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))\n"
+            "LOG = os.path.join(ROOT, 'logs', %r)\nREAL = %r\n"
             "with open(LOG, 'a') as f:\n"
             "    f.write(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(), 'isolated': sys.flags.isolated}) + '\\n')\n"
             "sys.exit(subprocess.run([sys.executable, '-I', REAL] + sys.argv[1:]).returncode)\n"
-        ) % (str(log), str(real))
+        ) % (name + ".log", str(real))
         (self.repo / "pipe").mkdir(exist_ok=True)
         (self.repo / "pipe" / (name + ".py")).write_text(src)
         return log
@@ -869,10 +873,10 @@ class World:
 
     def dash_spy(self):
         """The dashboard spy of the claims doc (section 0.3) at R/pipe/dashboard.py; its exit codes come from a settings file outside R."""
-        log, cfg = self.logs / "dashboard.log", self.logs / "dashboard.settings.json"
+        cfg = self.logs / "dashboard.settings.json"
         cfg.write_text("{}")
         (self.repo / "pipe").mkdir(exist_ok=True)
-        (self.repo / "pipe" / "dashboard.py").write_text(DASH_SPY % (str(log), str(cfg)))
+        (self.repo / "pipe" / "dashboard.py").write_text(DASH_SPY)
 
     def dash_set(self, mode, code, faults=None):
         cfg = self.logs / "dashboard.settings.json"
