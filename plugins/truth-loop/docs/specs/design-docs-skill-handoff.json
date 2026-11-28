@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "334dc62854f7b4fa9f945fd7585ef87a41a170b274478107df1b085c17b0cde0"
+      "sha256": "a9dabd72fd18f904a1fca35f810b22796024b8ff23565cb23d02410c6a6dd49a"
     }
   ],
   "test_ids": [
