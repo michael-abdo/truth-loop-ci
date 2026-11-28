@@ -100,7 +100,7 @@ PINS = {
     "spec_check.py": "4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c",
     "dashboard_match.py": "16924d1593df49b4ac4fe3ba129f837dc76ffb7edf738bb8fd24ccd5c21b0396",
     "pin_pull.py": "d6149190915882e79c36c1dbcc676298bff738a2bccfa5d5d94115c4ddcd8a2f",
-    "agnostic_check.py": "eac362661a05d2c9ad0c0de48061d79fab418e99a48ea538ae6e630578a58835",
+    "agnostic_check.py": "2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b9c8e54d",
 }
 
 A, B = "acme-a", "acme-b"  # the two slugs of every scenario (invented names)
