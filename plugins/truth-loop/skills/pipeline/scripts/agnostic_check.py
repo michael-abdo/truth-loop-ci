@@ -45,6 +45,77 @@ def pattern(entries: list[str]) -> re.Pattern:
     return re.compile("|".join(parts), re.IGNORECASE)
 
 
+class Prefilter:
+    """Cheap file-level screen: `may_match(data)` False means no line of the file can hit.
+
+    It only skips files. A file it keeps goes through the regex line by line, so the regex stays the sole
+    judge of a hit. The screen may keep files the regex later clears (it ignores the word-boundary
+    lookarounds); it must never drop a file the regex would hit.
+
+    How: the regex runs IGNORECASE with Unicode rules, so a deny char also matches other code points
+    (for example some ASCII letters match a few non-ASCII chars). Those classes get enumerated from `re`
+    itself, over every code point, never guessed. Text bytes and deny entries both map to one canonical
+    char per class (ASCII via a 256-byte table, non-ASCII via UTF-8 byte-sequence replace), then each
+    entry becomes a plain bytes substring test. Entries hold no \\n or \\r, so a match never spans a
+    line break, so a file-level test on the raw bytes (no newline translation) gives the same answer.
+    Any case where the mapping would not hold exactly makes `build` return None: no screen, full scan.
+    """
+
+    def __init__(self, table: bytes, repl: list, needles: list):
+        self.table = table
+        self.repl = repl
+        self.needles = needles
+
+    @classmethod
+    def build(cls, entries: list[str]):
+        chars = sorted(set("".join(entries)))
+        if not chars or "�" in chars:  # invalid bytes decode to U+FFFD, bytes cannot mirror that
+            return None
+        if any(0xD800 <= ord(c) <= 0xDFFF for c in chars):
+            return None
+        universe = "".join(chr(i) for i in range(0x110000) if not 0xD800 <= i <= 0xDFFF)
+        anyc = re.compile("|".join(re.escape(c) for c in chars), re.IGNORECASE)
+        cand = anyc.findall(universe)
+        members: dict[str, frozenset] = {}
+        for c in chars:
+            one = re.compile(re.escape(c), re.IGNORECASE)
+            members[c] = frozenset(u for u in cand if one.fullmatch(u)) | {c}
+        classes = set(members.values())
+        seen: set = set()
+        for m in classes:  # classes must partition: equal or disjoint, else the canon map would lie
+            if seen & m:
+                return None
+            seen |= m
+        cmap: dict[str, str] = {}
+        for m in classes:
+            canon = chr(min(ord(u) for u in m))
+            for u in m:
+                cmap[u] = canon
+        table = bytearray(range(256))
+        repl = []
+        for u, canon in cmap.items():
+            if ord(u) < 128:
+                if ord(canon) >= 128:
+                    return None
+                table[ord(u)] = ord(canon)
+            elif u != canon:
+                repl.append((u.encode("utf-8"), canon.encode("utf-8")))
+        needles = sorted({"".join(cmap[ch] for ch in e).encode("utf-8") for e in entries}, key=len)
+        return cls(bytes(table), repl, needles)
+
+    def may_match(self, data: bytes) -> bool:
+        ascii_only = data.isascii()
+        d = data.translate(self.table)
+        if not ascii_only:
+            for a, b in self.repl:
+                if a in d:
+                    d = d.replace(a, b)
+        for n in self.needles:
+            if n in d:
+                return True
+        return False
+
+
 def is_binary(path: str) -> bool:
     with open(path, "rb") as f:
         return b"\0" in f.read(8192)
@@ -86,7 +157,12 @@ def run(root: str, deny: str) -> dict:
     lowered = {e.lower(): e for e in entries}
     hits = []
     seen = set()
+    pf = Prefilter.build(entries)
     for p in files:
+        if pf is not None:
+            with open(p, "rb") as fb:
+                if not pf.may_match(fb.read()):
+                    continue  # no entry can match anywhere in this file
         rel = os.path.relpath(p, root_r)
         with open(p, encoding="utf-8", errors="replace") as f:
             for n, line in enumerate(f, 1):
