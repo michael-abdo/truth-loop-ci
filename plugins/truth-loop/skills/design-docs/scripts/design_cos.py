@@ -22,8 +22,6 @@ Every check runs before the first byte is written; the writes then go out togeth
 into the ignored reasons file; every committed file holds a reference (hash and location) to it.
 The script never writes a layer-4 or layer-5 label, a pass/fail label or a test label or key.
 """
-import datetime
-import hashlib
 import json
 import os
 import re
@@ -291,6 +289,7 @@ def load_config(repo):
 
 # ---------------------------------------------------------------- reading files
 def sha_bytes(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -932,6 +931,7 @@ def do_decision_add(ctx, flags):
 
 
 def do_decision_confirm(ctx, flags):
+    import datetime
     ident = flags["--id"]
     if not DEC_RE.fullmatch(ident):
         raise Refuse("bad_id", "a decision id reads D-AREA-NN", ident)
