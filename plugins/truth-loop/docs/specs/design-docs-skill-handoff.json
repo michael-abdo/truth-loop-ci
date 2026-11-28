@@ -11,7 +11,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py",
-      "sha256": "bc66187848face16a8806257d5a2ef16defdb28fee2d508fc002461d999a3dc3"
+      "sha256": "c3bc87ddbe0cda8ae135f6e1f4999b976142429765a574db631a2e5e6f9a4b55"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
