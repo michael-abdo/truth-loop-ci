@@ -1243,6 +1243,18 @@ def test_c_dds_52j_record_writes_the_missing_row_first(world):
     assert named, "52j: no LOG line naming E-X-01 holds ledger_row %r; LOG: %r" % (rows[0]["id"], w.log_lines())
 
 
+def test_c_dds_10d_an_identical_no_repeated_after_the_switch_adds_no_second_row(world):
+    """@claim C-DDS-10  row 10d (G5 plain, then L): ann's no lands with ledger_row null; after the switch to L the identical record, ann no on
+    the same cite, appends its reply line and adds no ledger row, so exactly one ann no signoff row stands for the two reply lines."""
+    w = world().build("g5")
+    w.ok(w.rec("ann", "no", "S-02#L5-6"), "10d ann no (no ledger)")
+    assert len(w.replies()) == 1 and w.replies()[0].get("ledger_row") is None, "10d: LOG after the first no %r" % (w.replies(),)
+    w.use_ledger()
+    w.ok(w.rec("ann", "no", "S-02#L5-6"), "10d ann no again, identical, after the switch to L")
+    assert len(w.replies()) == 2, "10d: wanted 2 reply lines, found %r" % (w.replies(),)
+    assert row_pairs(w) == [("ann", "no")], "10d: the identical repeat doubled the ledger row; signoff rows %r (exactly one ann no wanted)" % (row_pairs(w),)
+
+
 def test_c_dds_52k_a_packet_not_released_is_refused(world):
     """@claim C-DDS-52  row 52k: --packet P-acme-02, which is not released (only P-acme-01 exists), gives the refusal triple and no reply line; the twin, ann's yes on P-acme-01, lands."""
     w = world().build("g5")
@@ -1367,6 +1379,32 @@ def test_c_dds_53g_a_repeat_after_a_later_no_writes_a_new_row(world):
     w.ok(w.rec("ann", "yes"), "53g ann yes again")
     new = [(r.get("owner"), r.get("verdict")) for r in w.signoffs()[n:]]
     assert new == [("ann", "yes")], "53g: the repeat after the no wrote %r (one ann yes row expected)" % (new,)
+    check_latest_row(w)
+
+
+def test_c_dds_53h_two_yes_replies_from_one_handle_write_one_row_for_that_handle(world):
+    """@claim C-DDS-53  row 53h (L at G5): ann yes on S-02#L5-6, ann yes on S-02#L9-10 (a second reply, another cite), then bob yes leaves
+    exactly [ann yes, bob yes]: the aggregate writes one row per required handle, never one per row-less yes reply."""
+    w = world().build("g5", ledger=True)
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "53h ann yes cite A")
+    w.ok(w.rec("ann", "yes", "S-02#L9-10"), "53h ann yes cite B")
+    assert w.signoffs() == [], "53h: ann's yes replies alone wrote %r" % (row_pairs(w),)
+    w.ok(w.rec("bob", "yes"), "53h bob yes")
+    assert row_pairs(w) == [("ann", "yes"), ("bob", "yes")], "53h: signoff rows %r (one row per stakeholder wanted: [ann yes, bob yes])" % (row_pairs(w),)
+    check_latest_row(w)
+
+
+def test_c_dds_53i_a_stale_yes_before_a_no_writes_one_row_in_log_order(world):
+    """@claim C-DDS-53  row 53i (L at G5): ann yes on S-02#L5-6, ann no, bob yes, then ann yes on S-02#L9-10 leaves exactly
+    [ann no, ann yes, bob yes] in log order: the first yes is stale behind the no and writes no row of its own."""
+    w = world().build("g5", ledger=True)
+    w.ok(w.rec("ann", "yes", "S-02#L5-6"), "53i ann yes cite A")
+    w.ok(w.rec("ann", "no", "S-02#L5-6"), "53i ann no")
+    assert row_pairs(w) == [("ann", "no")], "53i: after ann's no the rows are %r" % (row_pairs(w),)
+    w.ok(w.rec("bob", "yes"), "53i bob yes")
+    assert row_pairs(w) == [("ann", "no")], "53i: bob's yes alone, with ann's no standing, changed the rows: %r" % (row_pairs(w),)
+    w.ok(w.rec("ann", "yes", "S-02#L9-10"), "53i ann yes cite B")
+    assert row_pairs(w) == [("ann", "no"), ("ann", "yes"), ("bob", "yes")], "53i: signoff rows %r (wanted [ann no, ann yes, bob yes])" % (row_pairs(w),)
     check_latest_row(w)
 
 

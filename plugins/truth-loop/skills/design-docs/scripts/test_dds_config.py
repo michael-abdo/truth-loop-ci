@@ -690,6 +690,9 @@ class Chain:
         r("CO", "decision", "add", "--area", "X", "--title", "t", "--intent", "every " + phrase("intent"),
           "--concern", "CON-ann-01", "--concern", "CON-bob-01")
         r("CO", "decision", "confirm", "--id", "D-X-01", "--cite", "S-01#L5-6")
+        if self.variant in ("dt0", "dtoff", "dt1"):
+            # the dimension gate: trigger 0 or "off" needs a valid waiver, and trigger 1 is on at two concerns
+            r("CO", "dim", "waive", "--reason-text", phrase("waive-dt"), "--cite", "S-01#L7-8")
         r("DC", "--only", "sources")
         r("DC", "--only", "register")
 
@@ -1300,8 +1303,8 @@ BAD05 = {
     "05g": [("config file absent", ap_absent),
             ("config is invalid TOML", ap_text("schema = \n"))],
 }
-ACCEPT05 = [("dim_trigger = 0", "dt0", "g2a"), ('dim_trigger = "off"', "dtoff", "g2a"),
-            ("dim_trigger = 1", "dt1", "g2a"), ("max_rounds = 1", "mr1", "g5"),
+ACCEPT05 = [("dim_trigger = 0", "dt0", "g5"), ('dim_trigger = "off"', "dtoff", "g5"),
+            ("dim_trigger = 1", "dt1", "g5"), ("max_rounds = 1", "mr1", "g5"),
             ("max_no = 1", "mn1", "g5"), ("leak_words = 6", "lw6", "g5")]
 
 
@@ -1399,7 +1402,7 @@ class Logged:
 
 
 def test_05h_boundary_values_accepted():
-    """@claim C-DDS-05  row 05h: boundary values load (exit 0, one JSON line, ok true); schema plus [owner] runs SP next-id and DC --only sources with exit 0 and ok true."""
+    """@claim C-DDS-05  row 05h: boundary values load (exit 0, one JSON line, ok true) through the whole chain to g5, so all five scripts (SP, CO, DC, RO, RV) read dim_trigger 0, "off" and 1; schema plus [owner] runs SP next-id and DC --only sources with exit 0 and ok true."""
     faults = []
     for label, var, state in ACCEPT05:
         ch = chain(var)
