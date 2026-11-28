@@ -330,7 +330,7 @@ class Res:
                 self.ans = v
 
     def brief(self):
-        tail = [os.path.basename(a) if os.path.isabs(a) else a for a in self.argv[2:]]
+        tail = [os.path.basename(a) if os.path.isabs(a) else a for a in self.argv[3:]]
         return "%s -> exit %s\n  stdout: %.400r\n  stderr: %.400r" % (" ".join(tail), self.rc, self.out, self.err)
 
 
@@ -485,14 +485,14 @@ class Lab:
         return p
 
     def _run1(self, key, args, slug, wrap, record=True):
-        argv = [sys.executable, "-I"] + ([str(wrap)] if wrap else []) + [str(self.script(key)), "--repo", str(self.R)]
+        argv = [sys.executable, "-I", "-S"] + ([str(wrap)] if wrap else []) + [str(self.script(key)), "--repo", str(self.R)]
         if key != "SP":
             argv += ["--slug", slug]
         argv += [str(a) for a in args]
         try:
             p = subprocess.run(argv, cwd=str(self.W), env=_child_env(self.W), capture_output=True, timeout=120)
         except subprocess.TimeoutExpired:
-            raise AssertionError("timeout after 120 s: %s" % " ".join(argv[2:]))
+            raise AssertionError("timeout after 120 s: %s" % " ".join(argv[3:]))
         res = Res(argv, p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace"))
         if record:
             self.res.append(res)
@@ -2036,7 +2036,7 @@ def leaked_words(lab, results=None):
             found = [w for w in used if w in low]
             if not found:
                 continue
-            tail = [os.path.basename(a) if os.path.isabs(a) else a for a in r.argv[2:]]
+            tail = [os.path.basename(a) if os.path.isabs(a) else a for a in r.argv[3:]]
             label = " ".join(a for a in tail if not any(w in a.casefold() for w in found))[:90]
             hits += ["%s of `%s` holds the drawn word %s" % (stream, label, w) for w in found]
     return hits
@@ -2046,7 +2046,7 @@ def selftest_leak_finder(base):
     """The finder says yes on a planted word (either stream, any case) and no on a clean output (R6)."""
     ctl = Lab(Path(base) / "ctl")
     w = ctl.nonce.word()
-    argv = [sys.executable, "-I", "x.py"]
+    argv = [sys.executable, "-I", "-S", "x.py"]
     assert not leaked_words(ctl, [Res(argv, 0, '{"ok": true, "exit": 0}\n', "")]), "finder flags a clean output"
     assert leaked_words(ctl, [Res(argv, 0, '{"detail": "%s"}\n' % w.upper(), "")]), "finder misses a word on stdout"
     assert leaked_words(ctl, [Res(argv, 2, "", "bad %s here\n" % w)]), "finder misses a word on stderr"

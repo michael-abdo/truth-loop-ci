@@ -229,7 +229,7 @@ def parse_answer(out):
 
 def run_raw(key, argv):
     w = world()
-    cmd = [sys.executable, "-I", str(HERE / SCRIPT[key]), *argv]
+    cmd = [sys.executable, "-I", "-S", str(HERE / SCRIPT[key]), *argv]
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     _CALLED.add(key)
     try:

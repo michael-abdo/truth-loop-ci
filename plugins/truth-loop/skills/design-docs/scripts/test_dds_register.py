@@ -256,7 +256,7 @@ class Res:
                 self.ans = None
 
     def __str__(self):
-        return "rc=%s args=%s stdout=%r stderr=%r" % (self.rc, self.argv[4:], self.out[:500], self.err[:500])
+        return "rc=%s args=%s stdout=%r stderr=%r" % (self.rc, self.argv[5:], self.out[:500], self.err[:500])
 
 
 def script_env(tz=None):
@@ -269,7 +269,7 @@ def script_env(tz=None):
 
 
 def run_script(script, key, R, args, cwd, tz=None):
-    argv = [sys.executable, "-I", str(script), "--repo", str(R)]
+    argv = [sys.executable, "-I", "-S", str(script), "--repo", str(R)]
     if key != "SP":
         argv += ["--slug", SLUG]
     argv += [str(a) for a in args]
@@ -1045,7 +1045,7 @@ def test_c_dds_26c_ask_draft_opens_no_socket(w):
     log = w.tmp / "audit.log"
     wrapper = w.tmp / "audit_wrapper.py"
     wrapper.write_text(AUDIT_WRAPPER % str(log), encoding="utf-8")
-    argv = [sys.executable, "-I", str(wrapper), str(HERE / SCRIPT_FILES["CO"]), "--repo", str(w.R), "--slug", SLUG,
+    argv = [sys.executable, "-I", "-S", str(wrapper), str(HERE / SCRIPT_FILES["CO"]), "--repo", str(w.R), "--slug", SLUG,
             "ask-draft", "--handle", "ann"]
     cp = subprocess.run(argv, cwd=str(w.cwd), env=script_env(), capture_output=True, text=True, encoding="utf-8",
                         errors="replace", timeout=120)

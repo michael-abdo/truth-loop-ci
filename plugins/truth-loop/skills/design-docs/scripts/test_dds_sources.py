@@ -1086,7 +1086,7 @@ def snapshot_diff(a, b, limit=8):
 def run_script(key, args, work, home, wrapper=None, env_extra=None):
     """One script call as its own process: python3 -I [wrapper] <script> args, cwd outside the repo, no stdin."""
     script = str((HERE / SCRIPT_NAMES[key]).resolve())
-    cmd = [PY, "-I"] + ([str(wrapper)] if wrapper else []) + [script] + [str(a) for a in args]
+    cmd = [PY, "-I", "-S"] + ([str(wrapper)] if wrapper else []) + [script] + [str(a) for a in args]
     t0 = now_local()
     try:
         done = subprocess.run(cmd, cwd=str(work), env=clean_env(home, env_extra), stdin=subprocess.DEVNULL,

@@ -225,7 +225,7 @@ class Out:
 
 def call(which, repo, *args, slug=SLUG, scripts=None, wrapper=None, log=None, timeout=120):
     script = Path(scripts or HERE) / SCRIPT_FILES[which]
-    cmd = [sys.executable, "-I"] + ([str(wrapper)] if wrapper else []) + [str(script), "--repo", str(repo)]
+    cmd = [sys.executable, "-I", "-S"] + ([str(wrapper)] if wrapper else []) + [str(script), "--repo", str(repo)]
     if which != "SP":
         cmd += ["--slug", slug]
     cmd += [str(a) for a in args]
@@ -1481,7 +1481,7 @@ def saved(ch, state, faults):
 def argv_parts(o):
     """(which, slug, args) of a recorded call."""
     a = o.argv
-    which = next(k for k, v in SCRIPT_FILES.items() if a[2].endswith(v) or (len(a) > 3 and a[3].endswith(v)))
+    which = next(k for k, v in SCRIPT_FILES.items() if a[3].endswith(v) or (len(a) > 4 and a[4].endswith(v)))
     i = a.index("--slug") if "--slug" in a else None
     j = a.index("--repo") + 2
     if i is not None:

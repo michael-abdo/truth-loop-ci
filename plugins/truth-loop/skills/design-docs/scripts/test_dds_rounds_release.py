@@ -239,7 +239,7 @@ class Res:
 
 def run(who, repo, *args, slug=SLUG, scripts=None, wrapper=None, timeout=120, cwd=None):
     script = Path(scripts or SCRIPTS) / NAMES[who]
-    argv = [sys.executable, "-I"]
+    argv = [sys.executable, "-I", "-S"]
     if wrapper:
         argv.append(str(wrapper))
     argv += [str(script), "--repo", str(repo)]
