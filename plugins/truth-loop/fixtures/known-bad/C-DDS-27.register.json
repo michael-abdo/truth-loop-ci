@@ -1,0 +1,287 @@
+{
+  "claim": "C-DDS-27",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Concerns: \"What if\", the person's own value, never merged; adversarial ones wait for the owner",
+  "violation_line": "A concern on another handle's or an unknown value, a text not starting `What if `, an uncited concern, two handles' concerns merged, an adversarial concern carrying a person or a value, or one confirmed without the owner's session.",
+  "why": "A concern must belong to a known handle's own value, start with `What if ` (capital W, one space), carry a resolving cite, and stay a separate entry per handle. An adversarial concern carries no person and no value and waits, in a note, for the owner's own session.",
+  "cases": {
+    "27a": {
+      "tests": [
+        "test_c_dds_27a_concern_for_an_unknown_handle_and_value_is_refused"
+      ],
+      "setup": "G2; `--handle zed --value VAL-zed-01`, and `--handle ann --value VAL-ann-09` (a known handle, a value that does not exist). Twin: ann with VAL-ann-01.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for both bad calls; the twin exits 0.",
+      "must_read_red": [
+        "a concern on an unknown handle accepted",
+        "a concern on an unknown value accepted"
+      ]
+    },
+    "27b": {
+      "tests": [
+        "test_c_dds_27b_concern_on_another_handles_value_is_refused"
+      ],
+      "setup": "G2; `--handle ann --value VAL-bob-01`. Twin: `--value VAL-ann-01`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged); the twin exits 0.",
+      "must_read_red": [
+        "a concern on another handle's value accepted"
+      ]
+    },
+    "27c": {
+      "tests": [
+        "test_c_dds_27c_text_must_start_with_what_if_and_a_space"
+      ],
+      "setup": "G2; the texts `Will <nonce> break?`, `what if <nonce>` and `What if<nonce>`; then `What if <nonce>`.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each of the three near misses; the last exits 0.",
+      "must_read_red": [
+        "no prefix rule",
+        "a lower-case `what if` accepted",
+        "`What if` with no space accepted"
+      ]
+    },
+    "27d": {
+      "tests": [
+        "test_c_dds_27d_concern_needs_a_resolving_cite"
+      ],
+      "setup": "G2; `concern add` with no `--cite`, and with `--cite S-99#L1-2`. Twin: a known cite.",
+      "expected": "the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged) for each; the twin exits 0.",
+      "must_read_red": [
+        "an uncited concern accepted",
+        "an unresolvable cite accepted"
+      ]
+    },
+    "27e": {
+      "tests": [
+        "test_c_dds_27e_two_handles_with_one_text_stay_two_concerns"
+      ],
+      "setup": "G1 plus `CO open` and the three values; ann and bob add concerns with one identical text.",
+      "expected": "the printed ids read CON-ann-01 and CON-bob-01, each with its own block and its own cos index line.",
+      "must_read_red": [
+        "two handles' identical concerns merged into one entry"
+      ]
+    },
+    "27f": {
+      "tests": [
+        "test_c_dds_27f_adversarial_concern_has_no_person_and_waits_in_a_note"
+      ],
+      "setup": "G2; `CO concern add --adversarial --text \"What if <nonce>\" --cite S-01#L7-8`; then `DC --only register`.",
+      "expected": "`### CON-ADV-01` with no person and no value (empty or absent lines) and `status: proposed`; the check exits 0 with a note naming CON-ADV-01 and no finding naming it.",
+      "must_read_red": [
+        "an adversarial concern with a person or a value",
+        "no note for the waiting concern",
+        "the waiting concern reported as a finding"
+      ]
+    },
+    "27h": {
+      "tests": [
+        "test_c_dds_27h_an_adversarial_call_never_plants_a_person_or_a_value"
+      ],
+      "setup": "G2; `CO concern add --adversarial` with `--handle ann`, with `--value VAL-ann-01` and with both (each with a `What if <nonce>` text and `--cite S-01#L7-8`).",
+      "expected": "each call gives the refusal triple or the usage triple, or exits 0 with a new `CON-ADV-NN` block whose `person:` and `value:` stay empty; no `CON-ann-NN` block appears.",
+      "must_read_red": [
+        "an adversarial concern accepted with a person or a value flag and carrying them",
+        "an adversarial call that plants a CON-ann-NN block"
+      ]
+    },
+    "27g": {
+      "tests": [
+        "test_c_dds_27g_only_the_owners_session_confirms_an_adversarial_concern"
+      ],
+      "setup": "As 27f; `concern confirm --id CON-ADV-01 --cite S-01#L7-8`, and with `--cite S-05#L1-2` (another handle's session).",
+      "expected": "the owner's session sets `status: confirmed` and the note goes; the other session gives the refusal triple (exit 1, Answer ok false with exit 1, snapshot of the repo unchanged).",
+      "must_read_red": [
+        "an adversarial concern confirmed without the owner's session",
+        "the note staying after the confirm"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "27a",
+        "27b",
+        "27c",
+        "27d",
+        "27e",
+        "27f",
+        "27h",
+        "27g"
+      ]
+    },
+    {
+      "name": "m27_unknown_value_ok",
+      "kind": "violation",
+      "fault": "a concern on an unknown value accepted",
+      "violation_item": "concern on an unknown value",
+      "rows_red": [
+        "27a"
+      ]
+    },
+    {
+      "name": "m27_unknown_handle_ok",
+      "kind": "violation",
+      "fault": "a concern on an unknown handle and value accepted",
+      "violation_item": "concern on an unknown handle",
+      "rows_red": [
+        "27a",
+        "27b"
+      ]
+    },
+    {
+      "name": "m27_other_handles_value_ok",
+      "kind": "violation",
+      "fault": "a concern on another handle's value accepted",
+      "violation_item": "concern on another handle's value",
+      "rows_red": [
+        "27b"
+      ]
+    },
+    {
+      "name": "m27_prefix_case_blind",
+      "kind": "violation",
+      "fault": "a lower-case 'what if' accepted",
+      "violation_item": "text not starting What if",
+      "rows_red": [
+        "27c"
+      ]
+    },
+    {
+      "name": "m27_prefix_no_space",
+      "kind": "violation",
+      "fault": "'What if<text>' with no space accepted",
+      "violation_item": "text not starting What if",
+      "rows_red": [
+        "27c"
+      ]
+    },
+    {
+      "name": "m27_prefix_missing",
+      "kind": "violation",
+      "fault": "no prefix rule",
+      "violation_item": "text not starting What if",
+      "rows_red": [
+        "27c"
+      ]
+    },
+    {
+      "name": "m27_uncited_ok",
+      "kind": "violation",
+      "fault": "an uncited concern accepted",
+      "violation_item": "uncited concern",
+      "rows_red": [
+        "27d"
+      ]
+    },
+    {
+      "name": "m27_merged",
+      "kind": "violation",
+      "fault": "two handles' identical concerns merged",
+      "violation_item": "two handles' concerns merged",
+      "rows_red": [
+        "27e"
+      ]
+    },
+    {
+      "name": "m27_adv_has_person",
+      "kind": "violation",
+      "fault": "an adversarial concern carrying a person and a value",
+      "violation_item": "adversarial concern carrying a person or value",
+      "rows_red": [
+        "27f"
+      ]
+    },
+    {
+      "name": "m27_adv_with_handle_ok",
+      "kind": "violation",
+      "fault": "an adversarial concern with --handle accepted",
+      "violation_item": "adversarial concern carrying a person or value",
+      "rows_red": [
+        "27h"
+      ]
+    },
+    {
+      "name": "m27_adv_confirm_any_cite",
+      "kind": "violation",
+      "fault": "an adversarial concern confirmed without the owner's session",
+      "violation_item": "adversarial confirmed without the owner's session",
+      "rows_red": [
+        "27g"
+      ]
+    },
+    {
+      "name": "m27_adv_note_missing",
+      "kind": "violation",
+      "fault": "no note for an unconfirmed adversarial concern",
+      "violation_item": "adversarial waiting not noted",
+      "rows_red": [
+        "27f",
+        "27g"
+      ]
+    },
+    {
+      "name": "m27_adv_note_as_finding",
+      "kind": "violation",
+      "fault": "the adversarial waiting reported as a finding",
+      "violation_item": "adversarial waiting as a finding",
+      "rows_red": [
+        "27f",
+        "27g"
+      ]
+    },
+    {
+      "name": "m27_adv_as_unplaced",
+      "kind": "violation",
+      "fault": "an adversarial concern read as unplaced",
+      "violation_item": "adversarial concern as unplaced finding",
+      "rows_red": [
+        "27f",
+        "27g"
+      ]
+    },
+    {
+      "name": "o_people_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong people location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "27e",
+        "27f",
+        "27h",
+        "27g"
+      ]
+    },
+    {
+      "name": "o_second_con_id",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong second id",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "27e",
+        "27f",
+        "27h",
+        "27g"
+      ]
+    },
+    {
+      "name": "o_status_label",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong default status",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "27f"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 18,
+    "killed": 18,
+    "survived_beyond_claim": []
+  }
+}

@@ -1,0 +1,444 @@
+{
+ "claim": "C-DDS-60",
+ "lane": "handoff",
+ "lane_group": "verdicts-handoff",
+ "title": "--handoff --check compares entry by entry and writes nothing; a second --handoff changes nothing",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 60a to 60k. DC --handoff --check recomputes the manifest in memory and compares it entry by entry with the file: exit 0 when equal, else exit 1 with doc_changed, element_unknown, element_missing or field_differs naming the doc, the element or that path; it writes nothing; an absent manifest or one whose version is not 1 gives the usage triple; a second --handoff on unchanged inputs exits 0 and leaves the file byte-equal.",
+ "violation": "A check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field; a failing check without its finding or without the name; a check that writes or recomputes the file it compares; an absent or version-2 manifest that exits 0 or 1; a second `--handoff` that changes a byte.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "G7": "G6 plus DC --handoff (the manifest) and DC --handoff --check, both exit 0"
+ },
+ "today": {
+  "rows_with_tests": 12,
+  "tests_red_against_real_scripts": 11,
+  "tests_total": 11,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "60a": {
+   "setup": "G7, nothing changed, `DC --handoff --check` (manifest mtime set three seconds into the past before the call)",
+   "expect": "exit 0; the snapshot unchanged; the manifest's modification time unchanged",
+   "must_read_red": "a check that rewrites the manifest, even with the same bytes",
+   "tests": [
+    "test_c_dds_60a_an_unchanged_g7_checks_clean_and_writes_nothing"
+   ],
+   "killed_by": [
+    "f60_check_writes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60b": {
+   "setup": "one line inserted before the first `####` line of `docs/design/acme-design.md` (a doc line outside every element block); restoring the line is the twin",
+   "expect": "exit 1 with `doc_changed` naming `acme-design.md`; the twin exits 0",
+   "must_read_red": "a changed doc that passes; a finding without the file name",
+   "tests": [
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc"
+   ],
+   "killed_by": [
+    "f60_check_writes",
+    "f60_no_finding",
+    "f60_no_name",
+    "f60_ok_doc"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60c": {
+   "setup": "an item for `E-Z-99` added by hand to the manifest",
+   "expect": "exit 1 with `element_unknown` naming E-Z-99",
+   "must_read_red": "a hand-added element that passes",
+   "tests": [
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown"
+   ],
+   "killed_by": [
+    "f60_check_writes",
+    "f60_no_finding",
+    "f60_no_name",
+    "f60_ok_hand_added"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60d": {
+   "setup": "(Two elements) E-X-02's item deleted from the manifest",
+   "expect": "exit 1 with `element_missing` naming E-X-02",
+   "must_read_red": "a deleted element that passes",
+   "tests": [
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing"
+   ],
+   "killed_by": [
+    "f60_check_writes",
+    "f60_no_finding",
+    "f60_no_name",
+    "f60_ok_deleted"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60e": {
+   "setup": "E-X-01's block hash in the manifest replaced by 64 zeros",
+   "expect": "exit 1 with `field_differs` naming E-X-01",
+   "must_read_red": "a changed field that passes; a finding without the id",
+   "tests": [
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs"
+   ],
+   "killed_by": [
+    "f60_check_writes",
+    "f60_no_finding",
+    "f60_no_name",
+    "f60_ok_field"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60f": {
+   "setup": "the manifest file absent, and again with `\"version\": 2`; the untouched version-1 file is the twin",
+   "expect": "the usage triple each time (exit 2, empty stdout, one stderr line, snapshot unchanged); the twin exits 0",
+   "must_read_red": "exit 1 or 0 for an absent manifest or a version other than 1",
+   "tests": [
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ],
+   "killed_by": [
+    "f60_absent_exit1",
+    "f60_absent_ok",
+    "f60_v2_exit1",
+    "f60_v2_ok"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60g": {
+   "setup": "a second `DC --handoff` on unchanged inputs",
+   "expect": "exit 0 and the manifest's bytes equal what they were",
+   "must_read_red": "a second run that changes a byte",
+   "tests": [
+    "test_c_dds_60g_a_second_handoff_changes_not_one_byte"
+   ],
+   "killed_by": [
+    "f60_second_changes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60h": {
+   "setup": "each failing row in 60b to 60e and 60f, through the `failing_check` helper and the usage triple",
+   "expect": "the snapshot unchanged after the call",
+   "must_read_red": "a check that writes while it fails",
+   "tests": [
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing",
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs",
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ],
+   "killed_by": [
+    "f60_check_writes"
+   ],
+   "note": "no test here: each failing row in 60b to 60e and 60f runs through the failing_check helper and the usage triple, which compare the snapshot before and after",
+   "today": "red against the real scripts"
+  },
+  "60i": {
+   "setup": "layout copy, page flow: G6 with `page=True`, then `DC --handoff`; one space appended after the page's last byte, outside both markers; not [D]",
+   "expect": "exit 1 with `field_differs` naming `docs/design/build-dashboard.html` and the snapshot unchanged; restoring the page is the twin and exits 0",
+   "must_read_red": "exit 0 for a page byte changed outside the markers; a finding that does not name the page path",
+   "tests": [
+    "test_c_dds_60i_a_page_byte_outside_the_markers_is_field_differs"
+   ],
+   "killed_by": [],
+   "today": "red against the real scripts"
+  },
+  "60j": {
+   "setup": "plain G7; one space inserted before the first newline of `docs/design/sources/index.jsonl`; not [D]",
+   "expect": "exit 1 with `field_differs` naming that path and the snapshot unchanged; restoring the bytes is the twin and exits 0",
+   "must_read_red": "exit 0 for a changed source index; a finding that does not name the index path",
+   "tests": [
+    "test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index"
+   ],
+   "killed_by": [],
+   "today": "red against the real scripts"
+  },
+  "60k": {
+   "setup": "G7 with a dimension record (`CO dim require`, `CO dim add`); replace the dimension record's sha256 in the manifest with 64 zeros, `DC --handoff --check`; restore; then replace the record's file path with `<path>.x`, check; restore",
+   "expect": "each edit: exit 1 with `field_differs` naming the dimension record's path; each restore: exit 0",
+   "must_read_red": "a check that ignores the dimension record's sha256 or file",
+   "tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ],
+   "killed_by": [
+    "f60_ok_dim_sha",
+    "f60_ok_dim_file"
+   ],
+   "today": "red against the real scripts"
+  },
+  "60l": {
+   "setup": "plain G7; read the manifest; change each leaf one at a time (bool flipped, number plus one, string plus `x`, null to `x`) except top-level `version`; also add an unknown top-level field by hand; `DC --handoff --check` after each; restore the file between; twin = the untouched file",
+   "expect": "each change: exit 1, Answer ok false with exit 1, one of doc_changed, element_unknown, element_missing, field_differs (field_differs for the unknown top-level field), the repo unchanged; the untouched and the restored file exit 0",
+   "must_read_red": "a check that ignores any one leaf of the manifest, the slug included",
+   "tests": [
+    "test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding"
+   ],
+   "killed_by": [
+    "f60_ok_top"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f60_ok_doc",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed design doc passes the check",
+   "status": "killed",
+   "rows": [
+    "60b"
+   ],
+   "red_tests": [
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc"
+   ]
+  },
+  {
+   "name": "f60_ok_hand_added",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "an item added to the file by hand passes the check",
+   "status": "killed",
+   "rows": [
+    "60c"
+   ],
+   "red_tests": [
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown"
+   ]
+  },
+  {
+   "name": "f60_ok_deleted",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "an element item deleted from the file passes the check",
+   "status": "killed",
+   "rows": [
+    "60d"
+   ],
+   "red_tests": [
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing"
+   ]
+  },
+  {
+   "name": "f60_ok_field",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed field of an element item passes the check",
+   "status": "killed",
+   "rows": [
+    "60e"
+   ],
+   "red_tests": [
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_ok_top",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed slug passes the check",
+   "status": "killed",
+   "rows": [
+    "60l"
+   ],
+   "red_tests": [
+    "test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding"
+   ]
+  },
+  {
+   "name": "f60_no_finding",
+   "clause": "Violation way: a failing check without its finding or without the name",
+   "fault": "a failing check exits 1 with no finding",
+   "status": "killed",
+   "rows": [
+    "60b",
+    "60c",
+    "60d",
+    "60e"
+   ],
+   "red_tests": [
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing",
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_no_name",
+   "clause": "Violation way: a failing check without its finding or without the name",
+   "fault": "a failing check prints its finding without the doc or element name",
+   "status": "killed",
+   "rows": [
+    "60b",
+    "60c",
+    "60d",
+    "60e"
+   ],
+   "red_tests": [
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing",
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_check_writes",
+   "clause": "Violation way: a check that writes or recomputes the file it compares",
+   "fault": "the check writes the recomputed manifest over the file it compares",
+   "status": "killed",
+   "rows": [
+    "60a",
+    "60b",
+    "60c",
+    "60d",
+    "60e"
+   ],
+   "red_tests": [
+    "test_c_dds_60a_an_unchanged_g7_checks_clean_and_writes_nothing",
+    "test_c_dds_60b_a_changed_design_doc_is_doc_changed_naming_the_doc",
+    "test_c_dds_60c_an_element_item_the_docs_lack_is_element_unknown",
+    "test_c_dds_60d_a_deleted_element_item_is_element_missing",
+    "test_c_dds_60e_a_changed_block_hash_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_absent_exit1",
+   "clause": "Violation way: an absent or version-2 manifest that exits 0 or 1",
+   "fault": "an absent manifest exits 1 with a finding instead of giving the usage triple",
+   "status": "killed",
+   "rows": [
+    "60f"
+   ],
+   "red_tests": [
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ]
+  },
+  {
+   "name": "f60_absent_ok",
+   "clause": "Violation way: an absent or version-2 manifest that exits 0 or 1",
+   "fault": "an absent manifest exits 0",
+   "status": "killed",
+   "rows": [
+    "60f"
+   ],
+   "red_tests": [
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ]
+  },
+  {
+   "name": "f60_v2_ok",
+   "clause": "Violation way: an absent or version-2 manifest that exits 0 or 1",
+   "fault": "a manifest with \"version\": 2 exits 0",
+   "status": "killed",
+   "rows": [
+    "60f"
+   ],
+   "red_tests": [
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ]
+  },
+  {
+   "name": "f60_v2_exit1",
+   "clause": "Violation way: an absent or version-2 manifest that exits 0 or 1",
+   "fault": "a manifest with \"version\": 2 exits 1 with a finding instead of giving the usage triple",
+   "status": "killed",
+   "rows": [
+    "60f"
+   ],
+   "red_tests": [
+    "test_c_dds_60f_an_absent_or_version_2_manifest_gets_the_usage_triple"
+   ]
+  },
+  {
+   "name": "f60_second_changes",
+   "clause": "Violation way: a second --handoff that changes a byte",
+   "fault": "a second --handoff on unchanged inputs changes a byte of the file",
+   "status": "killed",
+   "rows": [
+    "60g"
+   ],
+   "red_tests": [
+    "test_c_dds_60g_a_second_handoff_changes_not_one_byte"
+   ]
+  },
+  {
+   "name": "f60_page_outside_ok",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a byte appended to the page outside both markers passes the check",
+   "status": "not swept",
+   "rows": [
+    "60i"
+   ],
+   "red_tests": []
+  },
+  {
+   "name": "f60_index_ok",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed source index (its path or sha256 field) passes the check",
+   "status": "not swept",
+   "rows": [
+    "60j"
+   ],
+   "red_tests": []
+  },
+  {
+   "name": "f60_ok_dim_sha",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed dimension record sha256 passes the check",
+   "status": "killed",
+   "rows": [
+    "60k"
+   ],
+   "red_tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ]
+  },
+  {
+   "name": "f60_ok_dim_file",
+   "clause": "Violation way: a check that exits 0 on a changed doc, a hand-added or deleted element item or a changed field",
+   "fault": "a changed dimension record file path passes the check",
+   "status": "killed",
+   "rows": [
+    "60k"
+   ],
+   "red_tests": [
+    "test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "null_oracle": {
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 10 of 10 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
+   "wrong_value_mutants": [
+    "f60_no_finding",
+    "f60_no_name",
+    "f60_ok_dim_sha",
+    "f60_ok_dim_file"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 60a pins the manifest's modification time three seconds into the past before the call, so a check that rewrites even identical bytes turns the row red. Mutants f60_page_outside_ok and f60_index_ok belong to rows 60i and 60j, which have no sweep: they are not swept and no kill is claimed for them. Row 60k kills f60_ok_dim_sha and f60_ok_dim_file (pure-oracle proof, not a stand-in sweep); Row 60l kills f60_ok_top (pure-oracle proof, not a stand-in sweep): the claim lists the four findings, and the test changes every leaf, so a changed slug needs no finding of its own."
+}

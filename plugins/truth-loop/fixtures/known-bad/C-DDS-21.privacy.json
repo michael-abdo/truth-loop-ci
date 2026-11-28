@@ -1,0 +1,383 @@
+{
+  "claim": "C-DDS-21",
+  "lane": "privacy",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "covers": [
+    "R-DDS-13"
+  ],
+  "title": "Subprocess: only ledger.py, gate_phase.py or dashboard.py, as argv lists, with no shell",
+  "why": "A script that starts a child through a shell, a string command, another start function or another program can run text it was never given. Two oracles say no: an AST scan of the five scripts (rows 21a and 21b, with the scanner proving it can say no in row 21d) and the audit log of every real subprocess.Popen event of a whole run (row 21c).",
+  "test_file": "skills/design-docs/scripts/test_dds_privacy.py",
+  "violation_ways": [
+    "a string command",
+    "shell=True",
+    "any other process-start function",
+    "a child that is not one of the three scripts",
+    "a child without -I",
+    "a child cwd other than R"
+  ],
+  "cases": {
+    "21a": {
+      "tests": [
+        "test_21a_subprocess_calls_take_an_argv_list_and_no_shell"
+      ],
+      "setup": "the five scripts, read as text and parsed",
+      "expected": "no call passes shell=True (or any shell value but the literal False); no subprocess call takes a string or f-string first argument; every list literal starts <python>, -I, <script>; at least one subprocess call site exists, so the scan cannot pass on nothing",
+      "red_answers": [
+        "shell=True anywhere",
+        "a string or f-string command",
+        "a call-site count of 0"
+      ]
+    },
+    "21b": {
+      "tests": [
+        "test_21b_no_other_process_start_function"
+      ],
+      "setup": "the five scripts, parsed, with imports resolved through their own aliases",
+      "expected": "no os.system, os.popen, os.exec*, os.spawn*, os.posix_spawn*, os.fork, no pty, no other process-start function and no computed access to them",
+      "red_answers": [
+        "any other process-start function",
+        "an import of pty",
+        "a star import of os"
+      ]
+    },
+    "21c": {
+      "tests": [
+        "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo"
+      ],
+      "setup": "variant L (ledger = true and pipeline_scripts set) and variant D (L plus dashboard.py and the starter page); the whole G0 to G7 run under an audit wrapper that logs every subprocess.Popen and process-start event; the event checker first runs on its own good and bad events",
+      "expected": "every Popen event is <python> -I <PS>/ledger.py, gate_phase.py or dashboard.py with the child's folder equal to the repo; no other start event occurs; at least one child starts; L reaches ledger.py and gate_phase.py, D reaches dashboard.py too (D stays red until dashboard.py and the starter page exist)",
+      "red_answers": [
+        "a child without -I",
+        "a child that is another program or script",
+        "a folder other than the repo",
+        "a shell wrapper",
+        "a run that starts no child at all"
+      ]
+    },
+    "21d": {
+      "tests": [
+        "test_21d_scanner_flags_planted_mutants_of_every_script"
+      ],
+      "setup": "a copy of each of the five scripts with `subprocess.run(\"ls\", shell=True)` appended, and a copy with `os.system(\"ls\")` appended; twin: a copy with a list-form call appended; before the copies the scanner and the event checker run on small modules the test writes",
+      "expected": "each planted copy reads dirty with a violation on a line past the original text; the twin adds none; the scanner and the event checker flag every bad shape and pass every clean shape of their own self-tests",
+      "red_answers": [
+        "a scanner that passes a planted shell=True",
+        "a scanner that passes a planted os.system",
+        "a scanner that flags the clean twin"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "21-string-argv",
+      "way": "a string command",
+      "fault": "a string command planted in a script",
+      "red_rows": [
+        "21a"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-fstring-argv",
+      "way": "a string command",
+      "fault": "an f-string command planted in a script",
+      "red_rows": [
+        "21a"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-claim-shell",
+      "way": "shell=True",
+      "fault": "the claim's own scanner mutant (row 21d): `subprocess.run(\"ls\", shell=True)` planted in a script",
+      "red_rows": [
+        "21a"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-shell-true",
+      "way": "shell=True",
+      "fault": "a list-form call with shell=True planted in a script",
+      "red_rows": [
+        "21a"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-os-system",
+      "way": "any other process-start function",
+      "fault": "the claim's own scanner mutant (row 21d): `os.system(\"ls\")` planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-os-popen",
+      "way": "any other process-start function",
+      "fault": "a call of os.popen planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-os-execv",
+      "way": "any other process-start function",
+      "fault": "a call of os.execv planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-os-spawn",
+      "way": "any other process-start function",
+      "fault": "a call of os.spawnl planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-posix-spawn",
+      "way": "any other process-start function",
+      "fault": "a call of os.posix_spawn planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-pty-import",
+      "way": "any other process-start function",
+      "fault": "an import of pty planted in a script",
+      "red_rows": [
+        "21b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-child-shell-wrapper",
+      "way": "a child that is not one of the three scripts",
+      "fault": "the pipeline child starts through a shell program with -c and the argv joined into one string",
+      "red_rows": [
+        "21a",
+        "21c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-child-git",
+      "way": "a child that is not one of the three scripts",
+      "fault": "a git child starts before the pipeline child",
+      "red_rows": [
+        "21a",
+        "21c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-child-other-script",
+      "way": "a child that is not one of the three scripts",
+      "fault": "another script of the pipeline folder starts as a child",
+      "red_rows": [
+        "21c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-child-no-dash-i",
+      "way": "a child without -I",
+      "fault": "the pipeline child starts without -I",
+      "red_rows": [
+        "21a",
+        "21c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "21-child-cwd",
+      "way": "a child cwd other than R",
+      "fault": "the pipeline child starts with the repo's parent folder as its working folder",
+      "red_rows": [
+        "21c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    }
+  ],
+  "null_target": {
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
+    "red_rows": [
+      "21a",
+      "21c"
+    ],
+    "green_rows": [
+      {
+        "row": "21b",
+        "why": "a stub holds no process-start call, so the scan finds none; the claim stays red on the null target through row 21a (no subprocess call site) and row 21c (no child started)"
+      },
+      {
+        "row": "21d",
+        "why": "the scanner proof appends faults to a copy of the stub and flags them; it does not depend on the target doing real work, and it exists to prove the scanner can say no"
+      }
+    ],
+    "predicted_outcome": "red",
+    "outcome": "not_run"
+  },
+  "null_oracle": {
+    "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
+    "substitutions": [
+      {
+        "name": "21a-bad",
+        "row": "21a",
+        "red_tests": [
+          "test_21a_subprocess_calls_take_an_argv_list_and_no_shell"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21a-total",
+        "row": "21a",
+        "red_tests": [
+          "test_21a_subprocess_calls_take_an_argv_list_and_no_shell"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21b-bad",
+        "row": "21b",
+        "red_tests": [
+          "test_21b_no_other_process_start_function"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21c-faults",
+        "row": "21c",
+        "red_tests": [
+          "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21c-need",
+        "row": "21c",
+        "red_tests": [
+          "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21c-nproc",
+        "row": "21c",
+        "red_tests": [
+          "test_21c_every_child_start_is_a_pipeline_script_run_with_dash_i_from_the_repo[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21d-new",
+        "row": "21d",
+        "red_tests": [
+          "test_21d_scanner_flags_planted_mutants_of_every_script"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21d-twin",
+        "row": "21d",
+        "red_tests": [
+          "test_21d_scanner_flags_planted_mutants_of_every_script"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21d-table",
+        "row": "21d",
+        "red_tests": [
+          "test_21d_scanner_flags_planted_mutants_of_every_script"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21d-good",
+        "row": "21d",
+        "red_tests": [
+          "test_21d_scanner_flags_planted_mutants_of_every_script"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "21d-events",
+        "row": "21d",
+        "red_tests": [
+          "test_21d_scanner_flags_planted_mutants_of_every_script"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      }
+    ],
+    "predicted_outcome": "red",
+    "outcome": "not_run"
+  },
+  "red_by_design": "rows 21c[D] and 22a[D] need dashboard.py and the starter page (absent today), so they fail today by design; no mutation sweep or null-target run was made, so outcomes are not_run with predictions.",
+  "scanner_mutants": {
+    "row": "21d",
+    "planted": [
+      "subprocess.run(\"ls\", shell=True)",
+      "os.system(\"ls\")"
+    ],
+    "twin": "subprocess.run([sys.executable, \"-I\", \"x.py\"], cwd=\".\")",
+    "applies_to": [
+      "source_pin.py",
+      "design_cos.py",
+      "design_check.py",
+      "design_round.py",
+      "design_review.py"
+    ],
+    "expected": "each planted copy reads dirty with a violation past the original text; the twin adds none",
+    "turned_red_in_the_swept_scripts_by": [
+      "21-claim-shell",
+      "21-os-system"
+    ]
+  },
+  "proof": {
+    "mutants_run": 0,
+    "mutants_red": 0,
+    "mutants_equivalent": 0,
+    "mutants_survived": 0,
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 15,
+    "predicted_mutants_red": 15,
+    "predicted_mutants_equivalent": 0,
+    "predicted_null_oracle_substitutions": 11
+  }
+}

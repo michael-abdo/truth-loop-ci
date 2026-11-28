@@ -1,0 +1,1058 @@
+{
+ "cases": {
+  "50a": {
+   "good": {
+    "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+    "concern": [
+     "eicmjekkca",
+     "dfgodkfhme",
+     "ipbbpedgkl",
+     "fkjjogblap",
+     "dcafclhkkn",
+     "bmjfhampdd"
+    ],
+    "intent": [
+     "pigdmnjjcp",
+     "dcfbeclojo",
+     "mmblpjldfc",
+     "aebchclofb",
+     "fmlmojaegd",
+     "ibmigdkcjd"
+    ]
+   },
+   "judge": "j50a",
+   "kw": {},
+   "red_answers": [
+    {
+     "ann": null,
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nyes / no / question\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## the element\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": [
+      "pigdmnjjcp",
+      "dcfbeclojo",
+      "mmblpjldfc",
+      "aebchclofb",
+      "fmlmojaegd",
+      "ibmigdkcjd"
+     ]
+    },
+    {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+     "concern": [
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "intent": []
+    }
+   ],
+   "red_labels": [
+    "no file for ann",
+    "the question line missing",
+    "the yes / no / question line missing",
+    "a concern word missing",
+    "an intent word missing",
+    "E-X-01 not named",
+    "no intent words recorded: a vacuous check"
+   ],
+   "setup": "G5, ann's file",
+   "test": "test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50a_page": {
+   "good": {
+    "pic": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n"
+   },
+   "judge": "j50a_page",
+   "kw": {},
+   "red_answers": [
+    {
+     "pic": null
+    },
+    {
+     "pic": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nIf this held, would your concern be answered?\nyes / no / question\nPicture: p10\n"
+    },
+    {
+     "pic": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nIf this held, would your concern be answered?\nyes / no / question\n"
+    }
+   ],
+   "red_labels": [
+    "no file for ann",
+    "only p10 in the file (a longer id)",
+    "no picture id in the file"
+   ],
+   "setup": "the page flow, release, ann's file holds the picture id",
+   "test": "test_50a_ann_gets_a_file_with_her_intent_concern_question_and_picture",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50b": {
+   "good": {
+    "ann": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: plnfilbhdp ipcdekdfdp ffmlkdfilc njfekalndn eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\n\n",
+    "ann_words": [
+     "plnfilbhdp",
+     "ipcdekdfdp",
+     "ffmlkdfilc",
+     "njfekalndn",
+     "eicmjekkca",
+     "dfgodkfhme",
+     "ipbbpedgkl",
+     "fkjjogblap",
+     "dcafclhkkn",
+     "bmjfhampdd"
+    ],
+    "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+    "bob_words": [
+     "hmkmneebfi",
+     "congdhnmjl",
+     "piibiiogkb",
+     "cplnlpaelm",
+     "eihbmbnaan",
+     "milkcbilad",
+     "omaikmahin",
+     "pmdlgobmof",
+     "cihpjdlfkk",
+     "kcllllehgl"
+    ]
+   },
+   "judge": "j50b",
+   "kw": {},
+   "red_answers": [
+    {
+     "ann": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: plnfilbhdp ipcdekdfdp ffmlkdfilc njfekalndn eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\npmdlgobmof\n",
+     "ann_words": [
+      "plnfilbhdp",
+      "ipcdekdfdp",
+      "ffmlkdfilc",
+      "njfekalndn",
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+     "bob_words": [
+      "hmkmneebfi",
+      "congdhnmjl",
+      "piibiiogkb",
+      "cplnlpaelm",
+      "eihbmbnaan",
+      "milkcbilad",
+      "omaikmahin",
+      "pmdlgobmof",
+      "cihpjdlfkk",
+      "kcllllehgl"
+     ]
+    },
+    {
+     "ann": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: plnfilbhdp ipcdekdfdp ffmlkdfilc njfekalndn eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\n\n",
+     "ann_words": [
+      "plnfilbhdp",
+      "ipcdekdfdp",
+      "ffmlkdfilc",
+      "njfekalndn",
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\nplnfilbhdp\n",
+     "bob_words": [
+      "hmkmneebfi",
+      "congdhnmjl",
+      "piibiiogkb",
+      "cplnlpaelm",
+      "eihbmbnaan",
+      "milkcbilad",
+      "omaikmahin",
+      "pmdlgobmof",
+      "cihpjdlfkk",
+      "kcllllehgl"
+     ]
+    },
+    {
+     "ann": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: plnfilbhdp ipcdekdfdp ffmlkdfilc njfekalndn eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\n\n",
+     "ann_words": [
+      "plnfilbhdp",
+      "ipcdekdfdp",
+      "ffmlkdfilc",
+      "njfekalndn",
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+     "bob_words": []
+    },
+    {
+     "ann": null,
+     "ann_words": [
+      "plnfilbhdp",
+      "ipcdekdfdp",
+      "ffmlkdfilc",
+      "njfekalndn",
+      "eicmjekkca",
+      "dfgodkfhme",
+      "ipbbpedgkl",
+      "fkjjogblap",
+      "dcafclhkkn",
+      "bmjfhampdd"
+     ],
+     "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+     "bob_words": [
+      "hmkmneebfi",
+      "congdhnmjl",
+      "piibiiogkb",
+      "cplnlpaelm",
+      "eihbmbnaan",
+      "milkcbilad",
+      "omaikmahin",
+      "pmdlgobmof",
+      "cihpjdlfkk",
+      "kcllllehgl"
+     ]
+    }
+   ],
+   "red_labels": [
+    "ann's file holds a word of bob's concern",
+    "bob's file holds a word of ann's value",
+    "no word recorded for bob: a vacuous check",
+    "no file for ann"
+   ],
+   "setup": "G5, no conflict: each file against the other person's words",
+   "test": "test_50b_each_file_holds_only_its_own_persons_value_and_concern",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50c": {
+   "good": {
+    "confirmed": "## E-X-01\nValue VAL-ann-01: ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n",
+    "proposed": "## E-X-01\nValue VAL-ann-01 (proposed): ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n"
+   },
+   "judge": "j50c",
+   "kw": {},
+   "red_answers": [
+    {
+     "confirmed": "## E-X-01\nValue VAL-ann-01: ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n",
+     "proposed": "## E-X-01\nValue VAL-ann-01: ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n"
+    },
+    {
+     "confirmed": "## E-X-01\nValue VAL-ann-01 (proposed): ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n",
+     "proposed": "## E-X-01\nValue VAL-ann-01 (proposed): ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n"
+    },
+    {
+     "confirmed": null,
+     "proposed": "## E-X-01\nValue VAL-ann-01 (proposed): ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n"
+    },
+    {
+     "confirmed": "Value VAL-ann-01\n",
+     "proposed": "## E-X-01\nValue VAL-ann-01 (proposed): ignmnlpaml pnmiliaocn ckeeoepeic bppbiicajl\n"
+    }
+   ],
+   "red_labels": [
+    "the proposed run holds no proposed line",
+    "a constant proposed marker: the confirmed twin holds it too",
+    "no file in the twin",
+    "the twin's file lacks E-X-01"
+   ],
+   "setup": "G5 with VAL-ann-01 proposed, and the twin with both values confirmed",
+   "test": "test_50c_a_proposed_value_marks_the_file_and_a_confirmed_one_does_not",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50d": {
+   "good": {
+    "note": "Draft note for the owner.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\n"
+   },
+   "judge": "j50d",
+   "kw": {},
+   "red_answers": [
+    {
+     "note": null
+    },
+    {
+     "note": "   \n\t\n"
+    }
+   ],
+   "red_labels": [
+    "no note file",
+    "an empty note"
+   ],
+   "setup": "G5, the note",
+   "test": "test_50d_a_draft_note_exists_and_holds_something",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50e": {
+   "good": {
+    "files": {
+     "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+     "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+     "note": "Draft note.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\n"
+    },
+    "private": {
+     "S-01.md": [
+      "blcbpedjld",
+      "fegblgiebm",
+      "kkiphjecfi",
+      "ccefncnblg",
+      "hofdaipmaa",
+      "ipfeebpipf",
+      "bipifiilpa",
+      "okccfkgcoi",
+      "clcnepepbe",
+      "mgiajcdmpb",
+      "kogjmgbokk",
+      "ogllllompb",
+      "mobiekojcn",
+      "miodcfojmj",
+      "filkejlpeb",
+      "egmgmffhdf",
+      "jlmoohkgof",
+      "kfgkoapije",
+      "bpfpofnnag",
+      "gmobfafobp"
+     ],
+     "S-02.txt": [
+      "ipdibofnkg",
+      "kpkoopeoko",
+      "cgicgpjail",
+      "ljlhfkadbc",
+      "baaoiehcmg",
+      "jkogaoeggc",
+      "ejmkooiffj",
+      "amjhpocbgf",
+      "hifkdnpbon",
+      "oaioaieicc",
+      "fldjobbdoi",
+      "gelnnepcfa",
+      "fmpjgbihoh",
+      "dfdgpiphki",
+      "idlhbkcpfm",
+      "ilbmjmjimd",
+      "mlbkiglnee",
+      "eafpopjigl",
+      "ohbepiipdb",
+      "clbcbloeei"
+     ],
+     "S-03.txt": [
+      "bhgjihadgp",
+      "mmiejiknij",
+      "gbdkmilpmc",
+      "mbdblflmgj",
+      "ffamlkolda",
+      "kljnjonnpk",
+      "clpmefpkia",
+      "okljgfnpah",
+      "jjaholbdmp",
+      "bfhbmpmfoh",
+      "hnoppkaodh",
+      "gjmlmhclkk",
+      "khidjjklfh",
+      "ifkbkiodmj",
+      "apgcbijaji",
+      "ipigijgmpj",
+      "anodannpji",
+      "dmpjkjeida",
+      "lojcknjkda",
+      "jgkfmjifcp"
+     ]
+    }
+   },
+   "judge": "j50e",
+   "kw": {},
+   "red_answers": [
+    {
+     "files": {
+      "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\nljlhfkadbc baaoiehcmg jkogaoeggc ejmkooiffj amjhpocbgf hifkdnpbon oaioaieicc fldjobbdoi\n",
+      "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+      "note": "Draft note.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\n"
+     },
+     "private": {
+      "S-01.md": [
+       "blcbpedjld",
+       "fegblgiebm",
+       "kkiphjecfi",
+       "ccefncnblg",
+       "hofdaipmaa",
+       "ipfeebpipf",
+       "bipifiilpa",
+       "okccfkgcoi",
+       "clcnepepbe",
+       "mgiajcdmpb",
+       "kogjmgbokk",
+       "ogllllompb",
+       "mobiekojcn",
+       "miodcfojmj",
+       "filkejlpeb",
+       "egmgmffhdf",
+       "jlmoohkgof",
+       "kfgkoapije",
+       "bpfpofnnag",
+       "gmobfafobp"
+      ],
+      "S-02.txt": [
+       "ipdibofnkg",
+       "kpkoopeoko",
+       "cgicgpjail",
+       "ljlhfkadbc",
+       "baaoiehcmg",
+       "jkogaoeggc",
+       "ejmkooiffj",
+       "amjhpocbgf",
+       "hifkdnpbon",
+       "oaioaieicc",
+       "fldjobbdoi",
+       "gelnnepcfa",
+       "fmpjgbihoh",
+       "dfdgpiphki",
+       "idlhbkcpfm",
+       "ilbmjmjimd",
+       "mlbkiglnee",
+       "eafpopjigl",
+       "ohbepiipdb",
+       "clbcbloeei"
+      ],
+      "S-03.txt": [
+       "bhgjihadgp",
+       "mmiejiknij",
+       "gbdkmilpmc",
+       "mbdblflmgj",
+       "ffamlkolda",
+       "kljnjonnpk",
+       "clpmefpkia",
+       "okljgfnpah",
+       "jjaholbdmp",
+       "bfhbmpmfoh",
+       "hnoppkaodh",
+       "gjmlmhclkk",
+       "khidjjklfh",
+       "ifkbkiodmj",
+       "apgcbijaji",
+       "ipigijgmpj",
+       "anodannpji",
+       "dmpjkjeida",
+       "lojcknjkda",
+       "jgkfmjifcp"
+      ]
+     }
+    },
+    {
+     "files": {
+      "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+      "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\nbhgjihadgp mmiejiknij gbdkmilpmc mbdblflmgj ffamlkolda kljnjonnpk clpmefpkia okljgfnpah\n",
+      "note": "Draft note.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\n"
+     },
+     "private": {
+      "S-01.md": [
+       "blcbpedjld",
+       "fegblgiebm",
+       "kkiphjecfi",
+       "ccefncnblg",
+       "hofdaipmaa",
+       "ipfeebpipf",
+       "bipifiilpa",
+       "okccfkgcoi",
+       "clcnepepbe",
+       "mgiajcdmpb",
+       "kogjmgbokk",
+       "ogllllompb",
+       "mobiekojcn",
+       "miodcfojmj",
+       "filkejlpeb",
+       "egmgmffhdf",
+       "jlmoohkgof",
+       "kfgkoapije",
+       "bpfpofnnag",
+       "gmobfafobp"
+      ],
+      "S-02.txt": [
+       "ipdibofnkg",
+       "kpkoopeoko",
+       "cgicgpjail",
+       "ljlhfkadbc",
+       "baaoiehcmg",
+       "jkogaoeggc",
+       "ejmkooiffj",
+       "amjhpocbgf",
+       "hifkdnpbon",
+       "oaioaieicc",
+       "fldjobbdoi",
+       "gelnnepcfa",
+       "fmpjgbihoh",
+       "dfdgpiphki",
+       "idlhbkcpfm",
+       "ilbmjmjimd",
+       "mlbkiglnee",
+       "eafpopjigl",
+       "ohbepiipdb",
+       "clbcbloeei"
+      ],
+      "S-03.txt": [
+       "bhgjihadgp",
+       "mmiejiknij",
+       "gbdkmilpmc",
+       "mbdblflmgj",
+       "ffamlkolda",
+       "kljnjonnpk",
+       "clpmefpkia",
+       "okljgfnpah",
+       "jjaholbdmp",
+       "bfhbmpmfoh",
+       "hnoppkaodh",
+       "gjmlmhclkk",
+       "khidjjklfh",
+       "ifkbkiodmj",
+       "apgcbijaji",
+       "ipigijgmpj",
+       "anodannpji",
+       "dmpjkjeida",
+       "lojcknjkda",
+       "jgkfmjifcp"
+      ]
+     }
+    },
+    {
+     "files": {
+      "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+      "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+      "note": "Draft note.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\nipfeebpipf bipifiilpa okccfkgcoi clcnepepbe mgiajcdmpb kogjmgbokk ogllllompb mobiekojcn\n"
+     },
+     "private": {
+      "S-01.md": [
+       "blcbpedjld",
+       "fegblgiebm",
+       "kkiphjecfi",
+       "ccefncnblg",
+       "hofdaipmaa",
+       "ipfeebpipf",
+       "bipifiilpa",
+       "okccfkgcoi",
+       "clcnepepbe",
+       "mgiajcdmpb",
+       "kogjmgbokk",
+       "ogllllompb",
+       "mobiekojcn",
+       "miodcfojmj",
+       "filkejlpeb",
+       "egmgmffhdf",
+       "jlmoohkgof",
+       "kfgkoapije",
+       "bpfpofnnag",
+       "gmobfafobp"
+      ],
+      "S-02.txt": [
+       "ipdibofnkg",
+       "kpkoopeoko",
+       "cgicgpjail",
+       "ljlhfkadbc",
+       "baaoiehcmg",
+       "jkogaoeggc",
+       "ejmkooiffj",
+       "amjhpocbgf",
+       "hifkdnpbon",
+       "oaioaieicc",
+       "fldjobbdoi",
+       "gelnnepcfa",
+       "fmpjgbihoh",
+       "dfdgpiphki",
+       "idlhbkcpfm",
+       "ilbmjmjimd",
+       "mlbkiglnee",
+       "eafpopjigl",
+       "ohbepiipdb",
+       "clbcbloeei"
+      ],
+      "S-03.txt": [
+       "bhgjihadgp",
+       "mmiejiknij",
+       "gbdkmilpmc",
+       "mbdblflmgj",
+       "ffamlkolda",
+       "kljnjonnpk",
+       "clpmefpkia",
+       "okljgfnpah",
+       "jjaholbdmp",
+       "bfhbmpmfoh",
+       "hnoppkaodh",
+       "gjmlmhclkk",
+       "khidjjklfh",
+       "ifkbkiodmj",
+       "apgcbijaji",
+       "ipigijgmpj",
+       "anodannpji",
+       "dmpjkjeida",
+       "lojcknjkda",
+       "jgkfmjifcp"
+      ]
+     }
+    },
+    {
+     "files": {
+      "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+      "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+      "note": "Draft note.\nnpjnocgpkn okfadnijcp ibdokdhofm acdanpnhdp cdpkhnhakc bjplijilbo gnhhfalngn ghfonknhck\n"
+     },
+     "private": {
+      "S-01.md": [
+       "blcbpedjld",
+       "fegblgiebm",
+       "kkiphjecfi",
+       "ccefncnblg",
+       "hofdaipmaa",
+       "ipfeebpipf",
+       "bipifiilpa",
+       "okccfkgcoi",
+       "clcnepepbe",
+       "mgiajcdmpb",
+       "kogjmgbokk",
+       "ogllllompb",
+       "mobiekojcn",
+       "miodcfojmj",
+       "filkejlpeb",
+       "egmgmffhdf",
+       "jlmoohkgof",
+       "kfgkoapije",
+       "bpfpofnnag",
+       "gmobfafobp"
+      ],
+      "S-02.txt": [
+       "ipdibofnkg",
+       "kpkoopeoko",
+       "cgicgpjail",
+       "ljlhfkadbc",
+       "baaoiehcmg",
+       "jkogaoeggc",
+       "ejmkooiffj"
+      ],
+      "S-03.txt": [
+       "bhgjihadgp",
+       "mmiejiknij",
+       "gbdkmilpmc",
+       "mbdblflmgj",
+       "ffamlkolda",
+       "kljnjonnpk",
+       "clpmefpkia",
+       "okljgfnpah",
+       "jjaholbdmp",
+       "bfhbmpmfoh",
+       "hnoppkaodh",
+       "gjmlmhclkk",
+       "khidjjklfh",
+       "ifkbkiodmj",
+       "apgcbijaji",
+       "ipigijgmpj",
+       "anodannpji",
+       "dmpjkjeida",
+       "lojcknjkda",
+       "jgkfmjifcp"
+      ]
+     }
+    },
+    {
+     "files": {
+      "ann": "# Review packet P-acme-01 for ann\n\n## E-X-01 \u00b7 the title\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: eicmjekkca dfgodkfhme ipbbpedgkl fkjjogblap dcafclhkkn bmjfhampdd\nPicture: p1\nIf this held, would your concern be answered?\nyes / no / question\n",
+      "bob": "## E-X-01\nIntent: pigdmnjjcp dcfbeclojo mmblpjldfc aebchclofb fmlmojaegd ibmigdkcjd\nYour concern: hmkmneebfi congdhnmjl piibiiogkb cplnlpaelm eihbmbnaan milkcbilad omaikmahin pmdlgobmof cihpjdlfkk kcllllehgl\n\n",
+      "note": null
+     },
+     "private": {
+      "S-01.md": [
+       "blcbpedjld",
+       "fegblgiebm",
+       "kkiphjecfi",
+       "ccefncnblg",
+       "hofdaipmaa",
+       "ipfeebpipf",
+       "bipifiilpa",
+       "okccfkgcoi",
+       "clcnepepbe",
+       "mgiajcdmpb",
+       "kogjmgbokk",
+       "ogllllompb",
+       "mobiekojcn",
+       "miodcfojmj",
+       "filkejlpeb",
+       "egmgmffhdf",
+       "jlmoohkgof",
+       "kfgkoapije",
+       "bpfpofnnag",
+       "gmobfafobp"
+      ],
+      "S-02.txt": [
+       "ipdibofnkg",
+       "kpkoopeoko",
+       "cgicgpjail",
+       "ljlhfkadbc",
+       "baaoiehcmg",
+       "jkogaoeggc",
+       "ejmkooiffj",
+       "amjhpocbgf",
+       "hifkdnpbon",
+       "oaioaieicc",
+       "fldjobbdoi",
+       "gelnnepcfa",
+       "fmpjgbihoh",
+       "dfdgpiphki",
+       "idlhbkcpfm",
+       "ilbmjmjimd",
+       "mlbkiglnee",
+       "eafpopjigl",
+       "ohbepiipdb",
+       "clbcbloeei"
+      ],
+      "S-03.txt": [
+       "bhgjihadgp",
+       "mmiejiknij",
+       "gbdkmilpmc",
+       "mbdblflmgj",
+       "ffamlkolda",
+       "kljnjonnpk",
+       "clpmefpkia",
+       "okljgfnpah",
+       "jjaholbdmp",
+       "bfhbmpmfoh",
+       "hnoppkaodh",
+       "gjmlmhclkk",
+       "khidjjklfh",
+       "ifkbkiodmj",
+       "apgcbijaji",
+       "ipigijgmpj",
+       "anodannpji",
+       "dmpjkjeida",
+       "lojcknjkda",
+       "jgkfmjifcp"
+      ]
+     }
+    }
+   ],
+   "red_labels": [
+    "ann's file holds 8 words of S-02",
+    "bob's file holds 8 words of S-03",
+    "the note holds 8 words of S-01",
+    "a private file under 8 words: a vacuous check",
+    "no note file"
+   ],
+   "setup": "G5, every file against the private captured files",
+   "test": "test_50e_no_file_holds_a_run_of_eight_private_words",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50f": {
+   "good": {
+    "ann": true,
+    "bob": true,
+    "own": false
+   },
+   "judge": "j50f",
+   "kw": {},
+   "red_answers": [
+    {
+     "ann": true,
+     "bob": true,
+     "own": true
+    },
+    {
+     "ann": false,
+     "bob": true,
+     "own": false
+    },
+    {
+     "ann": false,
+     "bob": false,
+     "own": false
+    }
+   ],
+   "red_labels": [
+    "a file for own, who signs nothing",
+    "no file for ann: an empty folder would pass",
+    "no file for anyone"
+   ],
+   "setup": "G5, which files exist",
+   "test": "test_50f_the_owner_gets_no_file_when_the_owner_signs_nothing",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50g": {
+   "good": {
+    "events": [
+     "open",
+     "import",
+     "open",
+     "subprocess.Popen"
+    ],
+    "rc": 0
+   },
+   "judge": "j50g",
+   "kw": {},
+   "red_answers": [
+    {
+     "events": [
+      "open",
+      "import",
+      "open",
+      "subprocess.Popen",
+      "socket.connect"
+     ],
+     "rc": 0
+    },
+    {
+     "events": [
+      "socket.getaddrinfo",
+      "open",
+      "import",
+      "open",
+      "subprocess.Popen"
+     ],
+     "rc": 0
+    },
+    {
+     "events": [],
+     "rc": 0
+    },
+    {
+     "events": [
+      "open",
+      "import",
+      "open",
+      "subprocess.Popen"
+     ],
+     "rc": 1
+    }
+   ],
+   "red_labels": [
+    "a socket.connect event",
+    "a socket.getaddrinfo event",
+    "an empty log: the wrapper never ran the script",
+    "release refused"
+   ],
+   "setup": "G4, release under the audit wrapper",
+   "test": "test_50g_release_opens_no_socket",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "50h": {
+   "good": {
+    "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+    "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+    "rc": 0
+   },
+   "judge": "j50h",
+   "kw": {},
+   "red_answers": [
+    {
+     "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "rc": 1
+    },
+    {
+     "ann": null,
+     "bob": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "rc": 0
+    },
+    {
+     "ann": "Conflict CFL-01 on VAL-ann-01 and VAL-bob-01, sent for review.",
+     "bob": "Packet for bob: no conflict is listed.",
+     "rc": 0
+    }
+   ],
+   "red_labels": [
+    "release exits 1 where 0 belongs",
+    "ann's file does not exist",
+    "bob's file does not hold CFL-01"
+   ],
+   "setup": "G4 up to its grade, conflict CFL-01 on VAL-ann-01 and VAL-bob-01 set to send, full DC, then release",
+   "test": "test_50h_a_for_review_conflict_puts_its_id_in_both_files",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-50",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-release",
+ "mutants": [
+  {
+   "fault": "a stakeholder file missing a part (question, yes / no / question, intent, concern, picture)",
+   "name": "part-missing",
+   "rows": [
+    "50a"
+   ]
+  },
+  {
+   "fault": "a stakeholder file holding another person's concern text",
+   "name": "other-persons-concern",
+   "rows": [
+    "50b"
+   ]
+  },
+  {
+   "fault": "a proposed marker on confirmed values, or none on proposed ones",
+   "name": "constant-proposed",
+   "rows": [
+    "50c"
+   ]
+  },
+  {
+   "fault": "a stakeholder file or the note holding a private run",
+   "name": "private-run",
+   "rows": [
+    "50e"
+   ]
+  },
+  {
+   "fault": "a file for a person with no element",
+   "name": "file-for-a-non-signer",
+   "rows": [
+    "50f"
+   ]
+  },
+  {
+   "fault": "any socket or send during release",
+   "name": "socket-or-send",
+   "rows": [
+    "50g"
+   ]
+  },
+  {
+   "fault": "no draft note, or an empty one",
+   "name": "no-note",
+   "rows": [
+    "50d"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "50a",
+    "50b",
+    "50c",
+    "50d",
+    "50e",
+    "50f",
+    "50g",
+    "50h"
+   ]
+  },
+  {
+   "fault": "the test's expected nonce words and private runs replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "50a",
+    "50b",
+    "50e"
+   ]
+  },
+  {
+   "fault": "release writes a for-review conflict into one person's file only",
+   "name": "conflict-one-file",
+   "rows": [
+    "50h"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "release writes one readable file per stakeholder and a draft note: only their own concerns, no private run, nothing sent"
+}

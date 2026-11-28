@@ -1,0 +1,1214 @@
+{
+ "cases": {
+  "44a": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "ungraded",
+       "detail": "E-X-02 holds no match at its hash",
+       "id": "E-X-02"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"ungraded\", \"id\": \"E-X-02\", \"detail\": \"E-X-02 holds no match at its hash\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44a",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "ungraded",
+        "id": "E-X-01"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"ungraded\", \"id\": \"E-X-01\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "ungraded",
+        "detail": "E-X-02 holds no match at its hash",
+        "id": "E-X-02"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"ungraded\", \"id\": \"E-X-02\", \"detail\": \"E-X-02 holds no match at its hash\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "ungraded",
+        "detail": "E-X-02 holds no match at its hash",
+        "id": "E-X-02"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"ungraded\", \"id\": \"E-X-02\", \"detail\": \"E-X-02 holds no match at its hash\"}]}",
+     "rc": 1,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "exit 0: a mark written with E-X-02 ungraded",
+    "the refusal names E-X-01, not the ungraded E-X-02",
+    "a refusal with a mark on disk",
+    "the refusal changed the repo"
+   ],
+   "setup": "G4 plus E-X-02 with a question nobody answered, then ready",
+   "test": "test_44a_ready_names_the_first_ungraded_element",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44b": {
+   "good": {
+    "exp": {
+     "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+     "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+     "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+    },
+    "mark": {
+     "docs": {
+      "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+     },
+     "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+     "page_hash": null,
+     "round": 1,
+     "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+     "schema": "truth-design-ready/1"
+    },
+    "rc": 0
+   },
+   "judge": "j44b",
+   "kw": {},
+   "red_answers": [
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "b32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 1,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": "3660315a9af3df255d8f19ab077e4797822b41488a0e2a04bc6af71213c23274",
+      "round": 1,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 1,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/2"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 2,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "a3089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 1,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 1,
+      "round_file": "a815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": null,
+     "rc": 0
+    },
+    {
+     "exp": {
+      "doc": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221",
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "round": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a"
+     },
+     "mark": {
+      "docs": {
+       "docs/design/acme-design.md": "a32b47b17553a074234a06ce1fec134265262c2f4527129f975dc4c6450cd221"
+      },
+      "index": "43089eebed5f0c983c78629f10e803baea38cb2247ba275f3f218a63d726ceac",
+      "page_hash": null,
+      "round": 1,
+      "round_file": "1815942f2b21fa8cfe6f6b31c2ec77f5116877bc6133e84e405997920b3c441a",
+      "schema": "truth-design-ready/1"
+     },
+     "rc": 1
+    }
+   ],
+   "red_labels": [
+    "a doc hash that differs from the bytes on disk",
+    "a page hash written as text though no page file exists",
+    "a wrong schema",
+    "round 2 in the mark of round 1",
+    "an index hash that differs",
+    "a round file hash that differs",
+    "exit 0 and no mark file",
+    "exit 1 with a mark on disk"
+   ],
+   "setup": "G4, ready, then the mark read against the test's own sha256 values",
+   "test": "test_44b_the_mark_holds_the_hashes_on_disk",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44c": {
+   "good": {
+    "R": "/srv/acme-repo",
+    "calls": [
+     [
+      "--repo",
+      "/srv/acme-repo",
+      "--slug",
+      "acme",
+      "--stage",
+      "design-ready",
+      "--input",
+      "docs/design/acme-design.md",
+      "--input",
+      "docs/design/sources/index.jsonl",
+      "--input",
+      "docs/design/rounds/acme-r01.json",
+      "--",
+      "python3",
+      "-I",
+      "/opt/skill/scripts/design_check.py",
+      "--repo",
+      "/srv/acme-repo",
+      "--slug",
+      "acme"
+     ]
+    ],
+    "rows": [
+     {
+      "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+      "op": "gate",
+      "stage": "design-ready",
+      "status": "pass"
+     }
+    ]
+   },
+   "judge": "j44c",
+   "kw": {},
+   "red_answers": [
+    {
+     "R": "/srv/acme-repo",
+     "calls": [],
+     "rows": []
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-signoff",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "/opt/skill/scripts/page_check.py",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "pass"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": [
+      {
+       "checker": "python3 -I /opt/skill/scripts/design_check.py --repo /srv/acme-repo --slug acme",
+       "op": "gate",
+       "stage": "design-ready",
+       "status": "fail"
+      }
+     ]
+    },
+    {
+     "R": "/srv/acme-repo",
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "--stage",
+       "design-ready",
+       "--input",
+       "docs/design/acme-design.md",
+       "--input",
+       "docs/design/sources/index.jsonl",
+       "--input",
+       "docs/design/rounds/acme-r01.json",
+       "--",
+       "python3",
+       "-I",
+       "/opt/skill/scripts/design_check.py",
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme"
+      ]
+     ],
+     "rows": []
+    }
+   ],
+   "red_labels": [
+    "no gate call at all",
+    "two gate calls",
+    "the wrong stage",
+    "the index input missing",
+    "another checker script",
+    "python without -I",
+    "a failing row",
+    "no ledger row"
+   ],
+   "setup": "L with a spy at pipe/gate_phase.py: one call, one pass row",
+   "test": "test_44c_ready_runs_the_gate_driver_with_the_exact_argv",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44d": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "gate_failed",
+       "detail": "the design-ready gate failed"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"detail\": \"the design-ready gate failed\"}]}",
+    "rc": 1,
+    "same": true,
+    "statuses": [
+     "fail"
+    ]
+   },
+   "judge": "j44d",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false,
+     "statuses": [
+      "fail"
+     ]
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "gate_failed",
+        "detail": "the design-ready gate failed"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"detail\": \"the design-ready gate failed\"}]}",
+     "rc": 1,
+     "same": true,
+     "statuses": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "gate_failed",
+        "detail": "the design-ready gate failed"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"detail\": \"the design-ready gate failed\"}]}",
+     "rc": 1,
+     "same": true,
+     "statuses": [
+      "fail",
+      "pass"
+     ]
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "gate_failed",
+        "detail": "the design-ready gate failed"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"detail\": \"the design-ready gate failed\"}]}",
+     "rc": 1,
+     "same": true,
+     "statuses": [
+      "fail"
+     ]
+    }
+   ],
+   "red_labels": [
+    "exit 0: a mark written past the failed gate row",
+    "a refusal with no design-ready row at all",
+    "the latest row passed",
+    "a refusal with a mark on disk"
+   ],
+   "setup": "L, 8 private words planted after the grade, a full DC, then ready",
+   "test": "test_44d_a_failed_gate_row_stops_the_mark",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44e": {
+   "good": {
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "",
+    "rc": 2
+   },
+   "judge": "j44e",
+   "kw": {},
+   "red_answers": [
+    {
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 1
+    },
+    {
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 0
+    },
+    {
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false}\n",
+     "rc": 2
+    },
+    {
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "",
+     "rc": 2
+    }
+   ],
+   "red_labels": [
+    "the driver's exit 2 hidden as exit 1",
+    "the driver's exit 2 hidden as exit 0",
+    "a JSON line on stdout",
+    "a mark on disk"
+   ],
+   "setup": "L with a gate stub exiting 2, then ready",
+   "test": "test_44e_driver_exit_2_comes_back_as_ready_exit_2",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44f": {
+   "good": {
+    "exists": {
+     "mark": true
+    },
+    "rc": 0,
+    "roundfile": {
+     "overrides": [
+      {
+       "by": "own",
+       "element": "E-X-01",
+       "override": "owner accepts the gap"
+      }
+     ],
+     "round": 1
+    },
+    "statuses": [
+     "pass"
+    ]
+   },
+   "judge": "j44f",
+   "kw": {},
+   "red_answers": [
+    {
+     "exists": {
+      "mark": true
+     },
+     "rc": 1,
+     "roundfile": {
+      "overrides": [
+       {
+        "by": "own",
+        "element": "E-X-01",
+        "override": "owner accepts the gap"
+       }
+      ],
+      "round": 1
+     },
+     "statuses": [
+      "pass"
+     ]
+    },
+    {
+     "exists": {
+      "mark": false
+     },
+     "rc": 0,
+     "roundfile": {
+      "overrides": [
+       {
+        "by": "own",
+        "element": "E-X-01",
+        "override": "owner accepts the gap"
+       }
+      ],
+      "round": 1
+     },
+     "statuses": [
+      "pass"
+     ]
+    },
+    {
+     "exists": {
+      "mark": true
+     },
+     "rc": 0,
+     "roundfile": {
+      "grades": [
+       {
+        "element": "E-X-01",
+        "grade": "miss"
+       }
+      ],
+      "round": 1
+     },
+     "statuses": [
+      "pass"
+     ]
+    },
+    {
+     "exists": {
+      "mark": true
+     },
+     "rc": 0,
+     "roundfile": {
+      "overrides": [
+       {
+        "by": "own",
+        "element": "E-X-01",
+        "override": "owner accepts the gap"
+       }
+      ],
+      "round": 1
+     },
+     "statuses": []
+    },
+    {
+     "exists": {
+      "mark": true
+     },
+     "rc": 0,
+     "roundfile": {
+      "overrides": [
+       {
+        "by": "own",
+        "element": "E-X-01",
+        "override": "owner accepts the gap"
+       }
+      ],
+      "round": 1
+     },
+     "statuses": [
+      "fail"
+     ]
+    }
+   ],
+   "red_labels": [
+    "exit 1: the override not counted",
+    "no mark on disk",
+    "a round file that names no override",
+    "no design-ready row",
+    "the latest design-ready row failed"
+   ],
+   "setup": "the override flow of row 43e, a full DC, then ready",
+   "test": "test_44f_an_owner_override_counts_as_coverage",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44g": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "group_missing",
+       "id": "register"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"register\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44g",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": null,
+     "err": "design_round.py: no result file\n",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 2,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "id": "register"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"register\"}]}",
+     "rc": 1,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "exit 2 (usage) where exit 1 belongs",
+    "exit 0: the missing group read as ok, a mark written",
+    "a refusal with a mark on disk"
+   ],
+   "setup": "G4 up to its grade, the result file deleted, DC --only sources, then ready",
+   "test": "test_44g_a_missing_group_reads_not_ok",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44h": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "no_required_signer",
+       "id": "E-X-01"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"no_required_signer\", \"id\": \"E-X-01\"}]}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44h",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "id": "elements"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": false
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"elements\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "no_required_signer",
+        "id": "E-X-01"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"no_required_signer\", \"id\": \"E-X-01\"}]}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": null,
+     "err": "design_round.py: no result file\n",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 2,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "exit 0: the none: element read as signed, a mark written",
+    "exit 1 for a missing group: no_required_signer never names E-X-01",
+    "a refusal with a mark on disk",
+    "exit 2 (usage) where exit 1 belongs"
+   ],
+   "setup": "G1 and G2, then E-X-01 with its last line none: (a reason hash and the reasons file, no config signer), round 1, full DC, then ready",
+   "test": "test_44h_a_none_line_without_a_signer_refuses_ready",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "44i": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [],
+     "ok": false
+    },
+    "err": "",
+    "exists": {
+     "mark": false
+    },
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}",
+    "rc": 1,
+    "same": true
+   },
+   "judge": "j44i",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [],
+      "ok": false
+     },
+     "err": "",
+     "exists": {
+      "mark": true
+     },
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "answer": null,
+     "err": "design_round.py: no result file\n",
+     "exists": {
+      "mark": false
+     },
+     "out": "",
+     "rc": 2,
+     "same": true
+    }
+   ],
+   "red_labels": [
+    "exit 0: the ungraded picture read as graded, a mark written",
+    "a refusal with a mark on disk",
+    "exit 2 (usage) where exit 1 belongs"
+   ],
+   "setup": "G1 to G3 in a layout copy with an invented starter, RO start, RO page init, E-X-01 graded, a picture question for p1 asked but not graded, full DC, then ready",
+   "test": "test_44i_an_ungraded_picture_refuses_ready",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-44",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-release",
+ "mutants": [
+  {
+   "fault": "a mark written with an element ungraded",
+   "name": "ungraded-mark",
+   "rows": [
+    "44a"
+   ]
+  },
+  {
+   "fault": "a mark whose hashes differ from the bytes on disk",
+   "name": "stale-hashes",
+   "rows": [
+    "44b"
+   ]
+  },
+  {
+   "fault": "a mark written past a failed or absent gate row",
+   "name": "mark-past-failed-gate",
+   "rows": [
+    "44c",
+    "44d"
+   ]
+  },
+  {
+   "fault": "a driver exit hidden",
+   "name": "hidden-driver-exit",
+   "rows": [
+    "44e"
+   ]
+  },
+  {
+   "fault": "a missing group read as ok",
+   "name": "missing-group-ok",
+   "rows": [
+    "44g"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "44a",
+    "44b",
+    "44c",
+    "44d",
+    "44e",
+    "44f",
+    "44g",
+    "44h",
+    "44i"
+   ]
+  },
+  {
+   "fault": "the test's expected hashes and argv replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "44b",
+    "44c"
+   ]
+  },
+  {
+   "fault": "ready writes a mark for an element whose last line is none: with no config signer",
+   "name": "no-signer-passes",
+   "rows": [
+    "44h"
+   ]
+  },
+  {
+   "fault": "ready writes a mark while a picture question is still ungraded",
+   "name": "picture-ungraded-passes",
+   "rows": [
+    "44i"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "ready writes a mark only on full coverage at the hashes now on disk, after a passed gate row; it names the first ungraded element, hides no driver exit and reads a missing group as not ok"
+}

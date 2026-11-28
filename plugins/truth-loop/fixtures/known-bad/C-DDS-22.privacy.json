@@ -1,0 +1,266 @@
+{
+  "claim": "C-DDS-22",
+  "lane": "privacy",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "covers": [
+    "R-DDS-13"
+  ],
+  "title": "No private words in any output",
+  "why": "No private text may leave through stdout or stderr. The test draws fresh nonce words (ten random lowercase letters each) for source, register, concern, intent, decision, question, answer and reason text, runs every call of the scratch repos (success, refusal and usage error) and searches every captured output for each word, case folded. A finder that could not say yes on a planted word would let a clean read pass, so the test proves the finder first.",
+  "test_file": "skills/design-docs/scripts/test_dds_privacy.py",
+  "violation_ways": [
+    "any nonce word drawn for the run appearing in any stdout or stderr"
+  ],
+  "cases": {
+    "22a": {
+      "tests": [
+        "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7"
+      ],
+      "setup": "G0 to G7 in the plain (G), ledger (L) and dashboard (D) variants, every call captured; the leak finder first runs on a clean output, a planted upper-case word on stdout and a planted word on stderr",
+      "expected": "at least 30 calls recorded and at least 300 distinct words drawn; no stdout or stderr of any call holds a drawn word (D stays red until dashboard.py and the starter page exist)",
+      "red_answers": [
+        "any drawn word on stdout",
+        "any drawn word on stderr",
+        "a finder that misses a planted word"
+      ]
+    },
+    "22b": {
+      "tests": [
+        "test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word",
+        "test_22b_concern_text_not_starting_what_if_prints_no_drawn_word",
+        "test_22b_decision_add_without_a_concern_prints_no_drawn_word"
+      ],
+      "setup": "three refused calls on a repo with the values ann and own: `CO value add --handle zed --text <nonce> --cite S-02#L1-2` (zed absent from the config); `CO concern add --handle ann --value VAL-ann-01 --cite S-02#L3-4 --text \"Will <nonce> break?\"`; `CO decision add --area X --title t --intent \"every <nonce>\"` with no concern; each with an accepted twin (handle ann; `What if ...`; `--concern CON-ann-01`)",
+      "expected": "each refusal gives the refusal triple (exit 1, ok false, exit 1, the snapshot of the repo unchanged) and prints none of its nonce words; each twin exits 0",
+      "red_answers": [
+        "a refusal that echoes the text it was given",
+        "a twin refused"
+      ]
+    },
+    "22c": {
+      "tests": [
+        "test_22c_usage_error_prints_no_drawn_word"
+      ],
+      "setup": "`CO value add --handle ann --text <nonce> --cite S-02#L1-2 --bogus x`; twin: the same call without `--bogus x`",
+      "expected": "the usage triple (exit 2, empty stdout, a one-line stderr with no Traceback, the snapshot unchanged) and neither stream holds a nonce word; the twin exits 0",
+      "red_answers": [
+        "a usage line that echoes the argv",
+        "a Traceback that echoes a word"
+      ]
+    },
+    "22d": {
+      "tests": [
+        "test_22d_usage_error_on_every_script_prints_no_drawn_word[DC]",
+        "test_22d_usage_error_on_every_script_prints_no_drawn_word[RO]",
+        "test_22d_usage_error_on_every_script_prints_no_drawn_word[RV]",
+        "test_22d_usage_error_on_every_script_prints_no_drawn_word[SP]"
+      ],
+      "setup": "for each of DC (`--only sources --bogus <nonce>`), RO (`start --drafter-model m1 --cause S-04#L1-2 --bogus <nonce>`), RV (`release --bogus <nonce>`) and SP (`next-id --bogus <nonce>`): an unknown flag whose value holds a drawn nonce word; twin: the same call without the bogus flag",
+      "expected": "the usage triple (exit 2, empty stdout, a one-line stderr with no Traceback, the snapshot unchanged) and neither stream holds a nonce word; the twin exits other than 2 and holds no nonce word",
+      "red_answers": [
+        "a usage line that echoes the argv on DC, RO, RV or SP",
+        "a Traceback that echoes a word on DC, RO, RV or SP"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "22-success-echo",
+      "way": "any nonce word drawn for the run appearing in any stdout or stderr",
+      "fault": "the success Answer echoes the argv, text arguments included",
+      "red_rows": [
+        "22a",
+        "22b",
+        "22c"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "22-refusal-echo",
+      "way": "any nonce word drawn for the run appearing in any stdout or stderr",
+      "fault": "the refusal Answer echoes the argv, text arguments included",
+      "red_rows": [
+        "22b"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    },
+    {
+      "name": "22-usage-echo",
+      "way": "any nonce word drawn for the run appearing in any stdout or stderr",
+      "fault": "the usage line on stderr echoes the argv, text arguments included (row 22d extends the check to DC, RO, RV and SP)",
+      "red_rows": [
+        "22c",
+        "22d"
+      ],
+      "predicted_outcome": "red",
+      "outcome": "not_run"
+    }
+  ],
+  "equivalent_mutants": [
+    {
+      "name": "22-fail-json-echo",
+      "fault": "the failing `DC` Answer echoes DC's own argv",
+      "red_rows": [],
+      "why_equivalent": "`DC` takes no free-text argument (its argv holds only the repo folder, the slug, flag names and a group name), so echoing its argv can carry no word of source, register, answer, reason or question text: the observable output on every drawn word equals the correct script's, so the fault changes nothing the claim measures and no row of this claim can tell the two apart. The claim's scope lists no `DC` call with a private word in its argv. The path by which a `DC` finding could echo private text is the leak scan's, and row 20b of C-DDS-20 covers it (mutant 20-prints-the-run)."
+    }
+  ],
+  "null_target": {
+    "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true, \"exit\": 0}; every row listed under red_rows reads red",
+    "red_rows": [
+      "22a",
+      "22b",
+      "22c",
+      "22d"
+    ],
+    "green_rows": [],
+    "predicted_outcome": "red",
+    "outcome": "not_run"
+  },
+  "null_oracle": {
+    "fault": "the expected value of one row's assertion replaced by a wrong one (an id, a class, a count, a code, a hash, a refusal turned into a success), run against a correct reference model; each substitution reads red",
+    "substitutions": [
+      {
+        "name": "22a-hits",
+        "row": "22a",
+        "red_tests": [
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22a-count",
+        "row": "22a",
+        "red_tests": [
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22a-words",
+        "row": "22a",
+        "red_tests": [
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[G]",
+          "test_22a_no_drawn_word_on_stdout_or_stderr_from_g0_to_g7[L]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b1-refusal",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b1-hits",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_value_add_for_an_unknown_handle_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b2-refusal",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_concern_text_not_starting_what_if_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b2-hits",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_concern_text_not_starting_what_if_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b3-refusal",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_decision_add_without_a_concern_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22b3-hits",
+        "row": "22b",
+        "red_tests": [
+          "test_22b_decision_add_without_a_concern_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22c-usage",
+        "row": "22c",
+        "red_tests": [
+          "test_22c_usage_error_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22c-hits",
+        "row": "22c",
+        "red_tests": [
+          "test_22c_usage_error_prints_no_drawn_word"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22d-usage",
+        "row": "22d",
+        "red_tests": [
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[DC]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[RO]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[RV]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[SP]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      },
+      {
+        "name": "22d-hits",
+        "row": "22d",
+        "red_tests": [
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[DC]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[RO]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[RV]",
+          "test_22d_usage_error_on_every_script_prints_no_drawn_word[SP]"
+        ],
+        "predicted_outcome": "red",
+        "outcome": "not_run"
+      }
+    ],
+    "predicted_outcome": "red",
+    "outcome": "not_run"
+  },
+  "red_by_design": "row 22a[D] needs dashboard.py and the starter page (absent today), so it fails today by design; no mutation sweep or null-target run was made, so outcomes are not_run with predictions.",
+  "proof": {
+    "mutants_run": 0,
+    "mutants_red": 0,
+    "mutants_equivalent": 0,
+    "mutants_survived": 0,
+    "null_oracle_substitutions": 0,
+    "predicted_mutants_run": 3,
+    "predicted_mutants_red": 3,
+    "predicted_mutants_equivalent": 1,
+    "predicted_null_oracle_substitutions": 13
+  }
+}

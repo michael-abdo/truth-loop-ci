@@ -1,0 +1,1061 @@
+{
+ "b_o": {
+  "command": "ledger.py --repo R --slug acme link --from element:E-X-01 --to decision:D-X-01 --pin <64 hex>",
+  "expect_exit": 2,
+  "note": "runs for real from the pipeline skill; a skill that links decisions cannot pass 51a",
+  "test": "test_51_b_o_the_real_ledger_refuses_a_decision_link",
+  "twin": "the same call with --to element:E-X-01 exits 0"
+ },
+ "cases": {
+  "51a": {
+   "good": {
+    "new": [
+     {
+      "at": "2026-01-01T00:00:00Z",
+      "from_id": "E-X-01",
+      "from_kind": "element",
+      "id": 1,
+      "op": "link",
+      "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "slug": "acme",
+      "to_id": "E-X-01",
+      "to_kind": "element"
+     },
+     {
+      "at": "2026-01-01T00:00:00Z",
+      "from_id": "E-X-02",
+      "from_kind": "element",
+      "id": 1,
+      "op": "link",
+      "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+      "slug": "acme",
+      "to_id": "E-X-02",
+      "to_kind": "element"
+     }
+    ],
+    "orphans": {
+     "nodes": 2,
+     "orphans": [],
+     "status": "ok"
+    },
+    "pills": {
+     "pills": [
+      {
+       "element": "E-X-01",
+       "owner": null,
+       "slug": "acme",
+       "validated": false,
+       "verified": false
+      },
+      {
+       "element": "E-X-02",
+       "owner": null,
+       "slug": "acme",
+       "validated": false,
+       "verified": false
+      }
+     ]
+    },
+    "want": {
+     "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+    }
+   },
+   "judge": "j51a",
+   "kw": {},
+   "red_answers": [
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [],
+      "status": "ok"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "E-X-02",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [],
+      "status": "ok"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "bb0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "E-X-02",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [],
+      "status": "ok"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "D-X-01",
+       "to_kind": "decision"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [],
+      "status": "ok"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "E-X-02",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [],
+      "status": "ok"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "E-X-02",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": {
+      "nodes": 2,
+      "orphans": [
+       {
+        "id": "E-X-02",
+        "kind": "element"
+       }
+      ],
+      "status": "findings"
+     },
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "new": [
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-01",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+       "slug": "acme",
+       "to_id": "E-X-01",
+       "to_kind": "element"
+      },
+      {
+       "at": "2026-01-01T00:00:00Z",
+       "from_id": "E-X-02",
+       "from_kind": "element",
+       "id": 1,
+       "op": "link",
+       "pin": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e",
+       "slug": "acme",
+       "to_id": "E-X-02",
+       "to_kind": "element"
+      }
+     ],
+     "orphans": null,
+     "pills": {
+      "pills": [
+       {
+        "element": "E-X-01",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       },
+       {
+        "element": "E-X-02",
+        "owner": null,
+        "slug": "acme",
+        "validated": false,
+        "verified": false
+       }
+      ]
+     },
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    }
+   ],
+   "red_labels": [
+    "a missing link row",
+    "a doubled link row",
+    "a wrong pin",
+    "a decision link in place of the self-link",
+    "pills lacks E-X-02",
+    "orphans names E-X-02",
+    "orphans printed no answer"
+   ],
+   "setup": "L with two elements, release, the ledger read back through the real ledger.py",
+   "test": "test_51a_release_writes_one_self_link_per_element_and_the_real_ledger_reads_them",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "51b": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "link_failed",
+       "detail": "ledger.py link exited 3",
+       "id": "E-X-01"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"link_failed\", \"id\": \"E-X-01\", \"detail\": \"ledger.py link exited 3\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j51b",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "link_failed",
+        "id": "E-X-02"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"link_failed\", \"id\": \"E-X-01\", \"detail\": \"ledger.py link exited 3\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "link_failed",
+        "detail": "ledger.py link exited 3",
+        "id": "E-X-01"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"link_failed\", \"id\": \"E-X-01\", \"detail\": \"ledger.py link exited 3\"}]}",
+     "rc": 1,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "link_failed",
+        "detail": "ledger.py link exited 3",
+        "id": "E-X-01"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"link_failed\", \"id\": \"E-X-01\", \"detail\": \"ledger.py link exited 3\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": [
+      ".truth/design-review/acme-p01-ann.md"
+     ]
+    }
+   ],
+   "red_labels": [
+    "release past the failed link",
+    "the refusal names E-X-02, not E-X-01",
+    "a packet file written",
+    "a stakeholder file written"
+   ],
+   "setup": "a link stub exiting 3 on link, release, both review folders",
+   "test": "test_51b_a_failing_link_stops_release_and_leaves_no_packet_file",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "51c": {
+   "good": {
+    "calls": [
+     [
+      "--repo",
+      "/srv/acme-repo",
+      "--slug",
+      "acme",
+      "link",
+      "--from",
+      "element:E-X-01",
+      "--to",
+      "element:E-X-01",
+      "--pin",
+      "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+     ],
+     [
+      "--repo",
+      "/srv/acme-repo",
+      "--slug",
+      "acme",
+      "orphans"
+     ],
+     [
+      "--repo",
+      "/srv/acme-repo",
+      "--slug",
+      "acme",
+      "link",
+      "--from",
+      "element:E-X-02",
+      "--to",
+      "element:E-X-02",
+      "--pin",
+      "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     ]
+    ],
+    "root": "/srv/acme-repo",
+    "want": {
+     "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+     "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+    }
+   },
+   "judge": "j51c",
+   "kw": {},
+   "red_answers": [
+    {
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-02",
+       "--to",
+       "decision:D-X-01",
+       "--pin",
+       "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+      ]
+     ],
+     "root": "/srv/acme-repo",
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ]
+     ],
+     "root": "/srv/acme-repo",
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "orphans"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-02",
+       "--to",
+       "element:E-X-02",
+       "--pin",
+       "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ]
+     ],
+     "root": "/srv/acme-repo",
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-02",
+       "--to",
+       "element:E-X-02",
+       "--pin",
+       "bb0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+      ]
+     ],
+     "root": "/srv/acme-repo",
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    },
+    {
+     "calls": [
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ],
+      [
+       "--repo",
+       "/srv/acme-repo",
+       "link",
+       "--from",
+       "element:E-X-02",
+       "--to",
+       "element:E-X-02",
+       "--pin",
+       "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+      ]
+     ],
+     "root": "/srv/acme-repo",
+     "want": {
+      "E-X-01": "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241",
+      "E-X-02": "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+     }
+    }
+   ],
+   "red_labels": [
+    "a decision link",
+    "the call for E-X-02 missing",
+    "a doubled call",
+    "a wrong pin",
+    "the slug missing"
+   ],
+   "setup": "L with a spy at pipe/ledger.py, release, every logged argv",
+   "test": "test_51c_each_link_call_has_the_exact_argv_and_none_names_a_decision",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "51d": {
+   "good": {
+    "calls": [
+     {
+      "argv": [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-01",
+       "--to",
+       "element:E-X-01",
+       "--pin",
+       "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+      ],
+      "review": [],
+      "stake": []
+     },
+     {
+      "argv": [
+       "--repo",
+       "/srv/acme-repo",
+       "--slug",
+       "acme",
+       "link",
+       "--from",
+       "element:E-X-02",
+       "--to",
+       "element:E-X-02",
+       "--pin",
+       "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+      ],
+      "review": [],
+      "stake": []
+     }
+    ],
+    "count": 2
+   },
+   "judge": "j51d",
+   "kw": {},
+   "red_answers": [
+    {
+     "calls": [
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-01",
+        "--to",
+        "element:E-X-01",
+        "--pin",
+        "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+       ],
+       "review": [],
+       "stake": []
+      },
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-02",
+        "--to",
+        "element:E-X-02",
+        "--pin",
+        "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+       ],
+       "review": [
+        "acme-p01.json"
+       ],
+       "stake": []
+      }
+     ],
+     "count": 2
+    },
+    {
+     "calls": [
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-01",
+        "--to",
+        "element:E-X-01",
+        "--pin",
+        "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+       ],
+       "review": [],
+       "stake": [
+        "acme-p01-ann.md"
+       ]
+      },
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-02",
+        "--to",
+        "element:E-X-02",
+        "--pin",
+        "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+       ],
+       "review": [],
+       "stake": []
+      }
+     ],
+     "count": 2
+    },
+    {
+     "calls": [
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-01",
+        "--to",
+        "element:E-X-01",
+        "--pin",
+        "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+       ],
+       "review": [],
+       "stake": []
+      }
+     ],
+     "count": 2
+    },
+    {
+     "calls": [
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-01",
+        "--to",
+        "element:E-X-01",
+        "--pin",
+        "c146ab940475946109233753c6d09c45ab7a886c97df06d4ec445a5fccf21241"
+       ],
+       "review": [],
+       "stake": []
+      },
+      {
+       "argv": [
+        "--repo",
+        "/srv/acme-repo",
+        "--slug",
+        "acme",
+        "link",
+        "--from",
+        "element:E-X-02",
+        "--to",
+        "element:E-X-02",
+        "--pin",
+        "ab0a8871958cce204f83b3dd261443ffead47af8cc516c1273038a94bbfde89e"
+       ],
+       "review": null,
+       "stake": null
+      }
+     ],
+     "count": 2
+    }
+   ],
+   "red_labels": [
+    "the packet file existed at the second link call",
+    "a stakeholder file existed at the first link call",
+    "one link call only",
+    "a link call that logged no listing"
+   ],
+   "setup": "the spy records both review folders at each link call",
+   "test": "test_51d_no_packet_file_exists_at_any_link_call",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-51",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-release",
+ "mutants": [
+  {
+   "fault": "a missing link row",
+   "name": "missing-link-row",
+   "rows": [
+    "51a",
+    "51c"
+   ]
+  },
+  {
+   "fault": "a doubled link row",
+   "name": "doubled-link-row",
+   "rows": [
+    "51a",
+    "51c"
+   ]
+  },
+  {
+   "fault": "a link row with a wrong pin",
+   "name": "wrong-pin",
+   "rows": [
+    "51a",
+    "51c"
+   ]
+  },
+  {
+   "fault": "a packet file written before a link",
+   "name": "packet-before-link",
+   "rows": [
+    "51d"
+   ]
+  },
+  {
+   "fault": "a packet file written after a failed link",
+   "name": "packet-after-failed-link",
+   "rows": [
+    "51b"
+   ]
+  },
+  {
+   "fault": "a decision: link",
+   "name": "decision-link",
+   "rows": [
+    "51a",
+    "51c"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "51a",
+    "51b",
+    "51c",
+    "51d"
+   ]
+  },
+  {
+   "fault": "the test's expected block hashes replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "51a",
+    "51c"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "with a ledger, release writes exactly one element self-link per element, pinned to its block hash, before any packet file, and never a decision link"
+}

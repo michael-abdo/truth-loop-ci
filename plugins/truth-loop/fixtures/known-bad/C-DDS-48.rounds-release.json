@@ -1,0 +1,695 @@
+{
+ "cases": {
+  "48a": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "group_missing",
+       "detail": "group privacy group_missing",
+       "file": ".truth/design-checks/acme.json",
+       "id": "privacy"
+      },
+      {
+       "code": "group_missing",
+       "detail": "group register group_missing",
+       "file": ".truth/design-checks/acme.json",
+       "id": "register"
+      },
+      {
+       "code": "group_missing",
+       "detail": "group elements group_missing",
+       "file": ".truth/design-checks/acme.json",
+       "id": "elements"
+      },
+      {
+       "code": "group_missing",
+       "detail": "group rounds group_missing",
+       "file": ".truth/design-checks/acme.json",
+       "id": "rounds"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_missing\"}, {\"code\": \"group_missing\", \"id\": \"register\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group register group_missing\"}, {\"code\": \"group_missing\", \"id\": \"elements\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group elements group_missing\"}, {\"code\": \"group_missing\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_missing\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j48",
+   "kw": {
+    "code": "group_missing",
+    "groups": [
+     "privacy",
+     "register",
+     "elements",
+     "rounds"
+    ]
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "detail": "group privacy group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group register group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "register"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group elements group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "elements"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_missing\"}, {\"code\": \"group_missing\", \"id\": \"register\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group register group_missing\"}, {\"code\": \"group_missing\", \"id\": \"elements\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group elements group_missing\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_not_ok",
+        "detail": "group privacy group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       },
+       {
+        "code": "group_not_ok",
+        "detail": "group register group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "register"
+       },
+       {
+        "code": "group_not_ok",
+        "detail": "group elements group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "elements"
+       },
+       {
+        "code": "group_not_ok",
+        "detail": "group rounds group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "rounds"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_not_ok\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_not_ok\"}, {\"code\": \"group_not_ok\", \"id\": \"register\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group register group_not_ok\"}, {\"code\": \"group_not_ok\", \"id\": \"elements\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group elements group_not_ok\"}, {\"code\": \"group_not_ok\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_not_ok\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "detail": "group privacy group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group register group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "register"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group elements group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "elements"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group rounds group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "rounds"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_missing\"}, {\"code\": \"group_missing\", \"id\": \"register\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group register group_missing\"}, {\"code\": \"group_missing\", \"id\": \"elements\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group elements group_missing\"}, {\"code\": \"group_missing\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_missing\"}]}",
+     "rc": 1,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_missing",
+        "detail": "group privacy group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group register group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "register"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group elements group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "elements"
+       },
+       {
+        "code": "group_missing",
+        "detail": "group rounds group_missing",
+        "file": ".truth/design-checks/acme.json",
+        "id": "rounds"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_missing\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_missing\"}, {\"code\": \"group_missing\", \"id\": \"register\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group register group_missing\"}, {\"code\": \"group_missing\", \"id\": \"elements\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group elements group_missing\"}, {\"code\": \"group_missing\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_missing\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": [
+      ".truth/design-review/acme-p01-ann.md"
+     ]
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    }
+   ],
+   "red_labels": [
+    "rounds not named",
+    "another code: group_not_ok",
+    "a packet file written past a missing group",
+    "a stakeholder file written past a missing group",
+    "release accepted"
+   ],
+   "setup": "G4, the result file deleted, DC --only sources, release",
+   "test": "test_48a_a_missing_group_is_named_for_each_of_the_four",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "48b": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "group_not_ok",
+       "detail": "group privacy group_not_ok",
+       "file": ".truth/design-checks/acme.json",
+       "id": "privacy"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_not_ok\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_not_ok\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j48",
+   "kw": {
+    "code": "group_not_ok",
+    "groups": [
+     "privacy"
+    ]
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_not_ok",
+        "detail": "group sources group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "sources"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_not_ok\", \"id\": \"sources\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group sources group_not_ok\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_stale",
+        "detail": "group privacy group_stale",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_stale\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_not_ok",
+        "detail": "group privacy group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_not_ok\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_not_ok\"}]}",
+     "rc": 1,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    }
+   ],
+   "red_labels": [
+    "the finding names sources, not privacy",
+    "another code: group_stale",
+    "a packet file written past the failed group",
+    "release accepted"
+   ],
+   "setup": "8 private words planted after the grade, a full DC, ready, release",
+   "test": "test_48b_a_failed_group_reads_not_ok_for_release_though_ready_passed",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "48c": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "group_stale",
+       "detail": "group rounds group_stale",
+       "file": ".truth/design-checks/acme.json",
+       "id": "rounds"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_stale\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j48",
+   "kw": {
+    "code": "group_stale",
+    "groups": [
+     "rounds"
+    ]
+   },
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_not_ok",
+        "detail": "group rounds group_not_ok",
+        "file": ".truth/design-checks/acme.json",
+        "id": "rounds"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_not_ok\", \"id\": \"rounds\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group rounds group_not_ok\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "group_stale",
+        "detail": "group privacy group_stale",
+        "file": ".truth/design-checks/acme.json",
+        "id": "privacy"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"group_stale\", \"id\": \"privacy\", \"file\": \".truth/design-checks/acme.json\", \"detail\": \"group privacy group_stale\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    }
+   ],
+   "red_labels": [
+    "another code: group_not_ok",
+    "the finding names privacy, not rounds",
+    "release accepted past a stale group"
+   ],
+   "setup": "one byte of r01-page.md changed, release",
+   "test": "test_48c_one_changed_byte_of_the_round_page_reads_stale",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "48d": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "mark_stale",
+       "detail": "the ready mark holds an older hash",
+       "id": "docs/design/acme-design.md"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"mark_stale\", \"id\": \"docs/design/acme-design.md\", \"detail\": \"the ready mark holds an older hash\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j48",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "mark_stale",
+        "detail": "the ready mark holds an older hash",
+        "id": "docs/design/acme-design.md"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"mark_stale\", \"id\": \"docs/design/acme-design.md\", \"detail\": \"the ready mark holds an older hash\"}]}",
+     "rc": 1,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": true,
+     "stake": []
+    }
+   ],
+   "red_labels": [
+    "release accepted past a stale mark",
+    "a packet file written past a stale mark"
+   ],
+   "setup": "one byte of the design doc changed, a full DC, release",
+   "test": "test_48d_a_design_doc_changed_after_ready_blocks_release",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "48e": {
+   "good": {
+    "answer": {
+     "exit": 1,
+     "findings": [
+      {
+       "code": "gate_failed",
+       "detail": "the latest design-ready row failed",
+       "id": "design-ready"
+      }
+     ],
+     "ok": false
+    },
+    "err": "",
+    "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"id\": \"design-ready\", \"detail\": \"the latest design-ready row failed\"}]}",
+    "rc": 1,
+    "review": [],
+    "same": true,
+    "stake": []
+   },
+   "judge": "j48",
+   "kw": {},
+   "red_answers": [
+    {
+     "answer": {
+      "exit": 0,
+      "ok": true
+     },
+     "err": "",
+     "out": "{\"ok\": true, \"exit\": 0}",
+     "rc": 0,
+     "review": [
+      "docs/design/review/acme-p01.json"
+     ],
+     "same": false,
+     "stake": []
+    },
+    {
+     "answer": {
+      "exit": 1,
+      "findings": [
+       {
+        "code": "gate_failed",
+        "detail": "the latest design-ready row failed",
+        "id": "design-ready"
+       }
+      ],
+      "ok": false
+     },
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1, \"findings\": [{\"code\": \"gate_failed\", \"id\": \"design-ready\", \"detail\": \"the latest design-ready row failed\"}]}",
+     "rc": 1,
+     "review": [],
+     "same": true,
+     "stake": [
+      ".truth/design-review/acme-p01-ann.md"
+     ]
+    }
+   ],
+   "red_labels": [
+    "release accepted past a failed design-ready row",
+    "a stakeholder file written past a failed row"
+   ],
+   "setup": "L, a fail row from the real driver, release",
+   "test": "test_48e_a_failing_design_ready_row_blocks_release",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  },
+  "48f": {
+   "good": {
+    "err": "design_review.py: release needs a ready mark; run ready first\n",
+    "out": "",
+    "rc": 2,
+    "same": true
+   },
+   "judge": "j_usage",
+   "kw": {},
+   "red_answers": [
+    {
+     "err": "",
+     "out": "{\"ok\": false, \"exit\": 1}\n",
+     "rc": 1,
+     "same": true
+    },
+    {
+     "err": "",
+     "out": "{\"ok\": true}\n",
+     "rc": 0,
+     "same": false
+    },
+    {
+     "err": "line one\nline two\n",
+     "out": "",
+     "rc": 2,
+     "same": true
+    },
+    {
+     "err": "Traceback (most recent call last):\n",
+     "out": "",
+     "rc": 2,
+     "same": true
+    },
+    {
+     "err": "design_review.py: release needs a ready mark; run ready first\n",
+     "out": "",
+     "rc": 2,
+     "same": false
+    }
+   ],
+   "red_labels": [
+    "a refusal (exit 1 with a JSON line) where the usage exit belongs",
+    "a release that exits 0",
+    "a two line stderr",
+    "a Traceback on stderr",
+    "the repo changed"
+   ],
+   "setup": "G4 with the mark deleted, release",
+   "test": "test_48f_no_ready_mark_gives_the_usage_triple",
+   "today": "red: the skill's scripts do not exist, so the row's own setup exits 2 with can't open file before it reads anything"
+  }
+ },
+ "claim": "C-DDS-48",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "lane": "rounds-release",
+ "mutants": [
+  {
+   "fault": "a packet written past a missing group",
+   "name": "packet-past-missing-group",
+   "rows": [
+    "48a"
+   ]
+  },
+  {
+   "fault": "a packet written past a failed group",
+   "name": "packet-past-failed-group",
+   "rows": [
+    "48b"
+   ]
+  },
+  {
+   "fault": "a packet written past a stale group",
+   "name": "packet-past-stale-group",
+   "rows": [
+    "48c"
+   ]
+  },
+  {
+   "fault": "a packet written past a stale ready mark",
+   "name": "packet-past-stale-mark",
+   "rows": [
+    "48d"
+   ]
+  },
+  {
+   "fault": "a packet written past a failed design-ready row",
+   "name": "packet-past-failed-design-ready",
+   "rows": [
+    "48e"
+   ]
+  },
+  {
+   "fault": "no ready mark answered as a refusal instead of the usage triple",
+   "name": "absent-mark-not-usage",
+   "rows": [
+    "48f"
+   ]
+  },
+  {
+   "fault": "each of the five scripts replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "name": "null-target",
+   "rows": [
+    "48a",
+    "48b",
+    "48c",
+    "48d",
+    "48e",
+    "48f"
+   ]
+  },
+  {
+   "fault": "the test's expected finding codes and group names replaced by wrong ones",
+   "name": "null-oracle",
+   "rows": [
+    "48a",
+    "48b",
+    "48c"
+   ]
+  }
+ ],
+ "test_file": "skills/design-docs/scripts/test_dds_rounds_release.py",
+ "why": "release writes nothing unless all five groups are present, ok and fresh, the ready mark holds the hashes now on disk, the latest design-ready row passes and the lint passes"
+}

@@ -1,0 +1,498 @@
+{
+ "claim": "C-DDS-54",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "A no returns to the loop: revise, defend or withdraw, and max_no",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 54a to 54j. A no returns its element at the top of the next round page with the reply cite; at the max_no-th no (default 3, config max_no) the Answer prints the owner decision (element, the cites of every counted no, the words revise, defend, withdraw) and release refuses until a decide follows that no; decide keeps earlier reply lines byte-equal; revise needs a new hash; defend never writes a yes or moves the ledger row; a no that states a new concern stops release until the concern is placed. Row 54f (a record on an old packet after a revise must be refused) is the tautology guard T4: it fails a script that lets an old packet take a yes for new text.",
+ "violation": "A `no` whose element the next round page leaves out, lists after an unchanged one or names without the reply cite; a `decide` that rewrites or drops an earlier `reply` line; a revise release at an unchanged hash; a `defend` that writes a yes or moves the latest ledger row; an owner decision printed before the `max_no`-th `no`, missing at it, or missing a cite or a word; a release that passes an unresolved `max_no` stop; a stop that no `decide` clears; a new concern stated in a `no` that leaves the next release green.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 10,
+  "tests_red_against_real_scripts": 8,
+  "tests_total": 8,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "54a": {
+   "setup": "G5 with the default config; ann's no (`--cite S-02#L5-6`) and bob's no (`--cite S-03#L5-6`) on P-acme-01; `RV decide --element E-X-01 --act defend --reason-text <nonce> --cite S-01#L9-10`; a full DC; `RV release`; ann's no on P-acme-02 (`--cite S-02#L7-8`), the 3rd no",
+   "expect": "the first two no answers exit 0 and neither holds all three words revise, defend, withdraw; decide exits 0 and the two reply lines stay byte-equal; release writes `acme-p02.json` holding E-X-01 at the unchanged hash; the 3rd no's Answer names E-X-01, holds the three words and holds `S-02#L5-6`, `S-03#L5-6` and `S-02#L7-8`",
+   "must_read_red": "the owner decision printed one no early, never, or only at the max_no-th no; a missing cite or word; a decide that drops or rewrites a reply line",
+   "tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ],
+   "killed_by": [
+    "f54_decide_drops",
+    "f54_decide_rewrites",
+    "f54_defend_log_yes",
+    "f54_owner_early",
+    "f54_owner_never",
+    "f54_owner_nocite",
+    "f54_owner_noword",
+    "f54_owner_once",
+    "f54_release_passes_stop",
+    "f54_stop_any_decide",
+    "f54_stop_stuck"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54b": {
+   "setup": "the same run after the 3rd no and a full DC; a bare `RV release`; twin: another `RV decide` (fresh nonce), a full DC, `RV release`",
+   "expect": "the bare release gives the refusal triple naming E-X-01; the twin exits 0 and writes `acme-p03.json`",
+   "must_read_red": "a release that passes an unresolved max_no stop; a stop that no decide clears",
+   "tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ],
+   "killed_by": [
+    "f54_decide_drops",
+    "f54_decide_rewrites",
+    "f54_defend_log_yes",
+    "f54_owner_early",
+    "f54_owner_never",
+    "f54_owner_nocite",
+    "f54_owner_noword",
+    "f54_owner_once",
+    "f54_release_passes_stop",
+    "f54_stop_any_decide",
+    "f54_stop_stuck"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54c": {
+   "setup": "the same run; bob's no on P-acme-03 (`--cite S-03#L7-8`), the 4th no; a full DC; a bare `RV release`; twin: decide with a fresh nonce, a full DC, release",
+   "expect": "the 4th no's Answer names E-X-01, holds the three words and all four cites; the bare release refuses naming E-X-01; the twin exits 0 and writes `acme-p04.json`",
+   "must_read_red": "a no after the decision that prints nothing; a stop that an earlier decide clears",
+   "tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ],
+   "killed_by": [
+    "f54_decide_drops",
+    "f54_decide_rewrites",
+    "f54_defend_log_yes",
+    "f54_owner_early",
+    "f54_owner_never",
+    "f54_owner_nocite",
+    "f54_owner_noword",
+    "f54_owner_once",
+    "f54_release_passes_stop",
+    "f54_stop_any_decide",
+    "f54_stop_stuck"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54d": {
+   "setup": "G5; ann's no (`--cite S-02#L5-6`); `RV decide --element E-X-01 --act revise ...`; a full DC; `RV release` at the unchanged hash; twin: one nonce word of E-X-01's `Why this one:` line edited, the Next round (round 2), `RV release`",
+   "expect": "the unchanged-hash release gives the refusal triple naming E-X-01 and writes no packet; the twin exits 0, `acme-p02.json` holds E-X-01 at the new hash and LOG holds no reopen line",
+   "must_read_red": "a revise release at an unchanged hash",
+   "tests": [
+    "test_c_dds_54d_a_revise_release_needs_a_new_block_hash"
+   ],
+   "killed_by": [
+    "f54_revise_ok"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54e": {
+   "setup": "two elements at G5; only ann's no on E-X-02 (`--cite S-02#L7-8`); `RV decide --element E-X-02 --act revise ...`; one nonce word of each element's `Why this one:` line edited; a full DC; `RO start --drafter-model m1 --cause S-04#L1-2` (round 2)",
+   "expect": "in `.truth/design-rounds/r02-page.md` the first line that names any element id names E-X-02 only and holds `S-02#L7-8`; E-X-01 appears on a later line",
+   "must_read_red": "the no element left out of the page, listed after an unchanged one, or named without the reply cite",
+   "tests": [
+    "test_c_dds_54e_the_next_round_page_lists_the_returned_element_first"
+   ],
+   "killed_by": [
+    "f54_decide_drops",
+    "f54_page_after",
+    "f54_page_nocite",
+    "f54_page_omit"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54f": {
+   "setup": "two elements at G5; E-X-01 signed by ann and bob; E-X-02 answered by bob's yes (`--cite S-03#L7-8`) then ann's no (`--cite S-02#L7-8`); decide revise; E-X-02 edited; the Next round; `RV release`; then `DC --signoff`, a record on P-acme-01 for E-X-02, and the twin yeses on P-acme-02",
+   "expect": "`acme-p02.json` holds exactly one E-X-02 item at the new hash (none at the old) and E-X-01's item at its unchanged hash; `DC --signoff` exits 1 with `missing` naming E-X-02 with ann and bob and no E-X-01 entry; the P-acme-01 record gives the refusal triple; bob's and ann's yes on P-acme-02 exit 0 and `DC --signoff` then exits 0",
+   "must_read_red": "a revised element that not everyone reviews again; a stale-packet record accepted; a missing entry omitted or invented",
+   "tests": [
+    "test_c_dds_54f_everyone_reviews_a_revised_element_again"
+   ],
+   "killed_by": [],
+   "cross_claim_killed_by": [
+    {
+     "mutant": "f52_changed_ok",
+     "sweep_claim": "52",
+     "red_tests": [
+      "test_c_dds_54f_everyone_reviews_a_revised_element_again"
+     ]
+    },
+    {
+     "mutant": "f_hash_title_only",
+     "sweep_claim": "52",
+     "red_tests": [
+      "test_c_dds_54f_everyone_reviews_a_revised_element_again"
+     ]
+    }
+   ],
+   "today": "red against the real scripts"
+  },
+  "54g": {
+   "setup": "L; G5; ann's no; `RV decide --act defend`; a full DC; the resend `RV release` (P-acme-02, same hash); bob's yes alone on P-acme-02 (`--cite S-03#L5-6`); ann's yes on P-acme-02 (`--cite S-02#L7-8`); the ledger read back, with `ledger.py pills --element E-X-01`",
+   "expect": "after ann's no: one signoff line (ann, D-X-01, no) and pills shows validated false with owner ann; decide and the resend add no signoff line; bob's yes alone adds none and its LOG line holds `ledger_row` null; ann's yes writes two lines, ann's then bob's, the last verdict yes, and pills shows validated true with owner bob",
+   "must_read_red": "a defend that writes a yes in LOG or in the ledger, or that moves the latest ledger row",
+   "tests": [
+    "test_c_dds_54g_defend_never_overrides_a_stakeholder_in_the_ledger"
+   ],
+   "killed_by": [
+    "f54_defend_ledger_yes"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54h": {
+   "setup": "G5; ann's no (`--cite S-02#L7-8`); decide defend; a full DC; `CO concern add --handle ann --value VAL-ann-01 --cite S-02#L7-8 --text \"What if <nonce>\"` (CON-ann-02); `RV release` with no DC since; a full DC; `RV release` again; twin: `CO park --concern CON-ann-02 ...`, a full DC, release",
+   "expect": "release without a DC: refusal triple with a `group_stale` finding naming register; the full DC exits 1 with `concern_unplaced` naming CON-ann-02; release: refusal triple with `group_not_ok` naming register; no packet in either case; twin: the full DC exits 0 and release exits 0 and writes `acme-p02.json`",
+   "must_read_red": "a new concern stated in a no that leaves the next release green",
+   "tests": [
+    "test_c_dds_54h_a_no_that_states_an_unregistered_concern_blocks_release"
+   ],
+   "killed_by": [
+    "f54_concern_green"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54i": {
+   "setup": "G5 and ann's no; `RV decide --element E-Z-99 --act defend --reason-text <nonce> --cite S-01#L9-10`; twin with `--element E-X-01`",
+   "expect": "the unknown element gives the refusal triple; the known element exits 0",
+   "must_read_red": "a decide accepted for an element no packet holds",
+   "tests": [
+    "test_c_dds_54i_decide_needs_a_known_element"
+   ],
+   "killed_by": [
+    "f54_decide_any"
+   ],
+   "today": "red against the real scripts"
+  },
+  "54j": {
+   "setup": "`max_no = 2` in the config at G0; ann's no (`--cite S-02#L5-6`) then bob's no (`--cite S-03#L5-6`) on P-acme-01; a full DC; a bare `RV release`; twin: decide, a full DC, release",
+   "expect": "the 2nd no's Answer names E-X-01, holds the three words and holds both cites; the bare release refuses naming E-X-01; the twin exits 0 and writes `acme-p02.json` (the default config prints nothing at the 2nd no, row 54a)",
+   "must_read_red": "the max_no default used in place of the configured value",
+   "tests": [
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ],
+   "killed_by": [
+    "f54_maxno_default",
+    "f54_owner_early",
+    "f54_owner_never",
+    "f54_owner_nocite",
+    "f54_owner_noword",
+    "f54_release_passes_stop",
+    "f54_stop_stuck"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f54_page_omit",
+   "clause": "Violation way: a no whose element the next round page leaves out",
+   "fault": "the next round page leaves out the element a no returned",
+   "status": "killed",
+   "rows": [
+    "54e"
+   ],
+   "red_tests": [
+    "test_c_dds_54e_the_next_round_page_lists_the_returned_element_first"
+   ]
+  },
+  {
+   "name": "f54_page_after",
+   "clause": "Violation way: a no whose element the next round page lists after an unchanged one",
+   "fault": "the next round page lists the returned element after an unchanged one",
+   "status": "killed",
+   "rows": [
+    "54e"
+   ],
+   "red_tests": [
+    "test_c_dds_54e_the_next_round_page_lists_the_returned_element_first"
+   ]
+  },
+  {
+   "name": "f54_page_nocite",
+   "clause": "Violation way: a no whose element the next round page names without the reply cite",
+   "fault": "the next round page names the returned element without the reply cite",
+   "status": "killed",
+   "rows": [
+    "54e"
+   ],
+   "red_tests": [
+    "test_c_dds_54e_the_next_round_page_lists_the_returned_element_first"
+   ]
+  },
+  {
+   "name": "f54_decide_drops",
+   "clause": "Violation way: a decide that rewrites or drops an earlier reply line",
+   "fault": "RV decide drops an earlier reply line from LOG",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54e"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54e_the_next_round_page_lists_the_returned_element_first"
+   ]
+  },
+  {
+   "name": "f54_decide_rewrites",
+   "clause": "Violation way: a decide that rewrites or drops an earlier reply line",
+   "fault": "RV decide rewrites LOG with sorted keys, so an earlier reply line changes bytes",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ]
+  },
+  {
+   "name": "f54_revise_ok",
+   "clause": "Violation way: a revise release at an unchanged hash",
+   "fault": "RV release accepts a revise at an unchanged block hash",
+   "status": "killed",
+   "rows": [
+    "54d"
+   ],
+   "red_tests": [
+    "test_c_dds_54d_a_revise_release_needs_a_new_block_hash"
+   ]
+  },
+  {
+   "name": "f54_defend_log_yes",
+   "clause": "Violation way: a defend that writes a yes or moves the latest ledger row",
+   "fault": "a defend writes a yes reply line to LOG",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ]
+  },
+  {
+   "name": "f54_defend_ledger_yes",
+   "clause": "Violation way: a defend that writes a yes or moves the latest ledger row",
+   "fault": "a defend writes a yes signoff row to the ledger",
+   "status": "killed",
+   "rows": [
+    "54g"
+   ],
+   "red_tests": [
+    "test_c_dds_54g_defend_never_overrides_a_stakeholder_in_the_ledger"
+   ]
+  },
+  {
+   "name": "f54_owner_early",
+   "clause": "Violation way: an owner decision printed before the max_no-th no",
+   "fault": "the owner decision prints one no early, at max_no minus one",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_owner_never",
+   "clause": "Violation way: an owner decision missing at the max_no-th no",
+   "fault": "the owner decision never prints",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_owner_once",
+   "clause": "Violation way: an owner decision missing at the max_no-th no",
+   "fault": "the owner decision prints only at exactly the max_no-th no and not at a later no",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ]
+  },
+  {
+   "name": "f54_owner_nocite",
+   "clause": "Violation way: an owner decision missing a cite or a word",
+   "fault": "the owner decision leaves out the cites of the counted nos",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_owner_noword",
+   "clause": "Violation way: an owner decision missing a cite or a word",
+   "fault": "the owner decision leaves out the word defend",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_release_passes_stop",
+   "clause": "Violation way: a release that passes an unresolved max_no stop",
+   "fault": "RV release passes an unresolved max_no stop",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_stop_stuck",
+   "clause": "Violation way: a stop that no decide clears",
+   "fault": "no decide clears the stop",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c",
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release",
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  },
+  {
+   "name": "f54_stop_any_decide",
+   "clause": "Violation way: a release that passes an unresolved max_no stop",
+   "fault": "a decide made before the latest no clears the stop",
+   "status": "killed",
+   "rows": [
+    "54a",
+    "54b",
+    "54c"
+   ],
+   "red_tests": [
+    "test_c_dds_54abc_the_max_no_th_no_prints_the_owner_decision_and_stops_release"
+   ]
+  },
+  {
+   "name": "f54_concern_green",
+   "clause": "Violation way: a new concern stated in a no that leaves the next release green",
+   "fault": "a new concern stated in a no leaves the next release green",
+   "status": "killed",
+   "rows": [
+    "54h"
+   ],
+   "red_tests": [
+    "test_c_dds_54h_a_no_that_states_an_unregistered_concern_blocks_release"
+   ]
+  },
+  {
+   "name": "f54_decide_any",
+   "clause": "predicate (not on the Violation line): a decide for an element no packet holds is refused (row 54i)",
+   "fault": "RV decide accepts an element that no packet holds",
+   "status": "killed",
+   "rows": [
+    "54i"
+   ],
+   "red_tests": [
+    "test_c_dds_54i_decide_needs_a_known_element"
+   ]
+  },
+  {
+   "name": "f54_maxno_default",
+   "clause": "predicate (not on the Violation line): max_no comes from the config (row 54j)",
+   "fault": "the configured max_no is ignored and the default 3 applies",
+   "status": "killed",
+   "rows": [
+    "54j"
+   ],
+   "red_tests": [
+    "test_c_dds_54j_max_no_two_prints_the_owner_decision_at_the_second_no"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 8,
+   "tests_total": 8
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 8,
+   "tests_total": 8
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 8,
+   "tests_total": 8
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f54_owner_nocite",
+    "f54_owner_noword",
+    "f54_maxno_default"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Row 54f is also killed by two mutants of claim 52's sweep (cross_claim_killed_by): the record on the old packet must be refused after a revise, so a script that skips the block-hash check or hashes only the title line lets old-packet text take a yes."
+}

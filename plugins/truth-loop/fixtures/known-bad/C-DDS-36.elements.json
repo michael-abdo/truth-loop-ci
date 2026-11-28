@@ -1,0 +1,1288 @@
+{
+  "claim": "C-DDS-36",
+  "lane": "elements",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad inputs for C-DDS-36 (empty sets fail): exit 0, or exit 1 without the finding, on an empty element set or an element with no signer; a mark, packet or manifest written.",
+  "cases": {
+    "36a": {
+      "setup": "Four repos with a design doc that holds no element block: after a full DC, `RO ready --round 1`; `RV release`; `DC --signoff`; `DC --handoff`.",
+      "expect": "ready, signoff and handoff each exit 1 and the Answer names no_elements; release gives the step-gate triple (exit 2, empty stdout, one stderr line naming ready); no mark, new packet or manifest exists",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "36a ready signoff handoff",
+          "good": {
+            "code": 1,
+            "want": 1
+          },
+          "bad": [
+            {
+              "why": "exit 0 instead of 1",
+              "input": {
+                "code": 0,
+                "want": 1
+              }
+            },
+            {
+              "why": "exit 2 instead of 1",
+              "input": {
+                "code": 2,
+                "want": 1
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 1
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 1
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "36a ready signoff handoff",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "no_elements",
+                  "detail": "names no_elements"
+                }
+              ],
+              "notes": []
+            },
+            "x": "no_elements"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "no_elements"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "no_elements": true
+                },
+                "x": "no_elements"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "no_elements"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "no_elements"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see no_elements for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "no_elements"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about no_elements here"
+                    }
+                  ]
+                }
+              },
+              "x": "no_elements"
+            }
+          ]
+        },
+        {
+          "oracle": "path_is",
+          "use": "36a ready",
+          "good": {
+            "path": "docs/design/rounds/acme-ready.json",
+            "found": false,
+            "want": false
+          },
+          "bad": [
+            {
+              "why": "the path is present when it should be missing",
+              "input": {
+                "path": "docs/design/rounds/acme-ready.json",
+                "found": true,
+                "want": false
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": "docs/design/rounds/acme-ready.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "path_is",
+          "use": "36a release",
+          "good": {
+            "path": "docs/design/review/acme-p01.json",
+            "found": false,
+            "want": false
+          },
+          "bad": [
+            {
+              "why": "the path is present when it should be missing",
+              "input": {
+                "path": "docs/design/review/acme-p01.json",
+                "found": true,
+                "want": false
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": "docs/design/review/acme-p01.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "path_is",
+          "use": "36a handoff",
+          "good": {
+            "path": "docs/design/acme-design-handoff.json",
+            "found": false,
+            "want": false
+          },
+          "bad": [
+            {
+              "why": "the path is present when it should be missing",
+              "input": {
+                "path": "docs/design/acme-design-handoff.json",
+                "found": true,
+                "want": false
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": "docs/design/acme-design-handoff.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "path_is",
+          "use": "36a signoff",
+          "good": {
+            "path": "docs/design/review/acme-p02.json",
+            "found": false,
+            "want": false
+          },
+          "bad": [
+            {
+              "why": "the path is present when it should be missing",
+              "input": {
+                "path": "docs/design/review/acme-p02.json",
+                "found": true,
+                "want": false
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": "docs/design/review/acme-p02.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "step_gate",
+          "use": "36a release",
+          "good": {
+            "res": {
+              "code": 2,
+              "out": "",
+              "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+            },
+            "before": {
+              "files": {
+                "docs/design/acme-design.md": "x"
+              },
+              "dirs": []
+            },
+            "after": {
+              "files": {
+                "docs/design/acme-design.md": "x"
+              },
+              "dirs": []
+            },
+            "step": "ready"
+          },
+          "bad": [
+            {
+              "why": "exit 1 (the exit-1 check) instead of the step gate's 2",
+              "input": {
+                "res": {
+                  "code": 1,
+                  "out": "{\"ok\": false, \"exit\": 1, \"findings\": []}\n",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "exit 0 instead of 2",
+              "input": {
+                "res": {
+                  "code": 0,
+                  "out": "{\"ok\": true, \"exit\": 0}\n",
+                  "err": ""
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stdout is not empty",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "{}\n",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stderr has two lines",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\nsecond line\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "stderr names another step, not ready",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 3 revision rounds is open\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "a traceback instead of the reason line",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "Traceback (most recent call last):\n  ready\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "the repo changed during the refusal",
+              "input": {
+                "res": {
+                  "code": 2,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {},
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "res": {
+                  "code": null,
+                  "out": "",
+                  "err": "design_review.py: step 4 ready is open; run design_round.py ready first\n"
+                },
+                "before": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "after": {
+                  "files": {
+                    "docs/design/acme-design.md": "x"
+                  },
+                  "dirs": []
+                },
+                "step": "ready"
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "step": "ready"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "36b": {
+      "setup": "G2 plus an adversarial concern CON-ADV-01 (confirmed), a confirmed decision D-Y-01 on it, and a second element E-Y-01 citing D-Y-01 with `none: <valid reference>`; both questioned, answered and graded match in round 1; bob's signs = [].",
+      "expect": "`RO ready --round 1` exits 1 naming no_required_signer and E-Y-01, and writes no mark",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "36b",
+          "good": {
+            "code": 1,
+            "want": 1
+          },
+          "bad": [
+            {
+              "why": "exit 0 instead of 1",
+              "input": {
+                "code": 0,
+                "want": 1
+              }
+            },
+            {
+              "why": "exit 2 instead of 1",
+              "input": {
+                "code": 2,
+                "want": 1
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 1
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 1
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "path_is",
+          "use": "36b",
+          "good": {
+            "path": "docs/design/rounds/acme-ready.json",
+            "found": false,
+            "want": false
+          },
+          "bad": [
+            {
+              "why": "the path is present when it should be missing",
+              "input": {
+                "path": "docs/design/rounds/acme-ready.json",
+                "found": true,
+                "want": false
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "path": "docs/design/rounds/acme-ready.json"
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "36b",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "no_required_signer",
+                  "detail": "names no_required_signer"
+                }
+              ],
+              "notes": []
+            },
+            "x": "no_required_signer"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "no_required_signer": true
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "no_required_signer"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see no_required_signer for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "no_required_signer"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about no_required_signer here"
+                    }
+                  ]
+                }
+              },
+              "x": "no_required_signer"
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "36b",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-Y-01",
+                  "detail": "names E-Y-01"
+                }
+              ],
+              "notes": []
+            },
+            "x": "E-Y-01"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "E-Y-01": true
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "E-Y-01"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see E-Y-01 for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "E-Y-01"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about E-Y-01 here"
+                    }
+                  ]
+                }
+              },
+              "x": "E-Y-01"
+            }
+          ]
+        }
+      ]
+    },
+    "36c": {
+      "setup": "The 36b repo twice more with bob's signs = [\"E-Y-01\"] and the string signs = \"all\"; ready, release, every required yes, signoff and handoff; then signs set back to [] and a full DC.",
+      "expect": "the twins exit 0 at every step; after the removal release, signoff and handoff each exit 1 naming no_required_signer and E-Y-01",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "36c twin",
+          "good": {
+            "code": 0,
+            "want": 0
+          },
+          "bad": [
+            {
+              "why": "exit 1 instead of 0",
+              "input": {
+                "code": 1,
+                "want": 0
+              }
+            },
+            {
+              "why": "exit 2 instead of 0",
+              "input": {
+                "code": 2,
+                "want": 0
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 0
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 0
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "exit_is",
+          "use": "36c removed",
+          "good": {
+            "code": 1,
+            "want": 1
+          },
+          "bad": [
+            {
+              "why": "exit 0 instead of 1",
+              "input": {
+                "code": 0,
+                "want": 1
+              }
+            },
+            {
+              "why": "exit 2 instead of 1",
+              "input": {
+                "code": 2,
+                "want": 1
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 1
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 1
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "36c",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "no_required_signer",
+                  "detail": "names no_required_signer"
+                }
+              ],
+              "notes": []
+            },
+            "x": "no_required_signer"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "no_required_signer": true
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "no_required_signer"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "no_required_signer"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see no_required_signer for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "no_required_signer"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about no_required_signer here"
+                    }
+                  ]
+                }
+              },
+              "x": "no_required_signer"
+            }
+          ]
+        },
+        {
+          "oracle": "names_ans",
+          "use": "36c",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [
+                {
+                  "code": "finding_code",
+                  "file": "docs/design/acme-design.md",
+                  "id": "E-Y-01",
+                  "detail": "names E-Y-01"
+                }
+              ],
+              "notes": []
+            },
+            "x": "E-Y-01"
+          },
+          "bad": [
+            {
+              "why": "the Answer lacks it",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [
+                    {
+                      "code": "finding_code",
+                      "file": "docs/design/acme-design.md",
+                      "id": "E-Z-09",
+                      "detail": "names nothing of the kind"
+                    }
+                  ],
+                  "notes": []
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "the id sits only in a key, never in a value",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "E-Y-01": true
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "an empty Answer",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "x": "E-Y-01"
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "x": "E-Y-01"
+              }
+            }
+          ],
+          "goods": [
+            {
+              "answer": {
+                "ok": false,
+                "exit": 1,
+                "findings": [
+                  {
+                    "code": "finding_code",
+                    "file": "docs/design/acme-design.md",
+                    "id": "-",
+                    "detail": "see E-Y-01 for details"
+                  }
+                ],
+                "notes": []
+              },
+              "x": "E-Y-01"
+            },
+            {
+              "answer": {
+                "ok": true,
+                "exit": 0,
+                "deep": {
+                  "list": [
+                    {
+                      "note": "about E-Y-01 here"
+                    }
+                  ]
+                }
+              },
+              "x": "E-Y-01"
+            }
+          ]
+        }
+      ]
+    },
+    "36d": {
+      "setup": "G5 with no reply recorded (an empty LOG); run `DC --signoff`.",
+      "expect": "exit 1 and `missing` lists E-X-01 with ann and with bob",
+      "checks": [
+        {
+          "oracle": "exit_is",
+          "use": "36d",
+          "good": {
+            "code": 1,
+            "want": 1
+          },
+          "bad": [
+            {
+              "why": "exit 0 instead of 1",
+              "input": {
+                "code": 0,
+                "want": 1
+              }
+            },
+            {
+              "why": "exit 2 instead of 1",
+              "input": {
+                "code": 2,
+                "want": 1
+              }
+            },
+            {
+              "why": "no exit code recorded",
+              "input": {
+                "code": null,
+                "want": 1
+              }
+            },
+            {
+              "why": "nothing given",
+              "input": {
+                "want": 1
+              }
+            }
+          ]
+        },
+        {
+          "oracle": "missing",
+          "use": "36d",
+          "good": {
+            "answer": {
+              "ok": false,
+              "exit": 1,
+              "findings": [],
+              "notes": [],
+              "missing": [
+                {
+                  "element": "E-X-01",
+                  "handle": "ann"
+                },
+                {
+                  "element": "E-X-01",
+                  "handle": "bob"
+                }
+              ]
+            },
+            "eid": "E-X-01",
+            "handles": [
+              "ann",
+              "bob"
+            ]
+          },
+          "bad": [
+            {
+              "why": "missing lists the element with ann only",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": [],
+                  "missing": [
+                    {
+                      "element": "E-X-01",
+                      "handle": "ann"
+                    }
+                  ]
+                },
+                "eid": "E-X-01",
+                "handles": [
+                  "ann",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "bob sits under another element",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": [],
+                  "missing": [
+                    {
+                      "element": "E-X-01",
+                      "handle": "ann"
+                    },
+                    {
+                      "element": "E-X-02",
+                      "handle": "bob"
+                    }
+                  ]
+                },
+                "eid": "E-X-01",
+                "handles": [
+                  "ann",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no missing member: the empty log reads clean",
+              "input": {
+                "answer": {
+                  "ok": true,
+                  "exit": 0,
+                  "findings": [],
+                  "notes": []
+                },
+                "eid": "E-X-01",
+                "handles": [
+                  "ann",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "an empty missing list",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": [],
+                  "missing": []
+                },
+                "eid": "E-X-01",
+                "handles": [
+                  "ann",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no Answer at all",
+              "input": {
+                "answer": null,
+                "eid": "E-X-01",
+                "handles": [
+                  "ann",
+                  "bob"
+                ]
+              }
+            },
+            {
+              "why": "no handles given",
+              "input": {
+                "answer": {
+                  "ok": false,
+                  "exit": 1,
+                  "findings": [],
+                  "notes": [],
+                  "missing": [
+                    {
+                      "element": "E-X-01",
+                      "handle": "ann"
+                    },
+                    {
+                      "element": "E-X-01",
+                      "handle": "bob"
+                    }
+                  ]
+                },
+                "eid": "E-X-01",
+                "handles": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "M36-1",
+      "fault": "ready, release, signoff and handoff exit 0 on an empty element set",
+      "rows": [
+        "36a"
+      ]
+    },
+    {
+      "id": "M36-2",
+      "fault": "an empty element set exits 1 but the Answer never names no_elements",
+      "rows": [
+        "36a"
+      ]
+    },
+    {
+      "id": "M36-3",
+      "fault": "the empty-set run still writes the mark, packet or manifest before it exits 1",
+      "rows": [
+        "36a"
+      ]
+    },
+    {
+      "id": "M36-4",
+      "fault": "an element with no required signer passes ready",
+      "rows": [
+        "36b"
+      ]
+    },
+    {
+      "id": "M36-5",
+      "fault": "no_required_signer is raised without the element id",
+      "rows": [
+        "36b",
+        "36c"
+      ]
+    },
+    {
+      "id": "M36-6",
+      "fault": "an empty signs list counts as signing for every element",
+      "rows": [
+        "36b"
+      ]
+    },
+    {
+      "id": "M36-7",
+      "fault": "release, signoff and handoff keep the signer set of an earlier run after signs is emptied",
+      "rows": [
+        "36c"
+      ]
+    },
+    {
+      "id": "M36-8",
+      "fault": "the string signs value `all` is not honoured",
+      "rows": [
+        "36c"
+      ]
+    },
+    {
+      "id": "M36-9",
+      "fault": "signoff with an empty log exits 0",
+      "rows": [
+        "36d"
+      ]
+    },
+    {
+      "id": "M36-10",
+      "fault": "signoff lists a missing person without the element",
+      "rows": [
+        "36d"
+      ]
+    }
+  ]
+}

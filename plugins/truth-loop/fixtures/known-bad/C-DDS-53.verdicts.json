@@ -1,0 +1,198 @@
+{
+ "claim": "C-DDS-53",
+ "lane": "verdicts",
+ "lane_group": "verdicts-handoff",
+ "title": "Several stakeholders: the latest signoff row always equals the aggregate",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 53a to 53e. With several stakeholders a no goes to the ledger at once; a yes goes to LOG at once and to the ledger only when every required stakeholder holds a yes on that packet at the current hash, then one row per stakeholder in handle order; a yes never counts for a later packet. Each mutant plants one way the Violation line lists and must turn a row red.",
+ "violation": "A yes row written before the aggregate holds, rows out of handle order, a latest row of yes while a stakeholder holds a no or lacks a yes, or a yes carried to a new packet.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "L": "the same state with ledger = true and pipeline_scripts = pipe in the config and byte-equal copies of the plugin's pipeline scripts, dashboard.py excepted, in R/pipe; ledger state is read back only through the real ledger.py or .truth/ledger.jsonl"
+ },
+ "today": {
+  "rows_with_tests": 5,
+  "tests_red_against_real_scripts": 4,
+  "tests_total": 4,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "53a": {
+   "setup": "L at G5; ann's yes alone",
+   "expect": "no signoff row exists; LOG holds one reply line with `ledger_row` null",
+   "must_read_red": "a yes row written before the aggregate holds",
+   "tests": [
+    "test_c_dds_53ab_a_yes_waits_for_the_aggregate_then_lands_in_handle_order"
+   ],
+   "killed_by": [
+    "f53_reverse",
+    "f53_yes_early"
+   ],
+   "today": "red against the real scripts"
+  },
+  "53b": {
+   "setup": "then bob's yes",
+   "expect": "exactly two signoff rows for E-X-01, ann's then bob's, the latest with verdict yes",
+   "must_read_red": "rows missing, extra or in reverse handle order; a latest row that does not say yes",
+   "tests": [
+    "test_c_dds_53ab_a_yes_waits_for_the_aggregate_then_lands_in_handle_order"
+   ],
+   "killed_by": [
+    "f53_reverse",
+    "f53_yes_early"
+   ],
+   "today": "red against the real scripts"
+  },
+  "53c": {
+   "setup": "a fresh L at G5; ann's no, then bob's yes",
+   "expect": "one row (ann, no) at once; bob's yes adds no row; the latest row stays ann's no",
+   "must_read_red": "a no held back until the aggregate; a yes row written after a no",
+   "tests": [
+    "test_c_dds_53c_a_no_lands_at_once_and_stays_the_latest_row"
+   ],
+   "killed_by": [
+    "f53_answered_only",
+    "f53_no_late",
+    "f53_yes_early"
+   ],
+   "today": "red against the real scripts"
+  },
+  "53d": {
+   "setup": "a fresh L at G5; ann's yes, then bob's no",
+   "expect": "the latest signoff row is bob's no and no yes row comes after it",
+   "must_read_red": "a latest yes while a stakeholder holds a no",
+   "tests": [
+    "test_c_dds_53d_a_no_after_a_yes_leaves_no_yes_row"
+   ],
+   "killed_by": [
+    "f53_no_late",
+    "f53_yes_early"
+   ],
+   "today": "red against the real scripts"
+  },
+  "53e": {
+   "setup": "after the 53b state: E-X-01 edited, `RV reopen-scan` (writes the reopened no), the next round, `RV release` (P-acme-02); bob's yes on P-acme-02 (`--cite S-03#L7-8`), then ann's yes on P-acme-02 (`--cite S-02#L7-8`)",
+   "expect": "bob's yes alone adds no row and the latest row stays the reopened no; ann's yes then writes two rows, ann's then bob's, the latest yes",
+   "must_read_red": "a yes from the old packet counted for the new packet",
+   "tests": [
+    "test_c_dds_53e_a_yes_never_counts_for_a_later_packet"
+   ],
+   "killed_by": [
+    "f53_ignore_packet",
+    "f53_reverse",
+    "f53_yes_early"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f53_yes_early",
+   "clause": "Violation way: a yes row written before the aggregate holds",
+   "fault": "a yes row lands at once, before every required stakeholder holds a yes",
+   "status": "killed",
+   "rows": [
+    "53a",
+    "53b",
+    "53c",
+    "53d",
+    "53e"
+   ],
+   "red_tests": [
+    "test_c_dds_53ab_a_yes_waits_for_the_aggregate_then_lands_in_handle_order",
+    "test_c_dds_53c_a_no_lands_at_once_and_stays_the_latest_row",
+    "test_c_dds_53d_a_no_after_a_yes_leaves_no_yes_row",
+    "test_c_dds_53e_a_yes_never_counts_for_a_later_packet"
+   ]
+  },
+  {
+   "name": "f53_reverse",
+   "clause": "Violation way: rows out of handle order",
+   "fault": "the aggregate yes rows land in reverse handle order",
+   "status": "killed",
+   "rows": [
+    "53a",
+    "53b",
+    "53e"
+   ],
+   "red_tests": [
+    "test_c_dds_53ab_a_yes_waits_for_the_aggregate_then_lands_in_handle_order",
+    "test_c_dds_53e_a_yes_never_counts_for_a_later_packet"
+   ]
+  },
+  {
+   "name": "f53_answered_only",
+   "clause": "Violation way: a latest row of yes while a stakeholder holds a no or lacks a yes",
+   "fault": "the aggregate counts a stakeholder who answered, whatever the verdict, so the yes rows land while one stakeholder holds a no",
+   "status": "killed",
+   "rows": [
+    "53c"
+   ],
+   "red_tests": [
+    "test_c_dds_53c_a_no_lands_at_once_and_stays_the_latest_row"
+   ]
+  },
+  {
+   "name": "f53_ignore_packet",
+   "clause": "Violation way: a yes carried to a new packet",
+   "fault": "a yes from an earlier packet counts toward the aggregate of a new packet",
+   "status": "killed",
+   "rows": [
+    "53e"
+   ],
+   "red_tests": [
+    "test_c_dds_53e_a_yes_never_counts_for_a_later_packet"
+   ]
+  },
+  {
+   "name": "f53_no_late",
+   "clause": "Violation way: a latest row of yes while a stakeholder holds a no or lacks a yes",
+   "fault": "a no does not reach the ledger at once, so the latest row stays a yes while a stakeholder holds a no",
+   "status": "killed",
+   "rows": [
+    "53c",
+    "53d"
+   ],
+   "red_tests": [
+    "test_c_dds_53c_a_no_lands_at_once_and_stays_the_latest_row",
+    "test_c_dds_53d_a_no_after_a_yes_leaves_no_yes_row"
+   ]
+  }
+ ],
+ "survivors": [],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 4,
+   "tests_total": 4
+  },
+  "null_oracle": {
+   "run": "emulated, not run literally: the expected values sit inside the test bodies",
+   "wrong_value_mutants": [
+    "f53_reverse"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test."
+}

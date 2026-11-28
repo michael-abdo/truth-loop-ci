@@ -1,0 +1,577 @@
+{
+ "claim": "C-DDS-59",
+ "lane": "handoff",
+ "lane_group": "verdicts-handoff",
+ "title": "The handoff file: ids, handles, hashes and locations only, once per element",
+ "doc": "docs/specs/design-docs-skill-claims.md",
+ "test_file": "skills/design-docs/scripts/test_dds_verdicts_handoff.py",
+ "paths_relative_to": "plugins/truth-loop",
+ "why": "Rows 59a to 59j. DC --handoff exits 1 while --signoff would, and otherwise writes docs/design/<slug>-design-handoff.json with \"version\": 1: per element the id, block hash, decision ids, concern ids and handles, source ids, draft Confirms handles and a sign-off state per stakeholder; the decisions, parked concerns and conflicts with reason references (block hash, one space, .truth/design-cos/acme-reasons.md#RSN-NN), the dimension record, the page and source index hashes and the hash of every design doc; ids, handles, hashes, status words and locations only; every element once; a withdrawn element absent.",
+ "violation": "A manifest written while a sign-off is missing; a missing, doubled or wrong field; register, source or reason text in the file; a forbidden key; a reason reference other than the block hash, one space and `.truth/design-cos/acme-reasons.md#RSN-NN`; a design doc missing from the hash list; an element missing, doubled or kept after its signed withdrawal.",
+ "placeholders": {
+  "S": "the slug acme (T = beta)",
+  "names": "own (the owner), ann and bob (stakeholders, role lead, signs empty), yan (a configured handle that signs nothing), zed (no such handle), reader-a, m1, m2, m3",
+  "nonce": "every <nonce> is words of 10 random lowercase letters, fresh per use",
+  "G0": "git repo R with nonce files notes/ann.txt, notes/bob.txt, public/a.txt and .truth/design-docs.toml (schema truth-design-docs/1, read_tools reader-a, public_locators pub:*, private_models m1 and m3, owner own, stakeholders ann and bob with role lead and signs empty, channel desk)",
+  "G1": "G0 plus the pins S-01 (session, session:own-01), S-02 (transcript, notes:ann.txt), S-03 (transcript, notes:bob.txt) and S-04 (system, pub:a.txt); DC --only sources exits 0",
+  "G2": "G1 plus the register: VAL-own-01, VAL-ann-01, VAL-bob-01, CON-ann-01, CON-bob-01 and decision D-X-01 confirmed with S-01#L5-6",
+  "G3": "G2 plus docs/design/acme-design.md holding the one element block E-X-01 (Cites D-X-01, Confirms (draft) ann, bob); the sources, register and elements groups exit 0",
+  "G4": "G3 plus round 1 ready: one question, one answer, one grader call, one match grade, RO ready --round 1 exits 0, full DC exits 0",
+  "G5": "G4 plus RV release: packet P-acme-01 with the stakeholder files for ann and bob and the note",
+  "G6": "G5 plus ann's yes (S-02#L5-6) and bob's yes (S-03#L5-6) through RV record; DC --signoff exits 0",
+  "G7": "G6 plus DC --handoff (the manifest) and DC --handoff --check, both exit 0"
+ },
+ "today": {
+  "rows_with_tests": 10,
+  "tests_red_against_real_scripts": 12,
+  "tests_total": 12,
+  "reason": "the five design-docs scripts do not exist at base: every call exits 2 with can't open file"
+ },
+ "cases": {
+  "59a": {
+   "setup": "G5 with ann's yes alone, `DC --handoff`; twin: bob's yes then the same call",
+   "expect": "the refusal triple and no manifest file; the twin exits 0 and writes the file",
+   "must_read_red": "a manifest written while a required sign-off lacks",
+   "tests": [
+    "test_c_dds_59a_no_manifest_while_a_sign_off_is_missing"
+   ],
+   "killed_by": [
+    "f59_early",
+    "f59_ok_missing"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59b": {
+   "setup": "after G7: the manifest",
+   "expect": "`\"version\"` equals 1 (an integer); the one item of E-X-01 that holds the test's block hash also holds D-X-01, CON-ann-01, CON-bob-01, ann, bob and S-04; ann's state holds P-acme-01, yes and the number 1 and not 2; bob's state holds P-acme-01, yes and the number 2 and not 1; the call did not refuse on the packet's `\"page_linted\": false`",
+   "must_read_red": "a dropped decision, concern, handle, source or sign-off state; a wrong hash; a wrong line number; a version of another type",
+   "tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states"
+   ],
+   "killed_by": [
+    "f59_doubled",
+    "f59_line_zero",
+    "f59_missing_elem",
+    "f59_no_signoff",
+    "f59_no_sources",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true",
+    "f59_wrong_hash"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59c": {
+   "setup": "after G7, `DC --only privacy`; the test's own 8-word-run scan and nonce scan of the manifest",
+   "expect": "exit 0; no 8-word run from a private source, the people file or the reasons file in the manifest; no nonce word of the register, the design docs, the sources or the reasons in it",
+   "must_read_red": "private text copied into the manifest",
+   "tests": [
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check"
+   ],
+   "killed_by": [
+    "f59_leak_doc",
+    "f59_leak_register",
+    "f59_leak_source",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59d": {
+   "setup": "after G6: CON-ann-02 added and parked, an owner-decided conflict (value-wins), `CO dim waive`, a full DC, `DC --handoff`",
+   "expect": "exit 0; the parked concern's, the conflict's and the dimension's reason references each equal the block hash of that reason's `### RSN-NN` block, one space and `.truth/design-cos/acme-reasons.md#RSN-NN` (for the dimension the `waived:` string holds that reference); no reason nonce anywhere in the file",
+   "must_read_red": "a wrong or missing reference; a missing hash, a doubled space or a file hash; reason text copied",
+   "tests": [
+    "test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location"
+   ],
+   "killed_by": [
+    "f59_leak_reason",
+    "f59_reason_filehash",
+    "f59_reason_nohash",
+    "f59_reason_twospace"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59e": {
+   "setup": "no test here: the forbidden-key scan of the manifest is C-DDS-33 row 33b",
+   "expect": "see the claim that owns it",
+   "must_read_red": "see the claim that owns it",
+   "tests": [],
+   "note": "no test here: the forbidden-key scan of the manifest is C-DDS-33 row 33b",
+   "today": "no test in this lane"
+  },
+  "59f": {
+   "setup": "a second design doc `docs/design/notes.md` (one nonce line, no element heading) added before G3, then `DC --handoff`",
+   "expect": "the manifest holds that doc's path and sha256 and those of `acme-design.md`",
+   "must_read_red": "a doc left out of the hash list",
+   "tests": [
+    "test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256"
+   ],
+   "killed_by": [
+    "f59_doc_missing",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59g": {
+   "setup": "Two elements through G7",
+   "expect": "each of E-X-01 and E-X-02 appears once (exactly one item of each id holds the test's hash for it) and no other element id appears",
+   "must_read_red": "a doubled, dropped or invented element",
+   "tests": [
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does"
+   ],
+   "killed_by": [
+    "f59_doubled",
+    "f59_missing_elem",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true",
+    "f59_wrong_hash"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59h": {
+   "setup": "after G7: the source index; with no page file; and in the layout-copy page flow in plain G, after G6 and `DC --handoff` (not [D]: the layout copy's invented starter stands in; the real dashboard.py and starter are not used)",
+   "expect": "the manifest holds `docs/design/sources/index.jsonl` and its sha256; with no page file a member whose key holds `page` carries JSON null; with the page it holds `docs/design/build-dashboard.html` and the sha256 of the test's stripped page",
+   "must_read_red": "a source-index entry missing; a page hash taken over the raw page; a page member that is not null with no page",
+   "tests": [
+    "test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed",
+    "test_c_dds_59h_a_page_file_gives_its_path_and_the_hash_of_the_stripped_page"
+   ],
+   "killed_by": [
+    "f59_no_index",
+    "f59_page_unstripped",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59i": {
+   "setup": "after 56b's flow (plain G, bob's yes on the withdrawal), `DC --handoff`, then `DC --handoff --check`",
+   "expect": "exit 0; no string or key of the manifest holds E-X-02; the check exits 0",
+   "must_read_red": "a withdrawn element kept in the manifest",
+   "tests": [
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ],
+   "killed_by": [
+    "f59_doubled",
+    "f59_missing_elem",
+    "f59_version_float",
+    "f59_version_str",
+    "f59_version_true",
+    "f59_withdrawn_kept",
+    "f59_wrong_hash"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59j": {
+   "setup": "G7 variant: bob signs only E-X-02 (`signs = [\"E-X-02\"]`), E-X-01 cites D-X-01 with Confirms `ann, bob`, E-X-02 cites D-X-02 with Confirms `ann`; full flow to `--signoff` and `--handoff`; read the manifest",
+   "expect": "the Confirms handles of each element item equal {ann, bob} for E-X-01 and {ann} for E-X-02, read at their own key; each handle's sign-off state sits at its own key (P-acme-01, yes, its own LOG line number, not the other handle's)",
+   "must_read_red": "a manifest with no confirm key; a confirm list that copies the sign-off list; a sign-off state that holds the other handle's line number",
+   "tests": [
+    "test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key"
+   ],
+   "killed_by": [
+    "f59_no_confirms",
+    "f59_confirms_copy_signers"
+   ],
+   "today": "red against the real scripts"
+  },
+  "59k": {
+   "setup": "G variant with two elements as 59j; E-X-02 cites D-X-02 (one concern, CON-ann-01, owner ann) with Confirms `ann, bob` (owners a strict subset of Confirms) and, as the twin, Confirms `ann` (equal to the owners); full flow to `--handoff`; read the manifest; cut every member whose key holds `confirm` and every sign-off state, then read the handles that stand alone as a string value or a member key",
+   "expect": "E-X-02: exactly {ann} in both runs (bob never stands there); E-X-01: {ann, bob}; no key name is read",
+   "must_read_red": "an item with no people list; a people list that copies the Confirms handles",
+   "tests": [
+    "test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[subset]",
+    "test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners[equal]"
+   ],
+   "killed_by": [
+    "f59_no_people"
+   ],
+   "today": "red against the real scripts"
+  }
+ },
+ "mutants": [
+  {
+   "name": "f59_early",
+   "clause": "Violation way: a manifest written while a sign-off is missing",
+   "fault": "the manifest is written before the refusal while a sign-off is missing",
+   "status": "killed",
+   "rows": [
+    "59a"
+   ],
+   "red_tests": [
+    "test_c_dds_59a_no_manifest_while_a_sign_off_is_missing"
+   ]
+  },
+  {
+   "name": "f59_ok_missing",
+   "clause": "Violation way: a manifest written while a sign-off is missing",
+   "fault": "--handoff writes the manifest and exits 0 while a stakeholder lacks a yes",
+   "status": "killed",
+   "rows": [
+    "59a"
+   ],
+   "red_tests": [
+    "test_c_dds_59a_no_manifest_while_a_sign_off_is_missing"
+   ]
+  },
+  {
+   "name": "f59_no_people",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the element item carries no people key (the concern owners' handles)",
+   "status": "killed",
+   "rows": [
+    "59k"
+   ],
+   "red_tests": [
+    "test_c_dds_59k_the_people_of_an_element_are_exactly_its_concern_owners"
+   ]
+  },
+  {
+   "name": "f59_no_signoff",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the element item carries no sign-off state",
+   "status": "killed",
+   "rows": [
+    "59b"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states"
+   ]
+  },
+  {
+   "name": "f59_no_sources",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the element item carries no source ids",
+   "status": "killed",
+   "rows": [
+    "59b"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states"
+   ]
+  },
+  {
+   "name": "f59_no_confirms",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the element item carries no Confirms handles",
+   "status": "killed",
+   "rows": [
+    "59j"
+   ],
+   "red_tests": [
+    "test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key"
+   ]
+  },
+  {
+   "name": "f59_wrong_hash",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the element item carries a wrong block hash",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59g",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_doubled",
+   "clause": "Violation way: an element missing, doubled or kept after its signed withdrawal",
+   "fault": "an element item appears twice",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59g",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_missing_elem",
+   "clause": "Violation way: an element missing, doubled or kept after its signed withdrawal",
+   "fault": "the last element item is missing",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59g",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_withdrawn_kept",
+   "clause": "Violation way: an element missing, doubled or kept after its signed withdrawal",
+   "fault": "a withdrawn element stays in the file after its signed withdrawal",
+   "status": "killed",
+   "rows": [
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_leak_source",
+   "clause": "Violation way: register, source or reason text in the file",
+   "fault": "the file carries source text",
+   "status": "killed",
+   "rows": [
+    "59c"
+   ],
+   "red_tests": [
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check"
+   ]
+  },
+  {
+   "name": "f59_leak_reason",
+   "clause": "Violation way: register, source or reason text in the file",
+   "fault": "the file carries reason text",
+   "status": "killed",
+   "rows": [
+    "59d"
+   ],
+   "red_tests": [
+    "test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location"
+   ]
+  },
+  {
+   "name": "f59_leak_register",
+   "clause": "Violation way: register, source or reason text in the file",
+   "fault": "the file carries register text",
+   "status": "killed",
+   "rows": [
+    "59c"
+   ],
+   "red_tests": [
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check"
+   ]
+  },
+  {
+   "name": "f59_leak_doc",
+   "clause": "Violation way: register, source or reason text in the file",
+   "fault": "the file carries design doc text",
+   "status": "killed",
+   "rows": [
+    "59c"
+   ],
+   "red_tests": [
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check"
+   ]
+  },
+  {
+   "name": "f59_reason_nohash",
+   "clause": "Violation way: a reason reference other than the block hash, one space and .truth/design-cos/acme-reasons.md#RSN-NN",
+   "fault": "the reason reference lacks the block hash",
+   "status": "killed",
+   "rows": [
+    "59d"
+   ],
+   "red_tests": [
+    "test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location"
+   ]
+  },
+  {
+   "name": "f59_reason_filehash",
+   "clause": "Violation way: a reason reference other than the block hash, one space and .truth/design-cos/acme-reasons.md#RSN-NN",
+   "fault": "the reason reference starts with the hash of the whole reasons file, not the hash of the reason's block",
+   "status": "killed",
+   "rows": [
+    "59d"
+   ],
+   "red_tests": [
+    "test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location"
+   ]
+  },
+  {
+   "name": "f59_reason_twospace",
+   "clause": "Violation way: a reason reference other than the block hash, one space and .truth/design-cos/acme-reasons.md#RSN-NN",
+   "fault": "the reason reference puts two spaces between the hash and the path",
+   "status": "killed",
+   "rows": [
+    "59d"
+   ],
+   "red_tests": [
+    "test_c_dds_59d_reasons_reach_the_manifest_only_as_block_hash_plus_location"
+   ]
+  },
+  {
+   "name": "f59_doc_missing",
+   "clause": "Violation way: a design doc missing from the hash list",
+   "fault": "the last design doc is missing from the hash list",
+   "status": "killed",
+   "rows": [
+    "59f"
+   ],
+   "red_tests": [
+    "test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256"
+   ]
+  },
+  {
+   "name": "f59_version_str",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "\"version\" is the string \"1\"",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59c",
+    "59f",
+    "59g",
+    "59h",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check",
+    "test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_version_true",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "\"version\" is the boolean true",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59c",
+    "59f",
+    "59g",
+    "59h",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check",
+    "test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_version_float",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "\"version\" is the float 1.0",
+   "status": "killed",
+   "rows": [
+    "59b",
+    "59c",
+    "59f",
+    "59g",
+    "59h",
+    "59i"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states",
+    "test_c_dds_59c_the_manifest_copies_no_private_text_and_passes_the_privacy_check",
+    "test_c_dds_59f_every_design_doc_is_listed_with_its_path_and_sha256",
+    "test_c_dds_59g_two_elements_each_appear_once_and_no_other_element_does",
+    "test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed",
+    "test_c_dds_59i_a_withdrawn_element_is_gone_from_the_manifest_and_the_check_agrees"
+   ]
+  },
+  {
+   "name": "f59_page_unstripped",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the page hash covers the whole page, not the page with its data region emptied",
+   "status": "killed",
+   "rows": [
+    "59h"
+   ],
+   "red_tests": [
+    "test_c_dds_59h_a_page_file_gives_its_path_and_the_hash_of_the_stripped_page"
+   ]
+  },
+  {
+   "name": "f59_line_zero",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "review-log line numbers count from 0",
+   "status": "killed",
+   "rows": [
+    "59b"
+   ],
+   "red_tests": [
+    "test_c_dds_59b_one_element_item_holds_its_ids_handles_sources_and_sign_off_states"
+   ]
+  },
+  {
+   "name": "f59_no_index",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the source index path and hash are missing",
+   "status": "killed",
+   "rows": [
+    "59h"
+   ],
+   "red_tests": [
+    "test_c_dds_59h_no_page_file_gives_a_null_page_and_the_index_is_listed"
+   ]
+  },
+  {
+   "name": "f59_confirms_copy_signers",
+   "clause": "Violation way: a missing, doubled or wrong field",
+   "fault": "the Confirms list holds the sign-off handles instead of the draft Confirms handles",
+   "status": "killed",
+   "rows": [
+    "59j"
+   ],
+   "red_tests": [
+    "test_c_dds_59j_confirms_handles_and_sign_off_states_each_sit_at_their_own_key"
+   ]
+  }
+ ],
+ "survivors": [],
+ "ways_without_mutant": [
+  "Violation way 'a forbidden key': the forbidden-key scan of the manifest is C-DDS-33 row 33b (row 59e)"
+ ],
+ "lane_faults": {
+  "stub_ok": {
+   "fault": "each script replaced by a stub that exits 0 and prints a bare {\"ok\": true}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_refuse": {
+   "fault": "each script replaced by a stub that exits 1 and prints {\"ok\": false, \"exit\": 1, \"findings\": []}",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "stub_usage": {
+   "fault": "each script replaced by a stub that exits 2 with one stderr line",
+   "tests_red": 10,
+   "tests_total": 10
+  },
+  "null_oracle": {
+   "run": "run literally (2026-11-24): the five design-docs scripts replaced by a null stub printing {\"ok\": true, \"exit\": 0, \"missing\": [], \"findings\": []} and exiting 0; pytest on the lane file: 86 failed, 0 passed; this claim: 10 of 10 fail in the builder helper pin (test file line 551) before any own assertion runs, 0 at an own assertion.",
+   "wrong_value_mutants": [
+    "f59_wrong_hash",
+    "f59_reason_nohash",
+    "f59_reason_twospace",
+    "f59_version_str",
+    "f59_version_true",
+    "f59_version_float",
+    "f59_confirms_copy_signers"
+   ],
+   "also": "the three stubs above return one constant verdict for every call, which no row accepts"
+  }
+ },
+ "mutation_note": "Sweep on scratch copies only, never committed. A stand-in of the five design-docs scripts, written from the claims doc alone, carried one planted-fault flag per mutant; each mutant ran only the tests of its own claim. The stand-in reads the same doc as the tests, so a kill shows that the tests can say no to that fault, not that they match the real scripts (R17). The real scripts do not exist at base: every row reads red against them (exit 2, can't open file). A test that covers several rows (53ab, 54abc, 55ab, 57cde) reports at test level, so killed_by lists every row of such a test. Two survivors read UNKNOWN until the claim names the keys (survivors below). Row 59e is the forbidden-key scan of C-DDS-33 (row 33b) and this lane writes no test for it. Row 59j kills f59_no_confirms (pure-oracle proof, not a stand-in sweep); Row 59k kills f59_no_people (pure-oracle proof, not a stand-in sweep): it reads the handles that stand alone once the Confirms members and the sign-off states are cut away, so it needs no key name."
+}

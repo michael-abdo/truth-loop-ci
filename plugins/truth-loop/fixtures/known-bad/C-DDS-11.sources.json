@@ -1,0 +1,2425 @@
+{
+  "claim": "C-DDS-11",
+  "lane": "sources",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "why": "Known-bad records for claim C-DDS-11 (the pin, rows 11a to 11j). Each check names a judge of the test file, a list of good records that must read green and a list of red records that must read red through that same judge. The red records are the answers a faulty pin script would give: a refused pin that changes the index, an accepted bad pin, a next-id that skips or repeats. The mutants plant one fault per clause of the claim's Violation line, plus a null-target stub (exit 0, a bare ok true) and a null-oracle (a wrong expected value read against a good record). Invented names only.",
+  "cases": {
+    "11a": {
+      "setup": "next-id with no index file and with an empty index file prints S-01; after three pins it prints S-04; its keys are exactly ok, exit and id; repeated calls change nothing and consume nothing.",
+      "checks": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-01"
+          },
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0,
+                "id": "S-01"
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "skips: S-02 with no pin yet",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-02"
+                }
+              }
+            },
+            {
+              "why": "the id is null",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": null
+                }
+              }
+            },
+            {
+              "why": "an extra key beside ok, exit and id",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-01",
+                  "next": "S-02"
+                }
+              }
+            },
+            {
+              "why": "a missing key: no id",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "next-id wrote a file",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-01"
+                },
+                "same": false
+              }
+            },
+            {
+              "why": "a refusal where an id belongs",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            }
+          ]
+        },
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-04"
+          },
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0,
+                "id": "S-04"
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "repeats: S-03 after three pins",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-03"
+                }
+              }
+            },
+            {
+              "why": "skips: S-05 after three pins",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-05"
+                }
+              }
+            },
+            {
+              "why": "restarts at S-01",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-01"
+                }
+              }
+            },
+            {
+              "why": "an extra key",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-04",
+                  "count": 3
+                }
+              }
+            },
+            {
+              "why": "next-id consumed an id (the snapshot moved)",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0,
+                  "id": "S-04"
+                },
+                "same": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11b": {
+      "setup": "A --tool that read_tools does not list (reader-b) gives the refusal triple for the kinds system, transcript and mcp, with the index bytes and modification time equal; the listed tool reader-a is the twin and exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "exit 1 with exit 0 in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "exit 1 with the boolean true as exit",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": true
+                }
+              }
+            },
+            {
+              "why": "a crash: exit 1, a Traceback and no Answer",
+              "rec": {
+                "rc": 1,
+                "out": "",
+                "err": "Traceback (most recent call last):\n"
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            },
+            {
+              "why": "the index truncated",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06",
+                  1000000003000000000
+                ]
+              }
+            },
+            {
+              "why": "the index emptied",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "",
+                  1000000003000000000
+                ]
+              }
+            },
+            {
+              "why": "an index created by the refused call",
+              "rec": {
+                "before": [
+                  "",
+                  null
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1790000000000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "stdout is not JSON",
+              "rec": {
+                "rc": 0,
+                "out": "done\n"
+              }
+            },
+            {
+              "why": "two JSON lines on stdout",
+              "rec": {
+                "rc": 0,
+                "out": "{\"ok\": true, \"exit\": 0}\n{\"ok\": true, \"exit\": 0}\n"
+              }
+            },
+            {
+              "why": "the Answer exit differs from the process exit",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11c": {
+      "setup": "The same pin with --tool reader-a (on read_tools) exits 0 and adds exactly one line; every earlier line stays byte for byte. The new line holds supersedes null; a line that lacks that key does not match it.",
+      "checks": [
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "judge": "added_one",
+          "good": [
+            {
+              "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+              "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n"
+            }
+          ],
+          "red": [
+            {
+              "why": "an earlier line changed",
+              "rec": {
+                "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m3\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n"
+              }
+            },
+            {
+              "why": "the index grew by two lines",
+              "rec": {
+                "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:09-06:00\", \"bytes\": 76, \"class\": \"private\", \"id\": \"S-03\", \"kind\": \"transcript\", \"locator\": \"notes:bob.txt\", \"model\": \"m1\", \"sha256\": \"32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596\", \"supersedes\": null}\n"
+              }
+            },
+            {
+              "why": "the index did not grow",
+              "rec": {
+                "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n"
+              }
+            },
+            {
+              "why": "the earlier line lost its newline",
+              "rec": {
+                "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n"
+              }
+            }
+          ]
+        },
+        {
+          "judge": "line_fields",
+          "kw": {
+            "want": {
+              "id": "S-02",
+              "kind": "system",
+              "locator": "pub:a.txt",
+              "model": "m2"
+            }
+          },
+          "good": [
+            {
+              "line": {
+                "at": "2026-11-24T03:04:07-06:00",
+                "bytes": 69,
+                "class": "public",
+                "id": "S-02",
+                "kind": "system",
+                "locator": "pub:a.txt",
+                "model": "m2",
+                "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                "supersedes": null
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the new line carries another id",
+              "rec": {
+                "line": {
+                  "at": "2026-11-24T03:04:07-06:00",
+                  "bytes": 69,
+                  "class": "public",
+                  "id": "S-03",
+                  "kind": "system",
+                  "locator": "pub:a.txt",
+                  "model": "m2",
+                  "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                  "supersedes": null
+                }
+              }
+            },
+            {
+              "why": "the new line carries another kind",
+              "rec": {
+                "line": {
+                  "at": "2026-11-24T03:04:07-06:00",
+                  "bytes": 69,
+                  "class": "public",
+                  "id": "S-02",
+                  "kind": "transcript",
+                  "locator": "pub:a.txt",
+                  "model": "m2",
+                  "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                  "supersedes": null
+                }
+              }
+            },
+            {
+              "why": "the new line carries another locator",
+              "rec": {
+                "line": {
+                  "at": "2026-11-24T03:04:07-06:00",
+                  "bytes": 69,
+                  "class": "public",
+                  "id": "S-02",
+                  "kind": "system",
+                  "locator": "notes:ann.txt",
+                  "model": "m2",
+                  "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                  "supersedes": null
+                }
+              }
+            },
+            {
+              "why": "the new line carries another model",
+              "rec": {
+                "line": {
+                  "at": "2026-11-24T03:04:07-06:00",
+                  "bytes": 69,
+                  "class": "public",
+                  "id": "S-02",
+                  "kind": "system",
+                  "locator": "pub:a.txt",
+                  "model": "m1",
+                  "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                  "supersedes": null
+                }
+              }
+            },
+            {
+              "why": "no new line at all",
+              "rec": {
+                "line": {}
+              }
+            }
+          ]
+        },
+        {
+          "judge": "line_fields",
+          "kw": {
+            "want": {
+              "supersedes": null
+            }
+          },
+          "good": [
+            {
+              "line": {
+                "at": "2026-11-24T03:04:07-06:00",
+                "bytes": 69,
+                "class": "public",
+                "id": "S-02",
+                "kind": "system",
+                "locator": "pub:a.txt",
+                "model": "m2",
+                "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+                "supersedes": null
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the line lacks the supersedes key",
+              "rec": {
+                "line": {
+                  "at": "2026-11-24T03:04:07-06:00",
+                  "bytes": 69,
+                  "class": "public",
+                  "id": "S-02",
+                  "kind": "system",
+                  "locator": "pub:a.txt",
+                  "model": "m2",
+                  "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11d": {
+      "setup": "--id S-05 (and --id S-03) while next-id says S-02 gives the refusal triple with the index unchanged; --id S-02 is the twin and exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11e": {
+      "setup": "A session source given --tool reader-a is refused with the index unchanged; the same pin without --tool is the twin and exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11f": {
+      "setup": "The locators /abs/path, pub:../x and zz:a.txt (an alias that [roots] lacks) are refused for the kinds system and transcript with the index unchanged; a good locator of each kind is the twin.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11g": {
+      "setup": "A captured file outside .truth/sources/, one named for another id, one with the extension TXT, one with a nine-letter extension, a folder, a link leading out of the repo, or no file at all is refused with the index unchanged; a regular file named .truth/sources/S-02.txt is the twin.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11h": {
+      "setup": "Kind mcp with a locator that is not JSON, and with --tool reader-a while the locator names reader-b, is refused with the index unchanged; a locator whose tool equals --tool is the twin.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11i": {
+      "setup": "Kind system without --tool exits 1, and so does kind mcp, with the index unchanged; the same pin with --tool reader-a is the twin and exits 0.",
+      "checks": [
+        {
+          "judge": "refusal",
+          "good": [
+            {
+              "rc": 1,
+              "ans": {
+                "ok": false,
+                "exit": 1
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            },
+            {
+              "why": "a usage exit 2 with empty stdout where the refusal triple belongs",
+              "rec": {
+                "rc": 2,
+                "err": "one reason line\n"
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 1 with ok true in the Answer",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": true,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the snapshot moved during the refusal",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                },
+                "same": false
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "11j": {
+      "setup": "SP add without --model gives the usage triple (exit 2, empty stdout, one stderr line) with the index unchanged; the same call with --model m2 is the twin and exits 0.",
+      "checks": [
+        {
+          "judge": "usage",
+          "good": [
+            {
+              "rc": 2,
+              "err": "source_pin.py: add needs --model\n"
+            }
+          ],
+          "red": [
+            {
+              "why": "a refusal Answer at exit 1 where the usage exit 2 belongs",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "exit 2 with an Answer on stdout",
+              "rec": {
+                "rc": 2,
+                "ans": {
+                  "ok": false,
+                  "exit": 2
+                },
+                "err": "source_pin.py: add needs --model\n"
+              }
+            },
+            {
+              "why": "two stderr lines",
+              "rec": {
+                "rc": 2,
+                "err": "source_pin.py: add needs --model\na second line\n"
+              }
+            },
+            {
+              "why": "a Traceback on stderr",
+              "rec": {
+                "rc": 2,
+                "err": "Traceback (most recent call last):\n"
+              }
+            },
+            {
+              "why": "the missing-script line on stderr",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "an empty stderr",
+              "rec": {
+                "rc": 2
+              }
+            },
+            {
+              "why": "the snapshot moved",
+              "rec": {
+                "rc": 2,
+                "err": "source_pin.py: add needs --model\n",
+                "same": false
+              }
+            },
+            {
+              "why": "accepted: exit 0 with ok true",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": true,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        },
+        {
+          "judge": "unchanged",
+          "good": [
+            {
+              "before": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ],
+              "after": [
+                "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                1000000000000000000
+              ]
+            }
+          ],
+          "red": [
+            {
+              "why": "a line appended and the time moved",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000005000000000
+                ]
+              }
+            },
+            {
+              "why": "a line appended with the old time restored",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ]
+              }
+            },
+            {
+              "why": "the same bytes written again (the time moved)",
+              "rec": {
+                "before": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000000000000000
+                ],
+                "after": [
+                  "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+                  1000000007000000000
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "judge": "ok",
+          "good": [
+            {
+              "rc": 0,
+              "ans": {
+                "ok": true,
+                "exit": 0
+              }
+            }
+          ],
+          "red": [
+            {
+              "why": "the twin is refused: exit 1",
+              "rec": {
+                "rc": 1,
+                "ans": {
+                  "ok": false,
+                  "exit": 1
+                }
+              }
+            },
+            {
+              "why": "the missing-script line at exit 2",
+              "rec": {
+                "rc": 2,
+                "err": "python3: can't open file 'source_pin.py': [Errno 2] No such file or directory\n"
+              }
+            },
+            {
+              "why": "exit 0 with ok false",
+              "rec": {
+                "rc": 0,
+                "ans": {
+                  "ok": false,
+                  "exit": 0
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "id": "refused-pin-appends-a-line",
+      "row": "11b",
+      "violation": "A refused pin that changes the index",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1
+            },
+            "same": false
+          }
+        },
+        {
+          "judge": "unchanged",
+          "rec": {
+            "before": [
+              "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+              1000000000000000000
+            ],
+            "after": [
+              "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n",
+              1000000005000000000
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-pin-rewrites-the-index",
+      "row": "11g",
+      "violation": "A refused pin that changes the index",
+      "reads": [
+        {
+          "judge": "unchanged",
+          "rec": {
+            "before": [
+              "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+              1000000000000000000
+            ],
+            "after": [
+              "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+              1000000007000000000
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "refused-pin-creates-the-index",
+      "row": "11d",
+      "violation": "A refused pin that changes the index",
+      "reads": [
+        {
+          "judge": "unchanged",
+          "rec": {
+            "before": [
+              "",
+              null
+            ],
+            "after": [
+              "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+              1790000000000000000
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "off-list-tool-accepted",
+      "row": "11b",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-id-accepted",
+      "row": "11d",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "session-pin-with-a-tool-accepted",
+      "row": "11e",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-locator-accepted",
+      "row": "11f",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad-captured-file-accepted",
+      "row": "11g",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mcp-tool-mismatch-accepted",
+      "row": "11h",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mcp-locator-not-json-accepted",
+      "row": "11h",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-tool-accepted",
+      "row": "11i",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-model-accepted",
+      "row": "11j",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "usage",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-at-the-usage-exit",
+      "row": "11d",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 2,
+            "err": "the id is not next\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "usage-at-the-refusal-exit",
+      "row": "11j",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "usage",
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-id-skips-from-an-empty-index",
+      "row": "11a",
+      "violation": "a next-id that skips or repeats",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-01"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-02"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-id-skips-after-three-pins",
+      "row": "11a",
+      "violation": "a next-id that skips or repeats",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-04"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-05"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-id-repeats-the-last-id",
+      "row": "11a",
+      "violation": "a next-id that skips or repeats",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-04"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-03"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-id-consumes-an-id",
+      "row": "11a",
+      "violation": "a next-id that skips or repeats",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-04"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-04"
+            },
+            "same": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "next-id-extra-key",
+      "row": "11a",
+      "violation": "a next-id that skips or repeats",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-01"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-01",
+              "next": "S-02"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "valid-twin-refused",
+      "row": "11c",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "ok",
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-stores-another-model",
+      "row": "11c",
+      "violation": "an accepted bad pin",
+      "reads": [
+        {
+          "judge": "line_fields",
+          "kw": {
+            "want": {
+              "id": "S-02",
+              "kind": "system",
+              "locator": "pub:a.txt",
+              "model": "m2"
+            }
+          },
+          "rec": {
+            "line": {
+              "at": "2026-11-24T03:04:07-06:00",
+              "bytes": 69,
+              "class": "public",
+              "id": "S-02",
+              "kind": "system",
+              "locator": "pub:a.txt",
+              "model": "m1",
+              "sha256": "022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6",
+              "supersedes": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-appends-two-lines",
+      "row": "11c",
+      "violation": "A refused pin that changes the index",
+      "reads": [
+        {
+          "judge": "added_one",
+          "rec": {
+            "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+            "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:09-06:00\", \"bytes\": 76, \"class\": \"private\", \"id\": \"S-03\", \"kind\": \"transcript\", \"locator\": \"notes:bob.txt\", \"model\": \"m1\", \"sha256\": \"32ffd3e460f3a6a8228663bfbc7e6a4bd9e6ecf042f4ec45ebf8756ba52c3596\", \"supersedes\": null}\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "add-rewrites-an-earlier-line",
+      "row": "11c",
+      "violation": "A refused pin that changes the index",
+      "reads": [
+        {
+          "judge": "added_one",
+          "rec": {
+            "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+            "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m3\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-target-next-id",
+      "row": "11a",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-01"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-target-refusal",
+      "row": "11b",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {
+          "judge": "refusal",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-target-ok",
+      "row": "11c",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {
+          "judge": "ok",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        },
+        {
+          "judge": "added_one",
+          "rec": {
+            "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+            "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-target-usage",
+      "row": "11j",
+      "violation": "null target: a stub that exits 0 and prints a bare ok true",
+      "reads": [
+        {
+          "judge": "usage",
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-next-id",
+      "row": "11a",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-02"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-01"
+            }
+          }
+        },
+        {
+          "judge": "next_id",
+          "kw": {
+            "want": "S-03"
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0,
+              "id": "S-04"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-refusal",
+      "row": "11b",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "refusal",
+          "kw": {
+            "need": [
+              "source_not_here"
+            ]
+          },
+          "rec": {
+            "rc": 1,
+            "ans": {
+              "ok": false,
+              "exit": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-ok",
+      "row": "11c",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "ok",
+          "kw": {
+            "need": [
+              "S-77"
+            ]
+          },
+          "rec": {
+            "rc": 0,
+            "ans": {
+              "ok": true,
+              "exit": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-usage",
+      "row": "11j",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "usage",
+          "kw": {
+            "err_names": [
+              "--sha256"
+            ]
+          },
+          "rec": {
+            "rc": 2,
+            "err": "source_pin.py: add needs --model\n"
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-oracle-added-one",
+      "row": "11c",
+      "violation": "null oracle: the expected value replaced by a wrong one",
+      "reads": [
+        {
+          "judge": "added_one",
+          "rec": {
+            "before": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n",
+            "after": "{\"at\": \"2026-11-24T03:04:05-06:00\", \"bytes\": 74, \"class\": \"private\", \"id\": \"S-01\", \"kind\": \"session\", \"locator\": \"session:own-01\", \"model\": \"m1\", \"sha256\": \"68cd0dfa72146346ad003d43baeee7fe9e9be901b6a7a331da1884ab90eee2b8\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n{\"at\": \"2026-11-24T03:04:07-06:00\", \"bytes\": 69, \"class\": \"private\", \"id\": \"S-02\", \"kind\": \"transcript\", \"locator\": \"notes:ann.txt\", \"model\": \"m1\", \"sha256\": \"022165369817ae95261d935ddd2f789f0ba3cb5df8432d66347c190b02e681a6\", \"supersedes\": null}\n"
+          }
+        }
+      ]
+    }
+  ]
+}

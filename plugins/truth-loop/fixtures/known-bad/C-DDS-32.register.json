@@ -1,0 +1,279 @@
+{
+  "claim": "C-DDS-32",
+  "lane": "register",
+  "doc": "docs/specs/design-docs-skill-claims.md",
+  "test_file": "skills/design-docs/scripts/test_dds_register.py",
+  "title": "Reason references are hashes and locations; reason text stays in the ignored reasons file",
+  "violation_line": "A reason text in a committed file, a reference whose hash differs from the block, numbering that restarts or repeats, or an `RSN-` id in a committed file outside a full reference.",
+  "why": "Reason text must reach only the ignored reasons file as `### RSN-NN` blocks numbered per slug without reuse; committed files may hold only `<block hash> <location>#RSN-NN`, with the hash computed over the block. A reason text, a stale hash, a restarted number or a bare RSN id in a committed file must read red.",
+  "cases": {
+    "32a": {
+      "tests": [
+        "test_c_dds_32a_five_acts_append_five_blocks_in_order_each_holding_its_text"
+      ],
+      "setup": "The reason acts in this order: G3; CON-ann-02 in no decision (as in C-DDS-31); an open CFL-01 for VAL-ann-01 and VAL-bob-01; `CO park --concern CON-ann-02 --reason-text <nonce> --cite S-01#L7-8`; `CO dim require`; `CO dim waive --reason-text <nonce> --cite S-01#L7-8`; `CO conflict act --id CFL-01 --act value-wins --reason-text <nonce> --cite S-01#L7-8`; round 1 opened, a question, an answer, a grader call on m3, a grade miss, and a grade match with `--override --reason-text <nonce> --cite S-01#L7-8`; DC; `RO ready`; DC; G5; `RV record … --verdict no --cite S-02#L5-6` from ann; `RV decide --element E-X-01 --act defend --reason-text <nonce> --cite S-01#L9-10`.",
+      "expected": "the reasons file holds exactly the blocks RSN-01 .. RSN-05 in act order, each holding the words of its own reason and no word of another reason.",
+      "must_read_red": [
+        "numbering that restarts or repeats",
+        "an act that adds no block",
+        "two reasons in one block"
+      ]
+    },
+    "32b": {
+      "tests": [
+        "test_c_dds_32b_each_acts_committed_file_holds_the_reference_to_its_own_block"
+      ],
+      "setup": "After 32a: the cos index, the dimensions file, the conflicts file, the round file and LOG.",
+      "expected": "each file holds the string `<test's block hash of RSN-NN> .truth/design-cos/acme-reasons.md#RSN-NN` for the block of its own act.",
+      "must_read_red": [
+        "a reference whose hash differs from the block",
+        "an act that keeps no reference",
+        "a reference to another act's block"
+      ]
+    },
+    "32c": {
+      "tests": [
+        "test_c_dds_32c_no_committed_file_holds_a_reason_text"
+      ],
+      "setup": "After 32a: every file `git add -A` would commit.",
+      "expected": "no committed file holds any word of the five reason texts (the ignored reasons file holds them all, so the scan reads something).",
+      "must_read_red": [
+        "a reason text in the conflicts file, LOG, the round file, the cos index or the dimensions file",
+        "the reasons file placed in a committed folder"
+      ]
+    },
+    "32d": {
+      "tests": [
+        "test_c_dds_32d_every_rsn_id_in_a_committed_file_sits_inside_a_full_valid_reference"
+      ],
+      "setup": "After 32a: every `RSN-` in a committed file, in raw text and in each decoded string of a JSON or JSONL file.",
+      "expected": "each sits inside a full reference that the test resolves to an existing block with an equal hash; the five numbers each appear in at least one reference.",
+      "must_read_red": [
+        "a bare RSN id in a committed file",
+        "a stale hash"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "null_target",
+      "kind": "null-target",
+      "fault": "each of the five scripts replaced by a stub that exits 0 and prints {\"ok\": true}",
+      "violation_item": "null target",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m31_park_text_in_index",
+      "kind": "violation",
+      "fault": "the park reason text written to the cos index",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "32c"
+      ],
+      "note": "named for the claim 31 park command that plants it; the fault belongs to this claim's Violation list"
+    },
+    {
+      "name": "m32_text_in_conflicts",
+      "kind": "violation",
+      "fault": "the conflict act reason text written to the conflicts file",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "32c"
+      ]
+    },
+    {
+      "name": "m32_text_in_log",
+      "kind": "violation",
+      "fault": "the decide reason text written to LOG",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "32c"
+      ]
+    },
+    {
+      "name": "m32_text_in_round",
+      "kind": "violation",
+      "fault": "the override reason text written to the round file",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "32c"
+      ]
+    },
+    {
+      "name": "m32_hash_of_text",
+      "kind": "violation",
+      "fault": "a reference hash that differs from the block",
+      "violation_item": "reference whose hash differs from the block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_numbering_restarts",
+      "kind": "violation",
+      "fault": "the reason numbering restarts",
+      "violation_item": "numbering that restarts or repeats",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_bare_rsn_in_index",
+      "kind": "violation",
+      "fault": "a bare RSN id in a committed file",
+      "violation_item": "RSN- id outside a full reference",
+      "rows_red": [
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_reasons_committed",
+      "kind": "violation",
+      "fault": "the reasons file in a committed folder",
+      "violation_item": "reason text in a committed file",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_override_no_ref",
+      "kind": "violation",
+      "fault": "the override keeps no reference",
+      "violation_item": "committed file without its reference",
+      "rows_red": [
+        "32b",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_decide_no_block",
+      "kind": "violation",
+      "fault": "RV decide adds no reason block",
+      "violation_item": "reference without its block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_waive_no_block",
+      "kind": "violation",
+      "fault": "dim waive adds no reason block",
+      "violation_item": "reference without its block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_park_no_block",
+      "kind": "violation",
+      "fault": "park adds no reason block",
+      "violation_item": "reference without its block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_conflict_no_block",
+      "kind": "violation",
+      "fault": "conflict act adds no reason block",
+      "violation_item": "reference without its block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "m32_override_no_block",
+      "kind": "violation",
+      "fault": "grade override adds no reason block",
+      "violation_item": "reference without its block",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "o_ref_re",
+      "kind": "null-oracle",
+      "fault": "null oracle: the reference pattern cannot match",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "32d"
+      ]
+    },
+    {
+      "name": "o_reasons_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong reasons location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32c",
+        "32d"
+      ]
+    },
+    {
+      "name": "o_cos_index_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong cos index location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "32b"
+      ]
+    },
+    {
+      "name": "o_dimensions_path",
+      "kind": "null-oracle",
+      "fault": "null oracle: the wrong dimensions location",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "32b"
+      ]
+    },
+    {
+      "name": "o_five_blocks",
+      "kind": "null-oracle",
+      "fault": "null oracle: a wrong block count",
+      "violation_item": "null oracle",
+      "rows_red": [
+        "32a",
+        "32b",
+        "32d"
+      ]
+    }
+  ],
+  "sweep": {
+    "test_file_sha256": "fece475b6de9d34092d1285a672b7a3a7a1abffa9f32f0eb90487ed3a8d69a10",
+    "run_on": "a throwaway mock of the five scripts written from the claims doc; the mock lives outside the repo, so a build re-runs these faults on its own code",
+    "mutants_listed": 20,
+    "killed": 20,
+    "survived_beyond_claim": []
+  }
+}
