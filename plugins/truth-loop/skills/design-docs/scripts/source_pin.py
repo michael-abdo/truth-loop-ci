@@ -10,12 +10,8 @@ Run as `python3 -I source_pin.py ...`. Stdlib only. No sibling import, no subpro
 Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one line on stderr.
 Sizes, hashes and the clock come from this script; no flag or environment variable carries them.
 """
-import datetime
-import fnmatch
-import hashlib
 import json
 import os
-import posixpath
 import re
 import sys
 
@@ -267,6 +263,7 @@ def ensure_gitignore(repo):
 
 # ---------------------------------------------------------------- add
 def check_file(repo, rel_arg, pin_id):
+    import posixpath
     rel = rel_arg
     if os.path.isabs(rel):
         rel = os.path.relpath(rel, os.path.abspath(repo))
@@ -320,6 +317,9 @@ def check_locator(cfg, kind, locator, tool):
 
 
 def do_add(repo, cfg, flags, lines):
+    import datetime
+    import fnmatch
+    import hashlib
     pin_id, kind = flags["--id"], flags["--kind"]
     locator, model = flags["--locator"], flags["--model"]
     tool = flags.get("--tool")

@@ -18,14 +18,9 @@ The rounds group holds change_no_cause, coverage_gap and predict_private. The pr
 every stored call, compares the input hashes, and scans the committed files for a run of leak_words words of a private
 file; its answer carries scanned and skipped counts and a not_here note for each private file absent from the disk.
 """
-import datetime
-import fnmatch
-import hashlib
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 
 try:
@@ -251,6 +246,7 @@ def read_index(path):
 
 # ---------------------------------------------------------------- reading the repo
 def sha_bytes(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -323,6 +319,7 @@ RS_MARK_END = b"<!-- build-dashboard:data:end -->"
 
 
 def rs_sha(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -630,6 +627,7 @@ def rs_source_rows(repo, cfg):
 
 
 def rs_source_public(cfg, row):
+    import fnmatch
     loc = row.get("locator")
     return (row.get("kind") != "session" and row.get("class") == "public" and isinstance(loc, str)
             and any(fnmatch.fnmatchcase(loc, p) for p in cfg["public_locators"]))
@@ -729,6 +727,7 @@ def count_lines(data):
 
 def check_sources(repo, cfg):
     """Findings, notes and rows of the sources group (R-DDS-08, R-DDS-10)."""
+    import fnmatch
     irel = index_rel(cfg)
     lines = read_index(os.path.join(repo, irel))
     findings, notes = set(), []
@@ -1532,6 +1531,7 @@ def stored_privacy_counts(repo, slug):
 
 def write_result(repo, slug, ran):
     """Merge the groups that ran into the stored ones and write the file atomically. ran: {name: {ok, fingerprint}}."""
+    import datetime
     groups = read_result(repo, slug)
     if "privacy" in groups and "privacy" not in ran:
         # the shared reader keeps four members of a group; the leak-scan counts of a stored privacy group stay with it
@@ -1592,6 +1592,7 @@ def run_groups(repo, cfg, slug, names):
 
 
 def python3_path():
+    import shutil
     exe = sys.executable
     if exe and PY3_RE.match(os.path.basename(exe)):
         return exe
@@ -1602,6 +1603,7 @@ def python3_path():
 
 
 def gate_sources(repo, cfg, slug):
+    import subprocess
     repo = os.path.abspath(repo)  # the driver runs with cwd=repo, so a relative path would resolve twice
     if not cfg["ledger"]:
         raise Usage("design-docs.toml: --gate needs ledger = true in the config")
@@ -1727,6 +1729,7 @@ def read_signoffs(repo, slug):
 
 def ledger_signoff(repo, cfg, slug, eid, owner, decision, verdict):
     """One ledger signoff row through the pipeline script; the id it printed."""
+    import subprocess
     root = os.path.abspath(repo)
     script = os.path.join(root, cfg["pipeline_scripts"], "ledger.py")
     argv = [python3_path(), "-I", script, "--repo", root, "--slug", slug, "signoff", "--element", eid,
@@ -2194,6 +2197,7 @@ def handoff_dashboard(repo, cfg, slug):
     base = [python3_path(), "-I", script, "--repo", root, "--page", page]
 
     def call(extra):
+        import subprocess
         try:
             proc = subprocess.run(base + extra, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                   stderr=subprocess.PIPE, shell=False)

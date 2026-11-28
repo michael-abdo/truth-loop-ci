@@ -18,14 +18,9 @@ Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one line on stderr.
 Every check runs before the first byte is written; the writes then go out together. Answers go only into the
 ignored answers file; the round file holds ids and hashes.
 """
-import datetime
-import fnmatch
-import hashlib
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 
 try:
@@ -294,6 +289,7 @@ def load_config(repo):
 
 # ---------------------------------------------------------------- reading files
 def sha_bytes(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -681,6 +677,7 @@ RS_MARK_END = b"<!-- build-dashboard:data:end -->"
 
 
 def rs_sha(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -988,6 +985,7 @@ def rs_source_rows(repo, cfg):
 
 
 def rs_source_public(cfg, row):
+    import fnmatch
     loc = row.get("locator")
     return (row.get("kind") != "session" and row.get("class") == "public" and isinstance(loc, str)
             and any(fnmatch.fnmatchcase(loc, p) for p in cfg["public_locators"]))
@@ -1395,6 +1393,7 @@ def build_page(cfg, slug, n, snap, prev, changes, repo):
 
 # ---------------------------------------------------------------- the lint
 def python3_path():
+    import shutil
     exe = sys.executable
     if exe and PY3_RE.match(os.path.basename(exe)):
         return exe
@@ -1406,6 +1405,7 @@ def python3_path():
 
 def run_lint(repo, cfg):
     """(lint object or None, advice lines). The dashboard script runs only when the pipeline folder holds it."""
+    import subprocess
     script = os.path.join(repo, cfg["pipeline_scripts"], "dashboard.py")
     if not os.path.isfile(script):
         return None, []
@@ -1757,6 +1757,7 @@ def do_stop_check(ctx, flags):
 
 # ---------------------------------------------------------------- ready
 def run_ledger_gate(repo, cfg, slug, n):
+    import subprocess
     repo = os.path.abspath(repo)
     inputs = direct_files(repo, "docs/design", ".md")
     if os.path.isfile(os.path.join(repo, cfg["page"])):

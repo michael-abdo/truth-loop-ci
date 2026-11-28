@@ -17,13 +17,9 @@ Exit 0 or 1: one JSON line on stdout. Exit 2: empty stdout, one line on stderr.
 Release runs every check and every ledger link before the first byte is written; the packet, the stakeholder files
 and the draft note then go out together. The packet holds ids, hashes, paths and counts, never private text.
 """
-import fnmatch
-import hashlib
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
 
 try:
@@ -255,6 +251,7 @@ def load_config(repo):
 
 # ---------------------------------------------------------------- reading files
 def sha_bytes(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -424,6 +421,7 @@ RS_MARK_END = b"<!-- build-dashboard:data:end -->"
 
 
 def rs_sha(data):
+    import hashlib
     return hashlib.sha256(data).hexdigest()
 
 
@@ -731,6 +729,7 @@ def rs_source_rows(repo, cfg):
 
 
 def rs_source_public(cfg, row):
+    import fnmatch
     loc = row.get("locator")
     return (row.get("kind") != "session" and row.get("class") == "public" and isinstance(loc, str)
             and any(fnmatch.fnmatchcase(loc, p) for p in cfg["public_locators"]))
@@ -857,6 +856,7 @@ def make_finding(rel, ident, code, detail):
 
 # ---------------------------------------------------------------- the lint
 def python3_path():
+    import shutil
     exe = sys.executable
     if exe and PY3_RE.match(os.path.basename(exe)):
         return exe
@@ -868,6 +868,7 @@ def python3_path():
 
 def run_lint(repo, cfg):
     """The lint object {exit, faults}, or None when the pipeline folder holds no dashboard.py."""
+    import subprocess
     root = os.path.abspath(repo)
     script = os.path.join(root, cfg["pipeline_scripts"], "dashboard.py")
     if not os.path.isfile(script):
@@ -1107,6 +1108,7 @@ def next_packet_number(repo, slug):
 def link_elements(repo, cfg, slug, pins):
     """One ledger link per element, in order, each element to itself pinned to its block hash. The first non-zero
     exit stops the run and names the element."""
+    import subprocess
     root = os.path.abspath(repo)
     script = os.path.join(root, cfg["pipeline_scripts"], "ledger.py")
     py = python3_path()
@@ -1330,6 +1332,7 @@ def session_cite(repo, cfg, src, cite, who):
 
 def ledger_signoff(repo, cfg, slug, eid, owner, decision, verdict):
     """One ledger signoff row through the pipeline script; the id it printed."""
+    import subprocess
     root = os.path.abspath(repo)
     script = os.path.join(root, cfg["pipeline_scripts"], "ledger.py")
     argv = [python3_path(), "-I", script, "--repo", root, "--slug", slug, "signoff", "--element", eid,
