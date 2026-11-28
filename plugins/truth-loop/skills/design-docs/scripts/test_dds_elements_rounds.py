@@ -52,7 +52,10 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = HERE.parents[2]
 FIXDIR = PLUGIN / "fixtures" / "known-bad"
 SIGNED = PLUGIN / "docs" / "design" / "design-docs-skill-design.md"
@@ -386,7 +389,7 @@ def answer(res):
         a = parse_answer(res.text)
     except ValueError as e:
         raise AssertionError("%s | exit %s | args %s | stderr %r"
-                             % (e, res.code, short(res.argv[3:]), res.errtext[:300]))
+                             % (e, res.code, short(res.argv[4:]), res.errtext[:300]))
     if res.code in (0, 1):
         assert a["exit"] == res.code and a["ok"] is (res.code == 0), \
             "Answer ok/exit disagree with exit %s: %s" % (res.code, short(a))
@@ -432,10 +435,10 @@ class Repo:
                               capture_output=True, timeout=60)
 
     def run(self, name, *args):
-        script = HERE / SCRIPTS[name]
-        if not script.exists():
+        script = SPAWN / SCRIPTS[name]
+        if not (HERE / SCRIPTS[name]).exists():
             raise AssertionError("design-docs skill not built: %s is missing" % SCRIPTS[name])
-        argv = [sys.executable, "-I", str(script), "--repo", str(self.root)]
+        argv = [sys.executable, "-I", "-S", str(script), "--repo", str(self.root)]
         if name != "SP":
             argv += ["--slug", self.slug]
         argv += [str(a) for a in args]

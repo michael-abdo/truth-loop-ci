@@ -60,7 +60,10 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = HERE.parents[2]
 PIPE_SCRIPTS = PLUGIN / "skills" / "pipeline" / "scripts"
 FIXTURES = PLUGIN / "fixtures" / "known-bad"
@@ -1083,10 +1086,10 @@ def snapshot_diff(a, b, limit=8):
     return "; ".join(out)
 
 
-def run_script(key, args, work, home, wrapper=None, env_extra=None):
+def run_script(key, args, work, home, wrapper=None, env_extra=None, real=False):
     """One script call as its own process: python3 -I [wrapper] <script> args, cwd outside the repo, no stdin."""
-    script = str((HERE / SCRIPT_NAMES[key]).resolve())
-    cmd = [PY, "-I"] + ([str(wrapper)] if wrapper else []) + [script] + [str(a) for a in args]
+    script = str(((HERE if (wrapper or real) else SPAWN) / SCRIPT_NAMES[key]).resolve())   # wrapped runs and spy rows (16d/16e name the script path) keep the real file
+    cmd = [PY, "-I", "-S"] + ([str(wrapper)] if wrapper else []) + [script] + [str(a) for a in args]
     t0 = now_local()
     try:
         done = subprocess.run(cmd, cwd=str(work), env=clean_env(home, env_extra), stdin=subprocess.DEVNULL,
@@ -1226,7 +1229,7 @@ class Repo:
     # ---- calls
     def call(self, key, args, snap=True, env_extra=None, wrapper=None):
         before = snapshot(self.root) if snap else None
-        rc, out, err, t0, t1, cmd = run_script(key, args, self.work, self.home, wrapper, env_extra)
+        rc, out, err, t0, t1, cmd = run_script(key, args, self.work, self.home, wrapper, env_extra, real=bool(self.spy_log))
         after = snapshot(self.root) if snap else None
         same = True if not snap else before == after
         short = [a.replace(str(self.base), "<tmp>").replace(str(HERE), "<skill>") for a in cmd[1:]]

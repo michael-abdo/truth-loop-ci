@@ -52,7 +52,10 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = Path(__file__).resolve().parents[3]
 PIPE_SRC = PLUGIN / "skills" / "pipeline" / "scripts"
 STARTER = PLUGIN / "skills" / "pipeline" / "templates" / "build-dashboard.html"
@@ -330,7 +333,7 @@ class Res:
                 self.ans = v
 
     def brief(self):
-        tail = [os.path.basename(a) if os.path.isabs(a) else a for a in self.argv[2:]]
+        tail = [os.path.basename(a) if os.path.isabs(a) else a for a in self.argv[3:]]
         return "%s -> exit %s\n  stdout: %.400r\n  stderr: %.400r" % (" ".join(tail), self.rc, self.out, self.err)
 
 
@@ -479,20 +482,20 @@ class Lab:
         return files, dirs
 
     # --- the five scripts
-    def script(self, key):
+    def script(self, key, wrap=None):
         p = HERE / SCRIPTS[key]
         assert p.is_file(), "script missing: %s (the design-docs skill does not exist yet)" % SCRIPTS[key]
-        return p
+        return p if wrap else SPAWN / SCRIPTS[key]    # an audit-wrapped run keeps the real file (runpy.run_path)
 
-    def _run1(self, key, args, slug, wrap, record=True):
-        argv = [sys.executable, "-I"] + ([str(wrap)] if wrap else []) + [str(self.script(key)), "--repo", str(self.R)]
+    def _run1(self, key, args, slug, wrap, record=True, real=False):
+        argv = [sys.executable, "-I", "-S"] + ([str(wrap)] if wrap else []) + [str(self.script(key, wrap or real)), "--repo", str(self.R)]
         if key != "SP":
             argv += ["--slug", slug]
         argv += [str(a) for a in args]
         try:
             p = subprocess.run(argv, cwd=str(self.W), env=_child_env(self.W), capture_output=True, timeout=120)
         except subprocess.TimeoutExpired:
-            raise AssertionError("timeout after 120 s: %s" % " ".join(argv[2:]))
+            raise AssertionError("timeout after 120 s: %s" % " ".join(argv[3:]))
         res = Res(argv, p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace"))
         if record:
             self.res.append(res)
@@ -506,7 +509,7 @@ class Lab:
         if bak.exists():
             shutil.rmtree(bak)
         shutil.copytree(self.R, bak, symlinks=True)
-        plain = self._run1(key, args, slug, None, record=False)
+        plain = self._run1(key, args, slug, None, record=False, real=True)   # the Answer names the checker path: compare like with like
         shutil.rmtree(self.R)
         shutil.copytree(bak, self.R, symlinks=True)
         wrapped = self._run1(key, args, slug, self.wrapper)
@@ -2036,7 +2039,7 @@ def leaked_words(lab, results=None):
             found = [w for w in used if w in low]
             if not found:
                 continue
-            tail = [os.path.basename(a) if os.path.isabs(a) else a for a in r.argv[2:]]
+            tail = [os.path.basename(a) if os.path.isabs(a) else a for a in r.argv[3:]]
             label = " ".join(a for a in tail if not any(w in a.casefold() for w in found))[:90]
             hits += ["%s of `%s` holds the drawn word %s" % (stream, label, w) for w in found]
     return hits
@@ -2046,7 +2049,7 @@ def selftest_leak_finder(base):
     """The finder says yes on a planted word (either stream, any case) and no on a clean output (R6)."""
     ctl = Lab(Path(base) / "ctl")
     w = ctl.nonce.word()
-    argv = [sys.executable, "-I", "x.py"]
+    argv = [sys.executable, "-I", "-S", "x.py"]
     assert not leaked_words(ctl, [Res(argv, 0, '{"ok": true, "exit": 0}\n', "")]), "finder flags a clean output"
     assert leaked_words(ctl, [Res(argv, 0, '{"detail": "%s"}\n' % w.upper(), "")]), "finder misses a word on stdout"
     assert leaked_words(ctl, [Res(argv, 2, "", "bad %s here\n" % w)]), "finder misses a word on stderr"

@@ -76,9 +76,13 @@ import string
 import subprocess
 import sys
 import tempfile
+import warnings
 from pathlib import Path
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 SKILL = HERE.parent
 PLUGIN = HERE.parents[2]
 FIXDIR = PLUGIN / "fixtures" / "known-bad"
@@ -229,7 +233,7 @@ def parse_answer(out):
 
 def run_raw(key, argv):
     w = world()
-    cmd = [sys.executable, "-I", str(HERE / SCRIPT[key]), *argv]
+    cmd = [sys.executable, "-I", "-S", str(SPAWN / SCRIPT[key]), *argv]
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     _CALLED.add(key)
     try:
@@ -2766,6 +2770,70 @@ def test_C_DDS_61_fixture_bf_planted_faults_read_red():
     (an off-list word accepted, refused with exit 1, written before the check, a Traceback, a listed word refused)
     read red under the usage triple and the twin judge, and the clean shapes read green."""
     fx_test("C-DDS-61")
+
+
+def _pyc_tree(tmp_path):
+    """A throwaway plugin tree (plugin/skills/design-docs/scripts) holding copies of the five scripts."""
+    real = tmp_path / "plugin" / "skills" / "design-docs" / "scripts"
+    real.mkdir(parents=True)
+    for name in dds_pycmirror.SCRIPTS:
+        shutil.copy2(HERE / name, real / name)
+    return real, tmp_path / "mirrors"
+
+
+def _help(path):
+    cp = subprocess.run([sys.executable, "-I", str(path), "--help"], cwd=tempfile.gettempdir(), capture_output=True)
+    return cp.returncode, cp.stdout, cp.stderr
+
+
+def test_C_DDS_01_pyc_mirror_key_follows_the_source_bytes(tmp_path):
+    """@claim C-DDS-01 helper self-test, stands in for no row: the precompiled mirror the other tests spawn from is
+    keyed by the five sources, so one changed byte of one script gives a new mirror folder and the changed behavior
+    runs from it (a mirror never serves stale bytes), and an untouched source keeps its mirror."""
+    real, root = _pyc_tree(tmp_path)
+    key0 = dds_pycmirror.mirror_key(real)
+    folder = dds_pycmirror._scripts_of(dds_pycmirror.ensure_mirror(real, root), real)    # the build alone; the probe has its own test
+    assert folder != real and (folder / "source_pin.py").is_file()
+    assert _help(folder / "source_pin.py") == _help(real / "source_pin.py"), "the mirror answers --help unlike its source"
+    assert dds_pycmirror.mirror_key(real) == key0 and dds_pycmirror._scripts_of(dds_pycmirror.ensure_mirror(real, root), real) == folder
+    src = real / "source_pin.py"
+    text = src.read_text(encoding="utf-8")
+    assert text.count("no help text") == 1
+    src.write_text(text.replace("no help text", "No help text"), encoding="utf-8")      # one byte
+    assert dds_pycmirror.mirror_key(real) != key0, "a changed source byte left the mirror key unchanged"
+    folder2 = dds_pycmirror._scripts_of(dds_pycmirror.ensure_mirror(real, root), real)
+    assert folder2 != folder, "a changed source byte reused the old mirror folder"
+    rc, out, err = _help(folder2 / "source_pin.py")
+    assert rc == 2 and b"No help text" in err + out, "the new bytes did not run from the new mirror"
+    assert _help(folder2 / "source_pin.py") == _help(src)
+
+
+def test_C_DDS_01_pyc_mirror_probe_mismatch_falls_back_with_a_warning(tmp_path):
+    """@claim C-DDS-01 helper self-test, stands in for no row: when the --help probe of the mirror differs from the
+    real scripts, or the probe fails, the helper returns the real folder (the suite keeps running on the sources)
+    and `spawn_dir` raises a RuntimeWarning, so a lost speedup shows in the pytest warning summary."""
+    real, root = _pyc_tree(tmp_path)
+    folder, why = dds_pycmirror.resolve(real, root, probe=lambda a, b: False)
+    assert folder == real and "differs" in why, (folder, why)
+
+    def broken(a, b):
+        raise OSError("probe broke")
+    folder, why = dds_pycmirror.resolve(real, root, probe=broken)
+    assert folder == real and "probe broke" in why, (folder, why)
+    saved_cache, saved_resolve = dict(dds_pycmirror._CACHE), dds_pycmirror.resolve
+    try:
+        dds_pycmirror._CACHE.clear()
+        dds_pycmirror.resolve = lambda r, *a, **k: (r, "forced mismatch")
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            got = dds_pycmirror.spawn_dir()
+    finally:
+        dds_pycmirror.resolve = saved_resolve
+        dds_pycmirror._CACHE.clear()
+        dds_pycmirror._CACHE.update(saved_cache)
+    assert got == Path(dds_pycmirror.HERE), "the fallback is not the real folder"
+    assert any(issubclass(w.category, RuntimeWarning) and "forced mismatch" in str(w.message) for w in caught), \
+        "the fallback raised no RuntimeWarning"
 
 
 def test_C_DDS_meta_every_row_has_a_test_function():

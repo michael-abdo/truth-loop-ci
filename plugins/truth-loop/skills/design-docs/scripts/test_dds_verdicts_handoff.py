@@ -57,10 +57,13 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 LANE = "verdicts-handoff"
 HERE = pathlib.Path(__file__).resolve().parent
 PLUGIN = HERE.parents[2]
 DDS_DIR = pathlib.Path(os.environ.get("DDS_SCRIPT_DIR") or HERE).resolve()
+SPAWN = dds_pycmirror.spawn_dir(DDS_DIR)   # compiled mirror of the five scripts when DDS_DIR is this folder, else DDS_DIR itself
 PIPE_SRC = pathlib.Path(os.environ.get("DDS_PIPE_DIR") or (PLUGIN / "skills" / "pipeline" / "scripts")).resolve()
 STARTER = PLUGIN / "skills" / "pipeline" / "templates" / "build-dashboard.html"
 PLUGIN_LEDGER = PLUGIN / ".truth" / "ledger.jsonl"
@@ -346,7 +349,7 @@ class Res:
         return v if isinstance(v, dict) else None
 
     def brief(self):
-        return "argv=%s rc=%s stdout=%r stderr=%r" % (" ".join(map(str, self.argv[2:]))[:240], self.rc, self.out[:240], self.err[:240])
+        return "argv=%s rc=%s stdout=%r stderr=%r" % (" ".join(map(str, self.argv[3:]))[:240], self.rc, self.out[:240], self.err[:240])
 
 
 # ----------------------------------------------------------------------------------------------------------
@@ -569,7 +572,7 @@ class World:
         self.home = self.root / "home"
         for d in (self.repo, self.work, self.logs, self.home):
             d.mkdir()
-        self.scripts_dir = DDS_DIR
+        self.scripts_dir = SPAWN
         self.ledger = False
         self.cfg_top = []
         self.owner_signs = False
@@ -591,11 +594,11 @@ class World:
 
     def run(self, key, args):
         script = self.scripts_dir / (SCRIPT[key] + ".py")
-        argv = [sys.executable, "-I", str(script)] + [str(a) for a in args]
+        argv = [sys.executable, "-I", "-S", str(script)] + [str(a) for a in args]
         try:
             p = subprocess.run(argv, cwd=str(self.work), capture_output=True, timeout=120, env=self.env())
         except subprocess.TimeoutExpired:
-            pytest.fail("timeout (120 s): " + " ".join(argv[2:]))
+            pytest.fail("timeout (120 s): " + " ".join(argv[3:]))
         return Res(argv, p.returncode, p.stdout, p.stderr)
 
     def sp(self, *a):

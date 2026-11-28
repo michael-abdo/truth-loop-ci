@@ -7,35 +7,35 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py",
-      "sha256": "3465b58c1ed6a3ac76ddd7069e9901062385e5eed0d45203fa3ce5a05ffdd77b"
+      "sha256": "832cd925add4c1badca697a7a10919a714628dcbc099a8e75a9985265095cfa9"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_config.py",
-      "sha256": "585988e4b6c059b8a59c80c4d77cf53e1a379c61de09d736a0b53ae17177d750"
+      "sha256": "c55e2432d5ea439094a290019cf04a3c3a3a54accd6d1db47e822e50de1ed9e5"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_elements_rounds.py",
-      "sha256": "37e5949bd03ad3bc9633103ab04dfcc896f455223937b6fd100a9bfdae07b370"
+      "sha256": "a2c1f370c697b5b36e7fa28f3a12915693fb171461499b4fee16319be3f971dc"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_privacy.py",
-      "sha256": "284abfd3d84008623bc9cf39433b2399d452244f57bbfb5a2cb408f4219e6460"
+      "sha256": "2873ba57520a989a928064bda151c5bc3e86bdcd4670a6b2a8bf35d18b581a41"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_register.py",
-      "sha256": "2c92e1f9e88fc041694b3587a1c643aef6d515998ebe3f214679b96520b90f40"
+      "sha256": "6232603a98cee229c6dcd8c80739d040a58adc23a089cdf2330abf2313b4fbc2"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_rounds_release.py",
-      "sha256": "321161ed4569e1063e366f1fad1b0b0b434ef2b266e9f49b24d5dfdc973a9bd2"
+      "sha256": "1a59ada8bb1896a7fbecb7fdba519b636239ffdd8977727297b169d619795222"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py",
-      "sha256": "f6f74aa4e764b34df74271a675595a8f729c3e4d02aa49fb955ee997cfb0abd3"
+      "sha256": "58fe94f0eac093b16b25722c1c675b5b904c5d7eed85015b5e39a49546bf575b"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
-      "sha256": "a9dabd72fd18f904a1fca35f810b22796024b8ff23565cb23d02410c6a6dd49a"
+      "sha256": "90ccd4d8381f97cd07fd4f0785b02493358d932fb614b557ec5315a3af1011da"
     }
   ],
   "test_ids": [
