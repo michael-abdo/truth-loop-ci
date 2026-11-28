@@ -52,7 +52,10 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = Path(__file__).resolve().parents[3]
 PIPE_SRC = PLUGIN / "skills" / "pipeline" / "scripts"
 STARTER = PLUGIN / "skills" / "pipeline" / "templates" / "build-dashboard.html"
@@ -479,13 +482,13 @@ class Lab:
         return files, dirs
 
     # --- the five scripts
-    def script(self, key):
+    def script(self, key, wrap=None):
         p = HERE / SCRIPTS[key]
         assert p.is_file(), "script missing: %s (the design-docs skill does not exist yet)" % SCRIPTS[key]
-        return p
+        return p if wrap else SPAWN / SCRIPTS[key]    # an audit-wrapped run keeps the real file (runpy.run_path)
 
-    def _run1(self, key, args, slug, wrap, record=True):
-        argv = [sys.executable, "-I", "-S"] + ([str(wrap)] if wrap else []) + [str(self.script(key)), "--repo", str(self.R)]
+    def _run1(self, key, args, slug, wrap, record=True, real=False):
+        argv = [sys.executable, "-I", "-S"] + ([str(wrap)] if wrap else []) + [str(self.script(key, wrap or real)), "--repo", str(self.R)]
         if key != "SP":
             argv += ["--slug", slug]
         argv += [str(a) for a in args]
@@ -506,7 +509,7 @@ class Lab:
         if bak.exists():
             shutil.rmtree(bak)
         shutil.copytree(self.R, bak, symlinks=True)
-        plain = self._run1(key, args, slug, None, record=False)
+        plain = self._run1(key, args, slug, None, record=False, real=True)   # the Answer names the checker path: compare like with like
         shutil.rmtree(self.R)
         shutil.copytree(bak, self.R, symlinks=True)
         wrapped = self._run1(key, args, slug, self.wrapper)

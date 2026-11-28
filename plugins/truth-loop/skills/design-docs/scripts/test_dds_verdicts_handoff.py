@@ -57,10 +57,13 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 LANE = "verdicts-handoff"
 HERE = pathlib.Path(__file__).resolve().parent
 PLUGIN = HERE.parents[2]
 DDS_DIR = pathlib.Path(os.environ.get("DDS_SCRIPT_DIR") or HERE).resolve()
+SPAWN = dds_pycmirror.spawn_dir(DDS_DIR)   # compiled mirror of the five scripts when DDS_DIR is this folder, else DDS_DIR itself
 PIPE_SRC = pathlib.Path(os.environ.get("DDS_PIPE_DIR") or (PLUGIN / "skills" / "pipeline" / "scripts")).resolve()
 STARTER = PLUGIN / "skills" / "pipeline" / "templates" / "build-dashboard.html"
 PLUGIN_LEDGER = PLUGIN / ".truth" / "ledger.jsonl"
@@ -569,7 +572,7 @@ class World:
         self.home = self.root / "home"
         for d in (self.repo, self.work, self.logs, self.home):
             d.mkdir()
-        self.scripts_dir = DDS_DIR
+        self.scripts_dir = SPAWN
         self.ledger = False
         self.cfg_top = []
         self.owner_signs = False

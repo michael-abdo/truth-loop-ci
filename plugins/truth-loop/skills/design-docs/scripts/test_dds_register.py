@@ -55,10 +55,13 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 # ----------------------------------------------------------------------------------------------------------
 # Paths. The plugin root comes from this file's own place: <plugin>/skills/design-docs/scripts/<this file>.
 # ----------------------------------------------------------------------------------------------------------
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = Path(__file__).resolve().parents[3]
 PIPE_SRC = PLUGIN / "skills" / "pipeline" / "scripts"
 SCRIPT_FILES = {
@@ -577,7 +580,7 @@ class W:
         self.R = self.tmp / "repo"
         self.cwd = self.tmp / "work"
         self.cwd.mkdir(parents=True, exist_ok=True)
-        self.scripts = HERE
+        self.scripts = SPAWN
         self.words = []
         self.reasons = []
         self.texts = []

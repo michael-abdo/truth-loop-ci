@@ -80,11 +80,14 @@ import types
 import zlib
 from pathlib import Path, PurePath
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parents[2]
 # Test-only hooks: point the suite at another scripts folder or pipeline folder (a throwaway
 # fake skill for the mutation proof). Default: the real skill beside this file and the real pipeline skill.
 SCRIPTS = Path(os.environ.get("DDS_SCRIPTS_DIR") or HERE)
+SPAWN = dds_pycmirror.spawn_dir(SCRIPTS)   # compiled mirror of the five scripts when SCRIPTS is this folder, else SCRIPTS itself
 PIPE_SRC = Path(os.environ.get("DDS_PIPE_SRC") or (PLUGIN / "skills" / "pipeline"))
 FIXTURES = PLUGIN / "fixtures" / "known-bad"
 
@@ -238,7 +241,10 @@ class Res:
 
 
 def run(who, repo, *args, slug=SLUG, scripts=None, wrapper=None, timeout=120, cwd=None):
-    script = Path(scripts or SCRIPTS) / NAMES[who]
+    base = Path(scripts or SCRIPTS)
+    if wrapper and base == SPAWN:
+        base = SCRIPTS                      # an audit-wrapped run keeps the real file (runpy.run_path)
+    script = base / NAMES[who]
     argv = [sys.executable, "-I", "-S"]
     if wrapper:
         argv.append(str(wrapper))
@@ -659,7 +665,7 @@ class Rig:
         self.ledger = ledger
         self.top = list(top) + (["ledger = true", 'pipeline_scripts = "pipe"'] if ledger else [])
         self.bob_signs = list(bob_signs)
-        self.scripts = SCRIPTS
+        self.scripts = SPAWN
         self.layout = layout
         self.starter = None
         if layout:

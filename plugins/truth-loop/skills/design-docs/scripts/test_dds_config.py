@@ -41,7 +41,10 @@ from pathlib import Path
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = HERE.parents[2]
 PIPE = PLUGIN / "skills" / "pipeline" / "scripts"
 FIXDIR = PLUGIN / "fixtures" / "known-bad"
@@ -224,7 +227,8 @@ class Out:
 
 
 def call(which, repo, *args, slug=SLUG, scripts=None, wrapper=None, log=None, timeout=120):
-    script = Path(scripts or HERE) / SCRIPT_FILES[which]
+    # the default spawn (no layout copy, no mutant folder, no audit wrapper) runs the compiled mirror; every other one the files it names
+    script = Path(scripts or (HERE if wrapper else SPAWN)) / SCRIPT_FILES[which]
     cmd = [sys.executable, "-I", "-S"] + ([str(wrapper)] if wrapper else []) + [str(script), "--repo", str(repo)]
     if which != "SP":
         cmd += ["--slug", slug]

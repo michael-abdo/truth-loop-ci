@@ -52,7 +52,10 @@ from pathlib import Path, PurePath
 
 import pytest
 
+import dds_pycmirror
+
 HERE = Path(__file__).resolve().parent
+SPAWN = dds_pycmirror.spawn_dir()   # compiled mirror of the five scripts (same bytes as HERE, no recompile per start)
 PLUGIN = HERE.parents[2]
 FIXDIR = PLUGIN / "fixtures" / "known-bad"
 SIGNED = PLUGIN / "docs" / "design" / "design-docs-skill-design.md"
@@ -432,8 +435,8 @@ class Repo:
                               capture_output=True, timeout=60)
 
     def run(self, name, *args):
-        script = HERE / SCRIPTS[name]
-        if not script.exists():
+        script = SPAWN / SCRIPTS[name]
+        if not (HERE / SCRIPTS[name]).exists():
             raise AssertionError("design-docs skill not built: %s is missing" % SCRIPTS[name])
         argv = [sys.executable, "-I", "-S", str(script), "--repo", str(self.root)]
         if name != "SP":
