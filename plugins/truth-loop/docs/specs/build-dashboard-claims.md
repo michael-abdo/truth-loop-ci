@@ -11,7 +11,7 @@
 > source: ../../skills/pipeline/scripts/spec_check.py sha256:4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c
 > source: ../../skills/pipeline/scripts/dashboard_match.py sha256:16924d1593df49b4ac4fe3ba129f837dc76ffb7edf738bb8fd24ccd5c21b0396
 > source: ../../skills/pipeline/scripts/pin_pull.py sha256:d6149190915882e79c36c1dbcc676298bff738a2bccfa5d5d94115c4ddcd8a2f
-> source: ../../skills/pipeline/scripts/agnostic_check.py sha256:eac362661a05d2c9ad0c0de48061d79fab418e99a48ea538ae6e630578a58835
+> source: ../../skills/pipeline/scripts/agnostic_check.py sha256:2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b9c8e54d
 
 Written against the build dashboard spec, revision 2 (`build-dashboard-spec.md`, R-DASH-01 to R-DASH-21), which passed independent inspection in round 2 (`../inspections/build-dashboard-spec-inspection.md`), and its signed design (`../design/build-dashboard-design.md`, revision 8, elements E-DASH-01 to E-DASH-06, signed off by the owner with all 15 open-question defaults as written). The design's defaults bind as written; where the spec and the design differ, the spec wins, and every claim below cites the spec.
 
