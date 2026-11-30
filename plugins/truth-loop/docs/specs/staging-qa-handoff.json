@@ -15,7 +15,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py",
-      "sha256": "c49cc8ae6f1c292e79308404943a28f8e6b086d19be513eb649daba159425e57"
+      "sha256": "884c8f578e22d1c7c2aa0300c2ca0688c3adf5592f0b5a620b0d26604a11d0fb"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py",
@@ -23,11 +23,11 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py",
-      "sha256": "51533df3ece8dff6d64a054739ad59c4e212ff2b6952a06da7311121b9734222"
+      "sha256": "63d8d42b308c0765b61b9b6adde2df344efa5880127fb61af333be2460185a5b"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py",
-      "sha256": "fe4235b0786630e07da131dc829f4bd865ee0da73123b0bde56c3520a10220a3"
+      "sha256": "20f5014b497a6a50d05d329e26e998725409e6cf1c0cb92d86d16aa61bca25f2"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py",
@@ -141,6 +141,8 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_05_step_and_expect_grammar",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_06_requirement_coverage",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_07_spec_line_pin",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_07_trailing_whitespace_moves_the_pin",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_07_indent_and_list_marker_stay_out_of_the_pin",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_08_findings_multiset",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_09_hashes_from_disk",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_10_qa_checks_gate",
@@ -299,9 +301,11 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py::test_every_sample_patch_reads_red",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_13_same_set_compares_the_cf_hash_of_the_latest_rows_and_writes_nothing",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_34_ring2_refuses_in_the_order_of_k34_with_one_line",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_34_ring2_refuses_a_hand_made_staging_row_with_fewer_than_four_inputs",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_34_through_gm_each_refusal_adds_one_fail_row_with_the_same_first_line",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_34_ring2_never_rehashes_an_evidence_file",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_ring2_counts_add_up_and_each_miss_gets_one_finding_line",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_a_pass_line_with_another_finding_or_an_answer_that_is_not_pass_never_exits_zero",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_through_gm_the_row_holds_cf_bj_and_mt_and_no_model",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_rows_of_the_doc_and_the_rows_of_this_file_match_letter_for_letter",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_red_today_pairs_of_the_doc_have_rows",
@@ -431,7 +435,45 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_28_prepare_refuses_with_one_reason_line_in_the_specs_order_and_writes_nothing",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_29_the_ready_list_holds_the_check_files_words_in_file_order_and_nothing_of_staging",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_30_qo_refuses_a_bad_command_line_and_prepare_and_audit_never_write",
-    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-ok]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-ok]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-title-case]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-title-case]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-yes]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-yes]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-all-caps]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-all-caps]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-pass-space]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-pass-space]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31a-empty]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31a-empty]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31b-no-note]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31b-empty-note]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31b-spaces-note]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31c-99]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31c-lower]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31d-zeros]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31d-reword]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31e-ch02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31f-other]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31f-other]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31f-prefix]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31f-prefix]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31g-blocked-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31g-expect-01]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31h-zeros]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31k-31h-zeros]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31i-b2]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31i-fail-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31i-fail-02-lh]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-1]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-2]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-3]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-4]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-5]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-6]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-7]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line[31j-8]",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_32_record_appends_one_exact_line_and_shows_staging_only_beside_a_false_positive",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_33_audit_reads_back_the_owners_words_counts_like_ring_2_and_writes_nothing",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_every_row_the_claims_doc_names_has_a_stored_row",
@@ -2862,7 +2904,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-07.qa-lint.json",
-        "sha256": "e9a2e86bbe92be268e3654380a2266d55eb091465d361746f5cd116cf269b1b2"
+        "sha256": "f4613c9fc28dde1c081f6d6bef7be6a3a0a109506dbaa799e782504f9ba9ed33"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-08.qa-lint.json",
@@ -2886,7 +2928,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-13.qa-ring2.json",
-        "sha256": "dd3babf9009b1973352d9d0f03570ac86529496912dfc6eed29c4ded5493dc16"
+        "sha256": "bcffdeee2c715f451a8e84bd91442cf32101a4f1dfa873d621ba0402b3eae5e2"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-14.qa-build.json",
@@ -2946,7 +2988,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-28.qa-owner.json",
-        "sha256": "978c6ad5c61f60d6e2b7253018665f5f15958e7c6ad89d4c9f7b6c7c2e52c6d5"
+        "sha256": "233e6892d551ad77d05a4fd35f0ace886eca71aa2b1e8daa34c2ea539c9ceb70"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-29.qa-owner.json",
@@ -2970,11 +3012,11 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-34.qa-ring2.json",
-        "sha256": "b27a9f6b1d2a8df521562db18a2fd27809309e379d0c0d8ca44e151d7a9704bb"
+        "sha256": "cc05b1d8a9f2bfa42e3d263b3d005531d2033cb0a2258e045539aafb176431cc"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-35.qa-ring2.json",
-        "sha256": "edc78623efe700acf6d739384a0f2486f6ae5528db49f0ff2df5b6b3276ec595"
+        "sha256": "b0c236373f8fe1399666d2bc4fbabc4da662b2d3326eb19753a10ea51652d9bf"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-36.qa-ring1.json",

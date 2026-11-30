@@ -504,6 +504,19 @@ def st_hpr(w):
     assert len(w.ledger_rows("staging")) == n0 + 1, "HPR wrote no staging row"
 
 
+def st_hpr_part(w, *keys):
+    """A pass row written by hand with LG over only the named inputs among CF, BJ, RJ and EJ (HPR with fewer than four)."""
+    n0 = len(w.ledger_rows("staging"))
+    files = {"CF": w.CF, "BJ": w.BJ, "RJ": w.RJ, "EJ": w.EJ}
+    assert keys and set(keys) <= set(files), keys
+    words = HPR_WORDS[:HPR_WORDS.index("--input")]
+    for k in keys:
+        words += ["--input", files[k]]
+    r = w.lg(*words)
+    assert r.rc == 0, "HPR (%s) exited %d: %r" % (",".join(keys), r.rc, r.out)
+    assert len(w.ledger_rows("staging")) == n0 + 1, "HPR (%s) wrote no staging row" % ",".join(keys)
+
+
 def lgw_words(status):
     """The doc's 28a and 28g command for the slug widget, CF named by its letters (`--input CF`)."""
     return ["--slug", "widget", "gate", "--stage", "staging", "--checker", "qa_check.py", "--status", status,
@@ -567,7 +580,7 @@ def st_plant_x(w):
 
 
 XSTEPS = {"g1": st_g1, "gsx": st_gsx, "prep": st_prep, "pick": st_pick, "rm": st_rm, "append": st_append, "b2": st_b2,
-          "hpr": st_hpr, "lgw": st_lgw, "hl": st_hl, "mtedit": st_mtedit, "moveout": st_moveout,
+          "hpr": st_hpr, "hpr_part": st_hpr_part, "lgw": st_lgw, "hl": st_hl, "mtedit": st_mtedit, "moveout": st_moveout,
           "restore_fake": st_restore_fake, "plant_x": st_plant_x}
 
 # ---------------------------------------------------------------------------------------------------------
@@ -638,6 +651,11 @@ def clear28(**fields):
             "fields": dict({"staging_delta": 0, "mt_present": False}, **fields)}
 
 
+# R-STAGE-22: a staging row stores four input hashes (CF, BJ, RJ, EJ). A hand-written pass row that holds fewer reads stale.
+# The doc's Check lines name no such row (spec line 73 and R-STAGE-22 do), so these two rows sit beside the doc's cases.
+THIN28 = ("28c-hand-row-over-cf-alone", "28c-hand-row-over-three-of-four")
+
+
 def _c28():
     prep = ["qox"] + S + ["prepare"]
     g1 = [["g1"]]
@@ -673,6 +691,10 @@ def _c28():
         mk("28h", ["p28h"], e28h, g1 + [["prep"], ["write", RUN1 + "/QA-ACME-01.png", "x\n"]],
            [("rehashes_each_evidence_file", {"rc": 2, "out": "staging_not_green stale\n",
                                              "fields": mf(e28h, same_stdout=False)})]),
+        refuse(THIN28[0], [["build"], ["driver", "all-ran"], ["hpr_part", "CF"]], "stale",
+               listed("staging_test_skips_the_four_input_count")),
+        refuse(THIN28[1], [["build"], ["driver", "all-ran"], ["hpr_part", "CF", "BJ", "RJ"]], "stale",
+               listed("staging_test_skips_the_four_input_count")),
         mk("28i", prep, e28i, g1,
            [("prepare_writes_a_ledger_row", {"changed": [["file", "repo/" + LG_REL]],
                                              "fields": mf(e28i, staging_delta=1, ledger_ops_unchanged=False)}),
@@ -1233,10 +1255,14 @@ def test_c_stage_30_qo_refuses_a_bad_command_line_and_prepare_and_audit_never_wr
     _live("C-STAGE-30", tmp_path)
 
 
-def test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line(tmp_path):
+N31 = [r["name"] for r in SCEN["C-STAGE-31"]["rows"]]
+
+
+@pytest.mark.parametrize("row", N31, ids=N31)
+def test_c_stage_31_record_refuses_in_the_specs_order_prints_the_code_first_and_writes_no_line(tmp_path, row):
     """@claim C-STAGE-31 record refuses in the spec's order, prints the code first and writes no line (red today,
-    pair 31a)."""
-    _live("C-STAGE-31", tmp_path)
+    pair 31a). One test id per stored row (31a through 31k, the 31j order pairs among them), so a red row names itself."""
+    _live("C-STAGE-31", tmp_path, only=[row])
 
 
 def test_c_stage_32_record_appends_one_exact_line_and_shows_staging_only_beside_a_false_positive(tmp_path):
@@ -1667,7 +1693,8 @@ def _doc_results(bullet):
 
 
 def _rows_of(n, letter):
-    return [r for r in SCEN[_claim(n)]["rows"] if r["name"][:3] == "%d%s" % (n, letter)]
+    """The rows of one doc letter that the doc's Check line names; THIN28 rows (hand-written staging rows) sit beside them."""
+    return [r for r in SCEN[_claim(n)]["rows"] if r["name"][:3] == "%d%s" % (n, letter) and r["name"] not in THIN28]
 
 
 def _row28_result(row):
@@ -1762,9 +1789,9 @@ FILLS_ITSELF = {"write": (1,), "rm": (0,), "append": (1,)}  # the setup words a 
 LH_ACTS = ("qox", "qoxr", "rec", "recb")  # the acts that fill @LH@ in their argv from the PREP of the setup
 PLACEHOLDER = re.compile(r"@[A-Z][A-Z0-9_]*(?::[A-Z0-9_]+)?@")
 # what a setup step leaves for the next ones: BJ, RJ with EJ, a passing staging row, the PREP hash, MT
-LEAVES = {"bj": {"build", "g1", "b2"}, "rj": {"driver", "g1"}, "green": {"g1", "hpr"}, "lh": {"prep", "p3"},
+LEAVES = {"bj": {"build", "g1", "b2"}, "rj": {"driver", "g1"}, "green": {"g1", "hpr", "hpr_part"}, "lh": {"prep", "p3"},
           "mt": {"pick", "p3", "hl"}}
-NEEDS = {"driver": ("bj",), "gsx": ("rj",), "hpr": ("bj", "rj"), "prep": ("green",), "p3": ("green",), "pick": ("lh",),
+NEEDS = {"driver": ("bj",), "gsx": ("rj",), "hpr": ("bj", "rj"), "hpr_part": ("bj", "rj"), "prep": ("green",), "p3": ("green",), "pick": ("lh",),
          "mtedit": ("mt",)}
 FILE_NEEDS = {K.World.BJ: "bj", K.World.RJ: "rj", K.World.EJ: "rj"}  # `rm` and `append` name a file an earlier step made
 
@@ -3557,7 +3584,7 @@ def test_claim_28_rows_pin_the_docs_setups_argv_literals_and_the_rows_each_mutan
                        "unchanged": True, "fields": fl}
                 refusals.append((r, c["result"]))
             assert r["exp"] == exp, (r["name"], r["exp"], exp)
-    assert len(SCEN[_claim(28)]["rows"]) == sum(len(v) for v in cases.values()), [r["name"] for r in SCEN[_claim(28)]["rows"]]
+    assert len(SCEN[_claim(28)]["rows"]) == sum(len(v) for v in cases.values()) + len(THIN28), [r["name"] for r in SCEN[_claim(28)]["rows"]]
     assert len(refusals) == 13, [r["name"] for r, _ in refusals]
     clauses = _doc_mutant_clauses(28)
     assert len(clauses) == len(DOC_MUTANTS[28]) == 11, clauses

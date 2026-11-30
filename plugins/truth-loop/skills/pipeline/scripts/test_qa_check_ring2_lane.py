@@ -183,6 +183,13 @@ def st_hpr(w):
     _lg_gate(w, "staging", "pass", [w.CF, w.BJ, w.RJ, w.EJ])
 
 
+def st_hpr_part(w, *keys):
+    """A staging pass row written by hand over only the named inputs (CF, BJ, RJ, EJ): R-STAGE-22 makes a row that
+    does not hold all four stored input hashes stale."""
+    files = {"CF": w.CF, "BJ": w.BJ, "RJ": w.RJ, "EJ": w.EJ}
+    _lg_gate(w, "staging", "pass", [files[k] for k in keys])
+
+
 def st_gm_ok(w):
     """GM with exit 0 and exactly one mike-test row, status pass (the doc's setup of row 13a)."""
     r = w.GM()
@@ -296,7 +303,7 @@ def st_png_x(w):
     w.write(PNG2, b"x\n")
 
 
-XSTEPS = {"g1": st_g1, "hpr": st_hpr, "gm_ok": st_gm_ok, "gs_ok": st_gs_ok, "gs_fail": st_gs_fail, "b2": st_b2,
+XSTEPS = {"g1": st_g1, "hpr": st_hpr, "hpr_part": st_hpr_part, "gm_ok": st_gm_ok, "gs_ok": st_gs_ok, "gs_fail": st_gs_fail, "b2": st_b2,
           "hl": st_hl, "hl3": st_hl3, "hl99": st_hl99, "pick": st_pick, "picks12": st_picks12, "rj_byte": st_rj_byte,
           "mt_zero_check2": st_mt_zero_check2, "mt_drop3": st_mt_drop3, "mt_empty": st_mt_empty,
           "ledger_junk": st_ledger_junk, "widget_rows": st_widget_rows, "png_x": st_png_x}
@@ -436,6 +443,14 @@ def _c13():
                  ("replay-in-place-under-repo", {"changed": [["file", "repo/.truth/ledger.db"]]}),
                  ("temp-folder-left-in-tmpdir", {"changed": [["dir", "tmp/qa-same-set"]]}),
              ]),
+        # R-STAGE-09 reads "the latest `staging` row", whatever its status: a fail row on a changed file is the latest row
+        # and its hash differs from the mike-test row's. A reader that skips fail rows would answer from the older pass row.
+        P.RF("13b2-differ-on-a-fail-row", act,
+             {"exit": 1, "first_re": DIFF13_RE, "first_sample": DIFF13_SAMPLE, "findings_none": True,
+              "unchanged": True, "fields": {"stdout_equals_ledger": True}},
+             setup=keep + [["cf", REWORD], ["driver", "one-expect-fail"], ["gs_fail"]], snap=SNAP13, mut=[
+                 ("fail-rows-skipped", dict(no_ledger, rc=0, out=OK13)),
+             ]),
         P.RF("13c1-no-mike-test-row", act,
              {"exit": 2, "stdout": "no_row mike-test\n", "unchanged": True, "fields": {"stdout_equals_ledger": True}},
              setup=[["g1"]], snap=SNAP13),
@@ -558,6 +573,11 @@ def _c34():
     ]
     rows = [P.R(name, ["qc"] + RING2, {"exit": 2, "first": first}, setup=setup, mut=mut)
             for name, setup, first, mut in cases]
+    # R-STAGE-22 (and R-STAGE-23: "the same test as prepare"): a staging row that holds fewer than the four stored
+    # inputs reads stale, so ring 2 refuses `staging_not_green` however its status and the hashes it does hold read.
+    for name, keys in (("34a3-hand-row-over-cf-alone", ["CF"]), ("34a4-hand-row-over-three-of-four", ["CF", "BJ", "RJ"])):
+        rows.append(P.R(name, ["qc"] + RING2, {"exit": 2, "first": snv}, setup=BASE + [["hpr_part"] + keys],
+                        mut=[("staging-test-skips-the-four-input-count", _ran(L35A))]))
     # 34c, second half: B1 only and no MT, through GM. The doc pins only that GP refuses, naming `input_missing` and
     # the MT path, and that no row appears.
     rows.append(P.R("34c2-no-mike-test-file", ["gm"],
@@ -634,6 +654,15 @@ def _c35():
              setup=set_f, mut=[
                  ("blocked-counts-anything", ob2(1, nl.join([L35F.replace("blocked=0", "blocked=1"),
                                                              "false_positive QA-ACME-02", "owner_fail QA-ACME-03"]) + nl, ORA_F))]),
+        # 35g2, 35g3 (R-STAGE-23: exit 0 only when every latest line answers `pass` with no finding): a pass line with
+        # any other finding, and a line whose answer is not the word `pass`, never reach exit 0. The spec names no
+        # output line for either, so only the exit and the absence of the all-pass line are pinned.
+        P.R("35g2-pass-with-other-finding", ["qc"] + RING2, {"exit_nonzero": True, "no_text": L35A},
+            setup=g1p + [_pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "pass", "", "x"]],
+            mut=[("pass-with-any-finding-counted-as-pass", _ran(L35A))]),
+        P.R("35g3-answer-ok-is-no-pass", ["qc"] + RING2, {"exit_nonzero": True, "no_text": L35A},
+            setup=g1p + [_pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "ok", "", ""]],
+            mut=[("answer-ok-counted-as-pass", _ran(L35A))]),
         # 35g: a pass line that carries a false_positive finding is a false positive, never a pass
         P.RF("35g-pass-with-finding", ["ring2s"] + RING2, _x2(1, L35D, ["false_positive QA-ACME-03"]), setup=g1p + [
             _pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "pass", "", "false_positive"]], mut=[
@@ -662,11 +691,13 @@ def _names(claim, keep):
     return [r["name"] for r in SCEN[claim]["rows"] if keep(r)]
 
 
-N34_DIRECT = _names("C-STAGE-34", lambda r: r["act"][0] == "qc")
+N34_THIN = _names("C-STAGE-34", lambda r: r["name"].startswith(("34a3-", "34a4-")))
+N34_DIRECT = _names("C-STAGE-34", lambda r: r["act"][0] == "qc" and r["name"] not in N34_THIN)
 N34_GM = _names("C-STAGE-34", lambda r: r["act"][0] in ("gm", "gmx"))
 N34_EVIDENCE = _names("C-STAGE-34", lambda r: r["name"].startswith("34l"))
 N35_DIRECT = _names("C-STAGE-35", lambda r: r["act"][0] == "ring2s")
 N35_GM = _names("C-STAGE-35", lambda r: r["act"][0] == "gm35")
+N35_NONPASS = _names("C-STAGE-35", lambda r: r["act"][0] == "qc")
 
 
 def test_c_stage_13_same_set_compares_the_cf_hash_of_the_latest_rows_and_writes_nothing(tmp_path):
@@ -680,6 +711,12 @@ def test_c_stage_34_ring2_refuses_in_the_order_of_k34_with_one_line(tmp_path):
     """@claim C-STAGE-34 ring 2 exits 2 and prints `no_verdict <code>` (+ the first id in CF order for check_hash,
     stale_picks and missing_pick) for the first of K34 that holds (rows 34a-34j and 34m)."""
     _live("C-STAGE-34", tmp_path, only=N34_DIRECT)
+
+
+def test_c_stage_34_ring2_refuses_a_hand_made_staging_row_with_fewer_than_four_inputs(tmp_path):
+    """@claim C-STAGE-34 a staging pass row that holds CF alone, or three of the four inputs, is stale:
+    ring 2 exits 2 and prints `no_verdict staging_not_green` (rows 34a3 and 34a4; R-STAGE-22 and R-STAGE-23)."""
+    _live("C-STAGE-34", tmp_path, only=N34_THIN)
 
 
 def test_c_stage_34_through_gm_each_refusal_adds_one_fail_row_with_the_same_first_line(tmp_path):
@@ -699,6 +736,12 @@ def test_c_stage_35_ring2_counts_add_up_and_each_miss_gets_one_finding_line(tmp_
     false_positive=<fp>` over the latest MT line per id, one finding line per false positive and per owner fail, exit 0
     iff p = n (rows 35a-35f)."""
     _live("C-STAGE-35", tmp_path, only=N35_DIRECT)
+
+
+def test_c_stage_35_a_pass_line_with_another_finding_or_an_answer_that_is_not_pass_never_exits_zero(tmp_path):
+    """@claim C-STAGE-35 exit 0 only when every latest line answers `pass` with no finding (R-STAGE-23): a `pass` line with
+    finding `x` and a line that answers `ok` both exit non-zero and print no all-pass line (rows 35g2 and 35g3)."""
+    _live("C-STAGE-35", tmp_path, only=N35_NONPASS)
 
 
 def test_c_stage_35_through_gm_the_row_holds_cf_bj_and_mt_and_no_model(tmp_path):
@@ -955,7 +998,7 @@ def test_row_34k_through_gm_each_refusal_adds_one_fail_row_and_row_34c_names_the
     s = "C-STAGE-34"
     k = _doc_row(s, "k")
     assert "exit 1, %s(mike-test) = 1, status fail, report first line equal to the direct call's" % DELTA in k
-    direct = [r for r in _rows(s) if r["act"][0] == "qc" and not r["name"].startswith("34m")]
+    direct = [r for r in _rows(s) if r["act"][0] == "qc" and not r["name"].startswith("34m") and r["name"] not in N34_THIN]
     twins = [r for r in _rows(s) if r["name"].startswith("34k-")]
     assert len(direct) == len(twins) == 17
     for d, t in zip(direct, twins):
@@ -2220,11 +2263,11 @@ def test_the_live_tests_start_the_rows_of_their_claim_with_the_steps_and_acts_of
         tmp_path, monkeypatch):
     """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 each live test asks for QO in the tree under test and then hands the
     engine QC with this file's steps and acts, no judge of its own and the real tree; the row lists of one claim do not overlap
-    and together make every row of the scenario and of the stored fixture (13 in one test, 34 in three, 35 in two); no list is
+    and together make every row of the scenario and of the stored fixture (13 in one test, 34 in four, 35 in three); no list is
     empty (an empty list would start every row)."""
     needs, runs = _record_live(monkeypatch)
     live = _live_tests()
-    assert collections.Counter(n.split("_")[3] for n in live) == {"13": 1, "34": 3, "35": 2}, sorted(live)
+    assert collections.Counter(n.split("_")[3] for n in live) == {"13": 1, "34": 4, "35": 3}, sorted(live)
     seen = collections.defaultdict(list)
     for name, fn in live.items():
         claim = "C-STAGE-" + name.split("_")[3]
