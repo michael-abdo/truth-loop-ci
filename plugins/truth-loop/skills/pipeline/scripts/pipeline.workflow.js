@@ -9,6 +9,10 @@ export const meta = {
     { title: 'Truth', detail: 'only with the truth arg: four resume probes, then at most one truth-telling child run, then the claim, test, review and handoff gates through the truth gate script, each recorded as one ledger row by the phase driver' },
     { title: 'Infra proof', detail: 'only with the infra arg: the infra-proof script is asked first whether the proofs would skip; if not, it proves the mapped runner\'s proofs one by one through the phase driver' },
     { title: 'Codebase', detail: 'only with the codebase arg: a resume probe, an optional fast-forward adopt of the build branch, then the codebase script runs the handoff tests on the gated commit and the phase driver records one row' },
+    { title: 'QA checks', detail: 'only with the qa arg: the check file is linted through the phase driver, after spec-inspection and before dashboard-match' },
+    { title: 'QA inspection', detail: 'only with the qa arg: a different-model reader checks that every check of the file pairs with the spec, writes its own report file, and the driver records it' },
+    { title: 'Staging', detail: 'only with the qa arg: after the base phases, the build id is read, the staging driver runs every check once, and the phase driver records one row from the results' },
+    { title: 'Mike test', detail: 'only with the qa arg: the owner list is prepared from the staged checks, the owner\'s picks are audited, and the phase driver records one row from them' },
   ],
 }
 
@@ -133,6 +137,44 @@ if (HAS_CODE) {
     if (collapse(`${A.repo}/${cc}`) !== collapse(`${A.repo}/${ci}`)) badCode('config_path names another file than the infra config_path')
   }
 }
+
+// the qa arg (R-STAGE-28), checked before any agent, phase or log call; presence reads as `in`, so null counts as present; the workflow reads no TOML
+const HAS_QA = 'qa' in A
+const QA = HAS_QA ? A.qa : null
+const QA_BAD = (why) => { throw new Error(`pipeline: qa: ${why}`) } // qa refusal
+const QA_DEFAULT_CF = `docs/qa/${A.slug}-checks.toml`
+const QA_DEFAULT_CFG = '.truth/qa.toml'
+const QA_REPO = collapse(A.repo) // qa path base
+const QA_PATH = (k, v, isChecks) => { // qa path refusals: a repo-relative file that is no spec, design doc or spec report
+  if (typeof v !== 'string' || v.trim() === '') QA_BAD(`${k} must be a non-blank string`)
+  if (/[\r\n]/.test(v)) QA_BAD(`${k} must hold no line break`)
+  if (v.startsWith('/')) QA_BAD(`${k} must be a repo-relative path, not an absolute one`)
+  const full = collapse(`${A.repo}/${v}`)
+  if (!full.startsWith(`${QA_REPO}/`)) QA_BAD(`${k} leaves the repo`)
+  for (const p of [A.spec, ...A.design]) if (typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === full) QA_BAD(`${k} names the spec or a design doc`)
+  if (full === collapse(REPORT)) QA_BAD(`${k} names the spec inspection report`)
+  if (isChecks && full.startsWith(`${QA_REPO}/.truth/`)) QA_BAD(`${k} must not sit under .truth/`)
+}
+if (HAS_QA) {
+  if (!isObj(QA)) QA_BAD('must be a plain object')
+  for (const k of Object.keys(QA)) if (!['commit', 'checks', 'config', 'tier'].includes(k)) QA_BAD(`unknown key ${k}`)
+  if (typeof QA.commit !== 'string' || !/^[0-9a-f]{7,40}$/.test(QA.commit)) QA_BAD('commit must be 7 to 40 lowercase hex characters')
+  if ('tier' in QA && !TIERS.includes(QA.tier)) QA_BAD('tier must be A, B or C')
+  if ('checks' in QA) QA_PATH('checks', QA.checks, true)
+  if ('config' in QA) QA_PATH('config', QA.config, false)
+}
+const QA_CF = HAS_QA && 'checks' in QA ? QA.checks : QA_DEFAULT_CF
+const QA_CFG = HAS_QA && 'config' in QA ? QA.config : QA_DEFAULT_CFG
+const QA_TIER = HAS_QA && 'tier' in QA ? QA.tier : 'A'
+// a custom path goes to every qa script as a flag; the default path never does
+const QA_CF_FLAG = HAS_QA && collapse(`${A.repo}/${QA_CF}`) !== collapse(`${A.repo}/${QA_DEFAULT_CF}`) ? ` --check-file ${sh(QA_CF)}` : ''
+const QA_CFG_FLAG = HAS_QA && collapse(`${A.repo}/${QA_CFG}`) !== collapse(`${A.repo}/${QA_DEFAULT_CFG}`) ? ` --config ${sh(QA_CFG)}` : ''
+const QA_DIR = `.truth/qa/${A.slug}`
+const QA_RJ = `${QA_DIR}/staging/results.json`
+const QA_EJ = `${QA_DIR}/staging/evidence.json`
+const QA_BJ = `${QA_DIR}/build.json`
+const QA_MT = `${QA_DIR}/mike-test.jsonl`
+const QA_REPORT = `${A.repo}/docs/inspections/${A.slug}-qa-checks-inspection.md`
 
 const VERDICT_SCHEMA = { type: 'object', properties: { verdict: { type: 'string', enum: ['pass', 'fail'] } }, required: ['verdict'] }
 const RELAY_SCHEMA = {
@@ -420,6 +462,143 @@ const afterTruth = async (res) => {
   return HAS_CODE ? await codePhase() : done(null)
 }
 
+// ---- the qa phases (R-STAGE-29 to R-STAGE-33): only with the qa arg --------------------------------------------------------
+// The front (qa-checks, qa-checks-inspection) runs after spec-inspection; the tail (staging, mike-test) runs after every base phase,
+// only when the run has not stopped. The scripts hold the gate logic; this code only orders the calls and names no adapter.
+const QA_STATE = { skip: false } // qa: set when a tier B or C run finds no check in the file
+const QA_OUT = { type: 'object', properties: { process_exit: { type: 'integer' }, stdout: { type: 'string' } }, required: ['process_exit'] } // qa relay schema with the stdout text
+const QA_NOTE = ' Answer with process_exit and stdout: the whole stdout text, unchanged.' // qa relay note
+const QA_RELAY = (title, cmd) => relay(title, cmd, QA_NOTE, QA_OUT) // qa relay that answers with its stdout text
+const QA_CK = `python3 -I ${S}/qa_check.py --repo ${A.repo} --slug ${A.slug}` // qa checker command head
+const QA_OW = `python3 -I ${S}/qa_owner.py --repo ${A.repo} --slug ${A.slug}` // qa owner command head
+const QA_IN = (...ps) => ps.map((p) => ` --input ${sh(p)}`).join('') // qa gate inputs
+const QA_ADAPTERS = collapse(`${S}/../adapters`) // qa adapters folder beside the scripts folder
+// a qa driver answer is void when it names no exit, or its exit differs from process_exit; a verdict exit must name the slug and stage
+const QA_VOID = (r, stage, mode) => !isObj(r) || !('exit' in r) || r.exit !== r.process_exit || (r.exit !== 2 && (r.slug !== A.slug || r.stage !== stage || r.mode !== mode)) // qa void check
+const QA_NOT_RUN = (name) => phases.push({ phase: name, row_id: null, status: 'not_run', skipped: false, error: null }) // qa phase that did not run
+const QA_ENTRY = (name, error) => phases.push({ phase: name, row_id: null, status: null, skipped: false, error }) // qa entry with no row
+
+const QA_INSPECT = `Inspect the qa check file (I2). Use your maximum reasoning depth. You did NOT write this check file.
+Read, read-only, in ${A.repo}: the check file ${QA_CF} and the spec ${A.spec}.
+Every check must pair with the spec: it names a requirement the spec holds, its steps and its expect line test that requirement, and
+no check restates an implementation. Answer pass when every check pairs, else fail.
+Write your report to the file ${QA_REPORT}, replacing any earlier content of that file, and make its folder when it is missing.
+The first line of the report reads verdict: pass or verdict: fail and nothing else. After it, one line per check: pair <id> ok, or pair <id> bad <why>, with the id of the check.
+Change no other file.
+Then answer with that same verdict, pass or fail, in the verdict field.`
+
+// qa-checks: one gate relay (the lint); qa-checks-inspection: a probe, a different-model reader, one status relay, one gate relay
+const QA_FRONT = async () => { // qa front
+  phase('QA checks')
+  if (QA_TIER !== 'A') {
+    // tiers B and C run the qa phases only when the file holds a check; a commented-out header does not count
+    const sc = await QA_RELAY('qa-checks:scan', `grep -c -E '^[[:space:]]*\\[\\[check\\]\\]' ${sh(QA_CF)} 2>/dev/null; true`)
+    if (!isObj(sc) || typeof sc.stdout !== 'string') return stop('qa-checks', 'no_driver_answer')
+    if (!(parseInt(sc.stdout.trim(), 10) > 0)) {
+      QA_STATE.skip = true
+      QA_NOT_RUN('qa-checks')
+      phase('QA inspection')
+      QA_NOT_RUN('qa-checks-inspection')
+      log('qa: not run (no check in the file for this tier); no row written')
+      return null
+    }
+  }
+  const r1 = await relay('qa-checks', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage qa-checks${QA_IN(QA_CF, A.spec)} -- ${QA_CK} --lint${QA_CF_FLAG}${QA_CFG_FLAG}`)
+  if (QA_VOID(r1, 'qa-checks', 'checker')) return stop('qa-checks', 'no_driver_answer')
+  await keep('qa-checks', r1)
+  if (r1.exit !== 0) return done('qa-checks')
+
+  phase('QA inspection')
+  const q = await relay('qa-checks-inspection:resume', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage qa-checks-inspection${QA_IN(QA_CF, A.spec)} --resume-only`)
+  if (QA_VOID(q, 'qa-checks-inspection', 'resume-only')) return stop('qa-checks-inspection', 'no_driver_answer')
+  if (q.exit === 2) { await keep('qa-checks-inspection', q); return done('qa-checks-inspection') }
+  const hit = q.skipped === true && q.ok === true && !!q.resume && q.resume.skip === true
+  const miss = q.skipped === false && q.ok === false && !!q.resume && q.resume.skip === false
+  if (q.exit !== 0 || (!hit && !miss)) return stop('qa-checks-inspection', 'no_driver_answer')
+  if (hit && !FORCE_INSPECTION) { await keep('qa-checks-inspection', q); return null }
+  const v = await agent(QA_INSPECT, { label: 'inspect:qa-checks', phase: 'QA inspection', model: INSPECTOR, effort: 'max', schema: VERDICT_SCHEMA })
+  if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('qa-checks-inspection', 'no_verdict')
+  // the status is pass only when the reader answered pass, the report's first line reads pass and the report pairs every check id
+  const rp = sh(QA_REPORT)
+  const st = await QA_RELAY('qa-checks-inspection:pairs', `head -n 1 ${rp} 2>/dev/null; for i in $(${QA_OW}${QA_CF_FLAG}${QA_CFG_FLAG} audit | awk 'NR>1 && $1!="bad_line"{print $1}'); do grep -Eq "^pair $i (ok|bad)( |$)" ${rp} 2>/dev/null || echo "missing $i"; done`)
+  if (!isObj(st) || st.process_exit !== 0 || typeof st.stdout !== 'string') return stop('qa-checks-inspection', 'no_driver_answer')
+  const lines = st.stdout.split('\n')
+  const status = v.verdict === 'pass' && lines[0].trim() === 'verdict: pass' && !lines.some((l) => l.startsWith('missing ')) ? 'pass' : 'fail'
+  const r2 = await relay('qa-checks-inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage qa-checks-inspection${QA_IN(QA_CF, A.spec)} --inspection --model ${INSPECTOR} --independent-of ${AUTHOR} --status ${status} --report-file ${rp} --expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}`)
+  if (QA_VOID(r2, 'qa-checks-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== status)) return stop('qa-checks-inspection', 'no_driver_answer')
+  await keep('qa-checks-inspection', r2)
+  return r2.exit === 0 ? null : done('qa-checks-inspection')
+}
+
+const QA_BUILD_READ = `Read the build id that the staging page shows, using the build_read steps of the environment, and write it to ${QA_DIR}/build-read.json` + (QA_CFG_FLAG ? ` (the environment sits in ${QA_CFG})` : '')
+const QA_DRIVE = `Run the staging driver. Read the config key staging.driver and the key timeout_s, which defaults to 900 seconds. Follow the adapter file of that driver from the adapters folder ${QA_ADAPTERS}. First delete the old staging/results.json, staging/evidence.json and staging/run.json. A run that ends by timeout leaves no results header and no staging/results.json. Then write the new staging/results.json and staging/evidence.json.` + (QA_CFG_FLAG ? ` The config file is ${QA_CFG}.` : '')
+
+// staging: build read, --build, the resume probe, the driver, the ring-1 gate; true when staging passed (fresh or skipped)
+const QA_STAGING = async (res) => { // qa staging
+  phase('Staging')
+  const stagingStop = (error) => { QA_ENTRY('staging', error); res.stopped_at = 'staging'; return false }
+  await agent(QA_BUILD_READ, { label: 'qa:build-read', phase: 'Staging', model: 'sonnet', effort: 'low', schema: { type: 'object', properties: { done: { type: 'boolean' } } } })
+  const b = await QA_RELAY('qa-build', `${QA_CK} --build --commit ${QA.commit}${QA_CF_FLAG}${QA_CFG_FLAG}`)
+  if (!isObj(b) || !Number.isInteger(b.process_exit) || typeof b.stdout !== 'string') return stagingStop('no_driver_answer')
+  if (b.process_exit !== 0) return stagingStop(`build refused: ${b.stdout.split('\n')[0].replace(/^no_verdict /, '').trim() || 'no_reason'}`)
+  const ins = [QA_CF, QA_BJ, QA_RJ, QA_EJ]
+  const p = await relay('qa-staging:resume', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage staging${QA_IN(...ins)} --resume-only`)
+  if (isObj(p) && p.process_exit === 0 && p.skipped === true) {
+    const v = await QA_RELAY('qa-staging:verify', `${QA_CK} --verify-evidence${QA_CF_FLAG}`)
+    if (isObj(v) && v.process_exit === 0) {
+      // a hit names the kept row by its resume gate id when the probe prints no row id of its own (qa)
+      const kept = typeof p.row_id === 'number' ? p.row_id : (isObj(p.resume) && typeof p.resume.gate_id === 'number' ? p.resume.gate_id : null)
+      await keep('staging', { ...p, row_id: kept })
+      return true
+    }
+  }
+  // a miss, a stale hit or a missing file reruns every check: the old results go first
+  await relay('qa-staging:clear', `rm -f ${QA_RJ} ${QA_EJ} ${QA_DIR}/staging/run.json`)
+  await agent(QA_DRIVE, { label: 'qa:driver', phase: 'Staging', model: 'sonnet', effort: 'medium', schema: { type: 'object', properties: { done: { type: 'boolean' } } } })
+  const has = await relay('qa-staging:results', `[ -f ${QA_RJ} ] && [ -f ${QA_EJ} ]`)
+  if (!isObj(has) || has.process_exit !== 0) return stagingStop('no_verdict no_header')
+  const g = await relay('qa-staging', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage staging --force${QA_IN(...ins)} -- ${QA_CK} --ring 1${QA_CF_FLAG}`)
+  if (QA_VOID(g, 'staging', 'checker')) return stagingStop('no_driver_answer')
+  await keep('staging', g)
+  if (g.exit !== 0) { res.stopped_at = 'staging'; return false }
+  return true
+}
+
+// mike-test: the ready list, the audit of the owner's picks, then one ring-2 gate (never a probe, never a record)
+const QA_MIKE = async (res) => { // qa mike-test
+  phase('Mike test')
+  const pr = await QA_RELAY('qa-owner:prepare', `${QA_OW}${QA_CF_FLAG}${QA_CFG_FLAG} prepare`)
+  if (!isObj(pr) || !Number.isInteger(pr.process_exit) || typeof pr.stdout !== 'string') { QA_ENTRY('mike-test', 'no_driver_answer'); res.stopped_at = 'mike-test'; return }
+  if (pr.process_exit !== 0) { QA_ENTRY('mike-test', pr.stdout.split('\n')[0].trim() || 'prepare_failed'); res.stopped_at = 'mike-test'; return }
+  res.owner_list = pr.stdout
+  const au = await QA_RELAY('qa-owner:audit', `${QA_OW}${QA_CF_FLAG}${QA_CFG_FLAG} audit`)
+  const rows = isObj(au) && typeof au.stdout === 'string' ? au.stdout.split('\n') : []
+  const m = /^audit checks=(\d+) answered=(\d+)/.exec(rows[0] || '')
+  if (!isObj(au) || au.process_exit !== 0 || !m) { QA_ENTRY('mike-test', 'no_driver_answer'); res.stopped_at = 'mike-test'; return }
+  if (Number(m[2]) < Number(m[1])) { QA_ENTRY('mike-test', 'waiting_for_owner'); res.stopped_at = 'mike-test'; return }
+  const g = await relay('qa-mike-test', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage mike-test --force${QA_IN(QA_CF, QA_BJ, QA_MT)} -- ${QA_CK} --ring 2${QA_CF_FLAG}`)
+  if (QA_VOID(g, 'mike-test', 'checker')) { QA_ENTRY('mike-test', 'no_driver_answer'); res.stopped_at = 'mike-test'; return }
+  if (g.exit === 0) { await keep('mike-test', g); return }
+  // a red row names each red id once: a false positive by its finding, an owner fail by its answer
+  const red = []
+  for (const l of rows.slice(1)) {
+    const f = l.split(' ')
+    if (f[2] === 'false_positive') red.push(`${f[0]} false_positive`)
+    else if (f[1] === 'fail') red.push(`${f[0]} owner_fail`)
+  }
+  const e = { phase: 'mike-test', row_id: g.row_id, status: g.status, skipped: g.skipped, error: red.length ? `mike-test: ${red.join('; ')}` : (typeof g.error === 'string' ? g.error : null) }
+  phases.push(e)
+  await refreshAfter('mike-test', g)
+  res.stopped_at = 'mike-test'
+}
+
+// the qa tail: after every base phase of a run that has not stopped
+const QA_BACK = async (res) => { // qa tail
+  if (QA_STATE.skip) { QA_NOT_RUN('staging'); QA_NOT_RUN('mike-test'); return }
+  if (!(await QA_STAGING(res))) return
+  await QA_MIKE(res)
+}
+
 // the run proper; the end refresh follows every return of it (R-DASH-19 b)
 const main = async () => {
 // 1. spec
@@ -462,6 +641,12 @@ if (HAS_PAGE) {
   if (rl.exit !== 0) return done('dashboard-lint')
 }
 
+// 2c. the qa front (R-STAGE-29): qa-checks and qa-checks-inspection, only with the qa arg, before dashboard-match
+if (HAS_QA) {
+  const sq = await QA_FRONT()
+  if (sq !== null) return sq
+}
+
 // 3. dashboard-match: forced past resume (the checker reads the clock); the driver adds the pinned pull record
 phase('Dashboard match')
 if (!DASHBOARD) {
@@ -476,5 +661,6 @@ if (r3.exit !== 0) return done('dashboard-match')
 return await afterTruth(HAS_TRUTH ? await truthPhases() : done(null))
 }
 const result = await main()
+if (HAS_QA && result.stopped_at === null) await QA_BACK(result) // the qa tail runs after every base phase of a run that has not stopped
 await refresh('run end')
 return result

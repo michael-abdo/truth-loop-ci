@@ -36,7 +36,7 @@ def parse(argv):
     i = 0
     while i < len(argv):
         a = argv[i]
-        if a in ("--repo", "--slug") or (cmd == "record" and a in RECORD_FLAGS):
+        if a in ("--repo", "--slug", "--check-file", "--config") or (cmd == "record" and a in RECORD_FLAGS):
             if a in seen:
                 raise Usage("flag %s repeated" % a)
             if i + 1 >= len(argv):
@@ -262,7 +262,7 @@ def main(argv=None):
     except Usage as e:
         sys.stderr.write("qa_owner.py: %s\n" % str(e).replace("\n", " "))
         return 2
-    ctx = Q.Ctx(repo, slug)
+    ctx = Q.Ctx(repo, slug, flags.get("--check-file"), flags.get("--config"))
     if cmd == "prepare":
         return cmd_prepare(ctx)
     if cmd == "record":
