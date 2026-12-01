@@ -9,6 +9,10 @@ by hand yet: `ls skills` shows `design-docs execute pipeline truth-telling`. Thi
 the driver-doc fixes the first live driver run (2026-12-01) showed it needs. It does not change any check, any
 script or any ring.
 
+The default adapter already ships in the plugin (`skills/pipeline/adapters/openclaw.md`). The skill reads every tool
+name (open, close, tab list, snapshot, click, type, screenshot, evaluate, window) from the adapter file, so no rule
+below names a driver tool function, and another driver needs only a new adapter file.
+
 The live run found ten doc gaps and four tool facts (the page tools take no tab id and act on "the current page";
 `screenshot` returns the tab id; a config `profile` alias outside the chat's group is refused; `snapshot` and
 `evaluate` timed out on every try while `screenshot` worked). The run stopped before `--build`.
@@ -24,11 +28,11 @@ builds yet.
 |---|---|---|
 | Check, build, ring 1, prune | `qa_check.py:41` MODES; `mode_build` 561; `mode_ring1` 822; `mode_prune` 966 | stays; the skill only calls them |
 | Owner lane | `qa_owner.py:2-9` (`prepare`, `record`, `audit`; runs outside any gate) | stays; the skill relays the owner's pick to `record` |
-| Interactive route | none; only `pipeline.workflow.js:537-564` (QA_STAGING) and `567-595` (QA_MIKE: "never a probe, never a record") | new `skills/stage/SKILL.md`; same scripts, same files, same order |
-| Build read | the workflow prompt only (`pipeline.workflow.js:533`); `mode_build` reads `build-read.json` (`qa_check.py:586-590`) | E-SSK-03 puts the rule in the skill and the adapter doc |
+| Interactive route | none; only `skills/pipeline/scripts/pipeline.workflow.js:537-564` (the staging block) and `567-595` (the owner-lane block: "never a probe, never a record") | new `skills/stage/SKILL.md`; same scripts, same files, same order |
+| Build read | the workflow prompt only (`skills/pipeline/scripts/pipeline.workflow.js:533`); `mode_build` reads `build-read.json` (`qa_check.py:586-590`) | E-SSK-03 puts the rule in the skill and the adapter doc |
 | Driver tab, profile, steps | `openclaw.md:11-16` (silent on tab pinning, refused alias, `read` shape, `type` mode) | E-SSK-04 to E-SSK-07; doc fixes below |
 | Evidence capture | `openclaw.md:17` (no copy step) | E-SSK-08 |
-| `run.json` | spec R-STAGE-16/18 and `qa_check.py:985` say `staging/run-<n>/run.json`; `openclaw.md:19`, `README.md:53` and the workflow clear step (`pipeline.workflow.js:556`) say a top-level `staging/run.json` | E-SSK-09 follows the code; the docs change |
+| `run.json` | spec R-STAGE-16/18 and `qa_check.py:985` say `staging/run-<n>/run.json`; `openclaw.md:19`, `README.md:53` and the workflow clear step (`skills/pipeline/scripts/pipeline.workflow.js:556`) say a top-level `staging/run.json` | E-SSK-09 follows the code; the docs change |
 
 Driver-doc fixes the build applies (listed here, not made here):
 
@@ -71,16 +75,17 @@ inputs.
 Why: one route for the same scripts keeps the workflow and the interactive route from drifting (D-QA-01 spirit).
 
 #### E-SSK-02 · Fixed order; the first refusal stops; nothing skipped
-Cites `pipeline.workflow.js:537-564`, R-STAGE-10. Rule: the steps run in this order and each waits on the one before:
+Cites `skills/pipeline/scripts/pipeline.workflow.js:537-564`, R-STAGE-10. Rule: the steps run in this order and each waits on the one before:
 (1) `--lint`; (2) open the one tab (E-SSK-04); (3) delete the old `build-read.json`, then the build read (E-SSK-03);
 (4) `--build --commit <commit>`; (5) the resume probe `gate_phase.py --stage staging ... --resume-only` with the four
 inputs (check file, `build.json`, `results.json`, `evidence.json`), then on a hit `--verify-evidence`, and a good hit
-skips to step 8; (6) delete the old `results.json` and `evidence.json`, then the driver run (E-SSK-06 to E-SSK-09);
+skips to step 8; (6) the clear step: delete the old `staging/results.json`, `staging/evidence.json` and any top-level `staging/run.json`, then the driver run (E-SSK-06 to E-SSK-09);
 (7) `gate_phase.py --stage staging --force ... -- qa_check.py --ring 1`; (8) close the tab (E-SSK-04) and, when staging passed (fresh or kept), `qa_owner.py prepare` and the stop of E-SSK-10. A script exit other than 0 (exit 2 = could not decide, exit
 1 = checked and failed) stops the skill at once; the skill prints the script's first line and the step name, and runs
 no later step. It never reruns a refused step with changed input to get past it.
 Default: stop on the first non-zero exit; old `run-<n>` folders stay (history, `mode_prune` trims them).
-Pass/fail: with `--lint` failing, no tab opens and no file appears under `.truth/qa/<slug>/`; with `--build`
+Pass/fail: after the clear step, no top-level `staging/results.json`, `staging/evidence.json` or `staging/run.json`
+exists and every `run-<n>/run.json` is untouched; with `--lint` failing, no tab opens and no file appears under `.truth/qa/<slug>/`; with `--build`
 refusing, no driver call happens; with ring 1 exiting 1, no `prepare` runs and the skill's last line names the ring 1
 findings; a good resume hit runs no driver call.
 Why: a gate that cannot say no is no gate (I3 spirit); each early stop costs no browser time.
@@ -97,18 +102,19 @@ Pass/fail: after a run whose page shows another build, `--build` exits 2 with a 
 `qa_check.py:594-595`), and writes no
 `build.json`; with the read step blocked, the skill leaves no `build-read.json` that reads `ran`; an old
 `build-read.json` from an earlier run never reaches `--build`.
-Why: the workflow never deletes the old file (`pipeline.workflow.js:533`), so a failed read could leave a stale id
+Why: the workflow never deletes the old file (`skills/pipeline/scripts/pipeline.workflow.js:533`), so a failed read could leave a stale id
 that matches (fail-open); gap 6.
 
 #### E-SSK-04 · One tab per run, pinned by checks on both sides of every read
 Cites the tool facts (page tools take no tab id). Rule: before opening, the skill lists tabs and keeps the id set
-`P`. It opens one tab with `openclaw_browser_open`, lists tabs again, and accepts the tab only when exactly one new id
+`P`. It opens one tab with the adapter's open tool (named in the adapter file), lists tabs again, and accepts the tab only when exactly one new id
 `T` appears and its URL begins with the environment `url`; else it stops `blocked tab_unclear`. It then proves the
 pin before and after every page read: a `screenshot` call returns the current tab's id, and that id must equal `T`
 (the evidence screenshot of E-SSK-08 serves as the "after" proof). A mismatch at any proof, or a
 tab-list URL for `T` outside the environment `url`, ends the run: the skill writes no `results.json` or
 `evidence.json`, prints `blocked wrong_tab <check id>`, and drops that check's value. It closes `T` with
-`openclaw_browser_close` and `target_id = T` on every exit (pass, refusal, stop), reads the tab list back to see `T`
+the adapter's close tool (named in the adapter file), passing `T` as the tab to close, on every exit (pass, refusal,
+stop), reads the tab list back to see `T`
 gone, and never closes an id outside its own set.
 Default: one tab for the build read and every check; `wrong_tab` is final for the run (no retry in another tab).
 Residual risk, stated: a switch to another tab and back between two proofs shows up in neither; the bracket makes it
@@ -165,8 +171,8 @@ Why: the live run showed repeat tries do not help, and a guessed value is a fail
 nothing about the page text.
 
 #### E-SSK-08 · Evidence is copied into the run folder, then hashed there
-Cites R-STAGE-16, `qa_check.py:688` (`ev_read` refuses an absolute or `..` path), the tool fact (screenshots land
-under the tool's media folder). Rule: the skill picks `<n>` once at the start of the driver run (one more than the
+Cites R-STAGE-16, `qa_check.py:688` (`ev_read` refuses an absolute or `..` path), the tool fact (the adapter's
+screenshot tool saves its file outside the run folder; live run 2026-12-01). Rule: the skill picks `<n>` once at the start of the driver run (one more than the
 highest `run-<n>` under `.truth/qa/<slug>/staging/`, 1 when none) and uses that folder for every check. Per check it
 scrolls the `target` into view, takes one viewport `screenshot` (not full page), reads the tab id from the result
 (the pin proof of E-SSK-04), copies the tool's file to `run-<n>/<id>.png`, writes the string it stored as `observed`
@@ -174,8 +180,9 @@ to `run-<n>/<id>.txt`, and takes `sha256` of the copies, never of the tool's fil
 paths of the copies only.
 Default: viewport shot; folder history kept.
 Pass/fail: after a run of N checks, `run-<n>/` holds `<id>.png` and `<id>.txt` for each, `evidence.json` lists
-exactly those paths, and `--ring 1` finds no `no_evidence` or `evidence_hash` finding; no path in a result holds the
-media folder or a `..`; two runs in a row use `run-1` then `run-2`.
+exactly those paths, and `--ring 1` finds no `no_evidence` or `evidence_hash` finding; every evidence path in a
+result starts with `.truth/qa/<slug>/staging/run-<n>/` and holds no `..`, because the skill copies the driver tool's
+screenshot file into `run-<n>/` and records only the copy; two runs in a row use `run-1` then `run-2`.
 Why: the evidence has to sit in the repo's `.truth/qa/` tree to be hashed into the ledger (R-STAGE-16). Gaps 5 and 10.
 
 #### E-SSK-09 · Write order of the run files; `run.json` lives in the run folder
@@ -183,17 +190,21 @@ Cites R-STAGE-14, R-STAGE-16, R-STAGE-18 and `qa_check.py:985`. Rule: after the 
 order: `run-<n>/run.json` (`{"build_id":"<id from build.json>"}`), `staging/evidence.json`, and last
 `staging/results.json`. The header and the `build_id`, `driver_version` and file hashes come from `build.json` and the
 check file as the scripts printed or stored them; the skill copies, never recomputes or edits them. The skill writes
-no top-level `staging/run.json`, and its clear step (E-SSK-02 step 6) removes only `results.json` and
-`evidence.json`. A stop (E-SSK-04, 05, 07) leaves none of the three files.
+no top-level `staging/run.json`. Its clear step (E-SSK-02 step 6) removes the top-level `staging/results.json`,
+`staging/evidence.json` and a leftover top-level `staging/run.json` (one the workflow route can leave; R-STAGE-19,
+`staging-qa-spec.md:143`; the workflow's own clear, `skills/pipeline/scripts/pipeline.workflow.js:556`). It never
+removes a `run-<n>/run.json`: that file sits in the run folder `mode_prune` reads (`qa_check.py:985`) and stays as
+history. A stop (E-SSK-04, 05, 07) leaves none of the three files.
 Default: `results.json` last, so a crash before it leaves no header (the phase then stops with `no_header`).
 Pass/fail: a run killed after the evidence copies leaves no `results.json`; after a good run, `results.json` is not
 older than the other two; `mode_prune` finds `run-<n>/run.json` and prints `prune removed=<k> kept=<m>`; no file
-appears at `staging/run.json`.
+appears at `staging/run.json`; a top-level `staging/run.json` planted before the run is gone after the clear step,
+and a planted `run-1/run.json` is still there.
 Why: the code and spec 16/18 read the run-folder file; the workflow's top-level clear, `openclaw.md:19` and
 `README.md:53` disagree with them (gaps 7 and 9; open question 7).
 
 #### E-SSK-10 · Ring 2 stop: the skill prepares, the owner answers, the skill relays only his words
-Cites D-QA-03, D-QA-02, `qa_owner.py:2-9`, `pipeline.workflow.js:567`. Rule: after ring 1 exits 0 the skill runs
+Cites D-QA-03, D-QA-02, `qa_owner.py:2-9`, `skills/pipeline/scripts/pipeline.workflow.js:567`. Rule: after ring 1 exits 0 the skill runs
 `qa_owner.py prepare`. On `staging_not_green <why>` (exit 2) it stops there and prints no list. Else it prints the
 ready list and `list_sha256`, then ends `waiting_for_owner` with one question per check for the owner's selector
 (the check's plain steps and expect text; no staging value, no staging evidence). `phase=owner` records each pick by
@@ -222,7 +233,7 @@ open question 3 asks whether the loop may run it.
 ## Non-goals
 
 - No change to `qa_check.py`, `qa_owner.py`, `gate_phase.py`, the check-file format, a ring or a verb.
-- No new driver; only `openclaw` is covered. A second driver adds one adapter file (`README.md` "Adding a driver").
+- No new driver; only the shipped default adapter is covered. A second driver adds one adapter file (`README.md` "Adding a driver").
 - No real-data staging (`data_not_synthetic` stays); no sign-in step by the skill (the `profile` alias carries it).
 - No answer for the owner, ever; no `override_reason`; no edit of the config or a check file by the skill.
 - No workflow edit (the workflow stays the batch route); the stale `build-read.json` and the top-level `run.json`
@@ -231,7 +242,7 @@ open question 3 asks whether the loop may run it.
 ## Open questions (each with the default the build uses until the owner picks)
 
 1. **Stronger tab proof.** Options: (a) the bracket proofs of E-SSK-04; (b) also open the environment in a fresh
-   dedicated agent window per run (`openclaw_agent_window_open`), so no other tab competes; (c) ask the tool owner
+   dedicated agent window per run (the adapter's window tool, named in the adapter file), so no other tab competes; (c) ask the tool owner
    for a `target_id` on the page tools. Default: (a); (c) is a request outside this plugin.
 2. **Who fixes a refused alias.** Options: (a) the owner changes the config alias; (b) the owner runs the skill from
    the chat group that owns the alias; (c) the owner approves one cross-group override per run. Default: stop and
@@ -244,18 +255,25 @@ open question 3 asks whether the loop may run it.
 5. **Enter / key press verb.** Options: (a) none, use a `click` on the submit control (default); (b) add `press`
    to the check-file verbs (a schema change, a spec and design change).
 6. **Doc changes outside this file**, applied by the build after sign-off: `openclaw.md` (D-1 to D-4), `README.md`
-   (D-4, D-5), `pipeline.workflow.js` (delete `build-read.json` first at `:533`; clear no top-level `run.json` at
+   (D-4, D-5), `skills/pipeline/scripts/pipeline.workflow.js` (delete `build-read.json` first at `:533`; clear no top-level `run.json` at
    `:556`; QA_DRIVE `:534` names `staging/run.json`), `PIPELINE.md:279` and `CONFORMANCE.md` BOX-09 / LOOP-PURPLE
    (status after the build), `README.md` skills table (`stage` from "v2 ⏳"). Default: the build makes them in the
    same slice, one commit per file group.
 7. **Existing-doc disagreement on `run.json`** (see the note in the report): the code and spec 16/18 put it in
-   `run-<n>/`; `openclaw.md:19`, `README.md:53` and `pipeline.workflow.js:534,556` name a top-level file. Default:
+   `run-<n>/`; `openclaw.md:19`, `README.md:53` and `skills/pipeline/scripts/pipeline.workflow.js:534,556` name a top-level file. Default:
    the code wins (E-SSK-09); the three docs change.
 - Checker notes (non-blocking, I2 check 2026-12-01): E-SSK-10's record call must pass `--id` (required,
   `qa_owner.py:23-25`); E-SSK-08 names no tool for the scroll and no source for the screenshot path; E-SSK-06's
   "the value that belongs to the target" checks only by transcript replay; open question 7's run.json list omits
-  R-STAGE-14 and R-STAGE-19, and E-SSK-09's clear step meets `staging-qa-spec.md:143`; the adapter name
-  `openclaw` already names `adapters/openclaw.md`. Default: the build fixes each against the line it cites.
+  R-STAGE-14 and R-STAGE-19. Default: the build fixes each against the line it cites. (Closed in revision 3:
+  E-SSK-09's clear step now follows `staging-qa-spec.md:143`; the adapter name sits only in the adapter-file line
+  under the intro.)
+8. **Existing drift: a person's name in code and docs** (plugin rule §1, `plugins/truth-loop/CLAUDE.md:3-6`). The
+   owner-test stage and file carry a person's name as a literal: the gate stage name `mike-test` and the file
+   `mike-test.jsonl` (`qa_check.py:95`, `qa_check.py:929`), the stage lists in `PIPELINE.md:236` and `PIPELINE.md:278`,
+   and the workflow's owner-lane comment (`skills/pipeline/scripts/pipeline.workflow.js:567`). This design keeps the
+   two literals only where a command or file name needs them (E-SSK-10) and says "owner test" everywhere else. It
+   renames no code. Default: leave the literals; the owner decides a rename as its own slice.
 
 ## Revision notes
 
@@ -264,3 +282,9 @@ open question 3 asks whether the loop may run it.
 - 2026-12-01 · revision 2 · orchestrator (Opus 5.5), from the I2 check (Haiku 5.5, BLOCK 1): E-SSK-03's Pass/fail
   line now quotes what `--build` prints (`build_mismatch`, no `no_verdict` prefix); checker notes added as an
   open question.
+- 2026-12-01 · revision 3 · Sonnet 5.5 (claude-sonnet-5-5), from the I2 round-2 rulings (stage section): G1 no
+  driver tool name in any rule (the skill reads tool names from the adapter file; one line under the intro); G2
+  E-SSK-08 Pass/fail now says every evidence path starts with `.truth/qa/<slug>/staging/run-<n>/`, holds no `..`, and
+  records only the copy; clear step of E-SSK-02 and E-SSK-09 now names which `run.json` it removes (a top-level
+  leftover, never a run-folder one); person-name drift listed as open question 8, new text says "owner test"; the
+  workflow cited with its directory.
