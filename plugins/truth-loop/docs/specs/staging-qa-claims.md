@@ -1,6 +1,6 @@
 # Staging and owner test — claims (truth-loop v2)
 
-> source: staging-qa-spec.md sha256:d77ee2eea27b542f269dec8130226c2bee2e7f0d0b8fba3a40f6c2d54b78c7ed
+> source: staging-qa-spec.md sha256:e375c7c67e2f3199a76f792165839db9a6597728161d97551eaa41e897d69a62
 > source: ../design/staging-qa-design.md sha256:b2fa86ad5ae4fa937125e5d2fb7f02a48fa524cd7e589feefff65e56122928d1
 > source: ../inspections/staging-qa-spec-inspection.md sha256:4ee9a74ee526a653232ae197a8eb99ec2da903f58e5b7cea191a956f082f8efa
 > source: ../inspections/staging-qa-design-inspection.md sha256:596338e2f885ade82359c21a6e8073102ff7443395d8bc2ad384d271cde75337
