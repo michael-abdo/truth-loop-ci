@@ -1849,6 +1849,40 @@ RETIRE_FILE = "test_build_dashboard_workflow.py"
 RETIRE_FUNC = "test_c_dash_51_meta_gains_exactly_one_entry_at_index_2"
 # sha256 of the body HEAD holds for RETIRE_FUNC (the lines of its span, joined by newlines): a builder may not edit the retirement
 RETIRED_BODY_SHA256 = "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5"
+# the second exception of the claims' section 5 (commit a51097e, 2026-11-28, after the base): these eight files may differ from
+# their base bytes on one line each, the `PINS` entry `"agnostic_check.py": "..."`, and its new text must hold exactly this value
+PIN_FILES = tuple("test_build_dashboard%s.py" % s for s in ("", "_block", "_chips", "_lint", "_page", "_replay", "_rings", "_workflow"))
+AGNOSTIC_PIN_SHA256 = "2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b9c8e54d"
+PIN_LINE_RE = re.compile(r'^(\s*)"agnostic_check\.py": "([^"]*)"(,?)\s*$')
+
+
+def pin_value(a, b, tag, i1, i2, j1, j2):
+    """The new value of one changed block when it reads as the PINS entry of agnostic_check.py moving (one line on each side,
+    the same indent and the same trailing comma, only the value differs); None for any other block."""
+    if tag != "replace" or i2 - i1 != 1 or j2 - j1 != 1:
+        return None
+    ma, mb = PIN_LINE_RE.match(a[i1]), PIN_LINE_RE.match(b[j1])
+    if not ma or not mb or ma.group(1) != mb.group(1) or ma.group(3) != mb.group(3):
+        return None
+    return mb.group(2)
+
+
+def pin_obs(base_bytes, now_bytes):
+    """What the pin exception needs, from the diff of the base text against the working text: `pin` holds the new value of
+    every changed block that reads as the agnostic_check.py PINS entry moving, `other` one short text per changed block that
+    does not."""
+    import difflib
+    a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
+    out = {"pin": [], "other": []}
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        v = pin_value(a, b, tag, i1, i2, j1, j2)
+        if v is not None:
+            out["pin"].append(v)
+        else:
+            out["other"].append("%s of base lines %d-%d, working lines %d-%d" % (tag, i1 + 1, i2, j1 + 1, j2))
+    return out
 
 
 def func_span(lines, name):
@@ -1876,13 +1910,17 @@ def retire_obs(base_bytes, now_bytes):
     import difflib
     a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
     sa, sb = func_span(a, RETIRE_FUNC), func_span(b, RETIRE_FUNC)
-    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": [], "body_sha": None}
+    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": [], "body_sha": None, "pin": []}
     if sb is not None:
         out["body_sha"] = K.sha("\n".join(b[sb[0]:sb[1] + 1]))
     if sa is None or sb is None:
         return out
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag == "equal":
+            continue
+        v = pin_value(a, b, tag, i1, i2, j1, j2)
+        if v is not None:  # the second exception's one line (J45j judges its value); every other block outside the function stays red
+            out["pin"].append(v)
             continue
         # a changed block lies inside when it keeps within the function's lines on both sides (an insert at an edge counts as outside)
         inside_a = sa[0] <= i1 and (i2 - 1 <= sa[1] if i2 > i1 else i1 <= sa[1])
@@ -1903,7 +1941,7 @@ def run_45j(d, pw):
     ls = subprocess.run([git, "-C", HERE, "ls-tree", "--name-only", BASE_COMMIT], capture_output=True, text=True, timeout=TIMEOUT)
     assert ls.returncode == 0, "git ls-tree %s exited %d: %r" % (BASE_COMMIT, ls.returncode, ls.stderr[-300:])
     names = sorted(n for n in ls.stdout.split("\n") if n.startswith("test_") and n.endswith(".py"))
-    base, now, retire = {}, {}, None
+    base, now, retire, pin = {}, {}, None, {}
     for n in names:
         sp = subprocess.run([git, "-C", HERE, "show", "%s:./%s" % (BASE_COMMIT, n)], capture_output=True, timeout=TIMEOUT)
         assert sp.returncode == 0, "git show %s:./%s exited %d: %r" % (BASE_COMMIT, n, sp.returncode, sp.stderr[-300:])
@@ -1912,7 +1950,9 @@ def run_45j(d, pw):
         now[n] = hashlib.sha256(open(f, "rb").read()).hexdigest() if os.path.isfile(f) else None
         if n == RETIRE_FILE and now[n] is not None and now[n] != base[n]:
             retire = retire_obs(sp.stdout, open(f, "rb").read())
-    return {"base": base, "now": now, "retire": retire, "must": list(WORKFLOW_TESTS),
+        elif n in PIN_FILES and now[n] is not None and now[n] != base[n]:
+            pin[n] = pin_obs(sp.stdout, open(f, "rb").read())
+    return {"base": base, "now": now, "retire": retire, "pin": pin, "must": list(WORKFLOW_TESTS),
             "static": {"text": workflow_text_problems(pw), "ledger": workflow_ledger_problems(pw),
                        "node": node_check_text(pw, d, "workflow")}}
 
@@ -1923,13 +1963,31 @@ def J45j(X, final=True):
     p.ok(len(base) == BASE_TESTS_N, "45j: the base commit names %d test files, expected %d" % (len(base), BASE_TESTS_N))
     for n in X["must"]:
         p.ok(n in base, "45j: the base table lacks %s: the rule would cover no workflow test" % n)
+    for n in PIN_FILES:
+        p.ok(n in base, "45j: the base table lacks %s: the pin exception would cover no file" % n)
+
+    def pin_problems(n, vals, other, need_one):
+        """The second exception on one file: at most one moved line, the `agnostic_check.py` PINS entry, holding the one value."""
+        if len(vals) > 1:
+            p.p.append("45j: %s: the diff moves %d `agnostic_check.py` PINS lines, the claim allows one" % (n, len(vals)))
+        if need_one and not vals and not other:
+            p.p.append("45j: %s differs from the base commit's and its diff changes no `agnostic_check.py` PINS line" % n)
+        for v in vals:
+            if v != AGNOSTIC_PIN_SHA256:
+                p.p.append("45j: %s: the `agnostic_check.py` PINS entry holds %s, the claim names exactly %s" % (n, v[:12], AGNOSTIC_PIN_SHA256[:12]))
+        for o in other[:3]:
+            p.p.append("45j: %s differs from the base commit's outside its one allowed line, the `agnostic_check.py` PINS entry: %s" % (n, o))
+
     for n in sorted(base):
         cur = now.get(n)
         if cur is None:
             p.p.append("45j: %s, a test file of the base commit, no longer stands in the scripts folder" % n)
         elif cur != base[n]:
             ret = X.get("retire") if n == RETIRE_FILE else None
-            if ret is None:
+            po = (X.get("pin") or {}).get(n) if n in PIN_FILES and n != RETIRE_FILE else None
+            if po is not None:  # the second exception: one line, the `agnostic_check.py` PINS entry, with the one new value
+                pin_problems(n, po["pin"], po["other"], True)
+            elif ret is None:
                 p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
             else:  # the one retirement: a difference inside `RETIRE_FUNC` alone is allowed, and only in the body HEAD holds
                 if not (ret["found_base"] and ret["found_now"]):
@@ -1938,6 +1996,7 @@ def J45j(X, final=True):
                     p.p.append("45j: the retired function %s in %s differs from the body HEAD holds (sha256 %s, pinned %s): a builder may not edit it" % (RETIRE_FUNC, n, str(ret["body_sha"])[:12], RETIRED_BODY_SHA256[:12]))
                 for o in ret["outside"][:3]:
                     p.p.append("45j: %s differs from the base commit's outside the retired function %s: %s" % (n, RETIRE_FUNC, o))
+                pin_problems(n, ret.get("pin", []), [], False)  # this file stands in both exceptions: the function and the one PINS line
     st = X["static"]
     for k, fn in (("text", "workflow_text_problems"), ("ledger", "workflow_ledger_problems")):
         if st[k]:
@@ -2891,7 +2950,11 @@ MUT45 = ["owner_list null added to returned", "one word added to the spec-inspec
          "unguarded added line with no qa text", "one existing test file edited",
          "a line of test_build_dashboard_workflow.py outside the retired function edited",
          "the retired function removed from test_build_dashboard_workflow.py", "junk QA titles", "two QA titles name one stage",
-         "the retired function's body edited in test_build_dashboard_workflow.py"]
+         "the retired function's body edited in test_build_dashboard_workflow.py",
+         "another PINS line of a test_build_dashboard file edited beside its agnostic_check.py line",
+         "the agnostic_check.py PINS line of a test_build_dashboard file holding another hash",
+         "two agnostic_check.py PINS lines moved in one test_build_dashboard file",
+         "a test file outside the eight edited on its agnostic_check.py PINS line"]
 STEP45 = (("spec", "Spec", "model-c"), ("spec-inspection", "Spec inspection", "opus"), ("dashboard-probe", "Dashboard match", "model-c"),
           ("dashboard-answer", "Dashboard match", "model-c"), ("dashboard-read", "Dashboard match", "opus"))
 W45 = {"a": (None, 5), "b": ("spec", 1), "c": (None, 3), "d": (None, 5), "e": ("spec", 1), "f": ("spec-inspection", 4), "g": ("dashboard-match", 5)}
@@ -3071,7 +3134,8 @@ def r45i():
     ])
 
 
-T45J = ["test_part_%02d.py" % i for i in range(BASE_TESTS_N - len(WORKFLOW_TESTS) - 1)] + list(WORKFLOW_TESTS) + [RETIRE_FILE]
+T45J = (["test_part_%02d.py" % i for i in range(BASE_TESTS_N - len(WORKFLOW_TESTS) - len(PIN_FILES))] + list(WORKFLOW_TESTS)
+        + [n for n in PIN_FILES if n != RETIRE_FILE] + [RETIRE_FILE])
 
 
 def r45j():
@@ -3107,14 +3171,49 @@ def r45j():
     def file_edited_no_retire(X):  # a changed file whose diff reads as none: the digest differs, nothing says where
         X["now"][RETIRE_FILE] = K.sha("an edit with no diff read")
 
+    def pin_moved(X, n=PIN_FILES[0], vals=(AGNOSTIC_PIN_SHA256,), other=()):  # the second exception: one line, the PINS entry, the one value
+        X["now"][n] = K.sha("the pin line of " + n)
+        X["pin"][n] = {"pin": list(vals), "other": list(other)}
+
+    def pin_all_eight(X):  # the tree as commit a51097e left it: seven files on the pin line alone, the eighth with the retirement too
+        for n in PIN_FILES:
+            if n != RETIRE_FILE:
+                pin_moved(X, n)
+        retired_only(X)
+        X["retire"]["pin"] = [AGNOSTIC_PIN_SHA256]
+
+    def pin_other_line(X):  # a second line of the file edited beside the PINS entry
+        pin_moved(X, other=["replace of base lines 90-91, working lines 90-91"])
+
+    def pin_other_hash(X):
+        pin_moved(X, vals=("eac362661a05d2c9ad0c0de48061d79fab418e99a48ea538ae6e630578a58835",))
+
+    def pin_two_lines(X):
+        pin_moved(X, vals=(AGNOSTIC_PIN_SHA256, AGNOSTIC_PIN_SHA256))
+
+    def pin_no_line(X):  # the digest differs and the diff moved no PINS line and no other line
+        pin_moved(X, vals=())
+
+    def pin_hash_in_retire_file(X):
+        retired_only(X)
+        X["retire"]["pin"] = [K.sha("another pin")]
+
+    def ninth_file_pin(X):  # a file outside the eight with the same one-line change: the exception covers only the eight
+        X["now"][T45J[0]] = K.sha("a ninth file")
+        X["pin"][T45J[0]] = {"pin": [AGNOSTIC_PIN_SHA256], "other": []}
+
     base = {n: K.sha("the base of " + n) for n in T45J}
-    good = row("45j", {"base": base, "now": dict(base), "retire": None, "must": list(WORKFLOW_TESTS),
+    good = row("45j", {"base": base, "now": dict(base), "retire": None, "pin": {}, "must": list(WORKFLOW_TESTS),
                        "static": {"text": [], "ledger": [], "node": True}}, [])
     # a second green observation: the retirement edit alone (the exception reads green, so it cannot be a blanket pass)
     X2 = copy.deepcopy(good["good"][0]["obs"])
     retired_only(X2)
     good["good"].append({"obs": X2})
-    bad = row("45j", {"base": base, "now": dict(base), "retire": None, "must": list(WORKFLOW_TESTS), "static": {"text": [], "ledger": [], "node": True}}, [
+    for green_edit in (pin_moved, pin_all_eight):  # the pin exception reads green: on one file, and on all eight with the retirement
+        X3 = copy.deepcopy(good["good"][0]["obs"])
+        green_edit(X3)
+        good["good"].append({"obs": X3})
+    bad = row("45j", {"base": base, "now": dict(base), "retire": None, "pin": {}, "must": list(WORKFLOW_TESTS), "static": {"text": [], "ledger": [], "node": True}}, [
         ("one existing test file edited", "differs from the base commit's", edit),
         ("one existing test file removed", "no longer stands", gone),
         ("rule that covers no workflow test", "the base table lacks", lacks),
@@ -3125,6 +3224,12 @@ def r45j():
         ("the retired function removed from test_build_dashboard_workflow.py", "does not stand in both texts", func_gone),
         ("the retired function's body edited in test_build_dashboard_workflow.py", "differs from the body HEAD holds", body_edit),
         ("one existing test file edited", "differs from the base commit's", file_edited_no_retire),
+        ("another PINS line of a test_build_dashboard file edited beside its agnostic_check.py line", "outside its one allowed line", pin_other_line),
+        ("the agnostic_check.py PINS line of a test_build_dashboard file holding another hash", "the claim names exactly", pin_other_hash),
+        ("the agnostic_check.py PINS line of a test_build_dashboard file holding another hash", "the claim names exactly", pin_hash_in_retire_file),
+        ("two agnostic_check.py PINS lines moved in one test_build_dashboard file", "the claim allows one", pin_two_lines),
+        ("a test_build_dashboard file differing with no PINS line moved", "changes no `agnostic_check.py` PINS line", pin_no_line),
+        ("a test file outside the eight edited on its agnostic_check.py PINS line", "differs from the base commit's (sha256", ninth_file_pin),
     ])
     good["bad"] = bad["bad"]
     return good
