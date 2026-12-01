@@ -41,6 +41,8 @@ def parse(argv):
                 raise Usage("flag %s repeated" % a)
             if i + 1 >= len(argv):
                 raise Usage("flag %s needs a value" % a)
+            if a in ("--check-file", "--config") and argv[i + 1] == "":
+                raise Usage("flag %s needs a value" % a)
             seen[a] = argv[i + 1]
             i += 2
         elif a in ("prepare", "record", "audit") and cmd is None:

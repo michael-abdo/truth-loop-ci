@@ -41,6 +41,7 @@ KINDS = ("equals", "contains", "matches", "visible", "absent", "count")
 MODES = ("--lint", "--build", "--same-set", "--verify-evidence", "--prune")
 VALUE_FLAGS = ("--repo", "--slug", "--check-file", "--spec", "--config", "--commit", "--build-read", "--adapters",
                "--ring")
+EMPTY_REFUSED = ("--check-file", "--spec", "--config", "--build-read", "--adapters")
 ONLY = {"--spec": ("lint",), "--commit": ("build",), "--build-read": ("build",), "--adapters": ("build",)}
 
 
@@ -149,6 +150,8 @@ def parse_args(argv):
             i += 1
         elif a in VALUE_FLAGS:
             if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+                raise Usage("flag %s needs a value" % a)
+            if a in EMPTY_REFUSED and argv[i + 1] == "":
                 raise Usage("flag %s needs a value" % a)
             if a == "--ring":
                 if argv[i + 1] in ("1", "2"):
@@ -430,8 +433,9 @@ def mode_lint(ctx, spec_arg):
             findings.append(("unknown_element", cid))
         elif isinstance(el, str) and known_req and el not in reqs[req]["elements"]:
             findings.append(("requirement_not_citing", cid))
-        if known_req and reqs[req]["pf"] is not None and isinstance(t.get("spec_line_sha256"), str):
-            if t["spec_line_sha256"] != sha(reqs[req]["pf"].encode("utf-8")):
+        if known_req and isinstance(t.get("spec_line_sha256"), str):
+            pf = reqs[req]["pf"]
+            if pf is None or t["spec_line_sha256"] != sha(pf.encode("utf-8")):
                 findings.append(("spec_moved", cid))
     exempt_reqs = set()
     for e in exempts:
@@ -905,7 +909,7 @@ def mode_ring2(ctx):
         if ln.get("finding") == "false_positive":
             fp += 1
             out.append("false_positive " + cid)
-        elif ln.get("answer") == "pass" and not ln.get("finding"):
+        elif ln.get("answer") == "pass" and ("finding" not in ln or ln["finding"] == ""):
             p += 1
         else:
             f += 1
