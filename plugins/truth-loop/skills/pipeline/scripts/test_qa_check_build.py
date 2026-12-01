@@ -50,7 +50,9 @@ SPEC_ORDER = ["schema", "slug", "environment", "url", "build_id", "driver", "dri
 DV_SUB = "0863751449e0211bf140d9e07e2a8df0e4c6408f1a597a97c5e6774f2e89afec"
 # DV of the same folder plus a folder link lnk -> a folder holding y.md = `y` LF, were the walk to follow links.
 DV_LINK_MUTANT = "c42083807df293102888fa1afdb64f166258d401dd333a2b3529ac554873071b"
-PAST = 978307200  # 2001-01-01 00:00:00 UTC, the past mtime of row 15b
+# DV of the same folder plus a file link alias.md -> elsewhere/y.md (`y` LF), were the walk to read each name's bytes.
+DV_FILELINK_MUTANT = "ec61b3c635963039c430d5129d822b3f84e4c449f14640008dbe1aaa7b240496"
+PAST = 978307200 # 2001-01-01 00:00:00 UTC, the past mtime of row 15b
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -118,6 +120,7 @@ def act_qcx(w, *args):
     f = _fields(w, bj0, rows0)
     if toml0 is not None:
         f["toml_kept"] = _read(w.p(".truth/pipeline.toml")) == toml0
+    f["no_traceback"] = "Traceback" not in r.err
     r.obs_extra = {"changed": changed, "fields": f}
     return r
 
@@ -287,6 +290,17 @@ def st_adapter_link(w, name, target, fname, text):
     os.symlink(tdir, os.path.join(w.adapters, name))
 
 
+def st_adapter_filelink(w, name, target, text):
+    """A file link <adapters>/<name> to <out>/<target>. `text` is the bytes of the target (written first), or None
+    for a dangling link (the target never exists)."""
+    tpath = os.path.join(w.out, target)
+    if text is not None:
+        os.makedirs(os.path.dirname(tpath), exist_ok=True)
+        with open(tpath, "w", encoding="utf-8", newline="") as fp:
+            fp.write(text)
+    os.symlink(tpath, os.path.join(w.adapters, name))
+
+
 def st_gitignore(w, text):
     path = w.p(".truth/.gitignore")
     if text is None:
@@ -314,7 +328,7 @@ def st_g1(w):
 
 XSTEPS = {"rm": st_rm, "cfg": st_cfg, "lginit": st_lginit, "codebase_fail": st_codebase_fail, "brtext": st_brtext,
           "brto": st_brto, "utime": st_utime, "adapter_file": st_adapter_file, "adapter_link": st_adapter_link,
-          "gitignore": st_gitignore, "example_toml": st_example_toml, "g1": st_g1}
+          "adapter_filelink": st_adapter_filelink, "gitignore": st_gitignore, "example_toml": st_example_toml, "g1": st_g1}
 
 
 
@@ -498,9 +512,28 @@ def _c15():
               setup=[["br", "ok"], ["adapter_link", "lnk", "elsewhere", "y.md", "y\n"]],
               mut=[("links-followed", {"out": _ok_out(dv=DV_LINK_MUTANT[:12]),
                                        "fields": {"bj_driver_version": DV_LINK_MUTANT}})])
+    # 15e-dangling, 15e-filelink (open question 11, signed 2026-12-01: skip every link): the digest holds regular files
+    # only, and a link of any kind never raises. A walk that opens each name raises on a dangling file link
+    # (a traceback, exit 1, no line, no BJ) and hashes a live file link's target under the link's name.
+    e3 = P.RF("15e-dangling", ["qcx"] + B1_ARGS,
+              {"exit": 0, "stdout": B1_OUT, "stderr_empty": True,
+               "fields": {"bj_driver_version": "@PIN:DV@", "bj_sha256": "@PIN:BJ@", "no_traceback": True}},
+              setup=[["br", "ok"], ["adapter_filelink", "gone.md", "nowhere.md", None]],
+              mut=[("dangling-link-crashes",
+                    {"rc": 1, "out": "", "out_bytes": 0,
+                     "err": "Traceback (most recent call last):\nFileNotFoundError: [Errno 2] No such file or directory\n",
+                     "err_lines": 2,
+                     "fields": {"bj_driver_version": None, "bj_sha256": None, "no_traceback": False}})])
+    e4 = P.RF("15e-filelink", ["qcx"] + B1_ARGS,
+              {"exit": 0, "stdout": B1_OUT, "fields": {"bj_driver_version": "@PIN:DV@", "bj_sha256": "@PIN:BJ@"}},
+              setup=[["br", "ok"], ["adapter_filelink", "alias.md", "elsewhere/y.md", "y\n"]],
+              mut=[("file-links-hashed", {"out": _ok_out(dv=DV_FILELINK_MUTANT[:12]),
+                                          "fields": {"bj_driver_version": DV_FILELINK_MUTANT,
+                                                     "bj_sha256": K.sha(K.bj_bytes(dv=DV_FILELINK_MUTANT))}})])
     return P.scen("C-STAGE-15", LANE,
                   ["dv-from-br", "spaced-separators", "insertion-order-keys", "rewrite-every-call", "no-lf-dv-join",
-                   "links-followed", "dv-ignores-adapter-bytes", "subfolders-not-walked"], [a, b, c, d, e1, e2])
+                   "links-followed", "dv-ignores-adapter-bytes", "subfolders-not-walked", "dangling-link-crashes",
+                   "file-links-hashed"], [a, b, c, d, e1, e2, e3, e4])
 
 
 SCEN["C-STAGE-15"] = _c15()
@@ -840,6 +873,19 @@ def test_driver_version_oracle_digests_reproduce(tmp_path):
                 rows2.append((rel.encode("utf-8"), "%s %s\n" % (rel, K.sha(fp.read()))))
     rows2.sort()
     assert K.sha("".join(r for _b, r in rows2)) == DV_LINK_MUTANT != K.PIN["DV"]
+    # a file link (open question 11): the digest of regular files only is the pinned DV; a walk that reads each name
+    # (the kit's dv_of does) hashes the link's target bytes under the link's name and lands on DV_FILELINK_MUTANT
+    adp3 = K.write_fake_adapters(os.path.join(str(tmp_path), "three"))
+    os.symlink(os.path.join(str(tmp_path), "elsewhere", "y.md"), os.path.join(adp3, "alias.md"))
+    rows3 = []
+    for name in sorted(os.listdir(adp3)):
+        full = os.path.join(adp3, name)
+        if os.path.islink(full):
+            continue
+        with open(full, "rb") as fp:
+            rows3.append("%s %s\n" % (name, K.sha(fp.read())))
+    assert K.sha("".join(rows3)) == K.PIN["DV"]
+    assert K.dv_of(adp3) == DV_FILELINK_MUTANT != K.PIN["DV"]
 
 
 def test_the_driver_version_literals_of_the_lane_appear_in_the_claims_doc():

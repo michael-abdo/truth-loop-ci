@@ -544,6 +544,8 @@ def driver_version(adapters):
     for d, _dirs, files in os.walk(adapters):
         for f in files:
             full = os.path.join(d, f)
+            if os.path.islink(full):
+                continue
             rel = os.path.relpath(full, adapters).replace(os.sep, "/")
             with open(full, "rb") as fp:
                 rows.append((rel.encode("utf-8"), rel, sha(fp.read())))
@@ -984,7 +986,7 @@ def mode_prune(ctx):
     for name, n in runs.items():
         rj = ctx.read_json(ctx.d + "/staging/%s/run.json" % name)
         bid = rj.get("build_id") if isinstance(rj, dict) else None
-        if bid is None:
+        if not isinstance(bid, str) or bid.strip() == "":
             protected.add(name)
             continue
         if bid not in best or n > runs[best[bid]]:
