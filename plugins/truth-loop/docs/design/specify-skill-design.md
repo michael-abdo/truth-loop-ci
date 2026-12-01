@@ -133,7 +133,9 @@ pass-through args of E-SPEC-02. `dashboard` is false only when the spec holds no
 workflow's own probe must then answer `no_formulas` (`:246-247`) or the call throws, and the skill
 reports that throw as a stop, never a skip. The skill passes no `truth`, `infra`, `codebase` or `qa`,
 so the run covers exactly the stages `spec`, `spec-inspection` and (with a formula)
-`dashboard-match`, in the workflow's order, each behind the driver. The skill adds no phase, no prompt
+`dashboard-match`, in the workflow's order, each behind the driver. With `build_page` the run also holds
+the `dashboard-lint` stage after `spec-inspection` (`pipeline.workflow.js:29-30`, `:631-641`) and writes
+`.truth/dashboard-lint/page-stripped.html` and the page refresh. The skill adds no phase, no prompt
 and no inspector of its own: the inspector is the workflow's INSPECT agent. The spec box is done when
 the workflow returns `stopped_at: null`, every phase it ran has status pass or skipped-by-resume,
 the inspection report's `## Blocking` list holds no item (E-SPEC-07), and every non-blocking finding
@@ -143,8 +145,8 @@ Why this one: one call keeps the skill and a later full pipeline run on the same
 the other costs: a skill that ran `spec_check.py` and an inspector agent itself would need its
 own prompt, its own row writer and its own resume question. What this one costs: the skill cannot
 change the INSPECT prompt; a change goes through the workflow's own slice. Pass/fail: the recorded call
-holds the args above and none of `truth`, `infra`, `codebase`, `qa`; its three stages appear in the
-ledger in that order; a workflow return with `stopped_at` set, no return, or a return the skill cannot
+holds the args above and none of `truth`, `infra`, `codebase`, `qa`; its three stages (four with
+`build_page`: `dashboard-lint` after `spec-inspection`) appear in the ledger in that order; a workflow return with `stopped_at` set, no return, or a return the skill cannot
 parse makes the skill report a stop at that stage and never a pass.
 
 #### E-SPEC-07 · What blocks: five stops, the inspector on the I2 list only; at most two fix rounds per run
@@ -159,9 +161,13 @@ reports the stop with its error line and starts no fix agent.
 
 The report channel. After the workflow returns, the skill reads `docs/inspections/<slug>-spec-inspection.md`
 itself. The ledger row's `report` column holds the report text too (`gate_phase.py:109`, `:490`), but
-`gate_phase.py` prints only `report_bytes` on stdout (`gate_phase.py:35`), so the file is the one channel.
+`gate_phase.py` prints one JSON object on stdout whose `report_bytes` key holds a byte count, not the text
+(`gate_phase.py:35`, `:284-285`), so the file is the one channel.
 A report that is missing, unreadable, or has no `## Blocking` heading means the box is NOT done: the skill
-stops at `spec-inspection` and names which of the three. A report whose `## Blocking` list holds an item
+stops at `spec-inspection` and names which of the three. An item is any non-blank line under `## Blocking`
+before the next `## ` heading, other than one exact marker line, `no findings` (the INSPECT prompt's own
+words, `pipeline.workflow.js:240`; INSPECT asks for a markdown list there, `:237`). Prose under the heading
+counts as an item (fail-closed); an "empty" list below means no item, or only that marker. A report whose `## Blocking` list holds an item
 counts as a fail whatever its verdict line says: the workflow records the row's status from the
 inspector's answer alone (`pipeline.workflow.js:623-626`), so the skill never reports the box done over a
 blocking item. A `verdict: fail` report with an empty `## Blocking` list also counts as a fail.
@@ -170,32 +176,34 @@ The fix agent and what it receives. On a fail the skill starts one fix agent on 
 the spec for the named items only, then re-runs step 2. Inspection fail: the skill passes the report
 file's `## Blocking` items (the whole report file when the list is empty). `spec_check.py` exit 1 or a
 `dashboard-match` mismatch: the skill re-runs that checker read-only on the same spec and passes its
-stdout, because `gate_phase.py` prints only `report_bytes`: `python3 -I <scripts_dir>/spec_check.py --spec
-<spec> --design <doc> ...` (`spec_check.py:3`) or `python3 -I <scripts_dir>/dashboard_match.py --spec
+stdout, because `gate_phase.py` prints only a JSON object with a `report_bytes` count: `python3 -I <scripts_dir>/spec_check.py --spec
+<spec> --design <doc> ...` (`spec_check.py:4`) or `python3 -I <scripts_dir>/dashboard_match.py --spec
 <spec>` (`dashboard_match.py:4`, with `--max-age` when `max_age_hours` was given). Both checkers write
 nothing but stdout and stderr.
 
 Non-blocking findings (PIPELINE.md:88: the author fixes it or logs it as an open question with a default
 before the next box). The inspection report alone does not count as that log. A non-blocking finding never
-fails the box. Before the skill moves to the claims hand-off (E-SPEC-10), each non-blocking finding in the
-latest report must be handled: the fix agent either fixes it in the spec or adds it to the spec's `## Open
-questions` with a `default:`. A finding counts as already handled when the spec's `## Open questions`
-section holds a question that names the finding's requirement or element id and carries a `default:`.
+fails the inspection row. Before the skill moves to the claims hand-off (E-SPEC-10), each non-blocking
+finding in the latest report must be handled: the fix agent either fixes it in the spec or adds it to the
+spec's `## Open questions` with a `default:`. A finding counts as already handled when the spec's `## Open
+questions` section holds a question that names both the finding's requirement or element id and the
+finding's own text (its quoted words or the words of its fix) and carries a `default:`.
 When a latest report holds an unhandled non-blocking finding, the skill starts one fix agent with those
 findings, then re-runs step 2 (a spec edit voids the pass rows, E-SPEC-08, so `spec_check.py` and one more
 inspection run). Rounds of both kinds count toward the cap: at most two fix rounds per run. A third round
 needed (for any finding, blocking or not) ends the run with the findings quoted for the owner, `stopped_at` set to
-the stage that still holds them and reason `round_cap`; the box is not done and no hand-off line prints.
+the stage that still holds them and reason `round_cap`. At the cap, findings still unhandled stop the run
+and the box stays not done (fail-closed); no hand-off line prints.
 
-Default: as stated. Why this one: this is the rule the owner set so a wording nit never fails a box and never loops
+Default: as stated. Why this one: this is the rule the owner set so a wording nit never fails the inspection row and never loops
 past the cap, and it keeps PIPELINE.md:88's own duty (log it before the next box) true. What the other costs: blocking
 on wording makes the loop open-ended; leaving the findings in the report alone lets a gap ride forward
 unlogged (open question 4). What this one costs: one more inspector run when a pass leaves a non-blocking
 finding unlogged, and a run that keeps finding new ones ends at the cap. Pass/fail: a fixture report
-whose `## Blocking` is empty, whose verdict line reads `verdict: pass` and whose non-blocking findings
+whose `## Blocking` holds no item (or only the `no findings` marker), whose verdict line reads `verdict: pass` and whose non-blocking findings
 all sit in the spec's open questions leaves the box done with no fix agent; one `## Blocking` item starts
 exactly one fix agent and one re-run under either verdict line (a `verdict: pass` report with one
-`## Blocking` item never leaves the box done); a `verdict: fail` report with an empty `## Blocking` list
+`## Blocking` item never leaves the box done; a prose line there counts as an item); a `verdict: fail` report with an empty `## Blocking` list
 starts one fix agent that receives the whole report file; a report that is missing, unreadable, or has no
 `## Blocking` heading ends the run at `spec-inspection` with that reason and starts no fix agent; a pass
 report with one unhandled non-blocking finding starts one fix agent that receives that finding, the
@@ -219,14 +227,19 @@ a skill-side cache of "done" would be a second ledger that can disagree with the
 other costs: that cache. What this one costs: every re-run pays step 0 and the driver's probe calls.
 Pass/fail: two runs on identical bytes leave the second run's ledger with the first run's `spec` and
 `spec-inspection` rows unchanged and no new inspector call; after a one-byte spec edit the next run adds a
-`spec` row and a `spec-inspection` row; no file other than the ones in E-SPEC-02 appears.
+`spec` row and a `spec-inspection` row; no file other than the ones in E-SPEC-02 appears (with
+`build_page`, also `.truth/dashboard-lint/page-stripped.html` and the page refresh, E-SPEC-06).
 
 #### E-SPEC-09 · One set of gate rows: the skill writes none and reads them the way the pipeline does
 Cites `gate_phase.py` (writes through `ledger.py` only) and D-PIPE-LEDGER. Decision: the rows a skill
-run leaves are the workflow's own, in the stages `spec`, `spec-inspection` and `dashboard-match`, so a
+run leaves are the workflow's own, in the stages `spec`, `spec-inspection` and `dashboard-match` (with
+`build_page`, also `dashboard-lint`), so a
 later full pipeline run on the same bytes resumes past them, and the skill's answer reads each
-stage's status from `gate_phase.py --resume-only` (writes nothing) or from the workflow's `phases`
-list, never from an agent's report text and never from a file the skill wrote. Where a test needs the
+stage's result from the workflow's `phases` list (each entry carries `status` and `skipped`,
+`pipeline.workflow.js:221`) or from `gate_phase.py --resume-only` (writes nothing), whose answer carries
+`ok`, `exit`, `skipped` and `resume` but no `status` (`gate_phase.py:288-295`, `:775-787`): a hit
+(`skipped: true`) means a pass row with these inputs exists, and any other answer reads as no pass row.
+It never reads from an agent's report text and never from a file the skill wrote. Where a test needs the
 row set, it reads the ledger file `.truth/ledger.jsonl` (`ledger.py:5`; `ledger.py` has no list verb, its
 `log` verb dumps the whole record). The skill creates no row
 named for itself. A status it cannot read from the driver is `unknown` and reads as a stop. Default: no
@@ -253,7 +266,10 @@ the answer holds the spec path; a failed box's answer holds no such line.
 #### E-SPEC-11 · The answer to the owner: one table, the stop named, nothing about passing without proof
 Cites the owner's reply style (plain short words, short tables) and
 E-SPEC-09. Decision: the skill ends with one table of rows `step · result · where` for step 0, step 1,
-`spec`, `spec-inspection` and `dashboard-match`, each result drawn from the driver per E-SPEC-09, then
+`spec`, `spec-inspection` and `dashboard-match` (with `build_page`, also `dashboard-lint`, after
+`spec-inspection`), each result drawn from the driver per E-SPEC-09, except that the `spec-inspection` row
+shows the report-based result (E-SPEC-07: `fail`, naming the blocking count, when the report holds an
+item or is unreadable) whenever it differs from the driver's row, with both results named; then
 the non-blocking findings with their defaults and how each was handled (fixed, or logged as an open
 question), then the hand-off line (E-SPEC-10) or the stop
 (`stopped_at`, the reason and the findings quoted). It claims no gate the run did not execute: a
@@ -261,7 +277,9 @@ skipped stage reads `skipped (same bytes)`, a not-run dashboard reads `not run (
 unreadable result reads `unknown`. Default: as stated. Why this one: the owner reads one answer and acts on
 it. What the other costs: prose summaries let a red stage hide in a sentence. What this one costs: a
 fixed layout. Pass/fail: for each of a pass run, a block run and a resume run, the answer holds one row
-per stage in the order above; no row reads `pass` for a stage whose driver status was not pass.
+per stage in the order above; no row reads `pass` for a stage whose driver status was not pass, and the
+`spec-inspection` row never reads `pass` over a report whose `## Blocking` list holds an item (it reads
+`fail`, with the driver's `pass` named beside it).
 
 ## How the slice enters the truth loop
 This design is the input of the Claim box for the `specify` skill. The owner's rule (2026-11-20) holds: no
@@ -352,3 +370,10 @@ skill itself goes through the box it wraps: its first real spec run is the dogfo
   open questions before claims, one more inspection, shared round cap, open question 4 default (b); S6
   `build_page` passes only when the caller gives one; folded in: INSPECT cite `:226-241`, E-SPEC-10 count,
   open question 10 on the model rule, E-SPEC-09 ledger file, open question 2 trimmed to E-DDS-20.
+- Revision 4, 2026-12-01, Sonnet 5.5 (claude-sonnet-5-5), fix round 3 (Mike-approved past the cap), from the
+  round-3 rulings. Closed: F1 non-blocking never fails the inspection row, round-cap stop leaves the box
+  not done; F2 `build_page` adds `dashboard-lint` and `page-stripped.html` (E-SPEC-06, -08, -09, -11); F3
+  item defined (any non-blank line under `## Blocking`, except the `no findings` marker; prose counts); F4
+  status read from `phases` or from `skipped` in the resume-only answer; F5 `spec-inspection` row shows the
+  report-based result; F6 cite `spec_check.py:4`. Folded in: `report_bytes` wording; open-question match
+  names the finding's text too.
