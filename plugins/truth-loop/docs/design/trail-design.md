@@ -27,7 +27,7 @@ line, throw and result byte for byte (the rule of C-TRUTH-34 and C-GLUE-04). `le
 | `ledger.py` `pills()` | reads stage `codebase` and the latest signoff; elements come from `link` rows (`:154-167`) | stays; gains an opt-in read, `pills --with-trail` (E-TRAIL-08) |
 | `gate_phase.py` | one checker, one row, status from the exit code, `--force`, `--checker-name` | stays; the phase is one more caller (E-TRAIL-01) |
 | `spec_check.py` | checks that every element is cited and every citation resolves (`:296-370`: `no_element_cited`, `unknown_element`, `uncited_element`) but prints no element-to-requirement list | gains an optional `--edges` flag that adds that list to its report; absent, today's bytes (E-TRAIL-03) |
-| `claims_check.py` `--spec` | prints `covers`, `covered_by`, `uncovered_requirements`, and map claims gain `covers` (`:317-334`, `:442-458`); the map holds each claim's `tests` | stays; the phase reads the map it writes |
+| `claims_check.py` `--spec` | prints `covered_by` and `uncovered_requirements` (`:317-334`, `:442-447`); the map claims gain `covers` (`claims_check.py:456-458`) and hold each claim's `tests` | stays; the phase reads the map it writes |
 | `write_handoff.py` / `codebase_gate.py` | the handoff holds each locked test file's sha256 and `tests_worktree_head`; the codebase row's report carries `commit` and `tree` (`codebase_gate.py:14-24`, `:68`) | stay; the phase reads them |
 | `dashboard.py` | `trail` is already a phase chip, ring 3, read from stage `trail` (`:48-51`; `build-dashboard-design.md:43`: "none yet: grey") | unchanged; the chip turns on when the first row lands |
 | new | none | `trail_gate.py` (verbs `derive`, `drive`), one workflow arg, one optional flag on `spec_check.py` |
@@ -44,7 +44,8 @@ the row's status comes from the exit code and no model writes it (`drive` passes
 `model` column stays blank, as in E-TRUTH-07; a caller who passes `--model` to `gate_phase.py` records it, and
 it never changes the status). The row's `inputs` list the spec, every design doc, the claims doc, the claims map and the
 handoff. The phase forces past resume: it reads the git commit, which no hashed file holds, so an old
-pass must never hide a moved commit. Exit codes: 0 every chain whole and every pin current; 1 any finding;
+pass must never hide a moved commit. This overrides `PIPELINE.md:236` ("each behind `resume`") for `trail`
+alone; every other phase keeps its resume. Open question 6 lists the line for the doc change. Exit codes: 0 every chain whole and every pin current; 1 any finding;
 2 a bad call. The report names one fixed word in `token`: `TRAIL_OK`, `UPSTREAM_NOT_GREEN`,
 `EDGE_SOURCE_UNREADABLE`, `PIN_MALFORMED`, `PIN_UPSTREAM_MISSING`, `PIN_STALE`, `LINK_HAND_WRITTEN`,
 `ORPHAN`, `TRAIL_EMPTY`. When several findings hold, the token is the first in that order and `detail`
@@ -53,11 +54,15 @@ Pass/fail: run `drive` on a fixture repo whose chains are whole: the row reads `
 Plant a fault per token in a copy: each gives a `fail` row with that word. No run writes a row whose
 status disagrees with the exit code.
 Fixture rule (one method for every Pass/fail in this doc): the spec, the design docs, the claims doc, the
-map and the locked test files are inputs of the gate rows (`truth_gate.py:315-332`;
-`codebase_gate.py:403-406` adds the locked test files to the codebase row), so an edit alone trips
+map and the locked test files are inputs of the gate rows (the design docs enter the spec row through
+`pipeline.workflow.js:198`, `[A.spec, ...A.design]` passed as `--input`, used at `:606`; the claims doc, map, map
+tests and fixtures through `truth_gate.py:321-333`; `codebase_gate.py:403-406` adds the locked test files to
+the codebase row), so an edit alone trips
 E-TRAIL-02. A fixture aimed at any token after `UPSTREAM_NOT_GREEN` therefore puts the fault in place and
 then records fresh `pass` rows for the seven stages over the edited files (one stub checker per stage, and an
-`--inspection` record for `spec-inspection`, all recorded through `gate_phase.py`; the codebase stub printing the fixture's `commit` and `tree`), so
+`--inspection` record for `spec-inspection` with `--model`, `--independent-of`, `--status pass`,
+`--report-file`, `--expect-input-hash` and `--expect-input-stamp`, as the workflow records it at
+`pipeline.workflow.js:625`; all recorded through `gate_phase.py`; the codebase stub printing the fixture's `commit` and `tree`), so
 E-TRAIL-02 reads green and the target token shows. A fixture aimed at `UPSTREAM_NOT_GREEN`, or at a
 `pills --with-trail` read of `unknown`, skips that step on purpose. The pin fixtures of E-TRAIL-05 name
 their own setup, because a fresh row would record the new hash and no pin could read stale.
@@ -70,8 +75,9 @@ Cites M1 and the resume rule (`PIPELINE.md:203-207`: each box's inputs include t
 `pass` and every `{path, sha256}` in that row's recorded `inputs` still hashes to the same value on disk
 now. Any stage with no row, a `fail` row, or a moved input gives token `UPSTREAM_NOT_GREEN` naming the
 stage; no edge is derived and no link row is written. The recorded inputs reach the files the later
-edges read: the codebase row holds every locked test file (`codebase_gate.py:403-406`) and the handoff row
-holds the map, the map's tests and the fixtures (`truth_gate.py:315-332`). Default: as written, with no skip list.
+edges read: the spec row holds the design docs (`pipeline.workflow.js:198`, used at `:606`), the codebase
+row holds every locked test file (`codebase_gate.py:403-406`) and the handoff row holds the map, the map's
+tests and the fixtures (`truth_gate.py:321-333`). Default: as written, with no skip list.
 Pass/fail: with no `codebase` row, `drive` writes a `fail` row, token `UPSTREAM_NOT_GREEN`, detail naming
 `codebase`, and the link table holds the same rows as before. Edit the spec by one byte after its row:
 the same token names `spec`. Delete a recorded input file: the token holds (a missing file never reads
@@ -84,7 +90,8 @@ Cites M1 and the data model row `link` (`PIPELINE.md:215`). `derive` builds the 
 and no caller value:
 - element to requirement: the spec's element citations, through `spec_check.py --edges` (the element
   ids come from the design docs; the requirement ids from the spec);
-- requirement to claim: `covers` of each claim in the claims map (`claims_check --spec` output);
+- requirement to claim: `covers` of each claim in the claims map (`claims_check --spec` writes it into
+  the map, `claims_check.py:456-458`);
 - claim to test: `tests` of each claim in the map, at file granularity (the repo-relative path is the
   test node's id);
 - test to commit: each locked test file in the handoff, joined to the one commit the latest passed
@@ -94,12 +101,20 @@ to the `spec_check` report; absent, the report is today's bytes. On a green run 
 row per edge, with `slug`, both kinds and ids, and the pin of E-TRAIL-04, and skips an edge whose slug,
 ends and pin already sit in the table. Any `link` row of the slug whose pin lacks the prefix `trail/1:`
 gives token `LINK_HAND_WRITTEN`: the ledger is append-only, so the red stays until the row is explained
-in a new slug; the walk of E-TRAIL-06 never counts such a row. Default: derive from files, write rows
-only on green, hand rows red.
+in a new slug; the walk of E-TRAIL-06 never counts such a row. A source that hashes green but cannot be read as data
+gives token `EDGE_SOURCE_UNREADABLE`: the seven gate rows read green (a missing or moved file trips
+E-TRAIL-02 first, as `UPSTREAM_NOT_GREEN`), and then one source fails to read: the `spec_check.py --edges`
+output, the map or the handoff does not parse, or `git show <commit>:<path>` fails because the commit lacks
+the path. The run derives no edge, writes no link row, and exits 1. Default: derive from files, write rows
+only on green, hand rows red, an unreadable source red.
 Pass/fail: run `drive` on a whole fixture: `link` rows exist for every derived edge, each pin starting
 `trail/1:`, and a second run adds none. Add `ledger.py link` by hand with pin `deadbeef`: the next run
 reads `fail`, token `LINK_HAND_WRITTEN`. Break one source (remove a `Covers:` line, under the fixture rule of E-TRAIL-01): that edge
 is not derived and E-TRAIL-06 reports the orphan, even though an older link row for that edge exists.
+`EDGE_SOURCE_UNREADABLE`: keep the seven gate rows green (fresh `pass` rows, as the fixture rule says) and
+make one source unreadable, either with the stub reader for that source raising, or with a codebase stub whose
+`commit` lacks a locked test path. The row reads `fail`, the token shows, no link row is added, and the row
+never reads `pass`.
 Why: `ledger.py` accepts any pin and any edge today (`INV-M1` row in CONFORMANCE.md:28); derived edges
 leave the files as the one truth, and the ledger rows as their record.
 
@@ -161,7 +176,8 @@ Pass/fail: on a whole fixture, orphans is `[]`. Every fault below follows the fi
 E-TRAIL-01 (fault in place, then fresh green rows over the edited files; the added test file has no
 handoff entry in a real run, since the handoff gate refuses a test list that differs from the map's,
 `truth_gate.py:1101-1105`, so the stub rows carry it). Drop a claim's `tests` line: that claim reads
-`missing: "down"`, its requirement reads nothing new, and exit is 1. Add a design element no requirement
+`missing: "down"`, the test file it named reads `missing: "up"` at kind `test` when no other claim lists
+it, its requirement reads nothing new, and exit is 1. Add a design element no requirement
 cites: `missing: "down"` at kind `element`. Add a locked test file no claim lists: `missing: "up"` at kind
 `test`. A fixture with a spec and no design doc gives `TRAIL_EMPTY`.
 Why: M1 says both directions; the ledger walk already has the shape, but it reads a table that nothing
@@ -172,8 +188,10 @@ Cites `PIPELINE.md:236` (the list ends `… → demo → trail`) and the byte-id
 optional arg `trail`, an object, turns the phase on; its paths default to the names the `truth` arg
 already holds (`claims_path`, the map, the handoff; `pipeline.workflow.js:97`) and are required inside
 `trail` when `truth` is absent. The phase runs after the last of the phases already there: after the
-infra and codebase steps (`:346-460`) and after the qa tail (`:465-664`, `QA_BACK` at the end of the
-run), only when the run has not stopped (`stopped_at === null`). One mechanical relay agent runs one
+infra and codebase steps (`:346-460`) and after the qa tail (`:465-664`). `QA_BACK` sits at `:596` and its call at
+`:664`, outside `main()`; the trail call goes right after that call and before `await refresh('run end')`
+(`:665`), only when the run has not stopped (`result.stopped_at === null`, read after `QA_BACK`, which sets
+`stopped_at` on a qa stop: `:539`, `:563`, `:592`). One mechanical relay agent runs one
 command, `trail_gate.py drive`, and answers with the whole stdout object; the code cross-checks the
 answer's `exit` against `process_exit`, the slug and the stage, as the other relay phases do
 (`isVoid`, `:223`), and a void answer stops the run with `no_driver_answer`. The phase needs no
@@ -246,7 +264,8 @@ Each default states what the build does until the owner decides.
    `test_ids`)? Default: file; it matches the map and the handoff pin.
 6. **Doc edits wanted after sign-off (existing drift, not edited here):** CONFORMANCE.md:20 and :28 still
    say pills read stage `ship`, while CONFORMANCE.md:45 records the move to `codebase`; PIPELINE.md:87
-   reads "Extend" for M1. Default: the orchestrator edits them with the build; this slice edits none.
+   reads "Extend" for M1; `PIPELINE.md:236` says every phase sits "behind `resume`", while the trail
+   forces past it (E-TRAIL-01), so the line needs "except `trail`, which always runs". Default: the orchestrator edits them with the build; this slice edits none.
 7. **Empty-ledger exit (E-TRAIL-06):** leave `ledger.py orphans` exit 0 on `unknown` (default; the phase
    maps it to a failing row), or change it to exit 1? Default: leave; its tests (`test_ledger.py:139-141`)
    pin it.
@@ -255,6 +274,8 @@ Each default states what the build does until the owner decides.
    so on a green handoff row they match. Default: the handoff's `test_files`; a listed file with no claim
    edge reads as an orphan with `missing: "up"` (E-TRAIL-06), so a file outside the map never passes
    silently. The pin itself comes from the handoff gate row's `inputs` (E-TRAIL-04), not from this list.
+   This question sets only the node set. The claim-to-test edges (E-TRAIL-03) always come from the map's
+   `tests`.
 
 ## Revision notes
 - Revision 1, 2026-12-01, Sonnet 5.5: first draft for sign-off. Read: PIPELINE.md (M1 row, trail lint
@@ -275,3 +296,8 @@ Each default states what the build does until the owner decides.
   - T4: the test-to-commit pin comes from the handoff gate row's `inputs`, same as the other edges.
   - T5: `elements` defined as `{<id>: "traced"|"broken"}`; E-TRAIL-08 reads that map.
   - Folded: open question 8 cites `truth_gate.py:1101-1105`; blank `model` holds only without `--model`; open question 6 lists CONFORMANCE.md:20/:28/:45 and PIPELINE.md:87.
+- Revision 4, 2026-12-01, Sonnet 5.5 (fix round 3, Mike-approved past the cap; rulings T-r3-1 to T-r3-3 and the fold-in):
+  - T-r3-1: design docs cited to `pipeline.workflow.js:198` / `:606`; `truth_gate.py:321-333` for the rest (fixture rule, E-TRAIL-02).
+  - T-r3-2: `EDGE_SOURCE_UNREADABLE` gets a trigger (gate rows green, one source unparseable or `git show` fails) and a fixture (E-TRAIL-03).
+  - T-r3-3: E-TRAIL-01 names `PIPELINE.md:236` as overridden for `trail`; the line joins the doc-change list (open question 6).
+  - Folded: N1 test up-orphan in the dropped-tests fixture; N2 `claims_check.py:456-458`; N4 trail placement after `:664`; N5 open question 8 scope; N6 inspection record flags.
