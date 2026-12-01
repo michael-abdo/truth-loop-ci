@@ -828,6 +828,13 @@ def _c30():
             ("repeated_flag_last_wins", done("recorded QA-ACME-01 false_positive\n")),
             ("repeated_flag_first_wins", done("recorded QA-ACME-01 pass\n"))),
         ref("30j", ["qox"] + S + ["audit", "--id", "QA-ACME-01"]),
+        # 30k / 30l: QO shares QC's context, so its `--check-file` and `--config` take the same empty-value rule as
+        # the usage gate (a flag without its value is a usage refusal; `''` holds no value, never the default path). The
+        # default CF and CFG_A stand in place after G1, so an empty value read as the default records the pick.
+        ref("30k", ["qox"] + pick(extra=("--check-file", "")), None,
+            ("empty_value_means_default", done("recorded QA-ACME-01 pass\n"))),
+        ref("30l", ["qox"] + pick(extra=("--config", "")), None,
+            ("empty_value_means_default", done("recorded QA-ACME-01 pass\n"))),
         mk("30y", ["qox"] + pick(), e30y, set30),
         mk("30z-prepare", ["qox"] + S + ["prepare"], z_prep, set30 + [["pick", "QA-ACME-01", "pass"]],
            [("prepare_touches_mt", {"changed": [["mtime", MT_REL]], "fields": mf(z_prep, mt_mtime_unchanged=False)})]),
@@ -835,9 +842,9 @@ def _c30():
            [("audit_writes_a_cache", {"changed": [["file", "repo/.truth/qa/acme/audit.json"]]})]),
     ]
     return P.scen("C-STAGE-30", LANE,
-                  ["allow_abbrev_left_on", "repeated_flag_last_wins", "repeated_flag_first_wins",
-                   "slug_joined_unchecked", "prints_recorded_line", "prints_recorded_on_stderr", "prepare_touches_mt",
-                   "audit_writes_a_cache"], rows)
+                  ["empty_value_means_default", "allow_abbrev_left_on", "repeated_flag_last_wins",
+                   "repeated_flag_first_wins", "slug_joined_unchecked", "prints_recorded_line",
+                   "prints_recorded_on_stderr", "prepare_touches_mt", "audit_writes_a_cache"], rows)
 
 
 SCEN["C-STAGE-28"] = _c28()
@@ -1249,10 +1256,20 @@ def test_c_stage_29_the_ready_list_holds_the_check_files_words_in_file_order_and
     _live("C-STAGE-29", tmp_path)
 
 
+N30_OLD = [r["name"] for r in SCEN["C-STAGE-30"]["rows"] if r["name"] not in ("30k", "30l")]
+
+
 def test_c_stage_30_qo_refuses_a_bad_command_line_and_prepare_and_audit_never_write(tmp_path):
     """@claim C-STAGE-30 qa_owner.py refuses a bad command line with exit 2 and no write, and prepare and audit
     never write (red today, pair 30y)."""
-    _live("C-STAGE-30", tmp_path)
+    _live("C-STAGE-30", tmp_path, only=N30_OLD)
+
+
+def test_c_stage_30_an_empty_check_file_or_config_value_is_a_usage_refusal_never_the_default(tmp_path):
+    """@claim C-STAGE-30 rows 30k and 30l: R plus `--check-file ''` or `--config ''`, with the default CF and CFG_A in
+    place, exits 2, prints no `recorded`, creates no MT and leaves QO's no-write snapshot unchanged (an empty value never
+    falls back to the default path; a QO that reads it as the default records the pick and fails here)."""
+    _live("C-STAGE-30", tmp_path, only=["30k", "30l"])
 
 
 N31 = [r["name"] for r in SCEN["C-STAGE-31"]["rows"]]
@@ -1317,7 +1334,7 @@ def _doc_para(n, label, text=None):
 # first principles. They hold at base (they never start QO or QC), so they read GREEN today.
 # ---------------------------------------------------------------------------------------------------------
 CLAIMS = (28, 29, 30, 31, 32, 33)
-DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghij"}
+DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijklyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghij"}
 # every "Mutants:" clause of a B_f paragraph in doc order: (a phrase the clause holds, the lane's mutants it maps to)
 DOC_MUTANTS = {
     28: [("first staging row taken as the latest", ["first_row_as_latest"]),
@@ -1341,7 +1358,8 @@ DOC_MUTANTS = {
          ("a PNG path printed after the list hash", ["png_path_printed"]),
          ("counts printed before the list", ["counts_printed"]),
          ("the list ignores the reword", ["list_ignores_the_reword"])],
-    30: [("`allow_abbrev` left on", ["allow_abbrev_left_on"]),
+    30: [("an empty `--check-file` or `--config` value read as the default path", ["empty_value_means_default"]),
+         ("`allow_abbrev` left on", ["allow_abbrev_left_on"]),
          ("a repeated flag where the last wins (30i records a false positive) or the first wins (30i records a pass)",
           ["repeated_flag_last_wins", "repeated_flag_first_wins"]),
          ("slug joined into the path unchecked", ["slug_joined_unchecked"]),
@@ -1424,7 +1442,16 @@ def _doc_letters(n, text=None):
 def _doc_mutant_clauses(n, text=None):
     para = _doc_para(n, "B_f", text)
     at = para.index("Mutants: ")
-    return para[at + len("Mutants: "):].rstrip().rstrip(".").split("; ")
+    body = para[at + len("Mutants: "):].rstrip().rstrip(".")
+    # a `; ` inside round brackets (30's first clause: `x if x else default`; 30k and 30l record ...) is no clause break
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(body):
+        depth += (ch == "(") - (ch == ")")
+        if ch == ";" and depth == 0 and body[i + 1:i + 2] == " ":
+            out.append(body[start:i])
+            start = i + 2
+    out.append(body[start:])
+    return out
 
 
 def test_every_row_the_claims_doc_names_has_a_stored_row():
@@ -2276,6 +2303,13 @@ def _spec_doc():
         return fp.read()
 
 
+def _empty_flag(tick):
+    """The doc writes an empty value as `--flag ''`; the argv word is the empty string."""
+    flag, quotes = tick.split(" ")
+    assert quotes == "''" and flag in ("--check-file", "--config"), tick
+    return [flag, ""]
+
+
 def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_control_and_the_30z_snapshots(tmp_path):
     """@claim C-STAGE-30
     the Predicate, Scope and Tautology words stand in the doc and the spec's three QO commands hold the flags the
@@ -2306,16 +2340,19 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
     for sub in ("prepare", "audit"):
         line = _doc_line("`qa_owner.py --repo R --slug S %s`" % sub, spec)
         assert _ticks(line)[0] == "qa_owner.py --repo R --slug S %s" % sub, line
-    # Corpus30: ten clauses, each one frame with its backticked words in it
+    # Corpus30: twelve clauses (30a-30l), each one frame with its backticked words in it
     clauses = _doc_bullet(30, "a").split("; ")
-    assert len(clauses) == 10 and clauses[0] == "- 30a no subcommand", clauses
+    assert len(clauses) == 12 and clauses[0] == "- 30a no subcommand", clauses
     tk = [_ticks(c) for c in clauses]
-    assert [len(t) for t in tk] == [0, 1, 1, 1, 1, 1, 5, 2, 1, 1], tk
+    assert [len(t) for t in tk] == [0, 1, 1, 1, 1, 1, 5, 2, 1, 1, 1, 1], tk
     frames = {1: "30b subcommand `%s`", 2: "30c `%s`", 3: "30d R without `%s`", 4: "30e R without `%s`",
               5: "30f R without `%s`",
               6: "30g with `%s` = CHECKS_A and `%s` = P3's MT bytes planted first (the slug `%s` reaches both), `%s`, "
                  "and R with `%s`",
-              7: "30h R with `%s` written `%s`", 8: "30i R followed by `%s`", 9: "30j `%s`."}
+              7: "30h R with `%s` written `%s`", 8: "30i R followed by `%s`", 9: "30j `%s`",
+              10: "30k R plus `%s`",
+              11: "30l R plus `%s` (the default CF and CFG_A stand in place, so an empty value read as the default "
+                  "would record the pick)."}
     for i, frame in frames.items():
         assert clauses[i] == frame % tuple(tk[i]), (clauses[i], frame)
     # the argv each clause names, built from R = PICK(QA-ACME-01, pass)'s argv
@@ -2337,7 +2374,9 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
             "30g-record": ["qox"] + pick(slug=X),
             "30h": ["qox"] + [tk[7][1] if x == tk[7][0] else x for x in R],
             "30i": ["qox"] + R + tk[8][0].split(" "),
-            "30j": ["qox"] + S + tk[9][0].split(" ")}
+            "30j": ["qox"] + S + tk[9][0].split(" "),
+            "30k": ["qox"] + R + _empty_flag(tk[10][0]),
+            "30l": ["qox"] + R + _empty_flag(tk[11][0])}
     assert want["30d"] == ["qox"] + pick(drop=(tk[3][0],)) and want["30e"] == ["qox"] + pick(drop=(tk[4][0],))
     assert tk[3][0] == "--session" and tk[4][0] == "--list-sha256" and tk[3][0] in R and tk[4][0] in R, tk
     assert tk[5][0] == "--repo" and "--repo" not in R and "with_repo=False" in inspect.getsource(act_qoxr), tk[5]
@@ -2421,7 +2460,8 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
         return {b["mutant"]: b["obs"] for b in rows[name]["bad"] if not b["mutant"].startswith("auto:")}
 
     extras = {"30g-audit": {"slug_joined_unchecked"}, "30g-record": {"slug_joined_unchecked"},
-              "30h": {"allow_abbrev_left_on"}, "30i": {"repeated_flag_last_wins", "repeated_flag_first_wins"}}
+              "30h": {"allow_abbrev_left_on"}, "30i": {"repeated_flag_last_wins", "repeated_flag_first_wins"},
+              "30k": {"empty_value_means_default"}, "30l": {"empty_value_means_default"}}
     for name in want:
         muts = non_auto(name)
         assert set(muts) == {"prints_recorded_line", "prints_recorded_on_stderr"} | extras.get(name, set()), (name, sorted(muts))
@@ -2444,7 +2484,8 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
     done30 = {"rc": 0, "err": "", "changed": [["file", MT_KEY]], "fields": F30(mt=True, rec=True)}
     for name, mname, out in (("30h", "allow_abbrev_left_on", tick),
                              ("30i", "repeated_flag_last_wins", "recorded QA-ACME-01 false_positive\n"),
-                             ("30i", "repeated_flag_first_wins", tick)):
+                             ("30i", "repeated_flag_first_wins", tick),
+                             ("30k", "empty_value_means_default", tick), ("30l", "empty_value_means_default", tick)):
         mo = non_auto(name)[mname]
         assert {k: mo[k] for k in done30} == done30 and mo["out"] == out, (name, mname, mo)
         got = P.judge_text(refuse, mo)

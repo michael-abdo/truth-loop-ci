@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "staging-qa",
   "claims_path": "plugins/truth-loop/docs/specs/staging-qa-claims.md",
-  "claims_commit_sha": "bbcc0b7656af70ecce26d4f9a16050a4923bfb43",
+  "claims_commit_sha": "0525f8bb42072edf0b5834eaf6eefb08d97c818d",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py",
   "test_files": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py",
-      "sha256": "884c8f578e22d1c7c2aa0300c2ca0688c3adf5592f0b5a620b0d26604a11d0fb"
+      "sha256": "6f2c5412973a48c0dfb1b8ca64f51054ef43a1869e6eecd13cc399476c75b2a6"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py",
@@ -23,11 +23,11 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py",
-      "sha256": "63d8d42b308c0765b61b9b6adde2df344efa5880127fb61af333be2460185a5b"
+      "sha256": "f0dbc455cd81f3dc2fb9b4f942fcfb1b0ff40d5862248c9d859045dc951dc740"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py",
-      "sha256": "20f5014b497a6a50d05d329e26e998725409e6cf1c0cb92d86d16aa61bca25f2"
+      "sha256": "05e036130ff4c5d322a752a0425b9f0aeeef1dfcfde7f81079e1937a264b745d"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py",
@@ -1441,7 +1441,23 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-g1-in-another-mode]",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-g1-with-twelve-checks]",
     "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-returns-the-gate-run]",
-    "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_the_recipe_helper_plants_have_unique_labels_and_every_check_holds_one_for_claim_48"
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_the_recipe_helper_plants_have_unique_labels_and_every_check_holds_one_for_claim_48",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_01_an_empty_path_option_is_a_usage_refusal_never_the_default",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_01_the_same_argv_with_a_real_path_gets_past_usage",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_07_a_deleted_pass_fail_line_still_moves_the_pin",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_30_an_empty_check_file_or_config_value_is_a_usage_refusal_never_the_default",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_a_pass_line_with_a_falsy_looking_finding_is_an_owner_fail_never_a_pass",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_through_gm_a_falsy_looking_finding_adds_a_fail_row",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h1-finding-false]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h2-finding-zero]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h3-finding-empty-list]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h4-finding-empty-object]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h5-finding-null]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h1-finding-false]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h2-finding-zero]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h3-finding-empty-list]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h4-finding-empty-object]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h5-finding-null]"
   ],
   "baseline": {
     "failing": [
@@ -1693,7 +1709,12 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py::test_c_stage_44g_the_qa_checks_arg_names_the_file_the_tier_reads",
       "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py::test_c_stage_44h_a_lint_red_file_never_reads_as_no_file",
       "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py::test_c_stage_44i_a_check_header_inside_a_comment_runs_no_qa_phase",
-      "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py::test_c_stage_45i_meta_phases_holds_the_seven_base_entries_plus_four_new_ones"
+      "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py::test_c_stage_45i_meta_phases_holds_the_seven_base_entries_plus_four_new_ones",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_01_an_empty_path_option_is_a_usage_refusal_never_the_default",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_07_a_deleted_pass_fail_line_still_moves_the_pin",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py::test_c_stage_30_an_empty_check_file_or_config_value_is_a_usage_refusal_never_the_default",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_a_pass_line_with_a_falsy_looking_finding_is_an_owner_fail_never_a_pass",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_c_stage_35_through_gm_a_falsy_looking_finding_adds_a_fail_row"
     ],
     "passing": [
       "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py::test_c_stage_16_pipeline_config_output_does_not_depend_on_the_qa_config",
@@ -2799,7 +2820,18 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-g1-in-another-mode]",
       "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-g1-with-twelve-checks]",
       "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_a_planted_fault_in_a_recipe_helper_reads_wrong_on_its_check_for_claim_48[fp-returns-the-gate-run]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_the_recipe_helper_plants_have_unique_labels_and_every_check_holds_one_for_claim_48"
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py::test_the_recipe_helper_plants_have_unique_labels_and_every_check_holds_one_for_claim_48",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py::test_c_stage_01_the_same_argv_with_a_real_path_gets_past_usage",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h1-finding-false]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h2-finding-zero]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h3-finding-empty-list]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h4-finding-empty-object]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_the_mt_oracle_counts_the_latest_line_of_each_id[35h5-finding-null]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h1-finding-false]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h2-finding-zero]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h3-finding-empty-list]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h4-finding-empty-object]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py::test_act_ring2s_hands_qc_the_ring_2_argv_and_reads_every_field_true_on_the_doc_output[35h5-finding-null]"
     ]
   },
   "authored_by": {
@@ -2810,11 +2842,11 @@
     "equivalents_judge": "opus",
     "kill_rows": "sonnet"
   },
-  "tests_worktree_head": "f29f50684637d74b54e53e3f8a2d6f98e444382f",
+  "tests_worktree_head": "0525f8bb42072edf0b5834eaf6eefb08d97c818d",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/staging-qa-claims-map.json",
-    "sha256": "d7a18c2ff50c1bb6faa6e1cc6cfe9bf5148ecc8477f2c3a2ed6eb1ac31c08057",
-    "map_hash": "e2ab4c79c4bb9f3e510b7ebd504e6de1951590a912b8fdb80c1d4deba6ba99e1",
+    "sha256": "8b4643fc8a90f2cc22f5d2eb25f5d70302254e015975995e04473d2680b6b015",
+    "map_hash": "9fa6acc9c76c2fa6034a3f7ceb79e1ff33c9ca5129dfc6e690ace12a85bd511e",
     "counts": {
       "claims": 48,
       "claims_with_tests": 48,
@@ -2880,7 +2912,7 @@
     "files": [
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-01.qa-lint.json",
-        "sha256": "47f3cda372dab794ad7219ab893abf6483f34ba95d45282db7bce555f555d1c7"
+        "sha256": "4f6b67461a0274a6022b9e05f28ffc8965831fbc5380de08f8767c43faa0aa82"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-02.qa-lint.json",
@@ -2904,7 +2936,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-07.qa-lint.json",
-        "sha256": "f4613c9fc28dde1c081f6d6bef7be6a3a0a109506dbaa799e782504f9ba9ed33"
+        "sha256": "e53ac3be2727e8d0831704442fb79c4cb9976c3bc49e7b8f0520eb922a5ac4bc"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-08.qa-lint.json",
@@ -2996,7 +3028,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-30.qa-owner.json",
-        "sha256": "3eea30298eb16d2c5d576a161971426c8f6bf6cf11b961b6cc62294eada2fed0"
+        "sha256": "aa5b51d096405d4e86a6b551bdac720c454cbf108ed64a4f724fa11b80718f98"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-31.qa-owner.json",
@@ -3016,7 +3048,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-35.qa-ring2.json",
-        "sha256": "b0c236373f8fe1399666d2bc4fbabc4da662b2d3326eb19753a10ea51652d9bf"
+        "sha256": "1de7faa8d5c9d89291f6b38590a7d8ed99d5ddf7666e145cd6af8905ad32e184"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-36.qa-ring1.json",

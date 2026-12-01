@@ -107,11 +107,46 @@ def _c01():
                     {"exit": 0, "stdout": B1_OUT},
                     setup=[["br", "ok"], ["move", K.World.CFG, "conf/stage.toml"]],
                     mut=[("config-ignored", {"rc": 2, "out": "no_config\n"})]))
+    # 01ev1-01ev5 (R-STAGE-01 lists "flag without its value" as a usage refusal; an empty string holds no value, so it
+    # never falls back to the option's default). Each runs where the default path of that option holds a good file, so
+    # the empty value is the only fault: a QC that reads `''` as "use the default" would run clean (rc 0).
+    ev = "empty-value-means-default"
+    ev_build = {"rc": 0, "out": "build ok " + K.BUILD_ID + " driver_version=0123456789ab\ntimeout_s=900\n", "err": ""}
+    # The default adapters folder sits beside the script and holds the real driver's file (openclaw.md), so 01ev4 and
+    # 01ev5 run with the config's driver set to openclaw and BR mode ok at its default path.
+    ev_world = {"driver": "openclaw"}
+    ev_setup = [["br", "ok"]]
+    BUILD_EV = S + ["--build", "--commit", "abcdef1"]
+    rows += [
+        P.R("01ev1", ["qc"] + S + ["--lint", "--check-file", ""], usage, mut=[(ev, LINT_OK_RC)], snap=["repo", "out"]),
+        P.R("01ev2", ["qc"] + S + ["--lint", "--spec", ""], usage, mut=[(ev, LINT_OK_RC)], snap=["repo", "out"]),
+        P.R("01ev3", ["qc"] + S + ["--lint", "--config", ""], usage, mut=[(ev, LINT_OK_RC)], snap=["repo", "out"]),
+        P.R("01ev4", ["qc"] + BUILD_EV + ["--build-read", ""], usage, setup=ev_setup, world=ev_world,
+            mut=[(ev, ev_build)], snap=["repo", "out"]),
+        P.R("01ev5", ["qc"] + BUILD_EV + ["--adapters", ""], usage, setup=ev_setup, world=ev_world,
+            mut=[(ev, ev_build)], snap=["repo", "out"]),
+    ]
+    # The same argv with a REAL path to the good file gets past usage (the empty value is the only difference).
+    build_ok = {"exit": 0, "first_prefix": "build ok " + K.BUILD_ID + " driver_version="}
+    rows += [
+        P.R("01ev2-real", ["qc"] + S + ["--lint", "--spec", "@REPO@/" + K.World.SP], ok,
+            mut=[("real-spec-path-refused", {"rc": 2, "out": "", "err": "usage: x\n"})]),
+        P.R("01ev3-real", ["qc"] + S + ["--lint", "--config", "@REPO@/" + K.World.CFG], ok,
+            mut=[("real-config-path-refused", {"rc": 2, "out": "", "err": "usage: x\n"})]),
+        P.R("01ev4-real", ["qc"] + BUILD_EV + ["--build-read", "@REPO@/.truth/qa/acme/build-read.json"], build_ok,
+            setup=ev_setup, world=ev_world,
+            mut=[("real-build-read-path-refused", {"rc": 2, "out": "", "err": "usage: x\n"})]),
+        P.R("01ev5-real", ["qc"] + BUILD_EV + ["--adapters", "@OUT@/adapters"], build_ok,
+            setup=ev_setup + [["outwrite", "adapters/openclaw.md", "openclaw driver\n"]], world=ev_world,
+            mut=[("real-adapters-path-refused", {"rc": 2, "out": "", "err": "usage: x\n"})]),
+    ]
     return P.scen("C-STAGE-01", LANE,
                   ["ring3-read-as-ring1", "usage-on-stdout", "gitignore-before-argv-check", "allow-abbrev-on",
                    "repeat-last-wins", "build-read-in-any-mode", "slug-no-end-anchor", "slug-dollar-anchor",
                    "slug-letters-only", "check-file-read-then-ignored", "config-ignored",
-                   "creates-the-repo-folder", "missing-check-file-read-as-default"], rows)
+                   "creates-the-repo-folder", "missing-check-file-read-as-default", ev,
+                   "real-spec-path-refused", "real-config-path-refused", "real-build-read-path-refused",
+                   "real-adapters-path-refused"], rows)
 
 
 SCEN["C-STAGE-01"] = _c01()
@@ -499,10 +534,15 @@ def _c07():
             mut=[("marker-hashed", BAD_RC1("spec_moved QA-ACME-01"))]),
         P.R("07j", LINT, {"exit": 0, "stdout": LINT_OK}, setup=[["sp", [["replace", PF1, "1. " + PF1]]]],
             mut=[("marker-hashed", BAD_RC1("spec_moved QA-ACME-01"))]),
+        # 07k: the whole Pass/fail line of R-ACME-01 deleted (its LF with it), CHECKS_A unchanged: QA-ACME-01 keeps its
+        # stored hash, so the compare is the only road to a finding. R-ACME-01 holds no Pass/fail line any more, so no
+        # uncovered_requirement; QA-ACME-01 still cites it, so no unknown_requirement or requirement_not_citing.
+        P.R("07k", LINT, LFX("spec_moved QA-ACME-01"), setup=[["sp", [["replace", PF1 + "\n", ""]]]],
+            mut=[("pf-none-skipped", LINT_OK_RC)]),
         z_row("07z"),
     ]
     return P.scen("C-STAGE-07", LANE, hashes + ["cr-kept", "hash-never-compared", "trailing-ws-stripped",
-                                                "indent-hashed", "marker-hashed"], rows)
+                                                "indent-hashed", "marker-hashed", "pf-none-skipped"], rows)
 
 
 SCEN["C-STAGE-07"] = _c07()
@@ -686,9 +726,32 @@ def _live(claim, tmp_path, only=None, script=QCS, tree=None):
     P.run_live(tmp_path, P.load(claim, LANE), script, extra_steps=XSTEPS, extra_acts=XACTS, only=only, tree=tree)
 
 
+def _names01(keep):
+    return [r["name"] for r in SCEN["C-STAGE-01"]["rows"] if keep(r["name"])]
+
+
+N01_EV = _names01(lambda n: n.startswith("01ev") and not n.endswith("-real"))
+N01_EV_REAL = _names01(lambda n: n.startswith("01ev") and n.endswith("-real"))
+N01_OLD = _names01(lambda n: not n.startswith("01ev"))
+
+
 def test_c_stage_01_usage_refusal(tmp_path):
     """@claim C-STAGE-01 a usage refusal exits 2 with empty stdout, one stderr line and no file created."""
-    _live("C-STAGE-01", tmp_path)
+    _live("C-STAGE-01", tmp_path, only=N01_OLD)
+
+
+def test_c_stage_01_an_empty_path_option_is_a_usage_refusal_never_the_default(tmp_path):
+    """@claim C-STAGE-01 rows 01ev1-01ev5: `--check-file ''`, `--spec ''`, `--config ''`, `--build-read ''` and
+    `--adapters ''` each exit 2 with empty stdout, one stderr line and no file changed, on a REPO where the default
+    path of that option holds a good file (R-STAGE-01: a flag without its value; an empty string holds no value)."""
+    _live("C-STAGE-01", tmp_path, only=N01_EV)
+
+
+def test_c_stage_01_the_same_argv_with_a_real_path_gets_past_usage(tmp_path):
+    """@claim C-STAGE-01 the positive controls of 01ev1-01ev5: the same options given a REAL path to the good file
+    (the spec, the config, the build-read file, the adapters folder) run to their usual outcome, so a refusal of the
+    empty value comes from the empty value alone."""
+    _live("C-STAGE-01", tmp_path, only=N01_EV_REAL)
 
 
 def test_c_stage_02_first_line_and_exit_code(tmp_path):
@@ -719,6 +782,13 @@ def test_c_stage_06_requirement_coverage(tmp_path):
 def test_c_stage_07_spec_line_pin(tmp_path):
     """@claim C-STAGE-07 spec_line_sha256 pins the exact Pass/fail line."""
     _live("C-STAGE-07", tmp_path, only=["07a", "07b", "07c", "07e", "07f", "07z"])
+
+
+def test_c_stage_07_a_deleted_pass_fail_line_still_moves_the_pin(tmp_path):
+    """@claim C-STAGE-07 row 07k: R-ACME-01's whole Pass/fail line deleted, CHECKS_A unchanged, gives exit 1, the first
+    line `qa: lint fail checks=3 findings=1` and the one finding `spec_moved QA-ACME-01`; a lint that skips the compare
+    when no Pass/fail line exists reads `qa: lint ok checks=3` and fails here."""
+    _live("C-STAGE-07", tmp_path, only=["07k"])
 
 
 def test_c_stage_07_trailing_whitespace_moves_the_pin(tmp_path):

@@ -143,7 +143,7 @@ def mt_oracle(w):
         if d.get("finding") == "false_positive":
             fp += 1
             lines.append("false_positive " + cid)
-        elif d["answer"] == "pass":
+        elif d["answer"] == "pass" and ("finding" not in d or (isinstance(d["finding"], str) and d["finding"] == "")):
             p += 1
         else:
             f += 1
@@ -602,6 +602,10 @@ def _c34():
                                        "only-present-lines-checked", "ids-sorted", "evidence-files-rehashed"], rows)
 
 
+H35 = [("35h1-finding-false", False), ("35h2-finding-zero", 0), ("35h3-finding-empty-list", []),
+       ("35h4-finding-empty-object", {}), ("35h5-finding-null", None)]
+
+
 def _c35():
     other = [K.short(K.PIN["BJ"]), K.short(K.PIN["CH1"]), K.PIN["FH"]]   # another file's digest, and the whole hash
     fp1, fp2 = "false_positive QA-ACME-01", "false_positive QA-ACME-02"
@@ -668,10 +672,22 @@ def _c35():
             _pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "pass", "", "false_positive"]], mut=[
                 ("pass-with-finding-counted-as-pass", ob2(0, L35A + nl, ORA_G))]),
     ]
+    # 35h: a pass line whose finding is a falsy-looking JSON value is still a finding (the Predicate: "the key absent or the
+    # string `""`; any other value, whatever its JSON type, is a finding"), so it reads as an owner fail, never a pass.
+    # Sub-cases (i)-(iv) are the doc's; (v) `null` follows from the same sentence (null is a value, not an absent key).
+    for nm, val in H35:
+        set_h = g1p + [_pk("QA-ACME-01"), _pk("QA-ACME-02"), ["hl", "QA-ACME-03", "pass", "", val]]
+        rows.append(P.RF(nm, ["ring2s"] + RING2, _x2(1, L35C, ["owner_fail QA-ACME-03"]), setup=set_h, mut=[
+            ("finding-read-by-truthiness", ob2(0, L35A + nl, ORA_C))]))
+        rows.append(P.RF(nm + "-gm", ["gm35"], _gx(1, L35C), setup=set_h, mut=[
+            ("finding-read-by-truthiness",
+             {"rc": 0, "gp": {"ok": True, "status": "pass", "exit": 0, "checker.exit": 0},
+              "row": {"status": "pass", "model": None, "report": L35A + nl}})]))
     return P.scen("C-STAGE-35", LANE, ["stop-at-first-fail", "owner-fail-beside-false-positive", "fp-counted-inside-fail",
                                        "earliest-line-per-id", "sha-from-another-file-or-whole-hash",
                                        "rj-among-inputs-or-model-passed", "blocked-counts-anything",
-                                       "pass-with-finding-counted-as-pass"], rows)
+                                       "pass-with-finding-counted-as-pass", "finding-read-by-truthiness",
+                                       "pass-with-any-finding-counted-as-pass"], rows)
 
 
 SCEN = {"C-STAGE-13": _c13(), "C-STAGE-34": _c34(), "C-STAGE-35": _c35()}
@@ -695,8 +711,10 @@ N34_THIN = _names("C-STAGE-34", lambda r: r["name"].startswith(("34a3-", "34a4-"
 N34_DIRECT = _names("C-STAGE-34", lambda r: r["act"][0] == "qc" and r["name"] not in N34_THIN)
 N34_GM = _names("C-STAGE-34", lambda r: r["act"][0] in ("gm", "gmx"))
 N34_EVIDENCE = _names("C-STAGE-34", lambda r: r["name"].startswith("34l"))
-N35_DIRECT = _names("C-STAGE-35", lambda r: r["act"][0] == "ring2s")
-N35_GM = _names("C-STAGE-35", lambda r: r["act"][0] == "gm35")
+N35_DIRECT = _names("C-STAGE-35", lambda r: r["act"][0] == "ring2s" and r["name"][2] != "h")
+N35_GM = _names("C-STAGE-35", lambda r: r["act"][0] == "gm35" and r["name"][2] != "h")
+N35_H_DIRECT = _names("C-STAGE-35", lambda r: r["act"][0] == "ring2s" and r["name"][2] == "h")
+N35_H_GM = _names("C-STAGE-35", lambda r: r["act"][0] == "gm35" and r["name"][2] == "h")
 N35_NONPASS = _names("C-STAGE-35", lambda r: r["act"][0] == "qc")
 
 
@@ -750,6 +768,20 @@ def test_c_stage_35_through_gm_the_row_holds_cf_bj_and_mt_and_no_model(tmp_path)
     _live("C-STAGE-35", tmp_path, only=N35_GM)
 
 
+def test_c_stage_35_a_pass_line_with_a_falsy_looking_finding_is_an_owner_fail_never_a_pass(tmp_path):
+    """@claim C-STAGE-35 the finding is tested by value: a `pass` line whose `finding` is JSON `false`, `0`, `[]`, `{}` or
+    `null` carries a finding (the Predicate: the key absent or the string `""`; any other value, whatever its JSON type,
+    is a finding), so ring 2 prints exactly `owner_fail QA-ACME-03`, `pass=2 fail=1 ... false_positive=0` and exits 1
+    (rows 35h1-35h5)."""
+    _live("C-STAGE-35", tmp_path, only=N35_H_DIRECT)
+
+
+def test_c_stage_35_through_gm_a_falsy_looking_finding_adds_a_fail_row(tmp_path):
+    """@claim C-STAGE-35 the same five rows through GM add one mike-test row with status fail, inputs exactly CF, BJ and MT,
+    model null, and the first line of row 35c (rows 35h1-35h5)."""
+    _live("C-STAGE-35", tmp_path, only=N35_H_GM)
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Guards. What this file takes from the claims doc stays equal to what the doc says, and the file's own oracles, steps
 # and acts run on worlds the real ledger tool wrote. All offline: they read GREEN today, and a slip in the lane's own
@@ -797,12 +829,12 @@ def _kinds(row):
     return [st[0] for st in row["setup"]]
 
 
-DOC_ROWS = {"C-STAGE-13": "abcde", "C-STAGE-34": "abcdefghijklm", "C-STAGE-35": "abcdefg"}
+DOC_ROWS = {"C-STAGE-13": "abcde", "C-STAGE-34": "abcdefghijklm", "C-STAGE-35": "abcdefgh"}
 DELTA = "Δ"       # the doc writes the row count as Δ(mike-test)
 
 
 def test_the_rows_of_the_doc_and_the_rows_of_this_file_match_letter_for_letter():
-    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the doc's Check lists rows 13a-13e, 34a-34m and 35a-35f; every
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the doc's Check lists rows 13a-13e, 34a-34m and 35a-35h; every
     letter has a stored row (13d lives as the REPO and TMPDIR snapshot on every row of 13), every stored row names a
     letter of the doc, and no row name repeats (two rows with one name would share one world folder)."""
     for claim, letters in DOC_ROWS.items():
@@ -839,7 +871,9 @@ DOC_MUTANTS = {
                    "sha from another file or the whole hash": "sha-from-another-file-or-whole-hash",
                    "RJ among the inputs or `--model` passed": "rj-among-inputs-or-model-passed",
                    "`blocked=` counting anything": "blocked-counts-anything",
-                   "a pass line with a `finding=false_positive` counted as a pass": "pass-with-finding-counted-as-pass"},
+                   "a pass line with a `finding=false_positive` counted as a pass": "pass-with-finding-counted-as-pass",
+                   "finding-read-by-truthiness": "finding-read-by-truthiness",
+                   "pass-with-any-finding-counted-as-pass": "pass-with-any-finding-counted-as-pass"},
 }
 
 
@@ -848,17 +882,26 @@ def _doc_mutant_phrases(claim):
     line = next(ln for ln in _claim_text(claim).split("\n") if ln.startswith("**B_f.**"))
     tail = line.partition("Mutants: ")[2]
     assert tail, "%s: no `Mutants:` list in the B_f paragraph" % claim
-    return [re.sub(r"\s*\([^()]*\)$", "", item.strip()) for item in tail.rstrip(".").split("; ")]
+    items, depth, cur = [], 0, ""
+    for i, ch in enumerate(tail.rstrip(".")):    # split on "; " at paren depth 0 only (a clause may hold "; " inside its note)
+        depth += (ch == "(") - (ch == ")")
+        if ch == ";" and depth == 0 and tail[i + 1:i + 2] == " ":
+            items.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    items.append(cur)
+    return [re.sub(r"\s*\(.*\)$", "", item.strip()) for item in items]
 
 
 def test_every_mutant_the_doc_names_has_one_lane_name_in_the_docs_order():
-    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the B_f paragraphs list 5, 7 and 7 mutants; the lane's list holds one
+    """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 the B_f paragraphs list 5, 7 and 10 mutants; the lane's list holds one
     name for each, in the doc's order (the offline test then demands a stored bad observation for every name)."""
     for claim, table in DOC_MUTANTS.items():
         phrases = _doc_mutant_phrases(claim)
         assert phrases == list(table), "%s: the doc's mutants read %r" % (claim, phrases)
         assert list(table.values()) == SCEN[claim]["mutants"], claim
-    assert [len(DOC_MUTANTS[c]) for c in sorted(DOC_MUTANTS)] == [5, 7, 8]
+    assert [len(DOC_MUTANTS[c]) for c in sorted(DOC_MUTANTS)] == [5, 7, 10]
 
 
 def test_the_commands_of_this_file_stand_in_the_doc():
@@ -1195,7 +1238,7 @@ _MT_CASES = [
                                        ("QA-ACME-02", "fail", "x", _FP)], ORA_D2),
     ("35f-mixed-kinds", [("QA-ACME-01", "pass"), ("QA-ACME-02", "fail", "x", _FP), ("QA-ACME-03", "fail", "", "")], ORA_F),
     ("35g-pass-with-finding", [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass", "", _FP)], ORA_G),
-]
+] + [(nm, [("QA-ACME-01", "pass"), ("QA-ACME-02", "pass"), ("QA-ACME-03", "pass", "", val)], ORA_C) for nm, val in H35]
 
 
 @pytest.mark.parametrize("name,lines,want", _MT_CASES, ids=[c[0] for c in _MT_CASES])
@@ -2263,11 +2306,11 @@ def test_the_live_tests_start_the_rows_of_their_claim_with_the_steps_and_acts_of
         tmp_path, monkeypatch):
     """@claim C-STAGE-13 @claim C-STAGE-34 @claim C-STAGE-35 each live test asks for QO in the tree under test and then hands the
     engine QC with this file's steps and acts, no judge of its own and the real tree; the row lists of one claim do not overlap
-    and together make every row of the scenario and of the stored fixture (13 in one test, 34 in four, 35 in three); no list is
+    and together make every row of the scenario and of the stored fixture (13 in one test, 34 in four, 35 in five); no list is
     empty (an empty list would start every row)."""
     needs, runs = _record_live(monkeypatch)
     live = _live_tests()
-    assert collections.Counter(n.split("_")[3] for n in live) == {"13": 1, "34": 4, "35": 3}, sorted(live)
+    assert collections.Counter(n.split("_")[3] for n in live) == {"13": 1, "34": 4, "35": 5}, sorted(live)
     seen = collections.defaultdict(list)
     for name, fn in live.items():
         claim = "C-STAGE-" + name.split("_")[3]
