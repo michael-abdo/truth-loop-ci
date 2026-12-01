@@ -67,14 +67,14 @@ Cites E-DDS-20 and D-PIPE-LEDGER. Decision: before any agent runs, the skill run
 `design_check.py --repo R --slug S --handoff --check` and reads its exit code and answer line. Exit 0
 reads as go. A missing handoff file, a missing script, a nonzero exit, an answer it cannot read or no
 answer at all reads as stop: the skill reports `stopped_at: design` with the reason and starts no
-author. The same step confirms every path in `design` exists on disk. The skill never runs
+author. The same step confirms every path in `design` is a key of the manifest's `docs` object (`design_check.py:2043-2050`: every `.md` file directly under `docs/design`, with its sha256), which `--check` has just matched against the disk (`:2116-2126`); a `design` path the manifest does not list (an unsigned doc, or a file outside `docs/design`) stops at `design`. The skill never runs
 `design_check.py --handoff` (the writing form) itself; the owner's sign-off writes that file. Default:
 a handoff manifest is required (open question 1). Why this one: the manifest is the only record that
 the owner signed the design, and a spec written against an unsigned design would carry the
 unsigned claims forward. What the other costs: starting on any docs the caller names would let an
 edited-after-signing design through (fail-open). What this one costs: a project that wrote its
 design docs by hand must run the sign-off first. Pass/fail: with the manifest absent, with one design doc
-changed by one byte after the manifest was written, and with `design_check.py` exiting 2, the skill
+changed by one byte after the manifest was written, with `design` naming a doc the manifest's `docs` does not list, and with `design_check.py` exiting 2, the skill
 stops at `design`, no file under `docs/specs` or `docs/inspections` is written, and the ledger gains no
 row; with the manifest current, step 1 starts.
 
@@ -143,22 +143,22 @@ holds the args above and none of `truth`, `infra`, `codebase`, `qa`; its three s
 ledger in that order; a workflow return with `stopped_at` set, no return, or a return the skill cannot
 parse makes the skill report a stop at that stage and never a pass.
 
-#### E-SPEC-07 · What blocks: the I2 list only; a fix round per blocking finding, at most two per run
+#### E-SPEC-07 · What blocks: five stops, the inspector on the I2 list only; at most two fix rounds per run
 Cites I2's severity rule (PIPELINE.md:88, the severity rule of 2026-11-12) and the INSPECT prompt
 (`pipeline.workflow.js:226-244`). Decision: the box blocks on exactly five things: a `spec_check.py`
-finding (exit 1 or 2), an inspector verdict `fail` (the inspector fails only on a contradiction, a
+finding (exit 1) or refusal (exit 2: `spec_check.py:393-394` returns an error and no finding), an inspector verdict `fail` or a non-empty `## Blocking` list (the inspector fails only on a contradiction, a
 fail-open gap, an untestable requirement, a missing id, Pass/fail line or default, or a project name), a
-`dashboard-match` mismatch, a stop of the workflow, and a step 0 stop. On a `spec_check.py` finding, a verdict `fail` or a `dashboard-match` mismatch (the others have nothing to fix) the skill starts one fix agent on
+`dashboard-match` mismatch, a stop of the workflow, and a step 0 stop. On a `spec_check.py` finding (exit 1), a verdict `fail`, a non-empty `## Blocking` list or a `dashboard-match` mismatch (an exit 2 and the two stops have nothing to fix: the skill reports the stop with its error line) the skill starts one fix agent on
 `author_model` that reads the checker's finding or the report's `## Blocking` list and edits the spec
 for those items only, then re-runs step 2. At most two fix rounds per run; a third block ends the run
-with the findings quoted for the owner. A `## Non-blocking` finding never blocks and never starts a fix
+with the findings quoted for the owner. A report whose `## Blocking` list holds an item counts as a fail whatever its verdict line says: the workflow records the row's status from the inspector's answer alone (`pipeline.workflow.js:623-626`), so the skill reads the report file itself and never reports the box done over a blocking item. A `## Non-blocking` finding never blocks and never starts a fix
 agent. It stays in the inspection report, and the skill lists it with the default the inspector gave.
 The skill does not edit a passed spec to fold it in, because an edit voids the pass row (E-SPEC-08).
 Default: as stated. Why this one: this is the rule the owner set so a wording nit cannot stall a
 box. What the other costs: blocking on wording makes the loop open-ended. What this one costs: a
 wording gap rides forward in a report file until someone folds it in (open question 4). Pass/fail: a
 fixture report whose `## Blocking` is empty and whose verdict line reads `verdict: pass` leaves the box
-done with no fix agent; one `## Blocking` item starts exactly one fix agent and one re-run; three
+done with no fix agent; one `## Blocking` item starts exactly one fix agent and one re-run under either verdict line (a `verdict: pass` report with one `## Blocking` item never leaves the box done); a `spec_check.py` exit 2 starts no fix agent and ends the run at `spec` with its error line; three
 blocking runs in a row end with the third run's findings quoted and no fourth call.
 
 #### E-SPEC-08 · Resume on a re-run: the ledger decides, the skill keeps no state
@@ -242,8 +242,9 @@ skill itself goes through the box it wraps: its first real spec run is the dogfo
    arg lets a hand-written design list run with a printed warning. Default: (a). The design-docs
    skill is the way a design gets signed, and (b) opens a fail-open path.
 2. Should `design` default to the list of docs the manifest records? Options: (a) required arg;
-   (b) read from the manifest. Default: (a), because E-DDS-20 names hashes per doc but fixes no key for
-   the path list. Revisit when the build can read the manifest's real keys.
+   (b) read from the manifest's `docs` object (`design_check.py:2050`; it lists every design doc, so a
+   spec that cites only some of them needs (a)). Default: (a); step 0 checks each named path against `docs`
+   (E-SPEC-03).
 3. Which model authors, and which inspects? Options: (a) author `sonnet`, inspector `opus`; (b) author
    `opus`, inspector `sonnet`; (c) author `fable` with an `opus` fallback, as truth-telling does.
    Default: (a). It matches the workflow's own `opus` default and the owner's rule that Fable runs only
@@ -265,6 +266,12 @@ skill itself goes through the box it wraps: its first real spec run is the dogfo
 8. Does the skill pass `build_page` and `max_age_hours`? Options: pass only when the caller gives them;
    always pass the project's page. Default: pass only when given, so a project without a page never
    gets a lint phase.
+7. Should the workflow refuse a `verdict: pass` report with a non-empty `## Blocking` list at the source,
+   as its QA inspection does with `missing` lines (`pipeline.workflow.js:526`)? Options: (a) the skill
+   catches it (E-SPEC-07); (b) the workflow's own slice adds the check. Default: (a) until that slice lands.
+8. Checker notes (non-blocking, I2 check 2026-12-01): the `opus` inspector default (E-SPEC-05, open
+   question 3) meets the owner's model rule for read-only checks; E-SPEC-07 restates the I2 list, so a
+   change to `PIPELINE.md:88` needs the same change here. Default: keep both until the owner picks.
 
 ## Revision notes
 - Revision 1, 2026-12-01, Sonnet 5.5 (claude-sonnet-5-5): first draft. Read for it: PIPELINE.md (I2 at
@@ -278,3 +285,7 @@ skill itself goes through the box it wraps: its first real spec run is the dogfo
   findings into a passed spec (E-SPEC-07); `author_model` has no workflow default, so the skill must pass
   the model it really used (E-SPEC-05); the workflow has no tier arg, so the tier C skip is out of
   reach (open question 5). Nothing built.
+- Revision 2, 2026-12-01, orchestrator (Opus 5.5), from the I2 check (Haiku 5.5, BLOCK 4): step 0 checks
+  each `design` path against the manifest's `docs` (B-D); E-SPEC-07 heading names the five stops (B-A);
+  `spec_check.py` exit 2 stops with no fix agent (B-B); a non-empty `## Blocking` list fails under either
+  verdict line (B-C); open questions 2 (cites `docs`), 7 and 8.
