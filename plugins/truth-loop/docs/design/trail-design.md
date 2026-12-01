@@ -36,7 +36,7 @@ line, throw and result byte for byte (the rule of C-TRUTH-34 and C-GLUE-04). `le
 Cites M1 (`PIPELINE.md:87`) and the phase pattern (E-GATE-02: status from the checker's exit code only).
 A new script `trail_gate.py` holds two verbs. `derive` reads the files and the ledger, prints one JSON
 report `{schema: "truth-trail-report/1", token, detail, nodes, edges, orphans, elements, commit}` and
-writes nothing. `drive` runs `gate_phase.py --stage trail --checker-name trail --force` around `derive`;
+writes nothing. `drive` runs `gate_phase.py --stage trail --force` around `derive` (no `--checker-name`: `gate_phase.py:256-258` refuses it outside an `infra:<runner>` stage, so the checker name comes from the argv, `trail_gate.py`, per `:795`);
 the row's status comes from the exit code and no model writes it (the `model` column stays blank, as in
 E-TRUTH-07). The row's `inputs` list the spec, every design doc, the claims doc, the claims map and the
 handoff. The phase forces past resume: it reads the git commit, which no hashed file holds, so an old
@@ -171,7 +171,7 @@ has status `pass`, every path in that row's recorded `inputs` still hashes the s
 row's report lists the element as `traced`; `broken` when the row reports the element as an orphan or
 stale; `unknown` in every other case (no row, a moved input, an element the report does not name, an
 unreadable report). No command sets the field. The `pills` output lists only elements that have a link
-row (`ledger.py:155`), which the phase writes on a green run, so before the first green run the list is
+row (`ledger.py:156`), which the phase writes on a green run, so before the first green run the list is
 empty and every read stays `unknown`. Default: opt-in flag; the dashboard chip keeps reading the stage
 row (`dashboard.py:48-51`).
 Pass/fail: after a green run, `pills --with-trail` gives every element `trail: traced`. Edit one design
@@ -223,6 +223,10 @@ Each default states what the build does until the owner decides.
 7. **Empty-ledger exit (E-TRAIL-06):** leave `ledger.py orphans` exit 0 on `unknown` (default; the phase
    maps it to a failing row), or change it to exit 1? Default: leave; its tests (`test_ledger.py:139-141`)
    pin it.
+8. **Test-to-commit source (E-TRAIL-04):** the handoff's `test_files` sha256 (default, the E-TRAIL-04
+   table), or the claims map's `tests` list? The handoff gate reads only map-named tests
+   (`truth_gate.py:323-328`). Default: the handoff's `test_files`; a listed file with no claim edge reads
+   as an orphan with `missing: "up"` (E-TRAIL-06), so a file outside the map never passes silently.
 
 ## Revision notes
 - Revision 1, 2026-12-01, Sonnet 5.5: first draft for sign-off. Read: PIPELINE.md (M1 row, trail lint
@@ -233,3 +237,6 @@ Each default states what the build does until the owner decides.
   `link` rows and `link()` accepts any pin (INV-M1 row), `spec_check` prints no element-to-requirement
   list, the ledger exits 0 on an empty trail, and an old link row would hide a removed edge in a walk over
   the table. Nothing built.
+- Revision 2, 2026-12-01, orchestrator (Opus 5.5), from the I2 check (Haiku 5.5, BLOCK 2): dropped
+  `--checker-name` from the `drive` command (gate_phase refuses it on a non-infra stage); `ledger.py:155` cite
+  moved to `:156`; open question 8 added from a non-blocking note.
