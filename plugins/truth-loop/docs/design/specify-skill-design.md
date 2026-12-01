@@ -54,7 +54,8 @@ only when the caller gives one). It takes no `truth`, `infra`, `codebase` or `qa
 outputs, in this order: `docs/specs/<slug>-spec.md` (written by the author agent, or kept),
 `docs/inspections/<slug>-spec-inspection.md` (written by the inspector, the workflow's `REPORT`
 path, `pipeline.workflow.js:57`), the ledger rows for stages `spec`, `spec-inspection` and
-`dashboard-match` (written by the driver), and one answer to the owner (E-SPEC-11). The spec path is fixed
+`dashboard-match` (with `build_page`, also `dashboard-lint` and the file
+`.truth/dashboard-lint/page-stripped.html`, E-SPEC-08) (written by the driver), and one answer to the owner (E-SPEC-11). The spec path is fixed
 as `docs/specs/<slug>-spec.md` so the next box finds it without a lookup. Default: as listed. Why this
 one: the workflow already needs exactly these args; a skill that renamed them would add a mapping to
 test. What the other costs: a default `design` read from the manifest ties the skill to the manifest's `docs` key
@@ -166,7 +167,7 @@ itself. The ledger row's `report` column holds the report text too (`gate_phase.
 A report that is missing, unreadable, or has no `## Blocking` heading means the box is NOT done: the skill
 stops at `spec-inspection` and names which of the three. An item is any non-blank line under `## Blocking`
 before the next `## ` heading, other than one exact marker line, `no findings` (the INSPECT prompt's own
-words, `pipeline.workflow.js:240`; INSPECT asks for a markdown list there, `:237`). Prose under the heading
+words, `pipeline.workflow.js:239`; INSPECT asks for a markdown list there, `:237`). Prose under the heading
 counts as an item (fail-closed); an "empty" list below means no item, or only that marker. A report whose `## Blocking` list holds an item
 counts as a fail whatever its verdict line says: the workflow records the row's status from the
 inspector's answer alone (`pipeline.workflow.js:623-626`), so the skill never reports the box done over a
@@ -377,3 +378,6 @@ skill itself goes through the box it wraps: its first real spec run is the dogfo
   status read from `phases` or from `skipped` in the resume-only answer; F5 `spec-inspection` row shows the
   report-based result; F6 cite `spec_check.py:4`. Folded in: `report_bytes` wording; open-question match
   names the finding's text too.
+- Revision 5, 2026-12-01, orchestrator (Opus 5.5), from the round-3 closure check (Haiku 5.5: F1-F6 CLOSED, one
+  NEW-IN-DIFF). E-SPEC-02 outputs now list the `dashboard-lint` row and `page-stripped.html` with `build_page`
+  (matches E-SPEC-08, E-SPEC-09); INSPECT marker cite `:240` -> `:239`.
