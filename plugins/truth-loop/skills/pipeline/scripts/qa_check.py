@@ -329,6 +329,7 @@ def check_shape_ok(t):
 
 # ---- the spec, read the way spec_check.py reads it -------------------------------------------------------------
 ELEMENTS_RX = re.compile(r"^\s*[*_]*elements[*_]*\s*:", re.I)
+LABEL_LEAD_RX = re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?")  # indent and list marker before the label
 
 
 def read_spec(data):
@@ -354,7 +355,9 @@ def read_spec(data):
             if ELEMENTS_RX.match(ln):
                 elements.update(spec_check.CITE_E.findall(ln))
             if pf is None and spec_check.PASS_FAIL_RX.match(ln):
-                pf = ln.strip()
+                # R-STAGE-05: from the label's first character to the last before the line break (split_lines
+                # already dropped any CR). The indent and list marker stay out; trailing spaces and tabs stay in.
+                pf = ln[LABEL_LEAD_RX.match(ln).end():]
         all_elements |= elements
         reqs[extra] = {"elements": elements, "pf": pf}
     return reqs, all_elements
@@ -845,8 +848,11 @@ def staging_green(ctx, cf):
         return False, "failed"
     stored = row_inputs(row)
     paths = {x["path"]: x.get("sha256") for x in stored}
-    if ctx.rel_of(ctx.cf_rel) not in paths:
-        return False, "stale"
+    # R-STAGE-22: the row stores four input hashes (check file, build.json, results.json, evidence.json); one
+    # missing or one that differs from the file now reads stale. A hand-written row with fewer is stale.
+    for rel in (ctx.cf_rel, ctx.bj_rel, ctx.rj_rel, ctx.ej_rel):
+        if ctx.rel_of(rel) not in paths:
+            return False, "stale"
     for p, h in paths.items():
         data = ctx.read(p)
         if data is None or sha(data) != h:
@@ -899,7 +905,7 @@ def mode_ring2(ctx):
         if ln.get("finding") == "false_positive":
             fp += 1
             out.append("false_positive " + cid)
-        elif ln.get("answer") == "pass":
+        elif ln.get("answer") == "pass" and not ln.get("finding"):
             p += 1
         else:
             f += 1
