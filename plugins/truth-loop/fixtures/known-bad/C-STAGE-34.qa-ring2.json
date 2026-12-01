@@ -1337,6 +1337,146 @@
   },
   {
    "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-test-skips-the-four-input-count",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34a3-hand-row-over-cf-alone",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hpr_part",
+     "CF"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--ring",
+    "2"
+   ],
+   "bad": [
+    {
+     "mutant": "staging-test-skips-the-four-input-count",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: ring=2 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05 false_positive=0\n",
+      "out_bytes": 78,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_greenx\n",
+      "out_bytes": 30,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "first": "no_verdict staging_not_green"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "no_verdict staging_not_green\n",
+      "out_bytes": 29,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "34a4-hand-row-over-three-of-four",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "hpr_part",
+     "CF",
+     "BJ",
+     "RJ"
+    ]
+   ]
+  },
+  {
+   "act": [
     "gm"
    ],
    "bad": [

@@ -486,9 +486,23 @@ def _c07():
                  mut=[("hash-never-compared", LINT_OK_RC)]),
         edit_row("07f", [sl(SL_LF)], LFX("spec_moved QA-ACME-01"),
                  mut=[("hash-with-lf", LINT_OK_RC)]),
+        # R-STAGE-05: the hash runs "from the first character of the label to the last character before the line
+        # break". A trailing space or tab is inside that span, so it moves the hash (07g, 07g2). An indent or a
+        # list marker sits before the label, so it stays out of the span (07h indent, 07i bullet, 07j number).
+        P.R("07g", LINT, LFX("spec_moved QA-ACME-01"), setup=[["sp", [["replace", PF1, PF1 + "  "]]]],
+            mut=[("trailing-ws-stripped", LINT_OK_RC)]),
+        P.R("07g2", LINT, LFX("spec_moved QA-ACME-01"), setup=[["sp", [["replace", PF1, PF1 + "\t"]]]],
+            mut=[("trailing-ws-stripped", LINT_OK_RC)]),
+        P.R("07h", LINT, {"exit": 0, "stdout": LINT_OK}, setup=[["sp", [["replace", PF1, "  " + PF1]]]],
+            mut=[("indent-hashed", BAD_RC1("spec_moved QA-ACME-01"))]),
+        P.R("07i", LINT, {"exit": 0, "stdout": LINT_OK}, setup=[["sp", [["replace", PF1, "- " + PF1]]]],
+            mut=[("marker-hashed", BAD_RC1("spec_moved QA-ACME-01"))]),
+        P.R("07j", LINT, {"exit": 0, "stdout": LINT_OK}, setup=[["sp", [["replace", PF1, "1. " + PF1]]]],
+            mut=[("marker-hashed", BAD_RC1("spec_moved QA-ACME-01"))]),
         z_row("07z"),
     ]
-    return P.scen("C-STAGE-07", LANE, hashes + ["cr-kept", "hash-never-compared"], rows)
+    return P.scen("C-STAGE-07", LANE, hashes + ["cr-kept", "hash-never-compared", "trailing-ws-stripped",
+                                                "indent-hashed", "marker-hashed"], rows)
 
 
 SCEN["C-STAGE-07"] = _c07()
@@ -704,7 +718,19 @@ def test_c_stage_06_requirement_coverage(tmp_path):
 
 def test_c_stage_07_spec_line_pin(tmp_path):
     """@claim C-STAGE-07 spec_line_sha256 pins the exact Pass/fail line."""
-    _live("C-STAGE-07", tmp_path)
+    _live("C-STAGE-07", tmp_path, only=["07a", "07b", "07c", "07e", "07f", "07z"])
+
+
+def test_c_stage_07_trailing_whitespace_moves_the_pin(tmp_path):
+    """@claim C-STAGE-07 a trailing space or tab on the Pass/fail line moves the hash (R-STAGE-05: through the last
+    character before the line break)."""
+    _live("C-STAGE-07", tmp_path, only=["07g", "07g2"])
+
+
+def test_c_stage_07_indent_and_list_marker_stay_out_of_the_pin(tmp_path):
+    """@claim C-STAGE-07 an indent or a list marker before the label stays out of the hash (R-STAGE-05: from the
+    first character of the label)."""
+    _live("C-STAGE-07", tmp_path, only=["07h", "07i", "07j"])
 
 
 def test_c_stage_08_findings_multiset(tmp_path):

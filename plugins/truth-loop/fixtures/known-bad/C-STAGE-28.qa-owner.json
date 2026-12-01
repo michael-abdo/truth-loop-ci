@@ -2619,6 +2619,358 @@
    ],
    "bad": [
     {
+     "mutant": "reason_on_stderr",
+     "obs": {
+      "changed": [],
+      "err": "staging_not_green stale\n",
+      "err_lines": 1,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "staging_test_skips_the_four_input_count",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "QA-ACME-01\nlist_sha256 0000000000000000000000000000000000000000000000000000000000000000\n",
+      "out_bytes": 88,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stalex\n",
+      "out_bytes": 25,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\nbad_check QA-ACME-99\n",
+      "out_bytes": 45,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-staging_delta",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 1
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": true,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "mt_present": false,
+     "staging_delta": 0
+    },
+    "stderr_empty": true,
+    "stdout": "staging_not_green stale\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "28c-hand-row-over-cf-alone",
+   "setup": [
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "hpr_part",
+     "CF"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "prepare"
+   ],
+   "bad": [
+    {
+     "mutant": "reason_on_stderr",
+     "obs": {
+      "changed": [],
+      "err": "staging_not_green stale\n",
+      "err_lines": 1,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "staging_test_skips_the_four_input_count",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "QA-ACME-01\nlist_sha256 0000000000000000000000000000000000000000000000000000000000000000\n",
+      "out_bytes": 88,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stalex\n",
+      "out_bytes": 25,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\nbad_check QA-ACME-99\n",
+      "out_bytes": 45,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-staging_delta",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 1
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": true,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "mt_present": false,
+     "staging_delta": 0
+    },
+    "stderr_empty": true,
+    "stdout": "staging_not_green stale\n",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "mt_present": false,
+       "staging_delta": 0
+      },
+      "out": "staging_not_green stale\n",
+      "out_bytes": 24,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "28c-hand-row-over-three-of-four",
+   "setup": [
+    [
+     "build"
+    ],
+    [
+     "driver",
+     "all-ran"
+    ],
+    [
+     "hpr_part",
+     "CF",
+     "BJ",
+     "RJ"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "prepare"
+   ],
+   "bad": [
+    {
      "mutant": "prepare_writes_a_ledger_row",
      "obs": {
       "changed": [

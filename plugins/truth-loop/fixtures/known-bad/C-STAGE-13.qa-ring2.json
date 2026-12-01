@@ -389,6 +389,163 @@
    ],
    "bad": [
     {
+     "mutant": "fail-rows-skipped",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set ok sha=dc5381ca0a05\n",
+      "out_bytes": 29,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\nbad_check QA-ACME-99\n",
+      "out_bytes": 101,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "xsame-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 81,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:field-stdout_equals_ledger",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": false
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "exp": {
+    "exit": 1,
+    "fields": {
+     "stdout_equals_ledger": true
+    },
+    "findings_none": true,
+    "first_re": "same-set differ staging_row=[0-9]+ sha=ff2311dee706 mike_test_row=[0-9]+ sha=dc5381ca0a05",
+    "first_sample": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "stdout_equals_ledger": true
+      },
+      "out": "same-set differ staging_row=4 sha=ff2311dee706 mike_test_row=3 sha=dc5381ca0a05\n",
+      "out_bytes": 80,
+      "rc": 1
+     }
+    }
+   ],
+   "name": "13b2-differ-on-a-fail-row",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "p3"
+    ],
+    [
+     "gm_ok"
+    ],
+    [
+     "cf",
+     [
+      [
+       "replace",
+       "The status says Paid.",
+       "The status reads Paid."
+      ]
+     ]
+    ],
+    [
+     "driver",
+     "one-expect-fail"
+    ],
+    [
+     "gs_fail"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "tmp"
+   ]
+  },
+  {
+   "act": [
+    "same",
+    "--slug",
+    "acme",
+    "--same-set"
+   ],
+   "bad": [
+    {
      "mutant": "auto:wrong-exit",
      "obs": {
       "changed": [],
