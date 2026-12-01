@@ -239,6 +239,13 @@ def cmd_audit(ctx):
     def dash(v):
         return v if isinstance(v, str) and v != "" else "-"
 
+    def shown(ln):
+        """The finding as line 4 prints it: a string as it stands, a missing key or "" as `-`, any other value as JSON."""
+        if "finding" not in ln or ln["finding"] == "":
+            return "-"
+        v = ln["finding"]
+        return v if isinstance(v, str) else json.dumps(v)
+
     for cid in cf.ids:
         ln = latest.get(cid)
         if ln is None:
@@ -247,11 +254,11 @@ def cmd_audit(ctx):
         a += 1
         if ln.get("finding") == "false_positive":
             fp += 1
-        elif ln["answer"] == "pass":
+        elif ln["answer"] == "pass" and ("finding" not in ln or ln["finding"] == ""):
             p += 1
         else:
             fl += 1
-        rows.append("%s %s %s %s %s" % (cid, ln["answer"], dash(ln.get("finding")), dash(ln.get("session")),
+        rows.append("%s %s %s %s %s" % (cid, ln["answer"], shown(ln), dash(ln.get("session")),
                                         dash(str(ln.get("note", "")).replace("\n", " "))))
     first = "audit checks=%d answered=%d pass=%d fail=%d false_positive=%d" % (len(cf.ids), a, p, fl, fp)
     return Q.emit([first] + rows + ["bad_line %d" % n for n in bad], 1 if bad else 0)
