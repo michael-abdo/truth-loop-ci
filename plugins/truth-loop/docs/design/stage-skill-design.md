@@ -93,7 +93,8 @@ words>"}` when a step could not run. It never writes the commit it expected, nev
 writes the file when a step timed out (E-SSK-07). The script alone decides the match (`ids_match`, `build_mismatch`).
 The file stays out of every gate input; it is not evidence.
 Default: the skill's own session writes it, in the same tab that later runs the checks.
-Pass/fail: after a run whose page shows another build, `--build` prints `no_verdict build_mismatch ...` and writes no
+Pass/fail: after a run whose page shows another build, `--build` exits 2 with a first line that begins `build_mismatch ` and names both ids (R-STAGE-10,
+`qa_check.py:594-595`), and writes no
 `build.json`; with the read step blocked, the skill leaves no `build-read.json` that reads `ran`; an old
 `build-read.json` from an earlier run never reaches `--build`.
 Why: the workflow never deletes the old file (`pipeline.workflow.js:533`), so a failed read could leave a stale id
@@ -250,8 +251,16 @@ open question 3 asks whether the loop may run it.
 7. **Existing-doc disagreement on `run.json`** (see the note in the report): the code and spec 16/18 put it in
    `run-<n>/`; `openclaw.md:19`, `README.md:53` and `pipeline.workflow.js:534,556` name a top-level file. Default:
    the code wins (E-SSK-09); the three docs change.
+- Checker notes (non-blocking, I2 check 2026-12-01): E-SSK-10's record call must pass `--id` (required,
+  `qa_owner.py:23-25`); E-SSK-08 names no tool for the scroll and no source for the screenshot path; E-SSK-06's
+  "the value that belongs to the target" checks only by transcript replay; open question 7's run.json list omits
+  R-STAGE-14 and R-STAGE-19, and E-SSK-09's clear step meets `staging-qa-spec.md:143`; the adapter name
+  `openclaw` already names `adapters/openclaw.md`. Default: the build fixes each against the line it cites.
 
 ## Revision notes
 
 - 2026-12-01 · first draft · Sonnet 5.5 (claude-sonnet-5-5). Written from the code and docs at `39faeb3` and the
   2026-12-01 live driver run's gap list; no claims written yet.
+- 2026-12-01 · revision 2 · orchestrator (Opus 5.5), from the I2 check (Haiku 5.5, BLOCK 1): E-SSK-03's Pass/fail
+  line now quotes what `--build` prints (`build_mismatch`, no `no_verdict` prefix); checker notes added as an
+  open question.
