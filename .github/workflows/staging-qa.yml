@@ -1,0 +1,80 @@
+# Runs the 10-file staging-qa pytest suite on a GitHub-hosted runner.
+# Manual only: nothing runs until someone starts it with "Run workflow".
+# The file list and command mirror plugins/truth-loop/docs/specs/staging-qa-handoff.json (key test_command).
+name: staging-qa
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14" # the reference run used 3.14.7
+
+      # Tests run their node checks and a workflow script through `node`; the suite uses no npm packages.
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "25.2.1"
+
+      # Only pytest plus xdist and their own dependencies. The suite and the scripts it loads import
+      # nothing else outside the standard library. Versions match the reference run.
+      - name: Install test tools
+        run: |
+          python -m pip install --disable-pip-version-check \
+            pytest==7.4.3 \
+            pytest-xdist==3.8.0 \
+            execnet==2.1.2 \
+            pluggy==1.6.0 \
+            iniconfig==2.3.0 \
+            packaging==26.0
+
+      - name: Run the suite
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: |
+          set +e
+          start=$(date +%s)
+          python3 -m pytest -q -p xdist.plugin -n auto \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py \
+            plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py \
+            2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          code=${PIPESTATUS[0]}
+          secs=$(( $(date +%s) - start ))
+          line=$(tail -n 1 "$RUNNER_TEMP/pytest.log")
+          passed=$(echo "$line" | grep -oE '[0-9]+ passed' | grep -oE '[0-9]+' || true)
+          failed=$(echo "$line" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+' || true)
+          errors=$(echo "$line" | grep -oE '[0-9]+ errors?' | grep -oE '[0-9]+' || true)
+          {
+            echo "### staging-qa suite"
+            echo "- result: $([ "$code" -eq 0 ] && echo PASS || echo FAIL) (pytest exit $code)"
+            echo "- passed: ${passed:-0} · failed: ${failed:-0} · errors: ${errors:-0}"
+            echo "- wall time: ${secs} s"
+            echo "- last pytest line: \`$line\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
