@@ -1115,7 +1115,8 @@ def act_qcprune(w, *args):
     gone_pre = tuple(d + "/" for d in gone_dirs)
     outside = [x for x in _state_diff(before, after) if x[1] not in gone_dirs and not x[1].startswith(gone_pre)]
     r.obs_extra = {"fields": {"removed": gone, "kept": _run_names(after), "outside_changed": outside,
-                              "ledger_same": w.ledger_bytes() == lg0, "gate_rows": len(w.ledger_rows())}}
+                              "ledger_same": w.ledger_bytes() == lg0, "gate_rows": len(w.ledger_rows()),
+                              "no_traceback": "Traceback" not in r.err}}
     return r
 
 
@@ -1146,9 +1147,11 @@ def _c27():
 
     notes_gone = [["file", NOTES_REL], ["dir", NOTES_DIR]]
 
-    def crash(kept):
+    def crash(kept, **more):
         """A prune that raises on the folder it cannot read: a traceback, exit 1, no line, every folder still there."""
-        return {"rc": 1, "out": "", "fields": {"removed": [], "kept": kept, "outside_changed": [], "ledger_same": True}}
+        f = {"removed": [], "kept": kept, "outside_changed": [], "ledger_same": True}
+        f.update(more)
+        return {"rc": 1, "out": "", "fields": f}
 
     all4 = ["run-1", "run-2", "run-3", "run-4"]
     # 27a: RUN(1) goes (RUN(2) is the newest of its build); RUN(2) and RUN(3) keep every byte and time
@@ -1192,6 +1195,32 @@ def _c27():
                      mut=[("no-build-id-grouped-as-one-build",
                            mobs("prune removed=2 kept=3\n", ["run-1", "run-4"], ["run-2", "run-3", "run-5"])),
                           ("no-build-id-key-error-crashes", crash(all5))]))
+    # 27e-num, 27e-bool, 27e-blank (i, ii): a build_id that is no non-blank string gives no build id, so two such folders
+    # make no one build and both stay (claims doc, open question 8). A map keyed on the raw value groups 7 with 7, true
+    # with 1 and "" with "" (and "  " with "  "), so the older of the two goes: `removed=2 kept=3`.
+    grouped = mobs("prune removed=2 kept=3\n", ["run-1", "run-4"], ["run-2", "run-3", "run-5"])
+    both5 = exp("prune removed=1 kept=4\n", ["run-1"], kept4 + ["run-5"])
+
+    def two(j4, j5):
+        return pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", j4],
+                      ["png", RUN5 + "/QA-ACME-01.png"], ["wr", RUN5 + "/run.json", j5]]
+
+    rows.append(P.RF("27e-num", act, both5, setup=two('{"build_id":7}\n', '{"build_id":7}\n'),
+                     mut=[("nonstr-build-id-grouped", grouped)]))
+    rows.append(P.RF("27e-bool", act, both5, setup=two('{"build_id":true}\n', '{"build_id":1}\n'),
+                     mut=[("nonstr-build-id-grouped", grouped)]))
+    rows.append(P.RF("27e-blank-i", act, both5, setup=two('{"build_id":""}\n', '{"build_id":""}\n'),
+                     mut=[("blank-build-id-grouped", grouped)]))
+    rows.append(P.RF("27e-blank-ii", act, both5, setup=two('{"build_id":"  "}\n', '{"build_id":"  "}\n'),
+                     mut=[("blank-build-id-grouped", grouped)]))
+    # 27e-arr, 27e-obj: an array or an object as the build id (unhashable) must not raise: no traceback, the folder stays
+    for nm, js in (("27e-arr", '{"build_id":["abcdef1234567890"]}\n'), ("27e-obj", '{"build_id":{}}\n')):
+        rows.append(P.RF(nm, act, exp("prune removed=1 kept=3\n", ["run-1"], kept4, no_traceback=True),
+                         setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", js]],
+                         mut=[("nonstr-build-id-raises", crash(all4, no_traceback=False))]))
+    # 27e-null (a control, green today): None already protects the folder
+    rows.append(P.RF("27e-null", act, exp("prune removed=1 kept=3\n", ["run-1"], kept4),
+                     setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", '{"build_id":null}\n']]))
     rows.append(P.RF("27e-bad", act, exp("prune removed=1 kept=3\n", ["run-1"], ["run-2", "run-3", "run-4"]),
                      setup=pr3 + [["png", RUN4 + "/QA-ACME-01.png"], ["wr", RUN4 + "/run.json", "not json\n"]],
                      mut=[("unreadable-run-json-folder-removed",
@@ -1208,7 +1237,8 @@ def _c27():
                    "deletes-d-notes", "unreadable-run-json-folder-removed", "missing-run-json-crashes",
                    "unreadable-run-json-crashes", "non-object-run-json-folder-removed", "non-object-run-json-crashes",
                    "empty-run-json-folder-removed", "no-build-id-grouped-as-one-build",
-                   "no-build-id-key-error-crashes", "row-written"], rows)
+                   "no-build-id-key-error-crashes", "nonstr-build-id-grouped", "nonstr-build-id-raises",
+                   "blank-build-id-grouped", "row-written"], rows)
 
 
 SCEN["C-STAGE-27"] = _c27()

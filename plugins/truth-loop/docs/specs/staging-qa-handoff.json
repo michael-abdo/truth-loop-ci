@@ -2,12 +2,12 @@
   "version": 2,
   "slug": "staging-qa",
   "claims_path": "plugins/truth-loop/docs/specs/staging-qa-claims.md",
-  "claims_commit_sha": "0525f8bb42072edf0b5834eaf6eefb08d97c818d",
+  "claims_commit_sha": "3c345c3ef48200f36edc023f04607911aa0ed7e9",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py",
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py",
-      "sha256": "2ed512172e56eac4288a5bc428653b9028cd1cb7631997e061e9767b3c2e338d"
+      "sha256": "c9aa85cb22edab6c7ce189143ba18d72243ee216e042912ad84acae11f29887d"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py",
@@ -19,7 +19,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py",
-      "sha256": "150b297573be6d4fa66e4df1919ff3f156e9c8ce01a56972060477e34c52bf9d"
+      "sha256": "695dd98ac59ebaba91ba6f26a9c5bbe5641324e07fd425925a09c2ce3016cd94"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py",
@@ -27,7 +27,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py",
-      "sha256": "05e036130ff4c5d322a752a0425b9f0aeeef1dfcfde7f81079e1937a264b745d"
+      "sha256": "76a9daa31b48b6b75220a76efd37e8deb0323a998aff7d53017504cec0c01b83"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py",
@@ -2842,11 +2842,11 @@
     "equivalents_judge": "opus",
     "kill_rows": "sonnet"
   },
-  "tests_worktree_head": "0525f8bb42072edf0b5834eaf6eefb08d97c818d",
+  "tests_worktree_head": "3c345c3ef48200f36edc023f04607911aa0ed7e9",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/staging-qa-claims-map.json",
-    "sha256": "8b4643fc8a90f2cc22f5d2eb25f5d70302254e015975995e04473d2680b6b015",
-    "map_hash": "9fa6acc9c76c2fa6034a3f7ceb79e1ff33c9ca5129dfc6e690ace12a85bd511e",
+    "sha256": "3a9bce745be6b00ac603483d62f5ab10d1eada577c3055431d2d3059bef45433",
+    "map_hash": "1052da85fc13e04036f84ea036868a47bedd71f55d6c17b912e6af2d67520276",
     "counts": {
       "claims": 48,
       "claims_with_tests": 48,
@@ -2968,7 +2968,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-15.qa-build.json",
-        "sha256": "d334bf8b34e01c4fc4de25a168affe662eb9a646dfb49176081d72b571d164f6"
+        "sha256": "795f0488c4bcf6b214fdf835c166dbf61810f8dbc07622cfa79c4faa0fe77e71"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-16.qa-build.json",
@@ -3016,7 +3016,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-27.qa-ring1.json",
-        "sha256": "fc26b506be5ec4d934e488bd05c82b55b137ce26717a865bcaeaf10fe6009113"
+        "sha256": "4a62aa1a502c778113148843b9a34915e4d0ff1608d0e9f53e2b4f1dd5a48dce"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-28.qa-owner.json",
@@ -3040,7 +3040,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-33.qa-owner.json",
-        "sha256": "c3bd72c7e362c2d78966414b7b98d6a1e905817159a543c5d8b0845db6651f52"
+        "sha256": "f5fda246a09fa262bcc678d911ddd25f681e30f7605dd9ef31dd4a5967703b67"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-34.qa-ring2.json",
