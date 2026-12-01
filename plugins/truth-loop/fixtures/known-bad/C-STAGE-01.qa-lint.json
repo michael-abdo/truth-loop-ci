@@ -14,7 +14,12 @@
   "check-file-read-then-ignored",
   "config-ignored",
   "creates-the-repo-folder",
-  "missing-check-file-read-as-default"
+  "missing-check-file-read-as-default",
+  "empty-value-means-default",
+  "real-spec-path-refused",
+  "real-config-path-refused",
+  "real-build-read-path-refused",
+  "real-adapters-path-refused"
  ],
  "rows": [
   {
@@ -2605,6 +2610,787 @@
      "conf/stage.toml"
     ]
    ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--check-file",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "empty-value-means-default",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01ev1",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--spec",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "empty-value-means-default",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01ev2",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--config",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "empty-value-means-default",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01ev3",
+   "setup": [],
+   "snap": [
+    "repo",
+    "out"
+   ]
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--build-read",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "empty-value-means-default",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=0123456789ab\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01ev4",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "out"
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "empty-value-means-default",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=0123456789ab\ntimeout_s=900\n",
+      "out_bytes": 68,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:stdout-not-empty",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "usage: x\n",
+      "out_bytes": 9,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:stderr-doubled",
+     "obs": {
+      "changed": [],
+      "err": "usage: x\nusage: x\n",
+      "err_lines": 2,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "stderr_lines": 1,
+    "stdout_bytes": 0,
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "01ev5",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "snap": [
+    "repo",
+    "out"
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--spec",
+    "@REPO@/docs/specs/acme-spec.md"
+   ],
+   "bad": [
+    {
+     "mutant": "real-spec-path-refused",
+     "obs": {
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01ev2-real",
+   "setup": []
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--lint",
+    "--config",
+    "@REPO@/.truth/qa.toml"
+   ],
+   "bad": [
+    {
+     "mutant": "real-config-path-refused",
+     "obs": {
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:first-line-changed",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3x\n",
+      "out_bytes": 22,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:extra-finding",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\nbad_check QA-ACME-99\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "stdout": "qa: lint ok checks=3\n"
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "qa: lint ok checks=3\n",
+      "out_bytes": 21,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01ev3-real",
+   "setup": []
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--build-read",
+    "@REPO@/.truth/qa/acme/build-read.json"
+   ],
+   "bad": [
+    {
+     "mutant": "real-build-read-path-refused",
+     "obs": {
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 42,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "xbuild ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 43,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "build ok abcdef1234567890 driver_version="
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01ev4-real",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
+  },
+  {
+   "act": [
+    "qc",
+    "--slug",
+    "acme",
+    "--build",
+    "--commit",
+    "abcdef1",
+    "--adapters",
+    "@OUT@/adapters"
+   ],
+   "bad": [
+    {
+     "mutant": "real-adapters-path-refused",
+     "obs": {
+      "err": "usage: x\n",
+      "err_lines": 1,
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 42,
+      "rc": 1
+     }
+    },
+    {
+     "mutant": "auto:prefix-broken",
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "xbuild ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 43,
+      "rc": 0
+     }
+    }
+   ],
+   "exp": {
+    "exit": 0,
+    "first_prefix": "build ok abcdef1234567890 driver_version="
+   },
+   "good": [
+    {
+     "obs": {
+      "err": "",
+      "err_lines": 0,
+      "out": "build ok abcdef1234567890 driver_version=\n",
+      "out_bytes": 42,
+      "rc": 0
+     }
+    }
+   ],
+   "name": "01ev5-real",
+   "setup": [
+    [
+     "br",
+     "ok"
+    ],
+    [
+     "outwrite",
+     "adapters/openclaw.md",
+     "openclaw driver\n"
+    ]
+   ],
+   "world": {
+    "driver": "openclaw"
+   }
   }
  ]
 }

@@ -2,6 +2,7 @@
  "claim": "C-STAGE-30",
  "lane": "qa-owner",
  "mutants": [
+  "empty_value_means_default",
   "allow_abbrev_left_on",
   "repeated_flag_last_wins",
   "repeated_flag_first_wins",
@@ -1988,6 +1989,406 @@
     }
    ],
    "name": "30j",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--check-file",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "prints_recorded_on_stderr",
+     "obs": {
+      "changed": [],
+      "err": "recorded QA-ACME-01 pass\n",
+      "err_lines": 1,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "empty_value_means_default",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": true,
+       "recorded_printed": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": true,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-audit_printed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": true,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-recorded_printed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "audit_printed": false,
+     "mt_present": false,
+     "recorded_printed": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "30k",
+   "setup": [
+    [
+     "g1"
+    ],
+    [
+     "prep"
+    ]
+   ]
+  },
+  {
+   "act": [
+    "qox",
+    "--slug",
+    "acme",
+    "record",
+    "--id",
+    "QA-ACME-01",
+    "--answer",
+    "pass",
+    "--checks-sha256",
+    "@PIN:FH@",
+    "--check-sha256",
+    "@PIN:CH1@",
+    "--build-id",
+    "abcdef1234567890",
+    "--list-sha256",
+    "@LH@",
+    "--session",
+    "s1",
+    "--config",
+    ""
+   ],
+   "bad": [
+    {
+     "mutant": "prints_recorded_line",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "prints_recorded_on_stderr",
+     "obs": {
+      "changed": [],
+      "err": "recorded QA-ACME-01 pass\n",
+      "err_lines": 1,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "empty_value_means_default",
+     "obs": {
+      "changed": [
+       [
+        "file",
+        "repo/.truth/qa/acme/mike-test.jsonl"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": true,
+       "recorded_printed": true
+      },
+      "out": "recorded QA-ACME-01 pass\n",
+      "out_bytes": 25,
+      "rc": 0
+     }
+    },
+    {
+     "mutant": "auto:wrong-exit",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 3
+     }
+    },
+    {
+     "mutant": "auto:snapshot-changed",
+     "obs": {
+      "changed": [
+       [
+        "added",
+        "repo/x"
+       ]
+      ],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-mt_present",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": true,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-audit_printed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": true,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    },
+    {
+     "mutant": "auto:field-recorded_printed",
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": true
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "exp": {
+    "exit": 2,
+    "fields": {
+     "audit_printed": false,
+     "mt_present": false,
+     "recorded_printed": false
+    },
+    "no_text": "recorded",
+    "unchanged": true
+   },
+   "good": [
+    {
+     "obs": {
+      "changed": [],
+      "err": "",
+      "err_lines": 0,
+      "fields": {
+       "audit_printed": false,
+       "mt_present": false,
+       "recorded_printed": false
+      },
+      "out": "",
+      "out_bytes": 0,
+      "rc": 2
+     }
+    }
+   ],
+   "name": "30l",
    "setup": [
     [
      "g1"
