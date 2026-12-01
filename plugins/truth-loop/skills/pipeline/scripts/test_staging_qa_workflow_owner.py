@@ -1178,10 +1178,10 @@ def run_43f(base):
         c.w.write(c.w.CF, K.checks_text(reword=True))
 
     c, X, ok = after_red(base, edit)
-    if not ok or J43f(X, False):
+    if not ok:
         return X
     w, x = c.w, X["x"]
-    x["all_mt3"] = [r["status"] for r in w.ledger_rows("mike-test")]
+    x["all_mt3"] = [r["status"] for r in w.ledger_rows("mike-test")]  # J43f reads it for call 3, so set it before the first judge
     if J43f(X, False):
         return X
     c.prep()
