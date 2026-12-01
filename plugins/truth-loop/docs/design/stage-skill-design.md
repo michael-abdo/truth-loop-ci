@@ -88,7 +88,7 @@ no later step. One exception: the step 5 probe's `input_missing` refusal (exit 2
 stop, and the skill goes on to step 6 (R-STAGE-19, `staging-qa-spec.md:143`; the workflow does the same,
 `skills/pipeline/scripts/pipeline.workflow.js:555-556`); every other non-zero exit of the probe still stops. It never
 reruns a refused step with changed input to get past it.
-Default: stop on the first non-zero exit; old `run-<n>` folders stay (history, `mode_prune` trims them).
+Default: stop on the first non-zero exit, except the probe's `input_missing` miss above; old `run-<n>` folders stay (history, `mode_prune` trims them).
 Pass/fail: after the clear step, no top-level `staging/results.json`, `staging/evidence.json` or `staging/run.json`
 exists and every `run-<n>/run.json` is untouched; with `--lint` failing, no tab opens and no file appears under `.truth/qa/<slug>/`; with `--build`
 refusing, no driver call happens; with ring 1 exiting 1, no `prepare` runs and the skill's last line names the ring 1
@@ -220,7 +220,8 @@ Cites D-QA-03, D-QA-02, `qa_owner.py:2-9`, `skills/pipeline/scripts/pipeline.wor
 `qa_owner.py prepare`. On `staging_not_green <why>` (exit 2) it stops there and prints no list. Else it prints the
 ready list and `list_sha256`, then ends `waiting_for_owner` with one question per check for the owner's selector
 (the check's plain steps and expect text; no staging value, no staging evidence). `phase=owner` records each pick by
-`qa_owner.py record` with `--id <check id>`, the owner's own selector words as `--answer`, plus `--check-sha256`,
+`qa_owner.py record` with `--id <check id>`, the owner's pick as `--answer pass` or `--answer fail` (the only two values,
+`qa_owner.py:169-170`; anything else refuses `bad_answer`; a `fail` also needs `--note`, else `no_note`, `:171-172`), plus `--check-sha256`,
 `--checks-sha256`, `--build-id`, `--list-sha256` and `--session <session id>` (the seven required flags,
 `qa_owner.py:23-25`). It never records for a blank, a timeout, a guess, or its own
 reading of the page; no answer leaves no line. When every check has a line it runs `audit`, then
@@ -312,3 +313,6 @@ open question 3 asks whether the loop may run it.
   `--session`; B4 no window or scroll tool (intro, E-SSK-08, open question 1); B5 quote `adapters/README.md:21`; B6
   the `evaluate` fallback gets no retry (E-SSK-07). Fold-in: `mike-test` noted as a code name, fixture replay for
   E-SSK-06, live run note cited, open question 7 and the doc-change list extended.
+- 2026-12-01 · revision 5 · orchestrator (Opus 5.5), from the round-3 closure check (Haiku 5.5: B1-B6 CLOSED, one
+  NEW-IN-DIFF). E-SSK-02 Default now names the `input_missing` exception; E-SSK-10 `--answer` takes `pass` or
+  `fail` only (`qa_owner.py:169-172`), not the owner's free words.
