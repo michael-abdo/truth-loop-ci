@@ -9,9 +9,11 @@ by hand yet: `ls skills` shows `design-docs execute pipeline truth-telling`. Thi
 the driver-doc fixes the first live driver run (2026-12-01) showed it needs. It does not change any check, any
 script or any ring.
 
-The default adapter already ships in the plugin (`skills/pipeline/adapters/openclaw.md`). The skill reads every tool
-name (open, close, tab list, snapshot, click, type, screenshot, evaluate, window) from the adapter file, so no rule
-below names a driver tool function, and another driver needs only a new adapter file.
+The default adapter already ships in the plugin (`skills/pipeline/adapters/openclaw.md`). The adapter file lists the
+tool kinds (open, navigate, snapshot, click, type, screenshot, evaluate, tabs, close; `openclaw.md:7`) and the skill
+reads each driver function from it. The rules below name only those generic kinds (for example "the adapter's
+snapshot tool"), never a driver's own function name, and another driver needs only a new adapter file. The adapter
+names no window tool and no scroll tool; the rules use neither.
 
 The live run found ten doc gaps and four tool facts (the page tools take no tab id and act on "the current page";
 `screenshot` returns the tab id; a config `profile` alias outside the chat's group is refused; `snapshot` and
@@ -82,12 +84,17 @@ inputs (check file, `build.json`, `results.json`, `evidence.json`), then on a hi
 skips to step 8; (6) the clear step: delete the old `staging/results.json`, `staging/evidence.json` and any top-level `staging/run.json`, then the driver run (E-SSK-06 to E-SSK-09);
 (7) `gate_phase.py --stage staging --force ... -- qa_check.py --ring 1`; (8) close the tab (E-SSK-04) and, when staging passed (fresh or kept), `qa_owner.py prepare` and the stop of E-SSK-10. A script exit other than 0 (exit 2 = could not decide, exit
 1 = checked and failed) stops the skill at once; the skill prints the script's first line and the step name, and runs
-no later step. It never reruns a refused step with changed input to get past it.
+no later step. One exception: the step 5 probe's `input_missing` refusal (exit 2, no row) counts as a miss, not a
+stop, and the skill goes on to step 6 (R-STAGE-19, `staging-qa-spec.md:143`; the workflow does the same,
+`skills/pipeline/scripts/pipeline.workflow.js:555-556`); every other non-zero exit of the probe still stops. It never
+reruns a refused step with changed input to get past it.
 Default: stop on the first non-zero exit; old `run-<n>` folders stay (history, `mode_prune` trims them).
 Pass/fail: after the clear step, no top-level `staging/results.json`, `staging/evidence.json` or `staging/run.json`
 exists and every `run-<n>/run.json` is untouched; with `--lint` failing, no tab opens and no file appears under `.truth/qa/<slug>/`; with `--build`
 refusing, no driver call happens; with ring 1 exiting 1, no `prepare` runs and the skill's last line names the ring 1
-findings; a good resume hit runs no driver call.
+findings; a good resume hit runs no driver call; with `results.json` absent, the probe's `input_missing` refusal does
+not stop the skill and the driver runs; a probe exit of 1 or any exit 2 that is not `input_missing` stops it with no
+driver call.
 Why: a gate that cannot say no is no gate (I3 spirit); each early stop costs no browser time.
 
 #### E-SSK-03 · The skill writes `build-read.json`, once, fresh, before `--build`
@@ -146,10 +153,13 @@ R-STAGE-15, `README.md` result object. Rule, with every step run once and in ord
   that needs a submit uses a `click` step on its button (the verbs hold no key press).
 - `wait_for`: poll `snapshot` until the `target` shows, up to what remains of `timeout_s`.
 - `read`: `observed[as]` = the visible text of the value that belongs to the `target`, label left out, outer
-  whitespace trimmed (the `README.md` example: target "Order total" gives "120.00"). `null` only when `snapshot`
+  whitespace trimmed (the result object of `adapters/README.md:21`: `"observed": {"total": "120.00"}`, the `as`
+  name `total` holds `120.00`). `null` only when `snapshot`
   answered and the `target` sat nowhere on the page. When `snapshot` times out twice, `evaluate` may read the same
   element's visible text (`innerText`) once; it returns the same string kind and never a computed or merged value.
 Default: as written. `format=aria` is not used (the tool errors with the default `efficient=true`); `format=ai` is.
+"The value that belongs to the `target`" is testable by fixture replay: a stored page snapshot and the expected
+string, replayed through the scripted fake (open question 3).
 Pass/fail: a `read` of a labelled value stores the value only; a `read` of a missing target stores `null` and a
 `read` whose tool call timed out stores nothing (E-SSK-07); a `type` over a field holding "5" with text "7" leaves
 "7"; no step sends an Enter key.
@@ -159,11 +169,12 @@ green or red by driver. Gaps 2, 3, 4.
 #### E-SSK-07 · A tool timeout fails closed: one retry, one fallback, then stop
 Cites the live run (`snapshot` 4 tries and `evaluate` 3 tries all timed out), R-STAGE-14 (a run that ends early
 leaves no results header), `timeout_s` from `--build` line 2. Rule: a page-tool call that times out or errors gets
-one retry. A second failure of `snapshot` during a `read` allows the one `evaluate` fallback of E-SSK-06. Any further
+one retry, except the `evaluate` fallback, which gets none (one try). A second failure of `snapshot` during a `read`
+allows the one `evaluate` fallback of E-SSK-06; if that one call fails, the run stops. Any further
 failure stops the run: `blocked tool_timeout <check id> <tool>`, no `results.json`, tab closed. A timed-out call is
 never `null`, never an empty string and never a skipped step. The skill also stops `blocked run_timeout` when the
 time since the run began passes `timeout_s` (default 900, read from the `--build` output). No retry follows a stop.
-Default: 1 retry per call (2 tries), 1 fallback per `read`.
+Default: 1 retry per call (2 tries), except `evaluate` (1 try, no retry); 1 fallback per `read`.
 Pass/fail: a fake browser that times out on every `snapshot` and `evaluate` call gives no `results.json`, a
 `blocked tool_timeout` line and a closed tab, after at most 2 `snapshot` calls and 1 `evaluate` call for that
 step; a fake clock past `timeout_s` gives `blocked run_timeout` and no `results.json`.
@@ -172,13 +183,14 @@ nothing about the page text.
 
 #### E-SSK-08 · Evidence is copied into the run folder, then hashed there
 Cites R-STAGE-16, `qa_check.py:688` (`ev_read` refuses an absolute or `..` path), the tool fact (the adapter's
-screenshot tool saves its file outside the run folder; live run 2026-12-01). Rule: the skill picks `<n>` once at the start of the driver run (one more than the
+screenshot tool saves its file outside the run folder; the 2026-12-01 live run note; no repo file holds it yet, so D-3 writes it into `openclaw.md` step 3). Rule: the skill picks `<n>` once at the start of the driver run (one more than the
 highest `run-<n>` under `.truth/qa/<slug>/staging/`, 1 when none) and uses that folder for every check. Per check it
-scrolls the `target` into view, takes one viewport `screenshot` (not full page), reads the tab id from the result
+takes one viewport `screenshot` (not full page) of the page as it sits, with no scroll step (the adapter names no
+scroll tool, `openclaw.md:7`), reads the tab id from the result
 (the pin proof of E-SSK-04), copies the tool's file to `run-<n>/<id>.png`, writes the string it stored as `observed`
 to `run-<n>/<id>.txt`, and takes `sha256` of the copies, never of the tool's file. Result lines list repo-relative
 paths of the copies only.
-Default: viewport shot; folder history kept.
+Default: viewport shot as the page sits (the `<id>.txt` read-back carries the value); folder history kept.
 Pass/fail: after a run of N checks, `run-<n>/` holds `<id>.png` and `<id>.txt` for each, `evidence.json` lists
 exactly those paths, and `--ring 1` finds no `no_evidence` or `evidence_hash` finding; every evidence path in a
 result starts with `.truth/qa/<slug>/staging/run-<n>/` and holds no `..`, because the skill copies the driver tool's
@@ -208,14 +220,16 @@ Cites D-QA-03, D-QA-02, `qa_owner.py:2-9`, `skills/pipeline/scripts/pipeline.wor
 `qa_owner.py prepare`. On `staging_not_green <why>` (exit 2) it stops there and prints no list. Else it prints the
 ready list and `list_sha256`, then ends `waiting_for_owner` with one question per check for the owner's selector
 (the check's plain steps and expect text; no staging value, no staging evidence). `phase=owner` records each pick by
-`qa_owner.py record` with the owner's own selector words as `--answer`, plus `--check-sha256`, `--checks-sha256`,
-`--build-id`, `--list-sha256` and the session id. It never records for a blank, a timeout, a guess, or its own
+`qa_owner.py record` with `--id <check id>`, the owner's own selector words as `--answer`, plus `--check-sha256`,
+`--checks-sha256`, `--build-id`, `--list-sha256` and `--session <session id>` (the seven required flags,
+`qa_owner.py:23-25`). It never records for a blank, a timeout, a guess, or its own
 reading of the page; no answer leaves no line. When every check has a line it runs `audit`, then
-`gate_phase.py --stage mike-test --force ... -- qa_check.py --ring 2`. A false positive the owner reports drops the
+`gate_phase.py --stage mike-test --force ... -- qa_check.py --ring 2` (`mike-test` stays a code name for the owner
+test stage; drift listed in open question 8). A false positive the owner reports drops the
 run inward (staging red), never sideways.
 Default: the skill never answers a check; it waits for the owner indefinitely and reports `audit` counts.
 Pass/fail: with staging red or stale, `prepare` exits 2 and the skill prints no ready list; a run with no owner
-answer ends `waiting_for_owner` and `mike-test.jsonl` has no line; every `record` call carries an `--answer` that the
+answer ends `waiting_for_owner` and `mike-test.jsonl` has no line; every `record` call carries all seven required flags (`--id` and `--session` among them) and an `--answer` that the
 owner's reply contains verbatim.
 Why: ring 2 exists to catch staging false positives (D-QA-03); any answer the skill supplied would make it an echo.
 
@@ -242,7 +256,8 @@ open question 3 asks whether the loop may run it.
 ## Open questions (each with the default the build uses until the owner picks)
 
 1. **Stronger tab proof.** Options: (a) the bracket proofs of E-SSK-04; (b) also open the environment in a fresh
-   dedicated agent window per run (the adapter's window tool, named in the adapter file), so no other tab competes; (c) ask the tool owner
+   dedicated agent window per run (the adapter names no window tool, `openclaw.md:7`, so this needs a new adapter
+   tool, outside this design), so no other tab competes; (c) ask the tool owner
    for a `target_id` on the page tools. Default: (a); (c) is a request outside this plugin.
 2. **Who fixes a refused alias.** Options: (a) the owner changes the config alias; (b) the owner runs the skill from
    the chat group that owns the alias; (c) the owner approves one cross-group override per run. Default: stop and
@@ -256,18 +271,21 @@ open question 3 asks whether the loop may run it.
    to the check-file verbs (a schema change, a spec and design change).
 6. **Doc changes outside this file**, applied by the build after sign-off: `openclaw.md` (D-1 to D-4), `README.md`
    (D-4, D-5), `skills/pipeline/scripts/pipeline.workflow.js` (delete `build-read.json` first at `:533`; clear no top-level `run.json` at
-   `:556`; QA_DRIVE `:534` names `staging/run.json`), `PIPELINE.md:279` and `CONFORMANCE.md` BOX-09 / LOOP-PURPLE
+   `:556`; QA_DRIVE `:534` names `staging/run.json`), the `run.json` placement drift (`openclaw.md:19`,
+   `README.md:53` and `skills/pipeline/scripts/pipeline.workflow.js:556` name a top-level `staging/run.json`; the code
+   and spec use the run folder), `PIPELINE.md:279` and `CONFORMANCE.md` BOX-09 / LOOP-PURPLE
    (status after the build), `README.md` skills table (`stage` from "v2 ⏳"). Default: the build makes them in the
    same slice, one commit per file group.
 7. **Existing-doc disagreement on `run.json`** (see the note in the report): the code and spec 16/18 put it in
    `run-<n>/`; `openclaw.md:19`, `README.md:53` and `skills/pipeline/scripts/pipeline.workflow.js:534,556` name a top-level file. Default:
-   the code wins (E-SSK-09); the three docs change.
-- Checker notes (non-blocking, I2 check 2026-12-01): E-SSK-10's record call must pass `--id` (required,
-  `qa_owner.py:23-25`); E-SSK-08 names no tool for the scroll and no source for the screenshot path; E-SSK-06's
-  "the value that belongs to the target" checks only by transcript replay; open question 7's run.json list omits
-  R-STAGE-14 and R-STAGE-19. Default: the build fixes each against the line it cites. (Closed in revision 3:
-  E-SSK-09's clear step now follows `staging-qa-spec.md:143`; the adapter name sits only in the adapter-file line
-  under the intro.)
+   the code wins (E-SSK-09); the three docs change. The list also holds R-STAGE-14 (a run that ends early leaves no
+   results header; `staging-qa-spec.md:118-120`) and R-STAGE-19 (the top-level `run.json` clear;
+   `staging-qa-spec.md:143`).
+- Checker notes (non-blocking, I2 check 2026-12-01). Closed in revision 3: E-SSK-09's clear step follows
+  `staging-qa-spec.md:143`; the adapter name sits only in the adapter-file line under the intro. Closed in revision 4:
+  E-SSK-10's record call passes `--id` and `--session`; E-SSK-08 takes no scroll step and cites the live run note for
+  the screenshot path; E-SSK-06's "value that belongs to the target" is testable by fixture replay; open question 7
+  lists R-STAGE-14 and R-STAGE-19.
 8. **Existing drift: a person's name in code and docs** (plugin rule §1, `plugins/truth-loop/CLAUDE.md:3-6`). The
    owner-test stage and file carry a person's name as a literal: the gate stage name `mike-test` and the file
    `mike-test.jsonl` (`qa_check.py:95`, `qa_check.py:929`), the stage lists in `PIPELINE.md:236` and `PIPELINE.md:278`,
@@ -288,3 +306,9 @@ open question 3 asks whether the loop may run it.
   records only the copy; clear step of E-SSK-02 and E-SSK-09 now names which `run.json` it removes (a top-level
   leftover, never a run-folder one); person-name drift listed as open question 8, new text says "owner test"; the
   workflow cited with its directory.
+- 2026-12-01 · revision 4 · Sonnet 5.5 (claude-sonnet-5-5), fix round 3 (Mike-approved past the cap), from the round-3
+  rulings (stage section). Closed: B1 intro wording (rules name only the adapter's generic tool kinds); B2 the probe's
+  `input_missing` refusal counts as a miss, every other non-zero exit stops (E-SSK-02); B3 E-SSK-10 names `--id` and
+  `--session`; B4 no window or scroll tool (intro, E-SSK-08, open question 1); B5 quote `adapters/README.md:21`; B6
+  the `evaluate` fallback gets no retry (E-SSK-07). Fold-in: `mike-test` noted as a code name, fixture replay for
+  E-SSK-06, live run note cited, open question 7 and the doc-change list extended.
