@@ -1,4 +1,4 @@
-# Runs the 10-file staging-qa pytest suite on a GitHub-hosted runner.
+# Runs the 10-file staging-qa pytest suite on GitHub-hosted runners, as a 3-job matrix (3 shards of files).
 # Manual only: nothing runs until someone starts it with "Run workflow".
 # The file list and command mirror plugins/truth-loop/docs/specs/staging-qa-handoff.json (key test_command).
 name: staging-qa
@@ -15,8 +15,31 @@ concurrency:
 
 jobs:
   suite:
+    name: suite (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      # The 10 files split into 3 shards by estimated test count (static count of test functions, biggest file first
+      # to the lightest shard). --durations=25 in each run gives real timings for a better split later.
+      matrix:
+        include:
+          - shard: 1
+            files: >-
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py
+          - shard: 2
+            files: >-
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py
+              plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py
+          - shard: 3
+            files: >-
+              plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py
+              plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py
     steps:
       - name: Check out
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -64,17 +87,7 @@ jobs:
         run: |
           set +e
           start=$(date +%s)
-          python3 -m pytest -q -p xdist.plugin -n auto \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py \
-            plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py \
+          python3 -m pytest -q -p xdist.plugin -n auto --durations=25 ${{ matrix.files }} \
             2>&1 | tee "$RUNNER_TEMP/pytest.log"
           code=${PIPESTATUS[0]}
           secs=$(( $(date +%s) - start ))
@@ -83,7 +96,7 @@ jobs:
           failed=$(echo "$line" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+' || true)
           errors=$(echo "$line" | grep -oE '[0-9]+ errors?' | grep -oE '[0-9]+' || true)
           {
-            echo "### staging-qa suite"
+            echo "### staging-qa suite, shard ${{ matrix.shard }}"
             echo "- result: $([ "$code" -eq 0 ] && echo PASS || echo FAIL) (pytest exit $code)"
             echo "- passed: ${passed:-0} · failed: ${failed:-0} · errors: ${errors:-0}"
             echo "- wall time: ${secs} s"
