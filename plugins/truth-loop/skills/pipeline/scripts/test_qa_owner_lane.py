@@ -474,6 +474,23 @@ def st_pick(w, cid, answer, note=None, session="s1"):
     assert r.rc == 0, "PICK(%s, %s) exited %d: %r" % (cid, answer, r.rc, r)
 
 
+def st_pickv(w, cid, answer, note, session):
+    """33o-33q: PICK with a `--session` or a `--note` that holds whitespace, each passed as one argv word. `record` exits
+    0 and MT gains exactly one line that holds those words as given: the setup fact the row asserts before the audit, so
+    no row passes on a setup that never stored the whitespace."""
+    before = _read(w.p(MT_REL)) or b""
+    r = P.qo_pick(w, cid, answer, note=note, session=session)
+    assert r.rc == 0, "PICK(%s, %s) with the session %r and the note %r exited %d: %r" % (cid, answer, session, note, r.rc, r)
+    got = _read(w.p(MT_REL)) or b""
+    tail = got[len(before):]
+    assert got.startswith(before) and tail.endswith(b"\n") and tail.count(b"\n") == 1, "record added %r to MT, not one line" % (tail,)
+    d = json.loads(tail.decode("utf-8"))
+    want = {"id": cid, "answer": answer, "session": session, "note": note or "",
+            "finding": "false_positive" if answer == "fail" else ""}
+    held = {k: d.get(k) for k in want}
+    assert held == want, "MT's new line holds %r, not the words as given %r" % (held, want)
+
+
 def st_rm(w, rel):
     os.remove(w.p(P.fill(rel, w)))
 
@@ -579,9 +596,9 @@ def st_plant_x(w):
     w.write(".truth/x/mike-test.jsonl", b"".join(want_line(P.fill(_lh(w, pickn(n)), w)) for n in (1, 2, 3)))
 
 
-XSTEPS = {"g1": st_g1, "gsx": st_gsx, "prep": st_prep, "pick": st_pick, "rm": st_rm, "append": st_append, "b2": st_b2,
-          "hpr": st_hpr, "hpr_part": st_hpr_part, "lgw": st_lgw, "hl": st_hl, "mtedit": st_mtedit, "moveout": st_moveout,
-          "restore_fake": st_restore_fake, "plant_x": st_plant_x}
+XSTEPS = {"g1": st_g1, "gsx": st_gsx, "prep": st_prep, "pick": st_pick, "pickv": st_pickv, "rm": st_rm, "append": st_append,
+          "b2": st_b2, "hpr": st_hpr, "hpr_part": st_hpr_part, "lgw": st_lgw, "hl": st_hl, "mtedit": st_mtedit,
+          "moveout": st_moveout, "restore_fake": st_restore_fake, "plant_x": st_plant_x}
 
 # ---------------------------------------------------------------------------------------------------------
 # The scenarios: one table of rows per claim. A row holds its setup, its act, its expectation, one good observation
@@ -1163,14 +1180,101 @@ def act_a33i(w):
 XACTS["a33i"] = act_a33i
 
 
+def clean33(x):
+    """The Predicate's field rule: at least one character and no whitespace character (`str.isspace()`, as Python holds it)."""
+    return x != "" and not any(c.isspace() for c in x)
+
+
+def in_order33(s, words):
+    """Each word of `words` in `s`, in that order (a word may sit inside a longer run: `looks%20off` holds looks, off)."""
+    at = 0
+    for wd in words:
+        i = s.find(wd, at)
+        if i < 0:
+            return False
+        at = i + len(wd)
+    return True
+
+
 def line4_ok(out):
-    """33k (ii)-(iv): line 4 of the audit holds five space-separated fields: `QA-ACME-03`, `pass`, a third field that is
-    non-empty and not `-` (the claim pins no spelling of a finding that is no string), `s1`, `-`."""
+    """33k (ii)-(iv): line 4 of the audit, cut at its first four spaces (`split(" ", 4)`), holds five fields: `QA-ACME-03`,
+    `pass`, a third field with no whitespace that is neither `-` nor `false_positive` (the claim pins no spelling of a
+    finding that is no string), `s1`, `-`."""
     ls = out.split("\n")
     if len(ls) < 4:
         return False
-    f = ls[3].split(" ")
-    return len(f) == 5 and f[0] == "QA-ACME-03" and f[1] == "pass" and f[2] not in ("", "-") and f[3:] == ["s1", "-"]
+    f = ls[3].split(" ", 4)
+    return (len(f) == 5 and f[0] == "QA-ACME-03" and f[1] == "pass" and all(clean33(x) for x in f[:4])
+            and f[2] not in ("-", "false_positive") and f[3:] == ["s1", "-"])
+
+
+# 33l-33r: the field rules of the Predicate (open question 12's default: rules, no spelling). `spec` says what one row
+# pins about line 4: {"ans": the answer, "f3": rule, "f4": rule, "f5": rule} (+ "same33a": stdout equals 33a's, for 33p).
+# A rule is ["exact", v] | ["field", words] (one clean field that keeps `words` in order; the third may not read `-` or
+# `false_positive`, the fourth not `-`) | ["any"] (one clean field) | ["words", words] (the rest of the line keeps `words`).
+FACT33 = ("four_lf_lines", "four_pieces", "lines_2_3_exact", "five_clean_fields", "id_and_answer", "third_field_ok",
+          "fourth_field_ok", "fifth_field_ok", "counts_from_lines")
+
+
+def rule33(x, rule, barred=()):
+    kind = rule[0]
+    if kind == "exact":
+        return x == rule[1]
+    if kind == "any":
+        return clean33(x)
+    if kind == "field":
+        return clean33(x) and x not in barred and in_order33(x, rule[1])
+    if kind == "words":
+        return any(not c.isspace() for c in x) and in_order33(x, rule[1])
+    raise AssertionError("unknown field rule %r" % (rule,))
+
+
+def facts33w(out_b, spec, ref=None):
+    """What 33l-33r pin about one audit's stdout, read from the bytes (no newline translation): the LF view and the
+    `str.splitlines()` view both give 4 lines, lines 2 and 3 exact, line 4 cut at its first four spaces gives five clean
+    fields (the fifth holds a visible character), the id and answer, the three rules, and the counts the check lines give
+    back (a = second field not `none`, fp = third `false_positive`, p = `pass` with third `-`, f = a - p - fp)."""
+    f = dict.fromkeys(FACT33, False)
+    s = out_b.decode("utf-8", "replace")
+    lf = s.split("\n")
+    f["four_lf_lines"] = s.endswith("\n") and s.count("\n") == 4
+    f["four_pieces"] = len(s.splitlines()) == 4
+    f["lines_2_3_exact"] = len(lf) >= 3 and lf[1] == L01 and lf[2] == L02P
+    cut = [x.split(" ", 4) for x in lf[1:4]]
+    m = re.fullmatch(r"audit checks=(\d+) answered=(\d+) pass=(\d+) fail=(\d+) false_positive=(\d+)", lf[0])
+    if m and len(cut) == 3 and all(len(c) >= 3 for c in cut):
+        a = sum(c[1] != "none" for c in cut)
+        fp = sum(c[2] == "false_positive" for c in cut)
+        p = sum(c[1] == "pass" and c[2] == "-" for c in cut)
+        f["counts_from_lines"] = [int(g) for g in m.groups()] == [3, a, p, a - p - fp, fp]
+    c4 = lf[3].split(" ", 4) if len(lf) >= 4 else []
+    if len(c4) == 5:
+        f["five_clean_fields"] = all(clean33(x) for x in c4[:4]) and any(not c.isspace() for c in c4[4])
+        f["id_and_answer"] = c4[0] == "QA-ACME-03" and c4[1] == spec["ans"]
+        f["third_field_ok"] = rule33(c4[2], spec["f3"], ("-", "false_positive"))
+        f["fourth_field_ok"] = rule33(c4[3], spec["f4"], ("-",))
+        f["fifth_field_ok"] = rule33(c4[4], spec["f5"])
+    if spec.get("same33a"):
+        f["same_as_33a"] = ref == out_b
+    return f
+
+
+def act_a33w(w, spec):
+    """33l-33r: the audit once (QO's no-write snapshot as in every 33 row); the test reads line 4's rules from the bytes
+    QO printed. 33p also builds 33a's world (G1, P3) and compares the two stdouts byte for byte."""
+    r = _observe(w, S + ["audit"])
+    ref = None
+    if spec.get("same33a"):
+        w2 = K.make_world(os.path.join(os.path.dirname(w.base), os.path.basename(w.base) + "-33a"))
+        w2.tree = w.tree
+        st_g1(w2)
+        P.step(w2, ["p3"])
+        ref = _qo_run(w2, S + ["audit"]).out_b
+    r.obs_extra["fields"].update(facts33w(r.out_b, spec, ref))
+    return r
+
+
+XACTS["a33w"] = act_a33w
 
 
 def act_a33k(w):
@@ -1219,10 +1323,13 @@ def _c33():
         row("33b-fp", fp, exp33(hb, [L01, L02F, L03]),
             printed("false_positive_counted_as_fail", hdr(3, 2, 1, 0), L01, L02F, L03),
             printed("false_positive_counted_in_both", hdr(3, 2, 1, 1), L01, L02F, L03),
-            printed("finding_not_shown", hb, L01, "QA-ACME-02 fail - s1 wrong status", L03)),
+            printed("finding_not_shown", hb, L01, "QA-ACME-02 fail - s1 wrong status", L03),
+            printed("finding-printed-as-json", hb, L01, 'QA-ACME-02 fail "false_positive" s1 wrong status', L03),
+            printed("note-escaped-like-finding", hb, L01, "QA-ACME-02 fail false_positive s1 wrong%20status", L03)),
         row("33c-hand-line", p1 + [["pick", "QA-ACME-02", "pass"], ["hl", "QA-ACME-03", "fail", "wrong count", ""]],
             exp33(hdr(3, 2, 1, 0), [L01, L02P, "QA-ACME-03 fail - s1 wrong count"]),
-            printed("fail_counted_as_false_positive", hdr(3, 2, 0, 1), L01, L02P, "QA-ACME-03 fail - s1 wrong count")),
+            printed("fail_counted_as_false_positive", hdr(3, 2, 0, 1), L01, L02P, "QA-ACME-03 fail - s1 wrong count"),
+            printed("note-escaped-like-finding", hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 fail - s1 wrong%20count")),
         row("33d-one-pick", p1, exp33(hdr(1, 1, 0, 0), [L01, NONE3[1], NONE3[2]]),
             printed("unanswered_counted_as_answered", hdr(3, 1, 0, 0), L01, NONE3[1], NONE3[2]),
             printed("unanswered_lines_missing", hdr(1, 1, 0, 0), L01)),
@@ -1247,15 +1354,101 @@ def _c33():
         row("33j-pass-with-finding", p1 + [["pick", "QA-ACME-02", "pass"], ["hl", "QA-ACME-03", "pass", "", "false_positive"]],
             exp33(hdr(3, 2, 0, 1), [L01, L02P, L03PF]),
             printed("pass_with_finding_counted_twice", hdr(3, 3, 0, 1), L01, L02P, L03PF),
-            printed("pass_with_finding_counted_as_pass", hdr(3, 3, 0, 0), L01, L02P, L03PF)),
+            printed("pass_with_finding_counted_as_pass", hdr(3, 3, 0, 0), L01, L02P, L03PF),
+            printed("finding-printed-as-json", hdr(3, 2, 0, 1), L01, L02P, 'QA-ACME-03 pass "false_positive" s1 -')),
         row("33k-i-none", k33("none"), exp33(hdr(3, 2, 1, 0), [L01, L02P, "QA-ACME-03 pass none s1 -"]),
-            printed("audit-counts-by-answer", hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass none s1 -")),
+            printed("audit-counts-by-answer", hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass none s1 -"),
+            printed("finding-printed-as-json", hdr(3, 2, 1, 0), L01, L02P, 'QA-ACME-03 pass "none" s1 -')),
         k33row("33k-ii-false", False, "false"),
         k33row("33k-iii-zero", 0, "0"),
         k33row("33k-iv-null", None, "null"),
         row("33i-moved-out", fp, exp33(hb, [L01, L02F, L03], first_exit_0=True, same_as_33b=True),
             ("bj_or_ledger_read", {"rc": 1, "out": "no_build\n", "fields": {"first_exit_0": True, "same_as_33b": False}}),
             a=["a33i"]),
+    ]
+    # 33l-33r (round 4): the Predicate's field rules for a finding, a session or a note that holds whitespace. The helpers
+    # below build one row each: `spec` is what the row pins about line 4 (`facts33w` reads it from the bytes QO printed).
+    pl = k33("false_positive")[:-1]  # G1, PREP, PICK 01, PICK 02: the doc's prefix of 33l-33r
+    A33 = aud(h3, L01, L02P, L03)  # 33a's stdout: the bytes 33p compares with
+    hf, hq = hdr(3, 2, 1, 0), hdr(3, 2, 0, 1)
+
+    def sp(f3, f4=("exact", "s1"), f5=("exact", "-"), ans="pass", **kw):
+        return dict({"ans": ans, "f3": list(f3), "f4": list(f4), "f5": list(f5)}, **kw)
+
+    def wm(name, first, line4, spec):
+        """A mutant of a 33l-33r row: this stdout (the first line, lines 2-3, `line4`), read by the same `facts33w`."""
+        def mut(exp):
+            out = aud(first, L01, L02P, line4)
+            return (name, {"out": out, "fields": mf(exp, **facts33w(out.encode("utf-8"), spec, A33.encode("utf-8")))})
+        return mut
+
+    def w33(name, setup, first, spec, good4, *muts):
+        e = {"exit": 0, "first": first, "in_order": [L01, L02P], "unchanged": True,
+             "fields": dict(NOWRITE33, **{k: True for k in FACT33})}
+        if spec.get("same33a"):
+            e["stdout"] = A33
+            e["fields"]["same_as_33a"] = True
+        return row(name, setup, e, *[wm(n, fr or first, l4, spec) for n, fr, l4 in muts],
+                   good={"out": aud(first, L01, L02P, good4)}, a=["a33w", spec])
+
+    hl3 = lambda finding: pl + [["hl", "QA-ACME-03", "pass", "", finding]]
+    pv3 = lambda ans, note, session: pl + [["pickv", "QA-ACME-03", ans, note, session]]
+    pre = "QA-ACME-03 pass "
+    s_ws = sp(["field", []])
+    rows += [
+        w33("33l-i-two-spaces", hl3("  "), hf, s_ws, pre + "%20%20 s1 -",
+            ("ws-finding-printed-raw", None, pre + "   s1 -"), ("finding-stripped-for-print", None, L03),
+            ("count-moves", h3, L03), ("finding-printed-as-json", None, pre + '"  " s1 -')),
+        w33("33l-ii-tab", hl3("\t"), hf, s_ws, pre + "%09 s1 -",
+            ("ws-finding-printed-raw", None, pre + "\t s1 -"), ("finding-stripped-for-print", None, L03),
+            ("count-moves", h3, L03)),
+        w33("33m-i-inner-space", hl3("looks off"), hf, sp(["field", ["looks", "off"]]), pre + "looks%20off s1 -",
+            ("inner-space-finding-raw", None, pre + "looks off s1 -"), ("finding-replaced-by-mark", None, pre + "? s1 -"),
+            ("finding-printed-as-json", None, pre + '"looks off" s1 -')),
+        w33("33m-ii-trailing-space", hl3("false_positive "), hf, sp(["field", ["false_positive"]]), pre + "false_positive%20 s1 -",
+            ("finding-stripped-for-print", None, pre + "false_positive s1 -"),
+            ("inner-space-finding-raw", None, pre + "false_positive  s1 -"), ("finding-replaced-by-mark", None, pre + "? s1 -"),
+            ("finding-printed-as-json", None, pre + '"false_positive " s1 -')),
+        w33("33m-iii-array", hl3([1, 2]), hf, s_ws, pre + "[1,2] s1 -",
+            ("nonstring-finding-json-spaced", None, pre + "[1, 2] s1 -")),
+        w33("33n-i-lf", hl3("looks\noff"), hf, sp(["field", ["looks", "off"]]), pre + "looks%0Aoff s1 -",
+            ("linebreak-not-folded", None, pre + "looks\noff s1 -"), ("finding-replaced-by-mark", None, pre + "? s1 -")),
+        w33("33n-ii-cr", hl3("looks\roff"), hf, sp(["field", ["looks", "off"]]), pre + "looks%0Doff s1 -",
+            ("linebreak-not-folded", None, pre + "looks\roff s1 -"), ("finding-replaced-by-mark", None, pre + "? s1 -")),
+        w33("33n-iii-u2028", hl3("looks off"), hf, sp(["field", ["looks", "off"]]), pre + "looks%E2%80%A8off s1 -",
+            ("linebreak-not-folded", None, pre + "looks off s1 -"), ("finding-replaced-by-mark", None, pre + "? s1 -")),
+    ]
+    s_ses = sp(["exact", "-"], ["field", ["s1", "retry"]])
+    rows += [
+        w33("33o-i-inner-space", pv3("pass", None, "s1 retry"), h3, s_ses, pre + "- s1%20retry -",
+            ("session-printed-raw", None, pre + "- s1 retry -"), ("session-ws-printed-dash", None, pre + "- - -")),
+        w33("33o-ii-lf", pv3("pass", None, "s1\nretry"), h3, s_ses, pre + "- s1%0Aretry -",
+            ("session-printed-raw", None, pre + "- s1\nretry -"), ("session-ws-printed-dash", None, pre + "- - -")),
+        w33("33o-iii-u2028", pv3("pass", None, "s1 retry"), h3, s_ses, pre + "- s1%E2%80%A8retry -",
+            ("session-printed-raw", None, pre + "- s1 retry -"), ("session-ws-printed-dash", None, pre + "- - -")),
+        w33("33o-iv-two-spaces", pv3("pass", None, "  "), h3, sp(["exact", "-"], ["any"]), pre + "- - -",
+            ("session-printed-raw", None, pre + "-    -")),
+    ]
+    s_p = sp(["exact", "-"], ["exact", "s1"], ["exact", "-"], same33a=True)
+    rows += [
+        w33("33p-i-two-spaces", pv3("pass", "  ", "s1"), h3, s_p, L03,
+            ("blank-note-spaces-raw", None, pre + "- s1   ")),
+        w33("33p-ii-tab", pv3("pass", "\t", "s1"), h3, s_p, L03, ("blank-note-spaces-raw", None, pre + "- s1 \t")),
+        w33("33p-iii-lf", pv3("pass", "\n", "s1"), h3, s_p, L03, ("blank-note-spaces-raw", None, pre + "- s1  ")),
+    ]
+    s_q = sp(["exact", "false_positive"], ["exact", "s1"], ["words", ["wrong", "count"]], ans="fail")
+    fq = "QA-ACME-03 fail false_positive s1 "
+    rows += [
+        w33("33q-i-lf", pv3("fail", "wrong\ncount", "s1"), hq, s_q, fq + "wrong count",
+            ("finding-printed-as-json", None, 'QA-ACME-03 fail "false_positive" s1 wrong count'),
+            ("note-lf-not-folded", None, fq + "wrong\ncount"), ("note-cut-at-linebreak", None, fq + "wrong")),
+        w33("33q-ii-cr", pv3("fail", "wrong\rcount", "s1"), hq, s_q, fq + "wrong count",
+            ("finding-printed-as-json", None, 'QA-ACME-03 fail "false_positive" s1 wrong count'),
+            ("note-fold-lf-only", None, fq + "wrong\rcount"), ("note-cut-at-linebreak", None, fq + "wrong")),
+        w33("33q-iii-u2028", pv3("fail", "wrong count", "s1"), hq, s_q, fq + "wrong count",
+            ("finding-printed-as-json", None, 'QA-ACME-03 fail "false_positive" s1 wrong count'),
+            ("note-fold-lf-only", None, fq + "wrong count"), ("note-cut-at-linebreak", None, fq + "wrong")),
+        w33("33r-dash", hl3("-"), hf, s_ws, pre + "%2D s1 -", ("dash-finding-raw", None, L03)),
     ]
     return P.scen("C-STAGE-33", LANE,
                   ["false_positive_counted_as_fail", "false_positive_counted_in_both", "first_line_per_id",
@@ -1266,7 +1459,12 @@ def _c33():
                    "unanswered_lines_missing", "mt_created_by_audit", "no_mt_refused", "lines_in_mt_order",
                    "bad_line_printed_exit_0", "final_empty_piece_counted", "only_last_bad_line_named",
                    "non_object_json_accepted", "pass_with_finding_counted_twice", "pass_with_finding_counted_as_pass",
-                   "audit-counts-by-answer", "audit-prints-dash-for-nonstring-finding"], rows)
+                   "audit-counts-by-answer", "audit-prints-dash-for-nonstring-finding",
+                   "ws-finding-printed-raw", "finding-stripped-for-print", "count-moves", "inner-space-finding-raw",
+                   "finding-replaced-by-mark", "finding-printed-as-json", "nonstring-finding-json-spaced",
+                   "linebreak-not-folded", "dash-finding-raw", "session-printed-raw", "session-ws-printed-dash",
+                   "blank-note-spaces-raw", "note-fold-lf-only", "note-lf-not-folded", "note-cut-at-linebreak",
+                   "note-escaped-like-finding"], rows)
 
 
 SCEN["C-STAGE-33"] = _c33()
@@ -1373,7 +1571,7 @@ def _doc_para(n, label, text=None):
 # first principles. They hold at base (they never start QO or QC), so they read GREEN today.
 # ---------------------------------------------------------------------------------------------------------
 CLAIMS = (28, 29, 30, 31, 32, 33)
-DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijklyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghijk"}
+DOC_ROWS = {28: "abcdefghi", 29: "abcdefg", 30: "abcdefghijklyz", 31: "abcdefghijk", 32: "abcdef", 33: "abcdefghijklmnopqr"}
 # every "Mutants:" clause of a B_f paragraph in doc order: (a phrase the clause holds, the lane's mutants it maps to)
 DOC_MUTANTS = {
     28: [("first staging row taken as the latest", ["first_row_as_latest"]),
@@ -1467,7 +1665,12 @@ DOC_MUTANTS = {
          ("a pass line that carries a false_positive finding counted twice", ["pass_with_finding_counted_twice"]),
          ("a pass line that carries a false_positive finding counted as a pass", ["pass_with_finding_counted_as_pass"]),
          ("audit-counts-by-answer", ["audit-counts-by-answer"]),
-         ("audit-prints-dash-for-nonstring-finding", ["audit-prints-dash-for-nonstring-finding"])],
+         ("audit-prints-dash-for-nonstring-finding", ["audit-prints-dash-for-nonstring-finding"])]
+    + [(m, [m]) for m in ("ws-finding-printed-raw", "finding-stripped-for-print", "count-moves", "inner-space-finding-raw",
+                          "finding-replaced-by-mark", "finding-printed-as-json", "nonstring-finding-json-spaced",
+                          "linebreak-not-folded", "dash-finding-raw", "session-printed-raw", "session-ws-printed-dash",
+                          "blank-note-spaces-raw", "note-fold-lf-only", "note-lf-not-folded", "note-cut-at-linebreak",
+                          "note-escaped-like-finding")],
 }
 
 
@@ -2047,7 +2250,7 @@ def _mt_of(setup):
             st_mtedit(w, st[1])
         elif kind == "hl":
             w.mt = (w.mt or b"") + hl_bytes(w, *st[1:])
-        elif kind in ("p3", "pick"):
+        elif kind in ("p3", "pick", "pickv"):
             picks = [(cid, "pass", None, "s1") for cid in IDS] if kind == "p3" else [
                 (st[1], st[2], st[3] if len(st) > 3 else None, st[4] if len(st) > 4 else "s1")]
             for cid, answer, note, session in picks:
@@ -2108,6 +2311,37 @@ def _doc_audit(mt):
     return hdr(len(done), p, f, fp, n=len(got)), lines
 
 
+A33_BYTES = aud(hdr(3, 3, 0, 0), L01, L02P, L03).encode("utf-8")  # 33a's stdout
+
+
+def _doc_spec33(mt):
+    """The field rules claim 33's Predicate gives for line 4 of the audit, from the MT the setup built (its last line is
+    the check under test): the third field by the finding, the fourth by the session, the fifth by the note."""
+    d = json.loads((mt or b"").decode("utf-8").split("\n")[-2])
+    fnd, ses, note = d.get("finding", ""), d["session"], d["note"]
+    if fnd == "":
+        f3 = ["exact", "-"]
+    elif fnd == "false_positive":
+        f3 = ["exact", "false_positive"]
+    else:  # the owner's words, in order, as one clean field in an open spelling
+        f3 = ["field", fnd.split() if isinstance(fnd, str) and fnd != "-" else []]
+    if ses == "":
+        f4 = ["exact", "-"]
+    elif ses.strip() == "":
+        f4 = ["any"]
+    elif any(c.isspace() for c in ses):
+        f4 = ["field", ses.split()]
+    else:
+        f4 = ["exact", ses]
+    if note.strip() == "":
+        f5 = ["exact", "-"]
+    elif "\n" not in note and "\r" not in note and all(c.isprintable() for c in note) and note == note.strip():
+        f5 = ["exact", note]
+    else:
+        f5 = ["words", note.split()]
+    return {"ans": d["answer"], "f3": f3, "f4": f4, "f5": f5}
+
+
 def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_write_snapshot():
     """@claim C-STAGE-33
     the header template and the line template of the Predicate rebuild the lane's hdr and its line shape; every Check
@@ -2131,7 +2365,7 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
             "or a `pass` that carries any other finding: a string such as `\"none\"`, or a JSON `false`, `0` or `null`)") in pred, pred
     assert _cmd("QO", S + ["audit"]) in _doc_para(33, "Scope")
     rows = {r["name"]: r for r in SCEN[_claim(33)]["rows"]}
-    bul = {x: _doc_bullet(33, x) for x in "abcdefghijk"}
+    bul = {x: _doc_bullet(33, x) for x in "abcdefghijklmnopqr"}
     tk = {x: _ticks(b) for x, b in bul.items()}
     ra, rb, rc, rd, re_, rf = (_row(33, n) for n in ("33a-p3", "33b-fp", "33c-hand-line", "33d-one-pick", "33e-no-mt",
                                                       "33f-latest-line"))
@@ -2185,6 +2419,16 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
             assert "first" not in r["exp"] and "findings_exact" not in r["exp"], r["name"]  # the claim leaves the rest open
             continue
         first, lines = _doc_audit(mt)
+        if r["name"][:3] in ("33l", "33m", "33n", "33o", "33p", "33q", "33r"):  # field rules by the doc, no spelling
+            spec = r["act"][1]
+            want = _doc_spec33(mt)
+            is_p = r["name"][:3] == "33p"
+            assert r["act"][0] == "a33w" and spec == (dict(want, same33a=True) if is_p else want), (r["name"], spec, want)
+            assert r["exp"]["first"] == first and r["exp"]["in_order"] == lines[:2] and "findings_exact" not in r["exp"], r["name"]
+            assert all(r["exp"]["fields"][k] is True for k in FACT33), r["name"]
+            assert (r["exp"].get("stdout") == aud(hdr(3, 3, 0, 0), L01, L02P, L03)) == is_p, r["name"]  # 33a's bytes
+            assert (r["exp"]["fields"].get("same_as_33a") is True) == is_p, r["name"]
+            continue
         if r["name"] in ("33k-ii-false", "33k-iii-zero", "33k-iv-null"):  # line 4 by shape only: the spelling stays open
             assert r["exp"]["first"] == first and r["exp"]["in_order"] == lines[:2] and "findings_exact" not in r["exp"], r["name"]
             assert r["exp"]["fields"]["line4_ok"] is True and r["act"] == ["a33k"], (r["name"], r["act"])
@@ -2215,6 +2459,82 @@ def test_claim_33_rows_pin_the_docs_audit_header_lines_bad_lines_and_the_no_writ
                  "QA-ACME-03 fail false s1 -", "QA-ACME-02 pass false s1 -", "QA-ACME-03 pass false s1 - x", "QA-ACME-03 pass a b s1 -"):
         assert not line4_ok(aud(hdr(3, 2, 1, 0), L01, L02P, bad4)), bad4
     assert not line4_ok(aud(hdr(3, 2, 1, 0), L01, L02P)) and not line4_ok("")
+    for r in rows.values():  # every stored obs of 33l-33r carries the facts its own stdout gives
+        if r["name"][:3] in ("33l", "33m", "33n", "33o", "33p", "33q", "33r"):
+            spec = r["act"][1]
+            for o in [g["obs"] for g in r["good"]] + [b["obs"] for b in r["bad"] if not b["mutant"].startswith("auto:")]:  # the named ones
+                again = facts33w(o["out"].encode("utf-8"), spec, A33_BYTES if spec.get("same33a") else None)
+                assert {k: o["fields"][k] for k in again} == again, (r["name"], o["out"])
+    # 33l-33r: each bullet's setup words, its sub-case values (JSON text in the ticks) and its first line
+    stem = 'PICK(QA-ACME-01, pass), PICK(QA-ACME-02, pass), then '
+    for x in "lmnr":
+        assert bul[x].startswith("- 33%s %sHL(QA-ACME-03, pass, \"\", <finding>) " % (x, stem)), bul[x]
+    for x in "opq":
+        assert bul[x].startswith("- 33%s %sPICK(QA-ACME-03, %s) with " % (x, stem, "fail" if x == "q" else "pass")), bul[x]
+    assert "`--session <value>`" in bul["o"] and "`--note`" in bul["p"] and "`--note`" in bul["q"]
+
+    def vals(x):  # the sub-case values the bullet writes as JSON text (a tick that parses to a string or an array)
+        out = []
+        for t in tk[x]:
+            try:
+                v = json.loads(t)
+            except ValueError:
+                continue
+            if isinstance(v, (str, list)) and t.startswith(('"', "[")):
+                out.append(v)
+        return out
+
+    def held(name):
+        d = json.loads(_mt_of(_row(33, name)["setup"]).decode("utf-8").split("\n")[-2])
+        return d
+
+    for x, key, names in (("l", "finding", ("33l-i-two-spaces", "33l-ii-tab")),
+                          ("m", "finding", ("33m-i-inner-space", "33m-ii-trailing-space", "33m-iii-array")),
+                          ("n", "finding", ("33n-i-lf", "33n-ii-cr", "33n-iii-u2028")),
+                          ("o", "session", ("33o-i-inner-space", "33o-ii-lf", "33o-iii-u2028", "33o-iv-two-spaces")),
+                          ("p", "note", ("33p-i-two-spaces", "33p-ii-tab", "33p-iii-lf")),
+                          ("q", "note", ("33q-i-lf", "33q-ii-cr", "33q-iii-u2028")),
+                          ("r", "finding", ("33r-dash",))):
+        got = [held(n)[key] for n in names]
+        want = vals(x)
+        assert want[:len(got)] == got and all(type(a) is type(b) for a, b in zip(want, got)), (x, want, got)
+    for x, h in (("l", hdr(3, 2, 1, 0)), ("m", hdr(3, 2, 1, 0)), ("n", hdr(3, 2, 1, 0)), ("o", hdr(3, 3, 0, 0)),
+                 ("q", hdr(3, 2, 0, 1)), ("r", hdr(3, 2, 1, 0))):
+        assert "`%s`" % h in bul[x], (x, h)
+        assert all(r["exp"]["first"] == h for n, r in rows.items() if n[:3] == "33" + x), x
+    assert "`QA-ACME-03 pass - s1 -`" in bul["p"] and "equals 33a's byte for byte" in bul["p"]
+    assert "stdout exactly 4 lines" in bul["l"] and "exactly 4 pieces under `str.splitlines()`" in bul["n"]
+    assert "(`line.split(\" \", 4)`)" in bul["l"]
+    for x, n in (("l", 2), ("m", 3), ("n", 3), ("o", 4), ("p", 3), ("q", 3), ("r", 1)):
+        assert len([r for r in rows if r[:3] == "33" + x]) == n, x
+    # facts33w on literal stdouts: the good ones and the raw ones the claims name
+    sp0 = {"ans": "pass", "f3": ["field", []], "f4": ["exact", "s1"], "f5": ["exact", "-"]}
+    ok = lambda t, sp=sp0: facts33w(t.encode("utf-8"), sp)
+    good = aud(hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 pass %20%20 s1 -")
+    assert all(ok(good)[k] for k in FACT33), ok(good)
+    for raw in ("QA-ACME-03 pass    s1 -", "QA-ACME-03 pass \t s1 -", "QA-ACME-03 pass - s1 -", "QA-ACME-03 pass false_positive s1 -",
+                "QA-ACME-03 pass a\rb s1 -", "QA-ACME-03 pass a\u2028b s1 -", "QA-ACME-03 pass a\nb s1 -"):
+        t = aud(hdr(3, 2, 1, 0), L01, L02P, raw)
+        assert not all(ok(t)[k] for k in FACT33), raw
+    assert not ok(aud(hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 pass x\ry s1 -"))["four_pieces"]
+    assert not ok(aud(hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 pass x\u2028y s1 -"))["four_pieces"]
+    assert ok(aud(hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 pass x\ty s1 -"))["four_pieces"] is True  # a tab splits no line
+    assert not ok(aud(hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass x s1 -"))["counts_from_lines"]  # counts moved off the lines
+    assert not ok(aud(hdr(3, 2, 1, 0), L01, L02P, "QA-ACME-03 pass - s1 -"))["counts_from_lines"]
+    assert ok(good)["counts_from_lines"] and not ok(good.replace("fail=1", "fail=0"))["counts_from_lines"]
+    spq = {"ans": "fail", "f3": ["exact", "false_positive"], "f4": ["exact", "s1"], "f5": ["words", ["wrong", "count"]]}
+    fq = aud(hdr(3, 2, 0, 1), L01, L02P, "QA-ACME-03 fail false_positive s1 wrong%0Acount")
+    assert all(facts33w(fq.encode("utf-8"), spq)[k] for k in FACT33)
+    for raw in ("QA-ACME-03 fail false_positive s1 wrong", "QA-ACME-03 fail false_positive s1 wrong\rcount",
+                "QA-ACME-03 fail false_positive s1 wrong\ncount", "QA-ACME-03 fail \"false_positive\" s1 wrong count"):
+        assert not all(facts33w(aud(hdr(3, 2, 0, 1), L01, L02P, raw).encode("utf-8"), spq)[k] for k in FACT33), raw
+    spo = {"ans": "pass", "f3": ["exact", "-"], "f4": ["any"], "f5": ["exact", "-"]}
+    assert all(facts33w(aud(hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass - - -").encode("utf-8"), spo)[k] for k in FACT33)
+    assert not facts33w(aud(hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass -    -").encode("utf-8"), spo)["five_clean_fields"]
+    spp = {"ans": "pass", "f3": ["exact", "-"], "f4": ["exact", "s1"], "f5": ["exact", "-"], "same33a": True}
+    a33 = aud(hdr(3, 3, 0, 0), L01, L02P, L03).encode("utf-8")
+    assert facts33w(a33, spp, a33)["same_as_33a"] is True and facts33w(a33 + b" ", spp, a33)["same_as_33a"] is False
+    assert facts33w(aud(hdr(3, 3, 0, 0), L01, L02P, "QA-ACME-03 pass - s1 ").encode("utf-8"), spp, a33)["fifth_field_ok"] is False
     # 33g: the five edits, each with its `bad_line` lines, from the doc's own words
     parts = re.split(r"; (?=\((?:ii|iii|iv|v)\) )", bul["g"])
     assert len(parts) == 5 and parts[0].startswith("- 33g P3, then (i) ") and all("exit 1" in x for x in parts), parts
@@ -2524,9 +2844,9 @@ def test_claim_30_rows_pin_the_docs_corpus_argv_exit_2_no_write_the_positive_con
         assert r["exp"].get("unchanged") is True and r["act"] in (["qox"] + S + ["prepare"], ["p28h"]), (r["name"], r["act"])
     assert _row(29, "29a")["exp"].get("unchanged") is True and _row(29, "29a")["act"] == ["p29", "a"]
     for r in SCEN[_claim(33)]["rows"]:
-        assert r["exp"].get("unchanged") is True and r["act"] in (["qox"] + S + ["audit"], ["a33i"], ["a33k"]), (r["name"], r["act"])
+        assert r["exp"].get("unchanged") is True and (r["act"] in (["qox"] + S + ["audit"], ["a33i"], ["a33k"]) or r["act"][0] == "a33w"), (r["name"], r["act"])
     assert 'S + ["prepare"]' in inspect.getsource(act_p28h) and 'S + ["prepare"]' in inspect.getsource(act_p29)
-    assert 'S + ["audit"]' in inspect.getsource(act_a33i) and 'S + ["audit"]' in inspect.getsource(act_a33k)
+    assert 'S + ["audit"]' in inspect.getsource(act_a33i) and 'S + ["audit"]' in inspect.getsource(act_a33k) and 'S + ["audit"]' in inspect.getsource(act_a33w)
     z_now = {"mt_sha_unchanged": True, "mt_mtime_unchanged": True, "ledger_ops_unchanged": True}
     zp, za = rows["30z-prepare"], rows["30z-audit"]
     assert zp["act"] == ["qox"] + S + ["prepare"] and zp["setup"] == g1p + [["pick", "QA-ACME-01", "pass"]], zp

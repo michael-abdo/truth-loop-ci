@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "staging-qa",
   "claims_path": "plugins/truth-loop/docs/specs/staging-qa-claims.md",
-  "claims_commit_sha": "3c345c3ef48200f36edc023f04607911aa0ed7e9",
+  "claims_commit_sha": "646e2712ab4aab14d810ef8c11c6c1deeb8b6019",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_qa_check_build.py plugins/truth-loop/skills/pipeline/scripts/test_qa_adapters.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_lint.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring1.py plugins/truth-loop/skills/pipeline/scripts/test_qa_check_ring2_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py plugins/truth-loop/skills/pipeline/scripts/test_qa_dashboard_chips_lane.py",
   "test_files": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_owner_lane.py",
-      "sha256": "76a9daa31b48b6b75220a76efd37e8deb0323a998aff7d53017504cec0c01b83"
+      "sha256": "0ed348f3af14cb022350ea2e476b8ac91fb4416e6ab44b0827114b5aec4150ed"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow.py",
@@ -2842,11 +2842,11 @@
     "equivalents_judge": "opus",
     "kill_rows": "sonnet"
   },
-  "tests_worktree_head": "3c345c3ef48200f36edc023f04607911aa0ed7e9",
+  "tests_worktree_head": "646e2712ab4aab14d810ef8c11c6c1deeb8b6019",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/staging-qa-claims-map.json",
-    "sha256": "3a9bce745be6b00ac603483d62f5ab10d1eada577c3055431d2d3059bef45433",
-    "map_hash": "1052da85fc13e04036f84ea036868a47bedd71f55d6c17b912e6af2d67520276",
+    "sha256": "39a49e0babc65f85853a57682ad4c1c34d121e232190fe9261d2491e08c6ba35",
+    "map_hash": "353ce8764c6e5c4cb9baab409f205532dbf64f5aaf2361a8a9cd3e8f39709c96",
     "counts": {
       "claims": 48,
       "claims_with_tests": 48,
@@ -3040,7 +3040,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-33.qa-owner.json",
-        "sha256": "f5fda246a09fa262bcc678d911ddd25f681e30f7605dd9ef31dd4a5967703b67"
+        "sha256": "2cc08a7fb77b9cd69c6fea4635ea4d1fab4dc518e0ed50af6aa85f130953f882"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-STAGE-34.qa-ring2.json",

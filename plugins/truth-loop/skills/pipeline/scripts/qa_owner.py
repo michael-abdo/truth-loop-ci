@@ -236,15 +236,29 @@ def cmd_audit(ctx):
     p = fl = fp = a = 0
     rows = []
 
+    def esc(t):
+        """One field: every whitespace character (a line break, a tab, U+2028 too) as its percent-escaped UTF-8 bytes."""
+        return "".join("".join("%%%02X" % b for b in c.encode("utf-8")) if c.isspace() else c for c in t)
+
     def dash(v):
-        return v if isinstance(v, str) and v != "" else "-"
+        return esc(v) if isinstance(v, str) and v != "" else "-"
 
     def shown(ln):
-        """The finding as line 4 prints it: a string as it stands, a missing key or "" as `-`, any other value as JSON."""
+        """The finding as line 4 prints it, as one field: a missing key or "" as `-`, a string with whitespace escaped
+        (a lone `-` as `%2D`, so it never reads as no finding), any other value as compact JSON."""
         if "finding" not in ln or ln["finding"] == "":
             return "-"
         v = ln["finding"]
-        return v if isinstance(v, str) else json.dumps(v)
+        if not isinstance(v, str):
+            return esc(json.dumps(v, separators=(",", ":")))
+        return "%2D" if v == "-" else esc(v)
+
+    def note_shown(v):
+        """The note on one line: a blank note as `-`, every line-break character folded to a space."""
+        t = str(v)
+        if t.strip() == "":
+            return "-"
+        return "".join(" " if len(("a" + c + "b").splitlines()) > 1 else c for c in t)
 
     for cid in cf.ids:
         ln = latest.get(cid)
@@ -259,7 +273,7 @@ def cmd_audit(ctx):
         else:
             fl += 1
         rows.append("%s %s %s %s %s" % (cid, ln["answer"], shown(ln), dash(ln.get("session")),
-                                        dash(str(ln.get("note", "")).replace("\n", " "))))
+                                        note_shown(ln.get("note", ""))))
     first = "audit checks=%d answered=%d pass=%d fail=%d false_positive=%d" % (len(cf.ids), a, p, fl, fp)
     return Q.emit([first] + rows + ["bad_line %d" % n for n in bad], 1 if bad else 0)
 
