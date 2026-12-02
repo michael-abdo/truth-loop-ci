@@ -22,6 +22,18 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0 # the tests read the claims' base commit, so the runner needs full history
+
+      # The tests pin the claims' base commit 5271499 (staging-qa claims 0.1). This repo holds a scrubbed
+      # copy whose commits carry new ids; 1d1aaf3 is the twin of 5271499 (same subject and date, and the
+      # same plugins/truth-loop tree 5defc71c, checked 2026-12-01). A runner-local tag gives the twin the
+      # pinned name. The tree check fails this step if the twin ever stops matching.
+      - name: Map the base ref
+        run: |
+          twin=1d1aaf338aa54ccd40d8b8d3302ebea005c3907b
+          test "$(git rev-parse "$twin:plugins/truth-loop")" = 5defc71c52dc524d1f8b7c7048047f94c5ccb8d0
+          git tag 5271499 "$twin"
+          git rev-parse --verify '5271499^{commit}'
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
