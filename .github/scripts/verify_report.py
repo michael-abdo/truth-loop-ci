@@ -494,6 +494,7 @@ def build_report(args):
                 part_lines.append(f"  part {s}: UNREADABLE junit (exit={code})")
                 continue
             p = f = e = k = bad = 0
+            vt_red = 0  # V-trace reds in this shard: counted on the vtrace line, but they still explain the shard's exit 1
             vt_here = False
             for classname, name, status, msg in cases:
                 if pooled and "test_vtrace_" in classname:
@@ -508,6 +509,7 @@ def build_report(args):
                         vt["skipped"] += 1
                     else:
                         vt["failed" if status == "fail" else "errors"] += 1
+                        vt_red += 1
                         if hits:
                             seen_red.append(display_id(classname, name))
                         else:
@@ -543,9 +545,9 @@ def build_report(args):
                 problems.append(f"noexit={s}")
             elif code not in OK_EXITS:
                 problems.append(f"exit{code}={s}" + (" (timeout)" if code == 124 else ""))
-            elif code == 1 and f + e == 0:
+            elif code == 1 and f + e + vt_red == 0:
                 problems.append(f"exit1-without-failures={s}")
-            elif code == 0 and f + e > 0:
+            elif code == 0 and f + e + vt_red > 0:
                 problems.append(f"exit0-with-failures={s}")
             if bad:
                 problems.append(f"unexpected={bad}@{s}")
