@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Helper for .github/workflows/verify-shards.yml. Standard library only, no network.
+
+Two commands:
+
+  split   print the test files of one "rest" shard, one path per line (relative to --root).
+          Every skills/**/test_*.py except the trail, vtrace and loop_glue files, balanced into
+          --n shards by the static count of test functions (biggest file to the lightest shard).
+          Same input gives the same output in every job.
+
+  report  read the junit and meta files the shard jobs uploaded and write report.txt in the
+          REPORT shape the fast-forward gate reads (a "## REPORT" line, the tip SHA, and one
+          "trail:|vtrace:|glue:|rest: PASS|FAIL ..." line each).
+
+Files in --results (merged from the shard artifacts):
+  <shard>.xml         pytest junit file        <shard>.meta      exit=N secs=N
+  <shard>.versions    key=value lines          claims-<name>.json / .exit / .skip
+A shard is "<group>" or "<group>-<number>"; all "rest-N" shards roll up into one "rest:" line.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+GROUPS = ("trail", "vtrace", "glue", "rest")
+FINDING_KEYS = (
+    "orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad",
+    "duplicate_ids", "malformed_ids", "source_drift", "malformed_pins",
+)
+MSG_MAX = 200
+# pytest exit 0 = all passed, 1 = some tests failed. Anything else (2 interrupted, 3 internal,
+# 4 usage or missing file, 5 nothing collected, 124 timeout) never counts as PASS.
+OK_EXITS = (0, 1)
+
+
+# ---------------------------------------------------------------- split
+
+def _group_of(rel):
+    base = os.path.basename(rel)
+    if base.startswith("test_trail_"):
+        return "trail"
+    if base.startswith("test_vtrace_"):
+        return "vtrace"
+    if base.startswith("test_loop_glue"):
+        return "glue"
+    return "rest"
+
+
+def rest_files(root):
+    out = []
+    skills = os.path.join(root, "skills")
+    for dirpath, dirnames, filenames in os.walk(skills):
+        dirnames.sort()
+        for fn in sorted(filenames):
+            if not (fn.startswith("test_") and fn.endswith(".py")):
+                continue
+            rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
+            if _group_of(rel) != "rest":
+                continue
+            try:
+                with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as f:
+                    n = len(re.findall(r"^\s*(?:async\s+)?def\s+test_", f.read(), flags=re.M))
+            except OSError:
+                n = 0
+            out.append((max(n, 1), rel))
+    return out
+
+
+def split_files(root, n, index):
+    if n < 1 or not 1 <= index <= n:
+        raise SystemExit("bad --n/--index")
+    items = sorted(rest_files(root), key=lambda t: (-t[0], t[1]))
+    loads = [0] * n
+    buckets = [[] for _ in range(n)]
+    for weight, rel in items:
+        i = min(range(n), key=lambda k: (loads[k], k))
+        loads[i] += weight
+        buckets[i].append(rel)
+    return sorted(buckets[index - 1])
+
+
+# ---------------------------------------------------------------- report
+
+def clean_line(text, limit=MSG_MAX):
+    text = "".join(ch if ch.isprintable() else " " for ch in (text or ""))
+    text = " ".join(text.split())
+    return text[:limit]
+
+
+def first_line(elem):
+    msg = elem.get("message") or ""
+    if not msg.strip():
+        msg = next((ln for ln in (elem.text or "").splitlines() if ln.strip()), "")
+    msg = next((ln for ln in msg.splitlines() if ln.strip()), "")
+    return clean_line(msg)
+
+
+def parse_kv(path):
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for ln in f:
+                if "=" in ln:
+                    k, v = ln.strip().split("=", 1)
+                    out[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return out
+
+
+def read_junit(path):
+    """Return a list of (classname, name, status, message). status: pass|fail|error|skip."""
+    root = ET.parse(path).getroot()
+    cases = []
+    for tc in root.iter("testcase"):
+        status, msg = "pass", ""
+        for child in tc:
+            if child.tag == "failure":
+                status, msg = "fail", first_line(child)
+                break
+            if child.tag == "error":
+                status, msg = "error", first_line(child)
+                break
+            if child.tag == "skipped":
+                status = "skip"
+        cases.append((tc.get("classname") or "", tc.get("name") or "", status, msg))
+    return cases
+
+
+def expected_key(node_id):
+    """Turn a pytest node id (path::Class::test[param]) into the (classname, name) junit uses."""
+    parts = node_id.strip().split("::")
+    path = parts[0]
+    if path.endswith(".py"):
+        path = path[:-3]
+    classname = path.replace("/", ".")
+    if len(parts) > 1:
+        classname += "".join("." + p for p in parts[1:-1])
+        return (classname, parts[-1])
+    return (classname, "")
+
+
+def load_expected(path):
+    keys = {}
+    with open(path, encoding="utf-8") as f:
+        for ln in f:
+            s = ln.strip()
+            if s and not s.startswith("#"):
+                keys[expected_key(s)] = s
+    return keys
+
+
+def display_id(classname, name):
+    return f"{classname}::{name}" if classname else name
+
+
+def shard_group(name):
+    m = re.fullmatch(r"([a-z]+)(?:-\d+)?", name)
+    return m.group(1) if m else name
+
+
+def build_report(args):
+    expected = load_expected(args.expected) if args.expected else {}
+    shards = [s for s in args.shards.split(",") if s]
+    by_group = {}
+    for s in shards:
+        by_group.setdefault(shard_group(s), []).append(s)
+
+    versions = []
+    for s in shards:
+        for k, v in parse_kv(os.path.join(args.results, s + ".versions")).items():
+            item = f"{k}={v}"
+            if item not in versions:
+                versions.append(item)
+
+    lines = []
+    failures = []          # (id, msg) outside expected
+    seen_red = []          # expected reds that failed
+    passed_instead = []    # expected reds that passed
+    seen_keys = set()
+    totals = dict(total=0, passed=0, failed=0, errors=0, skipped=0)
+    group_lines = {}
+    part_lines = []
+    all_ok = True
+
+    for group in [g for g in GROUPS if g in by_group] + [g for g in by_group if g not in GROUPS]:
+        agg = dict(passed=0, failed=0, errors=0, skipped=0, secs=0)
+        problems = []
+        for s in by_group[group]:
+            xml = os.path.join(args.results, s + ".xml")
+            meta = parse_kv(os.path.join(args.results, s + ".meta"))
+            try:
+                code = int(meta.get("exit", ""))
+            except ValueError:
+                code = None
+            try:
+                secs = int(meta.get("secs", "0"))
+            except ValueError:
+                secs = 0
+            agg["secs"] = max(agg["secs"], secs)
+            if not os.path.isfile(xml):
+                problems.append(f"missing={s}")
+                part_lines.append(f"  part {s}: MISSING junit (exit={code})")
+                continue
+            try:
+                cases = read_junit(xml)
+            except ET.ParseError:
+                problems.append(f"unreadable={s}")
+                part_lines.append(f"  part {s}: UNREADABLE junit (exit={code})")
+                continue
+            p = f = e = k = bad = 0
+            for classname, name, status, msg in cases:
+                key = (classname, name)
+                seen_keys.add(key)
+                is_exp = key in expected
+                if status == "pass":
+                    p += 1
+                    if is_exp:
+                        passed_instead.append(display_id(classname, name))
+                elif status == "skip":
+                    k += 1
+                else:
+                    if status == "fail":
+                        f += 1
+                    else:
+                        e += 1
+                    if is_exp:
+                        seen_red.append(display_id(classname, name))
+                    else:
+                        bad += 1
+                        failures.append((display_id(classname, name), msg))
+            agg["passed"] += p
+            agg["failed"] += f
+            agg["errors"] += e
+            agg["skipped"] += k
+            if code is None:
+                problems.append(f"noexit={s}")
+            elif code not in OK_EXITS:
+                problems.append(f"exit{code}={s}" + (" (timeout)" if code == 124 else ""))
+            elif code == 1 and f + e == 0:
+                problems.append(f"exit1-without-failures={s}")
+            elif code == 0 and f + e > 0:
+                problems.append(f"exit0-with-failures={s}")
+            if bad:
+                problems.append(f"unexpected={bad}@{s}")
+            part_lines.append(
+                f"  part {s}: passed={p} failed={f} errors={e} skipped={k} secs={secs} exit={code}"
+            )
+        ok = not problems
+        all_ok = all_ok and ok
+        for key in ("passed", "failed", "errors", "skipped"):
+            totals[key] += agg[key]
+        group_lines[group] = (
+            f"{group}: {'PASS' if ok else 'FAIL'} passed={agg['passed']} failed={agg['failed']} "
+            f"errors={agg['errors']} skipped={agg['skipped']} secs={agg['secs']}"
+            + (f" parts={len(by_group[group])}" if len(by_group[group]) > 1 else "")
+            + ("".join(" " + x for x in problems) if problems else "")
+        )
+    for g in GROUPS:  # the gate needs all four lines; a group nobody ran counts as FAIL
+        if g not in group_lines:
+            group_lines[g] = f"{g}: FAIL passed=0 failed=0 errors=0 skipped=0 secs=0 missing=group"
+            all_ok = False
+    totals["total"] = totals["passed"] + totals["failed"] + totals["errors"] + totals["skipped"]
+
+    never_ran = sorted(expected[k] for k in expected if k not in seen_keys)
+
+    lines.append("## REPORT")
+    lines.append(f"tip: {args.tip}")
+    lines.append(f"verdict: {'PASS' if all_ok else 'FAIL'}")
+    lines.append("versions: " + (" ".join(versions) if versions else "unknown"))
+    lines.append(
+        f"total: {totals['total']} tests (passed={totals['passed']} failed={totals['failed']} "
+        f"errors={totals['errors']} skipped={totals['skipped']})"
+    )
+    for g in [g for g in GROUPS if g in group_lines] + [g for g in group_lines if g not in GROUPS]:
+        lines.append(group_lines[g])
+    lines.extend(part_lines)
+    lines.append("")
+    lines.append(f"FAILURES outside expected ({len(failures)}):")
+    lines.extend(f"- {i} · {m}" for i, m in sorted(failures)) if failures else lines.append("- none")
+    lines.append("")
+    lines.append("EXPECTED:")
+    if not expected:
+        lines.append("- no expected list given")
+    else:
+        lines.extend(f"- red seen: {i}" for i in sorted(seen_red))
+        lines.extend(f"- PASSED INSTEAD of red: {i}" for i in sorted(passed_instead))
+        lines.extend(f"- not run (no junit entry): {i}" for i in never_ran)
+        if not (seen_red or passed_instead or never_ran):
+            lines.append("- none matched")
+    lines.append("")
+    lines.append("CLAIMS (informational; counts per finding key):")
+    for name in args.claims.split(",") if args.claims else []:
+        base = os.path.join(args.results, f"claims-{name}")
+        if os.path.isfile(base + ".skip"):
+            lines.append(f"claims-{name}: SKIPPED (claims file not in this checkout)")
+            continue
+        code = parse_kv(base + ".exit").get("exit", "?")
+        try:
+            with open(base + ".json", encoding="utf-8") as f:
+                findings = json.load(f).get("findings", {})
+            counts = " ".join(f"{k}={len(findings.get(k) or [])}" for k in FINDING_KEYS)
+            state = "OK" if code == "0" else "FINDINGS"
+            lines.append(f"claims-{name}: {state} exit={code} {counts}")
+        except (OSError, ValueError, AttributeError):
+            lines.append(f"claims-{name}: NO RESULT exit={code}")
+    lines.append("")
+    lines.append(
+        "note: secs = wall time of the slowest part; the shards ran in parallel. "
+        "PASS = 0 failed and 0 errors outside EXPECTED, a pytest exit of 0 or 1, and a junit file."
+    )
+    return "\n".join(lines) + "\n", all_ok
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sp = sub.add_parser("split")
+    sp.add_argument("--root", required=True, help="plugins/truth-loop directory")
+    sp.add_argument("--n", type=int, required=True)
+    sp.add_argument("--index", type=int, required=True, help="1-based")
+    rp = sub.add_parser("report")
+    rp.add_argument("--results", required=True)
+    rp.add_argument("--tip", required=True)
+    rp.add_argument("--shards", required=True, help="comma list, e.g. trail,vtrace,glue,rest-1,rest-2")
+    rp.add_argument("--expected", help="file of expected-red node ids")
+    rp.add_argument("--claims", default="trail,vtrace", help="comma list of claims check names")
+    rp.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+
+    if args.cmd == "split":
+        print("\n".join(split_files(args.root, args.n, args.index)))
+        return 0
+    if not re.fullmatch(r"[0-9a-f]{40}", args.tip):
+        print("bad tip: need a full 40-char lowercase SHA", file=sys.stderr)
+        return 2
+    if args.expected and not os.path.isfile(args.expected):
+        print("expected file not found", file=sys.stderr)
+        return 2
+    text, ok = build_report(args)
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write(text)
+    sys.stdout.write(text)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

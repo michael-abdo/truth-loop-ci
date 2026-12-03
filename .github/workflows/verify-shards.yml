@@ -1,0 +1,298 @@
+# Proves ONE pinned commit of the truth-loop plugin on GitHub-hosted runners, in shards, and writes a
+# "## REPORT" that the fast-forward gate (ff_gate.py) reads. Replaces the paid Claude cloud verify run.
+# Manual only: nothing runs until someone starts it with "Run workflow". Read-only: no push, no tags pushed.
+#
+# Shards: trail, vtrace, glue, and "rest" split into 6 jobs (rest-1..rest-6). The suite holds ~2,860 tests
+# (rest ~2,440). The staging-qa run did 1,411 tests in 371 s on 3 shards (~470 tests each), so 6 rest jobs of
+# ~410 tests should end near 330 s, well under the 540 s per-shard timeout. Split by the static count of test
+# functions per file (verify_report.py split); raise REST_SHARDS (and the matrix) if a shard nears its timeout.
+name: verify-shards
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch to check out and prove"
+        required: true
+        type: string
+      tip:
+        description: "Full 40-char SHA the checked-out HEAD must equal"
+        required: true
+        type: string
+      expected:
+        description: "Optional repo path to a file of expected-red pytest node ids, one per line"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-shards-${{ inputs.tip }}
+  cancel-in-progress: false
+
+env:
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+  REST_SHARDS: "6"
+
+jobs:
+  shard:
+    name: shard ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: trail }
+          - { name: vtrace }
+          - { name: glue }
+          - { name: rest-1 }
+          - { name: rest-2 }
+          - { name: rest-3 }
+          - { name: rest-4 }
+          - { name: rest-5 }
+          - { name: rest-6 }
+    steps:
+      # Helper scripts come from the commit this workflow runs on, not from the commit under test.
+      - name: Check out the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: tool
+          persist-credentials: false
+
+      - name: Check out the commit under test
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.ref }}
+          path: src
+          persist-credentials: false
+          fetch-depth: 0 # the tests read the claims' base commits, so the runner needs full history
+
+      - name: Check the tip
+        working-directory: src
+        env:
+          TIP: ${{ inputs.tip }}
+        run: |
+          printf '%s' "$TIP" | grep -Eq '^[0-9a-f]{40}$' || { echo "tip must be a full 40-char lowercase SHA"; exit 1; }
+          head=$(git rev-parse HEAD)
+          test "$head" = "$TIP" || { echo "TIP MISMATCH: checked-out HEAD is $head, wanted $TIP"; exit 1; }
+
+      # The tests pin four old base commits. This repo holds a scrubbed copy whose commits carry new ids;
+      # each twin below has the same plugins/truth-loop tree as the old commit. A runner-local tag gives
+      # the twin the pinned name. A tree that stops matching fails the job. Tags stay on the runner.
+      - name: Map the base refs
+        working-directory: src
+        run: |
+          for pair in 5271499:1d1aaf338aa54ccd40d8b8d3302ebea005c3907b:5defc71c52dc524d1f8b7c7048047f94c5ccb8d0 2606be8:230d3aa3c2e6f2159875ac4a057c5b240d8f93d8:a5d270c827d5c0fba2f8040a9f4e04901a61d2db a142b02:404f6de5a03c7a90875b518bdaf25161463d8acf:afb213a0cac078366169c7606b6ca4a466b7a922 b1de320:f01305cdb2fec203768d07896cb7dd558c5de82b:2c1fa480c3bcd52571105a77bab35d3375e4e335; do
+            name=${pair%%:*}; rest=${pair#*:}; twin=${rest%%:*}; tree=${rest#*:}
+            test "$(git rev-parse "$twin:plugins/truth-loop")" = "$tree" || { echo "TWIN MISMATCH $name"; exit 1; }
+            git tag "$name" "$twin"
+          done
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14" # the reference run used 3.14.7
+
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "25.2.1"
+
+      - name: Install test tools
+        run: |
+          python -m pip install --disable-pip-version-check \
+            pytest==7.4.3 \
+            pytest-xdist==3.8.0 \
+            execnet==2.1.2 \
+            pluggy==1.6.0 \
+            iniconfig==2.3.0 \
+            packaging==26.0
+
+      - name: Run the shard
+        working-directory: src/plugins/truth-loop
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          set +e
+          shopt -s nullglob
+          out="$GITHUB_WORKSPACE/out"
+          mkdir -p "$out"
+          {
+            echo "python=$(python3 --version 2>&1 | cut -d' ' -f2)"
+            echo "node=$(node --version 2>&1)"
+            echo "pytest=$(python3 -m pytest --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n1)"
+          } > "$out/$NAME.versions"
+          files=()
+          case "$NAME" in
+            trail)  files=(skills/pipeline/scripts/test_trail_*.py) ;;
+            vtrace) files=(skills/pipeline/scripts/test_vtrace_*.py) ;;
+            glue)   mapfile -t files < <(find skills -name 'test_loop_glue*.py' | sort) ;;
+            rest-*) mapfile -t files < <(python3 "$GITHUB_WORKSPACE/tool/.github/scripts/verify_report.py" split --root . --n "$REST_SHARDS" --index "${NAME#rest-}") ;;
+          esac
+          echo "shard $NAME: ${#files[@]} test files"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "no test files matched for $NAME"
+            printf 'exit=4\nsecs=0\n' > "$out/$NAME.meta"
+            exit 0
+          fi
+          start=$(date +%s)
+          timeout 540 python3 -m pytest -q -p xdist.plugin -n auto --junitxml="$out/$NAME.xml" "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          code=${PIPESTATUS[0]}
+          secs=$(( $(date +%s) - start ))
+          printf 'exit=%s\nsecs=%s\n' "$code" "$secs" > "$out/$NAME.meta"
+          echo "shard $NAME: pytest exit $code in $secs s (the report job decides pass or fail)"
+          exit 0
+
+      - name: Upload the shard files
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-in-shard-${{ matrix.name }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  claims:
+    name: claims checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the commit under test
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.ref }}
+          path: src
+          persist-credentials: false
+
+      - name: Check the tip
+        working-directory: src
+        env:
+          TIP: ${{ inputs.tip }}
+        run: |
+          printf '%s' "$TIP" | grep -Eq '^[0-9a-f]{40}$' || { echo "tip must be a full 40-char lowercase SHA"; exit 1; }
+          head=$(git rev-parse HEAD)
+          test "$head" = "$TIP" || { echo "TIP MISMATCH: checked-out HEAD is $head, wanted $TIP"; exit 1; }
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14"
+
+      # The checks read only the test files' claim ids, so they copy the trail and V-trace tests apart.
+      # The checker prints its JSON to stdout and exits 1 on any finding; the report job counts per finding key.
+      - name: Run both claims checks
+        working-directory: src/plugins/truth-loop
+        run: |
+          set +e
+          shopt -s nullglob
+          out="$GITHUB_WORKSPACE/out"
+          mkdir -p "$out"
+          check() {
+            name=$1; claims=$2; pattern=$3; fixtures=$4
+            if [ ! -f "$claims" ]; then
+              echo "claims file $claims not in this checkout"
+              : > "$out/claims-$name.skip"
+              return
+            fi
+            mkdir -p "/tmp/$name-tests"
+            cp skills/pipeline/scripts/$pattern "/tmp/$name-tests/"
+            python3 skills/truth-telling/scripts/claims_check.py --claims "$claims" --tests "/tmp/$name-tests" --fixtures "$fixtures" > "$out/claims-$name.json"
+            printf 'exit=%s\n' "$?" > "$out/claims-$name.exit"
+          }
+          check trail docs/specs/trail-claims.md 'test_trail_*.py' fixtures/known-bad-trail
+          check vtrace docs/specs/v-trace-claims.md 'test_vtrace_*.py' fixtures/known-bad-vtrace
+          exit 0
+
+      - name: Upload the claims files
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-in-claims
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  report:
+    name: report
+    needs: [shard, claims]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: tool
+          persist-credentials: false
+
+      - name: Check out the commit under test
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.ref }}
+          path: src
+          persist-credentials: false
+
+      - name: Check the tip
+        working-directory: src
+        env:
+          TIP: ${{ inputs.tip }}
+        run: |
+          printf '%s' "$TIP" | grep -Eq '^[0-9a-f]{40}$' || { echo "tip must be a full 40-char lowercase SHA"; exit 1; }
+          head=$(git rev-parse HEAD)
+          test "$head" = "$TIP" || { echo "TIP MISMATCH: checked-out HEAD is $head, wanted $TIP"; exit 1; }
+
+      - name: Download the shard files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: verify-in-*
+          path: results
+          merge-multiple: true
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14"
+
+      - name: Write the report
+        env:
+          TIP: ${{ inputs.tip }}
+          EXPECTED: ${{ inputs.expected }}
+        run: |
+          set +e
+          args=()
+          if [ -n "$EXPECTED" ]; then
+            case "$EXPECTED" in
+              /*|*..*) echo "expected must be a repo path without .."; exit 2 ;;
+            esac
+            args=(--expected "src/$EXPECTED")
+          fi
+          mkdir -p report
+          python3 tool/.github/scripts/verify_report.py report \
+            --results results \
+            --tip "$TIP" \
+            --shards trail,vtrace,glue,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6 \
+            --claims trail,vtrace \
+            "${args[@]}" \
+            --out report/report.txt
+          code=$?
+          if [ -f report/report.txt ]; then
+            { echo '```'; cat report/report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "$code" > "$RUNNER_TEMP/report.exit"
+
+      - name: Upload report.txt
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-report
+          path: report/report.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail when any shard failed
+        run: |
+          code=$(cat "$RUNNER_TEMP/report.exit" 2>/dev/null || echo 2)
+          exit "$code"
