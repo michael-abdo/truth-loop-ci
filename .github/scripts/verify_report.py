@@ -3,9 +3,11 @@
 
 Two commands:
 
-  split   print the test files of one "rest" shard, one path per line (relative to --root).
-          Every skills/**/test_*.py except the trail, vtrace and loop_glue files, balanced into
-          --n shards by the static count of test functions (biggest file to the lightest shard).
+  split   print the test files of one shard, one path per line (relative to --root).
+          --group rest (default): every skills/**/test_*.py except the trail, vtrace and loop_glue files.
+          --group trail: the test_trail_*.py files.
+          Balanced into --n shards, biggest file to the lightest shard. Weight = the static count of test
+          functions, or with --durations FILE the measured seconds (unknown files get the median).
           Same input gives the same output in every job.
 
   report  read the junit and meta files the shard jobs uploaded and write report.txt in the
@@ -48,7 +50,8 @@ def _group_of(rel):
     return "rest"
 
 
-def rest_files(root):
+def group_files(root, group="rest"):
+    """(static test count, path relative to root) for every skills/**/test_*.py of one group."""
     out = []
     skills = os.path.join(root, "skills")
     for dirpath, dirnames, filenames in os.walk(skills):
@@ -57,7 +60,7 @@ def rest_files(root):
             if not (fn.startswith("test_") and fn.endswith(".py")):
                 continue
             rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
-            if _group_of(rel) != "rest":
+            if _group_of(rel) != group:
                 continue
             try:
                 with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as f:
@@ -68,17 +71,50 @@ def rest_files(root):
     return out
 
 
-def split_files(root, n, index):
-    if n < 1 or not 1 <= index <= n:
-        raise SystemExit("bad --n/--index")
-    items = sorted(rest_files(root), key=lambda t: (-t[0], t[1]))
-    loads = [0] * n
+def rest_files(root):
+    return group_files(root, "rest")
+
+
+def load_durations(path):
+    """{rel path: seconds} from a durations file ({"files": {path: {"secs": N, ...}}})."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return {rel: float(v["secs"]) for rel, v in data.get("files", {}).items()}
+
+
+def pack(items, n):
+    """Greedy longest-first: items = [(weight, rel)]; returns n sorted lists of rel.
+    Deterministic: ties break on path, then on the lowest shard index."""
+    loads = [0.0] * n
     buckets = [[] for _ in range(n)]
-    for weight, rel in items:
+    for weight, rel in sorted(items, key=lambda t: (-t[0], t[1])):
         i = min(range(n), key=lambda k: (loads[k], k))
         loads[i] += weight
         buckets[i].append(rel)
-    return sorted(buckets[index - 1])
+    return [sorted(b) for b in buckets], loads
+
+
+def timed_items(root, group, durations):
+    """Weight each file of the group by measured seconds; a file with no entry gets the median."""
+    files = [rel for _, rel in group_files(root, group)]
+    known = sorted(durations[r] for r in files if r in durations)
+    if known:
+        mid = len(known) // 2
+        median = known[mid] if len(known) % 2 else (known[mid - 1] + known[mid]) / 2
+    else:
+        median = 1.0
+    return [(durations.get(r, median), r) for r in files]
+
+
+def split_files(root, n, index, group="rest", durations=None):
+    if n < 1 or not 1 <= index <= n:
+        raise SystemExit("bad --n/--index")
+    if durations is None:
+        items = group_files(root, group)  # static test count, as before
+    else:
+        items = timed_items(root, group, durations)
+    buckets, _ = pack(items, n)
+    return buckets[index - 1]
 
 
 # ---------------------------------------------------------------- report
@@ -338,6 +374,8 @@ def main(argv=None):
     sp.add_argument("--root", required=True, help="plugins/truth-loop directory")
     sp.add_argument("--n", type=int, required=True)
     sp.add_argument("--index", type=int, required=True, help="1-based")
+    sp.add_argument("--group", choices=("rest", "trail"), default="rest", help="which test files to split")
+    sp.add_argument("--durations", help="JSON of measured seconds per file; pack by seconds instead of test count")
     rp = sub.add_parser("report")
     rp.add_argument("--results", required=True)
     rp.add_argument("--tip", required=True)
@@ -348,7 +386,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.cmd == "split":
-        print("\n".join(split_files(args.root, args.n, args.index)))
+        durations = load_durations(args.durations) if args.durations else None
+        print("\n".join(split_files(args.root, args.n, args.index, args.group, durations)))
         return 0
     if not re.fullmatch(r"[0-9a-f]{40}", args.tip):
         print("bad tip: need a full 40-char lowercase SHA", file=sys.stderr)

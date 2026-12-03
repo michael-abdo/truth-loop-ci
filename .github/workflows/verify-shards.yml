@@ -2,14 +2,19 @@
 # "## REPORT" that the fast-forward gate (ff_gate.py) reads. Replaces the paid Claude cloud verify run.
 # Manual only: nothing runs until someone starts it with "Run workflow". Read-only: no push, no tags pushed.
 #
-# Shards: trail split into 2 jobs (trail-1, trail-2, alternate files), vtrace, glue, and "rest" split into 10
-# jobs (rest-1..rest-10). Run 47174207459 (12-03, 6 rest jobs, one trail job) collected 6,188 tests from only 4
+# Shards: trail split into 5 jobs (trail-1..trail-5), vtrace, glue, and "rest" split into 15 jobs (rest-1..rest-15).
+# Trail and rest files are packed by MEASURED seconds (.github/test-durations.json, from run 47177214258), longest
+# file first into the lightest shard: the industry norm is to split by durations, not by count (pytest-split,
+# https://github.com/posthog/pytest-split ; Depot, https://depot.dev/docs/ci/how-to-guides/split-tests.md).
+# Run 47177214258 (count split, 14 shards) ran 80 s to 541 s per shard; the target is every shard under 300 s.
+# Predicted wall = summed seconds / 1.9 (the measured xdist worker ratio). Refresh the durations file from a
+# run's junit files when the tests change; entries marked "estimated" came from shards that were killed.
+# History: Run 47174207459 (12-03, 6 rest jobs, one trail job) collected 6,188 tests from only 4
 # of 9 shards: parametrized cases make far more tests than the static function count, and 5 shards (trail,
 # rest-1, -3, -4, -6) hit the 540 s timeout with no results. So: more shards; SIGINT on timeout so pytest still
 # writes the junit file for the tests that finished; a 300 s per-test limit (pytest-timeout) names a hung test;
 # git auto-maintenance off, since a background maintenance.lock made one repo-snapshot test fail (12w).
-# Split by the static count of test functions per file (verify_report.py split); raise REST_SHARDS (and the
-# matrix) if a shard nears its timeout.
+# Raise REST_SHARDS or TRAIL_SHARDS (and the matrix and the report job's --shards list) if a shard nears its timeout.
 # Outside tools (open questions 11 and 13 signed 12-03): the V-trace tests call the board tool (TRUTH_LOOP_BOARD,
 # file board mode) and the page generator (TRUTH_LOOP_PAGE_GEN, --page mode). Both are one file kept on this
 # branch at .github/tools/board_sync.py: a copy of the reviewed local build with its one local repo path line
@@ -42,8 +47,8 @@ concurrency:
 
 env:
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-  REST_SHARDS: "10"
-  TRAIL_SHARDS: "2"
+  REST_SHARDS: "15"
+  TRAIL_SHARDS: "5"
 
 jobs:
   shard:
@@ -56,6 +61,9 @@ jobs:
         include:
           - { name: trail-1 }
           - { name: trail-2 }
+          - { name: trail-3 }
+          - { name: trail-4 }
+          - { name: trail-5 }
           - { name: vtrace }
           - { name: glue }
           - { name: rest-1 }
@@ -68,6 +76,11 @@ jobs:
           - { name: rest-8 }
           - { name: rest-9 }
           - { name: rest-10 }
+          - { name: rest-11 }
+          - { name: rest-12 }
+          - { name: rest-13 }
+          - { name: rest-14 }
+          - { name: rest-15 }
     steps:
       # Helper scripts come from the commit this workflow runs on, not from the commit under test.
       - name: Check out the tools
@@ -144,10 +157,10 @@ jobs:
           } > "$out/$NAME.versions"
           files=()
           case "$NAME" in
-            trail-*) mapfile -t files < <(printf '%s\n' skills/pipeline/scripts/test_trail_*.py | sort | awk -v n="$TRAIL_SHARDS" -v i="${NAME#trail-}" 'NR % n == i % n') ;;
+            trail-*) mapfile -t files < <(python3 "$GITHUB_WORKSPACE/tool/.github/scripts/verify_report.py" split --root . --group trail --durations "$GITHUB_WORKSPACE/tool/.github/test-durations.json" --n "$TRAIL_SHARDS" --index "${NAME#trail-}") ;;
             vtrace) files=(skills/pipeline/scripts/test_vtrace_*.py) ;;
             glue)   mapfile -t files < <(find skills -name 'test_loop_glue*.py' | sort) ;;
-            rest-*) mapfile -t files < <(python3 "$GITHUB_WORKSPACE/tool/.github/scripts/verify_report.py" split --root . --n "$REST_SHARDS" --index "${NAME#rest-}") ;;
+            rest-*) mapfile -t files < <(python3 "$GITHUB_WORKSPACE/tool/.github/scripts/verify_report.py" split --root . --group rest --durations "$GITHUB_WORKSPACE/tool/.github/test-durations.json" --n "$REST_SHARDS" --index "${NAME#rest-}") ;;
           esac
           echo "shard $NAME: ${#files[@]} test files"
           if [ "${#files[@]}" -eq 0 ]; then
@@ -159,8 +172,15 @@ jobs:
           sudo git config --system maintenance.auto false
           sudo git config --system gc.auto 0
           start=$(date +%s)
-          # SIGINT (not TERM) at 540 s: pytest stops, still writes the junit file; KILL 30 s later if it hangs.
-          timeout -s INT -k 30 540 python3 -m pytest -q -p xdist.plugin -p pytest_timeout --timeout=300 -n auto --junitxml="$out/$NAME.xml" "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          # SIGINT (not TERM) at 540 s: pytest stops, still writes the junit file; KILL 90 s later if it hangs.
+          # Run 47177214258: 3 shards ended exit 137 with no junit file. Fixes, from the coreutils timeout docs
+          # (https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html) and its source:
+          # without --foreground, timeout sends the signal to its whole process group (kill(0, sig)), so SIGINT
+          # also hit tee and every xdist worker, and the KILL at the end of -k reaches the group too (137).
+          # --foreground signals pytest only, so the xdist controller stops its own workers and writes the
+          # junit file; tee -i ignores the interrupt, so the log pipe stays open until pytest ends; -k 90 gives
+          # the shutdown time. Likely cause, not proven (no log kept; secs=541 is earlier than -k 30 would give).
+          timeout --foreground -s INT -k 90 540 python3 -m pytest -q -p xdist.plugin -p pytest_timeout --timeout=300 -n auto --junitxml="$out/$NAME.xml" "${files[@]}" 2>&1 | tee -i "$RUNNER_TEMP/pytest.log"
           code=${PIPESTATUS[0]}
           secs=$(( $(date +%s) - start ))
           printf 'exit=%s\nsecs=%s\n' "$code" "$secs" > "$out/$NAME.meta"
@@ -294,7 +314,7 @@ jobs:
           python3 tool/.github/scripts/verify_report.py report \
             --results results \
             --tip "$TIP" \
-            --shards trail-1,trail-2,vtrace,glue,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10 \
+            --shards trail-1,trail-2,trail-3,trail-4,trail-5,vtrace,glue,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10,rest-11,rest-12,rest-13,rest-14,rest-15 \
             --claims trail,vtrace \
             "${args[@]}" \
             --out report/report.txt

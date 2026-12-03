@@ -1,0 +1,362 @@
+{
+ "about": "Seconds of pytest time per test file (sum of junit testcase times), from verify-shards run 47177214258. Paths are relative to plugins/truth-loop. estimated=true: the file sat in a shard killed at the 540 s limit (no junit), so its number is a pessimistic share of 1140 s per killed shard, or 1 s for a file with no tests. Refresh from the next run's junit files.",
+ "worker_ratio": 1.9,
+ "worker_ratio_note": "wall seconds of a shard ~ summed junit seconds / 1.9 (2 xdist workers on ubuntu-latest); measured on 11 shards: 1.54-1.97, median 1.92",
+ "files": {
+  "skills/design-docs/scripts/test_dds_cli.py": {
+   "secs": 38.1
+  },
+  "skills/design-docs/scripts/test_dds_config.py": {
+   "secs": 70.7
+  },
+  "skills/design-docs/scripts/test_dds_elements_rounds.py": {
+   "secs": 147.4
+  },
+  "skills/design-docs/scripts/test_dds_privacy.py": {
+   "secs": 57.2
+  },
+  "skills/design-docs/scripts/test_dds_register.py": {
+   "secs": 43.9
+  },
+  "skills/design-docs/scripts/test_dds_rounds_release.py": {
+   "secs": 53.3
+  },
+  "skills/design-docs/scripts/test_dds_sources.py": {
+   "secs": 21.2
+  },
+  "skills/design-docs/scripts/test_dds_verdicts_handoff.py": {
+   "secs": 66.5
+  },
+  "skills/execute/scripts/test_check_handoff.py": {
+   "secs": 0.3
+  },
+  "skills/execute/scripts/test_check_handoff_fixtures.py": {
+   "secs": 46.7,
+   "estimated": true
+  },
+  "skills/execute/scripts/test_handoff_anchor.py": {
+   "secs": 88.0
+  },
+  "skills/execute/scripts/test_loop_glue_b_execute.py": {
+   "secs": 65.7
+  },
+  "skills/execute/scripts/test_loop_glue_execute.py": {
+   "secs": 9.7
+  },
+  "skills/pipeline/scripts/test_agnostic_check.py": {
+   "secs": 32.7,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_build_dashboard.py": {
+   "secs": 82.9
+  },
+  "skills/pipeline/scripts/test_build_dashboard_block.py": {
+   "secs": 322.5
+  },
+  "skills/pipeline/scripts/test_build_dashboard_chips.py": {
+   "secs": 337.9
+  },
+  "skills/pipeline/scripts/test_build_dashboard_lint.py": {
+   "secs": 338.3,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_build_dashboard_page.py": {
+   "secs": 79.9
+  },
+  "skills/pipeline/scripts/test_build_dashboard_replay.py": {
+   "secs": 184.3
+  },
+  "skills/pipeline/scripts/test_build_dashboard_rings.py": {
+   "secs": 243.0,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_build_dashboard_workflow.py": {
+   "secs": 161.3
+  },
+  "skills/pipeline/scripts/test_claims_check_spec_parity.py": {
+   "secs": 40.5
+  },
+  "skills/pipeline/scripts/test_codebase_gate.py": {
+   "secs": 205.6,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_dashboard_match.py": {
+   "secs": 23.4
+  },
+  "skills/pipeline/scripts/test_dashboard_match_binary.py": {
+   "secs": 18.5,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_dashboard_match_formula.py": {
+   "secs": 8.3
+  },
+  "skills/pipeline/scripts/test_dashboard_match_scan.py": {
+   "secs": 19.4
+  },
+  "skills/pipeline/scripts/test_gate_phase.py": {
+   "secs": 57.3
+  },
+  "skills/pipeline/scripts/test_gate_phase_checker_name.py": {
+   "secs": 144.1
+  },
+  "skills/pipeline/scripts/test_gate_phase_checker_run.py": {
+   "secs": 36.8
+  },
+  "skills/pipeline/scripts/test_gate_phase_inspection.py": {
+   "secs": 1.0,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_gate_phase_isolation.py": {
+   "secs": 69.5,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_gate_phase_json_ledger.py": {
+   "secs": 8.4
+  },
+  "skills/pipeline/scripts/test_gate_phase_pin_input.py": {
+   "secs": 21.1
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_carry.py": {
+   "secs": 9.2
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py": {
+   "secs": 9.3,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_cli.py": {
+   "secs": 58.1
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py": {
+   "secs": 17.3
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_stamp.py": {
+   "secs": 17.2
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_stores.py": {
+   "secs": 31.7
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_unreadable.py": {
+   "secs": 7.8
+  },
+  "skills/pipeline/scripts/test_gate_phase_r4_workflow.py": {
+   "secs": 42.7
+  },
+  "skills/pipeline/scripts/test_gate_phase_r5_fault.py": {
+   "secs": 32.1
+  },
+  "skills/pipeline/scripts/test_gate_phase_r5_report.py": {
+   "secs": 24.5
+  },
+  "skills/pipeline/scripts/test_gate_phase_r5_resume.py": {
+   "secs": 55.6,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_gate_phase_r5_workflow.py": {
+   "secs": 39.4
+  },
+  "skills/pipeline/scripts/test_gate_phase_refuse_input.py": {
+   "secs": 15.3
+  },
+  "skills/pipeline/scripts/test_gate_phase_resume_only.py": {
+   "secs": 23.2,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_gate_phase_resume_status.py": {
+   "secs": 15.4
+  },
+  "skills/pipeline/scripts/test_gate_phase_workflow.py": {
+   "secs": 7.5
+  },
+  "skills/pipeline/scripts/test_handoff_fixtures_roundtrip.py": {
+   "secs": 24.7
+  },
+  "skills/pipeline/scripts/test_infra_codebase_workflow.py": {
+   "secs": 88.8,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_infra_gate.py": {
+   "secs": 126.3
+  },
+  "skills/pipeline/scripts/test_ledger.py": {
+   "secs": 0.6
+  },
+  "skills/pipeline/scripts/test_ledger_pill_codebase.py": {
+   "secs": 20.3
+  },
+  "skills/pipeline/scripts/test_pin_pull.py": {
+   "secs": 30.5
+  },
+  "skills/pipeline/scripts/test_pin_pull_order.py": {
+   "secs": 22.8
+  },
+  "skills/pipeline/scripts/test_pin_pull_scan.py": {
+   "secs": 17.3
+  },
+  "skills/pipeline/scripts/test_pipeline_config.py": {
+   "secs": 26.5
+  },
+  "skills/pipeline/scripts/test_pipeline_config_adapter.py": {
+   "secs": 137.5
+  },
+  "skills/pipeline/scripts/test_qa_adapters.py": {
+   "secs": 7.2
+  },
+  "skills/pipeline/scripts/test_qa_check_build.py": {
+   "secs": 70.1,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_qa_check_lint.py": {
+   "secs": 97.3,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_qa_check_ring1.py": {
+   "secs": 53.6
+  },
+  "skills/pipeline/scripts/test_qa_check_ring2_lane.py": {
+   "secs": 153.7
+  },
+  "skills/pipeline/scripts/test_qa_dashboard_chips_lane.py": {
+   "secs": 61.6
+  },
+  "skills/pipeline/scripts/test_qa_ledger_invariants_lane.py": {
+   "secs": 227.1,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_qa_owner_lane.py": {
+   "secs": 125.1,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_spec_check.py": {
+   "secs": 9.7
+  },
+  "skills/pipeline/scripts/test_staging_qa_workflow.py": {
+   "secs": 299.0,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_staging_qa_workflow_owner.py": {
+   "secs": 185.4,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_trail_ledger_pill.py": {
+   "secs": 320.6,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_trail_pins.py": {
+   "secs": 264.2
+  },
+  "skills/pipeline/scripts/test_trail_report.py": {
+   "secs": 391.9,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_trail_row.py": {
+   "secs": 341.8
+  },
+  "skills/pipeline/scripts/test_trail_spec_edges.py": {
+   "secs": 427.5,
+   "estimated": true
+  },
+  "skills/pipeline/scripts/test_trail_workflow.py": {
+   "secs": 36.2
+  },
+  "skills/pipeline/scripts/test_truth_gate_cli.py": {
+   "secs": 55.0
+  },
+  "skills/pipeline/scripts/test_truth_gate_drive.py": {
+   "secs": 288.9
+  },
+  "skills/pipeline/scripts/test_truth_gate_facts.py": {
+   "secs": 192.5
+  },
+  "skills/pipeline/scripts/test_truth_gate_gates.py": {
+   "secs": 80.8
+  },
+  "skills/pipeline/scripts/test_truth_gate_handoff.py": {
+   "secs": 64.1
+  },
+  "skills/pipeline/scripts/test_truth_gate_loop.py": {
+   "secs": 289.0
+  },
+  "skills/pipeline/scripts/test_truth_gate_workflow.py": {
+   "secs": 182.2
+  },
+  "skills/pipeline/scripts/test_vtrace_bounds.py": {
+   "secs": 1.2
+  },
+  "skills/pipeline/scripts/test_vtrace_drops.py": {
+   "secs": 2.9
+  },
+  "skills/pipeline/scripts/test_vtrace_gaps.py": {
+   "secs": 4.9
+  },
+  "skills/pipeline/scripts/test_vtrace_ids.py": {
+   "secs": 11.5
+  },
+  "skills/pipeline/scripts/test_vtrace_marks.py": {
+   "secs": 11.1
+  },
+  "skills/pipeline/scripts/test_vtrace_page.py": {
+   "secs": 0.8
+  },
+  "skills/pipeline/scripts/test_vtrace_results.py": {
+   "secs": 30.0
+  },
+  "skills/pipeline/scripts/test_vtrace_ring0.py": {
+   "secs": 50.1
+  },
+  "skills/pipeline/scripts/test_vtrace_tasks.py": {
+   "secs": 5.9
+  },
+  "skills/pipeline/scripts/test_vtrace_view.py": {
+   "secs": 4.5
+  },
+  "skills/truth-telling/scripts/test_claims_check.py": {
+   "secs": 144.8,
+   "estimated": true
+  },
+  "skills/truth-telling/scripts/test_claims_check_r2.py": {
+   "secs": 19.2
+  },
+  "skills/truth-telling/scripts/test_claims_check_spec.py": {
+   "secs": 70.8
+  },
+  "skills/truth-telling/scripts/test_judge_runs_check.py": {
+   "secs": 36.8
+  },
+  "skills/truth-telling/scripts/test_loop_glue_b_child_args.py": {
+   "secs": 220.9
+  },
+  "skills/truth-telling/scripts/test_loop_glue_b_child_end.py": {
+   "secs": 61.2
+  },
+  "skills/truth-telling/scripts/test_loop_glue_b_child_judge.py": {
+   "secs": 33.1
+  },
+  "skills/truth-telling/scripts/test_loop_glue_b_controls.py": {
+   "secs": 3.2
+  },
+  "skills/truth-telling/scripts/test_loop_glue_b_static.py": {
+   "secs": 0.4
+  },
+  "skills/truth-telling/scripts/test_loop_glue_child_args.py": {
+   "secs": 72.3
+  },
+  "skills/truth-telling/scripts/test_loop_glue_child_files.py": {
+   "secs": 17.7
+  },
+  "skills/truth-telling/scripts/test_loop_glue_child_kill.py": {
+   "secs": 13.9
+  },
+  "skills/truth-telling/scripts/test_loop_glue_static.py": {
+   "secs": 8.1
+  },
+  "skills/truth-telling/scripts/test_truth_child_changes.py": {
+   "secs": 92.2
+  },
+  "skills/truth-telling/scripts/test_write_handoff.py": {
+   "secs": 0.3
+  },
+  "skills/truth-telling/scripts/test_write_handoff_fixtures.py": {
+   "secs": 11.2
+  }
+ }
+}
