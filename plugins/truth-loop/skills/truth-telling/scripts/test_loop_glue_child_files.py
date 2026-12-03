@@ -55,6 +55,7 @@ for _d in (HERE, PIPE_DIR):
     if _d not in sys.path:
         sys.path.insert(0, _d)
 
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_truth_child_changes import (  # noqa: E402  the house C-stub and its helpers, explicit names only
     NODE_TIMEOUT, NOT_A_DELIBERATE_THROW, Run, apply_edits, need, parses, read_file, run_child, short, stub_row, wt)
 
@@ -103,7 +104,7 @@ HEREDOC = "<<'PY'"
 @functools.lru_cache(maxsize=None)
 def tl0_text():
     """TL0 (claims 0.1): the child at the base the claims pin, by `git show`, checked against the full sha256."""
-    p = subprocess.run([need("git"), "-C", HERE, "show", f"{BASE_COMMIT}:./truth-loop.workflow.js"],
+    p = subprocess.run([need("git"), "-C", HERE, "show", f"{resolve_base(BASE_COMMIT)}:./truth-loop.workflow.js"],
                        capture_output=True, timeout=NODE_TIMEOUT)
     assert p.returncode == 0, f"git show {BASE_COMMIT[:9]}: exit {p.returncode}: {p.stderr[-400:]!r}"
     got = hashlib.sha256(p.stdout).hexdigest()

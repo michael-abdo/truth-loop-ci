@@ -125,6 +125,7 @@ for _d in (HERE, EXEC_SCRIPTS):
     if _d not in sys.path:
         sys.path.insert(0, _d)
 
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_truth_child_changes import (  # noqa: E402  explicit names only
     CHILD, FIXTURES, NODE_TIMEOUT, PLUGIN, apply_edits, need, parses, short)
 from test_write_handoff_fixtures import sha_bytes  # noqa: E402  explicit names only
@@ -222,7 +223,7 @@ def base_text(rel, digest=None):
     """Today's text of `rel` (plugin-relative) at the base commit, by `git show`; the full sha256 of what git prints
     must equal the claims header's pin (or `digest`, the null-oracle's perturbed pin) before the text gets used."""
     want = digest or BASE_SHA256[rel]
-    p = subprocess.run([need("git"), "-C", PLUGIN, "show", f"{BASE_COMMIT}:./{rel}"], capture_output=True,
+    p = subprocess.run([need("git"), "-C", PLUGIN, "show", f"{resolve_base(BASE_COMMIT)}:./{rel}"], capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=NODE_TIMEOUT)
     assert p.returncode == 0, f"git show {BASE_COMMIT[:12]}:{rel}: exit {p.returncode}: {p.stderr[-300:]!r}"
     got = sha_bytes(p.stdout)

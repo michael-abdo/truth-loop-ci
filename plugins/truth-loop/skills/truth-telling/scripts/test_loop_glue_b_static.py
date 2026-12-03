@@ -54,6 +54,7 @@ for _d in (HERE, EXEC_SCRIPTS):
 
 import test_handoff_anchor  # noqa: E402  the readers' home (the reader test checks that every reader comes from it)
 import test_loop_glue_static  # noqa: E402
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_truth_child_changes import FIXTURES, NODE_TIMEOUT, PLUGIN, apply_edits, need, short  # noqa: E402
 from test_write_handoff_fixtures import sha_bytes  # noqa: E402  explicit names only
 from test_handoff_anchor import ROWS as HAN_ROWS  # noqa: E402  explicit names only
@@ -157,7 +158,7 @@ def sk0(rel, digest=None):
     """Today's text of `rel` (plugin-relative) at the base commit, by `git show`; the full sha256 of what git prints
     must equal the claims header's pin (or `digest`, the null oracle's perturbed pin) before the text gets used."""
     want = digest or SK0_SHA256[rel]
-    p = subprocess.run([need("git"), "-C", PLUGIN, "show", f"{BASE}:./{rel}"], capture_output=True,
+    p = subprocess.run([need("git"), "-C", PLUGIN, "show", f"{resolve_base(BASE)}:./{rel}"], capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=NODE_TIMEOUT)
     assert p.returncode == 0, f"git show {BASE[:12]}:{rel}: exit {p.returncode}: {p.stderr[-300:]!r}"
     got = sha_bytes(p.stdout)

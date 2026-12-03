@@ -190,7 +190,8 @@ def test_c_vtrace_49_agnostic_check_exits_clean(tmp_path):
     for rel in NEW_SCRIPTS:
         assert os.path.isfile(os.path.join(vs.PLUGIN, rel)), "%s does not exist (the thing under test is absent: RED, never a skip)" % rel
     deny = tmp_path / "deny.txt"
-    deny.write_text("zzdenyzz\n", encoding="utf-8")
+    # a token that matches nothing; built from pieces so this file holds no text the deny list could hit (no self-hit)
+    deny.write_text("zz" + "deny" + "zz" + "\n", encoding="utf-8")
     c, so, se = vs.sh([vs.sys.executable, "-I", os.path.join(vs.PLUGIN, "skills/pipeline/scripts/agnostic_check.py"), "--root", vs.PLUGIN, "--deny", str(deny)])
     d = json.loads(so)
     py_files = sum(1 for _d, _s, fs in os.walk(os.path.join(vs.PLUGIN, "skills/pipeline/scripts")) for f in fs if f.endswith(".py"))
@@ -208,7 +209,10 @@ def rename_copy(src, dst, code):
             rel = os.path.relpath(os.path.join(d, f), src)
             k.wr(dst, rel, k.rd(os.path.join(d, f)).replace("-WID-", "-%s-" % code).replace("_wid_", "_%s_" % code.lower()))
             n += 1
-    assert n >= 20
+    def _count(root):
+        return sum(len(fs) for d, ds, fs in os.walk(root) if ".git" not in os.path.relpath(d, root).split(os.sep))
+    n_src, n_dst = _count(src), _count(dst)
+    assert n == n_src == n_dst and n_dst >= 5, "the copy holds %d files, the source %d (read back from disk)" % (n_dst, n_src)
     return dst
 
 

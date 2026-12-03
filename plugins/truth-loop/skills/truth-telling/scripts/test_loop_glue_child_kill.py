@@ -50,6 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_truth_child_changes import (  # noqa: E402  explicit names only: the house C-stub, its row builder, helpers
     C32, FIXTURES, NODE_TIMEOUT, NOT_A_DELIBERATE_THROW, PLUGIN, apply_edits, child_text, holds_name, need, parses,
     read_file, run_child, sha_bytes, short, stub_row,
@@ -220,7 +221,7 @@ def J(x):  # J(x) of section 0.1
 @functools.lru_cache(maxsize=None)
 def tl0_text():
     """TL0 by `git show` at the doc's base, checked against the doc's full digest before any use."""
-    p = subprocess.run([need("git"), "-C", HERE, "show", f"{TL0_COMMIT}:./truth-loop.workflow.js"],
+    p = subprocess.run([need("git"), "-C", HERE, "show", f"{resolve_base(TL0_COMMIT)}:./truth-loop.workflow.js"],
                        capture_output=True, timeout=NODE_TIMEOUT)
     assert p.returncode == 0, f"git show {TL0_COMMIT[:8]}: exit {p.returncode}: {p.stderr[-400:]!r}"
     assert sha_bytes(p.stdout) == TL0_SHA256, "the base text is not the one the doc pins (TL0's sha256)"

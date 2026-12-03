@@ -426,7 +426,7 @@ def test_c_vtrace_42_prefix_pair_never_mixes(tmp_path):
     out = tmp_path / "out"
     code, so, _se = k.run_view(repo, "all", out)
     names = sorted(os.listdir(str(out)))
-    assert names == [s + ".json" for s in SLUGS3]
+    assert names == sorted(s + ".json" for s in SLUGS3)  # file names compared by name, not by slug order (listdir sorts "-" before ".")
     w, p, g = (json.loads(k.rd(str(out / (s + ".json")))) for s in ("acme-widget", "acme-widget-pro", "acme-gizmo"))
     assert {i for i in k.ids_in(w)} == k.all_ids("WID")
     assert {i for i in k.ids_in(p)} == {"E-WGP-01", "E-WGP-02", "R-WGP-01", "R-WGP-02", "C-WGP-01", "C-WGP-02"}

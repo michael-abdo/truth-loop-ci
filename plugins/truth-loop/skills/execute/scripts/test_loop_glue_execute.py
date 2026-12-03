@@ -40,10 +40,16 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 
 import pytest
 
+_TT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "truth-telling", "scripts"))
+if _TT not in sys.path:
+    sys.path.append(_TT)  # the one shared base resolver lives beside the truth-telling tests
+
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_handoff_anchor import EXPORT_DECL, STATUSES, STUB_JS, clean_env, expand, git, node_path
 from test_handoff_anchor import REPO as REPO_TOP
 
@@ -156,7 +162,7 @@ def ex_text():
 @functools.lru_cache(maxsize=None)
 def base_text():
     """EX0 by `git show` (replace refs off), checked against the claims header's full digest before any use."""
-    data = git(HERE, "show", f"{BASE_COMMIT}:./execute.workflow.js").stdout
+    data = git(HERE, "show", f"{resolve_base(BASE_COMMIT)}:./execute.workflow.js").stdout
     assert hashlib.sha256(data).hexdigest() == BASE_SHA256, "EX0: git printed a text other than the one the claims pin"
     return data.decode("utf-8")
 

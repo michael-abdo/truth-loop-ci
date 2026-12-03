@@ -71,6 +71,7 @@ PLUGIN = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from loop_glue_pins import resolve as resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash
 from test_truth_child_changes import (  # noqa: E402  explicit names only: the house row builder and helpers
     C32, apply_edits, need, parses, short, stub_row, workflow_body)
 from test_truth_child_changes import fixture as changes_fixture  # noqa: E402  the truth-phases rows (32a's base facts)
@@ -179,7 +180,7 @@ def child_text():
 @functools.lru_cache(maxsize=None)
 def base_text():
     """TL0 by `git show`, checked against the full sha256 the claims header pins (the differential's oracle)."""
-    p = subprocess.run([need("git"), "-C", HERE, "show", f"{TL0_COMMIT}:./truth-loop.workflow.js"],
+    p = subprocess.run([need("git"), "-C", HERE, "show", f"{resolve_base(TL0_COMMIT)}:./truth-loop.workflow.js"],
                        capture_output=True, timeout=GIT_TIMEOUT)
     assert p.returncode == 0, f"git show {TL0_COMMIT}: exit {p.returncode}: {p.stderr[-400:]!r}"
     got = hashlib.sha256(p.stdout).hexdigest()

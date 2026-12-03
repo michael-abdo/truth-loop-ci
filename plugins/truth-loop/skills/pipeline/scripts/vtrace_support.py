@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 REPO_ROOT = os.path.abspath(os.path.join(PLUGIN, ".."))
 
-BASE_SHA = "970b66701fb6163adf1437fa7b9da21138ff8fa5"
-BASE_TREE = "8946bc4135629a8464d75c1a864fab6782307798"
+BASE_SHA = "fe4be42c28f8e443c02a36babc164ee004abb3d5"
+BASE_TREE = "733440948da9b8f41cdfc806c922895f36f577da"
 BASE_FILE_SHA = {
     "skills/pipeline/scripts/codebase_gate.py": "fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163",
 }
@@ -304,7 +304,7 @@ def write_board(path, items, read_at=None):
     return str(path)
 
 
-def board_item(key, kind="task", ring=0, targets=(), step="build", status="In progress", heartbeat=None,
+def board_item(key, kind="task", ring=0, targets=(), step="build", status="running", heartbeat=None,
                feature="acme-widget", waits_on=None, run_id=None):
     return {"Key": key, "kind": kind, "Ring": ring, "Targets": list(targets), "Step": step, "Status": status,
             "Last heartbeat": heartbeat, "Feature": feature, "Waits on": waits_on, "Run id": run_id}

@@ -546,18 +546,47 @@ def test_c_vtrace_13a_second_run_appends_nothing(tmp_path):
     assert c2 == 0 and env.m_bytes() == first
 
 
+def _ledger_codebase_rows(env):
+    """Ids of this slug's codebase gate rows, in ledger.jsonl order (the test reads the file; no file time enters)."""
+    out = []
+    with open(os.path.join(env.repo, ".truth", "ledger.jsonl"), encoding="utf-8") as f:
+        for ln in f:
+            if not ln.strip():
+                continue
+            o = json.loads(ln)
+            if o.get("slug") == SLUG and o.get("stage") == "codebase" and "input_hash" in o:
+                out.append(str(o["id"]))
+    return out
+
+
+def _rerun_gate_with(env, tid, status):
+    """The gate runs again on the same bytes with one test id flipped: a NEW ledger row and a new KF; code files unchanged."""
+    p = os.path.join(env.repo, ".truth/trace/%s/run.json" % SLUG)
+    with open(p, encoding="utf-8") as f:
+        res = json.load(f)["results"]
+    assert tid in res and res[tid] != status, "precondition: the flip must move the test result"
+    res[tid] = status
+    old_hash = env.rows["codebase"][1]
+    old_id = env.rows["codebase"][0]
+    env.codebase(res)
+    assert env.rows["codebase"][1] == old_hash, "precondition: the gate row's input_hash must not move"
+    assert env.rows["codebase"][0] != old_id, "precondition: the gate rerun must write a new ledger row"
+    assert _ledger_codebase_rows(env)[-1] == env.rows["codebase"][0], "precondition: the new row is last in ledger.jsonl"
+
+
 @pytest.mark.parametrize("key,tid,claim,grain", [
     ("13b1", "tests/test_d.py::test_live_one", "C-WID-08", "file"),   # unnamed test of a files-only claim
     ("13b2", "tests/test_c.py::test_c_wid_06_hidden_two", "C-WID-06", None),  # named test of one claim
 ])
 def test_c_vtrace_13b_one_flip_one_line(tmp_path, key, tid, claim, grain):
-    """C-VTRACE-13 row 13b: one test id flips with the gate row unchanged: exactly the claims it backs get one new line."""
+    """C-VTRACE-13 row 13b: one test id flips, the gate reruns (new ledger row): exactly the claims it backs get one new line, `from` = the new row."""
     need_tool("tw")
     load_fixture("C-VTRACE-13", "marks")
     env = Env(tmp_path)
     good_m_by_writer(env)
     before = env.m_bytes()
-    env.set_status(tid, "fail")
+    _rerun_gate_with(env, tid, "fail")
+    new_row = env.rows["codebase"][0]
     code, so, se = run_tw(env.repo, SLUG)
     assert code == 0, so[-200:]
     after = env.m_bytes()
@@ -566,6 +595,7 @@ def test_c_vtrace_13b_one_flip_one_line(tmp_path, key, tid, claim, grain):
     assert len(new) == 1, "want exactly 1 new line, got %d" % len(new)
     d = json.loads(new[0])
     assert (d["ring"], d["id"], d["result"]) == (0, claim, "fail") and d.get("grain") == grain
+    assert d["from"] == new_row, "the new line must cite the new gate row %s, not %s" % (new_row, d["from"])
 
 
 def test_c_vtrace_13c_moved_hash_gives_nine_lines(tmp_path):
@@ -645,7 +675,13 @@ def test_c_vtrace_14_hand_edit_fails_next_run(tmp_path, key):
         _tamper(env, lines, [("C-WID-03", flip)])
         want = ["marks_line %d hash_mismatch C-WID-03" % n3]
     elif key == "14b":
+        # a hand edit fail -> pass, no gate rerun: `from` still names the latest codebase row in ledger.jsonl order
+        assert json.loads(lines[n5 - 1])["from"] == _ledger_codebase_rows(env)[-1]
         _tamper(env, lines, [("C-WID-05", lambda d: d.update(result="pass"))])
+        # the kept run file looks newer than M: a rule that reads file times would skip the check; the claim says no file time
+        kf = os.path.join(env.repo, ".truth/trace/%s/run.json" % SLUG)
+        later = os.stat(env.m).st_mtime + 3600
+        os.utime(kf, (later, later))
         want = ["marks_line %d result_mismatch C-WID-05" % n5]
     elif key == "14c":
         gizmo, _ = _other_rows(env)
@@ -668,6 +704,34 @@ def test_c_vtrace_14_hand_edit_fails_next_run(tmp_path, key):
     assert sorted(findings(so)) == sorted(want), "findings %r, want %r" % (findings(so), want)
     assert code == (0 if key == "14g" else 1), "exit %s" % code
     assert env.m_bytes() == before, "TW changed M in a 14 case (it appends nothing)"
+
+
+@pytest.mark.parametrize("variant,want", [("tamper", "fail"), ("flip", "pass")])
+def test_c_vtrace_14d_newer_row_follows_newer_row(tmp_path, variant, want):
+    """C-VTRACE-14 (d): result_mismatch only when `from` names the latest gate row; with a newer row the claim's verdict follows that row."""
+    need_tool("tw")
+    load_fixture("C-VTRACE-14", "marks")
+    t5 = "tests/test_b.py::test_c_wid_05_retire_two_steps"
+    env = Env(tmp_path, statuses={t5: "fail"})
+    lines = good_m_by_writer(env)
+    n5 = _line_no(lines, "C-WID-05")
+    old = json.loads(lines[n5 - 1])
+    assert old["result"] == "fail" and old["from"] == _ledger_codebase_rows(env)[-1]
+    if variant == "tamper":  # a hand edit on a line that names an OLDER row once a newer row exists: (d) does not apply to it
+        _tamper(env, lines, [("C-WID-05", lambda d: d.update(result="pass"))])
+    p = os.path.join(env.repo, ".truth/trace/%s/run.json" % SLUG)
+    with open(p, encoding="utf-8") as f:
+        res = json.load(f)["results"]
+    if variant == "flip":  # the fixed test now passes: the newer row says pass, the old line says fail
+        res[t5] = "pass"
+    env.codebase(res)  # the gate reruns on the same bytes: a newer ledger row
+    new_row = env.rows["codebase"][0]
+    assert new_row != old["from"] and _ledger_codebase_rows(env)[-1] == new_row
+    code, so, se = run_tw(env.repo, SLUG)
+    assert findings(so) == [], "a line naming an older row must not read result_mismatch: %r" % findings(so)
+    assert code == 0, "exit %s: %r" % (code, so[-200:])
+    c5 = [json.loads(x) for x in env.m_lines() if json.loads(x)["id"] == "C-WID-05"]
+    assert (c5[-1]["from"], c5[-1]["result"]) == (new_row, want), "the verdict must follow the newer row: %r" % c5[-1]
 
 
 # =========================================================================================================

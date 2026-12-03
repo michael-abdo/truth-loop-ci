@@ -47,6 +47,7 @@ import tempfile
 
 import pytest
 
+from test_loop_glue_execute import resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash (one resolver)
 from test_handoff_anchor import (EXPORT_DECL, STATUSES, STUB_JS, clean_env, expand, git, live_state, node_path,
                                  snap_diff, snapshot)
 from test_handoff_anchor import REPO as REPO_TOP
@@ -193,7 +194,7 @@ def ex_text():
 @functools.lru_cache(maxsize=None)
 def base_text():
     """EX0 by `git show` (replace refs off), checked against the claims header's full digest before any use."""
-    data = git(HERE, "show", f"{BASE_COMMIT}:./execute.workflow.js").stdout
+    data = git(HERE, "show", f"{resolve_base(BASE_COMMIT)}:./execute.workflow.js").stdout
     assert hashlib.sha256(data).hexdigest() == BASE_SHA256, "EX0: git printed a text other than the one the claims pin"
     return data.decode("utf-8")
 

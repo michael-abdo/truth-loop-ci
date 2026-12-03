@@ -651,13 +651,13 @@ def _bd(path, rows, with_parent=None):
 
 
 def _marks(doc, keys):
-    """The task marks: every dict of the JSON whose Key is one of the hand-written board keys (T-OWN); kind and Key dropped."""
-    found = [(p, v) for p, v in vs.walk(doc) if isinstance(v, dict) and v.get("Key") in keys]
-    return found
+    """The task marks: the entries of the view's tasks part (`doc["tasks"]["marks"]`, field `key`, as the tasks lane defines it) whose key is one of the hand-written board keys (T-OWN)."""
+    marks = doc.get("tasks", {}).get("marks", []) if isinstance(doc.get("tasks"), dict) else []
+    return [(("tasks", "marks", i), m) for i, m in enumerate(marks) if isinstance(m, dict) and m.get("key") in keys]
 
 
 def _strip(m):
-    return {k: v for k, v in m.items() if k not in ("Key", "kind", "item_kind", "parent")}
+    return {k: v for k, v in m.items() if k not in ("key", "kind", "item_kind", "parent")}
 
 
 def _tv(tmp, name, rows, parent=None):
@@ -668,7 +668,7 @@ def _tv(tmp, name, rows, parent=None):
 
 
 def test_c_vtrace_47a_drafts_and_issues_mark_alike(tmp_path):
-    """C-VTRACE-47 check 47a: two drafts and two issues with equal fields: four task marks, equal except Key and kind."""
+    """C-VTRACE-47 check 47a: two drafts and two issues with equal fields: four task marks, equal except key and kind."""
     fx = load_fixture("C-VTRACE-47", LANE)["cases"]["47a"]
     rows = sorted(fx["rows"].items())
     assert len(rows) == 4 and sorted(set(fx["rows"].values())) == ["draft", "issue"]
@@ -676,8 +676,8 @@ def test_c_vtrace_47a_drafts_and_issues_mark_alike(tmp_path):
     ms = _marks(doc, set(fx["rows"]))
     assert len(ms) == fx["marks"], "found %d task marks, want %d" % (len(ms), fx["marks"])
     first = _strip(ms[0][1])
-    assert first != {} and all(_strip(m) == first for _, m in ms), "marks differ beyond Key and kind"
-    assert sorted(m["Key"] for _, m in ms) == sorted(fx["rows"])
+    assert first != {} and all(_strip(m) == first for _, m in ms), "marks differ beyond key and kind"
+    assert sorted(m["key"] for _, m in ms) == sorted(fx["rows"])
 
 
 def test_c_vtrace_47b_converted_row_keeps_joining(tmp_path):
@@ -700,10 +700,11 @@ def test_c_vtrace_47c_one_list_call_only(tmp_path):
     bd = _bd(os.path.join(str(tmp_path), "bd.json"), [("WID-D1", "draft"), ("WID-I1", "issue")])
     log = bd + ".calls"
     stub = wr(os.path.join(str(tmp_path), "board_stub.py"),
-              "import json, sys\nlog = %r\nwith open(log, 'a') as f:\n    f.write((sys.argv[1] if len(sys.argv) > 1 else '') + '\\n')\n"
-              "if len(sys.argv) > 1 and sys.argv[1] == 'list':\n    print(open(%r).read())\n" % (log, bd))
+              "#!%s\nimport json, sys\nlog = %r\nwith open(log, 'a') as f:\n    f.write((sys.argv[1] if len(sys.argv) > 1 else '') + '\\n')\n"
+              "if len(sys.argv) > 1 and sys.argv[1] == 'list':\n    print(open(%r).read())\n" % (sys.executable, log, bd))
+    os.chmod(stub, 0o755)
     out = os.path.join(str(tmp_path), "out")
-    code, so, se = vs.sh([sys.executable, "-I", vs.tool_path("tv"), "--root", repo, "--slug", "acme-widget", "--out", out, "--board", stub],
+    code, so, se = vs.sh([sys.executable, "-I", vs.tool_path("tv"), "--root", repo, "--slug", "acme-widget", "--out", out, "--board-cmd", stub],
                          cwd=repo, env={"TRUTH_LOOP_BOARD_LOG": log})
     assert os.path.isfile(log), "the stub board was never called (exit %s, stderr %r)" % (code, se[-200:])
     calls = [l for l in rd(log).splitlines() if l]
