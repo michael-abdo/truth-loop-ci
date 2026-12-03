@@ -10,6 +10,10 @@
 # git auto-maintenance off, since a background maintenance.lock made one repo-snapshot test fail (12w).
 # Split by the static count of test functions per file (verify_report.py split); raise REST_SHARDS (and the
 # matrix) if a shard nears its timeout.
+# Outside tools (open questions 11 and 13 signed 12-03): the V-trace tests call the board tool (TRUTH_LOOP_BOARD,
+# file board mode) and the page generator (TRUTH_LOOP_PAGE_GEN, --page mode). Both are one file kept on this
+# branch at .github/tools/board_sync.py: a copy of the reviewed local build with its one local repo path line
+# scrubbed (agnostic check exit 0). Those modes never call git or GitHub.
 name: verify-shards
 
 on:
@@ -126,6 +130,8 @@ jobs:
         working-directory: src/plugins/truth-loop
         env:
           NAME: ${{ matrix.name }}
+          TRUTH_LOOP_BOARD: ${{ github.workspace }}/tool/.github/tools/board_sync.py
+          TRUTH_LOOP_PAGE_GEN: ${{ github.workspace }}/tool/.github/tools/board_sync.py
         run: |
           set +e
           shopt -s nullglob
