@@ -170,6 +170,7 @@ STUB_B_PATCHES = (
 # .git/objects/maintenance.lock for a moment; a run that sees it at one snapshot and not the other did not write the repo.
 # GLB_12 [null-target-ex0] [program-reads-head] [12v] flaked on this (GHA run 47186422340); only that one name is ignored.
 GIT_HOUSEKEEPING = {".git/objects/maintenance.lock"}
+# The cause is now stopped too: every scratch repo gets maintenance.auto false and gc.auto 0 right after init (no_housekeeping).
 
 
 def snap_diff(before, after):
@@ -568,6 +569,12 @@ def put_files(repo, files):
             f.write(data)
 
 
+def no_housekeeping(repo, home):
+    """Repo-level config (repo_git runs with an isolated HOME): no git call in this repo starts background maintenance or gc."""
+    repo_git(repo, home, "config", "maintenance.auto", "false")
+    repo_git(repo, home, "config", "gc.auto", "0")
+
+
 def build_repo(work, spec):
     """The integration row's temp repo: the anchored commit, then a later commit (HEAD), then working-copy edits;
     fixed dates and names, so every run of the row gets the same commit ids. Optional keys, each built before the
@@ -580,6 +587,7 @@ def build_repo(work, spec):
     os.makedirs(repo)
     os.makedirs(home)
     repo_git(repo, home, "init", "-q")
+    no_housekeeping(repo, home)
     top = repo_git(repo, home, "rev-parse", "--show-toplevel").strip()
     assert os.path.realpath(top) == os.path.realpath(repo), "the case repo is no top-level of its own"
     put_files(repo, spec["anchored"])
@@ -598,6 +606,7 @@ def build_repo(work, spec):
         decoy = os.path.join(work, "decoy")
         os.makedirs(decoy)
         repo_git(decoy, home, "init", "-q")
+        no_housekeeping(decoy, home)
         put_files(decoy, spec["decoy"])
         repo_git(decoy, home, "add", "-A")
         repo_git(decoy, home, "commit", "-q", "-m", "forged")

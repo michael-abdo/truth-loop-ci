@@ -23,7 +23,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py",
-      "sha256": "7df2ed4c9e5c06534217afdcf3a9c3b828a31f5e7590d42b1e90e0c97e9ff8df"
+      "sha256": "141f7601e598ef19f44a8b5610a0fecc096c24af0cf3ceb9c7aa29b2598046c8"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py",
@@ -2500,7 +2500,7 @@
     "control_runs_build": "sonnet",
     "control_runs_review": "haiku"
   },
-  "tests_worktree_head": "b11f011141770ad411600c0f9ca8fd1ccfeeb413",
+  "tests_worktree_head": "6f267598a0ea76ed77ec9c8e0efa12f6295893e1",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-b-claims-map.json",
     "sha256": "d09c6fb203f6c20f89373f0cbddecb62a66d9ad71e7f8f3d3869553e6ef1d69e",

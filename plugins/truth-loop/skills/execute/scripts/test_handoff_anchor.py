@@ -448,7 +448,7 @@ def outside_any_repo(folder):
 
 def init_repo(top):
     git(top, "init", "-q")
-    for k, v in (("user.name", "anchor-test"), ("user.email", "anchor-test@example.invalid"), ("commit.gpgsign", "false")):
+    for k, v in (("maintenance.auto", "false"), ("gc.auto", "0"), ("user.name", "anchor-test"), ("user.email", "anchor-test@example.invalid"), ("commit.gpgsign", "false")):
         git(top, "config", k, v)
     git(top, "add", "-A")
     git(top, "commit", "-qm", "base")
