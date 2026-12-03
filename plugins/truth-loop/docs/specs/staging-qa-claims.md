@@ -5,11 +5,11 @@
 > source: ../inspections/staging-qa-spec-inspection.md sha256:4ee9a74ee526a653232ae197a8eb99ec2da903f58e5b7cea191a956f082f8efa
 > source: ../inspections/staging-qa-design-inspection.md sha256:596338e2f885ade82359c21a6e8073102ff7443395d8bc2ad384d271cde75337
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
-> source: ../../skills/pipeline/scripts/ledger.py sha256:d5dee7bd2832221545b7805d89aa8faafca46e6cc5607605e9ce5f28426ab985
+> source: ../../skills/pipeline/scripts/ledger.py sha256:5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc
 > source: ../../skills/pipeline/scripts/gate_phase.py sha256:e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0
 > source: ../../skills/pipeline/scripts/pipeline_config.py sha256:e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21
 > source: ../../skills/pipeline/scripts/dashboard.py sha256:d60e1111bf867396cdb1573b0416c284feb5777e3d84a000be76f4db897e93e9
-> source: ../../skills/pipeline/scripts/spec_check.py sha256:4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c
+> source: ../../skills/pipeline/scripts/spec_check.py sha256:a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
 > source: build-dashboard-spec.md sha256:2b1eae4bd4c8a6159d76293dda626ba4d5300e04c6a4dcde3db54a49137cd1a8
 

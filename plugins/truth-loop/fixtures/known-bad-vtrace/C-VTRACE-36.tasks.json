@@ -1,0 +1,61 @@
+{
+ "claim": "C-VTRACE-36",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Task marks use the board's five words; a red id with no open task reads RED_NO_TASK outside the gap count.",
+ "cases": {
+  "36a": {
+   "statuses": [
+    "queued",
+    "running",
+    "blocked",
+    "STUCK",
+    "done"
+   ],
+   "expect": "each word shown; queued no heartbeat; blocked shows Waits on"
+  },
+  "36b": {
+   "status": [
+    "planned",
+    "late",
+    "idle",
+    ""
+   ],
+   "expect": "one bad_board_row, no join, exit 1"
+  },
+  "36c": {
+   "mark": "R-WID-03 fail",
+   "rows": [],
+   "expect": [
+    "R-WID-03"
+   ]
+  },
+  "36d": {
+   "rows": "queued|running|blocked|STUCK on R-WID-03",
+   "expect": []
+  },
+  "36e": {
+   "rows": "done on R-WID-03",
+   "expect": [
+    "R-WID-03"
+   ]
+  },
+  "36f": {
+   "results": [
+    "pass",
+    "stale",
+    "none"
+   ],
+   "expect": []
+  },
+  "36g": {
+   "expect": "gap summary line equal with and without RED_NO_TASK"
+  }
+ },
+ "mutants": [
+  "a planned state",
+  "done counts as covered",
+  "any id without a row flagged",
+  "RED_NO_TASK in the gap count"
+ ]
+}

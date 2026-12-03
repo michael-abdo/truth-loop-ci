@@ -1,0 +1,43 @@
+{
+ "claim": "C-VTRACE-31",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A board row joins an id only when its Feature equals the slug exactly; results never depend on the board.",
+ "cases": {
+  "31a": {
+   "row": {
+    "Key": "K-1",
+    "Feature": "acme-gizmo",
+    "Targets": "C-WID-01"
+   },
+   "expect": "no task mark on C-WID-01"
+  },
+  "31b": {
+   "row": {
+    "Key": "K-1",
+    "Feature": "acme-widget",
+    "Targets": "C-WID-01"
+   },
+   "expect": "marks_on(C-WID-01) == [K-1]"
+  },
+  "31c": {
+   "rows": 7,
+   "expect": "JSON equal to the empty-board JSON after dropping tasks and board_read_at"
+  },
+  "31d": {
+   "features": [
+    "",
+    "acme",
+    "acme-widget-pro",
+    "ACME-WIDGET"
+   ],
+   "expect": "no marks at all"
+  }
+ },
+ "mutants": [
+  "join by id only",
+  "join by title",
+  "board status folded into results",
+  "Feature compared by prefix"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+  "cases": {
+    "28a": {
+      "bad": [
+        "M28-3-link-refuses-pins",
+        "M28-4-orphans-exits-on-unknown",
+        "M28-6-gate-stamps-a-key"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "28b": {
+      "bad": [],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "28c": {
+      "bad": [
+        "M28-1-trail-key-without-flag",
+        "M28-2-pill-order-reversed",
+        "M28-5-pills-writes-cache"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "28d": {
+      "bad": [
+        "M28-1-trail-key-without-flag"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "28e": {
+      "bad": [
+        "M28-7-unknown-flags-dropped"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-28",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "ledger-pill",
+  "mutants": [
+    "M28-1-trail-key-without-flag",
+    "M28-2-pill-order-reversed",
+    "M28-3-link-refuses-pins",
+    "M28-4-orphans-exits-on-unknown",
+    "M28-5-pills-writes-cache",
+    "M28-6-gate-stamps-a-key",
+    "M28-7-unknown-flags-dropped"
+  ],
+  "why": "without --with-trail ledger.py answers as the base text does (twins, masked write times)"
+}

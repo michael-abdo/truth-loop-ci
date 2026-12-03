@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "09x": {
+      "bad": [
+        "M09-env-skip"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-09",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M09-env-skip"
+  ],
+  "why": "no flag, variable or file skips a stage, accepts a stale pin or refreshes one"
+}

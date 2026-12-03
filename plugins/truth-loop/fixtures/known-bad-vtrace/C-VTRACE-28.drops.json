@@ -1,0 +1,20 @@
+{
+ "claim": "C-VTRACE-28",
+ "lane": "drops",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A ring 1 or ring 2 fail drops inward onto the claims under the failed id and nowhere else.",
+ "cases": {
+  "28a": "drops == [C-WID-04, C-WID-05] with from_ring 1, from_id R-WID-03",
+  "28b": "R-WID-04 fail: [{claim null, from_ring 1, from_id R-WID-04, word DROP_NO_CLAIM}]",
+  "28c": "E-WID-02 fail: drops on C-WID-04, 05, 06 with from_ring 2; R-WID-03 and R-WID-05 carry false_positive; none when the R failed",
+  "28d": "ring 0 fail: drops == []",
+  "28e": "claim words stay pass beside the drops"
+ },
+ "mutants": [
+  "drop to every claim of the feature",
+  "drop to the siblings of the failed R",
+  "false_positive always set",
+  "DROP_NO_CLAIM never fired",
+  "a ring 0 fail producing a drop"
+ ]
+}

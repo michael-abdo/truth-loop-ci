@@ -1,0 +1,55 @@
+{
+ "cases": {
+  "02a": {
+   "C_to_R": 9,
+   "C_to_file": 9,
+   "R_to_E": 6,
+   "edges_word": "derived-by-view"
+  },
+  "02b": {
+   "fenced": "Covers: R-WID-01 in C-WID-02",
+   "removed_edge": [
+    "C-WID-02",
+    "R-WID-02"
+   ]
+  },
+  "02c": {
+   "added_edge": [
+    "C-WID-01",
+    "R-WID-02"
+   ],
+   "two_line_block_on": "C-WID-01"
+  },
+  "02d": {
+   "edge_count_total": 24,
+   "file_listed_twice": "tests/test_a.py"
+  },
+  "02e": {
+   "absent_edge": [
+    "C-WID-04",
+    "R-WID-04"
+   ],
+   "edges_word": "trail",
+   "link_row": [
+    "claim:C-WID-04",
+    "requirement:R-WID-05"
+   ]
+  },
+  "02f": {
+   "C_with_R": 48,
+   "R_with_E": 33,
+   "feature": "staging-qa"
+  }
+ },
+ "claim": "C-VTRACE-02",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "ids",
+ "mutants": [
+  "fenced lines read",
+  "edges fixed to trail",
+  "derived and pinned sets merged",
+  "second line of a block dropped",
+  "edge list not deduplicated"
+ ],
+ "why": "Edges come only from the three citation lines, once each, outside fences, and a pinned trail replaces the derived set."
+}

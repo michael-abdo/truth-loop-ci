@@ -1,0 +1,76 @@
+{
+ "cases": {
+  "09a": {
+   "R": "fail",
+   "both_pass": "pass",
+   "checks": [
+    "pass",
+    "fail"
+   ],
+   "results_line_status": [
+    "ran",
+    "ran"
+   ]
+  },
+  "09b": {
+   "R": "none",
+   "checks": [
+    "blocked"
+   ]
+  },
+  "09c": {
+   "picks": [
+    [
+     "pass",
+     "false_positive",
+     "fail"
+    ],
+    [
+     "pass",
+     "",
+     "pass"
+    ],
+    [
+     "fail",
+     "",
+     "fail"
+    ]
+   ]
+  },
+  "09d": {
+   "cites": "R-ACME-99",
+   "code": "unknown_target",
+   "exit": 1,
+   "marks_for_unknown": 0
+  },
+  "09e": {
+   "all_pass": {
+    "R": [
+     "pass",
+     "pass",
+     "pass"
+    ],
+    "checker_exit": 0
+   },
+   "one_fail": {
+    "R": [
+     "fail",
+     "pass",
+     "pass"
+    ],
+    "checker_exit": 1
+   }
+  }
+ },
+ "claim": "C-VTRACE-09",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "results",
+ "mutants": [
+  "a verdict word read from the results line",
+  "blocked read as pass",
+  "finding ignored",
+  "checks joined by the E to the R",
+  "unknown id joined to a default R"
+ ],
+ "why": "Ring 1 and 2 words come from the ring's own checker and the picks, joined by the cited id, never from a results line."
+}

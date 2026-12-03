@@ -1,0 +1,37 @@
+{
+ "cases": {
+  "44a": {
+   "exit": 0,
+   "line": "trace: skipped (no trace data)",
+   "new_files": 0,
+   "pages": [
+    "with markers",
+    "without markers"
+   ]
+  },
+  "44b": {
+   "note": "no BASE generator survives in the repo: the recording is hand-written bytes",
+   "recorded_base_page_status": "<status>recorded-base</status>"
+  },
+  "44c": {
+   "features": 0,
+   "folder": "empty",
+   "green_tokens": 0,
+   "text": "no features"
+  },
+  "44d": {
+   "exit": 2,
+   "folder": "missing"
+  }
+ },
+ "claim": "C-VTRACE-44",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "page",
+ "mutants": [
+  "block cleared when the argument is absent",
+  "a backup always made",
+  "a default folder guessed when the argument is absent",
+  "empty folder drawn as a full bar"
+ ],
+ "why": "With no trace folder argument the page keeps its bytes, size and mtime, and an empty or missing folder is never read as absent."
+}

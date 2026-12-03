@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "19x": {
+      "bad": [
+        "M19-gap-filled-from-another-stage"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-19",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "pins",
+  "mutants": [
+    "M19-gap-filled-from-another-stage"
+  ],
+  "why": "a downstream row that records no input for the upstream file reads PIN_UPSTREAM_MISSING"
+}

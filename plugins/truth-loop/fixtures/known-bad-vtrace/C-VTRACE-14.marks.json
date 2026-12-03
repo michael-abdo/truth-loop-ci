@@ -1,0 +1,22 @@
+{
+ "cases": {
+  "14a": "marks_line <n> hash_mismatch C-WID-03",
+  "14b": "marks_line <n> result_mismatch C-WID-05",
+  "14c": "marks_line <n> no_row C-WID-03 (row of another slug)",
+  "14d": "marks_line <n> no_row C-WID-03 (staging row)",
+  "14e": "marks_line <n> commit_mismatch C-WID-03",
+  "14f": "two findings on two lines",
+  "14g": "untouched M exits 0 with no finding"
+ },
+ "claim": "C-VTRACE-14",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "only hashes checked",
+  "only first fault printed",
+  "finding without line number",
+  "fault repaired by appending",
+  "stage not checked"
+ ],
+ "why": "A hand-edited ring 0 line fails the next run with its line number."
+}

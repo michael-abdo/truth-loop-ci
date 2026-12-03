@@ -1,0 +1,40 @@
+{
+ "claim": "C-VTRACE-39",
+ "lane": "view",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The view changes nothing in the world except its per-feature JSON files, whatever the exit code.",
+ "cases": {
+  "39a": {
+   "exit": 0,
+   "created": [
+    "out/acme-gizmo.json",
+    "out/acme-widget.json"
+   ]
+  },
+  "39b": {
+   "exit": 1,
+   "created": [
+    "out/acme-gizmo.json",
+    "out/acme-widget.json"
+   ]
+  },
+  "39c": {
+   "exit": 2,
+   "changed": []
+  },
+  "39d": {
+   "marks_mode": "0444",
+   "exit": 0
+  },
+  "39e": {
+   "marks_mode": "0000",
+   "changed": []
+  }
+ },
+ "mutants": [
+  "view creates M when missing",
+  "view appends trace/ to the ignore file",
+  "a lock file",
+  "a temp file in the repo"
+ ]
+}

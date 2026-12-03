@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "20x": {
+      "bad": [
+        "M20-dollar-match",
+        "M20-hand-word-for-prefixed",
+        "M20-link-row-counted-as-edge"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-20",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "pins",
+  "mutants": [
+    "M20-dollar-match",
+    "M20-hand-word-for-prefixed",
+    "M20-link-row-counted-as-edge"
+  ],
+  "why": "a pin with the prefix trail/1: and a bad tail reads PIN_MALFORMED, and the row cures nothing"
+}

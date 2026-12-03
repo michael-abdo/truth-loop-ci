@@ -1,0 +1,17 @@
+{
+ "claim": "C-VTRACE-20",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The keep step changes nothing the codebase gate says or does against the BASE gate text.",
+ "cases": {
+  "20a": "nine scenarios (green, red, RESULT_UNREADABLE, RUN_OF_OTHER_COMMIT, ENV_ERROR, EMPTY_RESULT, ID_MISSING, ID_NOT_GREEN, UNMERGED_SHARD_RESULT): tuples equal",
+  "20b": ".truth/trace is a plain file: tuples equal apart from one extra stderr line",
+  "20c": "porcelain equals BASE and names no trace path"
+ },
+ "mutants": [
+  "the step raises on a parse failure",
+  "the step adds a token",
+  "the step makes the tree dirty",
+  "the step changes the order of the report keys"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "cases": {
+  "08a": {
+   "checks": [
+    "pass",
+    "fail"
+   ],
+   "ring1_R": "fail",
+   "ring2_E": "none"
+  },
+  "08b": {
+   "checks": [
+    "pass",
+    "pass"
+   ],
+   "ring1_R": "pass",
+   "ring2_E": "none"
+  },
+  "08c": {
+   "code": "bad_marks_line",
+   "hand_line": {
+    "id": "R-WID-03",
+    "ring": 0
+   },
+   "line": 1,
+   "writer_exit": 1
+  },
+  "08d": {
+   "chip_green": false,
+   "note": "inner ring not green",
+   "ring0_C-WID-03": "fail",
+   "ring1_R-WID-03": "pass"
+  },
+  "08e": {
+   "rule_text": "a ring opens only after the ring inside it closes green"
+  }
+ },
+ "claim": "C-VTRACE-08",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "results",
+ "mutants": [
+  "ring 2 word copied from ring 1",
+  "ring 1 lifted from ring 0",
+  "no ring check on the id kind",
+  "inner ring not green never printed"
+ ],
+ "why": "Each ring's result sits on its own id kind and never crosses a ring; an outer pass over a red inner ring is flagged."
+}

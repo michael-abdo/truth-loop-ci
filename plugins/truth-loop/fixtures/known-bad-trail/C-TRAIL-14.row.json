@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "14x": {
+      "bad": [
+        "M14-links-on-red",
+        "M14-cache-file"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-14",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M14-links-on-red",
+    "M14-cache-file"
+  ],
+  "why": "a red run writes no link row, and no run rewrites the ledger"
+}

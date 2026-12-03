@@ -270,7 +270,10 @@ Covers: E-VTRACE-02
 **Predicate.** For each E, ring 3 shows one sign-off word: `yes`, `no` or `none`, plus the packet id it stands on. It
 reads the latest packet (highest `pNN` of the feature, schema `truth-design-packet/1`) whose `elements` entry for E
 holds a `sha256` equal to the hash of E's block now on disk, computed by the design-docs skill's own block hash
-(never a second rule). The word is `yes` only when every stakeholder in that entry's `signers` list holds a latest ledger
+(never a second rule). The search covers every packet, so an older packet whose hash equals the bytes now on disk
+stands even when a newer packet holds other bytes for E (the skill's own rule: `latest_holder` in `design_review.py`,
+the `held` set in `design_check.py` `signoff_gate`). When no packet's entry for E holds that hash but some packet holds
+a live entry for E, the word is `stale` (C-VTRACE-05). Otherwise the word is `yes` only when every stakeholder in that entry's `signers` list holds a latest ledger
 `signoff` verdict of `yes` for E; `no` when any signer's latest verdict is `no`; `none` otherwise (some signer has
 no row). An E with no `elements` entry in any packet reads `none` with the gap `RING3_NO_IDS` only when the feature
 has no packet at all (C-VTRACE-26); with a packet that omits E, the E reads `none` and carries no gap word of its own.
@@ -288,9 +291,13 @@ output.
 packet's hash. 04b: one signer's latest row for E-WID-02 is `no` after an earlier `yes`: E-WID-02 reads `no`, the others
 `yes`. 04c: one signer has no row for E-WID-03: `none`. 04d: signer A answers `yes`, then a later row says `no` (the
 reopen-scan row): `no`. 04e: grep the output for `S-` ids and for any link kind other than the pipeline's own: none.
+04g: sign `p01` (all `yes`), edit E-WID-01, release `p02` (new hash), then restore E-WID-01's `p01` bytes on disk: no
+packet holds the current bytes in `p02` but `p01` does, so E-WID-01 reads the word from the `p01` rows (`yes`) and
+names `p01`, never `stale`; change one more byte (no packet holds it): `stale`.
 
-**B_f.** 04b, 04c, 04d. Mutants: `yes` on a majority; `yes` when any signer says yes; the earliest row wins; a
-withdrawn entry read as live; the verdict taken per packet and not per element.
+**B_f.** 04b, 04c, 04d, 04g. Mutants: `yes` on a majority; `yes` when any signer says yes; the earliest row wins; a
+withdrawn entry read as live; the verdict taken per packet and not per element; only the newest packet searched (04g
+reads `stale`).
 
 **B_o.** The design-docs skill's own `design_check.py --signoff` on the same scratch repo: it exits 0 exactly when
 every E reads `yes` in TV (and not otherwise). The skill is the independent oracle.
@@ -305,8 +312,10 @@ fixture bytes it computes from TV's rule. T2: the signed fixture has non-empty `
 
 Covers: E-VTRACE-02, E-VTRACE-05
 
-**Predicate.** When E's block on disk now hashes differently from the latest packet's `sha256` for E, ring 3 for E reads
-`stale` (never `yes`, whatever the ledger rows say). A feature with a design doc and no packet: its ring 3 rung reads
+**Predicate.** When E's block on disk now hashes differently from the `sha256` for E in every packet that holds a live
+entry for E (the newest and every older one), ring 3 for E reads `stale` (never `yes`, whatever the ledger rows say).
+When any packet's entry for E holds the hash on disk, E does not read `stale`: C-VTRACE-04 gives its word from the
+latest such packet (an older packet counts when a newer one holds other bytes). A feature with a design doc and no packet: its ring 3 rung reads
 the words `no sign-off`, each E on it reads `none`, the gap `RING3_NO_IDS` fires once for the feature (C-VTRACE-26),
 and no chip on that rung and none of its children draws green. A withdrawn element (an entry under `withdrawals`) reads
 `none`. A packet that does not parse, or has another schema, is `bad_input` (`bad_packet`) and counts as absent for the
@@ -316,15 +325,17 @@ elements it would have held (exit 1).
 
 **Min class.** E3.
 
-**Violation.** A `yes` on edited bytes; a green chip on a rung with no packet; `no sign-off` missing; `RING3_NO_IDS`
+**Violation.** A `yes` on edited bytes; a `stale` for E while an older packet holds the hash now on disk (C-VTRACE-04);
+a green chip on a rung with no packet; `no sign-off` missing; `RING3_NO_IDS`
 missing or fired for a feature that has a packet; a withdrawn element read as signed.
 
 **Check.** 05a: sign a fixture, then change one byte of E-WID-01's block in a copy: E-WID-01 reads `stale`, the
 other two `yes`. 05b: delete the packet files: the rung reads `no sign-off`, every E `none`, `RING3_NO_IDS` 1, and a
 walk over the output finds no green token under ring 3. 05c: withdraw E-WID-03 through the skill's verb: `none`. 05d: a
-packet file that holds `{}`: `bad_packet`, exit 1.
+packet file that holds `{}`: `bad_packet`, exit 1. 05e: the 04g fixture after a further byte change (no packet holds
+the bytes on disk, two packets hold E): `stale`; with the `p01` bytes restored it does not read `stale` (04g).
 
-**B_f.** 05a, 05b, 05c, 05d. Mutants: hash compared on the file and not the element block; `no sign-off` printed with a
+**B_f.** 05a, 05b, 05c, 05d, 05e. Mutants: `stale` judged against the newest packet only; hash compared on the file and not the element block; `no sign-off` printed with a
 green chip; the ledger row read alone; a withdrawn entry treated as live.
 
 **B_o.** `design_check.py --signoff` exits non-zero in 05a (an edited element at its current hash holds no yes), the same

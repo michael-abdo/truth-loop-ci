@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "31x": {
+      "bad": [],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-31",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "one-byte-appended-copy",
+    "path-absent-at-base",
+    "moved-pin"
+  ],
+  "why": "the six pinned scripts keep every byte"
+}

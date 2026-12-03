@@ -1,0 +1,18 @@
+{
+ "claim": "C-VTRACE-22",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A run that cannot be trusted writes no mark and prints one skipped line.",
+ "cases": {
+  "22a": "each of seven tokens: M bytes unchanged, one line skipped <row id> <token>, exit 0",
+  "22b": "green row at HEAD: lines for C-ACME-01 and C-ACME-02 from the row",
+  "22c": "new commit after the green row: no mark, skipped <row id> commit",
+  "22d": "earlier marks stand after an ENV_ERROR row"
+ },
+ "mutants": [
+  "a token row writes none",
+  "a token row writes fail",
+  "the HEAD check dropped",
+  "the skipped line never printed"
+ ]
+}

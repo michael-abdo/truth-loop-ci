@@ -1,0 +1,20 @@
+{
+ "claim": "C-VTRACE-21",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A result reads stale when the listed input bytes changed, by bytes and never by time.",
+ "cases": {
+  "21a": "one input byte changed: all claims stale",
+  "21b": "byte restored: pass",
+  "21c": "unlisted file changed: pass",
+  "21d": "listed input deleted: stale",
+  "21e": "mtime only: pass",
+  "21f": "fail line plus changed input: stale"
+ },
+ "mutants": [
+  "mtime used",
+  "every id stale after any change in the repo",
+  "stale only for pass",
+  "a deleted input skipped"
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "cases": {
+  "01a": {
+   "ring0_C_count": 9,
+   "ring1_R_count": 6,
+   "ring3_E": [
+    "E-WID-01",
+    "E-WID-02",
+    "E-WID-03"
+   ]
+  },
+  "01b": {
+   "area_of_each": {
+    "acme-gizmo": "GIZ",
+    "acme-widget": "WID"
+   },
+   "features": [
+    "acme-widget",
+    "acme-gizmo"
+   ]
+  },
+  "01c": {
+   "added": "C-WID-90..189",
+   "order": [
+    "C-WID-99",
+    "C-WID-100"
+   ],
+   "ring0_count": 109
+  },
+  "01d": {
+   "expected_in_output": false,
+   "prose_mention": "C-WID-77"
+  },
+  "01e": {
+   "expected_in_output": false,
+   "headers": [
+    "#### c-wid-07 \u00b7 x",
+    "#### C-WID-7 \u00b7 x"
+   ]
+  },
+  "01f": {
+   "bad_input_codes": [
+    "duplicate_id"
+   ],
+   "duplicate_header": "C-WID-03",
+   "entries": 1,
+   "exit": 1
+  },
+  "01g": {
+   "expected_after_run": "absent",
+   "seeded_stale_id": "C-WID-77"
+  },
+  "01h": {
+   "C": 48,
+   "E": 11,
+   "R": 33,
+   "feature": "staging-qa"
+  }
+ },
+ "claim": "C-VTRACE-01",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "ids",
+ "mutants": [
+  "area STAGE held as a constant",
+  "ids sorted as strings",
+  "a prose id counted",
+  "first of two duplicate headers dropped with no bad_input",
+  "output folder read as an input"
+ ],
+ "why": "The view must list ids from the feature's own headers, read the area, sort by number and ignore prose and stale output."
+}

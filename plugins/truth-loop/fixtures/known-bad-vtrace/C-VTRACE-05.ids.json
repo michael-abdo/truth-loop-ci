@@ -1,0 +1,48 @@
+{
+ "cases": {
+  "05a": {
+   "edit": "Body of element 1. -> Body of element 1!",
+   "expected": {
+    "E-WID-01": "stale",
+    "E-WID-02": "yes",
+    "E-WID-03": "yes"
+   }
+  },
+  "05b": {
+   "E": "none",
+   "RING3_NO_IDS": 1,
+   "green_tokens": 0,
+   "packets": 0,
+   "rung_word": "no sign-off"
+  },
+  "05c": {
+   "E-WID-03": "none",
+   "packet": "P-acme-widget-02",
+   "withdrawn": "E-WID-03"
+  },
+  "05d": {
+   "all": "none",
+   "bad_input_codes": [
+    "bad_packet"
+   ],
+   "exit": 1,
+   "packet_file": "{}"
+  },
+  "05e": {
+   "E-WID-01": "stale",
+   "packets_holding_E": 2,
+   "restored": "not stale"
+  }
+ },
+ "claim": "C-VTRACE-05",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "ids",
+ "mutants": [
+  "hash compared on the file and not the element block",
+  "no sign-off printed with a green chip",
+  "ledger row read alone",
+  "withdrawn entry treated as live",
+  "stale judged against the newest packet only (turns 05e red)"
+ ],
+ "why": "A sign-off on edited bytes reads stale, a feature with no packet reads no sign-off with no green, a withdrawn element reads none."
+}

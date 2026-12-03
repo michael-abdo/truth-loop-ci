@@ -1,0 +1,65 @@
+{
+  "cases": {
+    "24a": {
+      "bad": [
+        "M24-1-log-line-with-arg-absent",
+        "M24-2-trail-key-on-result",
+        "M24-3-token-in-relay-schema",
+        "M24-4-word-in-relay-text",
+        "M24-5-other-s8-message"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "24b": {
+      "bad": [],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "24c": {
+      "bad": [
+        "M24-1-log-line-with-arg-absent",
+        "M24-2-trail-key-on-result"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "24d": {
+      "bad": [
+        "M24-6-phase-before-stop-check",
+        "M24-7-relay-without-stop-check"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "24e": {
+      "bad": [
+        "M24-8-thirteenth-meta-entry"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "24f": {
+      "bad": [
+        "M24-9-added-log-without-trail"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-24",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "workflow",
+  "mutants": [
+    "M24-1-log-line-with-arg-absent",
+    "M24-2-trail-key-on-result",
+    "M24-3-token-in-relay-schema",
+    "M24-4-word-in-relay-text",
+    "M24-5-other-s8-message",
+    "M24-6-phase-before-stop-check",
+    "M24-7-relay-without-stop-check",
+    "M24-8-thirteenth-meta-entry",
+    "M24-9-added-log-without-trail"
+  ],
+  "why": "with trail absent, or after an earlier stop, the workflow's record equals the base text's"
+}

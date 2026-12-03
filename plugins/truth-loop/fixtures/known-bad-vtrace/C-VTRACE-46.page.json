@@ -1,0 +1,60 @@
+{
+ "cases": {
+  "46a": {
+   "titles": {
+    "C-WID-01": "Parts list in order",
+    "E-WID-02": "A widget shows its status",
+    "R-WID-03": "Status reads Paid or Open"
+   }
+  },
+  "46b": {
+   "at_order": "runs backwards",
+   "file_order": [
+    "pass",
+    "fail",
+    "none"
+   ],
+   "id": "C-WID-03",
+   "shown": [
+    "none",
+    "fail",
+    "pass"
+   ]
+  },
+  "46c": {
+   "children": [
+    "tests/test_a.py"
+   ],
+   "id": "C-WID-01",
+   "parents": [
+    "R-WID-01"
+   ]
+  },
+  "46d": {
+   "id": "C-WID-05",
+   "task": {
+    "Key": "WID-5",
+    "Status": "running",
+    "Step": "build"
+   }
+  },
+  "46e": {
+   "absolute_urls": 0,
+   "fetch_or_xhr": 0,
+   "outside_slices": "equal"
+  },
+  "46f": {
+   "after": "JSON folder deleted after render: the page facts equal the facts before"
+  }
+ },
+ "claim": "C-VTRACE-46",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "page",
+ "mutants": [
+  "history sorted by at",
+  "titles read from a side file",
+  "a fetch of the marks file",
+  "children read from the claims map by the page"
+ ],
+ "why": "Drill-downs read from the TRACE block alone: titles, parents and children, history latest first by position, task rows, no outside data."
+}

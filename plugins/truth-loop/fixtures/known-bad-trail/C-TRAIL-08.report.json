@@ -1,0 +1,24 @@
+{
+  "cases": {
+    "08x": {
+      "bad": [
+        "M08-codebase-not-read",
+        "M08-prefix-stage-match",
+        "M08-latest-by-at",
+        "M08-slug-ignored"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-08",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M08-codebase-not-read",
+    "M08-prefix-stage-match",
+    "M08-latest-by-at",
+    "M08-slug-ignored"
+  ],
+  "why": "a stage of SEVEN that fails to read green stops the run with UPSTREAM_NOT_GREEN"
+}

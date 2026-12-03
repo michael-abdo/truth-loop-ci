@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "22x": {
+      "bad": [
+        "M22-link-table-feeds-walk"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-22",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M22-link-table-feeds-walk"
+  ],
+  "why": "no link row cures an orphan, and ledger.py orphans never gives the verdict"
+}

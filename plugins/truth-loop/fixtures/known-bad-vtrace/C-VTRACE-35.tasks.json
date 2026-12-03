@@ -1,0 +1,53 @@
+{
+ "claim": "C-VTRACE-35",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Stuck comes from the board's own word; ages come from the board read; the view reads no clock.",
+ "cases": {
+  "35a": {
+   "rows": [
+    "B-2 STUCK R-WID-03 hb 09:00",
+    "A-1 running R-WID-04 hb 00:00"
+   ],
+   "read_at": "2026-12-01T10:00:00Z",
+   "expect": {
+    "B-2": {
+     "tag": "stuck",
+     "age": 3600
+    },
+    "A-1": {
+     "tag": null,
+     "age": 36000
+    },
+    "strip": [
+     "B-2",
+     "A-1"
+    ]
+   }
+  },
+  "35b": {
+   "read_at": null,
+   "expect": "board_read_at null, ages null"
+  },
+  "35c": {
+   "clocks": [
+    "2026-01-01 UTC",
+    "2031-06-30 Asia/Tokyo"
+   ],
+   "expect": "equal bytes"
+  },
+  "35d": {
+   "expect": "no time import, now-call or transcript path in the source, after a real run"
+  },
+  "35e": {
+   "hb": null,
+   "expect": "tag stuck, age null"
+  }
+ },
+ "mutants": [
+  "stuck derived from age and a constant",
+  "age from now()",
+  "tag drawn for running rows",
+  "strip sorted by key only"
+ ]
+}

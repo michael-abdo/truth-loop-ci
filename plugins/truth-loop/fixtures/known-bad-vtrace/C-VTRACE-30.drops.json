@@ -1,0 +1,22 @@
+{
+ "claim": "C-VTRACE-30",
+ "lane": "drops",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A drop clears only on a newer ring 0 pass on changed bytes plus a newer outward pass, by file order.",
+ "cases": {
+  "30a": "ring 1 fail alone: drop stays",
+  "30b": "ring 0 pass on new hash only: stays",
+  "30c": "same hash then ring 1 pass: stays",
+  "30d": "new hash then ring 1 pass: cleared",
+  "30e": "ring 1 pass before the ring 0 pass: stays",
+  "30f": "cleared then new fail: back",
+  "30g": "failed line goes stale: stays"
+ },
+ "mutants": [
+  "clear on any ring 0 pass",
+  "clear on the outward pass alone",
+  "clear on same bytes",
+  "compare by at time",
+  "stale clears"
+ ]
+}

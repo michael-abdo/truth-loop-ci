@@ -30,6 +30,7 @@ import sys
 USAGE = "usage: spec_check.py --spec SPEC.md [--design DESIGN.md [--design DESIGN.md ...]]"
 
 BINARY_PROBE = 8192
+EDGES = False  # set by parse_args when --edges is given
 
 HEADER_RX = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 STRICT_R = re.compile(r"^R-[A-Z0-9]+-[0-9]{2,}(?![A-Za-z0-9_-])")
@@ -66,6 +67,8 @@ class Fail(Exception):
 
 # ---- command line -------------------------------------------------------------------------------------
 def parse_args(argv):
+    global EDGES
+    EDGES = False
     spec = None
     designs = []
     i = 0
@@ -73,6 +76,12 @@ def parse_args(argv):
         arg = argv[i]
         if arg in ("-h", "--help"):
             raise UsageError("help requested; a help run checks nothing")
+        if arg == "--edges":  # optional: adds `elements` and `cites` to the report; absent, the bytes stay as they were
+            if EDGES:
+                raise UsageError("--edges given more than once")
+            EDGES = True
+            i += 1
+            continue
         name, value = arg, None
         if arg.startswith("--") and "=" in arg:
             name, value = arg.split("=", 1)
@@ -371,7 +380,7 @@ def run(spec_path, design_paths):
 
     findings = finder.sorted()
     code = 1 if findings else 0
-    return {
+    result = {
         "ok": code == 0,
         "exit": code,
         "spec": {"path": spec_path, "sha256": digest(spec_data)},
@@ -388,6 +397,10 @@ def run(spec_path, design_paths):
         },
         "findings": findings,
     }
+    if EDGES:
+        result["elements"] = {e: design_paths[rank - 1] for e, (rank, n) in defined.items()}
+        result["cites"] = {r: list(fl) for r, fl in cited_by_block}
+    return result
 
 
 def exit2(error):

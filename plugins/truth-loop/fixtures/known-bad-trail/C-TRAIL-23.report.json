@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "23x": {
+      "bad": [
+        "M23-empty-reads-ok"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-23",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M23-empty-reads-ok"
+  ],
+  "why": "an empty element set reads TRAIL_EMPTY and fails"
+}

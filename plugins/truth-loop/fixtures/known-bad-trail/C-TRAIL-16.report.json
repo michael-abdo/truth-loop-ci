@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "16x": {
+      "bad": [
+        "M16-unreadable-map-as-empty",
+        "M16-commit-path-skipped"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-16",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M16-unreadable-map-as-empty",
+    "M16-commit-path-skipped"
+  ],
+  "why": "an edge source that fails to read stops the run with EDGE_SOURCE_UNREADABLE"
+}

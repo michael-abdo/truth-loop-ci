@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "13x": {
+      "bad": [
+        "M13-link-written-twice",
+        "M13-links-written-constant"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-13",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M13-link-written-twice",
+    "M13-links-written-constant"
+  ],
+  "why": "a green drive writes one link row per edge, and a second run writes none"
+}

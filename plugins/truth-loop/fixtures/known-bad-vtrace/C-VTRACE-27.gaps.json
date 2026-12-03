@@ -1,0 +1,48 @@
+{
+ "claim": "C-VTRACE-27",
+ "lane": "gaps",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The summary line lists all twelve words in order, sums them, and never reads gaps: 0 over a hole.",
+ "cases": {
+  "27a": {
+   "claim_without_covers": {
+    "R_NO_C": 1,
+    "C_NO_R": 1
+   },
+   "r_without_elements": {
+    "R_NO_E": 1
+   },
+   "checks_file_gone": {
+    "R_NO_CHECK": 6
+   },
+   "packet_gone": {
+    "RING3_NO_IDS": 1
+   }
+  },
+  "27b": {
+   "line": "gaps: 0 (R_NO_E 0, E_NO_R 0, R_NO_C 0, C_NO_R 0, C_NO_TEST 0, TEST_NO_C 0, R_NO_CHECK 0, C_NO_NAMED_TEST 0, NO_SPEC_LAYER 0, NO_CLAIMS_LAYER 0, RING3_NO_IDS 0, NO_RESULT 0)"
+  },
+  "27c": {
+   "n": 21,
+   "NO_RESULT": 21
+  },
+  "27d": {
+   "n": 30,
+   "C_NO_TEST": 1,
+   "C_NO_NAMED_TEST": 1,
+   "R_NO_CHECK": 6,
+   "RING3_NO_IDS": 1,
+   "NO_RESULT": 21
+  },
+  "27e": {
+   "features": 7,
+   "gaps_zero": 0
+  }
+ },
+ "mutants": [
+  "sum counts distinct ids",
+  "a word missing from the parenthesis",
+  "zeros omitted",
+  "n fixed at 0 when only NO_RESULT remains"
+ ]
+}

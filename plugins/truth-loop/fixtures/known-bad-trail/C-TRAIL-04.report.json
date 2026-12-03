@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "04x": {
+      "bad": [
+        "M04-nodes-minus-one",
+        "M04-all-broken-on-red"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-04",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M04-nodes-minus-one",
+    "M04-all-broken-on-red"
+  ],
+  "why": "counts and element words follow the fixture, on every run"
+}

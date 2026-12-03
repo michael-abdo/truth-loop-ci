@@ -12,7 +12,7 @@ One SQLite file per repo (`<repo>/.truth/ledger.db`, gitignored) plus an append-
   ledger.py --repo R --slug S link --from KIND:ID --to KIND:ID [--pin SHA]
   ledger.py --repo R --slug S item --gate GATE_ID --text T   |   item --close ITEM_ID --by WHO
   ledger.py --repo R --slug S signoff --element ID --owner O --decision D --verdict yes|no
-  ledger.py --repo R [--slug S] pills [--element ID]
+  ledger.py --repo R [--slug S] pills [--element ID] [--with-trail]
   ledger.py --repo R [--slug S] orphans
   ledger.py --repo R rebuild
   ledger.py --repo R log
@@ -35,6 +35,8 @@ import sys
 import time
 
 TRAIL_KINDS = ["element", "requirement", "claim", "test", "commit"]
+TRAIL_TOKENS = ["TRAIL_OK", "UPSTREAM_NOT_GREEN", "EDGE_SOURCE_UNREADABLE", "PIN_MALFORMED", "PIN_UPSTREAM_MISSING", "PIN_STALE",
+                "LINK_HAND_WRITTEN", "ORPHAN", "TRAIL_EMPTY"]
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS artifact (id INTEGER PRIMARY KEY, slug TEXT, kind TEXT, path TEXT, sha256 TEXT, stage TEXT, commit_sha TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS gate (id INTEGER PRIMARY KEY, slug TEXT, stage TEXT, checker TEXT, status TEXT, input_hash TEXT, inputs TEXT, report TEXT, model TEXT, at TEXT);
@@ -166,6 +168,34 @@ class Ledger:
             out.append({"element": e, "slug": es, "verified": bool(cb and cb["status"] == "pass"), "validated": bool(so and so["verdict"] == "yes"), "owner": so["owner"] if so else None})
         return out
 
+    def trail_word(self, slug, element):
+        """One honest word for an element, read only from the latest stage='trail' gate row of the slug:
+        traced | broken | unknown. Any doubt (moved input, odd report, row and token disagree) = unknown."""
+        import re as _re
+        row = self.db.execute("SELECT * FROM gate WHERE slug=? AND stage='trail' ORDER BY id DESC LIMIT 1", (slug,)).fetchone()
+        if row is None:
+            return "unknown"
+        try:
+            ins = json.loads(row["inputs"])
+            if not (isinstance(ins, list) and ins and all(isinstance(i, dict) and isinstance(i.get("path"), str) and isinstance(i.get("sha256"), str) and _re.fullmatch(r"[0-9a-f]{64}", i["sha256"]) for i in ins)):
+                return "unknown"
+            root = os.path.realpath(self.repo)
+            for i in ins:  # the inputs must still match the bytes the row saw
+                full = os.path.realpath(os.path.join(self.repo, i["path"]))
+                if not full.startswith(root + os.sep) or not os.path.isfile(full) or sha256_file(full) != i["sha256"]:
+                    return "unknown"
+            rep = json.loads(row["report"])  # the whole report must parse
+            if not isinstance(rep, dict) or rep.get("schema") != "truth-trail-report/1" or rep.get("token") not in TRAIL_TOKENS:
+                return "unknown"
+            if row["status"] not in ("pass", "fail") or (row["status"] == "pass") != (rep["token"] == "TRAIL_OK"):
+                return "unknown"
+            el = rep.get("elements")
+            if not isinstance(el, dict) or not all(v in ("traced", "broken") for v in el.values()):
+                return "unknown"
+            return el[element] if element in el else "unknown"
+        except Exception:
+            return "unknown"
+
     def orphans(self, slug=None):
         """Walk element→requirement→claim→test→commit both ways. Empty trail = unknown, never 0."""
         where, params = ("WHERE slug=?", (slug,)) if slug else ("", ())
@@ -226,7 +256,7 @@ def main(argv=None) -> int:
     p = sub.add_parser("link"); p.add_argument("--from", dest="frm", required=True); p.add_argument("--to", required=True); p.add_argument("--pin")
     p = sub.add_parser("item"); p.add_argument("--gate", type=int); p.add_argument("--text"); p.add_argument("--close", type=int); p.add_argument("--by")
     p = sub.add_parser("signoff"); p.add_argument("--element", required=True); p.add_argument("--owner", required=True); p.add_argument("--decision", required=True); p.add_argument("--verdict", required=True)
-    p = sub.add_parser("pills"); p.add_argument("--element")
+    p = sub.add_parser("pills"); p.add_argument("--element"); p.add_argument("--with-trail", action="store_true", dest="with_trail")
     sub.add_parser("orphans")
     sub.add_parser("rebuild")
     sub.add_parser("log")
@@ -249,7 +279,11 @@ def main(argv=None) -> int:
                 if n.gate is None or not n.text: raise ValueError("item needs --gate and --text, or --close and --by")
                 out = L.item(n.slug, n.gate, n.text)
         elif n.cmd == "signoff": out = L.signoff(n.slug, n.element, n.owner, n.decision, n.verdict)
-        elif n.cmd == "pills": out = {"pills": L.pills(n.slug, n.element)}
+        elif n.cmd == "pills":
+            out = {"pills": L.pills(n.slug, n.element)}
+            if n.with_trail:
+                for pl in out["pills"]:
+                    pl["trail"] = L.trail_word(pl["slug"], pl["element"])
         elif n.cmd == "orphans": out = L.orphans(n.slug)
         elif n.cmd == "rebuild": out = L.rebuild()
         else: out = L.dump()

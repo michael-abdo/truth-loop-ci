@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "06x": {
+      "bad": [
+        "M06-force-dropped"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-06",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M06-force-dropped"
+  ],
+  "why": "drive always forces: unchanged inputs never skip the check"
+}

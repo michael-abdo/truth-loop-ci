@@ -1,0 +1,46 @@
+{
+ "claim": "C-VTRACE-48",
+ "lane": "bounds",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The build touches only the six pinned-equal scripts' bytes, the allow list, the ledger row kinds and the pill words.",
+ "cases": {
+  "48a": {
+   "pinned": 6
+  },
+  "48b": {
+   "new_scripts_in_diff": 2
+  },
+  "48c": {
+   "row_kinds": [
+    "artifact",
+    "gate",
+    "item",
+    "link",
+    "signoff"
+   ]
+  },
+  "48d": {
+   "pills": [
+    {
+     "element": "E-WID-01",
+     "slug": "acme-widget",
+     "verified": true,
+     "validated": true,
+     "owner": "owner-a"
+    }
+   ]
+  },
+  "48e": {
+   "tracked_under_trace": 0
+  },
+  "48f": {
+   "extra_byte": "reads red"
+  }
+ },
+ "mutants": [
+  "a new ledger table",
+  "an edit to gate_phase.py",
+  "a tracked marks file",
+  "a new pill"
+ ]
+}

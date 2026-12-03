@@ -1,0 +1,51 @@
+{
+ "claim": "C-VTRACE-41",
+ "lane": "view",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Every fault is one bad_input entry and exit 1, a refusal exits 2 and writes nothing, and good items still render.",
+ "cases": {
+  "41a": {
+   "codes": [
+    "unknown_target",
+    "wrong_kind",
+    "loose_id",
+    "duplicate_id",
+    "bad_marks_line",
+    "bad_map",
+    "bad_packet",
+    "marks_unreadable",
+    "bad_board_row",
+    "bad_check"
+   ],
+   "exit": 1
+  },
+  "41b": {
+   "entries": 10
+  },
+  "41c": {
+   "bad_input": [],
+   "exit": 0
+  },
+  "41d": {
+   "refusals": [
+    "unknown_slug",
+    "missing_repo",
+    "unwritable_out",
+    "unreadable_board",
+    "no_arguments",
+    "unknown_flag"
+   ],
+   "exit": 2
+  },
+  "41e": {
+   "code": "bad_check"
+  }
+ },
+ "mutants": [
+  "bad_check swallowed",
+  "exit 0 with entries",
+  "first fault only",
+  "exit 1 on a refusal",
+  "the faulty file skipped whole"
+ ]
+}

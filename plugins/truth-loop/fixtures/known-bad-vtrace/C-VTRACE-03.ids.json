@@ -1,0 +1,52 @@
+{
+ "cases": {
+  "03a": {
+   "bad_input": [
+    [
+     "claims",
+     "line of edit",
+     "unknown_target"
+    ]
+   ],
+   "edit": "Covers: R-WID-99 on C-WID-02",
+   "exit": 1,
+   "gap": [
+    "C_NO_R",
+    "C-WID-02"
+   ]
+  },
+  "03b": {
+   "code": "wrong_kind",
+   "edit": "Elements: C-WID-01 on R-WID-02"
+  },
+  "03c": {
+   "code": "loose_id",
+   "edit": "Covers: R-wid-02"
+  },
+  "03d": {
+   "code": "bad_map",
+   "edit": "no tests key for C-WID-04",
+   "gap": [
+    "C_NO_TEST",
+    "C-WID-04"
+   ]
+  },
+  "03e": {
+   "clean_exit": 0,
+   "clean_twin_bad_input": [],
+   "entries": 3,
+   "faults": 3
+  }
+ },
+ "claim": "C-VTRACE-03",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "ids",
+ "mutants": [
+  "unknown citation skipped with no entry",
+  "unknown citation added as an edge",
+  "stop at the first bad entry",
+  "exit 0 with entries",
+  "wrong_kind read as an edge"
+ ],
+ "why": "A citation that points nowhere or reads wrong lists itself with a code and a line number; nothing vanishes."
+}

@@ -1,0 +1,117 @@
+{
+  "cases": {
+    "11a": {
+      "bad": [
+        "no cites key",
+        "undefined id dropped",
+        "duplicate kept",
+        "E-02 mapped to D2",
+        "no key for R-03",
+        "elements empty"
+      ],
+      "expected": {
+        "cites": {
+          "R-ACME-01": [
+            "E-ACME-01",
+            "E-ACME-04"
+          ],
+          "R-ACME-02": [
+            "E-ACME-02",
+            "E-ACME-99"
+          ],
+          "R-ACME-03": []
+        },
+        "elements": {
+          "E-ACME-01": "docs/design/widget-design.md",
+          "E-ACME-02": "docs/design/widget-design.md",
+          "E-ACME-03": "docs/design/widget-design.md",
+          "E-ACME-04": "docs/design/widget-extra.md"
+        }
+      },
+      "setup": "EDGES with --design D1 --design D2 --edges"
+    },
+    "11b": {
+      "bad": [
+        "E-ACME-02 mapped to D1"
+      ],
+      "expected": {
+        "E-ACME-02": "docs/design/widget-extra.md"
+      },
+      "setup": "designs swapped"
+    },
+    "11c": {
+      "bad": [
+        "elements empty"
+      ],
+      "expected": {
+        "cites": {
+          "R-ACME-01": [
+            "E-ACME-01"
+          ],
+          "R-ACME-02": [
+            "E-ACME-02"
+          ]
+        },
+        "elements": {
+          "E-ACME-01": "docs/design/widget-design.md",
+          "E-ACME-02": "docs/design/widget-design.md"
+        }
+      },
+      "setup": "WHOLE pair"
+    },
+    "11d": {
+      "bad": [
+        "exit differs"
+      ],
+      "expected": "equal",
+      "setup": "same exit, stderr, findings as the no-flag run"
+    },
+    "11e": {
+      "bad": [
+        "stdout differs"
+      ],
+      "expected": "three equal stdouts",
+      "setup": "flag first, middle, last"
+    },
+    "11f": {
+      "bad": [
+        "fenced line read"
+      ],
+      "expected": "R-03 maps to []; E-99 not in elements; E-03 in no cites",
+      "setup": "consistency on EDGES"
+    },
+    "11g": {
+      "bad": [
+        "elements on exit 2"
+      ],
+      "expected": "no-flag bytes, no new key",
+      "setup": "zero-requirement spec with --edges"
+    },
+    "11h": {
+      "bad": [
+        "--edges=1 accepted"
+      ],
+      "expected": "exit 2, empty stdout, SC0 usage first line",
+      "setup": "four bad forms"
+    },
+    "11i": {
+      "bad": [
+        "absolute path"
+      ],
+      "expected": "token kept byte for byte",
+      "setup": "design passed as ./path"
+    },
+    "11j": {
+      "bad": [
+        "keys sorted"
+      ],
+      "expected": "spec order",
+      "setup": "cites key order = requirement_ids"
+    }
+  },
+  "claim": "C-TRAIL-11",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "spec-edges",
+  "mutants": [],
+  "why": "--edges adds elements and cites and changes nothing else; bad forms of the flag exit 2"
+}

@@ -1,0 +1,75 @@
+{
+ "cases": {
+  "45a": {
+   "counts": {
+    "acme-gizmo": {
+     "0": "1/2",
+     "1": "0/0",
+     "2": "0/0",
+     "3": "0/0"
+    },
+    "acme-orb": {
+     "0": "1/2",
+     "1": "0/0",
+     "2": "1/2",
+     "3": "0/2"
+    },
+    "acme-widget": {
+     "0": "4/9",
+     "1": "2/6",
+     "2": "1/3",
+     "3": "0/3"
+    }
+   },
+   "rows": [
+    "acme-gizmo",
+    "acme-orb",
+    "acme-widget"
+   ]
+  },
+  "45b": {
+   "hole_word": "NO_SPEC_LAYER",
+   "ring": 1,
+   "slug": "acme-orb"
+  },
+  "45c": {
+   "slug": "acme-widget",
+   "strip_order": [
+    "WID-9",
+    "R-WID-03",
+    "WID-2"
+   ]
+  },
+  "45d": {
+   "gap_lines": {
+    "acme-gizmo": "gaps: 3 (R_NO_E 0, E_NO_R 1, R_NO_C 0, C_NO_R 0, C_NO_TEST 0, TEST_NO_C 0, R_NO_CHECK 0, C_NO_NAMED_TEST 0, NO_SPEC_LAYER 1, NO_CLAIMS_LAYER 0, RING3_NO_IDS 1, NO_RESULT 0)",
+    "acme-orb": "gaps: 1 (R_NO_E 0, E_NO_R 0, R_NO_C 0, C_NO_R 0, C_NO_TEST 0, TEST_NO_C 0, R_NO_CHECK 0, C_NO_NAMED_TEST 0, NO_SPEC_LAYER 1, NO_CLAIMS_LAYER 0, RING3_NO_IDS 0, NO_RESULT 0)",
+    "acme-widget": "gaps: 2 (R_NO_E 0, E_NO_R 0, R_NO_C 0, C_NO_R 0, C_NO_TEST 1, TEST_NO_C 0, R_NO_CHECK 0, C_NO_NAMED_TEST 1, NO_SPEC_LAYER 0, NO_CLAIMS_LAYER 0, RING3_NO_IDS 0, NO_RESULT 0)"
+   }
+  },
+  "45e": {
+   "chip_table": {
+    "fail": "chip-fail",
+    "hole": "slot-hole",
+    "none": "chip-none",
+    "pass": "chip-pass",
+    "stale": "chip-stale"
+   }
+  },
+  "45f": {
+   "board_read_at": null,
+   "text": "board read time unknown"
+  }
+ },
+ "claim": "C-VTRACE-45",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "page",
+ "mutants": [
+  "feature with no design doc dropped",
+  "counts recomputed in the page from another source",
+  "stale drawn green",
+  "hole drawn as a none chip",
+  "stuck row sorted by key"
+ ],
+ "why": "The V tab shows one row per feature with exact counts, the gap line, the stuck strip first, and a closed chip palette with no green off pass."
+}

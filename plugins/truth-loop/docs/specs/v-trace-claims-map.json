@@ -1,0 +1,461 @@
+{
+  "claims": {
+    "C-VTRACE-01": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-01.ids.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ids.py"
+      ],
+      "title": "The view lists each feature's ids by kind, from its own files, with the area code read and never assumed"
+    },
+    "C-VTRACE-02": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-02.ids.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ids.py"
+      ],
+      "title": "Edges come from three citation lines; the output says where they came from, and a pinned trail wins"
+    },
+    "C-VTRACE-03": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-03.ids.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py",
+        "skills/pipeline/scripts/test_vtrace_ids.py"
+      ],
+      "title": "A citation that points nowhere or reads wrong lists itself; no citation is dropped quietly"
+    },
+    "C-VTRACE-04": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-04.ids.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ids.py"
+      ],
+      "title": "Ring 3 on the left leg shows, for each design element, the stakeholders' answer at the hash they saw"
+    },
+    "C-VTRACE-05": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-05.ids.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ids.py"
+      ],
+      "title": "A sign-off on old bytes reads stale; with no packet the rung reads `no sign-off` and holds no green"
+    },
+    "C-VTRACE-06": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-06.results.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_results.py"
+      ],
+      "title": "An id's result rolls up from the finer results under it by one fixed rule"
+    },
+    "C-VTRACE-07": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-07.results.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_results.py"
+      ],
+      "title": "Nothing turns green from an empty set, a missing store or a zero count"
+    },
+    "C-VTRACE-08": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-08.results.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_results.py"
+      ],
+      "title": "Each ring's result sits on its own ring's id kind, and a result never crosses a ring"
+    },
+    "C-VTRACE-09": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-09.results.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_results.py"
+      ],
+      "title": "Rings 1 and 2 roll up from checks that cite the id; the per-check word comes from the ring's own checker"
+    },
+    "C-VTRACE-10": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-10.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py",
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "A mark line has one exact shape; any other line is refused, never dropped"
+    },
+    "C-VTRACE-11": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-11.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "The marks file only grows, and the folder stays out of git"
+    },
+    "C-VTRACE-12": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-12.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "The latest line per ring and id decides; position decides, not time"
+    },
+    "C-VTRACE-13": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-13.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "A writer run on unchanged inputs appends nothing; a changed input appends exactly the lines it moved"
+    },
+    "C-VTRACE-14": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-14.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "A hand-edited ring 0, 1 or 2 line fails the next writer run, and the finding names the line"
+    },
+    "C-VTRACE-15": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-15.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "A ring 3 line checks against the sign-off packet, not the ledger"
+    },
+    "C-VTRACE-16": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-16.marks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_marks.py"
+      ],
+      "title": "A missing, empty or unreadable marks file reads every id `none`, never green"
+    },
+    "C-VTRACE-17": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-17.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "A test joins a claim by the claims map, and a test named for the claim narrows it; a claim with no named test says so"
+    },
+    "C-VTRACE-18": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-18.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "One red test file turns red only the claims it backs"
+    },
+    "C-VTRACE-19": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-19.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_results.py",
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "The codebase gate keeps the per-test statuses it already reads, bound to the run"
+    },
+    "C-VTRACE-20": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-20.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "The keep step changes nothing the codebase gate says or does"
+    },
+    "C-VTRACE-21": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-21.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "A result reads `stale` when the bytes it stood on have changed"
+    },
+    "C-VTRACE-22": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-22.ring0.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "A run that cannot be trusted writes no mark"
+    },
+    "C-VTRACE-23": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-23.gaps.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py"
+      ],
+      "title": "Requirement, element and claim links: each gap word fires when the link breaks, and only then"
+    },
+    "C-VTRACE-24": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-24.gaps.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py"
+      ],
+      "title": "Claim and test links: no test, no named test, a test with no claim"
+    },
+    "C-VTRACE-25": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-25.gaps.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py",
+        "skills/pipeline/scripts/test_vtrace_results.py"
+      ],
+      "title": "`R_NO_CHECK`: a requirement that states a pass or fail line must have a check or a reason"
+    },
+    "C-VTRACE-26": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-26.gaps.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py"
+      ],
+      "title": "A missing layer reads as a hole with its own word, and the V still draws"
+    },
+    "C-VTRACE-27": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-27.gaps.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_gaps.py"
+      ],
+      "title": "The summary line counts every gap and never reads `gaps: 0` over a hole"
+    },
+    "C-VTRACE-28": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-28.drops.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_drops.py"
+      ],
+      "title": "A fail at ring 1 or ring 2 puts a drop mark on the claims under the failed id, inward only"
+    },
+    "C-VTRACE-29": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-29.drops.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_drops.py"
+      ],
+      "title": "A fail or a no at ring 3 marks the element's own two rungs, then the claims below"
+    },
+    "C-VTRACE-30": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-30.drops.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_drops.py",
+        "skills/pipeline/scripts/test_vtrace_ring0.py"
+      ],
+      "title": "A drop clears only when a newer ring 0 pass on changed bytes and a newer outward pass both exist"
+    },
+    "C-VTRACE-31": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-31.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "Board rows join by id and by `Feature`; a result never depends on the board"
+    },
+    "C-VTRACE-32": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-32.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "The board tool gains `Ring` and `Targets`; both set, both read back, and no old field moves"
+    },
+    "C-VTRACE-33": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-33.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "`Targets` takes ids that exist, in one fixed grammar; anything else is refused whole"
+    },
+    "C-VTRACE-34": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-34.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "`Ring` must agree with the kinds in `Targets`; a row without a place reads as a fixed word"
+    },
+    "C-VTRACE-35": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-35.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "STUCK and heartbeat come from the board as it stands; the view reads no clock and no transcript"
+    },
+    "C-VTRACE-36": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-36.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "Task marks use the board's five words; a failed id with no task reads `RED_NO_TASK`"
+    },
+    "C-VTRACE-37": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-37.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "No board row exists for a test, a claim or a requirement"
+    },
+    "C-VTRACE-38": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-38.tasks.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_tasks.py"
+      ],
+      "title": "The view reads the board only through one list call, and calls nothing else"
+    },
+    "C-VTRACE-39": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-39.view.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_view.py"
+      ],
+      "title": "The view writes only its per-feature JSON files; nothing else in the world changes"
+    },
+    "C-VTRACE-40": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-40.view.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_view.py"
+      ],
+      "title": "The same inputs give the same bytes, in any file order, with any board row order"
+    },
+    "C-VTRACE-41": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-41.view.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_view.py"
+      ],
+      "title": "Bad input is listed and exits 1; a refusal exits 2; nothing is dropped quietly"
+    },
+    "C-VTRACE-42": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-42.view.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_view.py"
+      ],
+      "title": "A feature is named by its file stems; features never read each other's files"
+    },
+    "C-VTRACE-43": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-43.page.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_page.py"
+      ],
+      "title": "The `TRACE` block is rewritten between its two markers only, with a backup first"
+    },
+    "C-VTRACE-44": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-44.page.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_page.py"
+      ],
+      "title": "With no trace data given, the page keeps its bytes"
+    },
+    "C-VTRACE-45": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-45.page.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_page.py"
+      ],
+      "title": "The page's top level: one row per feature, counts, the gap line, the stuck strip, and a fixed chip palette"
+    },
+    "C-VTRACE-46": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-46.page.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_page.py"
+      ],
+      "title": "The drill-downs read from the block alone: titles, parents and children, history, tasks, gaps; no outside data"
+    },
+    "C-VTRACE-47": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-47.page.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_page.py"
+      ],
+      "title": "Drafts and issues both join; the view calls no sub-issue endpoint"
+    },
+    "C-VTRACE-48": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-48.bounds.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_bounds.py"
+      ],
+      "title": "The build changes only what the design names"
+    },
+    "C-VTRACE-49": {
+      "known_bad": "fixtures/known-bad-vtrace/C-VTRACE-49.bounds.json",
+      "tests": [
+        "skills/pipeline/scripts/test_vtrace_bounds.py"
+      ],
+      "title": "The plugin names no project, and a new area code gives the same shape"
+    }
+  },
+  "hash": "46b8410492e2d8f46c2c903ddb6879192ef2b21f5b2e483e77ef198f918ba978",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-VTRACE-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 49,
+      "claims_with_tests": 49,
+      "known_bad": 49,
+      "source_pins": 12,
+      "table_row_definitions": 0,
+      "test_files": 10
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "46b8410492e2d8f46c2c903ddb6879192ef2b21f5b2e483e77ef198f918ba978",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "docs/specs/v-trace-claims.md",
+      "sha256": "871f8067b452fd24ca2f9d24bcd722b5486b6c4f33f0ae5c021dcddeb5efafe1"
+    }
+  ],
+  "tests": {
+    "skills/pipeline/scripts/test_vtrace_bounds.py": [
+      "C-VTRACE-48",
+      "C-VTRACE-49"
+    ],
+    "skills/pipeline/scripts/test_vtrace_drops.py": [
+      "C-VTRACE-28",
+      "C-VTRACE-29",
+      "C-VTRACE-30"
+    ],
+    "skills/pipeline/scripts/test_vtrace_gaps.py": [
+      "C-VTRACE-03",
+      "C-VTRACE-23",
+      "C-VTRACE-24",
+      "C-VTRACE-25",
+      "C-VTRACE-26",
+      "C-VTRACE-27"
+    ],
+    "skills/pipeline/scripts/test_vtrace_ids.py": [
+      "C-VTRACE-01",
+      "C-VTRACE-02",
+      "C-VTRACE-03",
+      "C-VTRACE-04",
+      "C-VTRACE-05"
+    ],
+    "skills/pipeline/scripts/test_vtrace_marks.py": [
+      "C-VTRACE-10",
+      "C-VTRACE-11",
+      "C-VTRACE-12",
+      "C-VTRACE-13",
+      "C-VTRACE-14",
+      "C-VTRACE-15",
+      "C-VTRACE-16"
+    ],
+    "skills/pipeline/scripts/test_vtrace_page.py": [
+      "C-VTRACE-43",
+      "C-VTRACE-44",
+      "C-VTRACE-45",
+      "C-VTRACE-46",
+      "C-VTRACE-47"
+    ],
+    "skills/pipeline/scripts/test_vtrace_results.py": [
+      "C-VTRACE-06",
+      "C-VTRACE-07",
+      "C-VTRACE-08",
+      "C-VTRACE-09",
+      "C-VTRACE-19",
+      "C-VTRACE-25"
+    ],
+    "skills/pipeline/scripts/test_vtrace_ring0.py": [
+      "C-VTRACE-17",
+      "C-VTRACE-18",
+      "C-VTRACE-19",
+      "C-VTRACE-20",
+      "C-VTRACE-21",
+      "C-VTRACE-22",
+      "C-VTRACE-30"
+    ],
+    "skills/pipeline/scripts/test_vtrace_tasks.py": [
+      "C-VTRACE-10",
+      "C-VTRACE-31",
+      "C-VTRACE-32",
+      "C-VTRACE-33",
+      "C-VTRACE-34",
+      "C-VTRACE-35",
+      "C-VTRACE-36",
+      "C-VTRACE-37",
+      "C-VTRACE-38"
+    ],
+    "skills/pipeline/scripts/test_vtrace_view.py": [
+      "C-VTRACE-39",
+      "C-VTRACE-40",
+      "C-VTRACE-41",
+      "C-VTRACE-42"
+    ]
+  }
+}

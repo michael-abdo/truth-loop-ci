@@ -1822,7 +1822,7 @@ def J45i(X, final=True):
         return p.p
     ph = now.get("phases")
     ents = ph if isinstance(ph, list) else []
-    p.ok(len(ents) == 11, "45i: meta.phases holds %s entries, the claim names eleven (PW0's seven plus four)" % (len(ents) if isinstance(ph, list) else clip(ph)))
+    p.ok(len(ents) == 12, "45i: meta.phases holds %s entries, the claim names twelve (PW0's seven, the four qa entries, then Trail)" % (len(ents) if isinstance(ph, list) else clip(ph)))
     for i in range(min(7, len(ents), len(base) if isinstance(base, list) else 0)):
         a, b = ents[i], base[i]
         for f in ("title", "detail"):
@@ -1834,8 +1834,9 @@ def J45i(X, final=True):
             p.ok(isinstance(e, dict) and not blank(e.get(f)), "45i: added phase %d has a blank or missing %s: %s" % (i, f, clip(e)))
     titles = [e.get("title") for e in ents if isinstance(e, dict)]
     p.ok(len(titles) == len(ents) and len(set(titles)) == len(titles), "45i: the titles of meta.phases do not differ from one another: %s" % clip(titles))
-    named = [qa_stage(e.get("title")) for e in ents[7:] if isinstance(e, dict)]
-    p.ok(sorted(map(str, named)) == QA_STAGE_ORDER, "45i: the four added titles do not name the four qa stages once each (checks, inspection, owner, staging): %s" % clip(titles))
+    named = [qa_stage(e.get("title")) for e in ents[7:11] if isinstance(e, dict)]
+    p.ok(sorted(map(str, named)) == QA_STAGE_ORDER, "45i: the four added qa titles do not name the four qa stages once each (checks, inspection, owner, staging): %s" % clip(titles))
+    p.ok(bool(ents) and isinstance(ents[-1], dict) and ents[-1].get("title") == "Trail", "45i: the last entry of meta.phases is not titled Trail: %s" % clip(titles))
     p.ok(now.get("same") is True, "45i: a second evaluation of the meta literal gives another value")
     return p.p
 
@@ -1848,12 +1849,27 @@ WORKFLOW_TESTS = ("test_gate_phase_workflow.py", "test_gate_phase_r4_workflow.py
 RETIRE_FILE = "test_build_dashboard_workflow.py"
 RETIRE_FUNC = "test_c_dash_51_meta_gains_exactly_one_entry_at_index_2"
 # sha256 of the body HEAD holds for RETIRE_FUNC (the lines of its span, joined by newlines): a builder may not edit the retirement
-RETIRED_BODY_SHA256 = "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5"
+RETIRED_BODY_SHA256 = "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd"  # moved by the test author, trail-claims 2.1 rows 3 and 5
 # the second exception of the claims' section 5 (commit a51097e, 2026-11-28, after the base): these eight files may differ from
 # their base bytes on one line each, the `PINS` entry `"agnostic_check.py": "..."`, and its new text must hold exactly this value
 PIN_FILES = tuple("test_build_dashboard%s.py" % s for s in ("", "_block", "_chips", "_lint", "_page", "_replay", "_rings", "_workflow"))
 AGNOSTIC_PIN_SHA256 = "2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b9c8e54d"
 PIN_LINE_RE = re.compile(r'^(\s*)"agnostic_check\.py": "([^"]*)"(,?)\s*$')
+# trail-claims 2.1 rows 2 and 5: the trail build moves two more PINS entries in the same eight files, each to the digest of the
+# built script (sha256 of the bytes at build commit 829280a)
+TRAIL_PIN_SHA256 = {"ledger.py": "5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc",
+                    "spec_check.py": "a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827"}
+PIN2_LINE_RE = re.compile(r'^(\s*)"(ledger\.py|spec_check\.py)": "([^"]*)"(,?)\s*$')
+
+
+def pin2_value(a, b, tag, i1, i2, j1, j2):
+    """(script, new value) of one changed block when it reads as the PINS entry of ledger.py or spec_check.py moving; else None."""
+    if tag != "replace" or i2 - i1 != 1 or j2 - j1 != 1:
+        return None
+    ma, mb = PIN2_LINE_RE.match(a[i1]), PIN2_LINE_RE.match(b[j1])
+    if not ma or not mb or ma.group(1) != mb.group(1) or ma.group(2) != mb.group(2) or ma.group(4) != mb.group(4):
+        return None
+    return mb.group(2), mb.group(3)
 
 
 def pin_value(a, b, tag, i1, i2, j1, j2):
@@ -1873,13 +1889,16 @@ def pin_obs(base_bytes, now_bytes):
     does not."""
     import difflib
     a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
-    out = {"pin": [], "other": []}
+    out = {"pin": [], "other": [], "pin2": []}
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag == "equal":
             continue
         v = pin_value(a, b, tag, i1, i2, j1, j2)
+        v2 = pin2_value(a, b, tag, i1, i2, j1, j2)
         if v is not None:
             out["pin"].append(v)
+        elif v2 is not None:
+            out["pin2"].append(v2)
         else:
             out["other"].append("%s of base lines %d-%d, working lines %d-%d" % (tag, i1 + 1, i2, j1 + 1, j2))
     return out
@@ -1910,7 +1929,7 @@ def retire_obs(base_bytes, now_bytes):
     import difflib
     a, b = base_bytes.decode("utf-8").split("\n"), now_bytes.decode("utf-8").split("\n")
     sa, sb = func_span(a, RETIRE_FUNC), func_span(b, RETIRE_FUNC)
-    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": [], "body_sha": None, "pin": []}
+    out = {"found_base": sa is not None, "found_now": sb is not None, "outside": [], "body_sha": None, "pin": [], "pin2": []}
     if sb is not None:
         out["body_sha"] = K.sha("\n".join(b[sb[0]:sb[1] + 1]))
     if sa is None or sb is None:
@@ -1921,6 +1940,10 @@ def retire_obs(base_bytes, now_bytes):
         v = pin_value(a, b, tag, i1, i2, j1, j2)
         if v is not None:  # the second exception's one line (J45j judges its value); every other block outside the function stays red
             out["pin"].append(v)
+            continue
+        v2 = pin2_value(a, b, tag, i1, i2, j1, j2)
+        if v2 is not None:  # the trail build's two further PINS lines (J45j judges their values)
+            out["pin2"].append(v2)
             continue
         # a changed block lies inside when it keeps within the function's lines on both sides (an insert at an edge counts as outside)
         inside_a = sa[0] <= i1 and (i2 - 1 <= sa[1] if i2 > i1 else i1 <= sa[1])
@@ -1966,6 +1989,16 @@ def J45j(X, final=True):
     for n in PIN_FILES:
         p.ok(n in base, "45j: the base table lacks %s: the pin exception would cover no file" % n)
 
+    def pin2_problems(n, vals2):
+        """The trail build's PINS lines: each of ledger.py and spec_check.py moves at most once, to the digest of the built script."""
+        seen = [k for k, _ in vals2]
+        for k in sorted(set(seen)):
+            if seen.count(k) > 1:
+                p.p.append("45j: %s: the diff moves the `%s` PINS line %d times, the claim allows one" % (n, k, seen.count(k)))
+        for k, v in vals2:
+            if v != TRAIL_PIN_SHA256[k]:
+                p.p.append("45j: %s: the `%s` PINS entry holds %s, the claim names exactly %s" % (n, k, v[:12], TRAIL_PIN_SHA256[k][:12]))
+
     def pin_problems(n, vals, other, need_one):
         """The second exception on one file: at most one moved line, the `agnostic_check.py` PINS entry, holding the one value."""
         if len(vals) > 1:
@@ -1987,6 +2020,7 @@ def J45j(X, final=True):
             po = (X.get("pin") or {}).get(n) if n in PIN_FILES and n != RETIRE_FILE else None
             if po is not None:  # the second exception: one line, the `agnostic_check.py` PINS entry, with the one new value
                 pin_problems(n, po["pin"], po["other"], True)
+                pin2_problems(n, po.get("pin2", []))
             elif ret is None:
                 p.p.append("45j: %s differs from the base commit's (sha256 %s, base %s)" % (n, cur[:12], base[n][:12]))
             else:  # the one retirement: a difference inside `RETIRE_FUNC` alone is allowed, and only in the body HEAD holds
@@ -1996,7 +2030,8 @@ def J45j(X, final=True):
                     p.p.append("45j: the retired function %s in %s differs from the body HEAD holds (sha256 %s, pinned %s): a builder may not edit it" % (RETIRE_FUNC, n, str(ret["body_sha"])[:12], RETIRED_BODY_SHA256[:12]))
                 for o in ret["outside"][:3]:
                     p.p.append("45j: %s differs from the base commit's outside the retired function %s: %s" % (n, RETIRE_FUNC, o))
-                pin_problems(n, ret.get("pin", []), [], False)  # this file stands in both exceptions: the function and the one PINS line
+                pin_problems(n, ret.get("pin", []), [], False)
+                pin2_problems(n, ret.get("pin2", []))  # this file stands in both exceptions: the function and the one PINS line
     st = X["static"]
     for k, fn in (("text", "workflow_text_problems"), ("ledger", "workflow_ledger_problems")):
         if st[k]:
@@ -2006,9 +2041,9 @@ def J45j(X, final=True):
 
 
 # ---- 45k: every line PW adds outside meta sits under a qa branch ---------------------------------------------------
-QA_RE = re.compile("qa", re.I)
+QA_RE = re.compile("qa|trail", re.I)  # trail-claims 2.1 row 4: a hunk added for the trail arg mentions trail
 DECL_RE = re.compile(r"^(?:export\s+)?(?:async\s+)?(?:const|let|var|function|class)\b")
-TOP_QA_RE = re.compile(r"^const [A-Z_]+ = .*qa", re.I)
+TOP_QA_RE = re.compile(r"^const (?:[A-Z_]+ = .*qa|[A-Z_]*trail[A-Z_]* = )", re.I)  # trail-claims 2.1 row 4: a declaration for the trail arg may name trail instead
 CANARY = "const CANARY = 1"
 
 
@@ -2103,6 +2138,7 @@ QA_META_ENTRIES = (
     "    { title: 'Staging', detail: 'only with the qa arg: the staging run recorded as one row' },\n"
     "    { title: 'Mike test', detail: 'only with the qa arg: the owner picks, then the second ring' },\n"
 )
+TRAIL_META_ENTRY = "    { title: 'Trail', detail: 'only with the trail arg: the trail checker runs through the phase driver, last' },\n"
 META_CLOSE = "  ],\n}\n\n// ---- inputs"
 VALIDATION_ANCHOR = ("for (const k of ['dashboard', 'force_inspection']) if (k in A && typeof A[k] !== 'boolean') "
                      "throw new Error(`pipeline: ${k} must be true or false`)")
@@ -2114,6 +2150,7 @@ QA_BLOCK = (
 )
 SAMPLE_OPS = [
     ["replace", META_CLOSE, QA_META_ENTRIES + META_CLOSE],
+    ["replace", META_CLOSE, TRAIL_META_ENTRY + META_CLOSE],  # the Trail entry goes last in meta, as pipeline.workflow.js has it
     ["insert_after", "const A = args || {}", "const HAS_QA = A.qa !== undefined"],
     ["insert_after", VALIDATION_ANCHOR,
      "if (HAS_QA && (A.qa === null || typeof A.qa !== 'object' || Array.isArray(A.qa))) throw new Error('pipeline: qa: must be a plain object')"],
@@ -2148,6 +2185,10 @@ PW_MUTANTS = {
     # the claim says any of the seven: the last base entry, the one a three-entry reading would miss
     "base_title_edited_last": ([["replace", "{ title: 'Codebase', detail:", "{ title: 'Codebase run', detail:"]], ("45i",)),
     "base_detail_edited_middle": ([["replace", "{ title: 'Infra proof', detail: 'only with the infra arg:", "{ title: 'Infra proof', detail: 'only with the infra arg (edited):"]], ("45i",)),
+    "trail_entry_missing": ([["replace", TRAIL_META_ENTRY, ""]], ("45i",)),
+    "trail_entry_not_last": ([["replace", TRAIL_META_ENTRY, ""], ["replace", QA_META_ENTRIES, TRAIL_META_ENTRY + QA_META_ENTRIES]], ("45i",)),
+    "trail_detail_blank": ([["replace", "detail: 'only with the trail arg: the trail checker runs through the phase driver, last' }", "detail: '  ' }"]], ("45i",)),
+    "thirteenth_meta_entry": ([["replace", TRAIL_META_ENTRY, TRAIL_META_ENTRY + "    { title: 'Extra', detail: 'x' },\n"]], ("45i",)),
     "unguarded_line_without_qa": ([["insert_after", "const AUTHOR = A.author_model", "const NOTE = 1"]], ("45k",)),
     # one change only the Truth rows of 45h see, and one that mentions qa so 45k lets it pass
     "truth_call_changed_under_qa_test": ([["replace", "gate_scripts_dir: S,", "gate_scripts_dir: S + (HAS_QA ? '' : '/'),"]], ("45h",)),
@@ -2954,7 +2995,8 @@ MUT45 = ["owner_list null added to returned", "one word added to the spec-inspec
          "another PINS line of a test_build_dashboard file edited beside its agnostic_check.py line",
          "the agnostic_check.py PINS line of a test_build_dashboard file holding another hash",
          "two agnostic_check.py PINS lines moved in one test_build_dashboard file",
-         "a test file outside the eight edited on its agnostic_check.py PINS line"]
+         "a test file outside the eight edited on its agnostic_check.py PINS line",
+         "Trail entry missing (eleven entries)", "Trail entry not last", "Trail detail blank", "a thirteenth entry"]
 STEP45 = (("spec", "Spec", "model-c"), ("spec-inspection", "Spec inspection", "opus"), ("dashboard-probe", "Dashboard match", "model-c"),
           ("dashboard-answer", "Dashboard match", "model-c"), ("dashboard-read", "Dashboard match", "opus"))
 W45 = {"a": (None, 5), "b": ("spec", 1), "c": (None, 3), "d": (None, 5), "e": ("spec", 1), "f": ("spec-inspection", 4), "g": ("dashboard-match", 5)}
@@ -3093,6 +3135,9 @@ NEW_META = [{"title": "QA checks", "detail": "Lint the check file."}, {"title": 
             {"title": "Staging", "detail": "Run the checks on the staging build."}, {"title": "Mike test", "detail": "The owner picks pass or fail."}]
 
 
+TRAIL_META = [{"title": "Trail", "detail": "only with the trail arg: the trail checker runs through the phase driver, last"}]
+
+
 def r45i():
     def now(f):
         def g(X):
@@ -3115,12 +3160,15 @@ def r45i():
         n["phases"][9] = dict(n["phases"][9], title="Codebase")
 
     def junk_titles(n):
-        n["phases"][7:] = [dict(e, title=t) for e, t in zip(n["phases"][7:], ("Alpha", "Beta", "Gamma", "Delta"))]
+        n["phases"][7:11] = [dict(e, title=t) for e, t in zip(n["phases"][7:11], ("Alpha", "Beta", "Gamma", "Delta"))]
 
     def two_one_stage(n):
         n["phases"][8] = dict(n["phases"][8], title="QA checks again")
 
-    return row("45i", {"base": copy.deepcopy(BASE_META), "now": {"phases": BASE_META + NEW_META, "same": True}}, [
+    def swap_trail(n):
+        n["phases"][7], n["phases"][11] = n["phases"][11], n["phases"][7]
+
+    return row("45i", {"base": copy.deepcopy(BASE_META), "now": {"phases": BASE_META + NEW_META + TRAIL_META, "same": True}}, [
         ("meta.phases built from args", "did not evaluate in an empty context", lambda X: X.update(now={"error": "ReferenceError: args is not defined"})),
         ("meta.phases without the four titles", "holds 7 entries", now(lambda n: n.update(phases=list(BASE_META)))),
         ("a base title edited", "base phase 0 title differs", now(retitle)),
@@ -3130,6 +3178,10 @@ def r45i():
         ("added title repeating another", "do not differ", now(dup)),
         ("junk QA titles", "do not name the four qa stages once each", now(junk_titles)),
         ("two QA titles name one stage", "do not name the four qa stages once each", now(two_one_stage)),
+        ("Trail entry missing (eleven entries)", "holds 11 entries", now(lambda n: n.update(phases=BASE_META + NEW_META))),
+        ("Trail entry not last", "is not titled Trail", now(swap_trail)),
+        ("Trail detail blank", "blank or missing detail", now(lambda n: n["phases"].__setitem__(11, dict(n["phases"][11], detail="")))),
+        ("a thirteenth entry", "holds 13 entries", now(lambda n: n["phases"].append({"title": "Extra", "detail": "x"}))),
         ("meta literal giving another value on the second read", "second evaluation", now(lambda n: n.update(same=False))),
     ])
 
@@ -3448,9 +3500,9 @@ def test_c_stage_45h_every_other_existing_workflow_row_gives_the_base_record(w45
 
 
 def test_c_stage_45i_meta_phases_holds_the_seven_base_entries_plus_four_new_ones(w45):
-    """@claim C-STAGE-45 row 45i: PW's `meta` literal evaluates in an empty vm context (no free variable) to eleven
-    `phases`; the first seven equal PW0's on title and detail; the other four hold a non-blank title and detail; the
-    eleven titles differ; a second evaluation gives the same value."""
+    """@claim C-STAGE-45 row 45i: PW's `meta` literal evaluates in an empty vm context (no free variable) to twelve
+    `phases`; the first seven equal PW0's on title and detail; the other five hold a non-blank title and detail, the
+    first four naming the qa stages and the last titled Trail; the twelve titles differ; a second evaluation gives the same value."""
     row_holds(w45, "45i")
 
 
@@ -3488,7 +3540,11 @@ MUTANT_WHY = {
     "not_run_entries_when_absent": "returned.phases differs",
     "qa_relay_before_guard": "PW makes",
     "meta_phases_from_args": "did not evaluate in an empty context",
-    "meta_without_new_titles": "holds 7 entries",
+    "meta_without_new_titles": "holds 8 entries",
+    "trail_entry_missing": "holds 11 entries",
+    "trail_entry_not_last": "is not titled Trail",
+    "trail_detail_blank": "blank or missing detail",
+    "thirteenth_meta_entry": "holds 13 entries",
     "junk_qa_titles": "do not name the four qa stages once each",
     "two_qa_titles_one_stage": "do not name the four qa stages once each",
     "base_title_edited": "base phase 1 title differs",

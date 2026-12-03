@@ -1,0 +1,51 @@
+{
+ "claim": "C-VTRACE-38",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The view reads the board with list calls only, across pages, and tells a missing board from a bad one.",
+ "cases": {
+  "38a": {
+   "rows": 250,
+   "marked": {
+    "K-001": "C-WID-01",
+    "K-150": "C-WID-02",
+    "K-250": "C-WID-03"
+   }
+  },
+  "38b": {
+   "expect": [
+    "list --page 1",
+    "list --page 2",
+    "list --page 3"
+   ]
+  },
+  "38c": {
+   "rows": 0,
+   "expect": "exit 0, marks empty"
+  },
+  "38d": {
+   "sources": [
+    "{this is not json",
+    "[1, 2, 3]",
+    ""
+   ],
+   "expect": "exit 2, output folder unchanged"
+  },
+  "38e": {
+   "expect": "exit 0, note board: none, board_read_at null"
+  },
+  "38f": {
+   "bad": [
+    "row 3 without Key",
+    "row 3 a string"
+   ],
+   "expect": "one bad_board_row, exit 1, rows 1,2,4 joined"
+  }
+ },
+ "mutants": [
+  "first page only",
+  "a set after reading",
+  "garbage list read as empty",
+  "a bad row aborts the read"
+ ]
+}

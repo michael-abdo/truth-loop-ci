@@ -1,0 +1,26 @@
+{
+ "claim": "C-VTRACE-37",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The board holds tasks only: item count and call log never move, a range row is one item.",
+ "cases": {
+  "37a": {
+   "rows": 48,
+   "tests": 1000,
+   "expect": "48 items after; call log == [list --page 1]"
+  },
+  "37b": {
+   "rows": 2,
+   "range": "C-WID-01..C-WID-09",
+   "expect": "nine marks from one row, ten marks in all"
+  },
+  "37c": {
+   "expect": "no test name under tasks"
+  }
+ },
+ "mutants": [
+  "a row per red test",
+  "a row per claim",
+  "a range row expanded into nine rows"
+ ]
+}

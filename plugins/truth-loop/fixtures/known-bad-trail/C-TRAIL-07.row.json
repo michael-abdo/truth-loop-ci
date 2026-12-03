@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "07x": {
+      "bad": [
+        "M07-handoff-left-out"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-07",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M07-handoff-left-out"
+  ],
+  "why": "the trail row's inputs equal FIVE, hashed from disk at run time"
+}

@@ -1,0 +1,99 @@
+{
+ "claim": "C-VTRACE-23",
+ "lane": "gaps",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Each of R_NO_E, E_NO_R, R_NO_C, C_NO_R fires for exactly the ids whose link broke and the connected counts move with it.",
+ "cases": {
+  "23a": {
+   "plant": "delete the Covers line of C-WID-04",
+   "gaps": [
+    [
+     "C_NO_R",
+     "C-WID-04"
+    ],
+    [
+     "R_NO_C",
+     "R-WID-04"
+    ]
+   ],
+   "connected": {
+    "C": 8,
+    "R": 6,
+    "E": 3
+   },
+   "note": "R-WID-04 is covered by C-WID-04 alone"
+  },
+  "23b": {
+   "plant": "delete every Covers naming R-WID-03",
+   "gaps": [
+    [
+     "C_NO_R",
+     "C-WID-03"
+    ],
+    [
+     "C_NO_R",
+     "C-WID-09"
+    ],
+    [
+     "R_NO_C",
+     "R-WID-03"
+    ]
+   ],
+   "connected": {
+    "C": 7,
+    "R": 6,
+    "E": 3
+   }
+  },
+  "23c": {
+   "plant": "delete the Elements line of R-WID-02",
+   "gaps": [
+    [
+     "R_NO_E",
+     "R-WID-02"
+    ]
+   ],
+   "connected": {
+    "C": 9,
+    "R": 5,
+    "E": 3
+   }
+  },
+  "23d": {
+   "plant": "add E-WID-04 that no R cites",
+   "gaps": [
+    [
+     "E_NO_R",
+     "E-WID-04"
+    ]
+   ],
+   "connected": {
+    "C": 9,
+    "R": 6,
+    "E": 3
+   }
+  },
+  "23e": {
+   "plant": "none",
+   "gaps": [],
+   "connected": {
+    "C": 9,
+    "R": 6,
+    "E": 3
+   }
+  },
+  "23f": {
+   "plant": "Covers: R-WID-02, R-WID-99",
+   "gaps": [],
+   "bad_input_codes": [
+    "unknown_target"
+   ]
+  }
+ },
+ "mutants": [
+  "R_NO_C computed from E",
+  "C_NO_R fired when any citation is unknown",
+  "counts not recomputed",
+  "both words fired for one fault"
+ ]
+}

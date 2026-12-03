@@ -487,7 +487,7 @@ which paths the detail names.
 #### C-SPEC-12 · One JSON object on stdout, shaped for step 3
 Predicate: stdout, stripped, parses with `json.loads` as a single object and holds nothing else (no
 banner, no second object, no trailing text); on exit 0/1 the top-level key set is exactly {`ok`, `exit`,
-`spec`, `design`, `requirement_ids`, `counts`, `findings`}; `counts` has exactly the seven keys of 0.4;
+`spec`, `design`, `requirement_ids`, `counts`, `findings`} with no flag (`--edges` adds the keys `elements` and `cites`; C-TRAIL-10, C-TRAIL-11); `counts` has exactly the seven keys of 0.4;
 `requirement_ids` is a list of strings each matching `^R-[A-Z0-9]+-[0-9]{2,}$`, distinct, in order of
 first definition; `counts.requirements == len(requirement_ids)`. On exit 2 the key `requirement_ids` is
 absent (never `[]`), so a consumer that indexes it fails loudly instead of reading an empty requirement
@@ -551,7 +551,7 @@ Tautology closed: the sort assertion runs on a list with ≥ 2 findings of diffe
 #### C-SPEC-15 · Scope comes from the document, never from the caller
 Predicate: the requirement set, the element set and every verdict derive solely from the bytes of the
 `--spec` and `--design` files; the parser accepts exactly `--spec` (one value, required), `--design`
-(repeatable) and `-h/--help`; any other flag (`--only`, `--skip`, `--ignore`, `--allow`, `--warn-only`,
+(repeatable), `-h/--help` and the valueless `--edges` (C-TRAIL-10, C-TRAIL-11); any other flag (`--only`, `--skip`, `--ignore`, `--allow`, `--warn-only`,
 `--ids`, `--threshold`, `--no-design`) → exit 2 with no `"ok": true` on stdout; a missing `--spec` →
 exit 2; a repeated `--spec` → exit 2 whichever side the clean spec sits on (neither "first wins" nor
 "last wins" may report the clean one green); `-h`/`--help` → exit 2 with usage text naming `--spec` and

@@ -1,0 +1,22 @@
+{
+ "claim": "C-VTRACE-19",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "After each parsed codebase gate run a per-id file KF holds the runner's statuses bound to the run.",
+ "cases": {
+  "19a": "one-skip+extra-id: {ID1 pass, ID2 skip, EXTRA fail}; commit, gate_row, input_hash equal the run's",
+  "19b": "green run: all pass",
+  "19c": "unreadable run: no KF or KF with the older commit",
+  "19d": "second run replaces KF",
+  "19e": "temp dir empty after run",
+  "19f": "trace/ in .gitignore once after two runs"
+ },
+ "mutants": [
+  "KF written from the verdict (red ids only)",
+  "skip folded into pass",
+  "KF written before the verdict and left on a failed run",
+  "KF holding the previous commit",
+  "temp file kept",
+  "ignore line added twice"
+ ]
+}

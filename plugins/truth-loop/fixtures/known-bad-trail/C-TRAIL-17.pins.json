@@ -1,0 +1,24 @@
+{
+  "cases": {
+    "17x": {
+      "bad": [
+        "M17-pin-from-handoff-digest",
+        "M17-one-pin-for-all",
+        "M17-no-prefix",
+        "M17-latest-row-not-latest-passed"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-17",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "pins",
+  "mutants": [
+    "M17-pin-from-handoff-digest",
+    "M17-one-pin-for-all",
+    "M17-no-prefix",
+    "M17-latest-row-not-latest-passed"
+  ],
+  "why": "a pin holds the sha256 that the downstream stage's latest passed row recorded for the upstream file"
+}

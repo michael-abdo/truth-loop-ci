@@ -1,0 +1,77 @@
+{
+ "cases": {
+  "07a": {
+   "counts": [
+    "0/9",
+    "0/6",
+    "0/3",
+    "0/3"
+   ],
+   "green_tokens": 0,
+   "no_trace_folder": true
+  },
+  "07b": {
+   "counts": [
+    "0/9",
+    "0/6",
+    "0/3",
+    "0/3"
+   ],
+   "marks_bytes": 0
+  },
+  "07c": {
+   "count": "0/0",
+   "feature": "acme-orb",
+   "gap": "NO_SPEC_LAYER",
+   "ring1_ids": 0
+  },
+  "07d": {
+   "R-WID-04": "none",
+   "R_NO_CHECK_on": [
+    "R-WID-01",
+    "R-WID-02",
+    "R-WID-03",
+    "R-WID-05",
+    "R-WID-06"
+   ],
+   "exempt": "R-WID-04"
+  },
+  "07e": {
+   "claim": "C-WID-06",
+   "tests": [
+    "skip",
+    "skip"
+   ],
+   "word": "none"
+  },
+  "07f": {
+   "new_ring1_lines": [
+    [
+     "R-ACME-01",
+     "none"
+    ],
+    [
+     "R-ACME-02",
+     "none"
+    ],
+    [
+     "R-ACME-03",
+     "none"
+    ]
+   ],
+   "results_file": "deleted"
+  }
+ },
+ "claim": "C-VTRACE-07",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "results",
+ "mutants": [
+  "all([]) read as true",
+  "0/0 read as 100 percent",
+  "a missing store read as pass",
+  "an exempt R read as pass",
+  "a skip read as pass",
+  "an old mark carried after its source vanished"
+ ],
+ "why": "An empty set, a missing store or a zero count reads none and never green."
+}

@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "03x": {
+      "bad": [
+        "M03-only-flag-taken",
+        "M03-refusal-exit-0"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-03",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M03-only-flag-taken",
+    "M03-refusal-exit-0"
+  ],
+  "why": "a bad call exits 2, writes nothing and never looks like a verdict"
+}

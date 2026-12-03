@@ -13,6 +13,7 @@ export const meta = {
     { title: 'QA inspection', detail: 'only with the qa arg: a different-model reader checks that every check of the file pairs with the spec, writes its own report file, and the driver records it' },
     { title: 'Staging', detail: 'only with the qa arg: after the base phases, the build id is read, the staging driver runs every check once, and the phase driver records one row from the results' },
     { title: 'Mike test', detail: 'only with the qa arg: the owner list is prepared from the staged checks, the owner\'s picks are audited, and the phase driver records one row from them' },
+    { title: 'Trail', detail: 'only with the trail arg: the trail checker runs through the phase driver, last' },
   ],
 }
 
@@ -162,6 +163,19 @@ if (HAS_QA) {
   if ('tier' in QA && !TIERS.includes(QA.tier)) QA_BAD('tier must be A, B or C')
   if ('checks' in QA) QA_PATH('checks', QA.checks, true)
   if ('config' in QA) QA_PATH('config', QA.config, false)
+}
+const HAS_TRAIL = 'trail' in A
+const TRAIL = HAS_TRAIL ? A.trail : null
+const badTrail = (why) => { throw new Error(`pipeline: trail: ${why}`) }
+if (HAS_TRAIL) {
+  if (!(TRAIL !== null && typeof TRAIL === 'object' && !Array.isArray(TRAIL))) badTrail('must be a plain object')
+  for (const k of Object.keys(TRAIL)) if (!['claims_path', 'map_path', 'handoff_path'].includes(k)) badTrail(`unknown key ${k}`)
+  for (const k of ['claims_path', 'map_path', 'handoff_path']) {
+    if (k in TRAIL) {
+      const v = TRAIL[k]
+      if (typeof v !== 'string' || !v.trim() || v.startsWith('/') || v.split('/').includes('..') || /[\r\n]/.test(v)) badTrail(`${k} must be a repo-relative path`)
+    } else if (!HAS_TRUTH) badTrail(`${k} is required when truth is absent`)
+  }
 }
 const QA_CF = HAS_QA && 'checks' in QA ? QA.checks : QA_DEFAULT_CF
 const QA_CFG = HAS_QA && 'config' in QA ? QA.config : QA_DEFAULT_CFG
@@ -660,7 +674,26 @@ await keep('dashboard-match', r3)
 if (r3.exit !== 0) return done('dashboard-match')
 return await afterTruth(HAS_TRUTH ? await truthPhases() : done(null))
 }
+const TRAIL_SCHEMA = { type: 'object', properties: { process_exit: { type: 'integer' }, ok: { type: 'boolean' }, exit: { type: 'number' }, slug: { type: 'string' }, stage: { type: 'string' }, mode: { type: 'string' }, skipped: { type: 'boolean' }, status: { type: ['string', 'null'] }, row_id: { type: ['number', 'null'] }, error: { type: 'string' }, token: { type: 'string' }, links_written: { type: 'integer' } }, required: ['process_exit'] }
+const trailPath = (k, fallback) => (HAS_TRAIL && k in TRAIL ? TRAIL[k] : fallback)
+const TRAIL_C = trailPath('claims_path', HAS_TRUTH ? T.claims_path : null)
+const TRAIL_M = trailPath('map_path', HAS_TRUTH ? TP.map : null)
+const TRAIL_H = trailPath('handoff_path', HAS_TRUTH ? TP.handoff : null)
+const trailCmd = () => `python3 -I ${sh(`${S}/trail_gate.py`)} drive --repo ${sh(A.repo)} --slug ${A.slug} --spec ${sh(A.spec)}` + A.design.map((d) => ` --design ${sh(d)}`).join('') + ` --claims ${sh(TRAIL_C)} --map ${sh(TRAIL_M)} --handoff ${sh(TRAIL_H)}`
+const TRAIL_PHASE = async (res) => {
+  phase('Trail')
+  const r = await agent(`${RELAY}${WHOLE_OBJECT}\n\n${trailCmd()}`, { label: 'trail:drive', phase: 'Trail', model: 'sonnet', effort: 'low', schema: TRAIL_SCHEMA })
+  const voidAnswer = !isObj(r) || !('exit' in r) || r.exit !== r.process_exit || r.slug !== A.slug || r.stage !== 'trail' || r.mode !== 'checker'
+  if (voidAnswer) {
+    phases.push({ phase: 'trail', row_id: null, status: null, skipped: false, error: 'no_driver_answer' })
+    res.stopped_at = 'trail'
+    return
+  }
+  phases.push({ phase: 'trail', row_id: orNull(r.row_id), status: orNull(r.status), skipped: r.skipped === true, error: typeof r.error === 'string' ? r.error : null })
+  res.stopped_at = r.exit === 0 ? null : 'trail'
+}
 const result = await main()
 if (HAS_QA && result.stopped_at === null) await QA_BACK(result) // the qa tail runs after every base phase of a run that has not stopped
+if (HAS_TRAIL && result.stopped_at === null) await TRAIL_PHASE(result)
 await refresh('run end')
 return result

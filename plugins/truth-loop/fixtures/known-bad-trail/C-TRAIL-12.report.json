@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "12x": {
+      "bad": [
+        "M12-edges-from-link-table",
+        "M12-undefined-cite-edge"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-12",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M12-edges-from-link-table",
+    "M12-undefined-cite-edge"
+  ],
+  "why": "edges come from the four artifacts only"
+}

@@ -1,0 +1,54 @@
+{
+ "cases": {
+  "12a": {
+   "lines": [
+    "pass",
+    "fail"
+   ],
+   "want": "fail"
+  },
+  "12b": {
+   "lines": [
+    "fail",
+    "pass"
+   ],
+   "want": "pass"
+  },
+  "12c": {
+   "lines": [
+    "pass",
+    "none"
+   ],
+   "want": "none"
+  },
+  "12d": {
+   "lines": [
+    "fail at 12:00",
+    "pass at 09:00"
+   ],
+   "want": "pass"
+  },
+  "12e": {
+   "lines": [
+    "2 fail",
+    "3 pass",
+    "2 pass",
+    "3 fail"
+   ],
+   "want": {
+    "2": "pass",
+    "3": "fail"
+   }
+  }
+ },
+ "claim": "C-VTRACE-12",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "first line wins",
+  "max at wins",
+  "any fail wins",
+  "ring ignored"
+ ],
+ "why": "Position in the file decides, never the at field."
+}

@@ -74,11 +74,11 @@ WF0_SIZE = 34781
 WF0_OLD_SHA256 = "10febf10adf2b4d594583d3570a7de162371a4aa8a20c4cf0b53d218331e439a"  # the earlier file, no longer WF0 (claim 51)
 WF0_OLD_SIZE = 23486
 PINS = {  # pins 5 to 12, in the claims' order
-    "ledger.py": "d5dee7bd2832221545b7805d89aa8faafca46e6cc5607605e9ce5f28426ab985",
+    "ledger.py": "5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc",
     "gate_phase.py": "e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0",
     "truth_gate.py": "7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b",
     "pipeline_config.py": "e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21",
-    "spec_check.py": "4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c",
+    "spec_check.py": "a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827",
     "dashboard_match.py": "16924d1593df49b4ac4fe3ba129f837dc76ffb7edf738bb8fd24ccd5c21b0396",
     "pin_pull.py": "d6149190915882e79c36c1dbcc676298bff738a2bccfa5d5d94115c4ddcd8a2f",
     "agnostic_check.py": "2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b9c8e54d",
@@ -1302,14 +1302,15 @@ def test_c_dash_51_pinned_scripts_unchanged():
 def test_c_dash_51_meta_gains_exactly_one_entry_at_index_2(runner):
     """C-DASH-51 (body retired by the test author for C-STAGE-45i, claims section 5): meta (read by evaluating its literal in a
     fresh vm, never by import) keeps its keys, name and description, and its first seven phases are WF0's list with exactly one
-    entry inserted at index 2; four more entries follow, each with a non-blank title and detail, titles apart from the seven."""
+    entry inserted at index 2; five more entries follow (the last one titled Trail), each with a non-blank title and detail, titles apart from the seven."""
     new = runner.meta_of(checkout_text())
     phases = new.get("phases")
-    assert isinstance(phases, list) and len(phases) == 11, f"meta.phases holds {phases if not isinstance(phases, list) else len(phases)} entries, not eleven (seven plus four)"
+    assert isinstance(phases, list) and len(phases) == 12, f"meta.phases holds {phases if not isinstance(phases, list) else len(phases)} entries, not twelve (seven plus five)"
     extra = phases[7:]
     assert all(isinstance(e, dict) and isinstance(e.get("title"), str) and e["title"].strip() and isinstance(e.get("detail"), str) and e["detail"].strip() for e in extra), f"an added entry has a blank or missing title or detail: {extra}"
+    assert phases[-1]["title"] == "Trail", f"the last meta entry is {phases[-1].get('title')!r}, not Trail"
     titles = [e["title"] for e in phases]
-    assert len(set(titles)) == len(titles), f"the eleven titles do not differ from one another: {titles}"
+    assert len(set(titles)) == len(titles), f"the twelve titles do not differ from one another: {titles}"
     assert v51_meta(dict(new, phases=phases[:7]), runner.meta_of(wf0_text())) == []
 
 

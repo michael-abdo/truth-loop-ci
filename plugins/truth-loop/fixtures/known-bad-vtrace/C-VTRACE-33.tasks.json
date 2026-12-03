@@ -1,0 +1,60 @@
+{
+ "claim": "C-VTRACE-33",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Targets is refused whole unless every id exists and the grammar holds; every missing id is printed.",
+ "cases": {
+  "33a": {
+   "text": "R-WID-99",
+   "expect_printed": [
+    "R-WID-99"
+   ]
+  },
+  "33b": {
+   "text": "C-WID-01,C-WID-99,R-WID-99",
+   "expect_printed": [
+    "C-WID-99",
+    "R-WID-99"
+   ]
+  },
+  "33c": {
+   "text": "C-WID-01..R-WID-05",
+   "expect": "refused (kinds)"
+  },
+  "33d": {
+   "text": "C-WID-05..C-WID-01",
+   "expect": "refused (reversed)"
+  },
+  "33e": {
+   "text": "C-WID-01..C-GIZ-03",
+   "expect": "refused (areas)"
+  },
+  "33f": {
+   "text": "C-WID-01..C-WID-03",
+   "expect": "stored; marks on C-WID-01..03, none on C-WID-04"
+  },
+  "33f2": {
+   "text": "C-WID-01 ,C-WID-02",
+   "expect": "refused (space before comma)"
+  },
+  "33g": {
+   "setup": "store C-WID-03 then delete its header",
+   "expect": "check prints target not found C-WID-03; view bad_input unknown_target file board once; no join"
+  },
+  "33h": {
+   "text": "C-WID-01,,C-WID-02",
+   "expect": "refused (empty item)"
+  },
+  "33i": {
+   "text": "C-WID-1",
+   "expect": "refused (id pattern)"
+  }
+ },
+ "mutants": [
+  "unknown id stored with a note",
+  "first error only",
+  "range across kinds accepted",
+  "reversed range accepted",
+  "deleted id still joined"
+ ]
+}

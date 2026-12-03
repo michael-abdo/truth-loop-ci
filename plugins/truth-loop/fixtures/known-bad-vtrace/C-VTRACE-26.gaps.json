@@ -1,0 +1,58 @@
+{
+ "claim": "C-VTRACE-26",
+ "lane": "gaps",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A missing layer fires its own word, the feature still draws, and the demo result reads none with its note.",
+ "cases": {
+  "26a": {
+   "acme-widget": [],
+   "acme-gizmo": [
+    "NO_CLAIMS_LAYER",
+    "RING3_NO_IDS"
+   ],
+   "acme-orb": [
+    "NO_SPEC_LAYER",
+    "RING3_NO_IDS"
+   ],
+   "acme-keg": [
+    "NO_CLAIMS_LAYER",
+    "NO_SPEC_LAYER",
+    "RING3_NO_IDS"
+   ],
+   "acme-lamp": [
+    "NO_CLAIMS_LAYER"
+   ],
+   "acme-nest": [
+    "NO_SPEC_LAYER"
+   ],
+   "acme-pier": [
+    "NO_CLAIMS_LAYER",
+    "NO_SPEC_LAYER"
+   ]
+  },
+  "26b": {
+   "exit": 0,
+   "R_ids": 0,
+   "C_NO_R": 9
+  },
+  "26c": {
+   "NO_SPEC_LAYER": 1
+  },
+  "26d": {
+   "NO_SPEC_LAYER": 0
+  },
+  "26e": {
+   "NO_RESULT": 21
+  },
+  "26f": {
+   "note": "no demo phase yet",
+   "count": 3
+  }
+ },
+ "mutants": [
+  "a missing layer hides the feature",
+  "the layer word fires for a layer with ids",
+  "NO_RESULT fired for ids with marks",
+  "exit 2 on a missing layer"
+ ]
+}

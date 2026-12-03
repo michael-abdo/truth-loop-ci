@@ -1,0 +1,71 @@
+{
+  "cases": {
+    "27a": {
+      "bad": [
+        "M27-2-no-void-check",
+        "M27-4-retry-after-void",
+        "M27-8-void-entry-error-null"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27b": {
+      "bad": [
+        "M27-3-cross-check-codebase-stage",
+        "M27-5-entry-named-Trail"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27c": {
+      "bad": [
+        "M27-7-stop-left-null-on-exit-1"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27d": {
+      "bad": [
+        "M27-9-entry-error-always-null",
+        "M27-10-cross-check-skips-absent-keys"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27e": {
+      "bad": [
+        "M27-6-trail-key-on-result"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27f": {
+      "bad": [
+        "M27-1-stop-from-status"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "27g": {
+      "bad": [],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-27",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "workflow",
+  "mutants": [
+    "M27-1-stop-from-status",
+    "M27-2-no-void-check",
+    "M27-3-cross-check-codebase-stage",
+    "M27-4-retry-after-void",
+    "M27-5-entry-named-Trail",
+    "M27-6-trail-key-on-result",
+    "M27-7-stop-left-null-on-exit-1",
+    "M27-8-void-entry-error-null",
+    "M27-9-entry-error-always-null",
+    "M27-10-cross-check-skips-absent-keys"
+  ],
+  "why": "the relay's answer decides the end: void or a failing row stops at trail; only exit 0 ends green"
+}

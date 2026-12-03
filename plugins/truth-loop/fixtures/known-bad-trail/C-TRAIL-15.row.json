@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "15x": {
+      "bad": [
+        "M15-hand-row-unseen",
+        "M15-other-slug-counted"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-15",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M15-hand-row-unseen",
+    "M15-other-slug-counted"
+  ],
+  "why": "a link row whose pin lacks trail/1: reads LINK_HAND_WRITTEN and stays red"
+}

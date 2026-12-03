@@ -1,0 +1,22 @@
+{
+ "cases": {
+  "11a": "three runs, before is a byte prefix of after",
+  "11b": "fault run leaves bytes",
+  "11c": "cut final LF: refusal no_final_lf, bytes kept",
+  "11d": "gitignore ledger.db, qa/, trace/ in that order, rerun identical",
+  "11e": "missing gitignore created holding trace/",
+  "11f": "git check-ignore exit 0, porcelain lists no .truth/trace",
+  "11g": "no w, w+, r+ or truncate open in trace_marks.py"
+ },
+ "claim": "C-VTRACE-11",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "M rewritten whole each run",
+  "open with w",
+  "ignore line appended twice",
+  "ignore lines reordered",
+  "no ignore line"
+ ],
+ "why": "The marks file only grows and trace/ is ignored once, in order."
+}

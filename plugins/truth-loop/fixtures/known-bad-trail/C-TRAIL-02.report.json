@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "02x": {
+      "bad": [
+        "M02-exit-always-0",
+        "M02-order-reversed"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-02",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M02-exit-always-0",
+    "M02-order-reversed"
+  ],
+  "why": "exit code, token and detail agree, and the word order holds"
+}

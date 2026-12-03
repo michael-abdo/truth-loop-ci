@@ -1,0 +1,22 @@
+{
+  "cases": {
+    "01x": {
+      "bad": [
+        "M01-ok-key",
+        "M01-cache-file",
+        "M01-stderr-line"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-01",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M01-ok-key",
+    "M01-cache-file",
+    "M01-stderr-line"
+  ],
+  "why": "derive prints one report of the fixed shape and writes nothing"
+}

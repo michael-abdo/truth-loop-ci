@@ -1,0 +1,55 @@
+{
+  "cases": {
+    "25a": {
+      "bad": [
+        "M25-1-non-object-read-as-absent"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "25b": {
+      "bad": [
+        "M25-2-no-unknown-key-check"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "25c": {
+      "bad": [
+        "M25-3-handoff-path-unchecked"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "25d": {
+      "bad": [
+        "M25-4-three-key-rule-dropped"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "25e": {
+      "bad": [
+        "M25-6-throw-for-every-trail"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "25f": {
+      "bad": [],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-25",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "workflow",
+  "mutants": [
+    "M25-1-non-object-read-as-absent",
+    "M25-2-no-unknown-key-check",
+    "M25-3-handoff-path-unchecked",
+    "M25-4-three-key-rule-dropped",
+    "M25-6-throw-for-every-trail"
+  ],
+  "why": "a bad trail arg throws before any call"
+}

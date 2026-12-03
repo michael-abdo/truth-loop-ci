@@ -1,0 +1,81 @@
+{
+  "cases": {
+    "26a": {
+      "bad": [
+        "M26-2-second-relay",
+        "M26-12-shared-schema"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26b": {
+      "bad": [
+        "M26-3-judging-prompt"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26c": {
+      "bad": [
+        "M26-4-derive-in-place-of-drive",
+        "M26-5-model-flag",
+        "M26-6-truth-scripts-dir",
+        "M26-7-design-order-reversed"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26d": {
+      "bad": [
+        "M26-8-unquoted-paths"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26e": {
+      "bad": [
+        "M26-9-truth-path-wins",
+        "M26-10-default-map-name"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26f": {
+      "bad": [],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26g": {
+      "bad": [
+        "M26-11-relay-after-run-end"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "26h": {
+      "bad": [
+        "M26-2-second-relay",
+        "M27-4-retry-after-void"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-26",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "workflow",
+  "mutants": [
+    "M26-2-second-relay",
+    "M26-3-judging-prompt",
+    "M26-4-derive-in-place-of-drive",
+    "M26-5-model-flag",
+    "M26-6-truth-scripts-dir",
+    "M26-7-design-order-reversed",
+    "M26-8-unquoted-paths",
+    "M26-9-truth-path-wins",
+    "M26-10-default-map-name",
+    "M26-11-relay-after-run-end",
+    "M26-12-shared-schema"
+  ],
+  "why": "after a green run the trail phase comes last: one relay, one drive command"
+}

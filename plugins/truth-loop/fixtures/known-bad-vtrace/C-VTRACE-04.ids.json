@@ -1,0 +1,63 @@
+{
+ "cases": {
+  "04a": {
+   "all_yes": {
+    "E-WID-01": "yes",
+    "E-WID-02": "yes",
+    "E-WID-03": "yes"
+   },
+   "packet": "P-acme-widget-01",
+   "signers": [
+    "ann",
+    "bo"
+   ]
+  },
+  "04b": {
+   "ann_then_no_on": "E-WID-02",
+   "expected": {
+    "E-WID-01": "yes",
+    "E-WID-02": "no",
+    "E-WID-03": "yes"
+   }
+  },
+  "04c": {
+   "E-WID-03": "none",
+   "missing_row": [
+    "E-WID-03",
+    "bo"
+   ]
+  },
+  "04d": {
+   "E-WID-01": "no",
+   "reopened_no_on": "E-WID-01"
+  },
+  "04e": {
+   "S_ids": 0,
+   "signoff_link_kinds": 0
+  },
+  "04f": {
+   "all": "none",
+   "empty_signers": true
+  },
+  "04g": {
+   "edit_then_p02_then_restore": "E-WID-01",
+   "expected": {
+    "E-WID-01": "yes"
+   },
+   "packet": "P-acme-widget-01",
+   "then_one_more_byte": "stale"
+  }
+ },
+ "claim": "C-VTRACE-04",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "ids",
+ "mutants": [
+  "yes on a majority",
+  "yes when any signer says yes",
+  "earliest row wins",
+  "withdrawn entry read as live",
+  "verdict taken per packet and not per element",
+  "only the newest packet searched (turns 04g red)"
+ ],
+ "why": "Ring 3 shows yes, no or none per design element at the packet's hash, from the skill's block hash and the ledger rows."
+}

@@ -1,0 +1,58 @@
+{
+ "claim": "C-VTRACE-25",
+ "lane": "gaps",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "R_NO_CHECK fires only for an R with a Pass/fail line and neither a check nor an exemption.",
+ "cases": {
+  "25a": {
+   "gaps": [
+    [
+     "R_NO_CHECK",
+     "R-WID-04"
+    ]
+   ]
+  },
+  "25b": {
+   "gaps": [
+    [
+     "R_NO_CHECK",
+     "R-WID-01"
+    ],
+    [
+     "R_NO_CHECK",
+     "R-WID-02"
+    ],
+    [
+     "R_NO_CHECK",
+     "R-WID-03"
+    ],
+    [
+     "R_NO_CHECK",
+     "R-WID-04"
+    ]
+   ]
+  },
+  "25c": {
+   "gaps": []
+  },
+  "25d": {
+   "gaps": [
+    [
+     "R_NO_CHECK",
+     "R-WID-03"
+    ]
+   ]
+  },
+  "25e": {
+   "bad_input_codes": [
+    "unknown_target"
+   ]
+  }
+ },
+ "mutants": [
+  "fired on every R with no check",
+  "exemptions ignored",
+  "missing file read as zero",
+  "fired without a Pass/fail line"
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "claim": "C-VTRACE-42",
+ "lane": "view",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A feature is its file stem; acme-widget never reads acme-widget-pro; stray files make no feature.",
+ "cases": {
+  "42a": {
+   "slugs": [
+    "acme-gizmo",
+    "acme-widget",
+    "acme-widget-pro"
+   ]
+  },
+  "42b": {
+   "slug": "acme-keg",
+   "layer_words": [
+    "NO_CLAIMS_LAYER",
+    "NO_SPEC_LAYER",
+    "RING3_NO_IDS"
+   ]
+  },
+  "42c": {
+   "files": [
+    "acme-widget.json"
+   ]
+  },
+  "42d": {
+   "files": [
+    "acme-widget.json"
+   ]
+  },
+  "42e": {
+   "exit": 2
+  },
+  "42f": {
+   "stdout_slugs_sorted": true
+  }
+ },
+ "mutants": [
+  "prefix matching on the slug",
+  "a stray file creating a feature",
+  "all skipping design-only features"
+ ]
+}

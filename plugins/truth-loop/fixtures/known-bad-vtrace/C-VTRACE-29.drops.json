@@ -1,0 +1,18 @@
+{
+ "claim": "C-VTRACE-29",
+ "lane": "drops",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A ring 3 no marks the element's two rungs then the claims below.",
+ "cases": {
+  "29a": "E-WID-02 no: rung entry to [ring2, ring3] plus drops on C-WID-04, 05, 06 with from_ring 3; nothing for E-WID-01, E-WID-03",
+  "29b": "stale after text change: no drop",
+  "29c": "E-WID-03 cited by no R: rung entry plus DROP_NO_CLAIM",
+  "29d": "one no, one yes: E reads fail and drops"
+ },
+ "mutants": [
+  "only the claims marked",
+  "only the rungs marked",
+  "stale treated as no",
+  "all E marked"
+ ]
+}

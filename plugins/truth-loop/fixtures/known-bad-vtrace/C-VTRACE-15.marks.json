@@ -1,0 +1,18 @@
+{
+ "cases": {
+  "15a": "clean: exit 0",
+  "15b": "hash_mismatch E-WID-02",
+  "15c": "no_packet (unknown packet id)",
+  "15d": "result_mismatch (a signer says no, hash current)",
+  "15e": "no_packet (from names a ledger row)"
+ },
+ "claim": "C-VTRACE-15",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "ring 3 checked against the ledger",
+  "hash not compared",
+  "packet id ignored"
+ ],
+ "why": "A ring 3 line checks against the packet, not the ledger."
+}

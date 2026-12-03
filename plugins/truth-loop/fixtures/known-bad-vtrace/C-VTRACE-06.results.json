@@ -1,0 +1,95 @@
+{
+ "cases": {
+  "06a": {
+   "members": [
+    "pass",
+    "pass"
+   ],
+   "word": "pass"
+  },
+  "06b": {
+   "members": [
+    "pass"
+   ],
+   "word": "pass"
+  },
+  "06c": {
+   "members": [
+    "pass",
+    "fail"
+   ],
+   "word": "fail"
+  },
+  "06d": {
+   "members": [
+    "pass",
+    "skip"
+   ],
+   "word": "none"
+  },
+  "06e": {
+   "members": [
+    "pass",
+    "error"
+   ],
+   "word": "fail"
+  },
+  "06f": {
+   "members": [],
+   "word": "none"
+  },
+  "06g": {
+   "members": [
+    "skip"
+   ],
+   "word": "none"
+  },
+  "06h": {
+   "members": [
+    "stale",
+    "pass"
+   ],
+   "word": "stale"
+  },
+  "06i": {
+   "members": [
+    "stale",
+    "fail"
+   ],
+   "word": "fail"
+  },
+  "06j": {
+   "members": [
+    "stale",
+    "skip"
+   ],
+   "word": "stale"
+  },
+  "06k": {
+   "members": [
+    "error"
+   ],
+   "word": "fail"
+  },
+  "06l": {
+   "members": [
+    "skip",
+    "skip",
+    "pass"
+   ],
+   "word": "none"
+  }
+ },
+ "claim": "C-VTRACE-06",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "results",
+ "mutants": [
+  "skip counted as pass",
+  "error counted as pass",
+  "empty set counted as pass",
+  "any-pass counted as pass",
+  "stale beats fail",
+  "a single member decides"
+ ],
+ "why": "One roll-up rule at rings 0, 1 and 2: fail over stale over none over pass; skip and error never pass; an empty set is none."
+}

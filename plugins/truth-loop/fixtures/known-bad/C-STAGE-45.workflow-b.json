@@ -23,7 +23,11 @@
   "another PINS line of a test_build_dashboard file edited beside its agnostic_check.py line",
   "the agnostic_check.py PINS line of a test_build_dashboard file holding another hash",
   "two agnostic_check.py PINS lines moved in one test_build_dashboard file",
-  "a test file outside the eight edited on its agnostic_check.py PINS line"
+  "a test file outside the eight edited on its agnostic_check.py PINS line",
+  "Trail entry missing (eleven entries)",
+  "Trail entry not last",
+  "Trail detail blank",
+  "a thirteenth entry"
  ],
  "rows": [
   {
@@ -12104,6 +12108,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12189,6 +12197,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12274,6 +12286,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12359,6 +12375,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12444,6 +12464,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12529,6 +12553,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Delta"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -12614,12 +12642,372 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
       }
      },
      "why": "do not name the four qa stages once each"
+    },
+    {
+     "mutant": "Trail entry missing (eleven entries)",
+     "obs": {
+      "base": [
+       {
+        "detail": "Check the spec against the design.",
+        "title": "Spec"
+       },
+       {
+        "detail": "A second reader inspects the spec.",
+        "title": "Spec inspection"
+       },
+       {
+        "detail": "Lint the page copy and the design docs.",
+        "title": "Dashboard lint"
+       },
+       {
+        "detail": "Match the dashboard formulas to the spec.",
+        "title": "Dashboard match"
+       },
+       {
+        "detail": "Gate the truth rows.",
+        "title": "Truth"
+       },
+       {
+        "detail": "Prove the runner's proofs one by one.",
+        "title": "Infra proof"
+       },
+       {
+        "detail": "Run the handoff tests on the gated commit.",
+        "title": "Codebase"
+       }
+      ],
+      "now": {
+       "phases": [
+        {
+         "detail": "Check the spec against the design.",
+         "title": "Spec"
+        },
+        {
+         "detail": "A second reader inspects the spec.",
+         "title": "Spec inspection"
+        },
+        {
+         "detail": "Lint the page copy and the design docs.",
+         "title": "Dashboard lint"
+        },
+        {
+         "detail": "Match the dashboard formulas to the spec.",
+         "title": "Dashboard match"
+        },
+        {
+         "detail": "Gate the truth rows.",
+         "title": "Truth"
+        },
+        {
+         "detail": "Prove the runner's proofs one by one.",
+         "title": "Infra proof"
+        },
+        {
+         "detail": "Run the handoff tests on the gated commit.",
+         "title": "Codebase"
+        },
+        {
+         "detail": "Lint the check file.",
+         "title": "QA checks"
+        },
+        {
+         "detail": "Inspect the checks.",
+         "title": "QA checks inspection"
+        },
+        {
+         "detail": "Run the checks on the staging build.",
+         "title": "Staging"
+        },
+        {
+         "detail": "The owner picks pass or fail.",
+         "title": "Mike test"
+        }
+       ],
+       "same": true
+      }
+     },
+     "why": "holds 11 entries"
+    },
+    {
+     "mutant": "Trail entry not last",
+     "obs": {
+      "base": [
+       {
+        "detail": "Check the spec against the design.",
+        "title": "Spec"
+       },
+       {
+        "detail": "A second reader inspects the spec.",
+        "title": "Spec inspection"
+       },
+       {
+        "detail": "Lint the page copy and the design docs.",
+        "title": "Dashboard lint"
+       },
+       {
+        "detail": "Match the dashboard formulas to the spec.",
+        "title": "Dashboard match"
+       },
+       {
+        "detail": "Gate the truth rows.",
+        "title": "Truth"
+       },
+       {
+        "detail": "Prove the runner's proofs one by one.",
+        "title": "Infra proof"
+       },
+       {
+        "detail": "Run the handoff tests on the gated commit.",
+        "title": "Codebase"
+       }
+      ],
+      "now": {
+       "phases": [
+        {
+         "detail": "Check the spec against the design.",
+         "title": "Spec"
+        },
+        {
+         "detail": "A second reader inspects the spec.",
+         "title": "Spec inspection"
+        },
+        {
+         "detail": "Lint the page copy and the design docs.",
+         "title": "Dashboard lint"
+        },
+        {
+         "detail": "Match the dashboard formulas to the spec.",
+         "title": "Dashboard match"
+        },
+        {
+         "detail": "Gate the truth rows.",
+         "title": "Truth"
+        },
+        {
+         "detail": "Prove the runner's proofs one by one.",
+         "title": "Infra proof"
+        },
+        {
+         "detail": "Run the handoff tests on the gated commit.",
+         "title": "Codebase"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
+        },
+        {
+         "detail": "Inspect the checks.",
+         "title": "QA checks inspection"
+        },
+        {
+         "detail": "Run the checks on the staging build.",
+         "title": "Staging"
+        },
+        {
+         "detail": "The owner picks pass or fail.",
+         "title": "Mike test"
+        },
+        {
+         "detail": "Lint the check file.",
+         "title": "QA checks"
+        }
+       ],
+       "same": true
+      }
+     },
+     "why": "is not titled Trail"
+    },
+    {
+     "mutant": "Trail detail blank",
+     "obs": {
+      "base": [
+       {
+        "detail": "Check the spec against the design.",
+        "title": "Spec"
+       },
+       {
+        "detail": "A second reader inspects the spec.",
+        "title": "Spec inspection"
+       },
+       {
+        "detail": "Lint the page copy and the design docs.",
+        "title": "Dashboard lint"
+       },
+       {
+        "detail": "Match the dashboard formulas to the spec.",
+        "title": "Dashboard match"
+       },
+       {
+        "detail": "Gate the truth rows.",
+        "title": "Truth"
+       },
+       {
+        "detail": "Prove the runner's proofs one by one.",
+        "title": "Infra proof"
+       },
+       {
+        "detail": "Run the handoff tests on the gated commit.",
+        "title": "Codebase"
+       }
+      ],
+      "now": {
+       "phases": [
+        {
+         "detail": "Check the spec against the design.",
+         "title": "Spec"
+        },
+        {
+         "detail": "A second reader inspects the spec.",
+         "title": "Spec inspection"
+        },
+        {
+         "detail": "Lint the page copy and the design docs.",
+         "title": "Dashboard lint"
+        },
+        {
+         "detail": "Match the dashboard formulas to the spec.",
+         "title": "Dashboard match"
+        },
+        {
+         "detail": "Gate the truth rows.",
+         "title": "Truth"
+        },
+        {
+         "detail": "Prove the runner's proofs one by one.",
+         "title": "Infra proof"
+        },
+        {
+         "detail": "Run the handoff tests on the gated commit.",
+         "title": "Codebase"
+        },
+        {
+         "detail": "Lint the check file.",
+         "title": "QA checks"
+        },
+        {
+         "detail": "Inspect the checks.",
+         "title": "QA checks inspection"
+        },
+        {
+         "detail": "Run the checks on the staging build.",
+         "title": "Staging"
+        },
+        {
+         "detail": "The owner picks pass or fail.",
+         "title": "Mike test"
+        },
+        {
+         "detail": "",
+         "title": "Trail"
+        }
+       ],
+       "same": true
+      }
+     },
+     "why": "blank or missing detail"
+    },
+    {
+     "mutant": "a thirteenth entry",
+     "obs": {
+      "base": [
+       {
+        "detail": "Check the spec against the design.",
+        "title": "Spec"
+       },
+       {
+        "detail": "A second reader inspects the spec.",
+        "title": "Spec inspection"
+       },
+       {
+        "detail": "Lint the page copy and the design docs.",
+        "title": "Dashboard lint"
+       },
+       {
+        "detail": "Match the dashboard formulas to the spec.",
+        "title": "Dashboard match"
+       },
+       {
+        "detail": "Gate the truth rows.",
+        "title": "Truth"
+       },
+       {
+        "detail": "Prove the runner's proofs one by one.",
+        "title": "Infra proof"
+       },
+       {
+        "detail": "Run the handoff tests on the gated commit.",
+        "title": "Codebase"
+       }
+      ],
+      "now": {
+       "phases": [
+        {
+         "detail": "Check the spec against the design.",
+         "title": "Spec"
+        },
+        {
+         "detail": "A second reader inspects the spec.",
+         "title": "Spec inspection"
+        },
+        {
+         "detail": "Lint the page copy and the design docs.",
+         "title": "Dashboard lint"
+        },
+        {
+         "detail": "Match the dashboard formulas to the spec.",
+         "title": "Dashboard match"
+        },
+        {
+         "detail": "Gate the truth rows.",
+         "title": "Truth"
+        },
+        {
+         "detail": "Prove the runner's proofs one by one.",
+         "title": "Infra proof"
+        },
+        {
+         "detail": "Run the handoff tests on the gated commit.",
+         "title": "Codebase"
+        },
+        {
+         "detail": "Lint the check file.",
+         "title": "QA checks"
+        },
+        {
+         "detail": "Inspect the checks.",
+         "title": "QA checks inspection"
+        },
+        {
+         "detail": "Run the checks on the staging build.",
+         "title": "Staging"
+        },
+        {
+         "detail": "The owner picks pass or fail.",
+         "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
+        },
+        {
+         "detail": "x",
+         "title": "Extra"
+        }
+       ],
+       "same": true
+      }
+     },
+     "why": "holds 13 entries"
     },
     {
      "mutant": "meta literal giving another value on the second read",
@@ -12699,6 +13087,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": false
@@ -12789,6 +13181,10 @@
         {
          "detail": "The owner picks pass or fail.",
          "title": "Mike test"
+        },
+        {
+         "detail": "only with the trail arg: the trail checker runs through the phase driver, last",
+         "title": "Trail"
         }
        ],
        "same": true
@@ -13739,7 +14135,7 @@
       },
       "pin": {},
       "retire": {
-       "body_sha": "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5",
+       "body_sha": "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd",
        "found_base": true,
        "found_now": true,
        "outside": [
@@ -13881,7 +14277,7 @@
       },
       "pin": {},
       "retire": {
-       "body_sha": "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5",
+       "body_sha": "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd",
        "found_base": true,
        "found_now": false,
        "outside": []
@@ -14582,7 +14978,7 @@
       },
       "pin": {},
       "retire": {
-       "body_sha": "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5",
+       "body_sha": "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd",
        "found_base": true,
        "found_now": true,
        "outside": [],
@@ -15288,7 +15684,7 @@
       },
       "pin": {},
       "retire": {
-       "body_sha": "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5",
+       "body_sha": "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd",
        "found_base": true,
        "found_now": true,
        "outside": []
@@ -15609,7 +16005,7 @@
        }
       },
       "retire": {
-       "body_sha": "674321974d05654ea3257dd8bdf56977e999b5501a1859827dd51b91ebdea8e5",
+       "body_sha": "7b2ca545cecb481b8dffff86728e3f666cf0146785d19bb9c78138424408c3dd",
        "found_base": true,
        "found_now": true,
        "outside": [],

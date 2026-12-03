@@ -1,0 +1,18 @@
+{
+ "cases": {
+  "13a": "second run appends 0 bytes",
+  "13b1": "flip tests/test_d.py::test_live_one: one line C-WID-08 fail grain file",
+  "13b2": "flip test_c_wid_06_hidden_two: one line C-WID-06 fail",
+  "13c": "source edit and gate rerun: 9 new lines C-WID-01..09",
+  "13d": "no staging results: 0 ring 1 lines"
+ },
+ "claim": "C-VTRACE-13",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "append every run",
+  "append only passes",
+  "no line when only the hash moved"
+ ],
+ "why": "An unchanged run appends nothing; a change appends exactly the lines it moved."
+}

@@ -1,0 +1,59 @@
+{
+ "cases": {
+  "43a": {
+   "block_order": [
+    "acme-gizmo",
+    "acme-widget"
+   ],
+   "features": [
+    "acme-gizmo",
+    "acme-widget"
+   ],
+   "outside_slices": "prefix up to and including the begin marker, suffix from the end marker; STATUS and three tabs sit in them"
+  },
+  "43b": {
+   "backup": "exactly one file under the backup folder, bytes equal to the old PAGE, mtime not later than PAGE"
+  },
+  "43c": {
+   "exit": 2,
+   "fault": "the backup folder path is a regular file (cannot be written)"
+  },
+  "43d": {
+   "exit": 2,
+   "fault": "end marker missing"
+  },
+  "43e": {
+   "exit": 2,
+   "fault": "start marker twice"
+  },
+  "43f": {
+   "exit": 2,
+   "fault": "end marker before start marker"
+  },
+  "43g": {
+   "gone_after_render": true,
+   "typed_text": "typed by hand inside the block"
+  },
+  "43h": {
+   "bytes": "equal",
+   "renders": 2
+  },
+  "43i": {
+   "begin_markers": 1,
+   "end_markers": 1,
+   "title_holds": "<!-- TRACE:END -->"
+  }
+ },
+ "claim": "C-VTRACE-43",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "page",
+ "mutants": [
+  "greedy pattern eats the STATUS block",
+  "no backup",
+  "backup written after the edit",
+  "failed backup still writes",
+  "first-marker-wins guess",
+  "no escape of marker text"
+ ],
+ "why": "The TRACE block is rewritten between its two markers only, with a complete backup written first."
+}

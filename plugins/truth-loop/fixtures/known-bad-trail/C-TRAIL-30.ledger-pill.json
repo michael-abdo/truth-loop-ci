@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "30a": {
+      "bad": [
+        "M30-1-set-trail-flag",
+        "M30-2-flag-takes-a-value",
+        "M30-3-set-trail-verb",
+        "M30-4-unknown-flags-dropped"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "30b": {
+      "bad": [
+        "M30-4-unknown-flags-dropped"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-30",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "ledger-pill",
+  "mutants": [
+    "M30-1-set-trail-flag",
+    "M30-2-flag-takes-a-value",
+    "M30-3-set-trail-verb",
+    "M30-4-unknown-flags-dropped"
+  ],
+  "why": "no call, flag, variable or file sets a pill word"
+}

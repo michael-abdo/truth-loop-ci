@@ -1,0 +1,19 @@
+{
+ "cases": {
+  "16a": "no folder: exit 0, 21 ids none, NO_RESULT C 9 R 6 E 6, no file made",
+  "16b": "empty file: same",
+  "16c": "M a directory: marks_unreadable exit 1",
+  "16d": "M a symlink: marks_unreadable exit 1",
+  "16e": "good M: pass where marked"
+ },
+ "claim": "C-VTRACE-16",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "missing file creates M",
+  "unreadable read as empty",
+  "symlink followed",
+  "always none"
+ ],
+ "why": "Absence, emptiness and unreadable stores read none, never green."
+}

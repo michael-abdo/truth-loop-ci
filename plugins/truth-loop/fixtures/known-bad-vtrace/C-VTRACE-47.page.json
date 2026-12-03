@@ -1,0 +1,47 @@
+{
+ "cases": {
+  "47a": {
+   "equal_except": [
+    "Key",
+    "kind"
+   ],
+   "marks": 4,
+   "rows": {
+    "WID-D1": "draft",
+    "WID-D2": "draft",
+    "WID-I1": "issue",
+    "WID-I2": "issue"
+   },
+   "target": "R-WID-03"
+  },
+  "47b": {
+   "as": [
+    "draft",
+    "issue"
+   ],
+   "marks_each": 1,
+   "row": "WID-X"
+  },
+  "47c": {
+   "log": [
+    "list"
+   ]
+  },
+  "47d": {
+   "output": "whole JSON equal with and without parent keys",
+   "parent_keys": {
+    "WID-I1": "WID-D1",
+    "WID-I2": "WID-D2"
+   }
+  }
+ },
+ "claim": "C-VTRACE-47",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "page",
+ "mutants": [
+  "drafts only",
+  "issues only",
+  "children read through the parent key"
+ ],
+ "why": "Drafts and issues join and mark alike, parent keys are never read, and the view makes one list call and nothing else."
+}

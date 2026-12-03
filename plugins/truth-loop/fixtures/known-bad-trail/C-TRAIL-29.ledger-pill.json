@@ -1,0 +1,109 @@
+{
+  "cases": {
+    "29a": {
+      "bad": [
+        "M29-12-cache-file",
+        "M29-16-flag-says-unknown"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29b": {
+      "bad": [
+        "M29-2-no-hash-compare",
+        "M29-3-first-input-only",
+        "M29-4-missing-input-skipped"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29c": {
+      "bad": [
+        "M29-5-latest-pass-row",
+        "M29-6-word-from-status",
+        "M29-14-exit-1-on-broken",
+        "M29-15-fail-row-all-broken",
+        "M29-17-first-trail-row"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29d": {
+      "bad": [
+        "M29-1-word-from-link-table"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29e": {
+      "bad": [
+        "M29-10-absent-id-traced",
+        "M29-15-fail-row-all-broken"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29f": {
+      "bad": [
+        "M29-18-failing-row-sticks"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29g": {
+      "bad": [
+        "M29-6-word-from-status",
+        "M29-7-first-json-object",
+        "M29-8-no-schema-compare",
+        "M29-9-no-status-token-compare"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29h": {
+      "bad": [
+        "M29-10-absent-id-traced"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29i": {
+      "bad": [
+        "M29-11-no-slug-lookup"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    },
+    "29k": {
+      "bad": [
+        "M29-13-env-override"
+      ],
+      "expected": "the row's literal",
+      "setup": "see the claim's row"
+    }
+  },
+  "claim": "C-TRAIL-29",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "ledger-pill",
+  "mutants": [
+    "M29-1-word-from-link-table",
+    "M29-2-no-hash-compare",
+    "M29-3-first-input-only",
+    "M29-4-missing-input-skipped",
+    "M29-5-latest-pass-row",
+    "M29-6-word-from-status",
+    "M29-7-first-json-object",
+    "M29-8-no-schema-compare",
+    "M29-9-no-status-token-compare",
+    "M29-10-absent-id-traced",
+    "M29-11-no-slug-lookup",
+    "M29-12-cache-file",
+    "M29-13-env-override",
+    "M29-14-exit-1-on-broken",
+    "M29-15-fail-row-all-broken",
+    "M29-16-flag-says-unknown",
+    "M29-17-first-trail-row",
+    "M29-18-failing-row-sticks"
+  ],
+  "why": "pills --with-trail adds one honest word per element: traced, broken or unknown"
+}

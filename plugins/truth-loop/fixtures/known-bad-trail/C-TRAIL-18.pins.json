@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "18x": {
+      "bad": [
+        "M18-no-commit-read",
+        "M18-no-working-copy-read"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-18",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "pins",
+  "mutants": [
+    "M18-no-commit-read",
+    "M18-no-working-copy-read"
+  ],
+  "why": "a recorded value that differs from the upstream file now reads PIN_STALE, never pass"
+}

@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "05x": {
+      "bad": [
+        "M05-model-dropped",
+        "M05-second-gate-row"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-05",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "row",
+  "mutants": [
+    "M05-model-dropped",
+    "M05-second-gate-row"
+  ],
+  "why": "one drive run writes exactly one trail row, and its status follows the exit code"
+}

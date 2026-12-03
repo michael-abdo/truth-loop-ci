@@ -1,0 +1,37 @@
+{
+ "claim": "C-VTRACE-40",
+ "lane": "view",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Same inputs give the same bytes whatever the file order, board order, zone, locale, path or earlier output.",
+ "cases": {
+  "40a": {
+   "files": [
+    "acme-gizmo.json",
+    "acme-widget.json"
+   ],
+   "equal": true
+  },
+  "40b": {
+   "reverse_files": true,
+   "reverse_board": true,
+   "TZ": "Pacific/Kiritimati",
+   "equal": true
+  },
+  "40c": {
+   "forbidden_in_json": [
+    "scratch path",
+    "host name"
+   ]
+  },
+  "40d": {
+   "stale_id": "C-WID-77",
+   "equal_to_clean_run": true
+  }
+ },
+ "mutants": [
+  "set-order keys",
+  "timestamps of now",
+  "absolute path in the JSON",
+  "unsorted board rows"
+ ]
+}

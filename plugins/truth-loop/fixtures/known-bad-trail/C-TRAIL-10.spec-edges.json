@@ -1,0 +1,36 @@
+{
+  "cases": {
+    "10a": {
+      "bad": [
+        "M1-elements-key",
+        "M2-usage-char",
+        "M3-edge-taken-for-edges"
+      ],
+      "expected": "stdout, stderr and exit equal on every row",
+      "setup": "13 argv rows run on SC and on SC0 (git show BASE), cwd = fixture folder"
+    },
+    "10b": {
+      "bad": [],
+      "expected": "exit codes 0, 1 and 2 all occur",
+      "setup": "SC0's own outcomes"
+    },
+    "10c": {
+      "bad": [
+        "M1-elements-key",
+        "M2-usage-char",
+        "M3-edge-taken-for-edges"
+      ],
+      "expected": "each reads red",
+      "setup": "three patched copies of SC0 run through 10a"
+    }
+  },
+  "claim": "C-TRAIL-10",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "spec-edges",
+  "mutants": [
+    "M1-elements-key",
+    "M2-usage-char",
+    "M3-edge-taken-for-edges"
+  ],
+  "why": "SC without --edges answers the base text's bytes: stdout, stderr, exit on a 13-row argv table"
+}

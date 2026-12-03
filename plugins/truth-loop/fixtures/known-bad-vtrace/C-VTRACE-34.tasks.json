@@ -1,0 +1,60 @@
+{
+ "claim": "C-VTRACE-34",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Ring must equal the innermost ring of the Targets kinds; rows without a place read fixed words and a mismatch joins nothing.",
+ "cases": {
+  "34a": {
+   "Targets": "C-WID-01",
+   "Ring": "1",
+   "expect": "ring mismatch"
+  },
+  "34b": {
+   "Targets": "C-WID-01,R-WID-02",
+   "accept": "0",
+   "refuse": "1"
+  },
+  "34c": {
+   "Targets": "R-WID-02,E-WID-01",
+   "accept": "1",
+   "refuse": "2"
+  },
+  "34d": {
+   "Targets": "E-WID-01",
+   "accept": [
+    "2",
+    "3"
+   ],
+   "refuse": [
+    "0",
+    "1"
+   ]
+  },
+  "34e": {
+   "Ring": "2",
+   "Targets": "",
+   "expect": "ring-only"
+  },
+  "34f": {
+   "Ring": "",
+   "Targets": "",
+   "expect": "unplaced"
+  },
+  "34g": {
+   "Ring": "",
+   "Targets": "C-WID-01",
+   "expect": "ring mismatch"
+  },
+  "34h": {
+   "Ring": "1",
+   "Targets": "C-WID-01",
+   "expect": "ring mismatch, joins no id"
+  }
+ },
+ "mutants": [
+  "outermost wins",
+  "any ring accepted for E",
+  "ring-only and unplaced merged",
+  "a mismatched row joins"
+ ]
+}

@@ -1,7 +1,7 @@
 # Claims-check `--spec` — claims (truth-loop v2, build step 3)
 
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
-> source: ../../skills/pipeline/scripts/spec_check.py sha256:4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c
+> source: ../../skills/pipeline/scripts/spec_check.py sha256:a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827
 
 Written against the doctrine pinned above (★ The Loop; §2.2 evidence classes; §2.7 T1, T2, T3, T10, T11,
 T12, T13, T14, T15; R1, R2, R5, R6, R7, R9, R10, R13, R14, R16, R17, R18; §4) and against `spec_check.py`, pinned above

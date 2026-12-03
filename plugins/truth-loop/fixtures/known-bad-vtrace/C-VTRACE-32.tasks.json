@@ -1,0 +1,41 @@
+{
+ "claim": "C-VTRACE-32",
+ "lane": "tasks",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "Ring and Targets are settable and read back while the twelve old fields on 48 rows stay equal.",
+ "cases": {
+  "32a": {
+   "set": "K-05 Ring 1",
+   "expect": "Ring 1 on K-05, empty on the other 47"
+  },
+  "32b": {
+   "set": "K-05 Targets C-WID-01..C-WID-03",
+   "expect": "read back equal"
+  },
+  "32c": {
+   "values": [
+    "4",
+    "-1",
+    "x",
+    "",
+    "1.0"
+   ],
+   "expect": "refused, list unchanged"
+  },
+  "32d": {
+   "rows": 48,
+   "fields": 12,
+   "expect": "no old field moves"
+  },
+  "32e": {
+   "phase": "rings",
+   "expect": "Ring empty"
+  }
+ },
+ "mutants": [
+  "Ring free text",
+  "Ring default from Phase",
+  "a set that rewrites other fields",
+  "no read-back"
+ ]
+}

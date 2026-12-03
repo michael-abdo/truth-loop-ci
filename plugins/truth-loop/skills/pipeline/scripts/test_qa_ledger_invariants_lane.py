@@ -50,6 +50,8 @@ LGS = "ledger.py"
 # ---------------------------------------------------------------------------------------------------------
 DEFAULT_BASE = "5271499"
 TOOLS = ("ledger.py", "gate_phase.py", "pipeline_config.py", "spec_check.py", "dashboard.py")
+# trail-claims 2.1 row 1: the build adds opt-in flags to ledger.py and spec_check.py, so 46a pins only these three
+PINNED3 = ("gate_phase.py", "pipeline_config.py", "dashboard.py")
 BASE_DIGESTS = {
     "gate_phase.py": "e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0",
     "pipeline_config.py": "e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21",
@@ -169,10 +171,10 @@ def digest_findings(ref, git_cwd, home, table=None):
 
 
 def static46a_fields(w):
-    found, facts = static_findings(base_ref(), K.HERE, w.tree or K.SCRIPTS, w.home)
+    found, facts = static_findings(base_ref(), K.HERE, w.tree or K.SCRIPTS, w.home, PINNED3)
     dig = digest_findings(DEFAULT_BASE, K.HERE, w.home)
     return {"findings": found + dig,
-            "accounted": sorted(facts["present"] + facts["absent"]) == sorted(TOOLS),
+            "accounted": sorted(facts["present"] + facts["absent"]) == sorted(PINNED3),
             "table_ok": not dig}
 
 
@@ -1276,8 +1278,8 @@ def real_bytes(name):
 
 
 def test_46a_the_five_tools_hold_their_base_bytes(tmp_path):
-    """@claim C-STAGE-46 46a: ledger.py, gate_phase.py, pipeline_config.py, spec_check.py and dashboard.py hold at
-    HEAD and on disk the bytes of BASE_REF (no diff, no uncommitted edit, equal sha256); a file absent at the base
+    """@claim C-STAGE-46 46a: gate_phase.py, pipeline_config.py and dashboard.py (ledger.py and spec_check.py gain
+    opt-in flags in the trail build) hold at HEAD and on disk the bytes of BASE_REF (no diff, no uncommitted edit, equal sha256); a file absent at the base
     stays absent; the five digests at the default ref equal the base-digest table. Holds at base (LG alone)."""
     _live(C46, tmp_path, only={"46a"}, script=LGS)
 
@@ -1377,9 +1379,9 @@ def test_47e_pills_after_a_workflow_run_equal_the_saved_pills(tmp_path):
 
 
 # ---- planted faults that run today: the static rows can say NO on the real code path --------------------------
-@pytest.mark.parametrize("tool", SIGNED4)
+@pytest.mark.parametrize("tool", PINNED3)
 def test_46a_one_byte_added_to_a_signed_tool_reads_red(tmp_path, tool):
-    """@claim C-STAGE-46 B_f (46a): one byte appended to each of LG, GP, PC and SC in turn reads red; an untouched
+    """@claim C-STAGE-46 B_f (46a): one byte appended to each of GP, PC and DB in turn reads red; an untouched
     copy of the tools reads green."""
     assert verdict(tmp_path, C46, "46a", copy_tree(tmp_path / "ctl"), "ctl") == []
     bad = copy_tree(tmp_path / "bad")

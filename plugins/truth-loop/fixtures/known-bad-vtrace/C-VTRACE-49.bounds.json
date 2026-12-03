@@ -1,0 +1,34 @@
+{
+ "claim": "C-VTRACE-49",
+ "lane": "bounds",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The plugin names no project and a new area code gives the same JSON shape.",
+ "cases": {
+  "49a": {
+   "agnostic_exit": 0,
+   "hits": 0
+  },
+  "49b": {
+   "codes": [
+    "GIZ",
+    "QRZ"
+   ],
+   "equal_after_rename": true
+  },
+  "49c": {
+   "hits": 0
+  },
+  "49d": {
+   "headers": [
+    "#### E-w-01 \u00b7 x",
+    "#### C-wid-50 \u00b7 x"
+   ],
+   "code": "loose_id"
+  }
+ },
+ "mutants": [
+  "a tool that knows WID",
+  "a tool that reads only two-letter codes",
+  "a tool that folds case"
+ ]
+}

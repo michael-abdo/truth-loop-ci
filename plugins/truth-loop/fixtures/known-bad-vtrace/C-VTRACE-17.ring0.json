@@ -1,0 +1,21 @@
+{
+ "claim": "C-VTRACE-17",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "A test joins a claim by exact digit string and area; a files-only claim reads from its listed files with grain file; a claim with no test reads none.",
+ "cases": {
+  "17a": "each named test id fails exactly its own claim (C-WID-01 by test_c_wid_01..; C-WID-07 by both named ids; C-WID-08 also by a failing id in tests/test_d.py)",
+  "17b": "test_c_wid_7_x, test_c_wid_070_x, test_c_giz_07_x join nothing; claims 1..8 stay pass",
+  "17c": "C-WID-08 mark line holds grain file and reads every id of tests/test_d.py",
+  "17d": "C-WID-09 reads none, no grain, no pass line",
+  "17e": "an unnamed failing test in tests/test_a.py leaves C-WID-01..03 at pass",
+  "17f": "test_c_wid_03_extra in tests/test_b.py (unlisted) fails C-WID-03"
+ },
+ "mutants": [
+  "prefix match without the digit boundary",
+  "area ignored",
+  "named test and map both used",
+  "grain never set",
+  "a claim with no member read pass"
+ ]
+}

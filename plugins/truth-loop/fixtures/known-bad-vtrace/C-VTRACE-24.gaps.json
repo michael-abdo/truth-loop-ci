@@ -1,0 +1,61 @@
+{
+ "claim": "C-VTRACE-24",
+ "lane": "gaps",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "The three test-link words fire per claim and never together; no handoff means map-only and no TEST_NO_C.",
+ "cases": {
+  "24a": {
+   "gaps": [
+    [
+     "C_NO_NAMED_TEST",
+     "C-WID-08"
+    ],
+    [
+     "C_NO_TEST",
+     "C-WID-09"
+    ]
+   ],
+   "test_source": "handoff"
+  },
+  "24b": {
+   "plant": "empty the tests list of C-WID-08",
+   "gaps": [
+    [
+     "C_NO_TEST",
+     "C-WID-08"
+    ],
+    [
+     "C_NO_TEST",
+     "C-WID-09"
+    ]
+   ]
+  },
+  "24c": {
+   "plant": "tests/test_z.py with test_live_z in the handoff",
+   "TEST_NO_C": 1
+  },
+  "24d": {
+   "plant": "test_c_wid_88_x added to tests/test_a.py",
+   "TEST_NO_C": 1
+  },
+  "24e": {
+   "plant": "no handoff file",
+   "test_source": "map-only",
+   "TEST_NO_C": 0
+  },
+  "24f": {
+   "C_NO_NAMED_TEST": [
+    "C-STAGE-19",
+    "C-STAGE-20",
+    "C-STAGE-46",
+    "C-STAGE-47"
+   ]
+  }
+ },
+ "mutants": [
+  "C_NO_TEST also fired for a files-only claim",
+  "TEST_NO_C skipped",
+  "C_NO_NAMED_TEST fired for every claim",
+  "handoff read as a source of claims"
+ ]
+}

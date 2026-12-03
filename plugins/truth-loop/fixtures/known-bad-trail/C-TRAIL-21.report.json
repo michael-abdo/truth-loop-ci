@@ -1,0 +1,18 @@
+{
+  "cases": {
+    "21x": {
+      "bad": [
+        "M21-one-way-walk"
+      ],
+      "expected": "the rows' literals",
+      "setup": "see the claim's rows"
+    }
+  },
+  "claim": "C-TRAIL-21",
+  "doc": "docs/specs/trail-claims.md",
+  "lane": "report",
+  "mutants": [
+    "M21-one-way-walk"
+  ],
+  "why": "a node with no edge on one side reads ORPHAN, down and up alike, and nothing waives it"
+}

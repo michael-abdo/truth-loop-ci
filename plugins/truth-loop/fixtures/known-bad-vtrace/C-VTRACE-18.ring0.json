@@ -1,0 +1,17 @@
+{
+ "claim": "C-VTRACE-18",
+ "lane": "ring0",
+ "doc": "docs/specs/v-trace-claims.md",
+ "why": "One red test id turns red only the claims that have a member in it.",
+ "cases": {
+  "18a": "all green: claims 1..8 pass",
+  "18b": "one red id fails only its claims (C-WID-02; or C-WID-08 via file grain)",
+  "18c": "a fixed run reads pass again, old lines stay a prefix",
+  "18d": "the two-file claim C-WID-07 fails when either file is red"
+ },
+ "mutants": [
+  "whole feature red on any red",
+  "red test joined by file name text",
+  "a fail ignored when another test of the claim passes"
+ ]
+}

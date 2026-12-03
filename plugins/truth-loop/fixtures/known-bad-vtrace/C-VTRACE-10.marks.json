@@ -1,0 +1,94 @@
+{
+ "cases": {
+  "10a": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "extra key",
+   "good_lines_read": "pass"
+  },
+  "10b": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "missing commit",
+   "good_lines_read": "pass"
+  },
+  "10c": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "ring as string",
+   "good_lines_read": "pass"
+  },
+  "10d": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "ring as boolean",
+   "good_lines_read": "pass"
+  },
+  "10e": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "result green",
+   "good_lines_read": "pass"
+  },
+  "10f": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "input_sha256 of 63 chars",
+   "good_lines_read": "pass"
+  },
+  "10g": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "at with an offset",
+   "good_lines_read": "pass"
+  },
+  "10h": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "repeated id key",
+   "good_lines_read": "pass"
+  },
+  "10i": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "blank line",
+   "good_lines_read": "pass"
+  },
+  "10j": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "grain at ring 1",
+   "good_lines_read": "pass"
+  },
+  "10k": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "JSON array line",
+   "good_lines_read": "pass"
+  },
+  "10l": {
+   "bad_line": 3,
+   "code": "bad_marks_line",
+   "fault": "no LF at end of file",
+   "good_lines_read": "pass"
+  },
+  "10n": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "ring as float",
+   "good_lines_read": "pass"
+  }
+ },
+ "claim": "C-VTRACE-10",
+ "doc": "docs/specs/v-trace-claims.md",
+ "lane": "marks",
+ "mutants": [
+  "unknown keys allowed",
+  "bool read as int",
+  "at not checked",
+  "repeated key last wins",
+  "blank line skipped silently",
+  "bad line blanks the file"
+ ],
+ "why": "A marks line has one exact shape and a bad line is listed, never dropped."
+}
