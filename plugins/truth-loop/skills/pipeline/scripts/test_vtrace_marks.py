@@ -734,6 +734,67 @@ def test_c_vtrace_14d_newer_row_follows_newer_row(tmp_path, variant, want):
     assert (c5[-1]["from"], c5[-1]["result"]) == (new_row, want), "the verdict must follow the newer row: %r" % c5[-1]
 
 
+@pytest.mark.parametrize("ring", [0, 2])
+def test_c_vtrace_14d_none_rings_0_2(tmp_path, ring):
+    """C-VTRACE-14 check 14h (part d): on a good M, the source a latest line cites vanishes so the recompute reads `none`: at ring 0 and
+    at ring 2 that never reads result_mismatch (exit 0), the old lines stay byte for byte, and the writer appends a fresh `none` line
+    for that id (C-VTRACE-13, 16). Same rule as 07f at ring 1. Note: TW is also the writer, so the exit 0 run is the run that appends."""
+    need_tool("tw")
+    load_fixture("C-VTRACE-14", "marks")
+    if ring == 0:
+        env = Env(tmp_path)
+        good_m_by_writer(env)
+        repo, slug, cid, m = env.repo, SLUG, "C-WID-05", env.m
+        kf = os.path.join(repo, ".truth/trace/%s/run.json" % SLUG)
+
+        def vanish():  # the kept run file loses every result of tests/test_b.py: C-WID-05 has no member left, so it recomputes `none`
+            with open(kf, encoding="utf-8") as f:
+                d = json.load(f)
+            gone = [k for k in d["results"] if k.startswith("tests/test_b.py::")]
+            assert gone, "precondition: test_b.py results exist"
+            for k in gone:
+                del d["results"][k]
+            write(repo, ".truth/trace/%s/run.json" % SLUG, json.dumps(d, indent=1, sort_keys=True) + "\n")
+        src_from = env.rows["codebase"][0]
+    else:
+        import test_vtrace_results as R  # the staging-qa world with owner picks and a real mike-test gate row (B_o)
+        w = R.qa_world2(tmp_path, [(1, 1)], {1: ("pass", "")})
+        repo, slug, cid = w.repo, "acme", "E-ACME-01"
+        m = os.path.join(repo, ".truth/trace/acme/marks.jsonl")
+        code, so, se = run_tw(repo, slug)
+        assert code == 0, "TW refused a clean ring 2 state: %r" % (so + se)[-300:]
+
+        def vanish():  # the owner picks file goes: no pick for the check, so the E recomputes `none`
+            os.remove(w.p(w.MT))
+        src_from = R.last_row(repo, "acme", "mike-test")["id"]
+
+    def lines():
+        with open(m, "rb") as f:
+            return [json.loads(x) for x in f.read().decode("utf-8").split("\n") if x]
+
+    def mine(ls):
+        return [x for x in ls if x["ring"] == ring and x["id"] == cid]
+
+    with open(m, "rb") as f:
+        before = f.read()
+    old = mine(lines())
+    assert len(old) == 1 and old[0]["result"] == "pass" and old[0]["from"] == str(src_from), "precondition: one good pass line %r" % old  # T-PRE
+    vanish()
+    code, so, se = run_tw(repo, slug)
+    assert "result_mismatch" not in so + se, "a vanished source read as result_mismatch at ring %d: %r" % (ring, so[-300:])
+    assert code == 0 and findings(so) == [], "exit %s findings %r" % (code, findings(so))
+    with open(m, "rb") as f:
+        after = f.read()
+    assert after[:len(before)] == before, "TW changed old lines of M"
+    fresh = mine(lines())
+    assert len(fresh) == 2 and fresh[-1]["result"] == "none", "no fresh `none` line for %s at ring %d: %r" % (cid, ring, fresh)
+    assert fresh[-1]["from"] == old[0]["from"] and fresh[-1]["input_sha256"] == old[0]["input_sha256"]
+    code2, so2, se2 = run_tw(repo, slug)  # the fresh none line is itself good: the next run finds nothing and appends nothing
+    assert code2 == 0 and findings(so2) == [] and "result_mismatch" not in so2 + se2
+    with open(m, "rb") as f:
+        assert f.read() == after, "a second run appended again"
+
+
 # =========================================================================================================
 # C-VTRACE-15  ring 3 against the packet
 # =========================================================================================================

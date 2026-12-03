@@ -2,20 +2,20 @@
 
 Every test starts by calling need_page_gen() / need_tool('tv') so that at BASE it fails through its own assert.
 
-CALL SHAPE OF PG (open question 13 / 11, NOT signed; defined here, FLAGGED):
+CALL SHAPE OF PG (open question 13 signed 2026-12-03 as "page generator": the outside page generator that rewrites STATUS also writes TRACE; the claims fix no command line, so this shape stays defined here, FLAGGED):
     python -I $TRUTH_LOOP_PAGE_GEN --page PAGE [--trace-dir DIR] [--backup-dir BK]
   exit 0 rendered or skipped, 2 refusal. No --trace-dir: PAGE untouched, stdout holds the one line
   `trace: skipped (no trace data)`. Backups go as files under BK (the test names its own name-free check: exactly one file).
   DIR holds one <slug>.json per feature (the JSON shape below). The markers are the pair in vtrace_support.
 
-JSON SHAPE the page is fed (hand-written here; TV's real shape is not fixed by the claims, FLAGGED OQ-11):
+JSON SHAPE the page is fed (hand-written here; open question 11 signed 2026-12-03 but fixes no JSON shape for TV's page feed, so it stays FLAGGED):
   {slug, board_read_at, gap_line, rings:[{ring, kind, gap: WORD|null, ids:[{id, title, result, history:[{position, result, at}] (file order),
    parents:[..], children:[..], tasks:[{Key, Step, Status}], gaps:[WORD]}]}], strip:[{label, kind}] (already in strip order)}
-PAGE CONTRACT the tests read (data attributes, FLAGGED OQ-13; a builder may differ only by changing this file's SEL list):
+PAGE CONTRACT the tests read (data attributes; OQ 13 signed 2026-12-03 names who writes TRACE, not the markup, so FLAGGED stays; a builder may differ only by changing this file's SEL list):
   row data-trace-row=<slug> holding data-trace-ring=<0..3> (text with `k/n`), data-trace-gaps, data-trace-stuck > data-trace-stuck-item,
   data-trace-board-read; chips are elements with class chip-pass|chip-stale|chip-fail|chip-none or slot-hole, text = the word;
   per id: data-trace-id=<ID> holding data-trace-title, -parent, -child, -history (document order), -task, -gap.
-BD for claim 47: the board file of vtrace_support (--board BD); 47c alone uses a stub board command (see there, FLAGGED).
+BD for claim 47: the board file of vtrace_support (--board BD); 47c alone uses a stub board command (see there; OQ 11 signed 2026-12-03 fixes pages of at most 100 but no command line, FLAGGED stays).
 """
 import html
 import json
@@ -388,7 +388,7 @@ def test_c_vtrace_44a_no_argument_page_untouched(tmp_path, with_markers):
 
 
 def test_c_vtrace_44b_status_equals_recorded_base(tmp_path):
-    """C-VTRACE-44 check 44b: the STATUS output equals the recorded BASE output (hand-written bytes; no BASE generator survives: FLAGGED)."""
+    """C-VTRACE-44 check 44b: the STATUS output equals the recorded BASE output (hand-written bytes; no BASE generator survives: FLAGGED, the signatures of 2026-12-03 do not change that)."""
     fx = load_fixture("C-VTRACE-44", LANE)["cases"]["44b"]
     recorded = ("<html><body>\n<!-- STATUS:BEGIN -->\n%s\n<!-- STATUS:END -->\n<section id=\"tab-a\">tab a</section>\n"
                 "</body></html>\n") % fx["recorded_base_page_status"]
@@ -693,7 +693,7 @@ def test_c_vtrace_47b_converted_row_keeps_joining(tmp_path):
 
 
 def test_c_vtrace_47c_one_list_call_only(tmp_path):
-    """C-VTRACE-47 check 47c: BD's call log holds exactly one call, the list (stub board command; FLAGGED OQ-11, shape assumed)."""
+    """C-VTRACE-47 check 47c: BD's call log holds exactly one call, the list (stub board command; OQ 11 signed 2026-12-03 for list pages of at most 100, the call line stays assumed: FLAGGED)."""
     fx = load_fixture("C-VTRACE-47", LANE)["cases"]["47c"]
     need_tool("tv")
     repo = vs.build_repo(os.path.join(str(tmp_path), "repo"))

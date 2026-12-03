@@ -1,7 +1,7 @@
 """Lane `view`: C-VTRACE-39 .. C-VTRACE-42 (docs/specs/v-trace-claims.md, section 2.8).
 
 Every test reaches need_tool('tv') (through run_view) so at BASE it fails through its own assert: trace_view.py does not exist.
-Assumed shapes (open question 11, NOT signed): `--board FILE` carries the BD json; BD's call log is any file beside it (the
+Assumed shapes (open question 11 signed 2026-12-03, but it fixes no flag or JSON key names, so these stay assumed): `--board FILE` carries the BD json; BD's call log is any file beside it (the
 whole BD folder is snapshotted); JSON key `bad_input` (list of {file,line,code,text}); stdout of `view all` holds one line per slug.
 Fixtures: fixtures/known-bad-vtrace/the claim id.view.json.
 """

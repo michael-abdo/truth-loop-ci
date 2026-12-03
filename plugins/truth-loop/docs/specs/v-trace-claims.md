@@ -653,7 +653,7 @@ this slug whose stage fits the ring (0: `codebase`, 1: `staging`, 2: `mike-test`
 that row's report, else `commit_mismatch`; (d) for the latest line of each key, when its `from` names the latest gate row of that
 slug and stage (the row last in `ledger.jsonl` order, never decided by a file time), the line's `result` equals the result
 TW recomputes now from that row's run, else `result_mismatch`. When a newer gate row exists, `from` names an older row and (d)
-does not apply; the writer then appends a fresh line citing the newer row (C-VTRACE-13). At ring 1, a recomputed `none` (the source
+does not apply; the writer then appends a fresh line citing the newer row (C-VTRACE-13). At rings 0, 1 and 2, a recomputed `none` (the source
 vanished) never counts as `result_mismatch`; the writer appends it as a fresh line (C-VTRACE-13, 16). TW prints one finding per fault as
 `marks_line <n> <code> <id>`, covers every line (never only the first), exits 1, and appends nothing in that run. A
 clean M passes with exit 0. After the fault is repaired by the owner of the file (the line removed by a new file, or a
@@ -669,10 +669,12 @@ in the same run; a clean M that fails.
 **Check.** On a good M (from a real gate run in a scratch repo): 14a flip one hex character of `input_sha256` in one line:
 exit 1, `marks_line <n> hash_mismatch`. 14b change `result` of a latest line from `fail` to `pass`, with no gate rerun so its `from` still names the latest gate row: `result_mismatch`.
 14c change `from` to a row id of another slug: `no_row`. 14d change `from` to a `staging` row on a ring 0 line: `no_row`. 14e change `commit`: `commit_mismatch`.
-14f plant faults on lines 2 and 5: both findings. 14g untouched M: exit 0. In each failing case assert the bytes
+14f plant faults on lines 2 and 5: both findings. 14g untouched M: exit 0.
+14h on a good M at ring 0, and again at ring 2, remove the source a latest line cites so the recompute gives `none`, then run TW: exit 0, no
+`result_mismatch`, and the writer's next run appends a fresh line for that id (C-VTRACE-13, 16). In each failing case assert the bytes
 of M unchanged.
 
-**B_f.** 14a..14g. Mutants: only hashes checked; only the first fault printed; findings with no line number; a
+**B_f.** 14a..14h. Mutants: only hashes checked; only the first fault printed; findings with no line number; a
 fault repaired by appending a fixed line; the stage not checked.
 
 **B_o.** The ledger rows and `input_hash` come from the gate tools' real output.
@@ -1946,11 +1948,11 @@ Also out of scope here: the trail phase's own edge format (this doc reads it whe
 | 9 | Keep every mark line; no prune | C-VTRACE-11, 12 |
 | 10 | `Ring` must agree with the id kinds in `Targets`; a row spanning two rings sets the innermost | C-VTRACE-34 |
 
-**New questions (11 to 15).** Each stays a **Default, not signed by the owner**. A claim built on one holds only as far as the owner
-confirms it.
+**New questions (11 to 15).** Questions 11 and 13 carry the **owner's signature (2026-12-03)**. Questions 12, 14 and 15 stay a **Default, not signed by the owner**.
+A claim built on one of those holds only as far as the owner confirms it.
 
 **11. Names and shapes the design leaves open** (C-VTRACE-38, 41, 43, 47, 48; and where `Targets` meets an unknown id, C-VTRACE-33).
-Default, not signed by the owner: the claims fix effects, never command lines; exit codes are 0 clean, 1 findings or bad input, 2 refusal;
+Signed by the owner 2026-12-03 (refuse at set): the claims fix effects, never command lines; exit codes are 0 clean, 1 findings or bad input, 2 refusal;
 the board list is one JSON object `{"read_at": <text or null>, "items": [ {Key, kind, Ring, Targets, Step, Status, "Last heartbeat",
 Feature, "Waits on", "Run id"} ]}` served in pages of at most 100; the page markers are one invented pair of comment lines; BUILD is the
 tip named in the handoff; and `set` of a `Targets` value with an id that does not exist is refused whole (`target not found <id>`), with a
@@ -1965,7 +1967,7 @@ later-vanished id read as a note at the next check and dropped from the join.
   so the ledger cannot confirm it.
 - Option C: both fields, row and file. Trade-off: the strongest tamper check, a longer mark line, and a change to the line shape the design shows.
 
-**13. Who writes the `TRACE` block** (C-VTRACE-43, 44). Default, not signed by the owner: the page generator that already rewrites the page's `STATUS` block
+**13. Who writes the `TRACE` block** (C-VTRACE-43, 44). Signed by the owner 2026-12-03 (page generator): the page generator that already rewrites the page's `STATUS` block
 does it; it sits outside the plugin, and `dashboard.py` stays untouched (a design non-goal). The claims drive it through a stub page.
 - Option B: a new plugin script writes the block. Trade-off: the plugin owns the test seam, and the page gains a second writer.
 - Option C: the view writes the block itself. Trade-off: one tool less, but it breaks the read-only rule (E-VTRACE-10).
