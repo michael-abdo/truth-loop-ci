@@ -33,7 +33,7 @@ on:
         required: true
         type: string
       expected:
-        description: "Optional repo path to a file of expected-red pytest node ids, one per line"
+        description: "Optional repo path (inside src) to a file of expected-red pytest node ids, one per line. Empty = use .github/expected-red/<tip>.txt when it exists"
         required: false
         default: ""
         type: string
@@ -309,6 +309,9 @@ jobs:
               /*|*..*) echo "expected must be a repo path without .."; exit 2 ;;
             esac
             args=(--expected "src/$EXPECTED")
+          elif [ -f "tool/.github/expected-red/$TIP.txt" ]; then
+            # list kept beside the tool, so the snapshot under test stays a pure copy
+            args=(--expected "tool/.github/expected-red/$TIP.txt" --expected-label ".github/expected-red/$TIP.txt")
           fi
           mkdir -p report
           python3 tool/.github/scripts/verify_report.py report \

@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Helper for .github/workflows/verify-shards.yml. Standard library only, no network.
 
-Two commands:
+Three commands:
+
+  expected-from  read the shard junit files of one run and write the expected-red list: every
+          failed or errored test whose failure message starts with the marker the test author
+          writes ("red today by design"), one pytest node id per line. Never lists a V-trace or
+          trail id (those belong to the current units and must stay real failures).
 
   split   print the test files of one shard, one path per line (relative to --root).
           --group rest (default): every skills/**/test_*.py except the trail, vtrace and loop_glue files.
@@ -115,6 +120,95 @@ def split_files(root, n, index, group="rest", durations=None):
         items = timed_items(root, group, durations)
     buckets, _ = pack(items, n)
     return buckets[index - 1]
+
+
+# ---------------------------------------------------------------- expected-from
+
+BARRED_FILE = re.compile(r"(?:^|/)test_(?:vtrace|trail)_")
+BARRED_ID = re.compile(r"C-VTRACE", re.I)
+
+
+def classname_to_node(classname, name, root=None):
+    """junit (classname, name) -> pytest node id relative to plugins/truth-loop, or None.
+
+    The module is the first dotted part that starts with test_; parts after it are classes.
+    A classname that starts with "skills." already holds the full path. A shorter one (a shard
+    whose rootdir sits deeper) needs --root to find the single file that ends with that path."""
+    parts = classname.split(".")
+    idx = next((i for i, p in enumerate(parts) if p.startswith("test_")), None)
+    if idx is None:
+        return None
+    rel = "/".join(parts[: idx + 1]) + ".py"
+    if parts[0] != "skills":
+        if not root:
+            return None
+        hits = []
+        for dirpath, _dirs, files in os.walk(os.path.join(root, "skills")):
+            for fn in files:
+                full = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
+                if full == rel or full.endswith("/" + rel):
+                    hits.append(full)
+        if len(hits) != 1:
+            return None
+        rel = hits[0]
+    return "::".join([rel] + parts[idx + 1:] + [name])
+
+
+def expected_from(results, pattern, root=None):
+    """Return (sorted node ids, dropped barred ids, unmapped count, junit files read)."""
+    ids, dropped, unmapped, files = set(), set(), 0, 0
+    for xml in sorted(glob_xml(results)):
+        try:
+            tree = ET.parse(xml).getroot()
+        except ET.ParseError:
+            continue
+        files += 1
+        for tc in tree.iter("testcase"):
+            red = False
+            for child in tc:
+                if child.tag in ("failure", "error"):
+                    msg = (child.get("message") or "").lstrip()
+                    msg = re.sub(r"^[A-Za-z_][\w.]*:\s*", "", msg, count=1)  # drop "AssertionError: "
+                    red = msg.startswith(pattern)
+                    break
+            if not red:
+                continue
+            node = classname_to_node(tc.get("classname") or "", tc.get("name") or "", root)
+            if node is None:
+                unmapped += 1
+            elif BARRED_FILE.search(node.split("::")[0]) or BARRED_ID.search(node):
+                dropped.add(node)
+            else:
+                ids.add(node)
+    return sorted(ids), sorted(dropped), unmapped, files
+
+
+def glob_xml(results):
+    for dirpath, _dirs, files in os.walk(results):
+        for fn in files:
+            if fn.endswith(".xml"):
+                yield os.path.join(dirpath, fn)
+
+
+def run_expected_from(args):
+    ids, dropped, unmapped, files = expected_from(args.results, args.pattern, args.root)
+    if dropped:
+        print(f"dropped {len(dropped)} V-trace/trail id(s) (they stay real failures)", file=sys.stderr)
+    if unmapped:
+        print(f"refused: {unmapped} marked test(s) have a classname I cannot map to a file (pass --root)",
+              file=sys.stderr)
+        return 2
+    header = [
+        f"# expected-red list: tests whose failure message starts with {args.pattern!r}",
+        f"# tip: {args.tip}",
+        f"# run: {args.run}",
+        f"# junit files read: {files}; ids: {len(ids)}; V-trace/trail ids dropped: {len(dropped)}",
+    ]
+    header += [f"# {n}" for n in (args.note or [])]
+    with open(args.out, "w", encoding="utf-8") as f:
+        f.write("\n".join(header) + "\n" + "".join(i + "\n" for i in ids))
+    print(f"wrote {len(ids)} ids to {args.out}")
+    return 0
 
 
 # ---------------------------------------------------------------- report
@@ -338,6 +432,7 @@ def build_report(args):
     if not expected:
         lines.append("- no expected list given")
     else:
+        lines.append(f"- list used: {getattr(args, 'expected_label', None) or args.expected}")
         lines.extend(f"- red seen: {i}" for i in sorted(seen_red))
         lines.extend(f"- PASSED INSTEAD of red: {i}" for i in sorted(passed_instead))
         lines.extend(f"- not run (no junit entry): {i}" for i in never_ran)
@@ -376,15 +471,26 @@ def main(argv=None):
     sp.add_argument("--index", type=int, required=True, help="1-based")
     sp.add_argument("--group", choices=("rest", "trail"), default="rest", help="which test files to split")
     sp.add_argument("--durations", help="JSON of measured seconds per file; pack by seconds instead of test count")
+    ep = sub.add_parser("expected-from")
+    ep.add_argument("--results", required=True, help="folder holding the shard junit files")
+    ep.add_argument("--pattern", default="red today by design")
+    ep.add_argument("--tip", required=True)
+    ep.add_argument("--run", required=True, help="run id the junit files came from")
+    ep.add_argument("--root", help="plugins/truth-loop checkout, to map short classnames")
+    ep.add_argument("--note", action="append", help="extra header line (repeatable)")
+    ep.add_argument("--out", required=True)
     rp = sub.add_parser("report")
     rp.add_argument("--results", required=True)
     rp.add_argument("--tip", required=True)
     rp.add_argument("--shards", required=True, help="comma list, e.g. trail,vtrace,glue,rest-1,rest-2")
     rp.add_argument("--expected", help="file of expected-red node ids")
+    rp.add_argument("--expected-label", help="name to print for the list used")
     rp.add_argument("--claims", default="trail,vtrace", help="comma list of claims check names")
     rp.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 
+    if args.cmd == "expected-from":
+        return run_expected_from(args)
     if args.cmd == "split":
         durations = load_durations(args.durations) if args.durations else None
         print("\n".join(split_files(args.root, args.n, args.index, args.group, durations)))
