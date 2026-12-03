@@ -170,6 +170,15 @@ jobs:
             iniconfig==2.3.0 \
             packaging==26.0
 
+      # The plugin's agnostic check reads a deny list of private names. The real list never leaves the Mac;
+      # CI gets a PUBLIC stand-in of invented names at the same path, so the check runs (exit 0/1) instead of
+      # refusing with exit 2 (no list). Tests read TRUTH_AGNOSTIC_DENY, else ~/.config/truth-loop/agnostic-deny.txt.
+      - name: Write the public stand-in deny list
+        run: |
+          mkdir -p "$HOME/.config/truth-loop"
+          cp tool/.github/agnostic-deny-standin.txt "$HOME/.config/truth-loop/agnostic-deny.txt"
+          echo "stand-in deny list: $(wc -l < "$HOME/.config/truth-loop/agnostic-deny.txt") invented names"
+
       - name: Run the shard
         working-directory: src/plugins/truth-loop
         env:
