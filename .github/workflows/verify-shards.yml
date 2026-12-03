@@ -4,7 +4,7 @@
 #
 # Shards: trail split into 5 jobs (trail-1..trail-5), glue into 2 (glue-1, glue-2), vtrace, and "rest" split into
 # 13 jobs (rest-1..rest-13): 21 shard jobs. Trail, glue and rest are packed by MEASURED seconds
-# (.github/test-durations.json, from run 47181951833), longest unit first into the lightest shard: the industry
+# (.github/test-durations.json, mean of runs 47181951833 + 47186422340), longest unit first into the lightest shard: the industry
 # norm is to split by durations, not by count (pytest-split, https://github.com/posthog/pytest-split ; Depot,
 # https://depot.dev/docs/ci/how-to-guides/split-tests.md). A file above 100 s splits by test item too, the way
 # pytest-split does: `verify_report.py split` prints "path@J/K" (chunk J of K), the shard runs the whole file path
