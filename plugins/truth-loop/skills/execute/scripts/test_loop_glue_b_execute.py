@@ -49,7 +49,8 @@ import pytest
 
 from test_loop_glue_execute import resolve_base  # noqa: E402  the base by commit id, else by plugin tree hash (one resolver)
 from test_handoff_anchor import (EXPORT_DECL, STATUSES, STUB_JS, clean_env, expand, git, live_state, node_path,
-                                 snap_diff, snapshot)
+                                 snapshot)
+from test_handoff_anchor import snap_diff as _snap_diff_all
 from test_handoff_anchor import REPO as REPO_TOP
 from test_loop_glue_execute import ALLOWED_ARGS as NINE
 from test_loop_glue_execute import (CHECK_ARG, DIGEST, HANDOFF_ARG, OTHER, REPO_ARG, START, J, apply_edits, args_uses,
@@ -163,6 +164,17 @@ STUB_B_PATCHES = (
      "threw_name: String((e && e.name) || typeof e),\n    threw_is_error: e instanceof Error || "
      "e instanceof vm.runInContext('Error', ctx),\n"),
 )
+
+
+# git's own housekeeping (auto maintenance, started by an earlier git call of the fixture or of the program, detached) holds
+# .git/objects/maintenance.lock for a moment; a run that sees it at one snapshot and not the other did not write the repo.
+# GLB_12 [null-target-ex0] [program-reads-head] [12v] flaked on this (GHA run 47186422340); only that one name is ignored.
+GIT_HOUSEKEEPING = {".git/objects/maintenance.lock"}
+
+
+def snap_diff(before, after):
+    return _snap_diff_all({k: v for k, v in before.items() if k not in GIT_HOUSEKEEPING},
+                          {k: v for k, v in after.items() if k not in GIT_HOUSEKEEPING})
 
 
 @functools.lru_cache(maxsize=None)

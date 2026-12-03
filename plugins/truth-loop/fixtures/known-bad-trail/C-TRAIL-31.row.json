@@ -14,5 +14,5 @@
     "path-absent-at-base",
     "moved-pin"
   ],
-  "why": "the six pinned scripts keep every byte"
+  "why": "the five pinned scripts keep every byte"
 }

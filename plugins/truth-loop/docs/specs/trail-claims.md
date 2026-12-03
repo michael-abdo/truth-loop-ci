@@ -3,7 +3,6 @@
 > source: ../design/trail-design.md sha256:b4692a760fdd97f2e9a11e55c6f5f514104a978f88b744ddf14cd65cad1b3d39
 > source: ../../skills/truth-telling/references/TRUTH-TELLING-DESIGN.md sha256:7b77eef2d8a768f636027a2ac8467ae8ec55a081001638f1c82b9470f78b5196
 > source: ../../skills/pipeline/scripts/gate_phase.py sha256:e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0
-> source: ../../skills/pipeline/scripts/codebase_gate.py sha256:fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163
 > source: ../../skills/pipeline/scripts/dashboard.py sha256:d60e1111bf867396cdb1573b0416c284feb5777e3d84a000be76f4db897e93e9
 > source: ../../skills/pipeline/scripts/truth_gate.py sha256:7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
@@ -15,7 +14,14 @@ as a question with a default, never as a silent choice.
 
 **Change request.** One new script, `skills/pipeline/scripts/trail_gate.py` (verbs `derive` and `drive`). One
 optional flag, `spec_check.py --edges`. One opt-in flag, `ledger.py pills --with-trail`. One optional workflow arg,
-`trail`, in `pipeline.workflow.js`. Nothing else changes: the six pinned scripts above keep every byte (C-TRAIL-31).
+`trail`, in `pipeline.workflow.js`. Nothing else changes: the five pinned scripts above keep every byte (C-TRAIL-31).
+
+**Revision 2026-12-03 (claims role).** `codebase_gate.py` (CG) left the pinned set, which fell from six scripts to five.
+Reason: the newer V-trace design governs. `v-trace-claims.md` lists `codebase_gate.py` under "Under change (named,
+never pinned)", and build commit `3f62d66` ("codebase gate keep step", C-VTRACE-19 and C-VTRACE-20, merged in
+`02cd6c9`) changed it on purpose. The C-VTRACE-19 and C-VTRACE-20 tests guard its new behavior. This counts as a
+claims revision with a stated reason, never as a header pin moved to fit an edited script. The other five pins
+stay exactly as they stood, at the same BASE.
 
 **Under change (named, never pinned).** These three files change with the build, so a pin would drift. A claim that
 compares against "today" takes the base text from git (0.1, X0) and checks it against this table first.
@@ -1857,34 +1863,34 @@ red) and an empty stdout. T4: ledger bytes by the test's own hashing, never by L
 
 ### 1.8 Change boundary
 
-#### C-TRAIL-31 · The six pinned scripts keep every byte
+#### C-TRAIL-31 · The five pinned scripts keep every byte
 
 **Covers.** The design's non-goals (no edit outside the new script, the two flags and the workflow arg).
 E-TRAIL-01 (`drive` goes through GP as it stands).
-**Predicate.** The build leaves GP, CG, DB, TG, CC and WH byte for byte as BASE holds them: each file's sha256
+**Predicate.** The build leaves GP, DB, TG, CC and WH byte for byte as BASE holds them: each file's sha256
 equals its pin in this doc's header, each pin equals the digest of the BASE text, and git reports no difference
 from BASE for the path.
-**Formal.** `∀ f ∈ {GP, CG, DB, TG, CC, WH}: sha256(disk(f)) = pin(f) = sha256(BASE(f)) ∧ diff(BASE, f) = ∅`.
-**Scope.** The working tree of the plugin; the six script paths of this doc's header pins, resolved against this
+**Formal.** `∀ f ∈ {GP, DB, TG, CC, WH}: sha256(disk(f)) = pin(f) = sha256(BASE(f)) ∧ diff(BASE, f) = ∅`.
+**Scope.** The working tree of the plugin; the five script paths of this doc's header pins, resolved against this
 doc's folder.
 **Min class.** E3: the file bytes on disk, hashed by the test; git's exit code as a second read.
-**Violation.** One changed byte in any of the six · a status rule, a skip flag or a `trail` special case added to
+**Violation.** One changed byte in any of the five · a status rule, a skip flag or a `trail` special case added to
 GP · a header pin moved to fit an edited script.
 **Check.**
-- 31a Digests (T-COUNT: 6). The test reads this doc's header pins, takes the six script paths and their digests,
-  hashes each file itself and compares. T-PRE: six script pins found, each 64 lowercase hex.
-- 31b Git (T-COUNT: 6). For each path `git cat-file -e BASE:<prefix><path>` exits 0 (the path exists at BASE) and
+- 31a Digests (T-COUNT: 5). The test reads this doc's header pins, takes the five script paths and their digests,
+  hashes each file itself and compares. T-PRE: five script pins found, each 64 lowercase hex.
+- 31b Git (T-COUNT: 5). For each path `git cat-file -e BASE:<prefix><path>` exits 0 (the path exists at BASE) and
   `git diff --quiet BASE -- <path>` exits 0.
-- 31c The pins themselves (T-COUNT: 6). Each digest equals the sha256 of `git show BASE:<prefix><path>`, taken by
+- 31c The pins themselves (T-COUNT: 5). Each digest equals the sha256 of `git show BASE:<prefix><path>`, taken by
   the test. A pin moved to fit an edited script reads red here.
 
-**B_f.** A temp copy of each script with one byte appended reads red under the compare of 31a (T-COUNT: 6). A
+**B_f.** A temp copy of each script with one byte appended reads red under the compare of 31a (T-COUNT: 5). A
 temp clone of the repo with one byte appended to GP makes `git diff --quiet` exit 1 (31b), and a path that BASE
 lacks makes `git cat-file -e` exit non-zero (31b). A copy of this doc with one script digest changed reads red
 under 31c.
 **B_o.** The tree at BASE: all three rows hold.
 **Tautology notes.** T10: 31a alone compares the files with pins this doc's author could move; 31c ties the pins
-to BASE through git, a second source. T2: T-COUNT 6 and the T-PRE of 31a stop an empty loop; `git diff --quiet`
+to BASE through git, a second source. T2: T-COUNT 5 and the T-PRE of 31a stop an empty loop; `git diff --quiet`
 exits 0 for a path that never existed, so 31b first proves the path at BASE. T7: the paths resolve from the test
 file's own folder, never from a variable. `claims_check.py` reports `source_drift` on the same edit: a second
 alarm, never a stand-in for this claim.
@@ -1976,7 +1982,7 @@ retires the old assertion.
 | 19 | No relay, two relays, a relay that judges, or a path that splits into shell words | C-TRAIL-26 (26a, 26d, 26h) | One agent call that carries one `drive` command; odd characters reach the script whole |
 | 20 | A void or failing answer read as green; the relay's words trusted over its exit code | C-TRAIL-27 (27a, 27f, 27g) | Eight void shapes; `status` `pass` beside exit 1 still stops; a live relay with the row read back |
 | 21 | A pill word set by hand, kept after an input moved, or read from the status or the link table alone | C-TRAIL-29 (29b, 29c, 29d, 29g), C-TRAIL-30 | Bytes changed after the row; stub rows; refused setters |
-| 22 | Drift with no flag in `spec_check.py`, `ledger.py` or the six pinned scripts | C-TRAIL-10, C-TRAIL-28, C-TRAIL-31 | Byte compares against the base text taken from git |
+| 22 | Drift with no flag in `spec_check.py`, `ledger.py` or the five pinned scripts | C-TRAIL-10, C-TRAIL-28, C-TRAIL-31 | Byte compares against the base text taken from git |
 | 23 | A header pin moved to fit an edited script | C-TRAIL-31 (31c) | Each pin compared with the digest of `git show BASE:` |
 | 24 | A test that passes on nothing (empty loop, guarded assert, skip) | The tripwires of 0.8 and each claim's tautology notes | T-COUNT, T-PRE, T-EXACT, T-NOSKIP |
 | 25 | A fixture that reads red for the wrong reason (stage i fires first) | 0.6, rows 02c and 08h | Each fixture asserts no `UPSTREAM_NOT_GREEN` record next to its target word |
@@ -2155,7 +2161,7 @@ reviewer who wants another pick changes the named place.
 - The usage line of `spec_check.py` keeps today's bytes, and `--edges` takes no value (1.3).
 - One `meta` entry gets appended, last, titled `Trail` (row 24e).
 - The agent-call counts of 1.6 hold with `build_page` absent.
-- The change-boundary claim limits itself to the six pinned scripts. `pipeline_config.py` stays under row 46a of
+- The change-boundary claim limits itself to the five pinned scripts. `pipeline_config.py` stays under row 46a of
   the staging claims (2.1, row 1).
 - A missing top key or a wrong type in an edge source counts as unreadable; a source that reads fine with an empty
   list reaches stage iv (1.3).
