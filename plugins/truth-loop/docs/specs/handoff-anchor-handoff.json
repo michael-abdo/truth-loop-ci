@@ -7,7 +7,7 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_handoff_anchor.py",
-      "sha256": "04377df4e6943f50fe1b67f1f600ec41b00dc2f252e9a1852de4d9f19977ae30"
+      "sha256": "11de675a2f09bfd04bd30500be434faded4a0291fcf2c43d440a1ef46e6f94ed"
     }
   ],
   "test_ids": [
@@ -276,7 +276,7 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "f06c41f2d66a2a4feb99f58fd7efeca4ba0590ff",
+  "tests_worktree_head": "b11f011141770ad411600c0f9ca8fd1ccfeeb413",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/handoff-anchor-claims-map.json",
     "sha256": "cb125c59f4e308963797cb3a87bb9cd26bcc8f18ccc776098ff953dd4713456c",

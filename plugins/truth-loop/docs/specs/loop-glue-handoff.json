@@ -7,23 +7,23 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_loop_glue_execute.py",
-      "sha256": "e9bd5399fe941af74d84c4fe0ccdb1de236c3cbc54bc7724f758e3fba1c58f20"
+      "sha256": "693419c1321012ece6fe8aee93e045729eedb882a5fd6c7ee5f04b31e0776ca7"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py",
-      "sha256": "e8419dafd0c6873f3a6b180cc0581dbadaaca99fd7a7c0dc32b1eb0bf2fb8a32"
+      "sha256": "71e027d3a64a7931e8ffe3fc6fb90478f5b5247b0e28e4e5b13ececa77a6f8ff"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_files.py",
-      "sha256": "1ecb58eef58dcf5f5291642619dc3cc55febe5d1f1dd8ed4c638edd355b9d2c8"
+      "sha256": "fdd3a03b495f416ace6e4151144b6becd3e0109f208efde8ba6e2a9681732720"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_kill.py",
-      "sha256": "89390d5982a0a599b3d57a7801287c4dc050bd4a179716edf9fb95aa8c159250"
+      "sha256": "683d6c01234e63f321dacc7f623853ed2420332f46156f34bbdd36482c6e0c95"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_static.py",
-      "sha256": "c378941c3dec306cdac2461bb19d589413c773950435a037e097716781cbfd2e"
+      "sha256": "016a4d81174a8e543b3170fb13392110b20c85096e5de2e5c80a5db0914a3afb"
     }
   ],
   "test_ids": [
@@ -1337,7 +1337,7 @@
     "review": "sonnet",
     "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "d02cc089a01a0f87b839bbc693231de6d0ef24b5",
+  "tests_worktree_head": "b11f011141770ad411600c0f9ca8fd1ccfeeb413",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-claims-map.json",
     "sha256": "b94f72737e28df3151fbba474c2f87f88995771b03d8477514b85803f424252b",

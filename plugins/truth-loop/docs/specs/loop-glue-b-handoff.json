@@ -7,27 +7,27 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py",
-      "sha256": "29b400070e1cb35f337e1b07771f840333dcd8b82a59c20768fd6b2b25d43d30"
+      "sha256": "31ff6ea9067621e6687be6434b53c1d66ceec287bed428aef985a9e6a96031ad"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py",
-      "sha256": "49520d2864ec95b0033f42900c2eb2364c6805afeaf85af4a8340e8e3c209c99"
+      "sha256": "485ce38b88704c3d8d93d342c6dadfbb75e686fd282538004504445d6dcdf534"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py",
-      "sha256": "b15c7f4111d621d2e1d2cccf321ace3147f833620762b7da1b13b64f711f7299"
+      "sha256": "8a23eb1928faed2693e08ff4e7320523a15faa2a0600815cee430b43436d6eb5"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py",
-      "sha256": "63d57ead8af829916a6a635cabcb0fa21416862510935896b2a28180efcc5fea"
+      "sha256": "70c34718e1c5cb6e4e107494fa16a5c04dc7a2184ddfead23145abcd4b16b244"
     },
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py",
-      "sha256": "c0671479822bdde6c8adcd8d338a1aa38146da365be88bdbb994a487c8b2ec23"
+      "sha256": "7df2ed4c9e5c06534217afdcf3a9c3b828a31f5e7590d42b1e90e0c97e9ff8df"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py",
-      "sha256": "b043fcf10dc8fa3d6103c9bba382e782c493ccd5cae16db6ae6964e1a984739c"
+      "sha256": "8f6b0f0fea73b39a29b4cef9595046433e476d93321d75cf0a133112aca48ce0"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_controls.py",
@@ -2500,7 +2500,7 @@
     "control_runs_build": "sonnet",
     "control_runs_review": "haiku"
   },
-  "tests_worktree_head": "1cec12528bf99188585ccd5ce2931a71924d672b",
+  "tests_worktree_head": "b11f011141770ad411600c0f9ca8fd1ccfeeb413",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-b-claims-map.json",
     "sha256": "d09c6fb203f6c20f89373f0cbddecb62a66d9ad71e7f8f3d3869553e6ef1d69e",

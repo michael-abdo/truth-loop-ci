@@ -479,7 +479,13 @@ def planted_check(case, stash):
     if not spec:
         return None
     if isinstance(spec, dict):
-        data = git(REPO, "show", spec["git"]).stdout
+        q = git(REPO, "show", spec["git"], check=False)
+        if q.returncode == 0:
+            data = q.stdout
+        else:  # a copy of the plugin without the host history (a scrubbed CI tree): the same bytes, kept as a fixture
+            with open(os.path.join(PLUGIN, "fixtures", "known-bad-handoff-anchor",
+                                   "C-HAN-05.pre-step4-check_handoff.txt"), "rb") as f:
+                data = f.read()
         n = data.count(b"\n")
         assert sha_bytes(data) == spec["sha256"] and n == spec["lines"], (
             f"{spec['git']}: digest {sha_bytes(data)} / {n} lines differ from the doc's pin")

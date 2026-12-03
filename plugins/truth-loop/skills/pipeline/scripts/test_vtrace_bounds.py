@@ -26,10 +26,12 @@ NEW_SCRIPTS = ["skills/pipeline/scripts/trace_view.py", "skills/pipeline/scripts
 
 def need_build():
     """The BUILD tip named by the feature's handoff (later commits never count). RED while the handoff does not exist."""
-    assert os.path.isfile(HANDOFF), "BUILD does not exist: %s is absent (RED, never a skip)" % HANDOFF
+    assert os.path.isfile(HANDOFF), (
+        "red today by design: the V-Trace feature has no build handoff yet (docs/specs/v-trace-handoff.json is absent; "
+        "its build-tip key name is open, OQ-11) (RED, never a skip)")
     d = json.load(open(HANDOFF, encoding="utf-8"))
     sha = next((d[x] for x in ("build", "build_commit", "build_tip", "tip") if isinstance(d.get(x), str)), None)
-    assert sha, "the handoff names no build tip"
+    assert sha, "red today by design: the V-Trace handoff names no build tip under build, build_commit, build_tip or tip (OQ-11)"
     code, _o, _e = vs._git("cat-file", "-e", sha + "^{commit}")
     assert code == 0, "the build tip %s is no commit of this repo" % sha
     return sha
