@@ -2,10 +2,14 @@
 # "## REPORT" that the fast-forward gate (ff_gate.py) reads. Replaces the paid Claude cloud verify run.
 # Manual only: nothing runs until someone starts it with "Run workflow". Read-only: no push, no tags pushed.
 #
-# Shards: trail, vtrace, glue, and "rest" split into 6 jobs (rest-1..rest-6). The suite holds ~2,860 tests
-# (rest ~2,440). The staging-qa run did 1,411 tests in 371 s on 3 shards (~470 tests each), so 6 rest jobs of
-# ~410 tests should end near 330 s, well under the 540 s per-shard timeout. Split by the static count of test
-# functions per file (verify_report.py split); raise REST_SHARDS (and the matrix) if a shard nears its timeout.
+# Shards: trail split into 2 jobs (trail-1, trail-2, alternate files), vtrace, glue, and "rest" split into 10
+# jobs (rest-1..rest-10). Run 47174207459 (12-03, 6 rest jobs, one trail job) collected 6,188 tests from only 4
+# of 9 shards: parametrized cases make far more tests than the static function count, and 5 shards (trail,
+# rest-1, -3, -4, -6) hit the 540 s timeout with no results. So: more shards; SIGINT on timeout so pytest still
+# writes the junit file for the tests that finished; a 300 s per-test limit (pytest-timeout) names a hung test;
+# git auto-maintenance off, since a background maintenance.lock made one repo-snapshot test fail (12w).
+# Split by the static count of test functions per file (verify_report.py split); raise REST_SHARDS (and the
+# matrix) if a shard nears its timeout.
 name: verify-shards
 
 on:
@@ -34,7 +38,8 @@ concurrency:
 
 env:
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-  REST_SHARDS: "6"
+  REST_SHARDS: "10"
+  TRAIL_SHARDS: "2"
 
 jobs:
   shard:
@@ -45,7 +50,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: trail }
+          - { name: trail-1 }
+          - { name: trail-2 }
           - { name: vtrace }
           - { name: glue }
           - { name: rest-1 }
@@ -54,6 +60,10 @@ jobs:
           - { name: rest-4 }
           - { name: rest-5 }
           - { name: rest-6 }
+          - { name: rest-7 }
+          - { name: rest-8 }
+          - { name: rest-9 }
+          - { name: rest-10 }
     steps:
       # Helper scripts come from the commit this workflow runs on, not from the commit under test.
       - name: Check out the tools
@@ -106,6 +116,7 @@ jobs:
           python -m pip install --disable-pip-version-check \
             pytest==7.4.3 \
             pytest-xdist==3.8.0 \
+            pytest-timeout==2.4.0 \
             execnet==2.1.2 \
             pluggy==1.6.0 \
             iniconfig==2.3.0 \
@@ -127,7 +138,7 @@ jobs:
           } > "$out/$NAME.versions"
           files=()
           case "$NAME" in
-            trail)  files=(skills/pipeline/scripts/test_trail_*.py) ;;
+            trail-*) mapfile -t files < <(printf '%s\n' skills/pipeline/scripts/test_trail_*.py | sort | awk -v n="$TRAIL_SHARDS" -v i="${NAME#trail-}" 'NR % n == i % n') ;;
             vtrace) files=(skills/pipeline/scripts/test_vtrace_*.py) ;;
             glue)   mapfile -t files < <(find skills -name 'test_loop_glue*.py' | sort) ;;
             rest-*) mapfile -t files < <(python3 "$GITHUB_WORKSPACE/tool/.github/scripts/verify_report.py" split --root . --n "$REST_SHARDS" --index "${NAME#rest-}") ;;
@@ -138,8 +149,12 @@ jobs:
             printf 'exit=4\nsecs=0\n' > "$out/$NAME.meta"
             exit 0
           fi
+          # Background git maintenance writes .git/objects/maintenance.lock after a test's program exits (12w).
+          sudo git config --system maintenance.auto false
+          sudo git config --system gc.auto 0
           start=$(date +%s)
-          timeout 540 python3 -m pytest -q -p xdist.plugin -n auto --junitxml="$out/$NAME.xml" "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
+          # SIGINT (not TERM) at 540 s: pytest stops, still writes the junit file; KILL 30 s later if it hangs.
+          timeout -s INT -k 30 540 python3 -m pytest -q -p xdist.plugin -p pytest_timeout --timeout=300 -n auto --junitxml="$out/$NAME.xml" "${files[@]}" 2>&1 | tee "$RUNNER_TEMP/pytest.log"
           code=${PIPESTATUS[0]}
           secs=$(( $(date +%s) - start ))
           printf 'exit=%s\nsecs=%s\n' "$code" "$secs" > "$out/$NAME.meta"
@@ -273,7 +288,7 @@ jobs:
           python3 tool/.github/scripts/verify_report.py report \
             --results results \
             --tip "$TIP" \
-            --shards trail,vtrace,glue,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6 \
+            --shards trail-1,trail-2,vtrace,glue,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10 \
             --claims trail,vtrace \
             "${args[@]}" \
             --out report/report.txt
