@@ -10,6 +10,11 @@ Exit 0 only when all three hold. Prints one table.
 
   check_split.py --root TIP/plugins/truth-loop --durations FILE --results JUNIT_DIR --shards trail:5,glue:2,rest:13
                  [--estimated FILE] [--script verify_report.py] [--max-wall 300]
+
+  check_split.py --root TIP/plugins/truth-loop --durations FILE --shards trail:5,glue:2,rest:13 --which FILE[,FILE...]
+      prints the shard(s) each named test file (path under the plugin root, e.g. skills/x/test_a.py) lands in, from
+      the same split the shard jobs run. A big file split into chunks lists every shard that holds a chunk. Needs no
+      --results. Exit 1 when a named file lands in no shard.
 """
 import argparse
 import glob
@@ -46,29 +51,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True)
     ap.add_argument("--durations", required=True)
-    ap.add_argument("--results", required=True)
+    ap.add_argument("--results", help="junit folder (required unless --which is given)")
     ap.add_argument("--shards", required=True, help="group:count list, e.g. trail:5,glue:2,rest:13 (vtrace is added)")
     ap.add_argument("--estimated", help="node ids that never ran (optional =seconds), they count as collected")
     ap.add_argument("--script", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify_report.py"))
     ap.add_argument("--max-wall", type=float, default=300.0)
+    ap.add_argument("--which", help="comma list of test files: print the shard(s) each lands in, then stop")
     a = ap.parse_args()
+    if not a.which and not a.results:
+        ap.error("--results is required unless --which is given")
 
     vr = load_script(a.script)
     durations = json.load(open(a.durations, encoding="utf-8"))
     ratio = float(durations.get("worker_ratio", 1.9))
     items = vr.load_item_durations(a.durations) if hasattr(vr, "load_item_durations") else {}
-    times, dup = junit_times(vr, a.results)
-    for ln in (open(a.estimated, encoding="utf-8").read().splitlines() if a.estimated else []):
-        ln = ln.strip()
-        if ln and not ln.startswith("#"):
-            node, _, secs = ln.partition("=")
-            rel, key = node.split("::", 1)
-            times[(rel, key)] = float(secs) if secs else sum(
-                v for (r, _), v in times.items() if r == rel) / max(1, sum(1 for (r, _) in times if r == rel))
-    collected = {}
-    for rel, key in times:
-        collected.setdefault(rel, []).append(key)
-
     plan = []  # (shard name, [units])
     for spec in a.shards.split(","):
         group, n = spec.split(":")
@@ -81,6 +77,30 @@ def main():
             else:
                 units = [u for u in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines() if u]
             plan.append((f"{group}-{i}" if int(n) > 1 else group, units))
+
+    if a.which:
+        want = [w.strip() for w in a.which.split(",") if w.strip()]
+        rc = 0
+        root = os.path.abspath(a.root)
+        for w in want:
+            rel = os.path.relpath(w, root).replace(os.sep, "/") if os.path.isabs(w) else w
+            hit = [name for name, units in plan if any(u.rsplit("@", 1)[0] == rel for u in units)]
+            print(f"{rel}: {','.join(hit) if hit else 'NO SHARD'}")
+            rc |= not hit
+        return rc
+
+    times, dup = junit_times(vr, a.results)
+    for ln in (open(a.estimated, encoding="utf-8").read().splitlines() if a.estimated else []):
+        ln = ln.strip()
+        if ln and not ln.startswith("#"):
+            node, _, secs = ln.partition("=")
+            rel, key = node.split("::", 1)
+            times[(rel, key)] = float(secs) if secs else sum(
+                v for (r, _), v in times.items() if r == rel) / max(1, sum(1 for (r, _) in times if r == rel))
+    collected = {}
+    for rel, key in times:
+        collected.setdefault(rel, []).append(key)
+
     pass  # V-trace files sit in the VTRACE_POOL shards now
 
     def run_plan(coll):

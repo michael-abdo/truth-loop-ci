@@ -24,7 +24,9 @@
 # rest-1, -3, -4, -6) hit the 540 s timeout with no results. So: more shards; SIGINT on timeout so pytest still
 # writes the junit file for the tests that finished; a 300 s per-test limit (pytest-timeout) names a hung test;
 # git auto-maintenance off, since a background maintenance.lock made one repo-snapshot test fail (12w).
-# Raise REST_SHARDS, TRAIL_SHARDS or GLUE_SHARDS (and the matrix and the report job's --shards list) if a shard nears its timeout.
+# Raise REST_SHARDS, TRAIL_SHARDS or GLUE_SHARDS (and COUNTS in .github/scripts/plan_shards.py, which builds the matrix and the report job's --shards list) if a shard nears its timeout.
+# Input `only` (e.g. trail-2,glue-1) runs just those shards: a fix-check bills about 5 jobs, not 21. The report then reads
+# PARTIAL-PASS / PARTIAL-FAIL with a scope line, never PASS, so a partial run cannot open the fast-forward gate.
 # Outside tools (open questions 11 and 13 signed 12-03): the V-trace tests call the board tool (TRUTH_LOOP_BOARD,
 # file board mode) and the page generator (TRUTH_LOOP_PAGE_GEN, --page mode). Both are one file kept on this
 # branch at .github/tools/board_sync.py: a copy of the reviewed local build with its one local repo path line
@@ -47,6 +49,11 @@ on:
         required: false
         default: ""
         type: string
+      only:
+        description: "Optional comma list of shard names to run, e.g. trail-2,glue-1. Empty = all 20 shards (a full run). A named run is partial: the report says PARTIAL-PASS or PARTIAL-FAIL, never PASS, and the fast-forward gate refuses it"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -62,34 +69,49 @@ env:
   GLUE_SHARDS: "2"
 
 jobs:
+  # Turns `only` into the matrix and the report's shard list. A job-level `if:` cannot read the matrix context,
+  # so the filter lives here. It refuses an unknown shard name or an empty result (exit 1, nothing else starts).
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      shards: ${{ steps.plan.outputs.shards }}
+      partial: ${{ steps.plan.outputs.partial }}
+    steps:
+      - name: Check out the tools
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: tool
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.14"
+      - name: Plan the shards
+        id: plan
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          json=$(python3 tool/.github/scripts/plan_shards.py --only "$ONLY") || exit 1
+          echo "$json"
+          {
+            echo "matrix=$(python3 -c 'import json,sys; print(json.dumps(json.loads(sys.argv[1])["matrix"]))' "$json")"
+            echo "shards=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["shards"])' "$json")"
+            echo "partial=$(python3 -c 'import json,sys; print(str(json.loads(sys.argv[1])["partial"]).lower())' "$json")"
+          } >> "$GITHUB_OUTPUT"
+
   shard:
     name: shard ${{ matrix.name }}
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: trail-1 }
-          - { name: trail-2 }
-          - { name: trail-3 }
-          - { name: trail-4 }
-          - { name: trail-5 }
-          - { name: rest-1 }
-          - { name: rest-2 }
-          - { name: rest-3 }
-          - { name: rest-4 }
-          - { name: rest-5 }
-          - { name: rest-6 }
-          - { name: rest-7 }
-          - { name: rest-8 }
-          - { name: rest-9 }
-          - { name: rest-10 }
-          - { name: rest-11 }
-          - { name: rest-12 }
-          - { name: rest-13 }
-          - { name: glue-1 }
-          - { name: glue-2 }
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       # Helper scripts come from the commit this workflow runs on, not from the commit under test.
       - name: Check out the tools
@@ -224,8 +246,8 @@ jobs:
 
   report:
     name: report
-    needs: [shard]
-    if: ${{ always() && !cancelled() }}
+    needs: [plan, shard]
+    if: ${{ always() && !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -293,23 +315,27 @@ jobs:
         env:
           TIP: ${{ inputs.tip }}
           EXPECTED: ${{ inputs.expected }}
+          SHARDS: ${{ needs.plan.outputs.shards }}
+          PARTIAL: ${{ needs.plan.outputs.partial }}
         run: |
           set +e
           args=()
+          # `only` set: report only the named shards and say so (PARTIAL-PASS / PARTIAL-FAIL, never PASS)
+          if [ "$PARTIAL" = "true" ]; then args+=(--partial); fi
           if [ -n "$EXPECTED" ]; then
             case "$EXPECTED" in
               /*|*..*) echo "expected must be a repo path without .."; exit 2 ;;
             esac
-            args=(--expected "src/$EXPECTED")
+            args+=(--expected "src/$EXPECTED")
           elif [ -f "tool/.github/expected-red/$TIP.txt" ]; then
             # list kept beside the tool, so the snapshot under test stays a pure copy
-            args=(--expected "tool/.github/expected-red/$TIP.txt" --expected-label ".github/expected-red/$TIP.txt")
+            args+=(--expected "tool/.github/expected-red/$TIP.txt" --expected-label ".github/expected-red/$TIP.txt")
           fi
           mkdir -p report
           python3 tool/.github/scripts/verify_report.py report \
             --results results \
             --tip "$TIP" \
-            --shards trail-1,trail-2,trail-3,trail-4,trail-5,glue-1,glue-2,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10,rest-11,rest-12,rest-13 \
+            --shards "$SHARDS" \
             --claims trail,vtrace \
             "${args[@]}" \
             --out report/report.txt

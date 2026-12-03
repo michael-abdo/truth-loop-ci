@@ -42,6 +42,7 @@ import xml.etree.ElementTree as ET
 
 GROUPS = ("trail", "vtrace", "glue", "rest")
 SPLIT_ABOVE = 100.0  # test-seconds: a file above this splits into ceil(secs / this) chunks of tests
+ALL_SHARDS = 20  # trail 5 + glue 2 + rest 13; keep in step with .github/scripts/plan_shards.py
 FINDING_KEYS = (
     "orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad",
     "duplicate_ids", "malformed_ids", "source_drift", "malformed_pins",
@@ -572,8 +573,12 @@ def build_report(args):
             f"errors={vt['errors']} skipped={vt['skipped']} secs={vt['secs']} (inside the {VTRACE_POOL} shards)"
             + "".join(" " + x for x in vproblems)
         )
-    for g in GROUPS:  # the gate needs all four lines; a group nobody ran counts as FAIL
+    partial = bool(getattr(args, "partial", False))
+    for g in GROUPS:  # the gate needs all four lines; a group nobody ran counts as FAIL (a partial run says NOT RUN)
         if g not in group_lines:
+            if partial:
+                group_lines[g] = f"{g}: NOT RUN (partial run)"
+                continue
             group_lines[g] = f"{g}: FAIL passed=0 failed=0 errors=0 skipped=0 secs=0 missing=group"
             all_ok = False
     totals["total"] = totals["passed"] + totals["failed"] + totals["errors"] + totals["skipped"]
@@ -582,7 +587,12 @@ def build_report(args):
 
     lines.append("## REPORT")
     lines.append(f"tip: {args.tip}")
-    lines.append(f"verdict: {'PASS' if all_ok else 'FAIL'}")
+    if partial:
+        # never the word PASS or FAIL: a partial run proves only the shards it names and can never open the gate
+        lines.append(f"verdict: {'PARTIAL-PASS' if all_ok else 'PARTIAL-FAIL'}")
+        lines.append(f"scope: partial {len(shards)} of {ALL_SHARDS} shards: {', '.join(shards)}")
+    else:
+        lines.append(f"verdict: {'PASS' if all_ok else 'FAIL'}")
     lines.append("versions: " + (" ".join(versions) if versions else "unknown"))
     lines.append(
         f"total: {totals['total']} tests (passed={totals['passed']} failed={totals['failed']} "
@@ -659,6 +669,8 @@ def main(argv=None):
     rp.add_argument("--expected", help="file of expected-red node ids")
     rp.add_argument("--expected-label", help="name to print for the list used")
     rp.add_argument("--claims", default="trail,vtrace", help="comma list of claims check names")
+    rp.add_argument("--partial", action="store_true",
+                    help="only some shards ran (workflow input `only`): verdict PARTIAL-PASS / PARTIAL-FAIL, never PASS")
     rp.add_argument("--out", required=True)
     args = ap.parse_args(argv)
 
