@@ -2,8 +2,8 @@
 # "## REPORT" that the fast-forward gate (ff_gate.py) reads. Replaces the paid Claude cloud verify run.
 # Manual only: nothing runs until someone starts it with "Run workflow". Read-only: no push, no tags pushed.
 #
-# Shards: trail split into 5 jobs (trail-1..trail-5), glue into 2 (glue-1, glue-2), vtrace, and "rest" split into
-# 13 jobs (rest-1..rest-13): 21 shard jobs. Trail, glue and rest are packed by MEASURED seconds
+# Shards: trail (with the V-trace test files) split into 5 jobs (trail-1..trail-5), glue into 2 (glue-1, glue-2), and
+# "rest" split into 13 jobs (rest-1..rest-13): 20 shard jobs. Trail, glue and rest are packed by MEASURED seconds
 # (.github/test-durations.json, mean of runs 47181951833 + 47186422340), longest unit first into the lightest shard: the industry
 # norm is to split by durations, not by count (pytest-split, https://github.com/posthog/pytest-split ; Depot,
 # https://depot.dev/docs/ci/how-to-guides/split-tests.md). A file above 100 s splits by test item too, the way
@@ -15,7 +15,10 @@
 # and hit the 540 s kill. The target is every shard under 300 s; the plan predicts 196 s to 275 s (vtrace 68 s).
 # Predicted wall = summed seconds / 1.9 (the measured xdist worker ratio). Refresh the durations file from a
 # run's junit files with `verify_report.py durations-from`; entries marked "estimated" hold tests that never ran.
-# GitHub Free runs 20 jobs at once, so with the claims job 2 of the 22 jobs wait for a slot; they sit last.
+# GitHub Free runs 20 jobs at once (docs.github.com, Actions usage limits). Run 47189030182 started 22 jobs (21 shards +
+# the claims job): rest-6 waited 43 s and rest-12 waited 180 s for a slot, so the run took 562 s, not about 430 s.
+# So: the V-trace files run inside the trail shards (verify_report.py VTRACE_POOL; the report's vtrace line comes from
+# the test file names) and the claims checks run in the report job. 20 shard jobs start together, then report.
 # History: Run 47174207459 (12-03, 6 rest jobs, one trail job) collected 6,188 tests from only 4
 # of 9 shards: parametrized cases make far more tests than the static function count, and 5 shards (trail,
 # rest-1, -3, -4, -6) hit the 540 s timeout with no results. So: more shards; SIGINT on timeout so pytest still
@@ -87,7 +90,6 @@ jobs:
           - { name: rest-13 }
           - { name: glue-1 }
           - { name: glue-2 }
-          - { name: vtrace }
     steps:
       # Helper scripts come from the commit this workflow runs on, not from the commit under test.
       - name: Check out the tools
@@ -166,7 +168,6 @@ jobs:
           units=()
           case "$NAME" in
             trail-*) mapfile -t units < <(python3 "$tool/scripts/verify_report.py" split --root . --group trail --durations "$tool/test-durations.json" --n "$TRAIL_SHARDS" --index "${NAME#trail-}") ;;
-            vtrace)  units=(skills/pipeline/scripts/test_vtrace_*.py) ;;
             glue-*)  mapfile -t units < <(python3 "$tool/scripts/verify_report.py" split --root . --group glue --durations "$tool/test-durations.json" --n "$GLUE_SHARDS" --index "${NAME#glue-}") ;;
             rest-*)  mapfile -t units < <(python3 "$tool/scripts/verify_report.py" split --root . --group rest --durations "$tool/test-durations.json" --n "$REST_SHARDS" --index "${NAME#rest-}") ;;
           esac
@@ -221,69 +222,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  claims:
-    name: claims checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out the commit under test
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ inputs.ref }}
-          path: src
-          persist-credentials: false
-
-      - name: Check the tip
-        working-directory: src
-        env:
-          TIP: ${{ inputs.tip }}
-        run: |
-          printf '%s' "$TIP" | grep -Eq '^[0-9a-f]{40}$' || { echo "tip must be a full 40-char lowercase SHA"; exit 1; }
-          head=$(git rev-parse HEAD)
-          test "$head" = "$TIP" || { echo "TIP MISMATCH: checked-out HEAD is $head, wanted $TIP"; exit 1; }
-
-      - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.14"
-
-      # The checks read only the test files' claim ids, so they copy the trail and V-trace tests apart.
-      # The checker prints its JSON to stdout and exits 1 on any finding; the report job counts per finding key.
-      - name: Run both claims checks
-        working-directory: src/plugins/truth-loop
-        run: |
-          set +e
-          shopt -s nullglob
-          out="$GITHUB_WORKSPACE/out"
-          mkdir -p "$out"
-          check() {
-            name=$1; claims=$2; pattern=$3; fixtures=$4
-            if [ ! -f "$claims" ]; then
-              echo "claims file $claims not in this checkout"
-              : > "$out/claims-$name.skip"
-              return
-            fi
-            mkdir -p "/tmp/$name-tests"
-            cp skills/pipeline/scripts/$pattern "/tmp/$name-tests/"
-            python3 skills/truth-telling/scripts/claims_check.py --claims "$claims" --tests "/tmp/$name-tests" --fixtures "$fixtures" > "$out/claims-$name.json"
-            printf 'exit=%s\n' "$?" > "$out/claims-$name.exit"
-          }
-          check trail docs/specs/trail-claims.md 'test_trail_*.py' fixtures/known-bad-trail
-          check vtrace docs/specs/v-trace-claims.md 'test_vtrace_*.py' fixtures/known-bad-vtrace
-          exit 0
-
-      - name: Upload the claims files
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: verify-in-claims
-          path: out/
-          if-no-files-found: warn
-          retention-days: 14
-
   report:
     name: report
-    needs: [shard, claims]
+    needs: [shard]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -322,6 +263,32 @@ jobs:
         with:
           python-version: "3.14"
 
+      # The checks read only the test files' claim ids, so they copy the trail and V-trace tests apart.
+      # The checker prints its JSON to stdout and exits 1 on any finding; the report counts per finding key.
+      # They write into results/ next to the shard files (the claims job used to upload them as verify-in-claims).
+      - name: Run both claims checks
+        working-directory: src/plugins/truth-loop
+        run: |
+          set +e
+          shopt -s nullglob
+          out="$GITHUB_WORKSPACE/results"
+          mkdir -p "$out"
+          check() {
+            name=$1; claims=$2; pattern=$3; fixtures=$4
+            if [ ! -f "$claims" ]; then
+              echo "claims file $claims not in this checkout"
+              : > "$out/claims-$name.skip"
+              return
+            fi
+            mkdir -p "/tmp/$name-tests"
+            cp skills/pipeline/scripts/$pattern "/tmp/$name-tests/"
+            python3 skills/truth-telling/scripts/claims_check.py --claims "$claims" --tests "/tmp/$name-tests" --fixtures "$fixtures" > "$out/claims-$name.json"
+            printf 'exit=%s\n' "$?" > "$out/claims-$name.exit"
+          }
+          check trail docs/specs/trail-claims.md 'test_trail_*.py' fixtures/known-bad-trail
+          check vtrace docs/specs/v-trace-claims.md 'test_vtrace_*.py' fixtures/known-bad-vtrace
+          exit 0
+
       - name: Write the report
         env:
           TIP: ${{ inputs.tip }}
@@ -342,7 +309,7 @@ jobs:
           python3 tool/.github/scripts/verify_report.py report \
             --results results \
             --tip "$TIP" \
-            --shards trail-1,trail-2,trail-3,trail-4,trail-5,vtrace,glue-1,glue-2,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10,rest-11,rest-12,rest-13 \
+            --shards trail-1,trail-2,trail-3,trail-4,trail-5,glue-1,glue-2,rest-1,rest-2,rest-3,rest-4,rest-5,rest-6,rest-7,rest-8,rest-9,rest-10,rest-11,rest-12,rest-13 \
             --claims trail,vtrace \
             "${args[@]}" \
             --out report/report.txt

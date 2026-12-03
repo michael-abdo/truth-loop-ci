@@ -81,8 +81,7 @@ def main():
             else:
                 units = [u for u in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines() if u]
             plan.append((f"{group}-{i}" if int(n) > 1 else group, units))
-    plan.append(("vtrace", sorted(os.path.relpath(p, a.root).replace(os.sep, "/")
-                 for p in glob.glob(os.path.join(a.root, "skills", "**", "test_vtrace_*.py"), recursive=True))))
+    pass  # V-trace files sit in the VTRACE_POOL shards now
 
     def run_plan(coll):
         """-> {shard: set of (rel, key)} the shards would run when pytest collects coll."""

@@ -11,7 +11,7 @@ Three commands:
   split   print the units of one shard, one per line: a test file path (relative to --root), or
           "path@J/K" = chunk J of K of a big file (the shard runs only its chunks, see .github/scripts/shard_select.py).
           --group rest (default): every skills/**/test_*.py except the trail, vtrace and loop_glue files.
-          --group trail: the test_trail_*.py files.   --group glue: the test_loop_glue*.py files.
+          --group trail: the test_trail_*.py and test_vtrace_*.py files (VTRACE_POOL; the report still prints a vtrace line).   --group glue: the test_loop_glue*.py files.
           Balanced into --n shards, biggest unit to the lightest shard. Weight = the static count of test
           functions, or with --durations FILE the measured seconds (unknown files get the median). A file
           above SPLIT_ABOVE seconds that has per-test seconds in the durations file ("items") splits into
@@ -29,7 +29,8 @@ Three commands:
 Files in --results (merged from the shard artifacts):
   <shard>.xml         pytest junit file        <shard>.meta      exit=N secs=N
   <shard>.versions    key=value lines          claims-<name>.json / .exit / .skip
-A shard is "<group>" or "<group>-<number>"; all "rest-N" shards roll up into one "rest:" line.
+A shard is "<group>" or "<group>-<number>"; all "rest-N" shards roll up into one "rest:" line. With no "vtrace" shard
+the vtrace: line counts the junit cases whose classname holds test_vtrace_ (they run inside the trail shards).
 """
 import argparse
 import json
@@ -53,6 +54,11 @@ OK_EXITS = (0, 1)
 
 # ---------------------------------------------------------------- split
 
+# The V-trace test files run inside this pool's shards (no shard of their own: GitHub Free runs 20 jobs at once).
+# The report still prints a vtrace line, computed from the test file names (see build_report).
+VTRACE_POOL = "trail"
+
+
 def _group_of(rel):
     base = os.path.basename(rel)
     if base.startswith("test_trail_"):
@@ -74,7 +80,8 @@ def group_files(root, group="rest"):
             if not (fn.startswith("test_") and fn.endswith(".py")):
                 continue
             rel = os.path.relpath(os.path.join(dirpath, fn), root).replace(os.sep, "/")
-            if _group_of(rel) != group:
+            g = _group_of(rel)
+            if g != group and not (g == "vtrace" and group == VTRACE_POOL):
                 continue
             try:
                 with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as f:
@@ -455,6 +462,10 @@ def build_report(args):
     group_lines = {}
     part_lines = []
     all_ok = True
+    # V-trace tests run inside the VTRACE_POOL shards, so the vtrace line comes from the test file names in the
+    # junit classnames. A run that still has its own vtrace shard keeps the old shard-name line.
+    pooled = "vtrace" not in by_group
+    vt = dict(passed=0, failed=0, errors=0, skipped=0, secs=0, bad=0)
 
     for group in [g for g in GROUPS if g in by_group] + [g for g in by_group if g not in GROUPS]:
         agg = dict(passed=0, failed=0, errors=0, skipped=0, secs=0)
@@ -482,7 +493,26 @@ def build_report(args):
                 part_lines.append(f"  part {s}: UNREADABLE junit (exit={code})")
                 continue
             p = f = e = k = bad = 0
+            vt_here = False
             for classname, name, status, msg in cases:
+                if pooled and "test_vtrace_" in classname:
+                    vt_here = True
+                    hits = match_expected(exp_by_name, classname, name)
+                    seen_keys.update(hits)
+                    if status == "pass":
+                        vt["passed"] += 1
+                        if hits:
+                            passed_instead.append(display_id(classname, name))
+                    elif status == "skip":
+                        vt["skipped"] += 1
+                    else:
+                        vt["failed" if status == "fail" else "errors"] += 1
+                        if hits:
+                            seen_red.append(display_id(classname, name))
+                        else:
+                            vt["bad"] += 1
+                            failures.append((display_id(classname, name), msg))
+                    continue
                 hits = match_expected(exp_by_name, classname, name)
                 seen_keys.update(hits)
                 is_exp = bool(hits)
@@ -502,6 +532,8 @@ def build_report(args):
                     else:
                         bad += 1
                         failures.append((display_id(classname, name), msg))
+            if vt_here:
+                vt["secs"] = max(vt["secs"], secs)
             agg["passed"] += p
             agg["failed"] += f
             agg["errors"] += e
@@ -528,6 +560,17 @@ def build_report(args):
             f"errors={agg['errors']} skipped={agg['skipped']} secs={agg['secs']}"
             + (f" parts={len(by_group[group])}" if len(by_group[group]) > 1 else "")
             + ("".join(" " + x for x in problems) if problems else "")
+        )
+    if pooled and vt["passed"] + vt["failed"] + vt["errors"] + vt["skipped"] > 0:
+        vproblems = [f"unexpected={vt['bad']}@vtrace"] if vt["bad"] else []
+        vok = not vproblems
+        all_ok = all_ok and vok
+        for key in ("passed", "failed", "errors", "skipped"):
+            totals[key] += vt[key]
+        group_lines["vtrace"] = (
+            f"vtrace: {'PASS' if vok else 'FAIL'} passed={vt['passed']} failed={vt['failed']} "
+            f"errors={vt['errors']} skipped={vt['skipped']} secs={vt['secs']} (inside the {VTRACE_POOL} shards)"
+            + "".join(" " + x for x in vproblems)
         )
     for g in GROUPS:  # the gate needs all four lines; a group nobody ran counts as FAIL
         if g not in group_lines:
