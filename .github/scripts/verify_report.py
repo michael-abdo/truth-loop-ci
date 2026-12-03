@@ -142,6 +142,20 @@ def expected_key(node_id):
     return (classname, "")
 
 
+def match_expected(by_name, classname, name):
+    """Expected keys that name this junit case.
+
+    With no ini file, pytest's rootdir = the common folder of a shard's args, so the junit classname
+    differs per shard (test_vtrace_x in the vtrace shard, pipeline.scripts.test_y in a rest shard).
+    A key matches when its dotted path equals the classname or one ends the other at a dot.
+    Safe while no two test files share a base name (0 of 111 on 2026-12-03)."""
+    hits = []
+    for ecls in by_name.get(name, ()):
+        if ecls == classname or ecls.endswith("." + classname) or classname.endswith("." + ecls):
+            hits.append((ecls, name))
+    return hits
+
+
 def load_expected(path):
     keys = {}
     with open(path, encoding="utf-8") as f:
@@ -163,6 +177,9 @@ def shard_group(name):
 
 def build_report(args):
     expected = load_expected(args.expected) if args.expected else {}
+    exp_by_name = {}
+    for ecls, ename in expected:
+        exp_by_name.setdefault(ename, []).append(ecls)
     shards = [s for s in args.shards.split(",") if s]
     by_group = {}
     for s in shards:
@@ -212,9 +229,9 @@ def build_report(args):
                 continue
             p = f = e = k = bad = 0
             for classname, name, status, msg in cases:
-                key = (classname, name)
-                seen_keys.add(key)
-                is_exp = key in expected
+                hits = match_expected(exp_by_name, classname, name)
+                seen_keys.update(hits)
+                is_exp = bool(hits)
                 if status == "pass":
                     p += 1
                     if is_exp:
