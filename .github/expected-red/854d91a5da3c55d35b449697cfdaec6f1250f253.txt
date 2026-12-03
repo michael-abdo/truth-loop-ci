@@ -1,0 +1,11 @@
+# expected-red list: tests whose failure message starts with 'red today by design'
+# tip: 854d91a5da3c55d35b449697cfdaec6f1250f253
+# 12-03: same 7 ids as 9f886d0cef6fecc939d60648bc502962a43f696d (tip 854d91a adds only the maintenance.lock race fix in test fixtures). Pruned to the 7 test_c_vtrace_48_* ids (V-Trace has no build handoff yet, OQ-11). Run 47201843134 showed the other 126 old ids all pass at this tip, so they leave the list.
+# 12-03: the 126 ids of 6a52a158 + 7 test_c_vtrace_48_* ids (V-Trace has no build handoff yet, OQ-11). Snapshot = local 81cfd78..6f26759 (trail fix, round-2 test fixes, dds mirror path fix).
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_pinned_scripts_keep_their_bytes
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_diff_stays_in_the_allow_list
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_full_cycle_keeps_the_ledger_row_kinds
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_pill_words_do_not_move
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_nothing_new_tracked_under_truth
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_one_extra_byte_reads_red
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_gate_text_at_base_is_the_oracle
