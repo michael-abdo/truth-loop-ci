@@ -1,9 +1,9 @@
 # expected-red list: tests whose failure message starts with 'red today by design'
 # tip: e22f42e134dd11a24f10d0dfe77bfbb4891da26e
 # run: 47177214258
-# junit files read: 11; ids: 127; V-trace/trail ids dropped: 0
+# junit files read: 11; ids: 126; V-trace/trail ids dropped: 0
 # trail-1, rest-5 and rest-8 left no junit in this run, so their by-design reds are missing until a full run refreshes this list.
-skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[program-passes-a-non-object]
+# 12-03: removed test_C_GLB_12_mutants_turn_their_rows_red[program-passes-a-non-object]: it passed in run 47181951833 (junit), so it no longer reads red by design.
 skills/truth-telling/scripts/test_loop_glue_static.py::test_C_GLUE_11_a_descriptor_that_leaves_section_5_or_this_file_reads_red[glob-mutant-dropped]
 skills/truth-telling/scripts/test_loop_glue_static.py::test_C_GLUE_11_a_descriptor_that_leaves_section_5_or_this_file_reads_red[machine-path]
 skills/truth-telling/scripts/test_loop_glue_static.py::test_C_GLUE_11_a_descriptor_that_leaves_section_5_or_this_file_reads_red[mirror-built]

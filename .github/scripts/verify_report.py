@@ -8,12 +8,19 @@ Three commands:
           writes ("red today by design"), one pytest node id per line. Never lists a V-trace or
           trail id (those belong to the current units and must stay real failures).
 
-  split   print the test files of one shard, one path per line (relative to --root).
+  split   print the units of one shard, one per line: a test file path (relative to --root), or
+          "path@J/K" = chunk J of K of a big file (the shard runs only its chunks, see .github/scripts/shard_select.py).
           --group rest (default): every skills/**/test_*.py except the trail, vtrace and loop_glue files.
-          --group trail: the test_trail_*.py files.
-          Balanced into --n shards, biggest file to the lightest shard. Weight = the static count of test
-          functions, or with --durations FILE the measured seconds (unknown files get the median).
+          --group trail: the test_trail_*.py files.   --group glue: the test_loop_glue*.py files.
+          Balanced into --n shards, biggest unit to the lightest shard. Weight = the static count of test
+          functions, or with --durations FILE the measured seconds (unknown files get the median). A file
+          above SPLIT_ABOVE seconds that has per-test seconds in the durations file ("items") splits into
+          chunks by test item, the way pytest-split does (https://github.com/posthog/pytest-split).
           Same input gives the same output in every job.
+
+  durations-from  write the durations file from the shard junit files of one run: seconds per file, and
+          per-test seconds for every file above SPLIT_ABOVE. Cut-off tests that never ran come in through
+          --estimated FILE (one "node id" or "node id=seconds" per line; no seconds = the file's mean).
 
   report  read the junit and meta files the shard jobs uploaded and write report.txt in the
           REPORT shape the fast-forward gate reads (a "## REPORT" line, the tip SHA, and one
@@ -26,12 +33,14 @@ A shard is "<group>" or "<group>-<number>"; all "rest-N" shards roll up into one
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
 import xml.etree.ElementTree as ET
 
 GROUPS = ("trail", "vtrace", "glue", "rest")
+SPLIT_ABOVE = 100.0  # test-seconds: a file above this splits into ceil(secs / this) chunks of tests
 FINDING_KEYS = (
     "orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad",
     "duplicate_ids", "malformed_ids", "source_drift", "malformed_pins",
@@ -111,15 +120,130 @@ def timed_items(root, group, durations):
     return [(durations.get(r, median), r) for r in files]
 
 
-def split_files(root, n, index, group="rest", durations=None):
+def load_item_durations(path):
+    """{rel path: {test key: seconds}} from the "items" part of a durations file (may be missing)."""
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    return {rel: {k: float(v) for k, v in d.items()} for rel, d in data.get("items", {}).items()}
+
+
+def item_weights(names, known):
+    """[(seconds, name)]: a test with no measured time gets the mean of the file's measured tests (1 s if none)."""
+    mean = sum(known.values()) / len(known) if known else 1.0
+    return [(known.get(n, mean), n) for n in names]
+
+
+def chunk_buckets(names, known, k):
+    """Split the tests of one file into k chunks by measured seconds (longest first into the lightest chunk).
+    Returns (k sorted lists of test keys, k loads). Same names and seconds give the same chunks in every job."""
+    return pack(item_weights(sorted(names), known), k)
+
+
+def timed_units(root, group, durations, items):
+    """[(weight, unit)]: a whole file, or "rel@J/K" chunks of a file above SPLIT_ABOVE that has per-test seconds."""
+    units = []
+    for weight, rel in timed_items(root, group, durations):
+        known = items.get(rel)
+        if known and weight > SPLIT_ABOVE:
+            k = math.ceil(weight / SPLIT_ABOVE)
+            _, loads = chunk_buckets(list(known), known, k)
+            units += [(loads[j], f"{rel}@{j + 1}/{k}") for j in range(k)]
+        else:
+            units.append((weight, rel))
+    return units
+
+
+def split_files(root, n, index, group="rest", durations=None, items=None):
     if n < 1 or not 1 <= index <= n:
         raise SystemExit("bad --n/--index")
     if durations is None:
-        items = group_files(root, group)  # static test count, as before
+        units = group_files(root, group)  # static test count, as before
     else:
-        items = timed_items(root, group, durations)
-    buckets, _ = pack(items, n)
+        units = timed_units(root, group, durations, items or {})
+    buckets, _ = pack(units, n)
     return buckets[index - 1]
+
+
+def parse_chunks(spec):
+    """"a.py@1/3,a.py@2/3,b.py@1/2" -> {rel: (k, sorted chunk numbers)}. A bad or mixed spec raises ValueError."""
+    out = {}
+    for unit in [u for u in re.split(r"[,\s]+", spec or "") if u]:
+        m = re.fullmatch(r"(.+)@(\d+)/(\d+)", unit)
+        if not m or not 1 <= int(m.group(2)) <= int(m.group(3)):
+            raise ValueError(f"bad chunk unit {unit!r}")
+        rel, j, k = m.group(1), int(m.group(2)), int(m.group(3))
+        if out.get(rel, (k, set()))[0] != k:
+            raise ValueError(f"{rel}: chunks of two different sizes")
+        out.setdefault(rel, (k, set()))[1].add(j)
+    return {rel: (k, sorted(js)) for rel, (k, js) in out.items()}
+
+
+def select_keys(collected, chunks, items):
+    """The pure core of the pytest plugin. collected = [(file rel, test key)] as pytest collected them;
+    chunks = parse_chunks(...); items = load_item_durations(...). Returns the set of (rel, key) to deselect.
+    A test of a file with no chunk entry always stays. A chunk file that collected nothing raises ValueError."""
+    by_file = {}
+    for rel, key in collected:
+        by_file.setdefault(rel, []).append(key)
+    drop = set()
+    for rel, (k, js) in chunks.items():
+        names = by_file.get(rel)
+        if not names:
+            raise ValueError(f"{rel}: chunk asked for but no test collected")
+        buckets, _ = chunk_buckets(names, items.get(rel, {}), k)
+        mine = set().union(*[buckets[j - 1] for j in js])
+        drop.update((rel, n) for n in names if n not in mine)
+    return drop
+
+
+# ---------------------------------------------------------------- durations-from
+
+def durations_from(results, run, estimated_lines=(), old=None):
+    """Build the durations dict from the junit files under results (see the module docstring)."""
+    per_test = {}   # rel -> {key: secs}
+    for xml in sorted(glob_xml(results)):
+        try:
+            tree = ET.parse(xml).getroot()
+        except ET.ParseError:
+            continue
+        for tc in tree.iter("testcase"):
+            if not tc.get("classname"):   # the empty stub a killed shard writes on interrupt
+                continue
+            node = classname_to_node(tc.get("classname"), tc.get("name") or "")
+            if node is None:
+                raise SystemExit(f"cannot map classname {tc.get('classname')!r} to a skills/ path")
+            rel, key = node.split("::", 1)
+            per_test.setdefault(rel, {})[key] = per_test.get(rel, {}).get(key, 0.0) + float(tc.get("time") or 0)
+    estimated = {}  # rel -> {key: secs}
+    for ln in estimated_lines:
+        ln = ln.strip()
+        if not ln or ln.startswith("#"):
+            continue
+        node, _, secs = ln.partition("=")
+        rel, key = node.split("::", 1)
+        if key in per_test.get(rel, {}):
+            raise SystemExit(f"estimated id already measured: {node}")
+        if secs:
+            estimated.setdefault(rel, {})[key] = float(secs)
+        else:
+            known = per_test.get(rel, {})
+            if not known:
+                raise SystemExit(f"no measured test in {rel} to take a mean from")
+            estimated.setdefault(rel, {})[key] = sum(known.values()) / len(known)
+    files, items = {}, {}
+    for rel in sorted(set(per_test) | set(estimated)):
+        merged = {**per_test.get(rel, {}), **estimated.get(rel, {})}
+        total = sum(merged.values())
+        files[rel] = {"secs": round(total, 1)}
+        if rel in estimated:
+            files[rel]["estimated"] = True
+            files[rel]["estimated_items"] = len(estimated[rel])
+        if total > SPLIT_ABOVE:
+            items[rel] = {k: round(v, 3) for k, v in sorted(merged.items())}
+    for rel, v in (old or {}).items():   # a file the run never reached keeps its old entry, marked estimated
+        if rel not in files:
+            files[rel] = {**v, "estimated": True}
+    return {"files": files, "items": items}
 
 
 # ---------------------------------------------------------------- expected-from
@@ -469,8 +593,14 @@ def main(argv=None):
     sp.add_argument("--root", required=True, help="plugins/truth-loop directory")
     sp.add_argument("--n", type=int, required=True)
     sp.add_argument("--index", type=int, required=True, help="1-based")
-    sp.add_argument("--group", choices=("rest", "trail"), default="rest", help="which test files to split")
+    sp.add_argument("--group", choices=("rest", "trail", "glue"), default="rest", help="which test files to split")
     sp.add_argument("--durations", help="JSON of measured seconds per file; pack by seconds instead of test count")
+    dp = sub.add_parser("durations-from")
+    dp.add_argument("--results", required=True, help="folder holding the shard junit files")
+    dp.add_argument("--run", required=True, help="run id the junit files came from (goes into the file)")
+    dp.add_argument("--estimated", help="file of node ids that never ran, one per line, optional =seconds")
+    dp.add_argument("--old", help="old durations file: its entries for files the run never reached carry over")
+    dp.add_argument("--out", required=True)
     ep = sub.add_parser("expected-from")
     ep.add_argument("--results", required=True, help="folder holding the shard junit files")
     ep.add_argument("--pattern", default="red today by design")
@@ -493,7 +623,31 @@ def main(argv=None):
         return run_expected_from(args)
     if args.cmd == "split":
         durations = load_durations(args.durations) if args.durations else None
-        print("\n".join(split_files(args.root, args.n, args.index, args.group, durations)))
+        items = load_item_durations(args.durations) if args.durations else None
+        print("\n".join(split_files(args.root, args.n, args.index, args.group, durations, items)))
+        return 0
+    if args.cmd == "durations-from":
+        est = open(args.estimated, encoding="utf-8").read().splitlines() if args.estimated else []
+        old = None
+        keep = {}
+        if args.old:
+            with open(args.old, encoding="utf-8") as f:
+                prev = json.load(f)
+            old = prev.get("files", {})
+            keep = {k: prev[k] for k in ("worker_ratio", "worker_ratio_note") if k in prev}
+        out = durations_from(args.results, args.run, est, old)
+        about = (
+            f"Seconds of pytest time per test file (sum of junit testcase times) and, for each file above {SPLIT_ABOVE:g} s, "
+            f"per test ('items'), from verify-shards run {args.run}. Paths are relative to plugins/truth-loop. "
+            "estimated=true: the file has tests that never ran in that run (their shard hit the 540 s kill, no junit), "
+            "so those tests carry the mean of the file's measured tests (estimated_items counts them; a test whose same-named "
+            "siblings in other files measured ~0.001 s keeps that), or the file collects no test (1 s). "
+            "Refresh with: verify_report.py durations-from.")
+        doc = {"about": about, **keep, **out}
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(doc, f, indent=1)
+            f.write("\n")
+        print(f"wrote {len(out['files'])} files, {sum(len(v) for v in out['items'].values())} per-test entries to {args.out}")
         return 0
     if not re.fullmatch(r"[0-9a-f]{40}", args.tip):
         print("bad tip: need a full 40-char lowercase SHA", file=sys.stderr)
