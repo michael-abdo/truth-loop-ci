@@ -1,0 +1,10 @@
+# expected-red list: tests whose failure message starts with 'red today by design'
+# tip: 674af480a1cfeed4e9b3c6a3a69fccc0929a6cab
+# 12-03: same 7 test_c_vtrace_48_* ids as 854d91a (V-Trace still has no build handoff, OQ-11). Snapshot = local batch/v2-1203 at 2bcdbde: trail re-anchor + row 14g (52a0181), V-trace strict + tree fallback tests (2354adb, fe7a965) + C-VTRACE-48 claim (31aea2b), staging-qa baseline relock (2df635b), trail report sample-run shrink (7f85c93). The new test_c_vtrace_48_need_build_* tests assert the red-by-design raise, so they pass and stay off this list.
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_pinned_scripts_keep_their_bytes
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_diff_stays_in_the_allow_list
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_full_cycle_keeps_the_ledger_row_kinds
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_pill_words_do_not_move
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_nothing_new_tracked_under_truth
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_one_extra_byte_reads_red
+skills/pipeline/scripts/test_vtrace_bounds.py::test_c_vtrace_48_gate_text_at_base_is_the_oracle
