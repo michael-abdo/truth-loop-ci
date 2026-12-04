@@ -64,7 +64,7 @@ def claim_ids():
 # ---------------------------------------------------------------- the real target
 
 def need_skill():
-    assert SKILL.is_file(), "skills/specify/SKILL.md absent (the claimed behavior has no skill to run)"
+    assert SKILL.is_file(), "red today by design: skills/specify/SKILL.md absent (the claimed behavior has no skill to run)"
     t = SKILL.read_text(encoding="utf-8")
     assert any(ln.strip() for ln in t.splitlines()), "SKILL.md holds no non-blank line"
     return t
