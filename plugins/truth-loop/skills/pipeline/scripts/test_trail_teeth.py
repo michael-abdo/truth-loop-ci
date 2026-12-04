@@ -311,13 +311,28 @@ TG_REAL += [(mod.LANE, m[0], m[2], TG_ANCHOR[mod.LANE][m[0]]) for mod in (PN, RP
             if m[0] in TG_ANCHOR.get(mod.LANE, {})]
 
 
+TG_CONTROLS = sorted({(t[0], t[2]) for t in TG_REAL})  # each distinct (lane, claim) judge, run once on the unpatched tip
+
+
+def _tg_control(tmp, lane, claim, patches=()):
+    """The claim's judge on the real trail_gate.py (patches=() is the real tip; a test may pass one patch to plant a fault)."""
+    return TG_LANES[lane].ROWS[claim](_real_trail_dir(tmp / "ok", list(patches)), tmp / "okt")
+
+
+@pytest.mark.parametrize("lane,claim", TG_CONTROLS, ids=[f"{lane}-{claim}" for lane, claim in TG_CONTROLS])
+def test_real_trail_gate_reads_green_on_each_claim_judge(tmp_path, lane, claim):
+    """@claim C-TRAIL-02 @claim C-TRAIL-05 @claim C-TRAIL-08 @claim C-TRAIL-09 @claim C-TRAIL-13 @claim C-TRAIL-18
+    Gap 2b control, once per judge (the mutant-testing baseline run): the unpatched real trail_gate.py reads green on the
+    judge each mutant below runs, so a red mutant run means the fault, never a broken tip."""
+    assert _tg_control(tmp_path, lane, claim) == [], f"{claim}: the real tip reads red"
+
+
 @pytest.mark.parametrize("lane,name,claim,patches", TG_REAL, ids=[f"{t[0]}-{t[1]}" for t in TG_REAL])
 def test_real_trail_gate_mutant_turns_its_claim_red(tmp_path, lane, name, claim, patches):
     """@claim C-TRAIL-02 @claim C-TRAIL-05 @claim C-TRAIL-08 @claim C-TRAIL-09 @claim C-TRAIL-13 @claim C-TRAIL-18
-    Gap 2b: a fault planted in a temp copy of the REAL trail_gate.py turns the lane's judge for the claim red; the
-    unpatched copy reads green on the same judge (control)."""
+    Gap 2b: a fault planted in a temp copy of the REAL trail_gate.py turns the lane's judge for the claim red (the green
+    control for each judge runs once in test_real_trail_gate_reads_green_on_each_claim_judge)."""
     mod = TG_LANES[lane]
-    assert mod.ROWS[claim](_real_trail_dir(tmp_path / "ok", []), tmp_path / "okt") == [], f"{claim}: the real tip reads red"
     assert mod.ROWS[claim](_real_trail_dir(tmp_path / "m", patches), tmp_path / "mt") != [], f"{name}: the claim stayed green"
 
 

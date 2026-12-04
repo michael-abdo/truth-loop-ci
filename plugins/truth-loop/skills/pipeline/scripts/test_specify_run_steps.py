@@ -140,8 +140,14 @@ def j09_nofile(res):
     return f
 
 
+def spec_scope_faults(res):
+    """10d: only the author and fix agents hold the spec path in their write scope."""
+    return ["10d: a %s agent holds the spec path in its write scope" % c["role"]
+            for c in K.starts(res) if c["role"] not in ("author", "fix") and SPEC_REL in (c.get("writes") or [])]
+
+
 def j10_kept(res):
-    f = []
+    f = spec_scope_faults(res)
     if K.starts(res, "author"):
         f.append("10a: an author started over an existing spec")
     if res.before.get(SPEC_REL) != res.after.get(SPEC_REL):
@@ -152,7 +158,7 @@ def j10_kept(res):
 
 
 def j10_rewrite(res):
-    f = []
+    f = spec_scope_faults(res)
     if len(K.starts(res, "author")) != 1:
         f.append("10d: rewrite=true started %d authors, wants 1" % len(K.starts(res, "author")))
     if res.before.get(SPEC_REL) == res.after.get(SPEC_REL):
@@ -319,12 +325,12 @@ def rows_of(claim):
 
 MUTS = {
     "C-SPECIFY-03": ["specify_summary", "ledger_line", "note_file", "ledger_py"],
-    "C-SPECIFY-05": ["no_arg_check", "arg_unnamed"],
+    "C-SPECIFY-05": ["no_arg_check", "arg_unnamed", "write_then_stop"],
     "C-SPECIFY-06": ["writing_form", "dc_after_author"],
     "C-SPECIFY-07": ["trust_empty", "exit_only"],
     "C-SPECIFY-08": ["trust_empty", "ok_ignored"],
     "C-SPECIFY-09": ["wide_scope", "two_authors", "go_without_spec", "author_blind"],
-    "C-SPECIFY-10": ["always_reauthor", "rewrite_ignored"],
+    "C-SPECIFY-10": ["always_reauthor", "rewrite_ignored", "inspector_writes_spec"],
     "C-SPECIFY-13": ["author_model_fixed", "fix_model"],
     "C-SPECIFY-14": ["both_opus", "rewrite_inspector"],
     "C-SPECIFY-15": ["swap_named", "author_first"],
@@ -337,9 +343,9 @@ CASES = [(c, m) for c in CLAIMS for m in MUTS[c]]
 def test_mutant_and_row_counts():
     """@claim C-SPECIFY-03 @claim C-SPECIFY-05 @claim C-SPECIFY-06 @claim C-SPECIFY-07 @claim C-SPECIFY-08 @claim C-SPECIFY-09
     @claim C-SPECIFY-10 @claim C-SPECIFY-13 @claim C-SPECIFY-14 @claim C-SPECIFY-15 @claim C-SPECIFY-16 @claim C-SPECIFY-17
-    T-COUNT: the row table holds 2,4,2,4,5,2,3,3,4,4,2,8 rows and 33 mutants."""
+    T-COUNT: the row table holds 2,4,2,4,5,2,3,3,4,4,2,8 rows and 34 mutants."""
     assert [len(rows_of(c)) for c in CLAIMS] == [2, 4, 2, 4, 5, 2, 3, 3, 4, 4, 2, 8]
-    assert len(CASES) == 33
+    assert len(CASES) == 34
 
 
 def test_workflow_required_list_has_six_names():

@@ -577,7 +577,7 @@ def test_row_and_mutant_counts():
     """@claim C-SPECIFY-18 @claim C-SPECIFY-19 @claim C-SPECIFY-20 @claim C-SPECIFY-21 @claim C-SPECIFY-22 @claim C-SPECIFY-23
     @claim C-SPECIFY-24 @claim C-SPECIFY-25 @claim C-SPECIFY-26 @claim C-SPECIFY-27  T-COUNT: the row and mutant tables."""
     assert [len(rows_of(c)) for c in CLAIMS] == [4, 4, 9, 6, 2, 2, 4, 0, 4, 3]
-    assert len(CASES) == 35
+    assert len(CASES) == 32
 
 
 @pytest.mark.parametrize("claim", CLAIMS, ids=CLAIMS)

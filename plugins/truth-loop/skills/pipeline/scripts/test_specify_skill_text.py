@@ -7,6 +7,7 @@ agnostic_check.py on a temp folder.
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -30,13 +31,10 @@ EXPECT_DEFAULT = {"repo": "none", "slug": "none", "design": "none", "author_mode
 # ---------------------------------------------------------------- the real inputs (the test's own git and hashlib)
 
 def real_diff():
-    """The build's name-status over BASE, limited to the plugin's skills, as repo-rooted lines."""
-    have = subprocess.run(["git", "-C", str(K.ROOT), "rev-parse", "--verify", "-q", K.BASE + "^{commit}"], capture_output=True)
-    base = K.BASE + ":plugins/truth-loop" if have.returncode == 0 else K.BASE_TREE
-    p = subprocess.run(["git", "-C", str(K.ROOT), "diff", "--name-status", base, "HEAD:plugins/truth-loop", "--", "skills"],
-                       capture_output=True, text=True)
-    assert p.returncode == 0, "git diff failed: " + p.stderr[:200]
-    return [re.sub(r"\t", "\tplugins/truth-loop/", ln, count=1) for ln in p.stdout.splitlines() if ln.strip()]
+    """The build's name-status over BASE, limited to the plugin's skills, as repo-rooted lines. The BUILD comes from
+    the handoff (K.need_build), never from HEAD: a feature merged after the build adds no line."""
+    build, _mode = K.need_build()
+    return K.build_diff(K.base_tree_ref(), build)
 
 
 def pins():
@@ -56,7 +54,7 @@ def real_hashes():
 
 def j01(diff, hashes, skill_text):
     f = []
-    keep = [ln for ln in diff if not re.search(r"skills/[^/]+/(tests/|scripts/test_[^/]*\.py$|scripts/fixtures)", ln)]
+    keep = [ln for ln in diff if ln.split("\t", 1)[-1] not in K.LANE_FILES]  # the lane's own five files, exact paths
     if keep != GOOD_DIFF:
         f.append("01a: name-status list %r != %r" % (keep, GOOD_DIFF))
     want = pins()
@@ -160,6 +158,8 @@ def sample_input(claim):
 
 def real_input(claim):
     if claim == "C-SPECIFY-01":
+        if not K.SKILL.is_file():
+            K.need_skill()  # absent SKILL.md reads red first, for its own reason
         return (real_diff(), real_hashes(), K.SKILL.read_text(encoding="utf-8") if K.SKILL.is_file() else None)
     return K.need_skill()
 
@@ -176,6 +176,7 @@ MUTS = {
         "edits_spec_check": lambda g: (GOOD_DIFF + ["M\tplugins/truth-loop/skills/pipeline/scripts/spec_check.py"], g[1], g[2]),
         "pin_trailing_byte": lambda g: (g[0], _first_hash(g[1]), g[2]),
         "skill_absent": lambda g: (g[0], g[1], None),
+        "hides_in_test_glob": lambda g: (GOOD_DIFF + ["A\tplugins/truth-loop/skills/specify/scripts/test_hidden.py"], g[1], g[2]),
     },
     "C-SPECIFY-02": {
         "names_truth_loop_workflow": lambda t: t + "\nRun truth-loop.workflow.js next.\n",
@@ -203,10 +204,70 @@ MUTS = {
 }
 
 
+def _repo(tmp_path):
+    root = tmp_path / "r"
+    sd = root / "plugins/truth-loop/skills/pipeline/scripts"
+    sd.mkdir(parents=True)
+    (sd / "spec_check.py").write_text("pin\n")
+    g = lambda *a: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t"] + list(a), capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    g("init", "-q")
+    g("add", "-A")
+    g("commit", "-qm", "base")
+    return root, sd, g
+
+
+def _commit(root, g, files, msg):
+    for rel, txt in files.items():
+        p = root / "plugins/truth-loop" / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(txt)
+    g("add", "-A")
+    g("commit", "-qm", msg)
+    return g("rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("planted", [None, "second_file", "pinned_edit", "hidden_test_glob"])
+def test_range_measures_the_build_only(tmp_path, monkeypatch, planted):
+    """@claim C-SPECIFY-01  01a on a scratch repo with the REAL need_build and build_diff: the range runs from BASE to the handoff's
+    build, in sha mode and in tree mode (sha unknown, only the tree). A lane file and a feature merged AFTER the build add no
+    line; a planted second file, a planted edit to a pinned script and a file hidden behind a test-name pattern each add one."""
+    root, sd, g = _repo(tmp_path)
+    monkeypatch.setattr(K, "ROOT", root)
+    monkeypatch.setattr(K, "HANDOFF", tmp_path / "specify-handoff.json")
+    base = g("rev-parse", "HEAD")
+    monkeypatch.setattr(K, "BASE", base)
+    monkeypatch.setattr(K, "BASE_TREE", g("rev-parse", base + ":plugins/truth-loop"))
+    files = {"skills/specify/SKILL.md": "text\n", "skills/pipeline/scripts/specify_kit.py": "kit\n"}
+    extra = {"second_file": {"skills/specify/specify.py": "x\n"}, "pinned_edit": {"skills/pipeline/scripts/spec_check.py": "pin\nbyte\n"},
+             "hidden_test_glob": {"skills/specify/scripts/test_hidden.py": "x\n"}}.get(planted, {})
+    build = _commit(root, g, dict(files, **extra), "build")
+    _commit(root, g, {"skills/pipeline/scripts/trace_marks.py": "later feature\n"}, "later")
+    tree = g("rev-parse", build + ":plugins/truth-loop")
+    want = ["A\tplugins/truth-loop/skills/specify/SKILL.md"] + {
+        None: [], "second_file": ["A\tplugins/truth-loop/skills/specify/specify.py"],
+        "pinned_edit": ["M\tplugins/truth-loop/skills/pipeline/scripts/spec_check.py"],
+        "hidden_test_glob": ["A\tplugins/truth-loop/skills/specify/scripts/test_hidden.py"]}[planted]
+    for handoff in ({"build": build, "build_tree": tree}, {"build": "0" * 40, "build_tree": tree}):
+        K.HANDOFF.write_text(json.dumps(handoff))
+        commit, mode = K.need_build()
+        got = K.build_diff(K.base_tree_ref(), commit)
+        assert sorted(got) == sorted(want + ["A\tplugins/truth-loop/skills/pipeline/scripts/specify_kit.py"]), (mode, got)
+        assert mode == ("sha" if handoff["build"] == build else "tree")
+        fa = [x for x in j01(got, real_hashes(), "text") if x.startswith("01a")]
+        assert (fa == []) == (planted is None), fa
+
+
+def test_build_needs_its_handoff(tmp_path, monkeypatch):
+    """@claim C-SPECIFY-01  a missing handoff reads red (never a skip)."""
+    monkeypatch.setattr(K, "HANDOFF", tmp_path / "none.json")
+    with pytest.raises(AssertionError):
+        K.need_build()
+
+
 def test_kit_reads_the_pins_and_the_diff():
     """@claim C-SPECIFY-01  T-COUNT: seven pins, each file hashes; the diff call answers. No target needed."""
     assert len(pins()) == 7 and len(real_hashes()) == 7
-    assert isinstance(real_diff(), list)
+    assert K.build_diff("HEAD:plugins/truth-loop", "HEAD") == []
 
 
 @pytest.mark.parametrize("claim", CLAIMS, ids=CLAIMS)
@@ -227,8 +288,8 @@ CASES = [(c, m) for c in CLAIMS for m in MUTS[c]]
 
 
 def test_mutant_table_counts():
-    """@claim C-SPECIFY-01 @claim C-SPECIFY-02 @claim C-SPECIFY-04 @claim C-SPECIFY-11 @claim C-SPECIFY-12  T-COUNT: 4+4+5+3+3 mutants."""
-    assert [len(MUTS[c]) for c in CLAIMS] == [4, 4, 5, 3, 3] and len(CASES) == 19
+    """@claim C-SPECIFY-01 @claim C-SPECIFY-02 @claim C-SPECIFY-04 @claim C-SPECIFY-11 @claim C-SPECIFY-12  T-COUNT: 5+4+5+3+3 mutants."""
+    assert [len(MUTS[c]) for c in CLAIMS] == [5, 4, 5, 3, 3] and len(CASES) == 20
 
 
 @pytest.mark.parametrize("claim,mut", CASES, ids=["%s-%s" % cm for cm in CASES])

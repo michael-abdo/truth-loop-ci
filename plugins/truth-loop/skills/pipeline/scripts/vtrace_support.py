@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 REPO_ROOT = os.path.abspath(os.path.join(PLUGIN, ".."))
 
-BASE_SHA = "fe4be42c28f8e443c02a36babc164ee004abb3d5"
-BASE_TREE = "733440948da9b8f41cdfc806c922895f36f577da"
+BASE_SHA = "17465bdfdbcae30fa36bc43efacf018bceaa1a38"
+BASE_TREE = "628a4f954eba007171997ff40a967caee3d4b736"
 BASE_FILE_SHA = {
     "skills/pipeline/scripts/codebase_gate.py": "fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163",
 }

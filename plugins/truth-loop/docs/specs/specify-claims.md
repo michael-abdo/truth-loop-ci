@@ -59,7 +59,7 @@ loophole register. Rule and lens names point there.
 
 | Word | Meaning |
 |---|---|
-| BASE | Commit `2bcdbde`. |
+| BASE | Commit `19313d7`, the tests tip the build starts from (the doc was written against `2bcdbde`; C-SPECIFY-01 holds the range). |
 | skill | The new `skills/specify/SKILL.md`. It holds prose steps for an agent; it holds no code. |
 | scripts | `design_check.py` (DC), `spec_check.py` (SC), `dashboard_match.py` (DM), `gate_phase.py` (GP), `pipeline.workflow.js` (PW). `ledger.py` (LG) stays pinned and the skill never calls it. |
 | allowed names | The five tokens `design_check.py`, `spec_check.py`, `dashboard_match.py`, `gate_phase.py`, `pipeline.workflow.js` (E-SPEC-01). |
@@ -155,22 +155,31 @@ Every element has at least one claim. No element sits in section 5 alone.
 **Covers.** E-SPEC-01.
 **Invariant.** `git diff --stat` of the build over BASE, restricted to `plugins/truth-loop/skills`, lists exactly one
 added path, `plugins/truth-loop/skills/specify/SKILL.md`, and no modified or deleted path. The seven pinned scripts
-of the header keep their BASE digests.
+of the header keep their BASE digests. The range measures the build and nothing else: BASE = commit `19313d7`, the
+tests tip the build starts from (re-pinned from `2bcdbde`, as C-VTRACE-48 re-pinned to its tests tip); BUILD = the tip
+the feature's handoff `docs/specs/specify-handoff.json` names under `build` (also read: `build_commit`, `build_tip`,
+`tip`). Later commits never count, so a feature merged after the build adds no line. Both ends compare as
+`plugins/truth-loop` trees: BASE by sha, or by its tree hash `c02b88006a25c51a138f83bc68fe09076ecb874e` when the sha is
+missing (a scrubbed copy); BUILD by its sha, or, only when that sha is no commit here and `SPECIFY_REQUIRE_SHA` stands
+unset, by the handoff's `build_tree` (a scrubbed copy keeps trees, not shas). With the sha present and `build_tree`
+named, `<sha>:plugins/truth-loop` must equal `build_tree`. A missing handoff reads red, never a skip.
 **False when.** A second added file (`specify.py`, a template, a test under `skills/specify/`, a workflow); an edit
 to `spec_check.py`, `gate_phase.py`, `ledger.py`, `pipeline.workflow.js`, `dashboard_match.py`, `design_check.py` or
 `claims_check.py`; a deleted file.
-**Reach.** `git diff --name-status BASE..HEAD -- plugins/truth-loop/skills` (the test's own git call); the seven
-pinned paths hashed by the test's own `hashlib`.
+**Reach.** `git diff --no-renames --name-status <BASE tree> <BUILD>:plugins/truth-loop -- skills` (the test's own git
+call, with BUILD from the handoff); the seven pinned paths hashed by the test's own `hashlib`.
 **Check.**
-- 01a The name-status list, filtered to `plugins/truth-loop/skills` and to paths outside `skills/*/tests/` and
-  `skills/*/scripts/test_*.py` and `skills/*/scripts/fixtures` (lane tests and fixtures the test author adds), equals the one line
-  `A	plugins/truth-loop/skills/specify/SKILL.md`.
+- 01a The name-status list, with the lane's own five files dropped by EXACT path (any status) and nothing else
+  dropped, equals the one line `A	plugins/truth-loop/skills/specify/SKILL.md`. The five paths:
+  `skills/pipeline/scripts/specify_kit.py`, `test_specify_run_answer.py`, `test_specify_run_loop.py`,
+  `test_specify_run_steps.py`, `test_specify_skill_text.py`. No pattern drops a path (a test-named file under
+  `skills/specify/` still counts).
 - 01b Each of the seven pinned paths hashes to its header value (T-COUNT: seven).
 - 01c The path `skills/specify/SKILL.md` reads, from the tree, as a regular text file of at least one non-blank line.
 
 **Known-bad (mutants).** A diff list that adds `skills/specify/specify.py` (01a) · a diff list with `M
-skills/pipeline/scripts/spec_check.py` (01a) · a `spec_check.py` copy with one trailing byte (01b) · an absent
-`SKILL.md` (01c).
+skills/pipeline/scripts/spec_check.py` (01a) · a diff list that adds `skills/specify/scripts/test_hidden.py`, a file behind a test-name
+pattern (01a) · a `spec_check.py` copy with one trailing byte (01b) · an absent `SKILL.md` (01c).
 **Today.** Red: no `SKILL.md`.
 
 #### C-SPECIFY-02 · `SKILL.md` names no script outside the five allowed names

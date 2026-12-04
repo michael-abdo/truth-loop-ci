@@ -57,7 +57,7 @@ def need_build(handoff=None):
 
 def diff_scope(mode):
     """Pathspec for the BASE..BUILD diffs: tree mode compares plugin trees only (the scrubbed copy has other history around them)."""
-    return ["--", "plugins/truth-loop"] if mode == "tree" else []
+    return ["--", ":(top)plugins/truth-loop"] if mode == "tree" else []  # top magic: works from any cwd (REPO_ROOT may be plugins/)
 
 
 def header_pins():
@@ -299,8 +299,58 @@ def test_c_vtrace_48_need_build_empty_strict_var_counts_as_unset(tmp_path, monke
 
 
 def test_c_vtrace_48_diff_scope_limits_tree_mode_to_the_plugin_only():
-    assert diff_scope("tree") == ["--", "plugins/truth-loop"]
+    assert diff_scope("tree") == ["--", ":(top)plugins/truth-loop"]
     assert diff_scope("sha") == []
+
+
+def _scoped_diff_repo(tmp_path, extra=None):
+    """Scratch repo shaped like the real one (plugins/truth-loop/...); returns (repo, base, build). The diff runs with cwd = <repo>/plugins,
+    where vs.REPO_ROOT sits in a scrubbed copy of the plugin tree. `extra` = one more changed path (repo-relative) at BUILD."""
+    repo = str(tmp_path / "scratch")
+    os.makedirs(repo)
+    g = lambda *a: vs.sh(["git", "-C", repo] + list(a))
+    g("init", "-q")
+    g("config", "user.email", "t@example.invalid")
+    g("config", "user.name", "t")
+    vs.write(repo, PLUG_PREFIX + "skills/pipeline/scripts/ledger.py", "base\n")
+    vs.write(repo, "other/outside.txt", "base\n")
+    g("add", "-A")
+    g("commit", "-qm", "base")
+    base = g("rev-parse", "HEAD")[1].strip()
+    for rel in NEW_SCRIPTS:
+        vs.write(repo, PLUG_PREFIX + rel, "new\n")
+    vs.write(repo, "other/outside.txt", "build\n")  # a change outside the plugin: tree mode must not list it
+    if extra:
+        vs.write(repo, extra, "planted\n")
+    g("add", "-A")
+    g("commit", "-qm", "build")
+    return repo, base, g("rev-parse", "HEAD")[1].strip()
+
+
+def _scoped_names(repo, base, build):
+    c, out, _e = vs.sh(["git", "-C", os.path.join(repo, "plugins"), "diff", "--name-only", base, build] + diff_scope("tree"))
+    assert c == 0
+    return [l for l in out.splitlines() if l]
+
+
+def test_c_vtrace_48_tree_mode_scope_works_from_the_plugins_folder(tmp_path):
+    """T-COUNT in tree mode: git run from <repo>/plugins (where vs.REPO_ROOT sits) still lists the two new scripts, and no path outside the plugin."""
+    repo, base, build = _scoped_diff_repo(tmp_path)
+    changed = _scoped_names(repo, base, build)
+    assert len(changed) >= 2, "empty scoped diff: the pathspec is not anchored at the repo top"
+    for rel in NEW_SCRIPTS:
+        assert PLUG_PREFIX + rel in changed
+    assert [p for p in changed if not p.startswith(PLUG_PREFIX)] == []
+    assert [p for p in changed if not allowed(p)] == []
+
+
+def test_c_vtrace_48_tree_mode_scope_still_reads_red_on_a_planted_fault(tmp_path):
+    """Planted fault: a changed pinned script inside the plugin reads red (outside the allow list); one outside the plugin never enters the scope."""
+    repo, base, build = _scoped_diff_repo(tmp_path, extra=PLUG_PREFIX + "skills/pipeline/scripts/ledger.py")
+    changed = _scoped_names(repo, base, build)
+    assert len(changed) >= 3
+    assert [p for p in changed if not allowed(p)] == [PLUG_PREFIX + "skills/pipeline/scripts/ledger.py"]
+    assert "other/outside.txt" not in changed
 
 
 # ------------------------------------------------------------------------------------------------- C-VTRACE-49

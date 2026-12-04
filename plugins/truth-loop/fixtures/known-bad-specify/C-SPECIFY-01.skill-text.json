@@ -4,6 +4,7 @@
       "bad": [
         "adds_specify_py",
         "edits_spec_check",
+        "hides_in_test_glob",
         "pin_trailing_byte",
         "skill_absent"
       ],
@@ -14,6 +15,7 @@
       "bad": [
         "adds_specify_py",
         "edits_spec_check",
+        "hides_in_test_glob",
         "pin_trailing_byte",
         "skill_absent"
       ],
@@ -24,6 +26,7 @@
       "bad": [
         "adds_specify_py",
         "edits_spec_check",
+        "hides_in_test_glob",
         "pin_trailing_byte",
         "skill_absent"
       ],
@@ -37,6 +40,7 @@
   "mutants": [
     "adds_specify_py",
     "edits_spec_check",
+    "hides_in_test_glob",
     "pin_trailing_byte",
     "skill_absent"
   ],

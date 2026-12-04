@@ -36,8 +36,13 @@ SKILL = PLUGIN / "skills" / "specify" / "SKILL.md"
 FIXDIR = PLUGIN / "fixtures" / "known-bad-specify"
 CLAIMS = PLUGIN / "docs" / "specs" / "specify-claims.md"
 SD = "skills/pipeline/scripts"
-BASE = "2bcdbde"
-BASE_TREE = "7603bb9dce3c24f63aa4ba72b6855fa5003c2557"  # tree of plugins/truth-loop at BASE
+BASE = "19313d7"  # the tests tip the build starts from (re-pinned from 2bcdbde, as C-VTRACE-48 re-pinned to its tests tip)
+BASE_TREE = "c02b88006a25c51a138f83bc68fe09076ecb874e"  # tree of plugins/truth-loop at BASE
+HANDOFF = PLUGIN / "docs" / "specs" / "specify-handoff.json"
+# The lane's own files under skills/: matched by exact path, never by pattern (a pattern is a place to hide a file).
+LANE_FILES = ["plugins/truth-loop/skills/pipeline/scripts/" + n for n in (
+    "specify_kit.py", "test_specify_run_answer.py", "test_specify_run_loop.py", "test_specify_run_steps.py",
+    "test_specify_skill_text.py")]
 SLUG = "widget"
 SPEC_REL = "docs/specs/widget-spec.md"
 REPORT_REL = "docs/inspections/widget-spec-inspection.md"
@@ -63,6 +68,52 @@ def need_skill():
     t = SKILL.read_text(encoding="utf-8")
     assert any(ln.strip() for ln in t.splitlines()), "SKILL.md holds no non-blank line"
     return t
+
+
+def _git(*a):
+    r = subprocess.run(["git", "-C", str(ROOT)] + list(a), capture_output=True, text=True)
+    return r.returncode, r.stdout.strip()
+
+
+def need_build(handoff=None):
+    """The BUILD named by the feature's handoff (later commits never count): the commit whose plugins/truth-loop tree
+    the diff reads. Red while the handoff is absent. Mode "sha": the handoff's sha names a commit here (and, when the
+    handoff names build_tree, `<sha>:plugins/truth-loop` equals it). Mode "tree": the sha's object is missing (a scrubbed
+    copy) and some commit holds the handoff's build_tree."""
+    path = Path(handoff) if handoff else HANDOFF
+    assert path.is_file(), "docs/specs/specify-handoff.json absent: the build names no tip yet (RED, never a skip)"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    sha_ = next((d[x] for x in ("build", "build_commit", "build_tip", "tip") if isinstance(d.get(x), str)), None)
+    assert sha_, "the specify handoff names no build tip under build, build_commit, build_tip or tip"
+    tree = d.get("build_tree") if isinstance(d.get("build_tree"), str) else None
+    code, _ = _git("cat-file", "-e", sha_ + "^{commit}")
+    if code == 0:
+        if tree:
+            c2, t = _git("rev-parse", sha_ + ":plugins/truth-loop")
+            assert c2 == 0 and t == tree, "build tip %s holds plugin tree %s, handoff names build_tree %s" % (sha_, t, tree)
+        return sha_, "sha"
+    assert tree and not os.environ.get("SPECIFY_REQUIRE_SHA"), "build tip %s is no commit here and no build_tree fallback applies" % sha_
+    _c, revs = _git("rev-list", "--all")
+    for h in revs.split():
+        c2, t = _git("rev-parse", h + ":plugins/truth-loop")
+        if c2 == 0 and t == tree:
+            return h, "tree"
+    assert False, "no commit holds plugins/truth-loop tree %s" % tree
+
+
+def base_tree_ref():
+    """BASE as a plugin-tree ref: the sha when it exists here, else the tree hash (a scrubbed copy keeps trees, not shas)."""
+    code, _ = _git("rev-parse", "--verify", "-q", BASE + "^{commit}")
+    return BASE + ":plugins/truth-loop" if code == 0 else BASE_TREE
+
+
+def build_diff(base_ref, build_commit):
+    """name-status of plugins/truth-loop/skills between two plugin trees, as repo-rooted lines, the lane's own exact
+    files NOT dropped here (the judge drops them by exact path). Plugin trees are compared in both modes, so history around them never counts."""
+    code, out = _git("diff", "--no-renames", "--name-status", base_ref, build_commit + ":plugins/truth-loop", "--", "skills")
+    assert code == 0, "git diff failed: " + out[:200]
+    lines = [re.sub(r"\t", "\tplugins/truth-loop/", ln, count=1) for ln in out.splitlines() if ln.strip()]
+    return lines
 
 
 def need_runner():
@@ -390,6 +441,9 @@ def sample_run(case, mut, repo):
     if not M("no_arg_check"):
         for n in ("repo", "slug", "design"):
             if not a.get(n):
+                if M("write_then_stop"):
+                    spec_p.parent.mkdir(parents=True, exist_ok=True)
+                    spec_p.write_text("# stray spec written before the stop\n", encoding="utf-8")
                 return stop("args", "missing_arg" if M("arg_unnamed") else "missing_arg:" + n)
     am = a.get("author_model") or "sonnet"
     im = a.get("inspector_model")
