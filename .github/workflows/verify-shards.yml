@@ -64,8 +64,8 @@ concurrency:
 
 env:
   PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-  REST_SHARDS: "13"
-  TRAIL_SHARDS: "5"
+  REST_SHARDS: "11"
+  TRAIL_SHARDS: "7"
   GLUE_SHARDS: "2"
 
 jobs:

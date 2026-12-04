@@ -13,7 +13,7 @@ import argparse
 import json
 import sys
 
-COUNTS = (("trail", 5), ("glue", 2), ("rest", 13))  # report order; keep in step with TRAIL/GLUE/REST_SHARDS in the workflow
+COUNTS = (("trail", 7), ("glue", 2), ("rest", 11))  # report order; keep in step with TRAIL/GLUE/REST_SHARDS in the workflow
 REPORT_ORDER = [f"{g}-{i}" for g, n in COUNTS for i in range(1, n + 1)]
 MATRIX_ORDER = [n for n in REPORT_ORDER if n.startswith("trail-")] + \
                [n for n in REPORT_ORDER if n.startswith("rest-")] + \

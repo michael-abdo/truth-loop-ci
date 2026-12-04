@@ -42,7 +42,7 @@ import xml.etree.ElementTree as ET
 
 GROUPS = ("trail", "vtrace", "glue", "rest")
 SPLIT_ABOVE = 100.0  # test-seconds: a file above this splits into ceil(secs / this) chunks of tests
-ALL_SHARDS = 20  # trail 5 + glue 2 + rest 13; keep in step with .github/scripts/plan_shards.py
+ALL_SHARDS = 20  # trail 7 + glue 2 + rest 11; keep in step with .github/scripts/plan_shards.py
 FINDING_KEYS = (
     "orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad",
     "duplicate_ids", "malformed_ids", "source_drift", "malformed_pins",
