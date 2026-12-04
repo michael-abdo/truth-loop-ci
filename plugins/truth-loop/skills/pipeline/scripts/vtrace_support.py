@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 REPO_ROOT = os.path.abspath(os.path.join(PLUGIN, ".."))
 
-BASE_SHA = "fe4be42c28f8e443c02a36babc164ee004abb3d5"
-BASE_TREE = "733440948da9b8f41cdfc806c922895f36f577da"
+BASE_SHA = "970b66701fb6163adf1437fa7b9da21138ff8fa5"
+BASE_TREE = "8946bc4135629a8464d75c1a864fab6782307798"
 BASE_FILE_SHA = {
     "skills/pipeline/scripts/codebase_gate.py": "fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163",
 }
@@ -101,25 +101,20 @@ def _git(*a):
     return sh(["git", "-C", REPO_ROOT] + list(a))
 
 
-def commit_with_tree(tree):
-    """Some commit whose plugins/truth-loop tree hash equals `tree`; None when no commit holds it (the caller's assert reads RED)."""
+def base_commit():
+    """The named SHA when present, else the commit whose plugins/truth-loop tree equals the pinned tree hash.
+    None when neither exists (the caller's assert reads RED; never a skip)."""
+    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
+    if c == 0:
+        return BASE_SHA
     c, out, _ = _git("rev-list", "--all")
     if c != 0:
         return None
     for h in out.split():
         c, t, _ = _git("rev-parse", h + ":plugins/truth-loop")
-        if c == 0 and t.strip() == tree:
+        if c == 0 and t.strip() == BASE_TREE:
             return h
     return None
-
-
-def base_commit():
-    """The named SHA when present, else the commit whose plugin tree hash is the pinned tree hash.
-    None when neither exists (the caller's assert reads RED; never a skip)."""
-    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
-    if c == 0:
-        return BASE_SHA
-    return commit_with_tree(BASE_TREE)
 
 
 def base_text(rel):
@@ -309,7 +304,7 @@ def write_board(path, items, read_at=None):
     return str(path)
 
 
-def board_item(key, kind="task", ring=0, targets=(), step="build", status="running", heartbeat=None,
+def board_item(key, kind="task", ring=0, targets=(), step="build", status="In progress", heartbeat=None,
                feature="acme-widget", waits_on=None, run_id=None):
     return {"Key": key, "kind": kind, "Ring": ring, "Targets": list(targets), "Step": step, "Status": status,
             "Last heartbeat": heartbeat, "Feature": feature, "Waits on": waits_on, "Run id": run_id}

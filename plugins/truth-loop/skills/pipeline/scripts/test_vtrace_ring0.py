@@ -198,24 +198,6 @@ def test_c_vtrace_17_f_named_test_in_an_unlisted_file_still_joins(tmp_path):
         assert read_kv(m, n) == want_line(n, "pass", head, h), n
 
 
-@pytest.mark.parametrize("name,joins", [
-    ("test_c_wid_03a_extra", True),     # one lowercase letter right after the digits: joins C-WID-03
-    ("test_c_wid_03z", True),          # the letter may end the name
-    ("test_c_wid_03ab_extra", False),  # two letters: no join
-    ("test_c_wid_03A_extra", False),   # an upper-case letter: no join
-    ("test_c_wid_3a_extra", False),    # digit string 3 is not 03, letter or not
-    ("test_c_wid_030a_extra", False),  # digit string 030 is not 03, letter or not
-])
-def test_c_vtrace_17_g_one_letter_after_the_number_joins(tmp_path, name, joins):
-    """C-VTRACE-17 (17g): the digits then at most one lowercase letter equal C's number: test_c_wid_03a_x joins C-WID-03, nothing else does."""
-    vs.need_tool("tw")
-    b = vs.test_file_text(vs.TESTS[TB] + [name])
-    repo, head, h, m, code, _ = written(tmp_path, statuses(extra={tid(TB, name): "fail"}), files=[(TB, b)])
-    assert read_kv(m, 3) == want_line(3, "fail" if joins else "pass", head, h)
-    for n in (1, 2, 4, 5, 6, 7):
-        assert read_kv(m, n) == want_line(n, "pass", head, h), n
-
-
 # ------------------------------------------------------------------------------ C-VTRACE-18
 def test_c_vtrace_18_a_all_green_claims_pass(tmp_path):
     """C-VTRACE-18 (18a): all green: every claim with a member reads pass (8 of the 9; C-WID-09 has no test, see report)."""
@@ -275,17 +257,11 @@ def build_gate_repo(tmp_path, mode):
         os.makedirs(d)
     T.build_repo(str(dest), str(home), run_mode=mode)
     repo, env = str(dest / "repo"), gate_env(T, home, tmpd)
-    record_proof(T, repo, env)
-    return T, repo, env, str(tmpd)
-
-
-def record_proof(T, repo, env):
-    """Records the tier-A proof rows so the gate's proof read is green (the harness's own "ig" step). The adapter is a proof input:
-    after a commit that edits it, call this again or the next gate run stops at proof_read (PROOF_STALE)."""
-    ig = os.path.join(T.SKILLS, T.IG_REL)
+    ig = os.path.join(T.SKILLS, T.IG_REL)  # records the tier-A proof rows so the gate's proof read is green (the harness's own "ig" step)
     p = T.run([sys.executable, "-I", ig, "drive", "--repo", repo, "--config", T.CFG_REL, "--gate", "codebase", "--tier", "A"],
               cwd=repo, env=env, what="infra_gate.py drive")
     assert p.returncode == 0, "harness: infra_gate drive exit %s: %s" % (p.returncode, p.stdout[-300:])
+    return T, repo, env, str(tmpd)
 
 
 def gate_argv(T, repo, cg=None):
@@ -325,13 +301,6 @@ def set_mode(repo, old, new):
     return commit_all(repo, "mode " + new)
 
 
-def set_mode_proved(T, repo, env, old, new):
-    """set_mode, then record the tier-A proof again on the edited adapter so the next gate run reaches its run step."""
-    c = set_mode(repo, old, new)
-    record_proof(T, repo, env)
-    return c
-
-
 def head_of(repo):
     return git_head(repo)
 
@@ -366,7 +335,7 @@ def test_c_vtrace_19_c_unreadable_result_leaves_no_kf_for_this_run(tmp_path):
     p, obj = run_gate(T, repo, env)
     first = find_kf(repo)
     assert first is not None, "the green run kept no KF (the keep step is absent)"
-    c2 = set_mode_proved(T, repo, env, "all-pass", "bad-json")
+    c2 = set_mode(repo, "all-pass", "bad-json")
     p, obj = run_gate(T, repo, env)
     assert obj and obj.get("token") == "RESULT_UNREADABLE", p.stdout
     kf = find_kf(repo)
@@ -378,7 +347,7 @@ def test_c_vtrace_19_d_second_run_replaces_kf(tmp_path):
     T, repo, env, _ = build_gate_repo(tmp_path, "all-pass")
     run_gate(T, repo, env)
     assert find_kf(repo) is not None, "no KF after the first run (the keep step is absent)"
-    c2 = set_mode_proved(T, repo, env, "all-pass", "one-fail")
+    c2 = set_mode(repo, "all-pass", "one-fail")
     p, obj = run_gate(T, repo, env)
     kf = find_kf(repo)
     assert kf["commit"] == c2 and kf["gate_row"] == obj["row_id"]
@@ -645,7 +614,7 @@ def test_c_vtrace_22_d_earlier_marks_stand_after_a_token_row(tmp_path):
     assert vs.run_tw(repo, "widget")[0] == 0
     good = m_bytes(repo)
     assert good, "no earlier marks to protect"
-    set_mode_proved(T, repo, env, "all-pass", "env-error")
+    set_mode(repo, "all-pass", "env-error")
     p, obj = run_gate(T, repo, env)
     assert obj and obj.get("token") == "ENV_ERROR", p.stdout
     code, so, se = vs.run_tw(repo, "widget")

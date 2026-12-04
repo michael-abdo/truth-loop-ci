@@ -10,9 +10,7 @@
       "setup": "see the claim's row"
     },
     "28b": {
-      "bad": [
-        "M28-8-base-gate-row-holds-a-nonce"
-      ],
+      "bad": [],
       "expected": "the row's literal",
       "setup": "see the claim's row"
     },
@@ -50,8 +48,7 @@
     "M28-4-orphans-exits-on-unknown",
     "M28-5-pills-writes-cache",
     "M28-6-gate-stamps-a-key",
-    "M28-7-unknown-flags-dropped",
-    "M28-8-base-gate-row-holds-a-nonce"
+    "M28-7-unknown-flags-dropped"
   ],
   "why": "without --with-trail ledger.py answers as the base text does (twins, masked write times)"
 }

@@ -7,35 +7,35 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard.py",
-      "sha256": "1dce58f467eaee7feb280622a32e844d0afb4afca80d985546e3ce40dfdfc8f2"
+      "sha256": "6976f0c1b327564119406e30734519376945fe46190c4d88092ee8973bbb3372"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_replay.py",
-      "sha256": "7f79f74c999092f6eaadd09fb44dc8b33a61257a89a62159a9659769de92e2fd"
+      "sha256": "138bfc456b60e9193cadff2587315818868ca7d38237ea0f6691993733095852"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_chips.py",
-      "sha256": "2e58b6f12fd41ff70acfef7a5561b8bc5ab9d6eb43b06cb35f0b9b5b6349ab03"
+      "sha256": "245257deadf47b1db18139e5ff94e97bf22caf98cde7492cb01d84c65f093f00"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_rings.py",
-      "sha256": "061da0fd603ce3ba06a5a3e6a6a8fffb920cd476f24d891273a6f18f31ef1247"
+      "sha256": "ab88194ddc06115b0697fd8d14799a87fecf0270951cd4b25bae9f379d7a418b"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_block.py",
-      "sha256": "dde90bd240f6441579363b685863ef5bee489a1c512a12743e018e5e694f785d"
+      "sha256": "18b5299a76bd583d7b6848fe177f9d13a1761ceac57e644a9130fe77e0f24eff"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_lint.py",
-      "sha256": "86a2b53c4d132b057309863e927e21247bf020988b44cfd5d7a9c2c0423fe43c"
+      "sha256": "1cea050da0b30dad630b6cff9109f1725e0559055d4de3f7a1cb7edb8e916171"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_page.py",
-      "sha256": "9f484b07742dd1aeff3c7996733e56eba0ff54716281b29c593f95207b06fd61"
+      "sha256": "2a5fd2cbaabd1cfca784f3287151fde36c74365e80a13fcd725fda42e53ff73d"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_build_dashboard_workflow.py",
-      "sha256": "c2caadecb2011c8d5051e39175e6e9542c971f41b381b86ec84765a42affd6f1"
+      "sha256": "8ad0a0fa40d3e284e52113481ae82d97660483c2449f32c87967611d10886a47"
     }
   ],
   "test_ids": [
@@ -3654,7 +3654,7 @@
     "spec_repin": "sonnet",
     "stage_retire_row": "sonnet"
   },
-  "tests_worktree_head": "b11f011141770ad411600c0f9ca8fd1ccfeeb413",
+  "tests_worktree_head": "a51097ee893db5f05fa141f7482722a3bc20d7bf",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/build-dashboard-claims-map.json",
     "sha256": "6fa25d5f66db44c02f3d60a676521bda2fee4b523a17da51d543490344aa44d2",
@@ -3887,7 +3887,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad-build-dashboard/C-DASH-51.workflow.json",
-        "sha256": "c8fae53858ebb00e9cbd1d696faf7cc9d7616ad086c8e04b5174057b713e6db1"
+        "sha256": "a330db2b9f88d45603fe201f6b30765c2e942143181d5d0dcc1fcc5ea77c7701"
       }
     ]
   }

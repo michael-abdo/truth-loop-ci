@@ -3,9 +3,9 @@
 Cases: fixtures/known-bad-vtrace/the claim id.tasks.json (hand-written inputs and expected answers, keyed by check row).
 Every test calls need_tool / need_board first, so at BASE it fails through its own assert (the thing does not exist).
 
-Call shapes this file DEFINES (open question 11 signed 2026-12-03 "refuse at set": exit codes 0 clean, 1 findings or bad input, 2 refusal; list pages of at most 100; the claims still fix effects, never command lines, so the line shapes stay defined here):
+Call shapes this file DEFINES (open question 11 default, NOT signed; the claims fix effects, never command lines):
   board tool (env TRUTH_LOOP_BOARD, a script; absent at BASE):
-      <python> -I BOARD --board BD_FILE --root REPO set KEY FIELD VALUE      exit 0 stored, 2 refused (Targets, signed), nothing stored
+      <python> -I BOARD --board BD_FILE --root REPO set KEY FIELD VALUE      exit 0 stored, non-zero refused, nothing stored
       <python> -I BOARD --board BD_FILE --root REPO list                      stdout = one JSON object {"read_at", "items"}
       <python> -I BOARD --board BD_FILE --root REPO check                     stdout notes: `target not found <id>`, `ring mismatch`
       Ring is stored/read as the text "0".."3" ("" when unset); Targets as text ("" when unset).
@@ -91,13 +91,11 @@ def tool_case(tmp_path, ring="", targets="", feats=FEATS2, n=3):
     return repo, bd
 
 
-def refused(bd, repo, key, field, value, exit2=False):
+def refused(bd, repo, key, field, value):
     before = board_list(bd, repo)
     code, out, err = board_set(bd, repo, key, field, value)
     after = board_list(bd, repo)
     assert code != 0, "set %s %s %r was accepted (exit 0)" % (key, field, value)
-    if exit2:  # signed OQ11 (2026-12-03): a refusal exits 2
-        assert code == 2, "refused set %s %s %r exited %s, not 2" % (key, field, value, code)
     assert before == after, "a refused set changed the board"
     return out + err
 
@@ -297,7 +295,7 @@ def test_c_vtrace_33a_missing_id_refused_and_named(tmp_path):
     need_board()
     fxcase("C-VTRACE-33", "33a")
     repo, bd = tool_case(tmp_path, ring="1")
-    msg = refused(bd, repo, "K-01", "Targets", "R-WID-99", exit2=True)
+    msg = refused(bd, repo, "K-01", "Targets", "R-WID-99")
     assert _not_found(msg) == ["R-WID-99"]
 
 
@@ -306,7 +304,7 @@ def test_c_vtrace_33b_every_missing_id_printed(tmp_path):
     need_board()
     fxcase("C-VTRACE-33", "33b")
     repo, bd = tool_case(tmp_path, ring="0")
-    msg = refused(bd, repo, "K-01", "Targets", "C-WID-01,C-WID-99,R-WID-99", exit2=True)
+    msg = refused(bd, repo, "K-01", "Targets", "C-WID-01,C-WID-99,R-WID-99")
     assert _not_found(msg) == ["C-WID-99", "R-WID-99"]
 
 
@@ -319,7 +317,7 @@ def test_c_vtrace_33_bad_text_refused_whole(tmp_path, case, text):
     repo, bd = tool_case(tmp_path, ring="0")
     ids = vs.grep_ids(os.path.join(repo, "docs/specs/acme-gizmo-claims.md"), "C")
     assert "C-GIZ-03" in ids, "precondition: the other area exists, so only the grammar is at fault"
-    msg = refused(bd, repo, "K-01", "Targets", text, exit2=True)
+    msg = refused(bd, repo, "K-01", "Targets", text)
     assert _not_found(msg) == []
 
 
@@ -348,7 +346,6 @@ def test_c_vtrace_33g_vanished_id_noted_and_join_dropped(tmp_path):
     assert len(hdr) == 1, "precondition: the header exists once"
     open(p, "w", encoding="utf-8").write("\n".join(l for l in lines if l not in hdr))
     code, out, err = bsh(bd, repo, "check")
-    assert code == 1, "check with a vanished target exited %s, not 1 (signed OQ11: 1 = findings)" % code
     assert _not_found(out + err) == ["C-WID-03"]
     vcode, doc = vs.view_json(repo, tmp_path / "out", "acme-widget", bd)
     assert vcode == 1

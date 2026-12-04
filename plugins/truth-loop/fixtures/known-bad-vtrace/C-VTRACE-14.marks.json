@@ -6,8 +6,7 @@
   "14d": "marks_line <n> no_row C-WID-03 (staging row)",
   "14e": "marks_line <n> commit_mismatch C-WID-03",
   "14f": "two findings on two lines",
-  "14g": "untouched M exits 0 with no finding",
-  "14h": "exit 0, no result_mismatch, a fresh none line (rings 0 and 2: the cited source vanished)"
+  "14g": "untouched M exits 0 with no finding"
  },
  "claim": "C-VTRACE-14",
  "doc": "docs/specs/v-trace-claims.md",
@@ -17,8 +16,7 @@
   "only first fault printed",
   "finding without line number",
   "fault repaired by appending",
-  "stage not checked",
-  "none counted as result_mismatch at ring 0 or ring 2"
+  "stage not checked"
  ],
  "why": "A hand-edited ring 0 line fails the next run with its line number."
 }

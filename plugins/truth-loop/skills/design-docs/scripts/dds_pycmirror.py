@@ -35,10 +35,13 @@ _CACHE = {}
 
 
 def mirror_root():
-    """Where mirrors live: DDS_PYC_MIRROR_ROOT, else a private folder under the temp dir (no machine path: R-TRUTH-14)."""
+    """Where mirrors live: DDS_PYC_MIRROR_ROOT, else the outputs disk, else a private folder under the temp dir."""
     env = os.environ.get("DDS_PYC_MIRROR_ROOT")
     if env:
         return Path(env)
+    base = Path("/Volumes/EXTENDED/outputs")
+    if base.is_dir():
+        return base / "truth-loop" / "dds-pyc-mirror"
     return Path(tempfile.gettempdir()) / ("dds-pyc-mirror-%d" % os.getuid())
 
 

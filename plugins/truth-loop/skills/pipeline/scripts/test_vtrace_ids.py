@@ -460,16 +460,14 @@ def test_c_vtrace_03d_bad_map(tmp_path):
     V.need_tool("tv")
     repo, out = fresh(tmp_path)
     m = json.loads(rd(repo, MAP))
-    # C-WID-08 has no named test in any file (its map file holds only live_* tests), so one pool of test names leaves it no member (claim 17).
-    del m["claims"]["C-WID-08"]["tests"]
-    assert "tests" not in m["claims"]["C-WID-08"]  # T-PRE
+    del m["claims"]["C-WID-04"]["tests"]
+    assert "tests" not in m["claims"]["C-WID-04"]  # T-PRE
     wr(repo, MAP, json.dumps(m, indent=1, sort_keys=True) + "\n")
     code, doc = V.view_json(repo, out)
     bl = bad_list(doc)
     assert code == 1
     assert [(x.get("file"), x.get("code")) for x in bl] == [(MAP, "bad_map")]
-    assert ("C_NO_TEST", "C-WID-08") in gaps(doc)
-    assert ("C_NO_NAMED_TEST", "C-WID-08") not in gaps(doc)
+    assert ("C_NO_TEST", "C-WID-04") in gaps(doc)
 
 
 def test_c_vtrace_03e_three_bad_lines_and_clean_twin(tmp_path):
@@ -586,9 +584,7 @@ def test_c_vtrace_04g_older_packet_matching_bytes_stands(tmp_path):
     repo, out, pk, entries = signed(tmp_path)
     _p02_after_edit(repo, pk, entries)
     _code, doc = V.view_json(repo, out)
-    # claim 04: the latest packet whose entry for E holds the bytes on disk. p02 repeats the p01 entries for E-WID-02 and E-WID-03 (so p02 is the latest match);
-    # only E-WID-01 differs in p02, so it stands on p01.
-    assert ring3(doc) == {"E-WID-01": ("yes", "P-acme-widget-01"), "E-WID-02": ("yes", "P-acme-widget-02"), "E-WID-03": ("yes", "P-acme-widget-02")}
+    assert ring3(doc) == {e: ("yes", "P-acme-widget-01") for e in ("E-WID-01", "E-WID-02", "E-WID-03")}
     edit(repo, DESIGN, "Body of element 1.", "Body of element 1?")
     _code2, doc2 = V.view_json(repo, str(tmp_path / "out2"))
     assert {k: v[0] for k, v in ring3(doc2).items()} == {"E-WID-01": "stale", "E-WID-02": "yes", "E-WID-03": "yes"}

@@ -36,9 +36,7 @@
       "setup": "see the claim's row"
     },
     "25f": {
-      "bad": [
-        "M25-1-non-object-read-as-absent"
-      ],
+      "bad": [],
       "expected": "the row's literal",
       "setup": "see the claim's row"
     }

@@ -7,10 +7,10 @@
 > source: ../design/staging-qa-design.md sha256:b2fa86ad5ae4fa937125e5d2fb7f02a48fa524cd7e589feefff65e56122928d1
 > source: ../design/trail-design.md sha256:b4692a760fdd97f2e9a11e55c6f5f514104a978f88b744ddf14cd65cad1b3d39
 > source: ../../skills/pipeline/scripts/gate_phase.py sha256:e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0
-> source: ../../skills/pipeline/scripts/ledger.py sha256:5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc
+> source: ../../skills/pipeline/scripts/ledger.py sha256:d5dee7bd2832221545b7805d89aa8faafca46e6cc5607605e9ce5f28426ab985
 > source: ../../skills/pipeline/scripts/qa_check.py sha256:8f51e3f25eacde67f1d57e7153477f4a4225bd1eeba66189c5f9d19258652310
 > source: ../../skills/pipeline/scripts/dashboard.py sha256:d60e1111bf867396cdb1573b0416c284feb5777e3d84a000be76f4db897e93e9
-> source: ../../skills/pipeline/scripts/spec_check.py sha256:a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827
+> source: ../../skills/pipeline/scripts/spec_check.py sha256:4b82c10a02747db79b25c4b7500b5e138a11533db7afc0623ca8618d4c4fb25c
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
 
 **Written against.** The V-trace design, revision 2, signed 2026-12-01 (`../design/v-trace-design.md`): elements
@@ -34,7 +34,7 @@ compares against "today" takes the base text from git (BASE below) and checks it
 |---|---|
 | `skills/pipeline/scripts/codebase_gate.py` | `fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163` |
 
-BASE = commit `fe4be42c28f8e443c02a36babc164ee004abb3d5` (tip of the V branch when this doc was written).
+BASE = commit `970b66701fb6163adf1437fa7b9da21138ff8fa5` (tip of the V branch when this doc was written).
 
 **Today (at BASE).**
 
@@ -234,10 +234,8 @@ Covers: E-VTRACE-01, E-VTRACE-05
 
 **Predicate.** TV's JSON holds a `bad_input` list. Each entry holds `file`, `line`, `code`, and the id or text at fault.
 The codes, a closed set for this claim: `unknown_target` (a `Covers:` id that no claims-side file defines as R, or an
-`Elements:` id that no design header defines as E; never fired when the cited layer has no file at all, so a `Covers:` id
-goes unflagged with no spec file and an `Elements:` id goes unflagged with no design file, C-VTRACE-26; a file that
-exists but holds no id of that kind still lists each citation), `wrong_kind` (any strict id of a kind other than the one
-the line takes: an `Elements:` line that cites an R or C id; a `Covers:` line that cites an E or C id), `loose_id` (a token that reads like an id but fails the strict pattern), `duplicate_id`
+`Elements:` id that no design header defines as E), `wrong_kind` (an `Elements:` line that cites an R or C id; a `Covers:`
+line that cites a C id), `loose_id` (a token that reads like an id but fails the strict pattern), `duplicate_id`
 (C-VTRACE-01), `bad_marks_line` (C-VTRACE-10), `bad_map` (a claims map that does not parse or lacks `tests`). A
 citation that points at an unknown id adds no edge. The claim that holds only unknown citations reads `C_NO_R`
 (C-VTRACE-23). Any `bad_input` entry makes TV exit 1; the JSON is still written whole; every other id still renders.
@@ -613,11 +611,9 @@ keep their own words. Each asserts the whole JSON entry.
 Covers: E-VTRACE-04, E-VTRACE-10
 
 **Predicate.** The writer builds the line it would write for each `(ring, id)` from the inputs now on disk. It appends a
-line only when that line differs from the latest line for that key in any field except `at`; `from` also does not count
-when `input_sha256` holds the same value. Run twice on unchanged
-inputs and no new gate row, the second run appends 0 bytes and exits 0. When one test file's result flips, the gate runs
-again and writes a new gate row; then exactly the claims that file backs (by the join, C-VTRACE-17) get one new line
-each, its `from` naming that new row; every other claim gets none, unless the gate row's `input_hash` moved (any
+line only when that line differs from the latest line for that key in any field except `at`. Run twice on unchanged
+inputs, the second run appends 0 bytes and exits 0. When one test file's result flips, exactly the claims that file backs
+(by the join, C-VTRACE-17) get one new line each; every other claim gets none, unless the gate row's `input_hash` moved (any
 input byte moved), in which case every ring 0 claim gets a line because its `input_sha256` moved. No line is written for a
 key the writer has no source for (a ring 1 mark with no staging results; a ring 3 id with no packet).
 
@@ -629,9 +625,7 @@ key the writer has no source for (a ring 1 mark with no staging results; a ring 
 no source.
 
 **Check.** 13a: run, run: bytes equal, exit 0, both. 13b: flip one test result with the code files unchanged (a
-stub runner result differing in one test id), rerun the gate so it writes a new gate row, then run the writer: exactly the
-backed claims get one line each, its `from` the new row's id. The test reads the new row from the ledger file; no file
-time enters. 13c: edit one tracked source file
+stub runner result differing in one test id): exactly the backed claims get one line. 13c: edit one tracked source file
 (the gate row's input hash moves, rerun the gate): one new line for each of the 9 claims. 13d: no staging results: zero ring 1
 lines.
 
@@ -650,11 +644,8 @@ Covers: E-VTRACE-04
 **Predicate.** At each writer run TW checks every line of M at rings 0, 1 and 2 against the ledger: (a) `from` names a gate row of
 this slug whose stage fits the ring (0: `codebase`, 1: `staging`, 2: `mike-test`), else finding `no_row`; (b) the line's
 `input_sha256` equals that row's `input_hash`, else `hash_mismatch`; (c) at ring 0 the line's `commit` equals the `commit` in
-that row's report, else `commit_mismatch`; (d) for the latest line of each key, when its `from` names the latest gate row of that
-slug and stage (the row last in `ledger.jsonl` order, never decided by a file time), the line's `result` equals the result
-TW recomputes now from that row's run, else `result_mismatch`. When a newer gate row exists, `from` names an older row and (d)
-does not apply; the writer then appends a fresh line citing the newer row (C-VTRACE-13). At rings 0, 1 and 2, a recomputed `none` (the source
-vanished) never counts as `result_mismatch`; the writer appends it as a fresh line (C-VTRACE-13, 16). TW prints one finding per fault as
+that row's report, else `commit_mismatch`; (d) for the latest line of each key, when the source it came from still stands on that
+hash, the line's `result` equals the result TW recomputes now, else `result_mismatch`. TW prints one finding per fault as
 `marks_line <n> <code> <id>`, covers every line (never only the first), exits 1, and appends nothing in that run. A
 clean M passes with exit 0. After the fault is repaired by the owner of the file (the line removed by a new file, or a
 new gate run), the next run exits 0 again. TW never "fixes" a faulty line.
@@ -667,14 +658,12 @@ new gate run), the next run exits 0 again. TW never "fixes" a faulty line.
 in the same run; a clean M that fails.
 
 **Check.** On a good M (from a real gate run in a scratch repo): 14a flip one hex character of `input_sha256` in one line:
-exit 1, `marks_line <n> hash_mismatch`. 14b change `result` of a latest line from `fail` to `pass`, with no gate rerun so its `from` still names the latest gate row: `result_mismatch`.
+exit 1, `marks_line <n> hash_mismatch`. 14b change `result` of a latest line from `fail` to `pass` while the source stands: `result_mismatch`.
 14c change `from` to a row id of another slug: `no_row`. 14d change `from` to a `staging` row on a ring 0 line: `no_row`. 14e change `commit`: `commit_mismatch`.
-14f plant faults on lines 2 and 5: both findings. 14g untouched M: exit 0.
-14h on a good M at ring 0, and again at ring 2, remove the source a latest line cites so the recompute gives `none`, then run TW: exit 0, no
-`result_mismatch`, and the writer's next run appends a fresh line for that id (C-VTRACE-13, 16). In each failing case assert the bytes
+14f plant faults on lines 2 and 5: both findings. 14g untouched M: exit 0. In each failing case assert the bytes
 of M unchanged.
 
-**B_f.** 14a..14h. Mutants: only hashes checked; only the first fault printed; findings with no line number; a
+**B_f.** 14a..14g. Mutants: only hashes checked; only the first fault printed; findings with no line number; a
 fault repaired by appending a fixed line; the stage not checked.
 
 **B_o.** The ledger rows and `input_hash` come from the gate tools' real output.
@@ -750,9 +739,8 @@ Covers: E-VTRACE-04, E-VTRACE-05
 
 **Predicate.** Ring 0's members for claim C are decided in this order, and by nothing else:
 1. **Named.** A test id (a runner node id `<file>::<name>`) joins C when the digits run between `test_c_<area>_` and the
-   next `_` (or the end of the name), with at most one lowercase letter right after the digits, equal C's number as a digit
-   string and `<area>` equals C's area in lower case. `test_c_wid_07_x` joins `C-WID-07`; so does `test_c_wid_07a_x`, and
-   `test_c_stage_11a_x` joins `C-STAGE-11`; `test_c_wid_7_x`, `test_c_wid_070_x` and `test_c_giz_07_x` do not join `C-WID-07`. A named test joins whatever file it sits in.
+   next `_` (or the end of the name) equal C's number as a string and `<area>` equals C's area in lower case. `test_c_wid_07_x`
+   joins `C-WID-07`; `test_c_wid_7_x`, `test_c_wid_070_x` and `test_c_giz_07_x` do not. A named test joins whatever file it sits in.
 2. **Map.** When C has at least one named test, C's members are its named tests alone and its mark carries `grain: id`
    (or no `grain` key). When C has none, C's members are every test id in the files its claims-map entry lists under
    `tests`, and its mark carries `grain: file`, and the gap `C_NO_NAMED_TEST` fires for C (C-VTRACE-24).
@@ -1808,7 +1796,7 @@ issue rows carry a `parent` key pointing at another row: the output does not cha
 
 Covers: E-VTRACE-04, E-VTRACE-07, E-VTRACE-10
 
-**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). BUILD resolves by the handoff's commit sha. Only when that sha's object does not exist in the repo and the environment variable `VTRACE_REQUIRE_SHA` stands unset (empty counts as unset) may it resolve by the handoff's `build_tree` (the `plugins/truth-loop` tree hash); with the sha present and `build_tree` named, `<sha>:plugins/truth-loop` must equal `build_tree`; in tree mode the BASE..BUILD diffs limit themselves to `plugins/truth-loop`. Over BASE..BUILD: (a) the
+**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). Over BASE..BUILD: (a) the
 bytes of `ledger.py`, `gate_phase.py`, `spec_check.py`, `claims_check.py`, `qa_check.py` and `dashboard.py` equal the hashes pinned in this
 doc's header; the trail phase's edge-format file (when present) equals its BASE bytes; (b) every changed or added path sits in
 the allow list: `trace_view.py`, `trace_marks.py`, `codebase_gate.py`, the board tool, the page generator (when it sits in
@@ -1948,11 +1936,11 @@ Also out of scope here: the trail phase's own edge format (this doc reads it whe
 | 9 | Keep every mark line; no prune | C-VTRACE-11, 12 |
 | 10 | `Ring` must agree with the id kinds in `Targets`; a row spanning two rings sets the innermost | C-VTRACE-34 |
 
-**New questions (11 to 15).** Questions 11 and 13 carry the **owner's signature (2026-12-03)**. Questions 12, 14 and 15 stay a **Default, not signed by the owner**.
-A claim built on one of those holds only as far as the owner confirms it.
+**New questions (11 to 15).** Each stays a **Default, not signed by the owner**. A claim built on one holds only as far as the owner
+confirms it.
 
 **11. Names and shapes the design leaves open** (C-VTRACE-38, 41, 43, 47, 48; and where `Targets` meets an unknown id, C-VTRACE-33).
-Signed by the owner 2026-12-03 (refuse at set): the claims fix effects, never command lines; exit codes are 0 clean, 1 findings or bad input, 2 refusal;
+Default, not signed by the owner: the claims fix effects, never command lines; exit codes are 0 clean, 1 findings or bad input, 2 refusal;
 the board list is one JSON object `{"read_at": <text or null>, "items": [ {Key, kind, Ring, Targets, Step, Status, "Last heartbeat",
 Feature, "Waits on", "Run id"} ]}` served in pages of at most 100; the page markers are one invented pair of comment lines; BUILD is the
 tip named in the handoff; and `set` of a `Targets` value with an id that does not exist is refused whole (`target not found <id>`), with a
@@ -1967,7 +1955,7 @@ later-vanished id read as a note at the next check and dropped from the join.
   so the ledger cannot confirm it.
 - Option C: both fields, row and file. Trade-off: the strongest tamper check, a longer mark line, and a change to the line shape the design shows.
 
-**13. Who writes the `TRACE` block** (C-VTRACE-43, 44). Signed by the owner 2026-12-03 (page generator): the page generator that already rewrites the page's `STATUS` block
+**13. Who writes the `TRACE` block** (C-VTRACE-43, 44). Default, not signed by the owner: the page generator that already rewrites the page's `STATUS` block
 does it; it sits outside the plugin, and `dashboard.py` stays untouched (a design non-goal). The claims drive it through a stub page.
 - Option B: a new plugin script writes the block. Trade-off: the plugin owns the test seam, and the page gains a second writer.
 - Option C: the view writes the block itself. Trade-off: one tool less, but it breaks the read-only rule (E-VTRACE-10).

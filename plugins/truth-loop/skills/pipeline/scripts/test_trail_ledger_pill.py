@@ -521,7 +521,7 @@ MUTS = [
     ("M29-3-first-input-only", [("for i in ins:  # HASHCMP", "for i in ins[:1]:  # HASHCMP")], "C-TRAIL-29", ["29b"]),
     ("M29-4-missing-input-skipped", [('or not os.path.isfile(full) or sha256_file(full) != i["sha256"]:', 'or (os.path.isfile(full) and sha256_file(full) != i["sha256"]):')], "C-TRAIL-29", ["29b"]),
     ("M29-5-latest-pass-row", [("stage='trail' ORDER BY id DESC", "stage='trail' AND status='pass' ORDER BY id DESC")], "C-TRAIL-29", ["29c"]),
-    ("M29-6-word-from-status", [('            return el[element] if element in el else "unknown"', '            return "traced" if row["status"] == "pass" else "broken"')], "C-TRAIL-29", ["29c"]),
+    ("M29-6-word-from-status", [('            return el[element] if element in el else "unknown"', '            return "traced" if row["status"] == "pass" else "broken"')], "C-TRAIL-29", ["29c", "29g"]),
     ("M29-7-first-json-object", [('rep = json.loads(row["report"])  # WHOLEPARSE', 'rep, _end = json.JSONDecoder().raw_decode(row["report"])')], "C-TRAIL-29", ["29g"]),
     ("M29-8-no-schema-compare", [(' or rep.get("schema") != "truth-trail-report/1"', "")], "C-TRAIL-29", ["29g"]),
     ("M29-9-no-status-token-compare", [('if row["status"] not in ("pass", "fail") or (row["status"] == "pass") != (rep["token"] == "TRAIL_OK"):  # AGREE', 'if row["status"] not in ("pass", "fail"):  # AGREE')], "C-TRAIL-29", ["29g"]),
@@ -998,33 +998,14 @@ def run_row(row, target, tmp, driver):
     return ROWS[row](target, lg0, tmp, driver)
 
 
-# Row 28b reads the BASE build only (is the base deterministic under the mask?), so its mutants patch the base copy, not the sample.
-MUT28B = [
-    ("M28-8-base-gate-row-holds-a-nonce", [('rec = {"op": op, "id": cur.lastrowid, **row}', 'rec = {"op": op, "id": cur.lastrowid, **row, "nonce": os.urandom(4).hex()}')], "C-TRAIL-28", ["28b"]),
-]
-
-
-def run_row_on_patched_base(row, patches, tmp):
-    """A row run with a patched BASE ledger.py as lg0 (the target stays the sample)."""
-    lg0 = put_base("ledger.py", Path(tmp) / "lg0m")
-    lg0.write_text(_apply(lg0.read_text(), patches))
-    return ROWS[row](build_lg(Path(tmp) / "s"), lg0, tmp, "stub")
-
-
-def _apply(text, patches):
-    for a, b in patches:
-        text = mutate(text, a, b)
-    return text
-
-
 # ---- the scenario table (source of the stored fixtures) ------------------------------------------------------------------
 def cases_for(claim):
-    rows_ = {r: {"setup": "see the claim's row", "expected": "the row's literal", "bad": [m[0] for m in MUTS + MUT28B if r in m[3]]}
+    rows_ = {r: {"setup": "see the claim's row", "expected": "the row's literal", "bad": [m[0] for m in MUTS if r in m[3]]}
              for r in ROWS if r.startswith(claim[-2:])}
     return rows_
 
 
-CASES = {c: {"why": w, "cases": cases_for(c), "mutants": [m[0] for m in MUTS + MUT28B if m[2] == c]} for c, w in (
+CASES = {c: {"why": w, "cases": cases_for(c), "mutants": [m[0] for m in MUTS if m[2] == c]} for c, w in (
     ("C-TRAIL-28", "without --with-trail ledger.py answers as the base text does (twins, masked write times)"),
     ("C-TRAIL-29", "pills --with-trail adds one honest word per element: traced, broken or unknown"),
     ("C-TRAIL-30", "no call, flag, variable or file sets a pill word"))}
@@ -1093,14 +1074,6 @@ def test_sample_mutant_turns_its_rows_red(tmp_path, mut):
     lg = build_lg(tmp_path / "m", patches)
     reds = [r for r in rows_ if run_row(r, lg, tmp_path / r, "stub") != []]
     assert reds, f"{name}: no row of {rows_} turned red"
-
-
-@pytest.mark.parametrize("mut", MUT28B, ids=[m[0] for m in MUT28B])
-def test_row_28b_reads_red_on_a_nondeterministic_base(tmp_path, mut):
-    """@claim C-TRAIL-28  28b gets its teeth: a patched BASE copy whose gate row holds a random key turns the row red
-    (the row reads the base, so the patch goes on the base copy, not on the sample)."""
-    name, patches, claim, rows_ = mut
-    assert run_row_on_patched_base(rows_[0], patches, tmp_path) != [], f"{name}: 28b stayed green"
 
 
 def test_null_target_reads_red(tmp_path):

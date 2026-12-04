@@ -495,8 +495,7 @@ def do_drive(repo, a, designs):
     for p in inputs:
         if not os.path.isfile(os.path.join(repo, p)):
             return refusal("drive", "input_missing: " + p)
-    # gate rows and link rows count their ids apart, so the mark reads gate rows only
-    before = max([row_id(r) for r in ledger_rows(repo) if r.get("op") == "gate"] or [0])
+    before = max([row_id(r) for r in ledger_rows(repo)] or [0])
     gp = os.path.join(HERE, "gate_phase.py")
     cmd = [gp, "--repo", repo, "--slug", slug, "--stage", "trail"]
     for p in inputs:

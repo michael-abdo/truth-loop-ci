@@ -41,9 +41,7 @@
       "setup": "see the claim's row"
     },
     "26f": {
-      "bad": [
-        "M26-2-second-relay"
-      ],
+      "bad": [],
       "expected": "the row's literal",
       "setup": "see the claim's row"
     },

@@ -64,8 +64,6 @@ REQUIRED_FLAGS = ("--repo", "--slug", "--handoff", "--tier")
 RUN_SCHEMA = "truth-run-result/1"
 STATUSES = ("pass", "fail", "skip", "error")
 RESULT_KEYS = ("schema", "commit", "results", "env_error")
-KEEP_ENV = "TRUTH_KEEP_PATH"
-KEEP_SCHEMA = "truth-trace-run/1"
 REPORT_KEYS = ("gate", "tier", "runner", "kind", "verdict_before", "advisory", "step", "token", "detail",
                "detail_count", "commit", "tree", "handoff_check", "run_exit")
 
@@ -438,46 +436,6 @@ def gate_call(c, force):
     return cmd
 
 
-def keep_hand_over(obj):
-    """The check side of the keep step: hand the runner's per-id statuses to the driver through a private temp file."""
-    path = os.environ.get(KEEP_ENV)
-    if not path:
-        return
-    try:
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump({"commit": obj["commit"], "results": obj["results"]}, f)
-    except (OSError, ValueError, TypeError):
-        pass
-
-
-def keep_write(repo, slug, row_id, input_hash, kept):
-    """The drive side: .truth/trace/<slug>/run.json bound to the run. A failure prints one line and changes nothing else."""
-    try:
-        if not (isinstance(kept, dict) and isinstance(kept.get("results"), dict) and type(row_id) is int
-                and isinstance(input_hash, str) and slug and "/" not in slug and slug not in (".", "..")):
-            return
-        truth = os.path.join(repo, ".truth")
-        os.makedirs(truth, exist_ok=True)
-        ig = os.path.join(truth, ".gitignore")
-        lines = []
-        if os.path.isfile(ig):
-            with open(ig, encoding="utf-8") as f:
-                lines = f.read().split("\n")
-        if "trace/" not in lines:
-            with open(ig, "a", encoding="utf-8") as f:
-                f.write(("" if lines in ([], [""]) or lines[-1] == "" else "\n") + "trace/\n")
-        folder = os.path.join(truth, "trace", slug)
-        os.makedirs(folder, exist_ok=True)
-        doc = {"schema": KEEP_SCHEMA, "commit": kept.get("commit"), "gate_row": row_id, "input_hash": input_hash,
-               "results": dict(kept["results"])}
-        tmp = os.path.join(folder, "run.json.tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, sort_keys=True)
-        os.replace(tmp, os.path.join(folder, "run.json"))
-    except (OSError, ValueError, TypeError) as e:
-        sys.stderr.write("codebase_gate: could not keep the per-test results (" + type(e).__name__ + ")\n")
-
-
 def drive(argv):
     c = {"argv": argv}
     for step in (usage_step, config_step, read_step, mapping_step, handoff_step, head_step, code_path_step):
@@ -490,35 +448,14 @@ def drive(argv):
     dirty = dirty_paths(repo, a["code_path"], c["owned"])
     commit_ok = dirty == [] and descended(repo, c["head"])
     cmd = gate_call(c, force=not (proof_ok and commit_ok))
-    keep_path = None
     try:
-        fd, keep_path = tempfile.mkstemp(prefix="cg-keep-", suffix=".json")
-        os.close(fd)
-    except OSError:
-        keep_path = None
-    try:
-        p = subprocess.run(cmd, cwd=repo, env=child_env({KEEP_ENV: keep_path} if keep_path else None),
-                           capture_output=True, timeout=a["timeout"] + 180)
+        p = subprocess.run(cmd, cwd=repo, env=child_env(), capture_output=True, timeout=a["timeout"] + 180)
     except (OSError, ValueError, OverflowError, subprocess.SubprocessError) as e:
         refuse("driver_void", "gate_phase.py gave no answer (" + type(e).__name__ + ")")
-    finally:
-        kept = None
-        if keep_path:
-            try:
-                with open(keep_path, encoding="utf-8") as f:
-                    kept = one_object(f.read())
-            except (OSError, UnicodeDecodeError):
-                kept = None
-            try:
-                os.unlink(keep_path)
-            except OSError:
-                pass
     ans = one_object(decode(p.stdout))
     if ans is None:
         refuse("driver_void", "gate_phase.py printed no JSON object")
     ans.pop("phase", None)
-    if kept is not None:
-        keep_write(repo, a["slug"], ans.get("row_id"), ans.get("input_hash"), kept)
     extra = {"verdict_before": verdict, "proof_ok": proof_ok, "commit_ok": commit_ok, "step": None, "token": None,
              "detail": None, "commit": None, "tree": None}
     row_id = ans.get("row_id")
@@ -637,7 +574,6 @@ def judge_result(c, text):
     odd = sorted(k for k, s in results.items() if s not in STATUSES)
     if odd:
         return "RESULT_UNREADABLE", ["a status outside pass, fail, skip and error for " + odd[0]]
-    keep_hand_over(obj)
     if obj["commit"] != c["commit"]:
         return "RUN_OF_OTHER_COMMIT", [str(obj["commit"])]
     if obj["env_error"]:

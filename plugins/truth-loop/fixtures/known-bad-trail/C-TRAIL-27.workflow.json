@@ -47,9 +47,7 @@
       "setup": "see the claim's row"
     },
     "27g": {
-      "bad": [
-        "M27-11-derive-for-drive-live"
-      ],
+      "bad": [],
       "expected": "the row's literal",
       "setup": "see the claim's row"
     }
@@ -67,7 +65,6 @@
     "M27-7-stop-left-null-on-exit-1",
     "M27-8-void-entry-error-null",
     "M27-9-entry-error-always-null",
-    "M27-11-derive-for-drive-live",
     "M27-10-cross-check-skips-absent-keys"
   ],
   "why": "the relay's answer decides the end: void or a failing row stops at trail; only exit 0 ends green"

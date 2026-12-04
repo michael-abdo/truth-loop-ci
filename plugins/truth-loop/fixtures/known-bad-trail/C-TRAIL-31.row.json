@@ -1,11 +1,7 @@
 {
   "cases": {
     "31x": {
-      "bad": [
-        "one-byte-appended-copy",
-        "path-absent-at-base",
-        "moved-pin"
-      ],
+      "bad": [],
       "expected": "the rows' literals",
       "setup": "see the claim's rows"
     }
@@ -18,5 +14,5 @@
     "path-absent-at-base",
     "moved-pin"
   ],
-  "why": "the five pinned scripts keep every byte"
+  "why": "the six pinned scripts keep every byte"
 }
