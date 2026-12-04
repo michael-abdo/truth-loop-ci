@@ -1,0 +1,81 @@
+{
+  "cases": {
+    "30-block": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "30-item-over-pass": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "30-pass": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "30-resume": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "30-unknown": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "30-unreadable": {
+      "bad": [
+        "pass_over_item",
+        "no_driver_named",
+        "skipped_as_pass",
+        "unreadable_pass",
+        "unknown_as_pass"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-30",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-answer",
+  "mutants": [
+    "pass_over_item",
+    "no_driver_named",
+    "skipped_as_pass",
+    "unreadable_pass",
+    "unknown_as_pass"
+  ],
+  "why": "a cell reads pass only for a driver pass; an item over a driver pass reads fail with the driver named"
+}

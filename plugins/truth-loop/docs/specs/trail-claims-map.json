@@ -3,14 +3,16 @@
     "C-TRAIL-01": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-01.report.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_report.py"
+        "skills/pipeline/scripts/test_trail_report.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "`derive` prints one report of the fixed shape and writes nothing"
     },
     "C-TRAIL-02": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-02.report.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_report.py"
+        "skills/pipeline/scripts/test_trail_report.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "Exit code, token and detail agree, and the word order holds"
     },
@@ -31,14 +33,16 @@
     "C-TRAIL-05": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-05.row.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_row.py"
+        "skills/pipeline/scripts/test_trail_row.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "One `drive` run writes exactly one trail row, and its status follows the exit code"
     },
     "C-TRAIL-06": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-06.row.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_row.py"
+        "skills/pipeline/scripts/test_trail_row.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "`drive` always forces: unchanged inputs never skip the check"
     },
@@ -52,21 +56,24 @@
     "C-TRAIL-08": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-08.report.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_report.py"
+        "skills/pipeline/scripts/test_trail_report.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "A stage of SEVEN that fails to read green stops the run with `UPSTREAM_NOT_GREEN`"
     },
     "C-TRAIL-09": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-09.report.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_report.py"
+        "skills/pipeline/scripts/test_trail_report.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "No flag, variable or file skips a stage, accepts a stale pin or refreshes one"
     },
     "C-TRAIL-10": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-10.spec-edges.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_spec_edges.py"
+        "skills/pipeline/scripts/test_trail_spec_edges.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "`spec_check.py` without `--edges` gives the base text's bytes"
     },
@@ -87,7 +94,8 @@
     "C-TRAIL-13": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-13.row.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_row.py"
+        "skills/pipeline/scripts/test_trail_row.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "A green `drive` writes one link row per edge, and a second run writes none"
     },
@@ -115,14 +123,16 @@
     "C-TRAIL-17": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-17.pins.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_pins.py"
+        "skills/pipeline/scripts/test_trail_pins.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "A pin holds the sha256 that the downstream stage's latest passed row recorded for the upstream file"
     },
     "C-TRAIL-18": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-18.pins.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_pins.py"
+        "skills/pipeline/scripts/test_trail_pins.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "A recorded value that differs from the upstream file now reads `PIN_STALE`, never pass"
     },
@@ -164,6 +174,7 @@
     "C-TRAIL-24": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-24.workflow.json",
       "tests": [
+        "skills/pipeline/scripts/test_trail_teeth.py",
         "skills/pipeline/scripts/test_trail_workflow.py"
       ],
       "title": "With `trail` absent, or after an earlier stop, the workflow's record equals the base text's"
@@ -178,6 +189,7 @@
     "C-TRAIL-26": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-26.workflow.json",
       "tests": [
+        "skills/pipeline/scripts/test_trail_teeth.py",
         "skills/pipeline/scripts/test_trail_workflow.py"
       ],
       "title": "After a green run the trail phase comes last: one relay, one `drive` command"
@@ -192,33 +204,37 @@
     "C-TRAIL-28": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-28.ledger-pill.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_ledger_pill.py"
+        "skills/pipeline/scripts/test_trail_ledger_pill.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "Without `--with-trail`, `ledger.py` answers as the base text does"
     },
     "C-TRAIL-29": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-29.ledger-pill.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_ledger_pill.py"
+        "skills/pipeline/scripts/test_trail_ledger_pill.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "`pills --with-trail` adds one honest word per element: `traced`, `broken` or `unknown`"
     },
     "C-TRAIL-30": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-30.ledger-pill.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_ledger_pill.py"
+        "skills/pipeline/scripts/test_trail_ledger_pill.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
       "title": "No call, flag, variable or file sets a pill word"
     },
     "C-TRAIL-31": {
       "known_bad": "fixtures/known-bad-trail/C-TRAIL-31.row.json",
       "tests": [
-        "skills/pipeline/scripts/test_trail_row.py"
+        "skills/pipeline/scripts/test_trail_row.py",
+        "skills/pipeline/scripts/test_trail_teeth.py"
       ],
-      "title": "The six pinned scripts keep every byte"
+      "title": "The five pinned scripts keep every byte"
     }
   },
-  "hash": "1250fe2b7a30033f8c10c6420b7392361feab69eefbe006c0f44ca7cb4850c1a",
+  "hash": "feaf4e9709ea6f50c01b45a03c6f1d9e92cca3b6801d32fe40bb3f17ffc98484",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-TRAIL-[0-9]+",
   "report": {
@@ -226,9 +242,9 @@
       "claims": 31,
       "claims_with_tests": 31,
       "known_bad": 31,
-      "source_pins": 8,
+      "source_pins": 7,
       "table_row_definitions": 0,
-      "test_files": 6
+      "test_files": 7
     },
     "exit": 0,
     "findings": {
@@ -242,13 +258,13 @@
       "unknown_ids": {}
     },
     "fixtures_checked": true,
-    "map_hash": "1250fe2b7a30033f8c10c6420b7392361feab69eefbe006c0f44ca7cb4850c1a",
+    "map_hash": "feaf4e9709ea6f50c01b45a03c6f1d9e92cca3b6801d32fe40bb3f17ffc98484",
     "ok": true
   },
   "sources": [
     {
       "path": "docs/specs/trail-claims.md",
-      "sha256": "a8cb493823b02d534508639616c72b7d00c2366ffe41d2cfc05a3443d26259a9"
+      "sha256": "15272bdeac0ac83293c630a6c5590a403fc2130ca157cbb78199b3dd4f907090"
     }
   ],
   "tests": {
@@ -288,6 +304,24 @@
     "skills/pipeline/scripts/test_trail_spec_edges.py": [
       "C-TRAIL-10",
       "C-TRAIL-11"
+    ],
+    "skills/pipeline/scripts/test_trail_teeth.py": [
+      "C-TRAIL-01",
+      "C-TRAIL-02",
+      "C-TRAIL-05",
+      "C-TRAIL-06",
+      "C-TRAIL-08",
+      "C-TRAIL-09",
+      "C-TRAIL-10",
+      "C-TRAIL-13",
+      "C-TRAIL-17",
+      "C-TRAIL-18",
+      "C-TRAIL-24",
+      "C-TRAIL-26",
+      "C-TRAIL-28",
+      "C-TRAIL-29",
+      "C-TRAIL-30",
+      "C-TRAIL-31"
     ],
     "skills/pipeline/scripts/test_trail_workflow.py": [
       "C-TRAIL-24",

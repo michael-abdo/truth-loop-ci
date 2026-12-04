@@ -24,15 +24,40 @@ PINNED = ["skills/pipeline/scripts/ledger.py", "skills/pipeline/scripts/gate_pha
 NEW_SCRIPTS = ["skills/pipeline/scripts/trace_view.py", "skills/pipeline/scripts/trace_marks.py"]
 
 
-def need_build():
-    """The BUILD tip named by the feature's handoff (later commits never count). RED while the handoff does not exist."""
-    assert os.path.isfile(HANDOFF), "BUILD does not exist: %s is absent (RED, never a skip)" % HANDOFF
-    d = json.load(open(HANDOFF, encoding="utf-8"))
+def need_build(handoff=None):
+    """The BUILD named by the feature's handoff (later commits never count). Returns (commit, mode). RED while the handoff does not exist.
+
+    mode "sha": the handoff's sha names a commit of this repo (the only mode while VTRACE_REQUIRE_SHA is set and non-empty).
+    mode "tree": the sha's object is missing, VTRACE_REQUIRE_SHA is unset, and some commit holds the handoff's build_tree.
+    If the handoff also names `build_tree`, `<sha>:plugins/truth-loop` must equal it.
+    """
+    path = handoff or HANDOFF
+    assert os.path.isfile(path), (
+        "red today by design: the V-Trace feature has no build handoff yet (docs/specs/v-trace-handoff.json is absent; "
+        "its build-tip key name is open, OQ-11) (RED, never a skip)")
+    d = json.load(open(path, encoding="utf-8"))
     sha = next((d[x] for x in ("build", "build_commit", "build_tip", "tip") if isinstance(d.get(x), str)), None)
-    assert sha, "the handoff names no build tip"
+    assert sha, "red today by design: the V-Trace handoff names no build tip under build, build_commit, build_tip or tip (OQ-11)"
+    tree = d.get("build_tree") if isinstance(d.get("build_tree"), str) else None
     code, _o, _e = vs._git("cat-file", "-e", sha + "^{commit}")
-    assert code == 0, "the build tip %s is no commit of this repo" % sha
-    return sha
+    if code == 0:
+        if tree:
+            c2, t, _e2 = vs._git("rev-parse", sha + ":plugins/truth-loop")
+            assert c2 == 0 and t.strip() == tree, (
+                "the build tip %s holds plugins/truth-loop tree %s but the handoff names build_tree %s" % (sha, t.strip(), tree))
+        return sha, "sha"
+    strict = bool(os.environ.get("VTRACE_REQUIRE_SHA"))
+    if strict or not tree:
+        assert False, "the build tip %s is no commit of this repo%s" % (
+            sha, " (VTRACE_REQUIRE_SHA is set: no tree fallback)" if strict else " and the handoff names no build_tree")
+    commit = vs.commit_with_tree(tree)  # tree mode: a scrubbed copy holds the same plugins/truth-loop tree, not the private shas
+    assert commit, "the build tip %s is no commit of this repo and no commit holds plugins/truth-loop tree %s" % (sha, tree)
+    return commit, "tree"
+
+
+def diff_scope(mode):
+    """Pathspec for the BASE..BUILD diffs: tree mode compares plugin trees only (the scrubbed copy has other history around them)."""
+    return ["--", "plugins/truth-loop"] if mode == "tree" else []
 
 
 def header_pins():
@@ -56,7 +81,7 @@ def at_commit(commit, rel):
 # ------------------------------------------------------------------------------------------------- C-VTRACE-48
 def test_c_vtrace_48_pinned_scripts_keep_their_bytes():
     """C-VTRACE-48 row 48a: the six pinned scripts at BUILD hash as the doc's header pins (and the pins hold at BASE: T-PRE)."""
-    build = need_build()
+    build, _mode = need_build()
     pins = header_pins()
     base = vs.base_commit()
     assert base, "BASE not found"
@@ -84,10 +109,10 @@ def allowed(path):
 
 def test_c_vtrace_48_diff_stays_in_the_allow_list():
     """C-VTRACE-48 row 48b: `git diff --name-only BASE..BUILD` is a subset of the allow list, and holds at least the two new scripts."""
-    build = need_build()
+    build, mode = need_build()
     base = vs.base_commit()
     assert base
-    code, out, _e = vs._git("diff", "--name-only", base, build)
+    code, out, _e = vs._git("diff", "--name-only", base, build, *diff_scope(mode))
     assert code == 0
     changed = [l for l in out.splitlines() if l]
     assert len(changed) >= 2
@@ -119,7 +144,7 @@ def ops_of(repo):
 
 def test_c_vtrace_48_full_cycle_keeps_the_ledger_row_kinds(tmp_path):
     """C-VTRACE-48 row 48c: a full cycle on the fixture (ledger verbs, then the view and the marks writer): the row kinds equal the hand-written BASE list and the ledger bytes do not change."""
-    build = need_build()
+    build, _mode = need_build()
     vs.need_tool("tv"), vs.need_tool("tw")
     repo, _L = mk_cycle(tmp_path)
     rows0, kinds0 = ops_of(repo)
@@ -146,10 +171,10 @@ def test_c_vtrace_48_pill_words_do_not_move(tmp_path):
 
 def test_c_vtrace_48_nothing_new_tracked_under_truth(tmp_path):
     """C-VTRACE-48 row 48e: BASE..BUILD adds no tracked path under `.truth/`; in a scratch repo the marks file is git-ignored after the writer ran."""
-    build = need_build()
+    build, mode = need_build()
     vs.need_tool("tv"), vs.need_tool("tw")
     base = vs.base_commit()
-    code, out, _e = vs._git("diff", "--name-status", base, build)
+    code, out, _e = vs._git("diff", "--name-status", base, build, *diff_scope(mode))
     assert code == 0 and len(out.splitlines()) >= 2
     assert [l for l in out.splitlines() if l.startswith("A") and "/.truth/" in l] == []
     repo = vs.build_repo(tmp_path / "repo")
@@ -166,7 +191,7 @@ def test_c_vtrace_48_nothing_new_tracked_under_truth(tmp_path):
 
 def test_c_vtrace_48_one_extra_byte_reads_red(tmp_path):
     """C-VTRACE-48 row 48f (negative control): one byte added to a copy of ledger.py: the pin check reads red; the untouched bytes read green."""
-    build = need_build()
+    build, _mode = need_build()
     pins = header_pins()
     rel = "skills/pipeline/scripts/ledger.py"
     good = at_commit(build, rel)
@@ -176,12 +201,106 @@ def test_c_vtrace_48_one_extra_byte_reads_red(tmp_path):
 
 def test_c_vtrace_48_gate_text_at_base_is_the_oracle():
     """C-VTRACE-48 (BASE oracle): codebase_gate.py at BASE hashes as the table of the claims doc says; BUILD changes it only by additions the keep step needs."""
-    build = need_build()
+    build, _mode = need_build()
     base_txt = vs.base_text(vs.GATE_REL)
     new_txt = at_commit(build, vs.GATE_REL).decode("utf-8")
     removed = [l for l in difflib.unified_diff(base_txt.splitlines(), new_txt.splitlines(), lineterm="", n=0) if l.startswith("-") and not l.startswith("---")]
     assert len(new_txt) > 0 and len(base_txt) > 0
     assert removed == [] or len(removed) < len(base_txt.splitlines()) // 20  # OQ-11: "small step" is not measured by the claim
+
+
+# ------------------------------------------------------------------------------------------------- C-VTRACE-48 helper proofs
+# Planted-fault tests for need_build itself (temp handoffs; real commit objects come from this repo's HEAD).
+# Strict mode = env VTRACE_REQUIRE_SHA set and non-empty: the sha's commit object must exist, no tree fallback.
+MISSING_SHA = "1" * 40
+BAD_TREE = "2" * 40
+
+
+def head_and_tree():
+    c, h, _ = vs._git("rev-parse", "HEAD")
+    assert c == 0
+    c, t, _ = vs._git("rev-parse", "HEAD:plugins/truth-loop")
+    assert c == 0
+    return h.strip(), t.strip()
+
+
+def handoff(tmp_path, **kw):
+    p = tmp_path / "handoff.json"
+    p.write_text(json.dumps(kw), encoding="utf-8")
+    return str(p)
+
+
+@pytest.fixture
+def lax(monkeypatch):
+    monkeypatch.delenv("VTRACE_REQUIRE_SHA", raising=False)
+
+
+@pytest.fixture
+def strict(monkeypatch):
+    monkeypatch.setenv("VTRACE_REQUIRE_SHA", "1")
+
+
+def test_c_vtrace_48_need_build_no_handoff_reads_red_by_design(tmp_path, lax):
+    with pytest.raises(AssertionError) as e:
+        need_build(str(tmp_path / "absent.json"))
+    assert str(e.value).startswith("red today by design")
+
+
+def test_c_vtrace_48_need_build_sha_missing_no_tree_reads_red(tmp_path, lax):
+    with pytest.raises(AssertionError):
+        need_build(handoff(tmp_path, build=MISSING_SHA))
+
+
+def test_c_vtrace_48_need_build_sha_missing_tree_without_commit_reads_red(tmp_path, lax):
+    with pytest.raises(AssertionError):
+        need_build(handoff(tmp_path, build=MISSING_SHA, build_tree=BAD_TREE))
+
+
+def test_c_vtrace_48_need_build_strict_sha_missing_valid_tree_reads_red(tmp_path, strict):
+    _h, tree = head_and_tree()
+    with pytest.raises(AssertionError):
+        need_build(handoff(tmp_path, build=MISSING_SHA, build_tree=tree))
+
+
+def test_c_vtrace_48_need_build_sha_present_tree_mismatch_reads_red(tmp_path, lax):
+    h, tree = head_and_tree()
+    with pytest.raises(AssertionError) as e:
+        need_build(handoff(tmp_path, build=h, build_tree=BAD_TREE))
+    assert tree in str(e.value) and BAD_TREE in str(e.value)
+
+
+def test_c_vtrace_48_need_build_sha_present_matching_tree_reads_green(tmp_path, lax):
+    h, tree = head_and_tree()
+    assert need_build(handoff(tmp_path, build=h, build_tree=tree)) == (h, "sha")
+
+
+def test_c_vtrace_48_need_build_sha_present_matching_tree_reads_green_strict(tmp_path, strict):
+    h, tree = head_and_tree()
+    assert need_build(handoff(tmp_path, build=h, build_tree=tree)) == (h, "sha")
+
+
+def test_c_vtrace_48_need_build_sha_present_no_tree_reads_green(tmp_path, strict):
+    h, _tree = head_and_tree()
+    assert need_build(handoff(tmp_path, build_commit=h)) == (h, "sha")
+
+
+def test_c_vtrace_48_need_build_tree_mode_sha_missing_matching_tree_reads_green(tmp_path, lax):
+    _h, tree = head_and_tree()
+    commit, mode = need_build(handoff(tmp_path, build=MISSING_SHA, build_tree=tree))
+    assert mode == "tree"
+    c, t, _ = vs._git("rev-parse", commit + ":plugins/truth-loop")
+    assert c == 0 and t.strip() == tree
+
+
+def test_c_vtrace_48_need_build_empty_strict_var_counts_as_unset(tmp_path, monkeypatch):
+    monkeypatch.setenv("VTRACE_REQUIRE_SHA", "")
+    _h, tree = head_and_tree()
+    assert need_build(handoff(tmp_path, build=MISSING_SHA, build_tree=tree))[1] == "tree"
+
+
+def test_c_vtrace_48_diff_scope_limits_tree_mode_to_the_plugin_only():
+    assert diff_scope("tree") == ["--", "plugins/truth-loop"]
+    assert diff_scope("sha") == []
 
 
 # ------------------------------------------------------------------------------------------------- C-VTRACE-49

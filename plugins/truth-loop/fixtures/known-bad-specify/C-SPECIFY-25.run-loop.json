@@ -1,0 +1,20 @@
+{
+  "cases": {
+    "driver-3-runs": {
+      "bad": [
+        "no_probe",
+        "edit_unused"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-25",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-loop",
+  "mutants": [
+    "no_probe",
+    "edit_unused"
+  ],
+  "why": "the real driver skips identical bytes and adds rows after a one-byte edit"
+}

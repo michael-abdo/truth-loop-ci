@@ -1,0 +1,48 @@
+{
+  "cases": {
+    "04a": {
+      "bad": [
+        "design_optional",
+        "max_age_default_24",
+        "rewrite_default_true",
+        "spec_path_changed",
+        "truth_row"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    },
+    "04b": {
+      "bad": [
+        "design_optional",
+        "max_age_default_24",
+        "rewrite_default_true",
+        "spec_path_changed",
+        "truth_row"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    },
+    "04c": {
+      "bad": [
+        "design_optional",
+        "max_age_default_24",
+        "rewrite_default_true",
+        "spec_path_changed",
+        "truth_row"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    }
+  },
+  "claim": "C-SPECIFY-04",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "skill-text",
+  "mutants": [
+    "design_optional",
+    "max_age_default_24",
+    "rewrite_default_true",
+    "spec_path_changed",
+    "truth_row"
+  ],
+  "why": "the args table: nine rows, the stated defaults, no truth/infra/codebase/qa arg, the two paths"
+}

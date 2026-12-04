@@ -1,0 +1,44 @@
+{
+  "cases": {
+    "01a": {
+      "bad": [
+        "adds_specify_py",
+        "edits_spec_check",
+        "pin_trailing_byte",
+        "skill_absent"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    },
+    "01b": {
+      "bad": [
+        "adds_specify_py",
+        "edits_spec_check",
+        "pin_trailing_byte",
+        "skill_absent"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    },
+    "01c": {
+      "bad": [
+        "adds_specify_py",
+        "edits_spec_check",
+        "pin_trailing_byte",
+        "skill_absent"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "sample SKILL.md text, invented names only"
+    }
+  },
+  "claim": "C-SPECIFY-01",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "skill-text",
+  "mutants": [
+    "adds_specify_py",
+    "edits_spec_check",
+    "pin_trailing_byte",
+    "skill_absent"
+  ],
+  "why": "the build adds SKILL.md and no other file under skills; the seven pins keep their digests"
+}

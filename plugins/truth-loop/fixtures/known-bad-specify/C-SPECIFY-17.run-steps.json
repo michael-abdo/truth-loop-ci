@@ -1,0 +1,103 @@
+{
+  "cases": {
+    "17-formula-args": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-no-return": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-noformula-not-run": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-not-run-formula": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-stop-inspection": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-stop-spec": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-throw": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "17-unparseable": {
+      "bad": [
+        "stop_is_pass",
+        "throw_is_skip",
+        "garbage_is_done",
+        "not_run_is_pass",
+        "dashboard_always_off"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-17",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "stop_is_pass",
+    "throw_is_skip",
+    "garbage_is_done",
+    "not_run_is_pass",
+    "dashboard_always_off"
+  ],
+  "why": "six bad workflow returns stop; dashboard:false only for a spec with no Formula:"
+}

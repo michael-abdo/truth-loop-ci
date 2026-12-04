@@ -1,0 +1,52 @@
+{
+  "cases": {
+    "08-good": {
+      "bad": [
+        "trust_empty",
+        "ok_ignored"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "08-list": {
+      "bad": [
+        "trust_empty",
+        "ok_ignored"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "08-missing": {
+      "bad": [
+        "trust_empty",
+        "ok_ignored"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "08-not-json": {
+      "bad": [
+        "trust_empty",
+        "ok_ignored"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "08-ok-false": {
+      "bad": [
+        "trust_empty",
+        "ok_ignored"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-08",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "trust_empty",
+    "ok_ignored"
+  ],
+  "why": "four faulty design_check answers stop; the good answer starts step 1"
+}

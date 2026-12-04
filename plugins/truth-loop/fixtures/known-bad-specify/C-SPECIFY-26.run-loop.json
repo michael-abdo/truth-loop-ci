@@ -1,0 +1,49 @@
+{
+  "cases": {
+    "26-block": {
+      "bad": [
+        "ledger_line",
+        "specify_stage",
+        "specify_stage_named"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "26-pass": {
+      "bad": [
+        "ledger_line",
+        "specify_stage",
+        "specify_stage_named"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "26-resume": {
+      "bad": [
+        "ledger_line",
+        "specify_stage",
+        "specify_stage_named"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "26-text": {
+      "bad": [
+        "ledger_line",
+        "specify_stage",
+        "specify_stage_named"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-26",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-loop",
+  "mutants": [
+    "ledger_line",
+    "specify_stage",
+    "specify_stage_named"
+  ],
+  "why": "no ledger row names specify; a resume-only probe reads skipped true"
+}
