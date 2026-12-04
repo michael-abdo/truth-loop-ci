@@ -1298,6 +1298,18 @@ def row_14(tr, tmp):
     names = sorted(os.listdir(Path(sc4.repo) / ".truth"))
     if any(n not in (".gitignore", "ledger.db", "ledger.jsonl") for n in names):
         probs.append(f"14f: the run left {names} in .truth/")
+    # 14g: a checker that dies (exit 3, no report) makes the trail row fail; the verb must write no link row even though the
+    # same derive, read in the driver's own process, would read green.  A python3 stand-in on PATH kills only `trail_gate.py derive`.
+    sc5 = fx_ok(tmp, "g")
+    shim = Path(tmp) / "shim-g"
+    shim.mkdir(parents=True, exist_ok=True)
+    (shim / "python3").write_text('#!/bin/sh\nif [ "$3" = "derive" ]; then exit 3; fi\nexec "%s" "$@"\n' % sys.executable)
+    (shim / "python3").chmod(0o755)
+    n0 = lines_n(sc5)
+    r = sc5.trail("drive", tr=tr, env={"PATH": f"{shim}:{os.environ.get('PATH', '')}"})
+    new = [json.loads(x) for x in new_lines(sc5, n0)]
+    if r.code != 1 or [(x["op"], x.get("status")) for x in new] != [("gate", "fail")] or link_rows(sc5.repo):
+        probs.append(f"14g: a dead checker: exit {r.code}, new lines {[x['op'] for x in new]}")
     return probs
 
 
@@ -1448,6 +1460,7 @@ CASES = {c: {"why": w, "cases": cases_for(c), "mutants": [m[0] for m in MUTS if 
     ("C-TRAIL-15", "a link row whose pin lacks trail/1: reads LINK_HAND_WRITTEN and stays red"),
     ("C-TRAIL-31", "the five pinned scripts keep every byte"))}
 CASES["C-TRAIL-31"]["mutants"] = ["one-byte-appended-copy", "path-absent-at-base", "moved-pin"]
+CASES["C-TRAIL-31"]["cases"]["31x"]["bad"] = list(CASES["C-TRAIL-31"]["mutants"])  # test_c31_judges_read_red_on_every_b_f proves each
 
 
 def stored(claim):

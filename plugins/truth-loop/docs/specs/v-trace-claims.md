@@ -1808,7 +1808,7 @@ issue rows carry a `parent` key pointing at another row: the output does not cha
 
 Covers: E-VTRACE-04, E-VTRACE-07, E-VTRACE-10
 
-**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). Over BASE..BUILD: (a) the
+**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). BUILD resolves by the handoff's commit sha. Only when that sha's object does not exist in the repo and the environment variable `VTRACE_REQUIRE_SHA` stands unset (empty counts as unset) may it resolve by the handoff's `build_tree` (the `plugins/truth-loop` tree hash); with the sha present and `build_tree` named, `<sha>:plugins/truth-loop` must equal `build_tree`; in tree mode the BASE..BUILD diffs limit themselves to `plugins/truth-loop`. Over BASE..BUILD: (a) the
 bytes of `ledger.py`, `gate_phase.py`, `spec_check.py`, `claims_check.py`, `qa_check.py` and `dashboard.py` equal the hashes pinned in this
 doc's header; the trail phase's edge-format file (when present) equals its BASE bytes; (b) every changed or added path sits in
 the allow list: `trace_view.py`, `trace_marks.py`, `codebase_gate.py`, the board tool, the page generator (when it sits in

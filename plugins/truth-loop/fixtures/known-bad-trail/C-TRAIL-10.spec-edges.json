@@ -10,7 +10,9 @@
       "setup": "13 argv rows run on SC and on SC0 (git show BASE), cwd = fixture folder"
     },
     "10b": {
-      "bad": [],
+      "bad": [
+        "M4-no-exit-2"
+      ],
       "expected": "exit codes 0, 1 and 2 all occur",
       "setup": "SC0's own outcomes"
     },

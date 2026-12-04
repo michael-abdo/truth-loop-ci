@@ -1,7 +1,11 @@
 {
   "cases": {
     "31x": {
-      "bad": [],
+      "bad": [
+        "one-byte-appended-copy",
+        "path-absent-at-base",
+        "moved-pin"
+      ],
       "expected": "the rows' literals",
       "setup": "see the claim's rows"
     }

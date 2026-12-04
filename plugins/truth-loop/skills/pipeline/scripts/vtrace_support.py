@@ -101,20 +101,25 @@ def _git(*a):
     return sh(["git", "-C", REPO_ROOT] + list(a))
 
 
-def base_commit():
-    """The named SHA when present, else the commit whose plugins/truth-loop tree equals the pinned tree hash.
-    None when neither exists (the caller's assert reads RED; never a skip)."""
-    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
-    if c == 0:
-        return BASE_SHA
+def commit_with_tree(tree):
+    """Some commit whose plugins/truth-loop tree hash equals `tree`; None when no commit holds it (the caller's assert reads RED)."""
     c, out, _ = _git("rev-list", "--all")
     if c != 0:
         return None
     for h in out.split():
         c, t, _ = _git("rev-parse", h + ":plugins/truth-loop")
-        if c == 0 and t.strip() == BASE_TREE:
+        if c == 0 and t.strip() == tree:
             return h
     return None
+
+
+def base_commit():
+    """The named SHA when present, else the commit whose plugin tree hash is the pinned tree hash.
+    None when neither exists (the caller's assert reads RED; never a skip)."""
+    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
+    if c == 0:
+        return BASE_SHA
+    return commit_with_tree(BASE_TREE)
 
 
 def base_text(rel):

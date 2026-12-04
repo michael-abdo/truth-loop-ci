@@ -7,7 +7,8 @@
         "duplicate kept",
         "E-02 mapped to D2",
         "no key for R-03",
-        "elements empty"
+        "elements empty",
+        "S2-undefined-dropped"
       ],
       "expected": {
         "cites": {
@@ -32,7 +33,8 @@
     },
     "11b": {
       "bad": [
-        "E-ACME-02 mapped to D1"
+        "E-ACME-02 mapped to D1",
+        "S1-last-definer"
       ],
       "expected": {
         "E-ACME-02": "docs/design/widget-extra.md"
@@ -89,21 +91,24 @@
     },
     "11h": {
       "bad": [
-        "--edges=1 accepted"
+        "--edges=1 accepted",
+        "S5-edges-eq-form"
       ],
       "expected": "exit 2, empty stdout, SC0 usage first line",
       "setup": "four bad forms"
     },
     "11i": {
       "bad": [
-        "absolute path"
+        "absolute path",
+        "S4-absolute-path"
       ],
       "expected": "token kept byte for byte",
       "setup": "design passed as ./path"
     },
     "11j": {
       "bad": [
-        "keys sorted"
+        "keys sorted",
+        "S3-cites-sorted"
       ],
       "expected": "spec order",
       "setup": "cites key order = requirement_ids"
@@ -112,6 +117,12 @@
   "claim": "C-TRAIL-11",
   "doc": "docs/specs/trail-claims.md",
   "lane": "spec-edges",
-  "mutants": [],
+  "mutants": [
+    "S1-last-definer",
+    "S2-undefined-dropped",
+    "S3-cites-sorted",
+    "S4-absolute-path",
+    "S5-edges-eq-form"
+  ],
   "why": "--edges adds elements and cites and changes nothing else; bad forms of the flag exit 2"
 }
