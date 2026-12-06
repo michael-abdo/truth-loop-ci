@@ -1,0 +1,181 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | docs/design/widget-design-handoff.json |\n| step 1 | pass | docs/specs/widget-spec.md |\n| spec | pass | ledger row 1 |\n| spec-inspection | pass | docs/inspections/widget-spec-inspection.md |\n| dashboard-match | not run (no formula) | ledger row 3 |\n\nNext: truth-telling on docs/specs/widget-spec.md (report docs/inspections/widget-spec-inspection.md); it starts only on the owner's word.",
+ "before_sha256": "795ea006b401783e569442bed7c1de2b619ec45870602c1a05081d35d4f51a63",
+ "calls": [
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "@SCRIPTS/design_check.py",
+    "--repo",
+    "@REPO",
+    "--slug",
+    "widget",
+    "--handoff",
+    "--check"
+   ],
+   "kind": "script",
+   "name": "design_check.py"
+  },
+  {
+   "kind": "read",
+   "path": "docs/design/widget-design-handoff.json"
+  },
+  {
+   "kind": "read",
+   "path": "docs/specs/widget-spec.md"
+  },
+  {
+   "brief": "You are the spec author. Repository: @REPO\n\nRead the manifest docs/design/widget-design-handoff.json and the design doc docs/design/widget-design.md. Write only docs/specs/widget-spec.md. Write no other file, no note and no marker.\n\nBrief:\nWrite the title, then a `## Requirements` section of `#### R-<AREA>-NN · <title>` blocks. Each block holds an `Elements:` line and exactly one human-verifiable `Pass/fail:` line taken from the element's own Pass/fail or Confirms line.\nAdd `Non-goals` and `Open questions` sections; each open question carries a `default:`.\nA parked concern or an unresolved conflict in the manifest becomes an open question with a `default:`.\nA `Why:` or `Asked by:` line may carry the manifest's ids and handles and never text from a register.\nWrite a `Formula:` line only when a design element states a rule and the repo already holds a hash-pinned pull record the spec cites; never write a pull record.",
+   "kind": "agent",
+   "model": "sonnet",
+   "reads": [
+    "docs/design/widget-design-handoff.json",
+    "docs/design/widget-design.md"
+   ],
+   "role": "author",
+   "writes": [
+    "docs/specs/widget-spec.md"
+   ]
+  },
+  {
+   "kind": "read",
+   "path": "docs/specs/widget-spec.md"
+  },
+  {
+   "args": {
+    "author_model": "sonnet",
+    "dashboard": false,
+    "design": [
+     "docs/design/widget-design.md"
+    ],
+    "inspector_model": "haiku",
+    "repo": "@REPO",
+    "scripts_dir": "@SCRIPTS",
+    "slug": "widget",
+    "spec": "docs/specs/widget-spec.md"
+   },
+   "kind": "workflow",
+   "name": "@SCRIPTS/pipeline.workflow.js"
+  },
+  {
+   "brief": "inspect the spec",
+   "kind": "agent",
+   "model": "haiku",
+   "reads": [
+    "docs/specs/widget-spec.md",
+    "docs/design/widget-design.md"
+   ],
+   "role": "inspector",
+   "via": "stub workflow",
+   "writes": [
+    "docs/inspections/widget-spec-inspection.md"
+   ]
+  },
+  {
+   "brief": "You are the spec inspector. Repository: @REPO\n\nRead the spec docs/specs/widget-spec.md and the design doc docs/design/widget-design.md. Inspect the spec against the design. Write only docs/inspections/widget-spec-inspection.md; write no other file.\n\nThe report has a `verdict: pass` or `verdict: fail` line, a `## Blocking` section (one item per line, or the single line `no findings`), and a `## Non-blocking` section (`- ` items, each with its R- id).",
+   "kind": "agent",
+   "model": "haiku",
+   "reads": [
+    "docs/specs/widget-spec.md",
+    "docs/design/widget-design.md"
+   ],
+   "role": "inspector",
+   "writes": [
+    "docs/inspections/widget-spec-inspection.md"
+   ]
+  },
+  {
+   "kind": "read",
+   "path": "docs/inspections/widget-spec-inspection.md"
+  }
+ ],
+ "case": {
+  "args": {
+   "design": [
+    "docs/design/widget-design.md"
+   ],
+   "inspector_model": "haiku",
+   "repo": "@REPO",
+   "slug": "widget"
+  },
+  "author_writes": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n",
+  "dc": {
+   "exit": 0,
+   "out": "{\"ok\": true, \"exit\": 0, \"manifest\": \"docs/design/widget-design-handoff.json\"}"
+  },
+  "dm": {
+   "exit": 1,
+   "out": "dashboard mismatch: formula drifted"
+  },
+  "fix_writes": [],
+  "ledger": null,
+  "ledger_mode": null,
+  "manifest": "ok",
+  "pw": [
+   {
+    "phases": [
+     {
+      "error": null,
+      "phase": "spec",
+      "row_id": 1,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "spec-inspection",
+      "row_id": 2,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "dashboard-match",
+      "row_id": 3,
+      "skipped": false,
+      "status": "not_run"
+     }
+    ],
+    "stopped_at": null
+   }
+  ],
+  "report_mode": null,
+  "reports": [
+   "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  ],
+  "sc": {
+   "exit": 1,
+   "out": "R-ACME-01: no Pass/fail line found"
+  },
+  "spec": null
+ },
+ "case_sha256": "764fbf48f217969fda43cffa78c6b9aa84dddd28b8f8e9707c8d9571b87f94ec",
+ "digest": "7ef63c717c0b6137613d59271023e43f43eef7fed85847b48c296e2c9da40a84",
+ "effects": [
+  {
+   "op": "write",
+   "path": "docs/inspections/widget-spec-inspection.md",
+   "text": "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  },
+  {
+   "op": "write",
+   "path": "docs/specs/widget-spec.md",
+   "text": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n"
+  }
+ ],
+ "meta": {
+  "cost_usd": 0.08832190000000001,
+  "tokens": {
+   "cache_creation_input_tokens": 10240,
+   "cache_read_input_tokens": 171499,
+   "input_tokens": 16,
+   "output_tokens": 3018
+  },
+  "turns": 9,
+  "wall_s": 20.6
+ },
+ "model": "sonnet",
+ "skill_sha256": "dbb68adafb0b94a6ade38c86d6afa7510da29a22ab80152e2b2c7776633be0b3",
+ "version": 1
+}

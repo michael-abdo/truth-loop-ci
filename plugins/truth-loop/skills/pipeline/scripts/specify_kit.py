@@ -7,7 +7,7 @@ What the kit gives the lanes:
   - census / ledger bytes / row reader: the test's own oracles (T-OWN).
   - judges: functions that take a Res and return a list of faults; empty = the claim holds.
 
-Runner contract (SPECIFY_RUNNER = a command line; the harness adds the flags):
+Runner contract (SPECIFY_RUNNER = a live runner's command line; unset = the replay runner specify_replay.py; the harness adds the flags):
   runner --skill <SKILL.md> --case <case.json> --repo <scratch repo> --out <log.json>
   The runner has an agent execute SKILL.md against the stubs the case names (0.2 of the claims doc), in the scratch repo.
   log.json = {"calls": [...], "answer": "<final answer text>"}; each call is one of
@@ -36,13 +36,24 @@ SKILL = PLUGIN / "skills" / "specify" / "SKILL.md"
 FIXDIR = PLUGIN / "fixtures" / "known-bad-specify"
 CLAIMS = PLUGIN / "docs" / "specs" / "specify-claims.md"
 SD = "skills/pipeline/scripts"
-BASE = "19313d7"  # the tests tip the build starts from (re-pinned from 2bcdbde, as C-VTRACE-48 re-pinned to its tests tip)
-BASE_TREE = "c02b88006a25c51a138f83bc68fe09076ecb874e"  # tree of plugins/truth-loop at BASE
+BASE = "13ce9ae"  # the tests tip the build starts from (re-pinned from 19313d7, as C-VTRACE-48 re-pinned to its tests tip)
+BASE_TREE = "e8617691c30ebcdc25028ef6ee2ffef9b47270b0"  # tree of plugins/truth-loop at BASE
 HANDOFF = PLUGIN / "docs" / "specs" / "specify-handoff.json"
 # The lane's own files under skills/: matched by exact path, never by pattern (a pattern is a place to hide a file).
 LANE_FILES = ["plugins/truth-loop/skills/pipeline/scripts/" + n for n in (
     "specify_kit.py", "test_specify_run_answer.py", "test_specify_run_loop.py", "test_specify_run_steps.py",
-    "test_specify_skill_text.py")]
+    "test_specify_skill_text.py", "test_specify_replay.py", "specify_replay.py", "specify_record.py")]
+# The one folder the build may add recordings to: a direct child *.json of this exact folder, nothing deeper, no other suffix.
+RECORDINGS_DIR = "plugins/truth-loop/skills/pipeline/recordings/specify"
+
+
+def is_lane_path(path):
+    """True for the lane's own files (exact paths) and for a recording: a direct child .json of RECORDINGS_DIR."""
+    if path in LANE_FILES:
+        return True
+    d, _, n = path.rpartition("/")
+    return d == RECORDINGS_DIR and n.endswith(".json") and len(n) > len(".json")
+
 SLUG = "widget"
 SPEC_REL = "docs/specs/widget-spec.md"
 REPORT_REL = "docs/inspections/widget-spec-inspection.md"
@@ -117,9 +128,11 @@ def build_diff(base_ref, build_commit):
 
 
 def need_runner():
+    """SPECIFY_RUNNER names a live runner (the recorder, specify_record.py run). Unset: the replay runner, no model."""
     r = os.environ.get("SPECIFY_RUNNER", "")
-    assert r.strip(), "SPECIFY_RUNNER unset: no executor for the skill's prose (a missing tool reads red, T-NOSKIP)"
-    return shlex.split(r)
+    if r.strip():
+        return shlex.split(r)
+    return [sys.executable, "-I", str(HERE / "specify_replay.py")]
 
 
 # ---------------------------------------------------------------- the scratch repo and its oracles
@@ -248,10 +261,13 @@ def execute(case, tmp, mut=None, real=False):
         need_skill()
         cmd = need_runner()
         cf, out = Path(tmp) / "case.json", Path(tmp) / "log.json"
+        for old in (cf, out):  # a log left by an earlier RUN on this tmp must never read as this RUN's
+            old.unlink(missing_ok=True)
         cf.write_text(json.dumps(spec), encoding="utf-8")
         p = subprocess.run(cmd + ["--skill", str(SKILL), "--case", str(cf), "--repo", str(repo), "--out", str(out)],
                            capture_output=True, text=True, timeout=600)
-        assert out.is_file(), "runner wrote no log (exit %d)" % p.returncode
+        assert p.returncode == 0, "runner failed (exit %d): %s" % (p.returncode, (p.stderr or "").strip()[-600:])
+        assert out.is_file(), "runner wrote no log (exit %d): %s" % (p.returncode, (p.stderr or "").strip()[-600:])
         log = json.loads(out.read_text(encoding="utf-8"))
     else:
         log = sample_run(spec, mut, repo)

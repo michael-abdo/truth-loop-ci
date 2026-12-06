@@ -54,7 +54,7 @@ def real_hashes():
 
 def j01(diff, hashes, skill_text):
     f = []
-    keep = [ln for ln in diff if ln.split("\t", 1)[-1] not in K.LANE_FILES]  # the lane's own five files, exact paths
+    keep = [ln for ln in diff if not K.is_lane_path(ln.split("\t", 1)[-1])]  # the lane's own files by exact path, and recordings: direct child .json of one folder
     if keep != GOOD_DIFF:
         f.append("01a: name-status list %r != %r" % (keep, GOOD_DIFF))
     want = pins()

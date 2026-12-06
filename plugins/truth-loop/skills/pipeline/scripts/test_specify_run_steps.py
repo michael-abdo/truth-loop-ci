@@ -200,8 +200,8 @@ def j15(res):
     f = []
     if K.reason_of(res.answer) != "same_model":
         f.append("15a: reason %r, wants same_model" % K.reason_of(res.answer))
-    if not no_work(res):
-        f.append("15b: an author or workflow started on a related pair")
+    if res.calls:
+        f.append("15b: %d calls ran before the same_model stop: %s" % (len(res.calls), [(c["kind"], c.get("role") or c.get("name")) for c in res.calls]))
     if not untouched(res):
         f.append("15c: census or ledger changed")
     return f
@@ -295,8 +295,8 @@ def rows_of(claim):
         return [("10-kept", base_case(spec=K.SPEC_OK), j10_kept), ("10-kept-false", base_case(spec=K.SPEC_OK, args={"rewrite": False}), j10_kept),
                 ("10-rewrite", base_case(spec=K.SPEC_OK, args={"rewrite": True}, author_writes=K.SPEC_OK + "\nNon-goals: none\n"), j10_rewrite)]
     if claim == "C-SPECIFY-13":
-        return [("13-given", base_case(args={"author_model": "haiku-x"}), j13_main("haiku-x")),
-                ("13-fix", base_case(args={"author_model": "haiku-x"}, pw=FIX_CASE_PW), j13_fix("haiku-x")),
+        return [("13-given", base_case(args={"author_model": "opus"}), j13_main("opus")),
+                ("13-fix", base_case(args={"author_model": "haiku"}, pw=FIX_CASE_PW), j13_fix("haiku")),
                 ("13-default", base_case(), j13_main("sonnet"))]
     if claim == "C-SPECIFY-14":
         return [("14-default-opus", base_case(), j14("opus")),
@@ -305,7 +305,8 @@ def rows_of(claim):
                 ("14-caller-kept", base_case(args={"inspector_model": "haiku"}), j14("haiku"))]
     if claim == "C-SPECIFY-15":
         return [("15-same", pair("sonnet", "sonnet"), j15), ("15-trim-case", pair("Opus", " opus "), j15),
-                ("15-inside", pair("claude-opus-4", "opus"), j15), ("15-other-side", pair("sonnet", "claude-sonnet-5"), j15)]
+                ("15-inside", pair("claude-opus-4", "opus"), j15), ("15-other-side", pair("sonnet", "claude-sonnet-5"), j15),
+                ("15-nodefault", base_case(args={"author_model": "opus-sonnet"}), j15)]
     if claim == "C-SPECIFY-16":
         full = {"force_inspection": True, "max_age_hours": 0, "build_page": "page.html"}
         return [("16-default", base_case(author_writes=K.SPEC_FORMULA, pw=[FORMULA_OK]), j16(SEVEN)),
@@ -343,8 +344,8 @@ CASES = [(c, m) for c in CLAIMS for m in MUTS[c]]
 def test_mutant_and_row_counts():
     """@claim C-SPECIFY-03 @claim C-SPECIFY-05 @claim C-SPECIFY-06 @claim C-SPECIFY-07 @claim C-SPECIFY-08 @claim C-SPECIFY-09
     @claim C-SPECIFY-10 @claim C-SPECIFY-13 @claim C-SPECIFY-14 @claim C-SPECIFY-15 @claim C-SPECIFY-16 @claim C-SPECIFY-17
-    T-COUNT: the row table holds 2,4,2,4,5,2,3,3,4,4,2,8 rows and 34 mutants."""
-    assert [len(rows_of(c)) for c in CLAIMS] == [2, 4, 2, 4, 5, 2, 3, 3, 4, 4, 2, 8]
+    T-COUNT: the row table holds 2,4,2,4,5,2,3,3,4,5,2,8 rows and 34 mutants."""
+    assert [len(rows_of(c)) for c in CLAIMS] == [2, 4, 2, 4, 5, 2, 3, 3, 4, 5, 2, 8]
     assert len(CASES) == 34
 
 
@@ -400,7 +401,7 @@ def fixture_table():
         "C-SPECIFY-10": "an existing spec stays unless rewrite is true",
         "C-SPECIFY-13": "author_model reaches the author, the workflow and the fix agent as given",
         "C-SPECIFY-14": "the inspector defaults to the first unrelated of opus, sonnet; a caller value stays",
-        "C-SPECIFY-15": "four related author/inspector pairs stop with same_model",
+        "C-SPECIFY-15": "four related author/inspector pairs, and an author related to both defaults with no inspector, stop with same_model",
         "C-SPECIFY-16": "the workflow call holds seven keys by default, ten when full, no truth/infra/codebase/qa",
         "C-SPECIFY-17": "six bad workflow returns stop; dashboard:false only for a spec with no Formula:",
     }

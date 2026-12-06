@@ -698,7 +698,7 @@ def run(root, slug):
     w = World(root, slug)
     if not w.known():
         raise Refuse("unknown slug: nothing of it in the repo")
-    ensure_gitignore(root)  # C-VTRACE-11: every run for a known slug, fault or no append included
+    ensure_gitignore(root)  # every run for a known slug, fault or no append included
     qa = QA(w)
     packets = Packets(w)
     notes = []

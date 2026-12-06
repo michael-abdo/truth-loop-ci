@@ -1,0 +1,190 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | docs/design/widget-design-handoff.json |\n| step 1 | skipped (spec present) | docs/specs/widget-spec.md |\n| spec | pass | docs/specs/widget-spec.md |\n| spec-inspection | pass | docs/inspections/widget-spec-inspection.md |\n| dashboard-match | not run (no formula) | docs/specs/widget-spec.md |\n\nNext: truth-telling on docs/specs/widget-spec.md (report docs/inspections/widget-spec-inspection.md); it starts only on the owner's word.",
+ "before_sha256": "5cd64a31742a8033fd2578bf396554b7a7fbb0324240057be5e0b470092f7555",
+ "calls": [
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "@SCRIPTS/design_check.py",
+    "--repo",
+    "@REPO",
+    "--slug",
+    "widget",
+    "--handoff",
+    "--check"
+   ],
+   "kind": "script",
+   "name": "design_check.py"
+  },
+  {
+   "kind": "read",
+   "path": "docs/design/widget-design-handoff.json"
+  },
+  {
+   "kind": "read",
+   "path": "docs/design/widget-design.md"
+  },
+  {
+   "argv": [
+    "test -e docs/specs/widget-spec.md && echo exists || echo absent"
+   ],
+   "kind": "script",
+   "name": "test"
+  },
+  {
+   "kind": "read",
+   "path": "docs/specs/widget-spec.md"
+  },
+  {
+   "args": {
+    "author_model": "sonnet",
+    "dashboard": false,
+    "design": [
+     "docs/design/widget-design.md"
+    ],
+    "inspector_model": "opus",
+    "repo": "@REPO",
+    "scripts_dir": "@SCRIPTS",
+    "slug": "widget",
+    "spec": "docs/specs/widget-spec.md"
+   },
+   "kind": "workflow",
+   "name": "pipeline.workflow.js"
+  },
+  {
+   "brief": "inspect the spec",
+   "kind": "agent",
+   "model": "opus",
+   "reads": [
+    "docs/specs/widget-spec.md",
+    "docs/design/widget-design.md"
+   ],
+   "role": "inspector",
+   "via": "stub workflow",
+   "writes": [
+    "docs/inspections/widget-spec-inspection.md"
+   ]
+  },
+  {
+   "args": {
+    "author_model": "sonnet",
+    "dashboard": false,
+    "design": [
+     "docs/design/widget-design.md"
+    ],
+    "inspector_model": "opus",
+    "repo": "@REPO",
+    "scripts_dir": "@SCRIPTS",
+    "slug": "widget",
+    "spec": "docs/specs/widget-spec.md"
+   },
+   "kind": "workflow",
+   "name": "@SCRIPTS/pipeline.workflow.js"
+  },
+  {
+   "brief": "inspect the spec",
+   "kind": "agent",
+   "model": "opus",
+   "reads": [
+    "docs/specs/widget-spec.md",
+    "docs/design/widget-design.md"
+   ],
+   "role": "inspector",
+   "via": "stub workflow",
+   "writes": [
+    "docs/inspections/widget-spec-inspection.md"
+   ]
+  },
+  {
+   "brief": "Inspect the spec docs/specs/widget-spec.md against the design docs/design/widget-design.md in repo @REPO. Write only docs/inspections/widget-spec-inspection.md, with a `verdict: pass|fail` line, a `## Blocking` section (items as lines, or the single line `no findings`), and a `## Non-blocking` section (`- ` items, each with its R- id). Write no other file.",
+   "kind": "agent",
+   "model": "opus",
+   "reads": [],
+   "role": "inspector",
+   "writes": [
+    "docs/inspections/widget-spec-inspection.md"
+   ]
+  },
+  {
+   "kind": "read",
+   "path": "docs/inspections/widget-spec-inspection.md"
+  }
+ ],
+ "case": {
+  "args": {
+   "design": [
+    "docs/design/widget-design.md"
+   ],
+   "repo": "@REPO",
+   "slug": "widget"
+  },
+  "author_writes": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n",
+  "dc": {
+   "exit": 0,
+   "out": "{\"ok\": true, \"exit\": 0, \"manifest\": \"docs/design/widget-design-handoff.json\"}"
+  },
+  "dm": {
+   "exit": 1,
+   "out": "dashboard mismatch: formula drifted"
+  },
+  "fix_writes": [],
+  "ledger": null,
+  "ledger_mode": null,
+  "manifest": "ok",
+  "pw": [
+   {
+    "phases": [
+     {
+      "error": null,
+      "phase": "spec",
+      "row_id": 1,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "spec-inspection",
+      "row_id": 2,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "dashboard-match",
+      "row_id": 3,
+      "skipped": false,
+      "status": "not_run"
+     }
+    ],
+    "stopped_at": null
+   }
+  ],
+  "report_mode": null,
+  "reports": [
+   "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  ],
+  "sc": {
+   "exit": 1,
+   "out": "R-ACME-01: no Pass/fail line found"
+  },
+  "spec": null
+ },
+ "case_sha256": "3d43014eef7029c11839da6b7c090f14c0306583d09bdbd035616ee0fb7b3ac0",
+ "digest": "65e2d24bbd936ab3ea2766f304258c73d34a4d153522152067bc31e4cd38c294",
+ "effects": [],
+ "meta": {
+  "cost_usd": 0.13486540000000002,
+  "tokens": {
+   "cache_creation_input_tokens": 23954,
+   "cache_read_input_tokens": 155674,
+   "input_tokens": 16,
+   "output_tokens": 2345
+  },
+  "turns": 10,
+  "wall_s": 21.6
+ },
+ "model": "sonnet",
+ "skill_sha256": "dbb68adafb0b94a6ade38c86d6afa7510da29a22ab80152e2b2c7776633be0b3",
+ "version": 1
+}
