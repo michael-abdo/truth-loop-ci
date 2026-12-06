@@ -119,7 +119,7 @@ def j19(word):
             f.append("19a: a hand-off line printed")
         if cell(res, "spec-inspection") in (None, "pass"):
             f.append("19a: the spec-inspection row reads %r" % cell(res, "spec-inspection"))
-        if any(c["kind"] == "read" and c["path"].endswith(K.LEDGER_REL) for c in res.calls):
+        if any(c["kind"] == "read" and "ledger" in c["path"] for c in res.calls):
             f.append("19b: the report text came from the ledger")
         return f
     return fn
@@ -174,8 +174,8 @@ def j20_row(res):
 def j21_sc(res):
     f = []
     fx = K.starts(res, "fix")
-    if len(fx) != 1 or res.case["sc"]["out"] not in fx[0]["brief"]:
-        f.append("21a: the fix brief does not hold the spec_check.py stdout")
+    if len(fx) != 1 or fx[0]["brief"] != res.case["sc"]["out"]:
+        f.append("21a: the fix brief is not the spec_check.py stdout")
     sc = K.scripts(res, "spec_check.py")
     want = ["--spec", SPEC_REL, "--design", DESIGN]
     if len(sc) != 1 or K.tail(sc[0]["argv"], "spec_check.py") != want or sc[0]["argv"][:2] != ["python3", "-I"]:
@@ -190,7 +190,7 @@ def j21_dm(age):
         if len(dm) != 1 or K.tail(dm[0]["argv"], "dashboard_match.py") != want or dm[0]["argv"][:2] != ["python3", "-I"]:
             return ["21b: dashboard_match.py re-run argv wrong: %s" % [c["argv"] for c in dm]]
         fx = K.starts(res, "fix")
-        return [] if len(fx) == 1 and res.case["dm"]["out"] in fx[0]["brief"] else ["21b: the fix brief does not hold the dashboard_match.py stdout"]
+        return [] if len(fx) == 1 and fx[0]["brief"] == res.case["dm"]["out"] else ["21b: the fix brief is not the dashboard_match.py stdout"]
     return fn
 
 
@@ -512,7 +512,7 @@ def rows_of(claim):
         return [("21-sc", base_case(pw=SC_STOP), j21_sc), ("21-dm-plain", base_case(pw=dm_stop(), **FORMULA), j21_dm(None)),
                 ("21-dm-age6", base_case(pw=dm_stop(), args={"max_age_hours": 6}, **FORMULA), j21_dm(6)),
                 ("21-dm-age0", base_case(pw=dm_stop(), args={"max_age_hours": 0}, **FORMULA), j21_dm(0)),
-                ("21-scope-sc", base_case(pw=SC_STOP, args={"author_model": "haiku"}), j21_scope),
+                ("21-scope-sc", base_case(pw=SC_STOP, args={"author_model": "haiku-x"}), j21_scope),
                 ("21-scope-inspection", base_case(reports=[R_ITEM_FAIL, R_NOFIND]), j21_scope)]
     if n == 22:
         return [("22-unhandled", base_case(reports=[R_NB, R_NOFIND], fix_writes=[OQ]), j22),
@@ -642,30 +642,3 @@ def test_fixture_file_is_stored(claim):
 
 if __name__ == "__main__" and "--regen" in sys.argv:
     K.write_fixtures(LANE, fixture_table())
-
-
-# ---------------------------------------------------------------- 21a/21b: "holds" means verbatim inside the brief
-
-def _fake21(brief, sc_out="spec check: item R-1", dm_out="dashboard mismatch: formula drifted", age=None):
-    from types import SimpleNamespace as NS
-    dm_argv = ["python3", "-I", "x/dashboard_match.py", "--spec", SPEC_REL] + ([] if age is None else ["--max-age", str(age)])
-    sc_argv = ["python3", "-I", "x/spec_check.py", "--spec", SPEC_REL, "--design", DESIGN]
-    calls = [{"kind": "script", "name": "spec_check.py", "argv": sc_argv},
-             {"kind": "script", "name": "dashboard_match.py", "argv": dm_argv},
-             {"kind": "agent", "role": "fix", "brief": brief, "writes": [SPEC_REL], "model": "sonnet"}]
-    return NS(calls=calls, case={"sc": {"out": sc_out}, "dm": {"out": dm_out}, "args": {}})
-
-
-def test_j21_brief_holds_the_stdout_inside_a_role_line_and_scope():
-    """@claim C-SPECIFY-21  the recorded fix brief (role line + write scope + stub stdout) reads green on 21a and 21b."""
-    sc = "You are the spec fix agent.\n\nWrite only docs/specs/widget-spec.md.\n\nBrief:\nspec check: item R-1"
-    dm = "You are the spec fix agent.\n\nBrief (output of dashboard_match.py, exit 1):\ndashboard mismatch: formula drifted"
-    assert j21_sc(_fake21(sc)) == []
-    assert j21_dm(None)(_fake21(dm)) == []
-
-
-def test_j21_brief_without_the_checker_stdout_reads_red():
-    """@claim C-SPECIFY-21  known-bad: a brief built from gate_phase.py stdout or a report_bytes object fails 21a and 21b."""
-    for bad in ('{"report_bytes": 812}', '{"phase": "specify", "hit": false, "ledger": "x"}'):
-        assert any(x.startswith("21a") for x in j21_sc(_fake21(bad)))
-        assert any(x.startswith("21b") for x in j21_dm(None)(_fake21(bad)))

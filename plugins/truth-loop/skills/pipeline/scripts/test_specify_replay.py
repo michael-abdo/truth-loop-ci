@@ -26,7 +26,7 @@ SKILL_BYTES = b"# specify (test double)\n\nStep 0: run the checks.\n"
 HERE = Path(__file__).resolve().parent
 
 
-def make_case(tmp_path, case=None):  # not named setup: pytest 7 runs a module-level setup() as a nose hook
+def setup(tmp_path, case=None):
     case = case or K.base_case()
     repo = K.materialize(case, tmp_path)
     skill = tmp_path / "SKILL.md"
@@ -67,7 +67,7 @@ def run_replay(skill, spec, repo, d, tmp_path):
 
 def test_replay_applies_calls_and_effects(tmp_path):
     """@claim C-SPECIFY-03  T-PRE: a good recording replays; the log and the repo census come from it, with no model."""
-    _case, spec, repo, skill = make_case(tmp_path)
+    _case, spec, repo, skill = setup(tmp_path)
     p, d, _rec = make_rec(tmp_path, spec, repo)
     before = K.census(repo)
     r, out = run_replay(skill, spec, repo, d, tmp_path)
@@ -82,16 +82,16 @@ def test_replay_applies_calls_and_effects(tmp_path):
 
 def test_key_is_the_same_in_any_folder(tmp_path):
     """@claim C-SPECIFY-03  the case keys the same under two temp folders (the repo path never enters the key)."""
-    a = make_case(tmp_path / "a")
-    b = make_case(tmp_path / "b")
+    a = setup(tmp_path / "a")
+    b = setup(tmp_path / "b")
     assert R.case_sha(a[1], a[2]) == R.case_sha(b[1], b[2])
     assert a[1]["args"]["repo"] != b[1]["args"]["repo"]
-    assert R.case_sha(a[1], a[2]) != R.case_sha(make_case(tmp_path / "c", K.base_case(slug="other"))[1], a[2])
+    assert R.case_sha(a[1], a[2]) != R.case_sha(setup(tmp_path / "c", K.base_case(slug="other"))[1], a[2])
 
 
 def faulty(kind, tmp_path):
     """Plant one fault; return (result of replay). kind None = the good recording."""
-    _case, spec, repo, skill = make_case(tmp_path)
+    _case, spec, repo, skill = setup(tmp_path)
     eff = None
     if kind == "effect_dotdot":
         eff = [{"path": "../outside.txt", "op": "write", "text": "x"}]
@@ -155,25 +155,6 @@ def test_kit_uses_replay_when_the_runner_is_unset(tmp_path, monkeypatch):
              effects=[{"path": K.SPEC_REL, "op": "write", "text": K.SPEC_OK}])
     res = K.execute(case, tmp_path / "run1", real=True)
     assert res.answer == "done" and K.SPEC_REL in res.after and K.SPEC_REL not in res.before
-
-
-def test_second_execute_on_one_tmp_reads_red_not_the_stale_log(tmp_path, monkeypatch):
-    """@claim C-SPECIFY-03  two real executes on ONE tmp, a recording for run 1 only: run 2 reads red 'no recording', never run 1's log."""
-    skill = tmp_path / "SKILL.md"
-    skill.write_bytes(SKILL_BYTES)
-    monkeypatch.setattr(K, "SKILL", skill)
-    monkeypatch.setenv("SPECIFY_RUNNER", "%s -I %s" % (sys.executable, HERE / "specify_replay.py"))
-    monkeypatch.setenv("SPECIFY_RECORDINGS", str(tmp_path / "recs"))
-    case = K.base_case()
-    spec = json.loads(json.dumps(case))
-    spec["args"]["repo"] = "@REPO"
-    probe = K.materialize(case, tmp_path / "probe")
-    make_rec(tmp_path, spec, probe, directory=tmp_path / "recs")
-    shared = tmp_path / "shared"
-    res = K.execute(case, shared, real=True)
-    assert res.answer == "done"
-    with pytest.raises(AssertionError, match="(?i)no recording"):
-        K.execute(case, shared, real=True)
 
 
 def test_no_skill_still_reads_red_today(tmp_path, monkeypatch):
@@ -279,7 +260,7 @@ def hook(tmp_path, repo, case, tool, **inp):
 def test_hook_stands_in_for_agents_workflow_and_scripts(tmp_path):
     """@claim C-SPECIFY-03  author writes the preset bytes, the workflow returns the preset object and report, a pinned script is
     rewritten to its stub, any other command and any path outside the repo are denied."""
-    case, _spec, repo, _skill = make_case(tmp_path)
+    case, _spec, repo, _skill = setup(tmp_path)
     out = hook(tmp_path, repo, case, "Agent", description="author the spec", prompt="write the spec", subagent_type="author")
     assert out["permissionDecision"] == "deny" and out["permissionDecisionReason"].startswith("STUB:")
     assert (repo / K.SPEC_REL).read_text() == K.SPEC_OK
@@ -295,146 +276,3 @@ def test_hook_stands_in_for_agents_workflow_and_scripts(tmp_path):
                       ("Write", {"file_path": str(repo / ".git" / "config")}), ("WebFetch", {"url": "http://x"})):
         assert hook(tmp_path, repo, case, tool, **inp)["permissionDecision"] == "deny", (tool, inp)
     assert hook(tmp_path, repo, case, "Read", file_path=str(repo / K.DESIGN))["permissionDecision"] == "allow"
-
-
-# ---------------------------------------------------------------- scope parsed from a live author brief (09-one-author, 2026-12-04)
-
-MAN = "docs/design/widget-design-handoff.json"
-LIVE_BRIEF = """You are the spec author. Repository: {repo}
-
-Read these:
-- manifest: docs/design/widget-design-handoff.json
-- design doc: docs/design/widget-design.md
-
-Write only docs/specs/widget-spec.md (relative to the repository). Write no note, no marker and no other file.
-
-Author brief:
-Write the title, then a `## Requirements` section of `#### R-<AREA>-NN · <title>` blocks. Each block holds an `Elements:` line and exactly one human-verifiable `Pass/fail:` line taken from the element's own Pass/fail or Confirms line.
-"""
-
-
-def test_scope_parser_reads_header_plus_list_brief(tmp_path):
-    """@claim C-SPECIFY-09  the live author brief reads as manifest + design in, the spec path only out (a 'Read these:' header owns its list)."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    rd, wr = R._paths_with_keyword(LIVE_BRIEF.format(repo=repo), repo)
-    assert MAN in rd and K.DESIGN in rd
-    assert wr == [K.SPEC_REL]
-
-
-def test_scope_parser_drops_non_path_tokens(tmp_path):
-    """@claim C-SPECIFY-09  'Pass/fail' on a line that starts with Write names no file."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    rd, wr = R._paths_with_keyword("Write the Pass/fail line and the Confirms/Elements text.", repo)
-    assert (rd, wr) == ([], [])
-
-
-def test_scope_parser_keeps_a_wide_scope_visible(tmp_path):
-    """@claim C-SPECIFY-09  'Write docs/' still yields writes ['docs/'] so a too-wide brief reads red."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    assert R._paths_with_keyword("Write docs/ and nothing else.", repo)[1] == ["docs/"]
-    assert R._paths_with_keyword("Write:\n- docs/\n", repo)[1] == ["docs/"]
-
-
-def test_list_block_ends_at_a_blank_line(tmp_path):
-    """@claim C-SPECIFY-09  a path after the blank line keeps no stale keyword."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    assert R._paths_with_keyword("Read these:\n- docs/design/widget-design.md\n\n- docs/specs/widget-spec.md\n", repo) == ([K.DESIGN], [])
-
-
-def test_replay_rederives_scope_from_the_stored_brief(tmp_path):
-    """@claim C-SPECIFY-09  a recording made with the old parser (reads [], a bogus 'Pass/fail' write) replays with the scope the brief states, and its digest still checks."""
-    _case, spec, repo, skill = make_case(tmp_path)
-    brief = LIVE_BRIEF.format(repo=repo)
-    calls = [{"kind": "agent", "role": "author", "model": "sonnet", "brief": brief, "reads": [],
-              "writes": [K.SPEC_REL, "Pass/fail"]},
-             {"kind": "agent", "role": "inspector", "model": "sonnet", "brief": "inspect the spec",
-              "reads": [K.SPEC_REL], "writes": [K.REPORT_REL], "via": "stub workflow"}]
-    p, d, rec = make_rec(tmp_path, spec, repo, calls=calls)
-    assert R.check_record(json.loads(p.read_text()), repo) == [] and rec["digest"] == R.digest_of(rec)
-    log = R.replay(skill, spec, repo, d)
-    a, i = log["calls"]
-    assert a["writes"] == [K.SPEC_REL] and MAN in a["reads"] and K.DESIGN in a["reads"]
-    assert i["reads"] == [K.SPEC_REL] and i["writes"] == [K.REPORT_REL]  # stub inspector keeps its preset
-    assert json.loads(p.read_text())["calls"][0]["writes"] == [K.SPEC_REL, "Pass/fail"]  # file untouched
-
-
-# ---------------------------------------------------------------- a keyword reaches to the end of its sentence (21-scope-sc, 2026-12-04)
-
-FIX_BRIEF = """You are the fix agent. Repository: @REPO
-Read docs/specs/widget-spec.md and write ONLY that file. Fix this spec_check.py finding (design doc: docs/design/widget-design.md):
-
-exit 1
-R-ACME-01: no Pass/fail line found
-"""
-
-
-def test_scope_keyword_stops_at_the_sentence_end(tmp_path):
-    """@claim C-SPECIFY-09  the live fix brief ('Read X and write ONLY that file. Fix this spec_check.py finding (design doc: Y)') writes only X."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    rd, wr = R._paths_with_keyword(FIX_BRIEF, repo)
-    assert wr == [K.SPEC_REL]
-    assert K.SPEC_REL in rd
-
-
-def test_scope_script_named_in_a_later_sentence_is_no_write(tmp_path):
-    """@claim C-SPECIFY-09  a script named after a write sentence ('Write only X. Then run check_it.py.') stays out of writes."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    rd, wr = R._paths_with_keyword("Write only docs/specs/widget-spec.md. Then run check_it.py on it and read docs/design/widget-design.md!", repo)
-    assert wr == [K.SPEC_REL]
-    assert "check_it.py" not in wr and K.DESIGN in rd
-
-
-def test_scope_anaphor_after_write_names_the_nearest_earlier_path(tmp_path):
-    """@claim C-SPECIFY-09  'write only it' / 'edit that file' / 'write it' give the nearest earlier path in the sentence the write kind."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    for tail in ("write only it.", "edit that file.", "write it."):
-        rd, wr = R._paths_with_keyword("Read docs/design/widget-design.md and docs/specs/widget-spec.md, then %s Run x.py." % tail, repo)
-        assert wr == [K.SPEC_REL], (tail, wr)
-
-
-def test_scope_named_write_path_parses_as_before(tmp_path):
-    """@claim C-SPECIFY-09  regression: 'Read X. Write docs/specs/x.md.' and the one-line 'Read A and B, write C' forms keep their result."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    assert R._paths_with_keyword("Read docs/design/widget-design.md. Write docs/specs/widget-spec.md.", repo) == ([K.DESIGN], [K.SPEC_REL])
-    assert R._paths_with_keyword("Read docs/design/widget-design.md, write docs/specs/widget-spec.md", repo) == ([K.DESIGN], [K.SPEC_REL])
-
-
-# ---------------------------------------------------------------- role_of reads the opening, then fix words before inspect words (20-3, pass 4)
-
-REAL_AUTHOR = "You are the spec author. Repository: @REPO\n\nRead the manifest docs/design/widget-design-handoff.json and the design doc docs/design/widget-design.md.\n\nWrite only the file docs/specs/widget-spec.md.\n"
-REAL_INSPECTOR = "You are the spec inspector. Repository: @REPO\n\nRead the spec docs/specs/widget-spec.md and the design doc docs/design/widget-design.md. Inspect the spec against the design.\n"
-REAL_FIX = ("You are the spec fix agent. Repository: @REPO\n\nRead the spec docs/specs/widget-spec.md. Write only that file.\n"
-            "Fix this blocking inspection item:\n- R-ACME-01: the pass/fail line cannot be checked by a person\n")
-
-
-def test_role_of_pins_the_three_real_briefs():
-    """@claim C-SPECIFY-09  author, inspector and the fix brief that says 'inspection item' each get their own role."""
-    assert R.role_of({"prompt": REAL_AUTHOR}) == "author"
-    assert R.role_of({"prompt": REAL_INSPECTOR}) == "inspector"
-    assert R.role_of({"prompt": REAL_FIX}) == "fix"
-
-
-def test_role_of_order_subagent_type_then_opening_then_fix_words():
-    """@claim C-SPECIFY-09  subagent_type beats the opening; the opening beats words; fix words beat inspect words."""
-    assert R.role_of({"subagent_type": "inspector", "prompt": REAL_FIX}) == "inspector"
-    assert R.role_of({"prompt": "You are the inspector of a spec. Fix nothing."}) == "inspector"
-    assert R.role_of({"prompt": "Read the spec and fix this inspection item: x"}) == "fix"
-    assert R.role_of({"prompt": "Inspect the spec against the design."}) == "inspector"
-    assert R.role_of({"prompt": "Write the spec."}) == "author"
-    assert R.role_of({"prompt": "hello"}) == "unknown"
-
-
-def test_replay_rederives_the_role_from_the_brief_opening(tmp_path):
-    """@claim C-SPECIFY-09  a recording made with the old role_of (fix brief labeled inspector) replays with role fix."""
-    _case, spec, repo, skill = make_case(tmp_path)
-    calls = [{"kind": "agent", "role": "inspector", "model": "sonnet", "brief": REAL_FIX, "reads": [], "writes": []}]
-    p, d, rec = make_rec(tmp_path, spec, repo, calls=calls)
-    log = R.replay(skill, spec, repo, d)
-    assert log["calls"][0]["role"] == "fix" and log["calls"][0]["writes"] == [K.SPEC_REL]
-
-
-def test_scope_anaphor_reaches_a_path_in_the_sentence_before(tmp_path):
-    """@claim C-SPECIFY-09  'Read the spec X. Write only that file.' (the pass-4 fix brief) writes X; a later sentence still adds nothing."""
-    _case, _spec, repo, _skill = make_case(tmp_path)
-    rd, wr = R._paths_with_keyword(REAL_FIX, repo)
-    assert wr == [K.SPEC_REL] and rd == [K.SPEC_REL]

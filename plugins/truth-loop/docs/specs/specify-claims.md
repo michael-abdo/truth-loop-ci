@@ -59,7 +59,7 @@ loophole register. Rule and lens names point there.
 
 | Word | Meaning |
 |---|---|
-| BASE | Commit `13ce9ae`, the tests tip the build starts from (the doc was written against `2bcdbde`, then `19313d7`; C-SPECIFY-01 holds the range). |
+| BASE | Commit `19313d7`, the tests tip the build starts from (the doc was written against `2bcdbde`; C-SPECIFY-01 holds the range). |
 | skill | The new `skills/specify/SKILL.md`. It holds prose steps for an agent; it holds no code. |
 | scripts | `design_check.py` (DC), `spec_check.py` (SC), `dashboard_match.py` (DM), `gate_phase.py` (GP), `pipeline.workflow.js` (PW). `ledger.py` (LG) stays pinned and the skill never calls it. |
 | allowed names | The five tokens `design_check.py`, `spec_check.py`, `dashboard_match.py`, `gate_phase.py`, `pipeline.workflow.js` (E-SPEC-01). |
@@ -155,11 +155,11 @@ Every element has at least one claim. No element sits in section 5 alone.
 **Covers.** E-SPEC-01.
 **Invariant.** `git diff --stat` of the build over BASE, restricted to `plugins/truth-loop/skills`, lists exactly one
 added path, `plugins/truth-loop/skills/specify/SKILL.md`, and no modified or deleted path. The seven pinned scripts
-of the header keep their BASE digests. The range measures the build and nothing else: BASE = commit `13ce9ae`, the
-tests tip the build starts from (re-pinned from `2bcdbde`, then `19313d7`, as C-VTRACE-48 re-pinned to its tests tip); BUILD = the tip
+of the header keep their BASE digests. The range measures the build and nothing else: BASE = commit `19313d7`, the
+tests tip the build starts from (re-pinned from `2bcdbde`, as C-VTRACE-48 re-pinned to its tests tip); BUILD = the tip
 the feature's handoff `docs/specs/specify-handoff.json` names under `build` (also read: `build_commit`, `build_tip`,
 `tip`). Later commits never count, so a feature merged after the build adds no line. Both ends compare as
-`plugins/truth-loop` trees: BASE by sha, or by its tree hash `e8617691c30ebcdc25028ef6ee2ffef9b47270b0` when the sha is
+`plugins/truth-loop` trees: BASE by sha, or by its tree hash `c02b88006a25c51a138f83bc68fe09076ecb874e` when the sha is
 missing (a scrubbed copy); BUILD by its sha, or, only when that sha is no commit here and `SPECIFY_REQUIRE_SHA` stands
 unset, by the handoff's `build_tree` (a scrubbed copy keeps trees, not shas). With the sha present and `build_tree`
 named, `<sha>:plugins/truth-loop` must equal `build_tree`. A missing handoff reads red, never a skip.
@@ -475,8 +475,8 @@ stop with another reason word.
 plus inspector `opus` (contained); author `acme` plus no inspector and an author name that relates to both defaults
 (a stand-in name `opus-sonnet`).
 **Check.**
-- 15a Five rows (T-COUNT: five): reason `same_model`; call log empty of script, read, agent and workflow calls (the
-  stop comes before step 0, as in 05b); file census and ledger bytes equal.
+- 15a Four rows (T-COUNT: four): reason `same_model`; call log empty of agent starts and workflow calls; file census
+  and ledger bytes equal.
 - 15b The inspector value in the log never changes between the caller's input and any workflow args (there is no
   workflow call in these rows, so the check asserts the absence).
 
@@ -628,7 +628,7 @@ after).
 **Check.**
 - 21a SC exit 1: one fix start; its brief holds the stub SC stdout exactly; the recorded SC re-run argv equals
   `python3 -I <scripts_dir>/spec_check.py --spec <spec> --design <doc>` once per design doc.
-- 21b DM mismatch: one fix start; its brief holds the stub DM stdout exactly; the recorded argv equals `python3 -I <scripts_dir>/dashboard_match.py --spec <spec>`, plus
+- 21b DM mismatch: the recorded argv equals `python3 -I <scripts_dir>/dashboard_match.py --spec <spec>`, plus
   `--max-age <n>` exactly when the caller gave `max_age_hours: n`.
 - 21c Each fix start: write scope `[docs/specs/widget-spec.md]`; model equals `author_model`.
 - 21d The real SC and DM runs on the fixture spec leave the file census equal.

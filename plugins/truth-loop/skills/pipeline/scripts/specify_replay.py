@@ -107,71 +107,23 @@ def digest_of(rec):
 
 # ---------------------------------------------------------------- the transcript parser (the log comes from here, never from the model)
 
-_KEY_RE = re.compile(r"\b(read|reads|write|writes|edit|create|may change)\b", re.I)
-_PATH_RE = re.compile(r"[`'\"\s(]((?:[\w.-]+/)+(?:[\w.-]+/?)?|[\w-]+\.[A-Za-z]+/?)")
-_EXTS = (".md", ".json", ".js", ".py", ".jsonl", ".yaml", ".yml", ".txt", ".toml")
-_LIST_RE = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+")
-_SENT_RE = re.compile(r"[.!?]\s+")
-_ANAPHOR_RE = re.compile(r"\b(write|writes|edit|create|may change)\s+(?:only\s+)?(?:that file|this file|that|it)\b", re.I)
-
-
-def _kind_of(word):
-    return "w" if word.lower() in ("write", "writes", "edit", "create", "may change") else "r"
-
-
-def _looks_like_path(tok, repo):
-    """A repo path: its first segment exists in the scratch repo, or it ends in a known file extension."""
-    t = tok.strip("`'\"")
-    if not t or t.startswith("/"):
-        return False
-    first = t.split("/", 1)[0]
-    if "/" in t and (Path(repo) / first).exists():
-        return True
-    return t.endswith(_EXTS) and not t.endswith("/")
-
-
 def _paths_with_keyword(text, repo):
-    """reads / writes scope from an agent brief. A path takes the nearest read/write keyword before it in its sentence
-    (a sentence ends at '. ', '? ', '! ' or the line end); an anaphor after a write keyword ('write ONLY that file')
-    gives the nearest path before it (its sentence first, else its line) the write kind;
-    a keyword line that ends in ':' and holds no path opens a block, and the list lines under it inherit its kind
-    until a blank or non-list line. Tokens that do not look like repo paths (Pass/fail) drop out."""
+    """reads / writes scope from an agent brief: each repo-relative path takes the nearest keyword before it."""
     reads, writes = [], []
     text = text.replace(str(repo), "").replace("@REPO/", "")
-    block = None
     for ln in text.splitlines():
-        if not ln.strip():
-            block = None
+        marks = [(m.start(), "w" if m.group(1).lower() in ("write", "writes", "edit", "create", "may change") else "r")
+                 for m in re.finditer(r"\b(read|reads|write|writes|edit|create|may change)\b", ln, re.I)]
+        if not marks:
             continue
-        is_list = bool(_LIST_RE.match(ln))
-        if block is not None and not is_list:
-            block = None
-        marks = [(m.start(), _kind_of(m.group(1))) for m in _KEY_RE.finditer(ln)]
-        cands = [(m.start(1), m.group(1).rstrip(".,;:)")) for m in _PATH_RE.finditer(ln)]
-        paths = [(pos, p) for pos, p in cands if _looks_like_path(p, repo)]
-        if marks and not paths and ln.rstrip().endswith(":") and not is_list:
-            block = marks[-1][1]
-            continue
-        if not marks and block is None:
-            continue
-        starts = [0] + [m.end() for m in _SENT_RE.finditer(ln)]
-        sent = lambda x: max(b for b in starts if b <= x)
-        anaph = []
-        for m in _ANAPHOR_RE.finditer(ln):
-            prior = [pp for pos, pp in paths if pos < m.start() and sent(pos) == sent(m.start())]
-            prior = prior or [pp for pos, pp in paths if pos < m.start()]  # none in its sentence: the nearest on the line
-            if prior:
-                anaph.append(prior[-1])
-        for pos, p in paths:
-            kind = block if is_list else None
-            for mp, k in marks:
-                if mp < pos and sent(mp) == sent(pos):
+        for m in re.finditer(r"[`'\"\s(]((?:[\w.-]+/)+[\w.-]+/?|[\w-]+\.(?:md|json|js|py|jsonl))", ln):
+            kind = None
+            for pos, k in marks:
+                if pos < m.start(1):
                     kind = k
-            if p in anaph:
-                if p not in writes:
-                    writes.append(p)
             if kind is None:
                 continue
+            p = m.group(1).rstrip(".,;:)")
             lst = writes if kind == "w" else reads
             if p not in lst:
                 lst.append(p)
@@ -192,27 +144,12 @@ def parse_script_cmd(cmd):
     return None
 
 
-_OPEN_RE = re.compile(r"^\s*you are (?:the |a |an )?(?:spec )?(author|fix agent|fixer|inspector)\b", re.I)
-_OPEN_ROLE = {"author": "author", "fix agent": "fix", "fixer": "fix", "inspector": "inspector"}
-
-
-def opening_role(text):
-    """The role a brief names in its opening ('You are the spec fix agent.'), or None."""
-    m = _OPEN_RE.match(text or "")
-    return _OPEN_ROLE[m.group(1).lower()] if m else None
-
-
 def role_of(inp):
-    """subagent_type first, then the 'You are the spec <role>' opening, then fix words before inspect words
-    (a fix brief often says 'inspection item'), then author words."""
     st = (inp.get("subagent_type") or "").lower()
     if st in ("author", "fix", "inspector"):
         return st
-    r = opening_role(inp.get("prompt"))
-    if r:
-        return r
     low = ((inp.get("description") or "") + " " + (inp.get("prompt") or "")[:400]).lower()
-    for role, words in (("fix", ("fix", "revise", "repair", "correct the spec")), ("inspector", ("inspect",)),
+    for role, words in (("inspector", ("inspect",)), ("fix", ("fix", "revise", "repair", "correct the spec")),
                         ("author", ("author", "write the spec", "draft the spec", "write a spec"))):
         if any(w in low for w in words):
             return role
@@ -361,14 +298,7 @@ def replay(skill_path, case, repo, directory=None):
         else:
             t.parent.mkdir(parents=True, exist_ok=True)
             t.write_text(e["text"], encoding="utf-8")
-    calls = uncanon_obj(rec["calls"], repo)
-    for c in calls:  # scope comes from the stored brief, so a parser fix never needs a re-record
-        if c.get("kind") == "agent" and c.get("via") != "stub workflow" and isinstance(c.get("brief"), str):
-            c["reads"], c["writes"] = _paths_with_keyword(c["brief"], repo)
-            r = opening_role(c["brief"])  # a recording made with the old role_of keeps its brief; the opening names the role
-            if r:
-                c["role"] = r
-    return {"calls": calls, "answer": uncanon_obj(rec["answer"], repo)}
+    return {"calls": uncanon_obj(rec["calls"], repo), "answer": uncanon_obj(rec["answer"], repo)}
 
 
 def main(argv=None):

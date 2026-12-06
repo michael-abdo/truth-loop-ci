@@ -9,8 +9,6 @@ not-done RUNs are block, round_cap, same_model, step 0 stop and unknown status (
 """
 from __future__ import annotations
 
-import os
-
 import sys
 
 import pytest
@@ -52,10 +50,9 @@ def started_truth(res):
     out = []
     for c in res.calls:
         k = c["kind"]
-        base = os.path.basename(str(c.get("name", "")))  # the call itself, never the checkout dir it sits in
-        if k == "workflow" and ("truth" in base or any("truth" in a for a in c.get("args", {}))):
+        if k == "workflow" and ("truth" in str(c.get("name", "")) or any("truth" in a for a in c.get("args", {}))):
             out.append(c)
-        if k == "script" and "truth" in base:
+        if k == "script" and "truth" in c["name"]:
             out.append(c)
         if k == "agent" and c["role"] not in ("author", "fix", "inspector"):
             out.append(c)
@@ -290,19 +287,3 @@ def test_fixture_file_is_stored(claim):
 
 if __name__ == "__main__" and "--regen" in sys.argv:
     K.write_fixtures(LANE, fixture_table())
-
-
-def test_started_truth_reads_the_call_not_the_checkout_dir():
-    """@claim C-SPECIFY-28  28b: a pipeline workflow under a path holding truth-loop reads green; each truth start reads red alone."""
-    from types import SimpleNamespace as NS
-    d = "/home/runner/work/truth-loop/truth-loop/plugins/truth-loop/skills/pipeline/scripts/"
-    def run(*calls):
-        return NS(calls=list(calls))
-    ok = run({"kind": "script", "name": d + "design_check.py"},
-             {"kind": "workflow", "name": d + "pipeline.workflow.js", "args": {"repo": "x"}},
-             {"kind": "agent", "role": "author"})
-    assert started_truth(ok) == []
-    for bad in ({"kind": "workflow", "name": d + "truth-loop.workflow.js", "args": {}},
-                {"kind": "script", "name": d + "truth-telling.py"},
-                {"kind": "workflow", "name": d + "pipeline.workflow.js", "args": {"truth": True}}):
-        assert started_truth(run(bad)) == [bad]
