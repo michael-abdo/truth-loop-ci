@@ -1,0 +1,31 @@
+{
+  "cases": {
+    "16-default": {
+      "bad": [
+        "extra_truth",
+        "force_max_age",
+        "no_scripts_dir"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "16-full": {
+      "bad": [
+        "extra_truth",
+        "force_max_age",
+        "no_scripts_dir"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-16",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "extra_truth",
+    "force_max_age",
+    "no_scripts_dir"
+  ],
+  "why": "the workflow call holds seven keys by default, ten when full, no truth/infra/codebase/qa"
+}

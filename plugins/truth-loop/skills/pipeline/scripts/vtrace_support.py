@@ -25,8 +25,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 REPO_ROOT = os.path.abspath(os.path.join(PLUGIN, ".."))
 
-BASE_SHA = "fe4be42c28f8e443c02a36babc164ee004abb3d5"
-BASE_TREE = "733440948da9b8f41cdfc806c922895f36f577da"
+BASE_SHA = "17465bdfdbcae30fa36bc43efacf018bceaa1a38"
+BASE_TREE = "628a4f954eba007171997ff40a967caee3d4b736"
 BASE_FILE_SHA = {
     "skills/pipeline/scripts/codebase_gate.py": "fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163",
 }
@@ -101,20 +101,25 @@ def _git(*a):
     return sh(["git", "-C", REPO_ROOT] + list(a))
 
 
-def base_commit():
-    """The named SHA when present, else the commit whose plugins/truth-loop tree equals the pinned tree hash.
-    None when neither exists (the caller's assert reads RED; never a skip)."""
-    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
-    if c == 0:
-        return BASE_SHA
+def commit_with_tree(tree):
+    """Some commit whose plugins/truth-loop tree hash equals `tree`; None when no commit holds it (the caller's assert reads RED)."""
     c, out, _ = _git("rev-list", "--all")
     if c != 0:
         return None
     for h in out.split():
         c, t, _ = _git("rev-parse", h + ":plugins/truth-loop")
-        if c == 0 and t.strip() == BASE_TREE:
+        if c == 0 and t.strip() == tree:
             return h
     return None
+
+
+def base_commit():
+    """The named SHA when present, else the commit whose plugin tree hash is the pinned tree hash.
+    None when neither exists (the caller's assert reads RED; never a skip)."""
+    c, _, _ = _git("cat-file", "-e", BASE_SHA + "^{commit}")
+    if c == 0:
+        return BASE_SHA
+    return commit_with_tree(BASE_TREE)
 
 
 def base_text(rel):

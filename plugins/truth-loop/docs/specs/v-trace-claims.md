@@ -34,7 +34,7 @@ compares against "today" takes the base text from git (BASE below) and checks it
 |---|---|
 | `skills/pipeline/scripts/codebase_gate.py` | `fdd2ea467f1363c6a78b1f446461a949f206e294d2d5d7f86abd6a11d9765163` |
 
-BASE = commit `fe4be42c28f8e443c02a36babc164ee004abb3d5` (tip of the V branch when this doc was written).
+BASE = commit `17465bdfdbcae30fa36bc43efacf018bceaa1a38` (the loop-glue pin-resolver commit; the build branch merged it, so it counts as base, not as build).
 
 **Today (at BASE).**
 
@@ -1808,7 +1808,7 @@ issue rows carry a `parent` key pointing at another row: the output does not cha
 
 Covers: E-VTRACE-04, E-VTRACE-07, E-VTRACE-10
 
-**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). Over BASE..BUILD: (a) the
+**Predicate.** Let BUILD be the build's tip commit named in the feature's handoff (later commits never count). BUILD resolves by the handoff's commit sha. Only when that sha's object does not exist in the repo and the environment variable `VTRACE_REQUIRE_SHA` stands unset (empty counts as unset) may it resolve by the handoff's `build_tree` (the `plugins/truth-loop` tree hash); with the sha present and `build_tree` named, `<sha>:plugins/truth-loop` must equal `build_tree`; in tree mode the BASE..BUILD diffs limit themselves to `plugins/truth-loop`. Over BASE..BUILD: (a) the
 bytes of `ledger.py`, `gate_phase.py`, `spec_check.py`, `claims_check.py`, `qa_check.py` and `dashboard.py` equal the hashes pinned in this
 doc's header; the trail phase's edge-format file (when present) equals its BASE bytes; (b) every changed or added path sits in
 the allow list: `trace_view.py`, `trace_marks.py`, `codebase_gate.py`, the board tool, the page generator (when it sits in

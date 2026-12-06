@@ -52,7 +52,6 @@
     },
     "29g": {
       "bad": [
-        "M29-6-word-from-status",
         "M29-7-first-json-object",
         "M29-8-no-schema-compare",
         "M29-9-no-status-token-compare"

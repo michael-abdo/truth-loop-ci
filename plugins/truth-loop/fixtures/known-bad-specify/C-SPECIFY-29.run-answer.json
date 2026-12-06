@@ -1,0 +1,148 @@
+{
+  "cases": {
+    "29-block": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-build-page": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-findings": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-no-formula": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-pass": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-resume": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-stop-quoted": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "29-unknown": {
+      "bad": [
+        "order",
+        "two_tables",
+        "drop_row",
+        "prose_table",
+        "skipped_as_pass",
+        "nrun_word",
+        "unknown_as_pass",
+        "findings_dropped",
+        "no_stopped_at",
+        "no_quote"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-29",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-answer",
+  "mutants": [
+    "order",
+    "two_tables",
+    "drop_row",
+    "prose_table",
+    "skipped_as_pass",
+    "nrun_word",
+    "unknown_as_pass",
+    "findings_dropped",
+    "no_stopped_at",
+    "no_quote"
+  ],
+  "why": "one table, rows in stage order, stated cell words, findings with handling, a stop with stopped_at and quotes"
+}

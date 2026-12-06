@@ -1,0 +1,74 @@
+{
+  "cases": {
+    "21-dm-age0": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "21-dm-age6": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "21-dm-plain": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "21-sc": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "21-scope-inspection": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "21-scope-sc": {
+      "bad": [
+        "brief_from_gp",
+        "fix_wide",
+        "no_max_age",
+        "rerun_writes"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-21",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-loop",
+  "mutants": [
+    "brief_from_gp",
+    "fix_wide",
+    "no_max_age",
+    "rerun_writes"
+  ],
+  "why": "the fix agent gets named items; checker stdout comes from read-only re-runs with the stated argv"
+}

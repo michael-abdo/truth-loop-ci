@@ -1,0 +1,49 @@
+{
+  "cases": {
+    "05-design": {
+      "bad": [
+        "no_arg_check",
+        "arg_unnamed",
+        "write_then_stop"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "05-design-empty": {
+      "bad": [
+        "no_arg_check",
+        "arg_unnamed",
+        "write_then_stop"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "05-repo": {
+      "bad": [
+        "no_arg_check",
+        "arg_unnamed",
+        "write_then_stop"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "05-slug": {
+      "bad": [
+        "no_arg_check",
+        "arg_unnamed",
+        "write_then_stop"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-05",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "no_arg_check",
+    "arg_unnamed",
+    "write_then_stop"
+  ],
+  "why": "four bad arg sets stop with missing_arg:<name> before any call"
+}

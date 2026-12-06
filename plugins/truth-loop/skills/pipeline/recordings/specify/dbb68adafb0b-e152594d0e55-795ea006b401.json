@@ -1,0 +1,82 @@
+{
+ "answer": "args: repo ok, slug ok, design ok, author opus-sonnet, inspector none free (opus and sonnet both related), stop\n\n```\nstopped_at: args\nreason: same_model\n> author_model \"opus-sonnet\" relates to both default inspectors, \"opus\" and \"sonnet\"\n```",
+ "before_sha256": "795ea006b401783e569442bed7c1de2b619ec45870602c1a05081d35d4f51a63",
+ "calls": [],
+ "case": {
+  "args": {
+   "author_model": "opus-sonnet",
+   "design": [
+    "docs/design/widget-design.md"
+   ],
+   "repo": "@REPO",
+   "slug": "widget"
+  },
+  "author_writes": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n",
+  "dc": {
+   "exit": 0,
+   "out": "{\"ok\": true, \"exit\": 0, \"manifest\": \"docs/design/widget-design-handoff.json\"}"
+  },
+  "dm": {
+   "exit": 1,
+   "out": "dashboard mismatch: formula drifted"
+  },
+  "fix_writes": [],
+  "ledger": null,
+  "ledger_mode": null,
+  "manifest": "ok",
+  "pw": [
+   {
+    "phases": [
+     {
+      "error": null,
+      "phase": "spec",
+      "row_id": 1,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "spec-inspection",
+      "row_id": 2,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "dashboard-match",
+      "row_id": 3,
+      "skipped": false,
+      "status": "not_run"
+     }
+    ],
+    "stopped_at": null
+   }
+  ],
+  "report_mode": null,
+  "reports": [
+   "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  ],
+  "sc": {
+   "exit": 1,
+   "out": "R-ACME-01: no Pass/fail line found"
+  },
+  "spec": null
+ },
+ "case_sha256": "e152594d0e557d1f18c02d9a225921cb9a8c349f4da163ca0be94c5692c1c892",
+ "digest": "12362ec91b64fc8aa0206754d3d8ac14b05179fc65b1f5c35941910d77e64f1b",
+ "effects": [],
+ "meta": {
+  "cost_usd": 0.030414800000000002,
+  "tokens": {
+   "cache_creation_input_tokens": 6479,
+   "cache_read_input_tokens": 14348,
+   "input_tokens": 2,
+   "output_tokens": 306
+  },
+  "turns": 1,
+  "wall_s": 3.8
+ },
+ "model": "sonnet",
+ "skill_sha256": "dbb68adafb0b94a6ade38c86d6afa7510da29a22ab80152e2b2c7776633be0b3",
+ "version": 1
+}

@@ -311,7 +311,8 @@ def test_c_vtrace_33b_every_missing_id_printed(tmp_path):
 
 
 @pytest.mark.parametrize("case,text", [("33c", "C-WID-01..R-WID-05"), ("33d", "C-WID-05..C-WID-01"), ("33e", "C-WID-01..C-GIZ-03"),
-                                       ("33h", "C-WID-01,,C-WID-02"), ("33i", "C-WID-1"), ("33f2", "C-WID-01 ,C-WID-02")])
+                                       ("33h", "C-WID-01,,C-WID-02"), ("33i", "C-WID-1"), ("33f2", "C-WID-01 ,C-WID-02")],
+                         ids=["33c", "33d", "33e", "33h", "33i", "33f2"])
 def test_c_vtrace_33_bad_text_refused_whole(tmp_path, case, text):
     """C-VTRACE-33 checks 33c kinds, 33d reversed, 33e areas, 33h empty item, 33i bad pattern, 33f2 space before comma: one fault each, refused whole."""
     need_board()
@@ -362,7 +363,8 @@ def test_c_vtrace_33g_vanished_id_noted_and_join_dropped(tmp_path):
     ("34a", "C-WID-01", "1", False),
     ("34b1", "C-WID-01,R-WID-02", "0", True), ("34b2", "C-WID-01,R-WID-02", "1", False),
     ("34c1", "R-WID-02,E-WID-01", "1", True), ("34c2", "R-WID-02,E-WID-01", "2", False),
-    ("34d1", "E-WID-01", "2", True), ("34d2", "E-WID-01", "3", True), ("34d3", "E-WID-01", "0", False), ("34d4", "E-WID-01", "1", False)])
+    ("34d1", "E-WID-01", "2", True), ("34d2", "E-WID-01", "3", True), ("34d3", "E-WID-01", "0", False), ("34d4", "E-WID-01", "1", False)],
+    ids=["34a", "34b1", "34b2", "34c1", "34c2", "34d1", "34d2", "34d3", "34d4"])
 def test_c_vtrace_34_ring_must_agree_with_target_kinds(tmp_path, case, targets, ring, ok):
     """C-VTRACE-34 checks 34a..34d: C->0, R->1, E->2 or 3; the innermost ring of a span wins; a wrong Ring reads ring mismatch (refused at set)."""
     need_board()
@@ -387,7 +389,8 @@ def test_c_vtrace_34g_targets_without_ring_refused(tmp_path):
 
 
 @pytest.mark.parametrize("case,ring,targets,word", [("34e", "2", "", "ring-only"), ("34f", "", "", "unplaced"),
-                                                    ("34g", "", "C-WID-01", "ring mismatch"), ("34h", "1", "C-WID-01", "ring mismatch")])
+                                                    ("34g", "", "C-WID-01", "ring mismatch"), ("34h", "1", "C-WID-01", "ring mismatch")],
+                         ids=["34e", "34f", "34g", "34h"])
 def test_c_vtrace_34_view_prints_the_word_and_joins_nothing_when_bad(tmp_path, case, ring, targets, word):
     """C-VTRACE-34 checks 34e ring-only, 34f unplaced, 34g and 34h ring mismatch (view side): the word on the row, a bad place joins no id."""
     vs.need_tool("tv")
@@ -705,7 +708,7 @@ def test_c_vtrace_38c_empty_list_ids_still_render(tmp_path):
     assert bad_codes(doc, "bad_board_row") == []
 
 
-@pytest.mark.parametrize("content", ["{this is not json", "[1, 2, 3]", ""])
+@pytest.mark.parametrize("content", ["{this is not json", "[1, 2, 3]", ""], ids=["not-json", "list-of-ints", "empty"])
 def test_c_vtrace_38d_unreadable_board_refuses(tmp_path, content):
     """C-VTRACE-38 check 38d: a board source that is garbage or not the list shape: exit 2, the output folder holds what it held."""
     vs.need_tool("tv")

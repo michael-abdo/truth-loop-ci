@@ -1,0 +1,49 @@
+{
+  "cases": {
+    "19-missing": {
+      "bad": [
+        "missing_ok",
+        "ledger_report",
+        "no_count_note"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "19-no-heading": {
+      "bad": [
+        "missing_ok",
+        "ledger_report",
+        "no_count_note"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "19-text": {
+      "bad": [
+        "missing_ok",
+        "ledger_report",
+        "no_count_note"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "19-unreadable": {
+      "bad": [
+        "missing_ok",
+        "ledger_report",
+        "no_count_note"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-19",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-loop",
+  "mutants": [
+    "missing_ok",
+    "ledger_report",
+    "no_count_note"
+  ],
+  "why": "a missing, unreadable or heading-less report stops at spec-inspection and starts no fix"
+}

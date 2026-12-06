@@ -6,7 +6,7 @@
   C-TRAIL-13  a green `drive` writes one link row per edge, a second run writes none
   C-TRAIL-14  a red run writes no link row; no run rewrites the ledger
   C-TRAIL-15  a link row whose pin lacks `trail/1:` reads LINK_HAND_WRITTEN and stays red
-  C-TRAIL-31  the six pinned scripts keep every byte (holds at BASE; B_f as data)
+  C-TRAIL-31  the five pinned scripts keep every byte (holds at BASE; B_f as data)
 
 Every test names its claims in @claim tags. The file imports at BASE with no trail_gate.py. The row reader is this file's
 own: each line of .truth/ledger.jsonl through json.loads. A sample build of trail_gate.py (SAMPLE_TR_SRC, written here
@@ -1298,6 +1298,18 @@ def row_14(tr, tmp):
     names = sorted(os.listdir(Path(sc4.repo) / ".truth"))
     if any(n not in (".gitignore", "ledger.db", "ledger.jsonl") for n in names):
         probs.append(f"14f: the run left {names} in .truth/")
+    # 14g: a checker that dies (exit 3, no report) makes the trail row fail; the verb must write no link row even though the
+    # same derive, read in the driver's own process, would read green.  A python3 stand-in on PATH kills only `trail_gate.py derive`.
+    sc5 = fx_ok(tmp, "g")
+    shim = Path(tmp) / "shim-g"
+    shim.mkdir(parents=True, exist_ok=True)
+    (shim / "python3").write_text('#!/bin/sh\nif [ "$3" = "derive" ]; then exit 3; fi\nexec "%s" "$@"\n' % sys.executable)
+    (shim / "python3").chmod(0o755)
+    n0 = lines_n(sc5)
+    r = sc5.trail("drive", tr=tr, env={"PATH": f"{shim}:{os.environ.get('PATH', '')}"})
+    new = [json.loads(x) for x in new_lines(sc5, n0)]
+    if r.code != 1 or [(x["op"], x.get("status")) for x in new] != [("gate", "fail")] or link_rows(sc5.repo):
+        probs.append(f"14g: a dead checker: exit {r.code}, new lines {[x['op'] for x in new]}")
     return probs
 
 
@@ -1368,7 +1380,7 @@ E2_15 = {"E-ACME-01": "traced", "E-ACME-02": "traced"}
 
 # ---- C-TRAIL-31: the boundary (holds at BASE) ---------------------------------------------------------------------------------------
 def header_pins():
-    """The six script pins of the doc's header: [(path relative to the doc folder, digest)]."""
+    """The five script pins of the doc's header: [(path relative to the doc folder, digest)]."""
     out = []
     for line in (PLUGIN / DOC).read_text().splitlines()[:12]:
         m = re.match(r"> source: (\S+\.py) sha256:([0-9a-f]{64})$", line)
@@ -1379,8 +1391,8 @@ def header_pins():
 
 def judge_31a(pins, root):
     out = []
-    if len(pins) != 6 or any(not re.fullmatch(r"[0-9a-f]{64}", d) for _, d in pins):
-        out.append("T-PRE: six script pins of 64 hex digits")
+    if len(pins) != 5 or any(not re.fullmatch(r"[0-9a-f]{64}", d) for _, d in pins):
+        out.append("T-PRE: five script pins of 64 hex digits")
     for rel, dig in pins:
         f = (Path(root) / rel).resolve()
         if not f.is_file() or sha(f.read_bytes()) != dig:
@@ -1446,8 +1458,9 @@ CASES = {c: {"why": w, "cases": cases_for(c), "mutants": [m[0] for m in MUTS if 
     ("C-TRAIL-13", "a green drive writes one link row per edge, and a second run writes none"),
     ("C-TRAIL-14", "a red run writes no link row, and no run rewrites the ledger"),
     ("C-TRAIL-15", "a link row whose pin lacks trail/1: reads LINK_HAND_WRITTEN and stays red"),
-    ("C-TRAIL-31", "the six pinned scripts keep every byte"))}
+    ("C-TRAIL-31", "the five pinned scripts keep every byte"))}
 CASES["C-TRAIL-31"]["mutants"] = ["one-byte-appended-copy", "path-absent-at-base", "moved-pin"]
+CASES["C-TRAIL-31"]["cases"]["31x"]["bad"] = list(CASES["C-TRAIL-31"]["mutants"])  # test_c31_judges_read_red_on_every_b_f proves each
 
 
 def stored(claim):
@@ -1510,7 +1523,7 @@ def test_null_target_reads_red(tmp_path):
 
 
 def test_c31_pins_hold_at_base():
-    """@claim C-TRAIL-31  31a to 31c: six script pins equal the bytes on disk, the BASE text, and git sees no difference."""
+    """@claim C-TRAIL-31  31a to 31c: five script pins equal the bytes on disk, the BASE text, and git sees no difference."""
     assert row_31(None) == []
 
 
@@ -1518,7 +1531,7 @@ def test_c31_judges_read_red_on_every_b_f(tmp_path):
     """@claim C-TRAIL-31  B_f: a copy of each script with one byte appended reads red under 31a; a path BASE lacks fails
     `git cat-file -e`; a temp repo with one byte appended makes `git diff --quiet` exit 1; a moved pin reads red under 31c."""
     pins = header_pins()
-    assert len(pins) == 6
+    assert len(pins) == 5
     root = tmp_path / "docs" / "specs"
     for i, (rel, dig) in enumerate(pins):
         for r2, d2 in pins:

@@ -1,0 +1,97 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | fail | docs/design/widget-design-handoff.json |\n\nstopped_at: design\nreason: step 0: the design is not signed or unchanged\n> design_check.py --handoff --check exited 1: {\"ok\": false}",
+ "before_sha256": "795ea006b401783e569442bed7c1de2b619ec45870602c1a05081d35d4f51a63",
+ "calls": [
+  {
+   "argv": [
+    "python3",
+    "-I",
+    "@SCRIPTS/design_check.py",
+    "--repo",
+    "@REPO",
+    "--slug",
+    "widget",
+    "--handoff",
+    "--check"
+   ],
+   "kind": "script",
+   "name": "design_check.py"
+  }
+ ],
+ "case": {
+  "args": {
+   "design": [
+    "docs/design/widget-design.md"
+   ],
+   "repo": "@REPO",
+   "slug": "widget"
+  },
+  "author_writes": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n",
+  "dc": {
+   "exit": 1,
+   "out": "{\"ok\": false}"
+  },
+  "dm": {
+   "exit": 1,
+   "out": "dashboard mismatch: formula drifted"
+  },
+  "fix_writes": [],
+  "ledger": null,
+  "ledger_mode": null,
+  "manifest": "ok",
+  "pw": [
+   {
+    "phases": [
+     {
+      "error": null,
+      "phase": "spec",
+      "row_id": 1,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "spec-inspection",
+      "row_id": 2,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "dashboard-match",
+      "row_id": 3,
+      "skipped": false,
+      "status": "not_run"
+     }
+    ],
+    "stopped_at": null
+   }
+  ],
+  "report_mode": null,
+  "reports": [
+   "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  ],
+  "sc": {
+   "exit": 1,
+   "out": "R-ACME-01: no Pass/fail line found"
+  },
+  "spec": null
+ },
+ "case_sha256": "357b8786a65dcffcebda045ef5b8329a2df922b141f54b336c94779143e7e492",
+ "digest": "236ba25f35c5c45aff9c381ae38a124c3d1f032f3b6494f2aa0fe731c41bcb4a",
+ "effects": [],
+ "meta": {
+  "cost_usd": 0.0356399,
+  "tokens": {
+   "cache_creation_input_tokens": 6874,
+   "cache_read_input_tokens": 35159,
+   "input_tokens": 4,
+   "output_tokens": 462
+  },
+  "turns": 2,
+  "wall_s": 4.6
+ },
+ "model": "sonnet",
+ "skill_sha256": "dbb68adafb0b94a6ade38c86d6afa7510da29a22ab80152e2b2c7776633be0b3",
+ "version": 1
+}

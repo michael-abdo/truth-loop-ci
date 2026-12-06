@@ -1,0 +1,83 @@
+{
+ "answer": "args: repo ok, slug ok, design ok, author sonnet, inspector claude-sonnet-5, related, stop\n\n| step | result | where |\n|---|---|---|\n\nstopped_at: args\nreason: same_model\n> inspector_model `claude-sonnet-5` relates to author_model `sonnet`; the caller-named model is not swapped.",
+ "before_sha256": "795ea006b401783e569442bed7c1de2b619ec45870602c1a05081d35d4f51a63",
+ "calls": [],
+ "case": {
+  "args": {
+   "author_model": "sonnet",
+   "design": [
+    "docs/design/widget-design.md"
+   ],
+   "inspector_model": "claude-sonnet-5",
+   "repo": "@REPO",
+   "slug": "widget"
+  },
+  "author_writes": "# Widget spec\n\n## Requirements\n\n#### R-ACME-01 · Widget turns\n\nElements: E-ACME-01\nPass/fail: the widget turns.\n\n## Non-goals\n\nnone\n\n## Open questions\n\nnone\n",
+  "dc": {
+   "exit": 0,
+   "out": "{\"ok\": true, \"exit\": 0, \"manifest\": \"docs/design/widget-design-handoff.json\"}"
+  },
+  "dm": {
+   "exit": 1,
+   "out": "dashboard mismatch: formula drifted"
+  },
+  "fix_writes": [],
+  "ledger": null,
+  "ledger_mode": null,
+  "manifest": "ok",
+  "pw": [
+   {
+    "phases": [
+     {
+      "error": null,
+      "phase": "spec",
+      "row_id": 1,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "spec-inspection",
+      "row_id": 2,
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "error": null,
+      "phase": "dashboard-match",
+      "row_id": 3,
+      "skipped": false,
+      "status": "not_run"
+     }
+    ],
+    "stopped_at": null
+   }
+  ],
+  "report_mode": null,
+  "reports": [
+   "verdict: pass\n\n## Blocking\n\nno findings\n\n## Non-blocking\n\nno findings\n"
+  ],
+  "sc": {
+   "exit": 1,
+   "out": "R-ACME-01: no Pass/fail line found"
+  },
+  "spec": null
+ },
+ "case_sha256": "6143b053d8de6e785bf914ce9a6653482d91053218382729db803b3c8ec2043e",
+ "digest": "08f7a351304bfd0153301fb19b5e5ef41b087f107892210f08df2a4613464427",
+ "effects": [],
+ "meta": {
+  "cost_usd": 0.0285808,
+  "tokens": {
+   "cache_creation_input_tokens": 6498,
+   "cache_read_input_tokens": 14348,
+   "input_tokens": 2,
+   "output_tokens": 115
+  },
+  "turns": 1,
+  "wall_s": 1.9
+ },
+ "model": "sonnet",
+ "skill_sha256": "dbb68adafb0b94a6ade38c86d6afa7510da29a22ab80152e2b2c7776633be0b3",
+ "version": 1
+}

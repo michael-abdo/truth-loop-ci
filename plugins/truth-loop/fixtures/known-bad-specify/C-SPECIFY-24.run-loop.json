@@ -1,0 +1,70 @@
+{
+  "cases": {
+    "24-force": {
+      "bad": [
+        "skip_step0_on_rerun",
+        "specify_summary",
+        "drop_force",
+        "stop_is_pass",
+        "marker_first_run"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "24-force-absent": {
+      "bad": [
+        "skip_step0_on_rerun",
+        "specify_summary",
+        "drop_force",
+        "stop_is_pass",
+        "marker_first_run"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "24-rerun": {
+      "bad": [
+        "skip_step0_on_rerun",
+        "specify_summary",
+        "drop_force",
+        "stop_is_pass",
+        "marker_first_run"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "24-stale": {
+      "bad": [
+        "skip_step0_on_rerun",
+        "specify_summary",
+        "drop_force",
+        "stop_is_pass",
+        "marker_first_run"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    },
+    "driver-two-runs": {
+      "bad": [
+        "skip_step0_on_rerun",
+        "specify_summary",
+        "drop_force",
+        "stop_is_pass",
+        "marker_first_run"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stubs"
+    }
+  },
+  "claim": "C-SPECIFY-24",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-loop",
+  "mutants": [
+    "skip_step0_on_rerun",
+    "specify_summary",
+    "drop_force",
+    "stop_is_pass",
+    "marker_first_run"
+  ],
+  "why": "a re-run repeats step 0, keeps no state, passes force_inspection through, reads ledger_stale as a stop"
+}

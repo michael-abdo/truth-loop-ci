@@ -1,0 +1,40 @@
+{
+  "cases": {
+    "10-kept": {
+      "bad": [
+        "always_reauthor",
+        "rewrite_ignored",
+        "inspector_writes_spec"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "10-kept-false": {
+      "bad": [
+        "always_reauthor",
+        "rewrite_ignored",
+        "inspector_writes_spec"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "10-rewrite": {
+      "bad": [
+        "always_reauthor",
+        "rewrite_ignored",
+        "inspector_writes_spec"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-10",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "always_reauthor",
+    "rewrite_ignored",
+    "inspector_writes_spec"
+  ],
+  "why": "an existing spec stays unless rewrite is true"
+}

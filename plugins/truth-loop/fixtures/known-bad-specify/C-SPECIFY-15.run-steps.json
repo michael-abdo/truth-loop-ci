@@ -1,0 +1,52 @@
+{
+  "cases": {
+    "15-inside": {
+      "bad": [
+        "swap_named",
+        "author_first"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "15-nodefault": {
+      "bad": [
+        "swap_named",
+        "author_first"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "15-other-side": {
+      "bad": [
+        "swap_named",
+        "author_first"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "15-same": {
+      "bad": [
+        "swap_named",
+        "author_first"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "15-trim-case": {
+      "bad": [
+        "swap_named",
+        "author_first"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-15",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "swap_named",
+    "author_first"
+  ],
+  "why": "four related author/inspector pairs, and an author related to both defaults with no inspector, stop with same_model"
+}

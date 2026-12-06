@@ -1,0 +1,36 @@
+{
+  "cases": {
+    "13-default": {
+      "bad": [
+        "author_model_fixed",
+        "fix_model"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "13-fix": {
+      "bad": [
+        "author_model_fixed",
+        "fix_model"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    },
+    "13-given": {
+      "bad": [
+        "author_model_fixed",
+        "fix_model"
+      ],
+      "expected": "judge returns no fault",
+      "setup": "scratch repo, invented names, stub scripts and agents"
+    }
+  },
+  "claim": "C-SPECIFY-13",
+  "doc": "docs/specs/specify-claims.md",
+  "lane": "run-steps",
+  "mutants": [
+    "author_model_fixed",
+    "fix_model"
+  ],
+  "why": "author_model reaches the author, the workflow and the fix agent as given"
+}
