@@ -11,7 +11,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_specify_run_answer.py",
-      "sha256": "3e3a3b873d3cbf5c76d081fafe26c9bd07b2f2d7f72356091f12620cf05286ba"
+      "sha256": "4cdef554adcb596ee0f754b64ca86278bfc9c71ae19b1a888e5371d53d021d21"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_specify_run_loop.py",
@@ -598,7 +598,7 @@
     "claims": "sonnet",
     "tests": "sonnet"
   },
-  "tests_worktree_head": "305e9e3b9e5133cc9a55fe9e60c68e8282f5ed5b",
+  "tests_worktree_head": "3f43d16a47dcdfd563912d4ce87a5b642df12f8d",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/specify-claims-map.json",
     "sha256": "b2dd197f8918bf301879ddbdd1363cacb5d5500508c86ba05865f8989bb7cfbc",
@@ -770,6 +770,6 @@
       }
     ]
   },
-  "build": "305e9e3b9e5133cc9a55fe9e60c68e8282f5ed5b",
-  "build_tree": "7b74180695a2443d89057260f4cc46f18c812d5e"
+  "build": "3f43d16a47dcdfd563912d4ce87a5b642df12f8d",
+  "build_tree": "945dde99b3b9bd513bbd9daa5eb302c9676ae85d"
 }
