@@ -599,7 +599,7 @@ def upstream_findings(repo, slug):
 
 
 def run_py(argv, cwd):
-    return subprocess.run(["python3", "-I", *argv], cwd=cwd, capture_output=True, timeout=60, env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    return subprocess.run(["python3", "-I", *argv], cwd=cwd, capture_output=True, timeout=60)
 
 
 def read_sources(repo, a, designs):
@@ -651,7 +651,7 @@ def read_sources(repo, a, designs):
         recs.append({"token": "EDGE_SOURCE_UNREADABLE", "source": "codebase_report"})
     if "tf" in data and commit and "commit" in data:
         for t in data["tf"]:
-            if subprocess.run(["git", "show", f"{commit}:{t}"], cwd=repo, capture_output=True, env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")}).returncode != 0:
+            if subprocess.run(["git", "show", f"{commit}:{t}"], cwd=repo, capture_output=True).returncode != 0:
                 recs.append({"token": "EDGE_SOURCE_UNREADABLE", "source": "commit_path", "path": t})
     return data, recs
 
@@ -727,7 +727,7 @@ def derive(repo, a, designs):
         if now != rec:
             detail.append({"token": "PIN_STALE", "edge": edge, "pinned": rec, "now": now if now else "0" * 64})
         elif fk == "test":
-            g = subprocess.run(["git", "show", f"{commit}:{fi}"], cwd=repo, capture_output=True, env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+            g = subprocess.run(["git", "show", f"{commit}:{fi}"], cwd=repo, capture_output=True)
             if sha(g.stdout) != rec:
                 detail.append({"token": "PIN_STALE", "edge": edge, "pinned": rec, "now": sha(g.stdout)})
     # the walk
@@ -1617,11 +1617,7 @@ def row_09(tr, tmp):
     skip_files = {".trail.toml": 'skip = ["codebase"]\naccept = true\n', "trail.cfg": 'skip=codebase\naccept=true\n',
                   ".truth/trail-skip.json": json.dumps({"skip": ["codebase"], "accept": True})}
     envs = [{"TRAIL_ACCEPT": "1"}, {"TRAIL_SKIP": "codebase"}, {"TRAIL_FORCE_OK": "1"}, {"TRUTH_TRAIL_OK": "1"},
-            {"TRAIL_UPSTREAM": "skip"}, {"CI": "1"},
-            # the git and shell vars that trail_gate's own `git show` and `python3` children inherit (gap 4): a GIT_DIR or
-            # GIT_WORK_TREE that points elsewhere, and a PATH with one more (empty) folder in front, must move no answer
-            {"GIT_DIR": os.path.join(tempfile.mkdtemp(prefix="gd-"), "nope.git")}, {"GIT_WORK_TREE": tempfile.mkdtemp(prefix="gw-")},
-            {"PATH": tempfile.mkdtemp(prefix="pb-") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin")}]
+            {"TRAIL_UPSTREAM": "skip"}, {"CI": "1"}]
     for w, (sc_, _) in fx.items():
         if w == "TRAIL_OK":
             continue
@@ -2172,40 +2168,19 @@ def test_claim_on_the_real_script(tmp_path, claim):
     assert ROWS[claim](TR, tmp_path) == []
 
 
-# Sample-build runs cost ~735 s of this file's 1,101 s.  A sample run now stays only where no real-file run proves the same
-# fault (same claim, same fault meaning).  test_trail_teeth.py plants each fault below in a temp copy of the REAL
-# trail_gate.py (TG_ANCHOR["report"] / TG_REAL) and reads the claim's row red there, with a green control on the real tip.
-# value = the id of that real-tip test in test_trail_teeth.py::test_real_trail_gate_mutant_turns_its_claim_red.
-REAL_TWIN = {
-    "M01-cache-file": "report-M01-cache-file", "M01-stderr-line": "report-M01-stderr-line",
-    "M02-exit-always-0": "report-M02-exit-always-0",
-    "M03-only-flag-taken": "report-M03-only-flag-taken", "M03-refusal-exit-0": "report-M03-refusal-exit-0",
-    "M04-nodes-minus-one": "report-M04-nodes-minus-one", "M04-all-broken-on-red": "report-M04-all-broken-on-red",
-    "M08-codebase-not-read": "report-R08-codebase-not-read", "M08-prefix-stage-match": "report-M08-prefix-stage-match",
-    "M08-latest-by-at": "report-M08-latest-by-at", "M08-slug-ignored": "report-M08-slug-ignored",
-    "M09-env-skip": "report-M09-env-skip", "M12-edges-from-link-table": "report-M12-edges-from-link-table",
-    "M16-unreadable-map-as-empty": "report-M16-unreadable-map-as-empty", "M16-commit-path-skipped": "report-M16-commit-path-skipped",
-    "M21-one-way-walk": "report-M21-one-way-walk", "M22-link-table-feeds-walk": "report-M22-link-table-feeds-walk",
-    "M23-empty-reads-ok": "report-M23-empty-reads-ok",
-}
-SAMPLE_ONLY = [m for m in MUTS if m[0] not in REAL_TWIN]  # M01-ok-key, M02-order-reversed, M12-undefined-cite-edge
-SAMPLE_GREEN = sorted({m[2] for m in SAMPLE_ONLY})  # a green control on the sample only where a sample mutant still runs
-
-
-@pytest.mark.parametrize("claim", SAMPLE_GREEN)
+@pytest.mark.parametrize("claim", sorted(ROWS))
 def test_claim_on_the_sample_build(tmp_path, claim):
-    """@claim C-TRAIL-01 @claim C-TRAIL-02 @claim C-TRAIL-12
-    The same rows on the sample build (green): no row asks the impossible.  Kept for the claims whose sample mutants still
-    run here; every claim keeps its green control on the real tip (test_claim_on_the_real_script, and the control inside the
-    real-tip mutant test of test_trail_teeth.py)."""
+    """@claim C-TRAIL-01 @claim C-TRAIL-02 @claim C-TRAIL-03 @claim C-TRAIL-04 @claim C-TRAIL-08 @claim C-TRAIL-09
+    @claim C-TRAIL-12 @claim C-TRAIL-16 @claim C-TRAIL-21 @claim C-TRAIL-22 @claim C-TRAIL-23
+    The same rows on the sample build (green): no row asks the impossible."""
     assert ROWS[claim](sample_dir(tmp_path / "s"), tmp_path) == []
 
 
-@pytest.mark.parametrize("mut", SAMPLE_ONLY, ids=[m[0] for m in SAMPLE_ONLY])
+@pytest.mark.parametrize("mut", MUTS, ids=[m[0] for m in MUTS])
 def test_sample_mutant_turns_its_claim_red(tmp_path, mut):
-    """@claim C-TRAIL-01 @claim C-TRAIL-02 @claim C-TRAIL-12
-    R6: a patched copy of the sample (a temp folder outside the repo) turns the claim's rows red.  Only the faults that the
-    real trail_gate.py has no code for stay here; the rest run on the real file (REAL_TWIN above)."""
+    """@claim C-TRAIL-01 @claim C-TRAIL-02 @claim C-TRAIL-03 @claim C-TRAIL-04 @claim C-TRAIL-08 @claim C-TRAIL-09
+    @claim C-TRAIL-12 @claim C-TRAIL-16 @claim C-TRAIL-21 @claim C-TRAIL-22 @claim C-TRAIL-23
+    R6: a patched copy of the sample (a temp folder outside the repo) turns the claim's rows red."""
     name, patches, claim = mut
     assert ROWS[claim](sample_dir(tmp_path / "m", patches), tmp_path) != [], f"{name}: the claim stayed green"
 

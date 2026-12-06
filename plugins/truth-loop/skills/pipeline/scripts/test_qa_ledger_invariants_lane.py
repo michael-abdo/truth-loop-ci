@@ -1474,14 +1474,7 @@ def test_46a_a_wrong_ref_reads_red_on_the_digest_table(tmp_path):
     first = sorted(BASE_DIGESTS)[0]
     got = digest_findings(DEFAULT_BASE, K.HERE, home, table=dict(BASE_DIGESTS, **{first: "0" * 64}))
     assert any(first in x for x in got), got
-    # ledger.py and spec_check.py gained opt-in flags in the trail build (see 46a above): the table holds their BASE bytes,
-    # so the scratch repo takes those two from the default ref, never from the working tree (red locally and on GHA, 12-03).
-    def at_default_base(n):
-        sh = _git(["show", "%s:./%s" % (DEFAULT_BASE, n)], K.HERE, home)
-        assert sh.rc == 0, "%s is not readable at %s" % (n, DEFAULT_BASE)
-        return sh.out_b
-    repo, home2, base = scratch_repo(tmp_path / "s", {n: (at_default_base(n) if n in ("ledger.py", "spec_check.py") else real_bytes(n))
-                                                      for n in TOOLS})
+    repo, home2, base = scratch_repo(tmp_path / "s", {n: real_bytes(n) for n in TOOLS})
     assert digest_findings(base, repo, home2) == []
     with open(os.path.join(repo, "ledger.py"), "ab") as f:
         f.write(b"\n")

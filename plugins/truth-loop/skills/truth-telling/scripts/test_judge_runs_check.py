@@ -1492,11 +1492,6 @@ def check_mutant(cid, name, work, entry=None, sample=None):
     for r in rows:
         v = view(cid, r, bad, work)
         probs = problems(cid, r, v, perturbed(cid, r, m["oracle"]) if kind == "oracle" else None)
-        if (not probs and r == "09i" and isinstance(v, dict)
-                and any(o == sorted(o) for o in (v.get("listing") or {}).values())):
-            # the file system handed the test's own listing back in code-point order (an ext4 hash order can, by chance):
-            # the listing-order mutant is equivalent here, as the header says. Not a pass, not a red: a skip with its reason.
-            pytest.skip(f"{name}: this file system lists the 09i folder in code-point order {v['listing']}; equivalent mutant here")
         assert probs, f"{name} survives row {r} (UNKNOWN: the row cannot say no to this fault)"
         exp = m["expect"][r]
         if "problem_contains" in exp:

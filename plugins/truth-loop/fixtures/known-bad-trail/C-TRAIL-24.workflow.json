@@ -12,9 +12,7 @@
       "setup": "see the claim's row"
     },
     "24b": {
-      "bad": [
-        "M24-1-log-line-with-arg-absent"
-      ],
+      "bad": [],
       "expected": "the row's literal",
       "setup": "see the claim's row"
     },

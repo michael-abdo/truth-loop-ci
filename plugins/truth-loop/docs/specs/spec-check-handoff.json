@@ -75,7 +75,7 @@
     },
     {
       "path": "plugins/truth-loop/docs/specs/spec-check-claims.md",
-      "sha256": "31b3f9dc77c5d52de3fe4a98ec2d329e445b9bf9e0018924630e83e82daa28e1"
+      "sha256": "23d8889adabe3692283b77af896ebd15763ad2b9098de86cc99e5e1e045956e0"
     }
   ],
   "test_ids": [
@@ -606,7 +606,7 @@
     "tests": "fable",
     "review": "opus"
   },
-  "tests_worktree_head": "903b458180b9558645b7ba8f9a2e58eee41eae9f",
+  "tests_worktree_head": "b21ecfc40022e26537ac0c978037db0a0507140e",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/spec-check-claims-map.json",
     "sha256": "d5f12ca8b8b53468f6aab294d3372dbf76621cea6b405d882c1e3d7059ae30bf",
