@@ -268,6 +268,8 @@ def _bad_variant(env, key):
         bad = "[1, 2]"
     elif key == "10n":
         d["ring"] = 0.0
+    elif key == "10o":
+        d["ring"] = False
     if key == "10l":
         text = g(1) + "\n" + g(2) + "\n" + g(3)
         return text, 3, {"C-WID-01": "pass", "C-WID-02": "pass", "C-WID-03": "none"}
@@ -277,7 +279,7 @@ def _bad_variant(env, key):
     return text, 2, {"C-WID-01": "pass", "C-WID-02": "none", "C-WID-03": "pass", "C-WID-04": "pass"}
 
 
-KEYS10 = ["10a", "10b", "10c", "10d", "10e", "10f", "10g", "10h", "10i", "10j", "10k", "10l", "10n"]
+KEYS10 = ["10a", "10b", "10c", "10d", "10e", "10f", "10g", "10h", "10i", "10j", "10k", "10l", "10n", "10o"]
 
 
 @pytest.mark.parametrize("key", KEYS10)
@@ -408,6 +410,19 @@ def test_c_vtrace_11d_gitignore_order_and_once(tmp_path):
     assert code == 0
     with open(gi, "rb") as f:
         assert f.read() == once
+
+
+def test_c_vtrace_11h_gitignore_old_lines_keep_order_and_bytes(tmp_path):
+    """C-VTRACE-11 row 11h: an ignore file in no sorted order and with no final LF gets trace/ appended: the old bytes stay a prefix, nothing reordered."""
+    need_tool("tw")
+    env = Env(tmp_path)
+    gi = os.path.join(env.repo, ".truth", ".gitignore")
+    old = "qa/\n# keep me\nledger.db"
+    write(env.repo, ".truth/.gitignore", old)
+    code, _, _ = run_tw(env.repo, SLUG)
+    assert code == 0
+    with open(gi, "rb") as f:
+        assert f.read() == (old + "\ntrace/\n").encode("utf-8")
 
 
 def test_c_vtrace_11e_gitignore_created(tmp_path):

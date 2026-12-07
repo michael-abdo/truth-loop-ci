@@ -594,6 +594,47 @@ def test_c_vtrace_04g_older_packet_matching_bytes_stands(tmp_path):
     assert {k: v[0] for k, v in ring3(doc2).items()} == {"E-WID-01": "stale", "E-WID-02": "yes", "E-WID-03": "yes"}
 
 
+def test_c_vtrace_04h_two_yes_one_missing_row_is_none(tmp_path):
+    """C-VTRACE-04 04h: three signers, two say yes, the third has no row for E-WID-03: none (all must say yes; a majority never counts)."""
+    V.need_tool("tv")
+    repo, out = fresh(tmp_path)
+    ds = skill()
+    blocks = ds.rs_element_blocks(rd(repo, DESIGN))
+    pk = {"schema": "truth-design-packet/1", "id": "P-acme-widget-01", "slug": SLUG, "round": 1, "withdrawals": [],
+          "elements": [{"id": e, "sha256": ds.rs_block_sha(blocks[e]), "signers": ["ann", "bo", "cy"]} for e in sorted(blocks)]}
+    wr(repo, "docs/design/review/acme-widget-p01.json", json.dumps(pk, indent=1) + "\n")
+    assert lg(repo, "init")[0] == 0
+    for e in sorted(blocks):
+        for s in ("ann", "bo", "cy"):
+            if (e, s) != ("E-WID-03", "cy"):  # the one missing row
+                assert lg(repo, "signoff", "--element", e, "--owner", s, "--decision", "D", "--verdict", "yes")[0] == 0
+    _code, doc = V.view_json(repo, out)
+    assert ring3(doc) == {"E-WID-01": ("yes", "P-acme-widget-01"), "E-WID-02": ("yes", "P-acme-widget-01"),
+                          "E-WID-03": ("none", "P-acme-widget-01")}
+
+
+def test_c_vtrace_04i_withdrawn_beats_signed_entry(tmp_path):
+    """C-VTRACE-04 04i: the latest packet still lists E-WID-03 (bytes match, signers all yes) AND withdraws it: E-WID-03 reads none, never yes."""
+    V.need_tool("tv")
+    repo, out, pk, entries = signed(tmp_path)
+    p2 = dict(pk, id="P-acme-widget-02", round=2, elements=entries, withdrawals=[dict(entries[2], withdraw=True, decision="D-03")])
+    wr(repo, "docs/design/review/acme-widget-p02.json", json.dumps(p2, indent=1, sort_keys=True) + "\n")
+    _code, doc = V.view_json(repo, out)
+    assert ring3(doc) == {"E-WID-01": ("yes", "P-acme-widget-02"), "E-WID-02": ("yes", "P-acme-widget-02"),
+                          "E-WID-03": ("none", None)}
+
+
+def test_c_vtrace_04j_signers_come_from_the_entry_not_the_packet(tmp_path):
+    """C-VTRACE-04 04j: only ann has rows; E-WID-01 and E-WID-02 list [ann], E-WID-03 lists [ann, bo]: the first two yes, E-WID-03 none (bo has no row)."""
+    V.need_tool("tv")
+    repo, out, pk, entries = signed(tmp_path, signers=("ann",))
+    es = [dict(entries[0], signers=["ann"]), dict(entries[1], signers=["ann"]), dict(entries[2], signers=["ann", "bo"])]
+    wr(repo, "docs/design/review/acme-widget-p01.json", json.dumps(dict(pk, elements=es), indent=1, sort_keys=True) + "\n")
+    _code, doc = V.view_json(repo, out)
+    assert ring3(doc) == {"E-WID-01": ("yes", "P-acme-widget-01"), "E-WID-02": ("yes", "P-acme-widget-01"),
+                          "E-WID-03": ("none", "P-acme-widget-01")}
+
+
 def test_c_vtrace_05a_edited_block_is_stale(tmp_path):
     """C-VTRACE-05 05a: one byte of E-WID-01's block changed after signing: E-WID-01 reads stale, the other two yes."""
     V.need_tool("tv")

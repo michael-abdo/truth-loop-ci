@@ -77,6 +77,12 @@
    "code": "bad_marks_line",
    "fault": "ring as float",
    "good_lines_read": "pass"
+  },
+  "10o": {
+   "bad_line": 2,
+   "code": "bad_marks_line",
+   "fault": "ring as false (reads as ring 0 when a bool counts as an int)",
+   "good_lines_read": "pass"
   }
  },
  "claim": "C-VTRACE-10",

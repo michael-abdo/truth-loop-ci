@@ -208,10 +208,11 @@ def test_c_vtrace_06_ring0_rollup_table(tmp_path, row):
     assert view_word(repo, tmp_path, 0, "C-WID-01") == word
 
 
-def _qa_checks(specs):
-    """checks file from [(check number, block number)]: copies of the kit's blocks with only the id changed."""
+def _qa_checks(specs, extra=""):
+    """checks file from [(check number, block number)]: copies of the kit's blocks with only the id changed.
+    `extra` is top-level text (such as an `exempt` list) placed before the first block."""
     import qa_kit as K
-    parts = [K.CHECKS_HEAD]
+    parts = [K.CHECKS_HEAD + extra]
     for n, b in specs:
         blk = K.CHECK_BLOCKS[b].replace("@SL%d@" % b, K.sl(b)).replace('id = "QA-ACME-0%d"' % b, 'id = "QA-ACME-%02d"' % n)
         parts.append("\n" + blk)
@@ -224,11 +225,11 @@ OVER = {"pass": {},
                     "readback": "Sign in required"}}
 
 
-def qa_world(tmp_path, specs, words=None, stock=False):
+def qa_world(tmp_path, specs, words=None, stock=False, checks=None):
     """The staging-qa kit's scratch repo (slug acme, R-ACME-01..03). Builds, runs the honest driver with the given
     per-check words (pass|fail|blocked), then the real staging gate. Returns the world."""
     import qa_kit as K
-    w = K.make_world(str(tmp_path / "qa"), checks=None if stock else _qa_checks(specs))
+    w = K.make_world(str(tmp_path / "qa"), checks=checks if checks is not None else (None if stock else _qa_checks(specs)))
     K.write_br(w, "ok")
     b1 = w.qc("--slug", "acme", "--build", "--commit", "abcdef1", "--adapters", w.adapters)
     assert b1.rc == 0, "build exited %d" % b1.rc
@@ -447,6 +448,53 @@ def test_c_vtrace_07f_vanished_results_file_is_none_not_carried(tmp_path):
         [(1, "R-ACME-01", "none"), (1, "R-ACME-02", "none"), (1, "R-ACME-03", "none")]
 
 
+def test_c_vtrace_07g_claim_with_no_member_reads_none_at_ring0(tmp_path):
+    """C-VTRACE-07 07g: a claim whose test list is empty (no member in the run file) reads none, never a vacuous pass."""
+    V.need_tool("tw")
+    repo, row, com = mini0(tmp_path, [])
+    code, _so, _se = V.run_tw(repo, SLUG)
+    assert code == 0
+    assert mark_of(marks(repo, SLUG), 0, "C-WID-01") == want_mark(0, "C-WID-01", "none", row, com)
+
+
+def test_c_vtrace_07h_r_with_no_check_reads_none_at_ring1(tmp_path):
+    """C-VTRACE-07 07h: staging passed for the one check (on R-ACME-02): R-ACME-01 has no check, so it reads none, never pass."""
+    V.need_tool("tw")
+    w = qa_world(tmp_path, [(1, 2)], ["pass"])
+    st = staging_row(w)
+    V.run_tw(w.repo, "acme")
+    ms = marks(w.repo, "acme")
+    assert mark_of(ms, 1, "R-ACME-02") == want_mark(1, "R-ACME-02", "pass", st, head(w.repo))  # T4: the writer does write passes
+    assert mark_of(ms, 1, "R-ACME-01") == want_mark(1, "R-ACME-01", "none", st, head(w.repo))
+    assert mark_of(ms, 1, "R-ACME-03") == want_mark(1, "R-ACME-03", "none", st, head(w.repo))
+
+
+def test_c_vtrace_07i_e_with_no_check_reads_none_at_ring2(tmp_path):
+    """C-VTRACE-07 07i: the one pick passes (on E-ACME-02): E-ACME-01 has no check, so it reads none, never pass."""
+    V.need_tool("tw")
+    w = qa_world2(tmp_path, [(1, 2)], {1: ("pass", "")})
+    mt = last_row(w.repo, "acme", "mike-test")
+    V.run_tw(w.repo, "acme")
+    ms = marks(w.repo, "acme")
+    assert mark_of(ms, 2, "E-ACME-02") == want_mark(2, "E-ACME-02", "pass", mt, head(w.repo))
+    assert mark_of(ms, 2, "E-ACME-01") == want_mark(2, "E-ACME-01", "none", mt, head(w.repo))
+
+
+def test_c_vtrace_07j_exempt_r_never_reads_pass_at_ring1(tmp_path):
+    """C-VTRACE-07 07j: R-ACME-01 is exempt (with a reason) and holds no check while staging passed: the writer marks it none, never pass."""
+    V.need_tool("tw")
+    ex = 'exempt = [{requirement = "R-ACME-01", reason = "total is read by hand"}]\n'
+    chk = _qa_checks([(1, 2)], extra=ex)
+    assert chk.count("exempt") == 1  # T-PRE
+    w = qa_world(tmp_path, [(1, 2)], ["pass"], checks=chk)
+    st = staging_row(w)
+    assert st["status"] == "pass"  # T-PRE: staging is green, an exemption could turn it into a pass only by a bug
+    V.run_tw(w.repo, "acme")
+    ms = marks(w.repo, "acme")
+    assert mark_of(ms, 1, "R-ACME-02") == want_mark(1, "R-ACME-02", "pass", st, head(w.repo))
+    assert mark_of(ms, 1, "R-ACME-01") == want_mark(1, "R-ACME-01", "none", st, head(w.repo))
+
+
 # ---------------------------------------------------------------------------------------------------------
 # C-VTRACE-08
 # ---------------------------------------------------------------------------------------------------------
@@ -514,6 +562,22 @@ def test_c_vtrace_08d_inner_ring_not_green(tmp_path):
     assert "inner ring not green" in [v for _p, v in V.walk_strings(e)]
     assert str(e.get("chip", "")).lower() not in GREEN
     assert entry(doc, 0, "C-WID-03").get("result") == "fail"
+
+
+def test_c_vtrace_08f_ring0_pass_never_becomes_a_ring1_pass(tmp_path):
+    """C-VTRACE-08 08f: the claim under R-WID-01 passes at ring 0 and ring 1 holds no line: R-WID-01 reads none at ring 1, counter 0/1 (a ring never reads from the ring inside it)."""
+    V.need_tool("tw")
+    repo, row, com = mini0(tmp_path, ["pass"])
+    V.run_tw(repo, SLUG)
+    ms = marks(repo, SLUG)
+    assert mark_of(ms, 0, "C-WID-01") == want_mark(0, "C-WID-01", "pass", row, com)
+    assert [x for x in ms if x["ring"] == 1] == []  # T-PRE: no ring 1 line
+    V.need_tool("tv")
+    _c, doc = V.view_json(repo, str(tmp_path / "out"))
+    assert entry(doc, 0, "C-WID-01").get("result") == "pass"
+    assert entry(doc, 1, "R-WID-01").get("result") == "none"
+    assert str(entry(doc, 1, "R-WID-01").get("chip", "")).lower() not in GREEN
+    assert "0/1" in strings(doc)
 
 
 def test_c_vtrace_08e_rule_is_stated_in_repo(tmp_path):
@@ -605,3 +669,45 @@ def test_c_vtrace_09e_checker_exit_agrees_with_writer(tmp_path, case, words, qrc
     assert got == want
     assert (qrc == 0) == all(g == "pass" for g in got)
     assert mark_of(ms, 1, "R-ACME-01")["from"] == str(st["id"])  # OQ-12
+
+
+def test_c_vtrace_09c_other_finding_makes_a_pass_answer_fail(tmp_path):
+    """C-VTRACE-09 09c4: answer pass but a non-empty finding (any word, not only false_positive): the pick reads fail."""
+    V.need_tool("tw")
+    w = qa_world2(tmp_path, [(1, 1)], {1: ("pass", "label_typo")})
+    mt = last_row(w.repo, "acme", "mike-test")
+    V.run_tw(w.repo, "acme")
+    assert mark_of(marks(w.repo, "acme"), 2, "E-ACME-01") == want_mark(2, "E-ACME-01", "fail", mt, head(w.repo))
+
+
+def test_c_vtrace_09f_check_joins_its_requirement_not_its_element(tmp_path):
+    """C-VTRACE-09 09f: QA-ACME-02 sits on element E-ACME-01 but cites R-ACME-02; it fails, QA-ACME-01 passes: R-ACME-01 reads pass, R-ACME-02 fail."""
+    V.need_tool("tw")
+    import qa_kit as K
+    chk = _qa_checks([(1, 1), (2, 2)]).replace('element = "E-ACME-02"', 'element = "E-ACME-01"')
+    assert chk.count('element = "E-ACME-01"') == 2 and 'E-ACME-02"' not in chk.split("QA-ACME-02")[1].split("[[check]]")[0].split("requirement")[0]  # T-PRE
+    w = qa_world(tmp_path, [(1, 1), (2, 2)], ["pass", "fail"], checks=chk)
+    st = staging_row(w)
+    V.run_tw(w.repo, "acme")
+    ms = marks(w.repo, "acme")
+    assert mark_of(ms, 1, "R-ACME-01") == want_mark(1, "R-ACME-01", "pass", st, head(w.repo))
+    assert mark_of(ms, 1, "R-ACME-02") == want_mark(1, "R-ACME-02", "fail", st, head(w.repo))
+
+
+def test_c_vtrace_09g_unknown_requirement_check_never_joins_a_known_r(tmp_path):
+    """C-VTRACE-09 09g: QA-ACME-02 cites R-ACME-99 (not in the spec) and fails, QA-ACME-01 passes. The writer finds unknown_target and
+    appends nothing; the hand-written ring 1 pass for R-ACME-01 stands, so the writer must not call it a result_mismatch
+    (that would mean the unknown check joined R-ACME-01)."""
+    V.need_tool("tw")
+    chk = _qa_checks([(1, 1), (2, 2)]).replace('requirement = "R-ACME-02"', 'requirement = "R-ACME-99"')
+    assert chk.count("R-ACME-99") == 1  # T-PRE
+    w = qa_world(tmp_path, [(1, 1), (2, 2)], ["pass", "fail"], checks=chk)
+    st = staging_row(w)
+    line = dict(want_mark(1, "R-ACME-01", "pass", st, head(w.repo)), at="2026-12-02T10:00:00Z")
+    V.write(w.repo, ".truth/trace/acme/marks.jsonl", json.dumps(line, sort_keys=True) + "\n")
+    before = marks_bytes(w.repo, "acme")
+    code, so, _se = V.run_tw(w.repo, "acme")
+    assert code == 1
+    assert [ln for ln in so.split("\n") if "unknown_target" in ln and "R-ACME-99" in ln], "no unknown_target finding: %r" % so[-300:]
+    assert [ln for ln in so.split("\n") if ln.startswith("marks_line")] == [], "the unknown check joined a known R: %r" % so[-300:]
+    assert marks_bytes(w.repo, "acme") == before
