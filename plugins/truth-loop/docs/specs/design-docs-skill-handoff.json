@@ -31,7 +31,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py",
-      "sha256": "58fe94f0eac093b16b25722c1c675b5b904c5d7eed85015b5e39a49546bf575b"
+      "sha256": "9b541d360c6229b925e8a379aa34d5f146001352cd2fc8e0418e75dfc383925a"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",

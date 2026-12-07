@@ -686,7 +686,7 @@ class Lab:
         os.makedirs(out)
         self.git(repo, "init", "-q", "-b", "main")
         for k, v in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false"),
-                     ("core.hooksPath", self.nohooks)):
+                     ("core.hooksPath", self.nohooks), ("maintenance.auto", "false"), ("gc.auto", "0")):
             self.git(repo, "config", k, v)
         files = dict(TEMPLATE_FILES)
         files[CFG] = CFG_A

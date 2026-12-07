@@ -1069,7 +1069,7 @@ class GTemplate:
         outside_any_repo(self.R, self.env)
         git(self.R, self.env, "init", "-q")
         for k, v in (("user.name", "facts-lane"), ("user.email", "facts-lane@example.invalid"),
-                     ("commit.gpgsign", "false")):
+                     ("commit.gpgsign", "false"), ("maintenance.auto", "false"), ("gc.auto", "0")):
             git(self.R, self.env, "config", k, v)
         write_file(self.p(S_REL), SPEC_TEXT)
         write_file(self.p(C_REL), CLAIMS_TEXT.format(digest=sha256_path(self.p(S_REL))))

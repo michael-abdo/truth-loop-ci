@@ -245,6 +245,8 @@ def build_g(R, env, cwd):
     git(R, env, "config", "user.name", "acme-tester")
     git(R, env, "config", "user.email", "tester@example.invalid")
     git(R, env, "config", "commit.gpgsign", "false")
+    git(R, env, "config", "maintenance.auto", "false")
+    git(R, env, "config", "gc.auto", "0")
     write_file(os.path.join(R, SPEC), SPEC_TEXT)
     write_file(os.path.join(R, CLAIMS), claims_text(sha256_path(os.path.join(R, SPEC))))
     write_file(os.path.join(R, TESTS), G_TEST_TEXT)

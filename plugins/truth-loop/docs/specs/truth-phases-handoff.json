@@ -7,15 +7,15 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py",
-      "sha256": "39569e0abfc68d2660118f0d68ad7ee3df7a5e5c7845311747a6b8c984ccb5e6"
+      "sha256": "8f2bb67f1d30d30fe5502ee9842de9539854a776054fa55c0493f194f39e97bf"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py",
-      "sha256": "50b40906a4924f184b45655cf7d1e28d92bc630f7bc1b9f90f4a03be2e2887ee"
+      "sha256": "c701a44f77cee8dbfdce01386edd69fa88bfd57522426bf07bf62502d05fa31a"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py",
-      "sha256": "4195a39937f67b2dd228175535cfd5488d2dca097d3533e4883f50d5e5534d46"
+      "sha256": "29d4880e947d896e3af346771d2b14ebad05660b2073dfc4f93a4f40dcfd393f"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py",
@@ -3232,7 +3232,7 @@
     "review": "sonnet",
     "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "5f963d032c990d14bbcaf6b4720e601b585f6809",
+  "tests_worktree_head": "6192a43fbe224fe18fe3bc5c73f92f07eaa3337b",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/truth-phases-claims-map.json",
     "sha256": "243839c59caf36b31bee6e61a83137549bfcf2aeaa3a2001e4b4a03048cd6538",

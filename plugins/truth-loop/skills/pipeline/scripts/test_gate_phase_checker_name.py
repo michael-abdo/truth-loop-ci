@@ -404,7 +404,8 @@ def build_template(root, mode):
     put(ids, "tests/test_widget.py::test_C_ACME_01_widget\ntests/test_widget.py::test_C_ACME_02_widget\n")
     put(report, "verdict: pass\nthe widget reads fine\n")
     git_run(home, "init", "-q", "-b", "main", repo)
-    for key, val in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false")):
+    for key, val in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false"),
+                     ("maintenance.auto", "false"), ("gc.auto", "0")):
         git_run(home, "-C", repo, "config", key, val)
     files = {
         ".truth/pipeline.toml": CFG_A,

@@ -337,7 +337,8 @@ def build_repo(dest, home, canary="yes", run_mode="all-pass", local="all-pass"):
     os.makedirs(repo)
     os.makedirs(out, exist_ok=True)
     git(repo, "init", "-q", "-b", "main", env=env)
-    for k, v in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false")):
+    for k, v in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false"),
+                 ("maintenance.auto", "false"), ("gc.auto", "0")):
         git(repo, "config", k, v, env=env)
     ids = dict(GIT=GIT, ID1=ID1, ID2=ID2, EXTRA=EXTRA_ID)
     write(repo, CFG_REL, CFG_A)

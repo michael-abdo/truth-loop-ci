@@ -323,7 +323,8 @@ def build_g(r):
     a second commit of all but .truth/."""
     os.makedirs(r)
     git(r, "init", "-q")
-    for k, v in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false")):
+    for k, v in (("user.name", "acme"), ("user.email", "acme@example.invalid"), ("commit.gpgsign", "false"),
+                 ("maintenance.auto", "false"), ("gc.auto", "0")):
         git(r, "config", k, v)
     write_file(os.path.join(r, SPEC), SPEC_TEXT)
     write_file(os.path.join(r, CLAIMS), CLAIMS_TEXT.format(digest=sha256_path(os.path.join(r, SPEC))))

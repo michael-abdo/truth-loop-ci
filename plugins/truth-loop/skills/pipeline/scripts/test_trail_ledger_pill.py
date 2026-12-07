@@ -259,6 +259,8 @@ class Scratch:
         git("init", "-q", "-b", "main", cwd=self.repo, check=True)
         git("config", "user.name", "acme", cwd=self.repo, check=True)
         git("config", "user.email", "acme@example.invalid", cwd=self.repo, check=True)
+        git("config", "maintenance.auto", "false", cwd=self.repo, check=True)
+        git("config", "gc.auto", "0", cwd=self.repo, check=True)
         for k, v in files.items():
             self.write(k, v)
         if commit:

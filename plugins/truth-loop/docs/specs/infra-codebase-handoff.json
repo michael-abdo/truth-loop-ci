@@ -7,11 +7,11 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_name.py",
-      "sha256": "05d2f842492b3b0f21a1b25b8631317731d3bf53c68c8aba18b80bf96055879d"
+      "sha256": "64f05e8b707611274b265cf88e61030d78846a9a63d47077bf8b2671c229c144"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config_adapter.py",
-      "sha256": "3ef8b0c35ff6ddfec7d18653fb01a89144646d18d7c378caa0045f5bba98d5be"
+      "sha256": "f73b75f05f8432d00ae17b98e7e505141fff8cf240c67295dfe3cec860b18d2f"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_infra_gate.py",
@@ -19,7 +19,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_codebase_gate.py",
-      "sha256": "23b77e98116d18a1baeb240f7846ca3e36506e7f75e744c7930e757b31f30712"
+      "sha256": "cad44a717e280307948f83b448be39a89c91e5e10c4c574abd012d8e0b115cd6"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_ledger_pill_codebase.py",
@@ -3571,7 +3571,7 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "a610e511ddba116b6b5eed178347d7375060dcef",
+  "tests_worktree_head": "6192a43fbe224fe18fe3bc5c73f92f07eaa3337b",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/infra-codebase-claims-map.json",
     "sha256": "9058e72969c4fe4abab07ce9eb6f54d9b8558e9bc6838a674b651b4fb7f83e00",

@@ -1314,6 +1314,8 @@ class Repo:
         self.git("config", "user.name", "Acme Tester")
         self.git("config", "user.email", "tester@acme.invalid")
         self.git("config", "commit.gpgsign", "false")
+        self.git("config", "maintenance.auto", "false")
+        self.git("config", "gc.auto", "0")
         for rel in ("notes/ann.txt", "notes/bob.txt", "public/a.txt"):
             text = nonce_file_text()
             self.text[rel] = text
