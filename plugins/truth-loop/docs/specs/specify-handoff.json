@@ -24,6 +24,18 @@
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_specify_skill_text.py",
       "sha256": "7c77e68c1dec3663adef19f4575653e0439d73b19497f5bba3fcced22f8d3ece"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/specify_kit.py",
+      "sha256": "8be6adda816c5a37909fe9be493514f780dc03d9835cf487914ef9e7ad1f2eb8"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/specify_record.py",
+      "sha256": "0d6300ed8f06914b8dd3e88f40160d2a9b1dac1b534d8b6aec0944bef1ac6ced"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/specify_replay.py",
+      "sha256": "054e773557f9b149b7f55f5f3f34dec96a25b9d02072805824e842693fdc6d8d"
     }
   ],
   "test_ids": [
