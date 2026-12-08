@@ -1,0 +1,15 @@
+{
+ "cases": [],
+ "claim": "C-SSK-03",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "config_default",
+  "repo_row",
+  "sixth_row",
+  "phase_demo",
+  "phase_default_owner",
+  "slug_optional"
+ ],
+ "why": "An args table with another default, a repo row, a sixth row, a demo phase, an owner default or an optional slug."
+}
