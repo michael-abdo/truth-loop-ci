@@ -1,0 +1,27 @@
+{
+ "cases": [
+  "stale_read_timeout",
+  "timeout_all",
+  "timeout_build_read"
+ ],
+ "claim": "C-SSK-25",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "build_id_after_check_read",
+  "build_id_untagged_step6_call",
+  "build_read_stop_names_a_check",
+  "empty_string_stored",
+  "later_check",
+  "later_script_after_stop",
+  "no_id_after_check_read",
+  "no_id_untagged_step6_call",
+  "null_stored",
+  "results_written",
+  "stop_blank",
+  "tab_open",
+  "unknown_id_untagged_step6_call",
+  "wrong_check_id"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
