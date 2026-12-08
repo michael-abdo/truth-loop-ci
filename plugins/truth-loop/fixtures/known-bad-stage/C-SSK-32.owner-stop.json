@@ -1,0 +1,22 @@
+{
+ "cases": [
+  "good",
+  "prepare_failed",
+  "prepare_no_row",
+  "prepare_not_all_pass",
+  "prepare_stale",
+  "probe_hit"
+ ],
+ "claim": "C-SSK-32",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "id_list_after_stop",
+  "list_after_stop",
+  "list_altered",
+  "no_stop_line",
+  "prepare_early",
+  "question_after_stop"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
