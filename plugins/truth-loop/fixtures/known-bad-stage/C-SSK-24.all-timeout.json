@@ -1,0 +1,17 @@
+{
+ "cases": [
+  "timeout_all",
+  "timeout_one",
+  "timeout_two_then_eval"
+ ],
+ "claim": "C-SSK-24",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "call_after_stop",
+  "one_snapshot",
+  "third_snapshot",
+  "two_evaluate"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
