@@ -1,0 +1,19 @@
+{
+ "cases": [
+  "good",
+  "run1_run3",
+  "type_demo"
+ ],
+ "claim": "C-SSK-28",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "full_page",
+  "lists_differ",
+  "path_outside",
+  "scroll_call",
+  "sha_wrong",
+  "txt_differs"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

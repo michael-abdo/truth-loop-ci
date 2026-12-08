@@ -1,0 +1,22 @@
+{
+ "cases": [
+  "owner_all_pass",
+  "owner_blank",
+  "owner_guess",
+  "owner_missing",
+  "owner_one_fail",
+  "owner_timeout"
+ ],
+ "claim": "C-SSK-34",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "bad_answer",
+  "double_record",
+  "drop_flag",
+  "fail_no_note",
+  "record_blank",
+  "record_guess"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
