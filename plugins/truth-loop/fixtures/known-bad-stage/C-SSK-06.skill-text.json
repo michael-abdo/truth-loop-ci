@@ -1,0 +1,12 @@
+{
+ "cases": [],
+ "claim": "C-SSK-06",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "driver_fn",
+  "scroll_step",
+  "mike_prose"
+ ],
+ "why": "A driver function name, a scroll step or mike-test prose in the skill text."
+}
