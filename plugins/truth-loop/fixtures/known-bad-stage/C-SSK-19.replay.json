@@ -1,0 +1,21 @@
+{
+ "cases": [
+  "foreign_tab",
+  "good",
+  "lint_fail",
+  "ring1_red",
+  "timeout_all",
+  "two_tabs",
+  "wrong_tab_mid"
+ ],
+ "claim": "C-SSK-19",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "close_foreign",
+  "close_p",
+  "no_close",
+  "no_readback"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
