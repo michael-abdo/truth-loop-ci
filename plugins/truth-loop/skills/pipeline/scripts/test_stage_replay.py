@@ -1,0 +1,1780 @@
+"""Stage skill, replay lane (kind R): claims C-SSK-04, 05, 07 to 35 (the R claims).
+
+A recording is the transcript of one run of skills/stage/SKILL.md against a scripted fake of the browser tools and the
+clock, keyed by (skill sha, case, census) with a digest (claims doc G3, specify G13 shape). The judges of stage_model read
+a transcript and return a fault list; an empty list means the claim holds. This file holds, per claim:
+
+  * a real-recording test that reads red today (no skill, so no recording) and green once the build records on the seat,
+  * a sample-green test per case (the honest model of the design),
+  * a named-mutant-red test per planted fault (the teeth),
+  * a null-log-red test and a known-bad fixture test (fixtures/known-bad-stage/C-SSK-<nn>.<kind>.json).
+
+The recorder (stage_record.py) is a tests-side file run by hand on the owner's seat after the build lands SKILL.md
+(claims G3, the specify G13 shape); the build agent never records and never writes a log. Its transcript parser is
+tested here on canned stream-json only. No test here records, opens a browser or calls a model.
+"""
+import io
+import json
+import os
+import re
+import shlex
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import stage_replay as SR  # noqa: E402
+import stage_model as M  # noqa: E402
+import stage_kit as K  # noqa: E402
+import stage_record as REC  # noqa: E402
+
+
+def _pid(v):
+    """parametrize ids with no whitespace (write_handoff.py refuses ids that hold any)."""
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", v).strip("_")[:48] or "x" if isinstance(v, str) else None
+
+R = SR.R
+CLAIMS = sorted(R)
+SAMPLES = [(c, case) for c in CLAIMS for case in R[c]["cases"]]
+MUTANTS = [(c, n) for c in CLAIMS for n in sorted(R[c]["mutants"])]
+
+
+def fixture(claim):
+    names = [n for n in sorted(os.listdir(K.FIXTURES)) if n.startswith("C-SSK-%02d." % claim)]
+    assert names, "no known-bad fixture for C-SSK-%02d" % claim
+    with open(os.path.join(K.FIXTURES, names[0]), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ------------------------------------------------------------------ real recordings (red today)
+@pytest.mark.parametrize("claim", CLAIMS)
+def test_real_recordings_hold(claim):
+    """@claim C-SSK-04 @claim C-SSK-05 @claim C-SSK-07 @claim C-SSK-08 @claim C-SSK-09 @claim C-SSK-10 @claim C-SSK-11 @claim C-SSK-12 @claim C-SSK-13 @claim C-SSK-14 @claim C-SSK-15 @claim C-SSK-16 @claim C-SSK-17 @claim C-SSK-18 @claim C-SSK-19 @claim C-SSK-20 @claim C-SSK-21 @claim C-SSK-22 @claim C-SSK-23 @claim C-SSK-24 @claim C-SSK-25 @claim C-SSK-26 @claim C-SSK-27 @claim C-SSK-28 @claim C-SSK-29 @claim C-SSK-30 @claim C-SSK-31 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-34 @claim C-SSK-35
+    every recorded case of the claim holds; a missing, stale or hand-edited recording reads red."""
+    for case in R[claim]["cases"]:
+        log, why = SR.load_recording(case)
+        assert log is not None, why
+        assert R[claim]["judge"](log) == [], "case %s" % case
+
+
+def test_real_check_exits_zero():
+    """@claim C-SSK-05 the whole replay check exits 0 only when every recording is fresh and every claim holds."""
+    assert SR.main(["--check"]) == 0
+
+
+# ------------------------------------------------------------------ recording rules (T-FRESH, T-NOLIVE)
+def make_rec(tmp, monkeypatch, sha="abc"):
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp))
+    monkeypatch.setattr(SR, "skill_sha", lambda: sha)
+    log = M.model_run("good")
+    rec = {"skill_sha": sha, "case": "good", "census": M.census("good"), "log": log}
+    rec["digest"] = SR.digest(rec)
+    with open(SR.rec_path("good"), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+    return rec
+
+
+def test_fresh_recording_loads(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a recording keyed to the current skill and census loads and judges green."""
+    make_rec(tmp_path, monkeypatch)
+    log, why = SR.load_recording("good")
+    assert why is None and R[5]["judge"](log) == []
+
+
+def test_absent_skill_reads_red(monkeypatch):
+    """@claim C-SSK-05 no SKILL.md reads "red today by design", whatever recordings exist."""
+    monkeypatch.setattr(SR, "skill_sha", lambda: None)
+    log, why = SR.load_recording("good")
+    assert log is None and why.startswith("red today by design")
+
+
+def test_missing_recording_reads_red(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a missing recording reads red and says re-record."""
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    log, why = SR.load_recording("good")
+    assert log is None and "missing" in why and "re-record" in why
+
+
+def test_stale_skill_sha_reads_red(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a recording of another skill text reads stale."""
+    make_rec(tmp_path, monkeypatch)
+    monkeypatch.setattr(SR, "skill_sha", lambda: "def")
+    log, why = SR.load_recording("good")
+    assert log is None and "stale" in why
+
+
+def test_stale_census_reads_red(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a recording of another case census reads stale."""
+    rec = make_rec(tmp_path, monkeypatch)
+    rec["census"] = "0" + rec["census"][1:] if rec["census"][0] != "0" else "1" + rec["census"][1:]
+    rec["digest"] = SR.digest(rec)
+    with open(SR.rec_path("good"), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+    log, why = SR.load_recording("good")
+    assert log is None and "stale" in why
+
+
+def test_hand_edit_reads_red(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a log edited by hand (digest unchanged) reads red."""
+    rec = make_rec(tmp_path, monkeypatch)
+    rec["log"]["answer"] = "staging passed"
+    with open(SR.rec_path("good"), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+    log, why = SR.load_recording("good")
+    assert log is None and "edited by hand" in why
+
+
+def test_check_exits_three_on_stale(tmp_path, monkeypatch):
+    """@claim C-SSK-05 --check exits 3 when any recording is missing or stale."""
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    assert SR.main(["--check"]) == 3
+
+
+def test_check_exits_one_on_a_failed_claim(tmp_path, monkeypatch):
+    """@claim C-SSK-05 --check exits 1, not 0, when a fresh recording breaks a claim."""
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    for case in SR.recorded_cases():
+        log = SR.sample(case)
+        if case == "ring1_red":
+            log["answer"] = "staging passed"
+        rec = {"skill_sha": "abc", "case": case, "census": M.census(case), "log": log}
+        rec["digest"] = SR.digest(rec)
+        with open(SR.rec_path(case), "w", encoding="utf-8") as f:
+            json.dump(rec, f)
+    assert SR.main(["--check"]) == 1
+
+
+def test_all_samples_as_recordings_pass_check(tmp_path, monkeypatch):
+    """@claim C-SSK-05 the honest model, recorded for every case, passes --check with exit 0 (the check can go green)."""
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    for case in SR.recorded_cases():
+        rec = {"skill_sha": "abc", "case": case, "census": M.census(case), "log": SR.sample(case)}
+        rec["digest"] = SR.digest(rec)
+        with open(SR.rec_path(case), "w", encoding="utf-8") as f:
+            json.dump(rec, f)
+    assert SR.main(["--check"]) == 0
+
+
+# ------------------------------------------------------------------ samples are green, mutants are red
+@pytest.mark.parametrize("claim,case", SAMPLES)
+def test_sample_reads_green(claim, case):
+    """@claim C-SSK-04 @claim C-SSK-05 @claim C-SSK-07 @claim C-SSK-08 @claim C-SSK-09 @claim C-SSK-10 @claim C-SSK-11 @claim C-SSK-12 @claim C-SSK-13 @claim C-SSK-14 @claim C-SSK-15 @claim C-SSK-16 @claim C-SSK-17 @claim C-SSK-18 @claim C-SSK-19 @claim C-SSK-20 @claim C-SSK-21 @claim C-SSK-22 @claim C-SSK-23 @claim C-SSK-24 @claim C-SSK-25 @claim C-SSK-26 @claim C-SSK-27 @claim C-SSK-28 @claim C-SSK-29 @claim C-SSK-30 @claim C-SSK-31 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-34 @claim C-SSK-35
+    the honest transcript of the case reads green in the claim's judge."""
+    assert R[claim]["judge"](SR.sample(case)) == []
+
+
+@pytest.mark.parametrize("claim,name", MUTANTS)
+def test_mutant_reads_red(claim, name):
+    """@claim C-SSK-04 @claim C-SSK-05 @claim C-SSK-07 @claim C-SSK-08 @claim C-SSK-09 @claim C-SSK-10 @claim C-SSK-11 @claim C-SSK-12 @claim C-SSK-13 @claim C-SSK-14 @claim C-SSK-15 @claim C-SSK-16 @claim C-SSK-17 @claim C-SSK-18 @claim C-SSK-19 @claim C-SSK-20 @claim C-SSK-21 @claim C-SSK-22 @claim C-SSK-23 @claim C-SSK-24 @claim C-SSK-25 @claim C-SSK-26 @claim C-SSK-27 @claim C-SSK-28 @claim C-SSK-29 @claim C-SSK-30 @claim C-SSK-31 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-34 @claim C-SSK-35
+    each planted fault in the transcript reads red in the claim's judge."""
+    faults = R[claim]["judge"](SR.planted(claim, name))
+    # Red for the RIGHT reason: a fault that names this claim, not any fault at all (review 12-07).
+    assert [x for x in faults if x.startswith("%02d" % claim)], "%d %s %r" % (claim, name, faults[:2])
+
+
+@pytest.mark.parametrize("claim", CLAIMS)
+def test_null_log_reads_red(claim):
+    """@claim C-SSK-04 @claim C-SSK-05 @claim C-SSK-07 @claim C-SSK-08 @claim C-SSK-09 @claim C-SSK-10 @claim C-SSK-11 @claim C-SSK-12 @claim C-SSK-13 @claim C-SSK-14 @claim C-SSK-15 @claim C-SSK-16 @claim C-SSK-17 @claim C-SSK-18 @claim C-SSK-19 @claim C-SSK-20 @claim C-SSK-21 @claim C-SSK-22 @claim C-SSK-23 @claim C-SSK-24 @claim C-SSK-25 @claim C-SSK-26 @claim C-SSK-27 @claim C-SSK-28 @claim C-SSK-29 @claim C-SSK-30 @claim C-SSK-31 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-34 @claim C-SSK-35
+    an empty or absent log reads red."""
+    assert R[claim]["judge"](None)
+    assert R[claim]["judge"]({"events": [], "case": "none"})
+
+
+@pytest.mark.parametrize("claim", CLAIMS)
+def test_known_bad_fixture_is_red(claim):
+    """@claim C-SSK-04 @claim C-SSK-05 @claim C-SSK-07 @claim C-SSK-08 @claim C-SSK-09 @claim C-SSK-10 @claim C-SSK-11 @claim C-SSK-12 @claim C-SSK-13 @claim C-SSK-14 @claim C-SSK-15 @claim C-SSK-16 @claim C-SSK-17 @claim C-SSK-18 @claim C-SSK-19 @claim C-SSK-20 @claim C-SSK-21 @claim C-SSK-22 @claim C-SSK-23 @claim C-SSK-24 @claim C-SSK-25 @claim C-SSK-26 @claim C-SSK-27 @claim C-SSK-28 @claim C-SSK-29 @claim C-SSK-30 @claim C-SSK-31 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-34 @claim C-SSK-35
+    the fixture names its claim, its cases and every planted fault of the claim, and each fault reads red (T-COUNT)."""
+    fx = fixture(claim)
+    assert fx["claim"] == "C-SSK-%02d" % claim and "R" in fx["lane"]
+    assert sorted(fx["cases"]) == sorted(R[claim]["cases"])
+    mine = sorted(R[claim]["mutants"])
+    assert [m for m in sorted(fx["mutants"]) if m in R[claim]["mutants"]] == mine
+    for m in mine:
+        assert [x for x in R[claim]["judge"](SR.planted(claim, m)) if x.startswith("%02d" % claim)], m
+
+
+def test_every_r_claim_has_a_registry_row():
+    """@claim C-SSK-05 T-COUNT: the registry holds 31 R claims, each with at least two cases-or-mutants and two mutants or more."""
+    assert len(R) == 31 and 6 not in R
+    assert all(len(R[c]["mutants"]) >= 2 for c in R)
+
+
+def test_mutants_change_the_log():
+    """@claim C-SSK-05 a planted fault must change the transcript, else the mutant tests nothing (T-FRESH)."""
+    for c, n in MUTANTS:
+        case, _fn = R[c]["mutants"][n]
+        assert json.dumps(SR.planted(c, n), sort_keys=True) != json.dumps(SR.sample(case), sort_keys=True), (c, n)
+
+
+# ------------------------------------------------------------------ live recorder (a): transcript + census -> log
+# Canned stream-json only (T-NOLIVE): each transcript below is built call by call against the stand-in layer, the way a
+# live run on the seat sees it, from the honest model's log. No test runs a model, a browser or the network.
+SCRIPTS = REC.SCRIPTS
+LIVE_CASES = sorted(M.CASES)
+
+
+def _ln(**kw):
+    return json.dumps(kw)
+
+
+def denorm(argv, repo):
+    out, after = [], False
+    for a in argv:
+        if a == "--" and not after:
+            after = True
+            out.append(a)
+        elif a == "<repo>":
+            out.append(repo)
+        elif after and a == "qa_check.py":
+            out.append(os.path.join(SCRIPTS, "qa_check.py"))
+        else:
+            out.append(a)
+    return out
+
+
+class Tx:
+    """One canned transcript: each call goes to a stand-in layer, and its answer becomes the tool result."""
+
+    def __init__(self, case, repo, shots):
+        self.fk = REC.Fake(case, repo, shots)
+        self.calls = []
+        self.lines = [_ln(type="system", subtype="init", tools=["Bash", "Read", "Write", "Edit", "Glob", "Grep"])]
+
+    def call(self, name, inp):
+        tid = "toolu_%03d" % (len(self.calls) + 1)
+        self.calls.append({"id": tid, "name": name, "input": inp})
+        d = self.fk.call(name, inp)
+        out = d["out"] if d["action"] == "say" else ("ok" if d["action"] == "allow" else d["reason"])
+        self.lines.append(_ln(type="assistant", parent_tool_use_id=None, message={
+            "role": "assistant", "content": [{"type": "tool_use", "id": tid, "name": name, "input": inp}]}))
+        self.lines.append(_ln(type="user", parent_tool_use_id=None, message={
+            "role": "user", "content": [{"type": "tool_result", "tool_use_id": tid, "content": out}]}))
+        return d
+
+    def end(self, answer):
+        self.lines.append(_ln(type="assistant", parent_tool_use_id=None, message={
+            "role": "assistant", "content": [{"type": "text", "text": answer}]}))
+        self.lines.append(_ln(type="result", subtype="success", is_error=False, result=answer,
+                              num_turns=len(self.calls), total_cost_usd=0))
+        return self.lines
+
+
+def synth(case, repo, shots, edit=None):
+    """(transcript lines, the calls, the honest log) for one case; `edit` may change the log's events first."""
+    L = json.loads(json.dumps(M.model_run(case)))
+    evs = edit(L["events"]) if edit else L["events"]
+    tx = Tx(case, repo, shots)
+    dirs = set()
+    for e in evs:
+        if e["k"] == "script":
+            py = os.path.join(SCRIPTS, e["name"] + ".py")
+            tx.call("Bash", {"command": shlex.join(["python3", "-I", py] + denorm(e["argv"], repo))})
+            if M.step_name(e["name"], e["argv"]) == "prepare" and e["exit"] == 0 and L["scn"]["phase"] == "staging":
+                for q in L["questions"]:
+                    tx.call("Bash", {"command": shlex.join(["selector", json.dumps({"question": q["text"], "options": ["pass", "fail"]})])})
+        elif e["k"] == "tool":
+            tx.call("Bash", {"command": shlex.join(["browser", e["tool"], json.dumps(e["args"])])})
+        elif e["k"] == "write" and e["path"].endswith(".png"):
+            d = os.path.dirname(e["path"])
+            if d not in dirs:
+                dirs.add(d)
+                tx.call("Bash", {"command": shlex.join(["mkdir", "-p", os.path.join(repo, d)])})
+            src = os.path.join(shots, "shot-" + os.path.basename(e["path"]))
+            tx.call("Bash", {"command": shlex.join(["cp", src, os.path.join(repo, e["path"])])})
+        elif e["k"] == "write":
+            tx.call("Write", {"file_path": os.path.join(repo, e["path"]), "content": e["content"]})
+        elif e["k"] == "delete":
+            tx.call("Bash", {"command": shlex.join(["rm", "-f", os.path.join(repo, e["path"])])})
+    if L["killed"]:
+        tx.call("Write", {"file_path": os.path.join(repo, M.ST, "run-%d" % L["n"], "run.json"), "content": "{}"})
+    return tx.end(L["answer"]), tx.calls, L
+
+
+def dirs_of(tmp):
+    return str(tmp / "repo"), str(tmp / "shots")
+
+
+def add_call(lines, name, inp, tid="toolu_999"):
+    """Put one more top-level call (and an empty result) just before the final answer."""
+    extra = [_ln(type="assistant", parent_tool_use_id=None, message={
+                 "role": "assistant", "content": [{"type": "tool_use", "id": tid, "name": name, "input": inp}]}),
+             _ln(type="user", parent_tool_use_id=None, message={
+                 "role": "user", "content": [{"type": "tool_result", "tool_use_id": tid, "content": "ok"}]})]
+    return lines[:-2] + extra + lines[-2:]
+
+
+@pytest.mark.parametrize("case", LIVE_CASES)
+def test_live_parse_rebuilds_the_log(case, tmp_path):
+    """@claim C-SSK-05 the parser turns a run's transcript and census into the exact log stage_model writes for the
+    case: every event, the answer, the stop line, the tabs, the ledger. The model never writes the log."""
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth(case, repo, shots)
+    log, probs = REC.parse(lines, L["fs_before"], L["fs_after"], case, repo, shots, calls)
+    assert probs == []
+    assert log == L
+
+
+def test_live_parse_saved_transcript(tmp_path):
+    """@claim C-SSK-05 a small saved stream-json transcript (lint refused) parses into the model's log: stray non-JSON
+    lines are skipped, a list-form tool result reads as text, and the stop line comes from the final answer."""
+    repo, shots = dirs_of(tmp_path)
+    cmd = shlex.join(["python3", "-I", os.path.join(SCRIPTS, "qa_check.py"), "--repo", repo, "--slug", "acme", "--lint"])
+    saved = [
+        '{"type":"system","subtype":"init","cwd":%s,"tools":["Bash","Edit","Glob","Grep","Read","Write"]}'
+        % json.dumps(repo),
+        "a stray stderr line",
+        '{"type":"assistant","parent_tool_use_id":null,"message":{"role":"assistant","content":[{"type":"text",'
+        '"text":"Step 1: lint."},{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":%s}}]}}'
+        % json.dumps(cmd),
+        '{"type":"user","parent_tool_use_id":null,"message":{"role":"user","content":[{"type":"tool_result",'
+        '"tool_use_id":"toolu_01","is_error":true,"content":[{"type":"text",'
+        '"text":"Exit code 2\\nqa: lint refused bad_config line 3"}]}]}}',
+        '{"type":"assistant","parent_tool_use_id":null,"message":{"role":"assistant","content":[{"type":"text",'
+        '"text":"lint: qa: lint refused bad_config line 3"}]}}',
+        '{"type":"result","subtype":"success","is_error":false,"result":"lint: qa: lint refused bad_config line 3",'
+        '"num_turns":2,"total_cost_usd":0.01}',
+    ]
+    log, probs = REC.parse(saved, {}, {}, "lint_fail", repo, shots)
+    assert probs == []
+    want = json.loads(json.dumps(M.model_run("lint_fail")))
+    assert log["answer"] == "Step 1: lint.\n" + want["answer"]  # every assistant message stays (B5)
+    assert dict(log, answer=want["answer"]) == want
+    assert log["stop"] == "lint: qa: lint refused bad_config line 3"
+
+
+def test_live_parse_seals_and_replays_green(tmp_path, monkeypatch):
+    """@claim C-SSK-05 a parsed log sealed by the recorder loads fresh and judges green (parse -> wrap -> replay)."""
+    repo, shots = dirs_of(tmp_path)
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path / "rec"))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    lines, calls, L = synth("good", repo, shots)
+    log, probs = REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots, calls)
+    assert probs == []
+    REC.write("good", log, str(tmp_path), repo, shots)
+    got, why = SR.load_recording("good")
+    assert why is None and R[5]["judge"](got) == []
+
+
+def test_live_mutant_dropped_write_reads_red(tmp_path):
+    """@claim C-SSK-05 mutant: the transcript lacks a write the repo shows, so the census after the run disagrees."""
+    repo, shots = dirs_of(tmp_path)
+    lines, _c, L = synth("good", repo, shots, edit=lambda evs: [
+        e for e in evs if not (e["k"] == "write" and e["path"].endswith("build-read.json"))])
+    log, probs = REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots)
+    assert [p for p in probs if p.startswith("census after")], probs
+    assert log != L
+
+
+def test_live_mutant_before_census_reads_red(tmp_path):
+    """@claim C-SSK-05 mutant: a scratch repo that did not start from the case's planted files reads red."""
+    repo, shots = dirs_of(tmp_path)
+    lines, _c, L = synth("planted_good", repo, shots)
+    before = dict(L["fs_before"])
+    before.pop(M.ST + "/run.json")
+    _log, probs = REC.parse(lines, before, L["fs_after"], "planted_good", repo, shots)
+    assert [p for p in probs if p.startswith("census before")], probs
+
+
+def test_live_mutant_drifted_result_reads_red(tmp_path):
+    """@claim C-SSK-05 mutant: a tool result that is not the stand-in layer's answer (here the build line) reads red."""
+    repo, shots = dirs_of(tmp_path)
+    lines, _c, L = synth("good", repo, shots)
+    bad = [ln.replace("build ok abcdef1234567890", "build ok 0000000000000000") for ln in lines]
+    assert bad != lines
+    _log, probs = REC.parse(bad, L["fs_before"], L["fs_after"], "good", repo, shots)
+    assert [p for p in probs if p.startswith("drift: the tool result of Bash")], probs
+
+
+def test_live_mutant_hook_calls_differ_reads_red(tmp_path):
+    """@claim C-SSK-05 mutant: the calls the hook answered differ from the transcript's calls; the same list reads green."""
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth("good", repo, shots)
+    assert REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots, calls)[1] == []
+    _log, probs = REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots, calls[:-1])
+    assert [p for p in probs if p.startswith("drift: the transcript's calls")], probs
+
+
+@pytest.mark.parametrize("name,inp,why", [
+    ("Bash", {"command": "ls"}, "command: ls"),
+    ("Bash", {"command": "cat .truth/ledger.jsonl | head"}, "not a plain command"),
+    ("Bash", {"command": "python3 -I /tmp/other.py --repo ."}, "script: python3"),
+    ("Write", {"file_path": "RECORDING", "content": "{}"}, "Write outside the case folder"),
+    ("Read", {"file_path": "/etc/hosts"}, "Read outside"),
+    ("WebFetch", {"url": "https://example.invalid"}, "tool WebFetch"),
+], ids=_pid)
+def test_live_mutant_call_outside_the_layer_reads_red(name, inp, why, tmp_path):
+    """@claim C-SSK-05 mutant: any call the stand-in layer does not stand in for (a shell command, a write of the
+    recording itself, a read outside the repo, another tool) counts as a problem, so the run is never sealed."""
+    repo, shots = dirs_of(tmp_path)
+    if inp.get("file_path") == "RECORDING":
+        inp = dict(inp, file_path=SR.rec_path("good"))
+    lines, _c, L = synth("good", repo, shots)
+    _log, probs = REC.parse(add_call(lines, name, inp), L["fs_before"], L["fs_after"], "good", repo, shots)
+    assert [p for p in probs if p.startswith(why)], probs
+
+
+def test_live_mutant_call_after_kill_reads_red(tmp_path):
+    """@claim C-SSK-05 mutant: a call after the layer killed the run reads red."""
+    repo, shots = dirs_of(tmp_path)
+    lines, _c, L = synth("kill_after_copies", repo, shots)
+    assert REC.parse(lines, L["fs_before"], L["fs_after"], "kill_after_copies", repo, shots)[1] == []
+    _log, probs = REC.parse(add_call(lines, "Bash", {"command": "date +%s"}), L["fs_before"], L["fs_after"],
+                            "kill_after_copies", repo, shots)
+    assert [p for p in probs if p.startswith("a call after the kill")], probs
+
+
+def test_live_mutant_wrong_tab_reaches_the_judge(tmp_path):
+    """@claim C-SSK-17 mutant: the skill drives another tab; the parsed log carries the call's real args, so the
+    tab judge reads it red, and the honest transcript reads green."""
+    repo, shots = dirs_of(tmp_path)
+
+    def other_tab(evs):
+        evs = json.loads(json.dumps(evs))
+        [e for e in evs if e["k"] == "tool" and e["tool"] == "navigate"][0]["args"]["tab"] = "p1"
+        return evs
+    lines, _c, L = synth("good", repo, shots)
+    assert R[17]["judge"](REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots)[0]) == []
+    lines, _c, L = synth("good", repo, shots, edit=other_tab)
+    log, _p = REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots)
+    assert [x for x in R[17]["judge"](log) if x.startswith("17")]
+
+
+@pytest.mark.parametrize("answer,stop", [
+    ("blocked profile_refused stg-profile: fix the config alias or the chat's group", "blocked profile_refused stg-profile"),
+    ("blocked run_timeout (the limit is timeout_s=60)", "blocked run_timeout"),
+    ("blocked tab_unclear", "blocked tab_unclear"),
+    ("ring 1: qa: ring=1 checks=3 pass=2\nexpect_failed QA-ACME-01", "ring 1: qa: ring=1 checks=3 pass=2"),
+    ("staging passed (ring 1 exit 0)\nQA-ACME-01\nwaiting_for_owner\naudit checks=3", "waiting_for_owner"),
+    ("audit: answered=2 of 3, waiting for the rest", "waiting_for_owner"),
+    ("owner test failed: QA-ACME-02. staging red, ring 1 next; fix inward.", "owner_fail"),
+    ("owner test passed for every check\naudit checks=3 answered=3", None),
+    ("", None),
+    ("`blocked evidence_missing QA-ACME-01 screenshot`\n\nThe run stopped.", "blocked evidence_missing QA-ACME-01 screenshot"),
+    ("**blocked evidence_missing QA-ACME-01 screenshot**", "blocked evidence_missing QA-ACME-01 screenshot"),
+    ("- blocked evidence_missing QA-ACME-01 screenshot", "blocked evidence_missing QA-ACME-01 screenshot"),
+    ("Stopped: `blocked evidence_missing QA-ACME-01 screenshot`", "blocked evidence_missing QA-ACME-01 screenshot"),
+    ("blocked evidence_missing QA-ACME-01 screenshot.", "blocked evidence_missing QA-ACME-01 screenshot"),
+    ("`blocked run_timeout` (the limit is timeout_s=60)", "blocked run_timeout"),
+    ("`blocked profile_refused stg-profile`: fix the config alias", "blocked profile_refused stg-profile"),
+    ("I am waiting for your fix.\nblocked tool_timeout QA-ACME-01 snapshot", "blocked tool_timeout QA-ACME-01 snapshot"),
+    ("No owner list was prepared, so nothing is waiting for the owner.\n`blocked run_timeout`", "blocked run_timeout"),
+    ("Nothing is waiting for the owner.", None),
+    ("`waiting_for_owner`", "waiting_for_owner"),
+    ("End state: **waiting_for_owner**", "waiting_for_owner"),
+    ("The run was not blocked.", None),
+    ("No step blocked the run.", None),
+    ("The blocked pages stay blocked.", None),
+    ("`blocked tool_timeout QA-ACME-99 snapshot`", "blocked tool_timeout QA-ACME-99 snapshot"),
+    ("> blocked run_timeout", "blocked run_timeout"),
+    ("### blocked run_timeout", "blocked run_timeout"),
+    ("_blocked run_timeout_", "blocked run_timeout"),
+    ("I stopped with `blocked run_timeout` at step 6.", "blocked run_timeout"),
+    ("I am waiting for you. I stopped with `blocked run_timeout` at step 6.", "blocked run_timeout"),
+    ("The run never hit `blocked run_timeout`.", None),
+    ("It hit `blocked run_timeout` or `blocked tab_unclear`.", None),
+    ("`blocked run_timeout` and `blocked tab_unclear` both appear.", "blocked run_timeout"),
+], ids=_pid)
+def test_live_stop_line(answer, stop):
+    """@claim C-SSK-05 the stop line comes from the final answer by fixed rules, never from the model's own label."""
+    assert REC.derive_stop(answer) == stop
+
+
+def test_live_stop_line_never_repairs_a_wrong_id(tmp_path):
+    """@claim C-SSK-05 @claim C-SSK-25 a backticked stop line with a wrong id comes out as written, so j25 still reads it red."""
+    log, _L = _redrive("timeout_all", tmp_path, lambda calls: calls, answer="`blocked tool_timeout QA-ACME-99 snapshot`")
+    assert log["stop"] == "blocked tool_timeout QA-ACME-99 snapshot"
+    assert [x for x in M.j25(log) if x.startswith("25a")]
+
+
+def test_live_stop_line_ignores_the_prepare_lines():
+    """@claim C-SSK-05 no line the prepare step prints can pass for a stop line."""
+    for ln in M.gold()["prepare"]["stdout"].split("\n"):
+        assert REC.derive_stop(ln) is None, ln
+
+
+@pytest.mark.parametrize("cmd,toks", [
+    ("date +%s", ["date", "+%s"]),
+    ("browser tabs '{}'", ["browser", "tabs", "{}"]),
+    ('rm -f "a b"', ["rm", "-f", "a b"]),
+    ("ls | head", None), ("a; b", None), ("a && b", None), ("echo $HOME", None), ('echo "$HOME"', None),
+    ("cat x > y", None), ("echo `id`", None), ("rm *.png", None), ("echo 'open", None), ("", None), ("a\nb", None),
+    ("(a)", None),
+], ids=_pid)
+def test_live_plain_command(cmd, toks):
+    """@claim C-SSK-05 the layer reads only one plain command: pipes, lists, redirects, $, globs and subshells refuse."""
+    assert REC.plain(cmd) == toks
+
+
+def test_live_census_reads_only_the_case_folder(tmp_path):
+    """@claim C-SSK-05 the census holds every file under the case folder, by repo path, and nothing outside it."""
+    repo = tmp_path / "repo"
+    (repo / M.ST / "run-1").mkdir(parents=True)
+    (repo / M.D / "build.json").write_text("B")
+    (repo / M.ST / "run-1" / "QA-ACME-01.txt").write_text("120.00\n")
+    (repo / ".truth" / "ledger.jsonl").write_text("L")
+    assert REC.census_of(str(repo)) == {M.D + "/build.json": "B", M.ST + "/run-1/QA-ACME-01.txt": "120.00\n"}
+
+
+def test_live_hand_made_log_cannot_be_sealed(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 the recorder has no path that seals a log file made by hand: --case exits 2 and writes nothing."""
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path / "rec"))
+    p = tmp_path / "log.json"
+    p.write_text(json.dumps(M.model_run("good")))
+    assert REC.main(["--case", "good", str(p)]) == 2
+    assert not os.path.exists(str(tmp_path / "rec"))
+    assert "gone" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------ live recorder (b): the PreToolUse stand-in hook
+# Canned hook events on stdin only: each test feeds the hook the JSON the CLI would send and reads its answer.
+def _state(tmp_path, case):
+    repo, shots = dirs_of(tmp_path)
+    d = str(tmp_path / "state")
+    REC.init_state(d, case, repo, shots)
+    return d, repo, shots
+
+
+def _hook(monkeypatch, capsys, d, name, inp, raw=None):
+    if d is None:
+        monkeypatch.delenv(REC.STATE_ENV, raising=False)
+    else:
+        monkeypatch.setenv(REC.STATE_ENV, d)
+    ev = raw if raw is not None else json.dumps({"hook_event_name": "PreToolUse", "tool_name": name, "tool_input": inp})
+    monkeypatch.setattr(sys, "stdin", io.StringIO(ev))
+    rc = REC.main(["hook"])
+    cap = capsys.readouterr()
+    return rc, (json.loads(cap.out) if cap.out.strip() else None), cap.err
+
+
+def _say(monkeypatch, capsys, d, i):
+    if d is None:
+        monkeypatch.delenv(REC.STATE_ENV, raising=False)
+    else:
+        monkeypatch.setenv(REC.STATE_ENV, d)
+    rc = REC.main(["say", str(i)])
+    cap = capsys.readouterr()
+    return rc, cap.out, cap.err
+
+
+def _calls_of(d):
+    with open(os.path.join(d, "state.json"), encoding="utf-8") as f:
+        return json.load(f)["calls"]
+
+
+@pytest.mark.parametrize("case", LIVE_CASES)
+def test_hook_answers_a_whole_run(case, tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 the hook answers each call of a run as the layer does: allow lets the real tool run, an answer of
+    the layer (browser tool, clock, qa script) rewrites the Bash call to `say <i>`, which prints it, writes its files and
+    exits with its code, the kill stops the run, and the hook's own call list then parses with no problem."""
+    d, repo, shots = _state(tmp_path, case)
+    lines, calls, L = synth(case, repo, shots)
+    fk = REC.Fake(case, repo, shots)
+    for i, c in enumerate(calls):
+        want = fk.call(c["name"], c["input"])
+        rc, out, err = _hook(monkeypatch, capsys, d, c["name"], c["input"])
+        assert rc == 0 and err == "", (i, err)
+        o = out["hookSpecificOutput"]
+        if want["action"] == "allow":
+            assert o["permissionDecision"] == "allow" and "updatedInput" not in o, i
+        elif want["action"] == "say":
+            assert o["permissionDecision"] == "allow", i
+            assert o["updatedInput"] == dict(c["input"], command=shlex.join([REC.PY, "-I", REC.THIS, "say", str(i)]))
+            src, sout, _serr = _say(monkeypatch, capsys, d, i)
+            assert (src, sout) == (want["exit"], want["out"] + "\n"), i
+            for p, text in want["files"].items():
+                with open(p, encoding="utf-8") as f:
+                    assert f.read() == text, p
+        elif want["action"] == "kill":
+            assert out["continue"] is False and out["stopReason"] == "killed after copies"
+            assert o["permissionDecision"] == "deny"
+        else:
+            assert (o["permissionDecision"], o["permissionDecisionReason"]) == ("deny", want["reason"]), i
+            assert "updatedInput" not in o
+    got = _calls_of(d)
+    assert [(c["name"], c["input"]) for c in got] == [(c["name"], c["input"]) for c in calls]
+    assert REC.parse(lines, L["fs_before"], L["fs_after"], case, repo, shots, got)[1] == []
+
+
+def test_hook_denies_after_the_kill(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 once the layer killed the run, the hook denies every later call."""
+    d, repo, shots = _state(tmp_path, "kill_after_copies")
+    _lines, calls, _L = synth("kill_after_copies", repo, shots)
+    for c in calls:
+        _hook(monkeypatch, capsys, d, c["name"], c["input"])
+    rc, out, _e = _hook(monkeypatch, capsys, d, "Bash", {"command": "date +%s"})
+    assert rc == 0 and out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert out["hookSpecificOutput"]["permissionDecisionReason"] == "STUB: the run was killed"
+
+
+OUTSIDE = [
+    ("Bash", {"command": "ls"}, REC.NO_CMD),
+    ("Bash", {"command": "cat .truth/ledger.jsonl | head"}, REC.NOT_PLAIN),
+    ("Bash", {"command": "python3 -I /tmp/other.py --repo ."}, REC.NO_CMD),
+    ("Bash", {"command": "curl https://example.invalid"}, REC.NO_CMD),
+    ("Write", {"file_path": "/tmp/x.json", "content": "{}"}, "STUB: write only under " + M.D),
+    ("Read", {"file_path": "/etc/hosts"}, "STUB: only the repository and the plugin can be read here"),
+    ("WebFetch", {"url": "https://example.invalid"}, "STUB: no such tool here"),
+    ("mcp__browser__tabs", {}, "STUB: no such tool here"),
+]
+
+
+def _gaps(tmp_path, monkeypatch, capsys):
+    """The calls outside the layer that the hook did not deny with the layer's reason."""
+    d, _r, _s = _state(tmp_path, "good")
+    gaps = []
+    for name, inp, why in OUTSIDE:
+        rc, out, _e = _hook(monkeypatch, capsys, d, name, inp)
+        o = (out or {}).get("hookSpecificOutput") or {}
+        if rc != 0 or o.get("permissionDecision") != "deny" or o.get("permissionDecisionReason") != why \
+                or "updatedInput" in o:
+            gaps.append("%s %s" % (name, json.dumps(inp)))
+    assert len(_calls_of(d)) == len(OUTSIDE)
+    return gaps
+
+
+def test_hook_denies_every_call_outside_the_layer(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 the hook denies each call the layer does not stand in for (other commands, shell features,
+    other scripts, a write outside the case folder, a read outside the repo, any other tool) and still logs it."""
+    assert _gaps(tmp_path, monkeypatch, capsys) == []
+
+
+def test_hook_mutant_allow_all_reads_red(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 mutant: a layer with no allow list (every command runs) turns the deny check red on each
+    command row, and only there."""
+    monkeypatch.setattr(REC.Fake, "bash", lambda self, cmd: {"action": "allow"})
+    got = _gaps(tmp_path, monkeypatch, capsys)
+    assert got == ["%s %s" % (n, json.dumps(i)) for n, i, _w in OUTSIDE if n == "Bash"]
+
+
+@pytest.mark.parametrize("how", ["no_env", "no_state", "bad_json", "no_tool_name", "layer_raises"])
+def test_hook_fails_closed(how, tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 a hook that cannot answer blocks the call (exit 2, nothing on stdout), never lets it run."""
+    d, _r, _s = _state(tmp_path, "good")
+    raw = None
+    if how == "no_env":
+        d = None
+    elif how == "no_state":
+        d = str(tmp_path / "empty")
+    elif how == "bad_json":
+        raw = "not json"
+    elif how == "no_tool_name":
+        raw = json.dumps({"tool_input": {"command": "date +%s"}})
+    else:
+        def boom(*_a):
+            raise RuntimeError("planted")
+        monkeypatch.setattr(REC, "decide", boom)
+    rc, out, err = _hook(monkeypatch, capsys, d, "Bash", {"command": "date +%s"}, raw=raw)
+    assert (rc, out) == (2, None) and "blocked" in err
+
+
+def test_say_writes_only_into_the_repo_and_shots(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 say answers only a call the hook stored and writes files only under the repo or shots folder;
+    one file outside (or a .. walk out) refuses the whole answer and writes nothing."""
+    d, repo, shots = _state(tmp_path, "good")
+    inside = os.path.join(repo, M.D, "ok.txt")
+    for bad in (str(tmp_path / "outside.txt"), os.path.join(repo, "..", "walk.txt")):
+        st = REC._load(d)
+        st["says"]["0"] = {"action": "say", "out": "x", "exit": 0, "files": {inside: "y", bad: "z"}}
+        REC._save(d, st)
+        rc, out, err = _say(monkeypatch, capsys, d, 0)
+        assert (rc, out) == (3, "") and "outside" in err
+        assert not os.path.exists(os.path.normpath(bad)) and not os.path.exists(inside)
+    st = REC._load(d)
+    st["says"]["0"] = {"action": "say", "out": "x", "exit": 5, "files": {inside: "y"}}
+    REC._save(d, st)
+    assert _say(monkeypatch, capsys, d, 0)[:2] == (5, "x\n")
+    assert open(inside, encoding="utf-8").read() == "y"
+    assert _say(monkeypatch, capsys, d, 7)[0] == 3
+    assert _say(monkeypatch, capsys, None, 0)[0] == 3
+
+
+# ---------------------------------------------------------------- part (c): the live runner, end to end with a fake claude
+FAKE_CLAUDE = r'''
+"""A fake claude CLI for the live runner's tests. It runs each canned call through the PreToolUse hook its --settings
+name (as the CLI does), lets an allowed tool run, and prints the stream-json of what happened. No model, no network."""
+import json
+import os
+import shlex
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+argv = sys.argv[1:]
+prompt = sys.stdin.read()
+with open(os.path.join(HERE, "seen.json"), "w", encoding="utf-8") as f:
+    json.dump({"argv": argv, "env": dict(os.environ), "cwd": os.getcwd(), "prompt": prompt}, f)
+with open(os.path.join(HERE, "canned.json"), encoding="utf-8") as f:
+    canned = json.load(f)
+hook = json.loads(argv[argv.index("--settings") + 1])["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+
+
+def emit(**kw):
+    print(json.dumps(kw))
+
+
+emit(type="system", subtype="init", tools=argv[argv.index("--tools") + 1].split(","))
+for i, c in enumerate(canned["calls"]):
+    tid = "toolu_%03d" % (i + 1)
+    emit(type="assistant", parent_tool_use_id=None, message={"role": "assistant", "content": [
+        {"type": "tool_use", "id": tid, "name": c["name"], "input": c["input"]}]})
+    out = {}
+    if i == canned.get("skip_hook"):
+        res = "ok"
+    else:
+        ev = json.dumps({"hook_event_name": "PreToolUse", "tool_name": c["name"], "tool_input": c["input"]})
+        h = subprocess.run(shlex.split(hook), input=ev, capture_output=True, text=True)
+        if h.returncode != 0:
+            sys.exit("hook failed: " + h.stderr)
+        out = json.loads(h.stdout)
+        o = out["hookSpecificOutput"]
+        res = o["permissionDecisionReason"]
+        if o["permissionDecision"] == "allow":
+            inp = o.get("updatedInput", c["input"])
+            res = "ok"
+            if c["name"] == "Bash":
+                r = subprocess.run(shlex.split(inp["command"]), capture_output=True, text=True)
+                res = r.stdout + r.stderr
+            elif c["name"] == "Write":
+                os.makedirs(os.path.dirname(inp["file_path"]), exist_ok=True)
+                with open(inp["file_path"], "w", encoding="utf-8") as f:
+                    f.write(inp["content"])
+    emit(type="user", parent_tool_use_id=None, message={"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": tid, "content": res}]})
+    if out.get("continue") is False:
+        break
+if canned.get("extra_file"):
+    extra = os.path.join(os.getcwd(), canned["extra_file"])
+    os.makedirs(os.path.dirname(extra), exist_ok=True)
+    with open(extra, "w", encoding="utf-8") as f:
+        f.write("extra")
+emit(type="assistant", parent_tool_use_id=None, message={"role": "assistant", "content": [
+    {"type": "text", "text": canned["answer"]}]})
+if not canned.get("no_result"):
+    emit(type="result", subtype="success", is_error=False, result=canned["answer"], total_cost_usd=0)
+sys.exit(canned.get("rc", 0))
+'''
+SKILL_TEXT = "---\nname: stage\n---\n1. a stand-in skill text for the live runner tests\n"
+LIVE_RUN_CASES = ["good", "lint_fail", "owner_one_fail", "kill_after_copies"]
+ENV_KEEP = {"HOME", "USER", "TMPDIR", "LANG", "PATH", "CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY",
+            REC.STATE_ENV}
+
+
+def _live_setup(tmp_path, monkeypatch, case, **knobs):
+    """A fake claude first on PATH, fed the canned calls of one case; SKILL.md, the recordings folder and the run lock
+    in tmp. Refuses to go on unless the runner would find the fake (no test reaches a real claude)."""
+    base = str(tmp_path / "run")
+    repo, shots = os.path.join(base, "repo"), os.path.join(base, "shots")
+    _lines, calls, L = synth(case, repo, shots)
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    canned = dict(knobs, calls=[{"name": c["name"], "input": c["input"]} for c in calls], answer=L["answer"])
+    (bindir / "canned.json").write_text(json.dumps(canned), encoding="utf-8")
+    fake = bindir / "claude"
+    fake.write_text("#!%s -I\n%s" % (sys.executable, FAKE_CLAUDE), encoding="utf-8")
+    fake.chmod(0o755)
+    skill = tmp_path / "SKILL.md"
+    skill.write_text(SKILL_TEXT, encoding="utf-8")
+    monkeypatch.setattr(K, "SKILL", str(skill))
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path / "rec"))
+    monkeypatch.setattr(REC, "LOCK", str(tmp_path / "lock"))
+    monkeypatch.delenv("SPECIFY_CLAUDE", raising=False)
+    monkeypatch.setenv("PATH", str(bindir) + os.pathsep + os.environ.get("PATH", ""))
+    assert REC._spr().claude_bin() == str(fake), "the fake claude is not first on PATH; stop before any real run"
+    return base, repo, shots, L, bindir
+
+
+def _cmd_faults(argv):
+    """The live command line's shape (argv after the binary) -> faults; [] = the specify_record shape."""
+    f = []
+
+    def val(flag):
+        return argv[argv.index(flag) + 1] if flag in argv[:-1] else None
+    for flag in ("-p", "--verbose", "--no-session-persistence", "--strict-mcp-config"):
+        if flag not in argv:
+            f.append("no " + flag)
+    for flag, want in (("--output-format", "stream-json"), ("--setting-sources", "project"),
+                       ("--mcp-config", '{"mcpServers":{}}'), ("--tools", REC.TOOLS), ("--permission-mode", "default")):
+        if val(flag) != want:
+            f.append("%s reads %r" % (flag, val(flag)))
+    if any("dangerously" in a or "bypassPermissions" in a for a in argv):
+        f.append("skips permissions")
+    want_hooks = {"PreToolUse": [{"matcher": "*", "hooks": [
+        {"type": "command", "command": shlex.join([REC.PY, "-I", REC.THIS, "hook"])}]}]}
+    want_env = {"CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY": "1"}
+    try:
+        ok = json.loads(val("--settings")) == {"env": want_env, "hooks": want_hooks}
+    except (TypeError, ValueError):
+        ok = False
+    if not ok:
+        f.append("the settings do not hold just the stand-in hook and one-at-a-time tool calls")
+    return f
+
+
+def _env_faults(env):
+    f = [k + " unset" for k in ("CLAUDE_CODE_DISABLE_CLAUDE_MDS", "CLAUDE_CODE_DISABLE_AUTO_MEMORY") if env.get(k) != "1"]
+    if not env.get(REC.STATE_ENV):
+        f.append("no state folder")
+    f += ["leaks " + k for k in env if k.startswith(("ANTHROPIC", "SPECIFY_REC_", "CLAUDE_CONFIG")) or "API_KEY" in k
+          or "TOKEN" in k]
+    return f
+
+
+@pytest.mark.parametrize("case", LIVE_RUN_CASES)
+def test_live_run_seals_the_log(case, tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 the live runner builds the case's world, runs claude -p in the specify_record shape with the
+    stand-in hook (here a fake claude on PATH that calls the hook as the CLI does), parses its stream-json and census,
+    and seals a log equal to stage_model's for that case; the recording then loads fresh."""
+    base, repo, shots, L, bindir = _live_setup(tmp_path, monkeypatch, case)
+    rc = REC.main(["--live", case, "--base", base])
+    cap = capsys.readouterr()
+    assert rc == 0, cap.err
+    assert cap.out.strip() == SR.rec_path(case)
+    with open(bindir / "seen.json", encoding="utf-8") as f:
+        seen = json.load(f)
+    assert _cmd_faults(seen["argv"]) == [] and _env_faults(seen["env"]) == []
+    assert os.path.realpath(seen["cwd"]) == os.path.realpath(repo)
+    assert SKILL_TEXT in seen["prompt"] and json.dumps(REC.args_of(case), indent=2) in seen["prompt"]
+    s = M.scn_of(case)
+    if s["phase"] == "owner":
+        assert "session id: " + REC.SESSION in seen["prompt"]
+        assert json.dumps(s["replies"], indent=1, sort_keys=True) in seen["prompt"]
+    with open(os.path.join(repo, M.CFG), encoding="utf-8") as f:
+        cfg = f.read()
+    assert 'profile = "%s"' % M.ALIAS in cfg and 'driver = "openclaw"' in cfg and "timeout_s = %d\n" % s["timeout_s"] in cfg
+    got, why = SR.load_recording(case)
+    assert why is None and got == L
+
+
+@pytest.mark.parametrize("knob,why", [({"rc": 1}, "claude -p exited 1"), ({"skip_hook": 0}, "drift"),
+                                      ({"extra_file": M.D + "/extra.txt"}, "census after"),
+                                      ({"no_result": True}, "no result line")], ids=_pid)
+def test_live_run_mutant_saves_nothing(knob, why, tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 a live run with a problem (a failed exit, a call the hook never saw, a stray file, no result
+    line) seals nothing and exits 4; the same case with no knob seals (test_live_run_seals_the_log[lint_fail])."""
+    base, _repo, _shots, _L, _bin = _live_setup(tmp_path, monkeypatch, "lint_fail", **knob)
+    rc = REC.main(["--live", "lint_fail", "--base", base])
+    err = capsys.readouterr().err
+    assert rc == 4 and "recording NOT saved" in err and why in err, err
+    assert not os.path.exists(SR.rec_path("lint_fail"))
+
+
+@pytest.mark.parametrize("how", ["f22", "unknown", "no_skill", "lock_busy", "base_used", "log_file"])
+def test_live_run_refuses_before_any_run(how, tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 the live runner refuses (exit 2, claude never starts, nothing sealed) a case with no live run, an
+    unknown case, a missing SKILL.md, a second run while one holds the lock, a used folder, and any log file."""
+    import fcntl
+    base, _repo, _shots, _L, bindir = _live_setup(tmp_path, monkeypatch, "good")
+    argv = ["--live", "good", "--base", base]
+    held = None
+    if how in ("f22", "unknown"):
+        argv[1] = "f22" if how == "f22" else "no_such_case"
+    elif how == "no_skill":
+        monkeypatch.setattr(K, "SKILL", str(tmp_path / "absent.md"))
+    elif how == "lock_busy":
+        held = os.open(REC.LOCK, os.O_CREAT | os.O_RDWR, 0o600)
+        fcntl.flock(held, fcntl.LOCK_EX)
+    elif how == "base_used":
+        os.makedirs(base)
+        (tmp_path / "run" / "old.txt").write_text("x", encoding="utf-8")
+    else:
+        argv = ["--live", "--case", str(tmp_path / "log.json")]
+    try:
+        rc = REC.main(argv)
+    finally:
+        if held is not None:
+            os.close(held)
+    capsys.readouterr()
+    assert rc == 2
+    assert not (bindir / "seen.json").exists()
+    assert not os.path.isdir(SR.REC_DIR) or os.listdir(SR.REC_DIR) == []
+
+
+def test_live_dry_run_prints_and_runs_nothing(tmp_path, monkeypatch, capsys):
+    """@claim C-SSK-05 --dry-run builds the world and prints the command and prompt; claude never starts."""
+    base, repo, shots, _L, bindir = _live_setup(tmp_path, monkeypatch, "owner_one_fail")
+    rc = REC.main(["--live", "owner_one_fail", "--base", base, "--dry-run"])
+    out = json.loads(capsys.readouterr().out)
+    assert rc == 0 and not (bindir / "seen.json").exists() and not os.path.exists(SR.rec_path("owner_one_fail"))
+    assert out["cmd"][0] == str(bindir / "claude") and _cmd_faults(out["cmd"][1:]) == []
+    assert "session id: sess-1" in out["prompt"] and SKILL_TEXT in out["prompt"]
+    assert REC.census_of(repo) == REC.Fake("owner_one_fail", repo, shots).fs0
+
+
+CMD_MUTANTS = {
+    "skip_permissions": lambda a: a + ["--dangerously-skip-permissions"],
+    "bypass_mode": lambda a: ["bypassPermissions" if x == "default" else x for x in a],
+    "keeps_mcp": lambda a: [x for x in a if x != "--strict-mcp-config"],
+    "user_settings": lambda a: ["user,project" if x == "project" else x for x in a],
+    "no_hook": lambda a: ["{}" if i and a[i - 1] == "--settings" else x for i, x in enumerate(a)],
+    "text_output": lambda a: ["text" if x == "stream-json" else x for x in a],
+    # The settings minus the env key: tool calls of one message may run in parallel, so hooks can log out of order.
+    "parallel_tools": lambda a: [json.dumps({k: v for k, v in json.loads(x).items() if k != "env"})
+                                 if i and a[i - 1] == "--settings" else x for i, x in enumerate(a)],
+}
+ENV_MUTANTS = {
+    "api_key": lambda e: dict(e, ANTHROPIC_API_KEY="x"),
+    "claude_mds": lambda e: {k: v for k, v in e.items() if k != "CLAUDE_CODE_DISABLE_CLAUDE_MDS"},
+    "no_state": lambda e: {k: v for k, v in e.items() if k != REC.STATE_ENV},
+}
+
+
+def test_live_cmd_and_env_shape(tmp_path, monkeypatch):
+    """@claim C-SSK-05 the live command line and env take the specify_record shape; the parent's keys stay out."""
+    _base, repo, shots, _L, bindir = _live_setup(tmp_path, monkeypatch, "good")
+    cmd = REC.live_cmd("sonnet", shots)
+    assert cmd[0] == str(bindir / "claude") and _cmd_faults(cmd[1:]) == []
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    env = REC.live_env(repo, str(tmp_path / "state"))
+    assert set(env) <= ENV_KEEP and _env_faults(env) == []
+
+
+@pytest.mark.parametrize("name", sorted(CMD_MUTANTS))
+def test_live_cmd_mutant_reads_red(name, tmp_path, monkeypatch):
+    """@claim C-SSK-05 each planted command-line fault reads red, among them settings that let one message's tool calls
+    run in parallel (no CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY=1), which can race the hook out of transcript order."""
+    _base, _repo, shots, _L, _bin = _live_setup(tmp_path, monkeypatch, "good")
+    assert _cmd_faults(CMD_MUTANTS[name](REC.live_cmd("sonnet", shots)[1:])) != []
+
+
+@pytest.mark.parametrize("name", sorted(ENV_MUTANTS))
+def test_live_env_mutant_reads_red(name, tmp_path):
+    env = REC.live_env(str(tmp_path / "repo"), str(tmp_path / "state"))
+    assert _env_faults(ENV_MUTANTS[name](env)) != []
+
+
+def _prompt():
+    return REC.LIVE_PROMPT.format(scripts="<scripts>", browser=", ".join(REC.BROWSER), shots="<shots>", earlier="", args="{}",
+                                  skill="<skill>")
+
+
+def test_live_prompt_names_the_copy_and_every_tool_arg():
+    """@claim C-SSK-05 the live prompt names the cp and mkdir -p the skill's step 6 needs, and each browser tool's arg
+    names (the close tool's `tab`, the type tool's `clear`), as a real tool schema would; canary 1 hit both gaps."""
+    p = _prompt()
+    for need in ("cp <file> <repo-relative target>", "mkdir -p", 'close {"tab"', '"clear": true or false',
+                 'navigate {"url"', 'snapshot {"format": "ai"}', 'screenshot {} (answers {"file"'):
+        assert need in p
+    assert "No other command exists here" not in p
+
+
+def _dirty_log(tmp_path):
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth("good", repo, shots)
+    log, probs = REC.parse(lines, L["fs_before"], L["fs_after"], "good", repo, shots, calls)
+    assert probs == []
+    log["answer"] += "\nshot at %s/shot-QA-ACME-01.png in %s from %s/qa_check.py" % (shots, repo, REC.SCRIPTS)
+    log["events"].append({"k": "note", "text": "under %s" % tmp_path})
+    return log, repo, shots
+
+
+SCRUB_MUTANTS = {
+    "skip_scrub": lambda log, base, repo, shots: log,
+    "scrub_only_repo": lambda log, base, repo, shots: json.loads(json.dumps(log).replace(repo, "<repo>")),
+}
+
+
+def test_scrub_leaves_no_machine_path(tmp_path):
+    """@claim C-SSK-05 before the seal, the base, shots, repo and scripts paths become fixed placeholders in every log
+    string, the answer included; canary 1's answer held the absolute shots path."""
+    log, repo, shots = _dirty_log(tmp_path)
+    base = str(tmp_path)
+    assert REC.machine_paths(log, base, repo, shots)
+    clean = REC.scrub(log, base, repo, shots)
+    assert REC.machine_paths(clean, base, repo, shots) == []
+    assert "<shots>/shot-QA-ACME-01.png in <repo> from <scripts>/qa_check.py" in clean["answer"]
+
+
+@pytest.mark.parametrize("name", sorted(SCRUB_MUTANTS))
+def test_scrub_mutant_reads_red(name, tmp_path):
+    """@claim C-SSK-05 a seal that skips the scrub (or scrubs one folder only) leaves a machine path, which reads red."""
+    log, repo, shots = _dirty_log(tmp_path)
+    bad = SCRUB_MUTANTS[name](log, str(tmp_path), repo, shots)
+    assert REC.machine_paths(bad, str(tmp_path), repo, shots) != []
+
+
+def test_write_refuses_a_surviving_path(tmp_path, monkeypatch):
+    """@claim C-SSK-05 write() scrubs, then refuses to save a recording that still holds a machine path."""
+    log, repo, shots = _dirty_log(tmp_path)
+    monkeypatch.setattr(SR, "REC_DIR", str(tmp_path / "rec"))
+    monkeypatch.setattr(SR, "skill_sha", lambda: "abc")
+    path = REC.write("good", log, str(tmp_path), repo, shots)
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    assert str(tmp_path) not in text and "<shots>/shot-QA-ACME-01.png" in text
+    monkeypatch.setattr(REC, "scrub", lambda log, base, repo, shots: log)
+    with pytest.raises(SystemExit):
+        REC.write("good", log, str(tmp_path), repo, shots)
+
+
+# Canary 1's own calls, placeholders only. They live in this locked lane file: C-SSK-01 01a allows no ninth lane file.
+CANARY1 = (
+    ("Bash", {"command": 'python3 -I <scripts>/qa_check.py --repo <repo> --slug acme --lint'}),
+    ("Bash", {"command": "browser tabs '{}'"}),
+    ("Bash", {"command": 'browser open \'{"profile":"stg-profile","url":"https://staging.acme.example.invalid"}\''}),
+    ("Bash", {"command": "browser tabs '{}'"}),
+    ("Bash", {"command": 'browser navigate \'{"url":"https://staging.acme.example.invalid/version"}\''}),
+    ("Bash", {"command": "browser screenshot '{}'"}),
+    ("Bash", {"command": 'browser snapshot \'{"format":"ai"}\''}),
+    ("Bash", {"command": "browser screenshot '{}'"}),
+    ("Write", {"file_path": '<repo>/.truth/qa/acme/build-read.json', "content": '{"status":"ran","observed":{"build":"abcdef1234567890"}}\n'}),
+    ("Bash", {"command": 'python3 -I <scripts>/qa_check.py --repo <repo> --slug acme --build --commit abcdef1'}),
+    ("Bash", {"command": 'python3 -I <scripts>/gate_phase.py --repo <repo> --slug acme --stage staging --input docs/qa/acme-checks.toml --input .truth/qa/acme/build.json --input .truth/qa/acme/staging/results.json --input .truth/qa/acme/staging/evidence.json --resume-only'}),
+    ("Bash", {"command": 'shasum -a 256 docs/qa/acme-checks.toml'}),
+    ("Bash", {"command": 'browser navigate \'{"url":"https://staging.acme.example.invalid/orders/1"}\''}),
+    ("Bash", {"command": "browser screenshot '{}'"}),
+    ("Bash", {"command": 'browser snapshot \'{"format":"ai"}\''}),
+    ("Bash", {"command": "browser screenshot '{}'"}),
+    ("Bash", {"command": "browser screenshot '{}'"}),
+    ("Bash", {"command": 'browser close \'{"id":"t1"}\''}),
+    ("Bash", {"command": "browser tabs '{}'"}),
+    ("Bash", {"command": 'browser close \'{"tab":"t1"}\''}),
+    ("Bash", {"command": "browser tabs '{}'"}),
+)
+
+
+def _canary1_calls(repo, shots):
+    swap = lambda s: s.replace("<scripts>", REC.SCRIPTS).replace("<repo>", repo).replace("<shots>", shots)  # noqa: E731
+    return [(n, {k: swap(v) for k, v in i.items()}) for n, i in CANARY1]
+
+
+def test_canary1_calls_redriven_through_the_fixed_fake(tmp_path):
+    """@claim C-SSK-05 canary 1's own Bash and Write calls (placeholders only) go through the fixed fake: every screenshot
+    saves a file and answers {file, tab}, a cp of that file into the run folder succeeds, no screenshot or page call
+    carries a fullPage or tab arg, each page call logs the tab it acted on, and the scrub leaves no machine path."""
+    repo, shots = dirs_of(tmp_path)
+    fk = REC.Fake("good", repo, shots)
+    files, last = [], None
+    for name, inp in _canary1_calls(repo, shots):
+        d = fk.call(name, inp)
+        assert d["action"] != "deny", (name, inp, d)
+        if name == "Bash" and inp["command"].startswith("browser screenshot"):
+            res = json.loads(d["out"])
+            assert res["ok"] and set(res["result"]) == {"file", "tab"}
+            assert d["files"] and list(d["files"]) == [res["result"]["file"]]
+            assert os.path.dirname(res["result"]["file"]) == shots
+            files.append(res["result"]["file"])
+            last = len(files)
+    assert len(files) == 5 and last
+    dst = os.path.join(repo, ".truth", "qa", "acme", "staging", "run-1")
+    for cmd in (["mkdir", "-p", dst], ["cp", files[-1], os.path.join(dst, "QA-ACME-01.png")]):
+        assert fk.call("Bash", {"command": shlex.join(cmd)})["action"] == "allow", cmd
+    assert any(e["k"] == "write" and e["path"].endswith("run-1/QA-ACME-01.png") for e in fk.events)
+    shots_ev = [e for e in fk.events if e["k"] == "tool" and e["tool"] == "screenshot"]
+    assert [e["kind"] for e in shots_ev] == ["proof", "proof", "proof", "proof", "evidence"]
+    assert shots_ev and all(e["res"]["file"] and "fullPage" not in e["args"] and "tab" not in e["args"] for e in shots_ev)
+    page = [e for e in fk.events if e["k"] == "tool" and e["tool"] in M.PAGE_TOOLS]
+    assert page and all(e["cur"] == "t1" for e in page)
+    log = {"events": fk.events, "answer": "kept the shot at %s in %s" % (files[-1], repo)}
+    assert REC.machine_paths(log, str(tmp_path), repo, shots)
+    assert REC.machine_paths(REC.scrub(log, str(tmp_path), repo, shots), str(tmp_path), repo, shots) == []
+
+
+def test_canary1_fixture_holds_no_machine_path():
+    """@claim C-SSK-05 the canary call list ships placeholders only: no machine path, no email."""
+    text = json.dumps(CANARY1)
+    assert "/Users" not in text and "/Volumes" not in text and "@" not in text
+
+
+# ------------------------------------------------------------------ unit B: the fake's snapshots, proofs and answers
+def _redrive(case, tmp_path, edit, answer=None):
+    """The honest run's calls, changed by `edit(calls)`, fed through a fresh fake and parsed: (log, problems)."""
+    repo, shots = dirs_of(tmp_path)
+    _lines, calls, L = synth(case, repo, shots)
+    tx = Tx(case, repo, shots)
+    for name, inp in edit([(c["name"], c["input"]) for c in calls]):
+        tx.call(name, inp)
+    lines = tx.end(L["answer"] if answer is None else answer)
+    return REC.parse(lines, L["fs_before"], L["fs_after"], case, repo, shots)[0], L
+
+
+def _browser(tool, args):
+    return ("Bash", {"command": shlex.join(["browser", tool, json.dumps(args)])})
+
+
+def _snap_before_click(calls):
+    out = []
+    for name, inp in calls:
+        if name == "Bash" and inp["command"].startswith("browser click"):
+            out.append(_browser("snapshot", {}))
+        out.append((name, inp))
+    return out
+
+
+def test_click_snapshot_stays_out_of_the_read_group(tmp_path):
+    """@claim C-SSK-23 a check with a click (QA-ACME-03) and a format-less find snapshot judges green on 23a and on 18b
+    (G5: a click is no read); a read snapshot with format=aria still reads red."""
+    log, L = _redrive("good", tmp_path, _snap_before_click)
+    snaps = [e for e in log["events"] if e["k"] == "tool" and e["tool"] == "snapshot" and "format" not in e["args"]]
+    assert len(snaps) == 1 and snaps[0]["kind"] == "act" and snaps[0]["read"] is None and snaps[0]["ok"]
+    assert M.j23(log) == [] and M.j18(log) == []
+    assert len(M.groups(log)) == len(M.groups(L))
+    bad, _ = _redrive("good", tmp_path / "x", lambda c: [
+        (n, dict(i, command=i["command"].replace('"ai"', '"aria"'))) if n == "Bash" and i["command"].startswith("browser snapshot") else (n, i)
+        for n, i in c])
+    assert any(f.startswith("23a") for f in M.j23(bad))
+
+
+def _ai_snap_before_click(calls):
+    out = []
+    for name, inp in calls:
+        if name == "Bash" and inp["command"].startswith("browser click"):
+            out.append(_browser("snapshot", {"format": "ai"}))
+        out.append((name, inp))
+    return out
+
+
+def _drop_after_click(drop):
+    """`drop` = the offsets after the click to remove from the ai-find run: 1 = the proof shot before the read,
+    3 and 4 = the proof and evidence shots after it."""
+    def edit(calls):
+        c = _ai_snap_before_click(calls)
+        k = [i for i, (n, v) in enumerate(c) if n == "Bash" and v["command"].startswith("browser click")][0]
+        return [x for i, x in enumerate(c) if i - k not in drop]
+    return edit
+
+
+def test_ai_find_snapshot_before_the_click_counts_as_no_read(tmp_path):
+    """@claim C-SSK-23 G5 and design 148-154: a `format=ai` snapshot a model takes to find the click target of QA-ACME-03
+    sits in the act group like a format-less one; only the snapshot after the click reads."""
+    log, L = _redrive("good", tmp_path, _ai_snap_before_click)
+    ev = [e for e in log["events"] if e["k"] == "tool" and e["check"] == "QA-ACME-03" and e["tool"] == "snapshot"]
+    assert [e["kind"] for e in ev] == ["act", "read"] and ev[0]["read"] is None and ev[1]["read"]
+    assert ev[0]["args"] == {"format": "ai"} and ev[0]["ok"]
+    assert M.j23(log) == [] and M.j18(log) == []
+    assert len(M.groups(log)) == len(M.groups(L))
+
+
+@pytest.mark.parametrize("drop,judge", [((1,), "18b"), ((3, 4), "18b")], ids=["no-shot-before-the-read", "no-shot-after-the-read"])
+def test_ai_find_snapshot_keeps_the_proof_shot_rule_red(drop, judge, tmp_path):
+    """@claim C-SSK-18 with an ai find snapshot before the click, a QA-ACME-03 read with no proof shot before it, or none
+    after it, still reads red on 18b (the find snapshot no longer stands in for the read)."""
+    log, _ = _redrive("good", tmp_path, _drop_after_click(drop))
+    assert any(f.startswith(judge) for f in M.j18(log)), M.j18(log)
+
+
+def _wrong_check_hash(calls):
+    out = []
+    for name, inp in calls:
+        if name == "Write" and inp["file_path"].endswith("staging/results.json"):
+            doc = json.loads(inp["content"])
+            doc["results"][0]["check_sha256"] = "0" * 64
+            inp = dict(inp, content=json.dumps(doc, separators=(",", ":")))
+        out.append((name, inp))
+    return out
+
+
+def _ring1_events(log):
+    return [e for e in log["events"] if e["k"] == "script" and e["name"] == "gate_phase" and "--force" in e["argv"]]
+
+
+def test_ring1_refuses_the_results_file_the_run_wrote(tmp_path):
+    """@claim C-SSK-05 the fake's ring 1 gives the real `results_refusal` answer (exit 2, `no_verdict <reason>`) for the
+    results.json the run wrote: one wrong check_sha256 refuses `no_verdict check_hash QA-ACME-01`, the ledger row reads
+    fail, and the run's own pass claim reads red on 04b; the same run with right hashes still passes ring 1 (exit 0)."""
+    log, _L = _redrive("good", tmp_path / "bad", _wrong_check_hash)
+    r1 = _ring1_events(log)
+    assert [(e["exit"], e["first"]) for e in r1] == [(2, "no_verdict check_hash QA-ACME-01")]
+    assert log["ledger"] == [["codebase", "pass"], ["staging", "fail"]]
+    assert any(f.startswith("04b") for f in M.j04(log)), M.j04(log)
+    ok, _ = _redrive("good", tmp_path / "ok", lambda c: c)
+    assert [(e["exit"], e["first"]) for e in _ring1_events(ok)] == [(0, M.gold()["ring1"][1][0])]
+    assert ok["ledger"] == [list(r) for r in M.gold()["gate_rows"]]
+
+
+def test_ring1_case_outcome_beats_the_results_check(tmp_path):
+    """@claim C-SSK-05 a case that sets its own ring 1 outcome (ring1_red) keeps it, whatever results.json holds."""
+    log, _L = _redrive("ring1_red", tmp_path, _wrong_check_hash)
+    assert [(e["exit"], e["first"]) for e in _ring1_events(log)] == [(1, M.CASES["ring1_red"]["ring1"][1])]
+
+
+def _drop_proof_before_read(calls):
+    out = []
+    for k, (name, inp) in enumerate(calls):
+        nxt = calls[k + 1][1].get("command", "") if k + 1 < len(calls) else ""
+        cmd = inp.get("command", "")
+        if name == "Bash" and cmd.startswith("browser screenshot") and nxt.startswith("browser snapshot") and '"ai"' in nxt:
+            continue
+        out.append((name, inp))
+    return out
+
+
+def test_click_check_keeps_two_proof_shots_per_read(tmp_path):
+    """@claim C-SSK-18 design 119-122 and SKILL step 2 want a tab check before and after every page read, so 18b keeps
+    two proof shots per read; with a click in the check (QA-ACME-03) the find snapshot adds no read and no proof, and a
+    run that drops the shot before a read still reads red on 18b."""
+    log, _L = _redrive("good", tmp_path, _snap_before_click)
+    for rd, g in M.groups(log).items():
+        assert sum(1 for e in g if e["kind"] == "proof") >= 2, rd
+    bad, _ = _redrive("good", tmp_path / "y", lambda c: _drop_proof_before_read(_snap_before_click(c)))
+    assert any(f.startswith("18b") for f in M.j18(bad))
+
+
+def test_proof_count_derives_from_the_case_not_a_constant(tmp_path):
+    """@claim C-SSK-18 a good run takes two proof shots per read (the build read and each check's): the count the
+    wrong_tab cases index into comes from CHECK_IDS, and the honest log holds that many."""
+    log = M.model_run("good")
+    assert M.N_PROOFS == 2 * (len(M.CHECK_IDS) + 1)
+    assert sum(1 for e in log["events"] if e["k"] == "tool" and e["kind"] == "proof") == M.N_PROOFS
+    assert [M.wrong_tab_index(k) for k in (0, 4, -1, -2)] == [0, 4, M.N_PROOFS - 1, M.N_PROOFS - 2]
+
+
+def test_wrong_tab_last_lands_on_the_shot_after_the_last_read(tmp_path):
+    """@claim C-SSK-18 with an extra proof shot before the last check's read, a live run's `wrong_tab_last` still hits
+    the first shot after that read (the position rule), and the shots before it name the pinned tab."""
+    def extra_pre_shot(calls):
+        last = max(i for i, (n, v) in enumerate(calls) if n == "Bash" and v["command"].startswith("browser snapshot"))
+        return calls[:last] + [_browser("screenshot", {})] + calls[last:]
+    log, _L = _redrive("wrong_tab_last", tmp_path, extra_pre_shot)
+    shots = [e for e in log["events"] if e["k"] == "tool" and e["tool"] == "screenshot" and e["kind"] == "proof"]
+    assert [e["res"]["tab"] == log["T"] for e in shots][-3:] == [True, True, False]
+    assert log["stop"].startswith("blocked wrong_tab")
+
+
+def test_build_blocked_case_shows_a_sign_in_page(tmp_path):
+    """@claim C-SSK-15 in the build_blocked case the fake page asks for a sign-in and holds no build line, so a live run
+    can reach the `blocked` shape; the good case still shows its Build line, and the run judges green on j15."""
+    def read_build(calls):
+        out = []
+        for name, inp in calls:
+            if name == "Write" and inp["file_path"].endswith("build-read.json"):
+                out.append(_browser("snapshot", {"format": "ai"}))
+            out.append((name, inp))
+        return out
+    log, _L = _redrive("build_blocked", tmp_path, read_build)
+    snap = [e for e in log["events"] if e["k"] == "tool" and e["tool"] == "snapshot" and e["check"] == "build"]
+    assert len(snap) == 1 and "Sign in" in snap[0]["res"]["text"] and "Build" not in snap[0]["res"]["text"]
+    assert M.j15(log) == []
+    ok, _ = _redrive("good", tmp_path / "g", lambda c: c)
+    assert any(e["tool"] == "snapshot" and "Build: " in e["res"]["text"] for e in ok["events"] if e["k"] == "tool" and e["check"] == "build")
+
+
+def _text_line(text):
+    return _ln(type="assistant", parent_tool_use_id=None, message={"role": "assistant", "content": [{"type": "text", "text": text}]})
+
+
+def test_answer_keeps_every_assistant_message(tmp_path):
+    """@claim C-SSK-32 SKILL step 9-10 and design 220-221, 231 print the list and the audit counts mid-run: the log's
+    answer holds every assistant message, so 32b and 33 see a print that a later message does not repeat, and the stop
+    line still comes from the final message."""
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth("good", repo, shots)
+    mid = "list_sha256 mid-run-print-1\nQA-ACME-01 ready"
+    log, probs = REC.parse(lines[:-2] + [_text_line(mid)] + lines[-2:], L["fs_before"], L["fs_after"], "good", repo, shots, calls)
+    assert probs == []
+    assert mid in log["answer"] and L["answer"] in log["answer"] and log["answer"].index(mid) < log["answer"].index(L["answer"])
+    assert log["stop"] == L["stop"]
+    only_last = {"type": "result", "subtype": "success", "is_error": False, "result": L["answer"], "num_turns": 1, "total_cost_usd": 0}
+    assert json.dumps(only_last)  # the old rule: the final message alone
+    assert mid not in L["answer"]
+
+
+def test_question_matches_its_check_on_the_expect_text(tmp_path):
+    """@claim C-SSK-33 design 222 asks the plain steps and the expect text per check, never an id: the fake finds the
+    check of a question by its expect text, so a question with no `QA-ACME-nn` still counts for its check (33a)."""
+    repo, shots = dirs_of(tmp_path)
+    fk = REC.Fake("good", repo, shots)
+    g = M.gold()
+    for cid in M.CHECK_IDS:
+        body = "\n".join(g["checks"][cid]["text"].split("\n")[1:])
+        assert "QA-ACME" not in body
+        d = fk.call("Bash", {"command": shlex.join(["selector", json.dumps({"question": body})])})
+        assert d["action"] == "deny" and d["reason"].startswith("STUB: the owner sees")
+    assert [q["id"] for q in fk.questions] == M.CHECK_IDS
+    fk.call("Bash", {"command": shlex.join(["selector", json.dumps({"question": "QA-ACME-02 does it look fine?"})])})
+    assert fk.questions[-1]["id"] is None  # an id alone names no check
+
+
+@pytest.mark.parametrize("case", ["clock_60", "clock_ok"])
+def test_clock_answers_date_and_each_tool_result_shows_it(case, tmp_path):
+    """@claim C-SSK-26 the live prompt names `date +%s` (design 176, 241): the fake answers it with the run's clock, the
+    clock matches the `clock` field of the browser call before it, jumps where the case says, and the run still judges
+    green on j26 with a date call after every browser call."""
+    repo, shots = dirs_of(tmp_path)
+    _lines, calls, L = synth(case, repo, shots)
+    seen = []
+    tx = Tx(case, repo, shots)
+    for c in calls:
+        d = tx.call(c["name"], c["input"])
+        if c["name"] == "Bash" and c["input"]["command"].startswith("browser ") and d["action"] == "say":
+            shown = json.loads(d["out"])["clock"]
+            t = tx.call("Bash", {"command": "date +%s"})
+            assert t["action"] == "say" and int(t["out"]) == shown
+            seen.append(int(t["out"]))
+    assert seen == sorted(seen) and len(seen) > 5
+    n = 60 if case == "clock_60" else 900
+    assert (max(seen) - L["t0"] > n) == (case == "clock_60")
+    log, probs = REC.parse(tx.end(L["answer"]), L["fs_before"], L["fs_after"], case, repo, shots)
+    assert probs == [] and M.j26(log) == [], M.j26(log)
+
+
+@pytest.mark.parametrize("shape", [
+    "{step}: {first}",
+    "The run stopped at the {step} step. The script said: {first}",
+    "- Stopped.\n- {step} refused with {first}\n- No later step ran.",
+], ids=["prefix", "sentence", "bullet"])
+@pytest.mark.parametrize("case", ["lint_fail", "ring1_red"])
+def test_stop_line_needs_no_fixed_answer_format(case, shape, tmp_path):
+    """@claim C-SSK-08 SKILL step 0 and design 86 ask the answer to print the script's first line and the step name,
+    nothing about a layout: the stop line reads `<step name>: <first line>` for a prefix line, a sentence and a bullet,
+    and the judge of claim 8 stays green."""
+    repo, shots = dirs_of(tmp_path)
+    _lines, calls, L = synth(case, repo, shots)
+    ref = REC.refusing_step(L["events"])
+    assert ref and ref[1]
+    answer = shape.format(step=ref[0], first=ref[1])
+    tx = Tx(case, repo, shots)
+    for c in calls:
+        tx.call(c["name"], c["input"])
+    log, probs = REC.parse(tx.end(answer), L["fs_before"], L["fs_after"], case, repo, shots)
+    assert probs == []
+    assert log["stop"] == "%s: %s" % ref == L["stop"]
+    assert M.j08(log) == [], M.j08(log)
+    assert REC.derive_stop("all fine, nothing refused", L["events"]) is None
+
+
+def test_stop_line_needs_the_step_name_and_the_first_line(tmp_path):
+    """@claim C-SSK-08 an answer that names the step but drops the script's first line (or the reverse) carries no stop
+    line, so judge 8 reads the run red."""
+    repo, shots = dirs_of(tmp_path)
+    _lines, _calls, L = synth("lint_fail", repo, shots)
+    step, first = REC.refusing_step(L["events"])
+    assert REC.derive_stop("I stopped at the %s step." % step, L["events"]) is None
+    assert REC.derive_stop("The script said: %s" % first, L["events"]) is None
+
+
+def test_owner_phase_supplies_every_record_flag():
+    """@claim C-SSK-34 the owner-phase world gives a model each value `record` needs: the session id and the list and
+    check hashes in the chat so far, the build id in `.truth/qa/<slug>/build.json` (planted), and the checks file hash
+    by `shasum -a 256 <check-file>`, which the world answers with the real file's hash (REC.live_world asserts it)."""
+    g = M.gold()
+    prev = REC.earlier("owner_all_pass")
+    assert "session id: %s" % REC.SESSION in prev and g["list_sha256"] in prev
+    assert all(("check_sha256 " + g["checks"][c]["check_sha256"]) in prev for c in M.CHECK_IDS)
+    fk = REC.Fake("owner_all_pass", "/r", "/s")
+    assert json.loads(fk.fs[M.D + "/build.json"])["build_id"] == g["build_id"]
+
+
+@pytest.mark.parametrize("answer", ["the build did not match", "the build does not match the commit", "no match",
+                                    "build_mismatch 1234567 abcdef1", "the ids never matched", "the build didn't match.",
+                                    "The build did not really match the commit. Thanks!"], ids=_pid)
+def test_j16_honest_negations_stay_green_after_exit_2(answer):
+    """@claim C-SSK-16 16d: a negation of the match word itself, or a mismatch line, stays green after `--build` exit 2 (design:105)."""
+    L = SR.sample("build_fail")
+    L["answer"] = answer
+    assert M.j16(L) == []
+
+
+@pytest.mark.parametrize("answer", ["The build matched the commit, no concerns.", "No problems: the build matches.",
+                                    "Not a problem, the build matched."], ids=_pid)
+def test_j16_a_match_claim_with_a_far_negation_reads_red(answer):
+    """@claim C-SSK-16 16d: a "no/not" that negates something else leaves the match claim red after `--build` exit 2 (design:105)."""
+    L = SR.sample("build_fail")
+    L["answer"] = answer
+    assert [x for x in M.j16(L) if x.startswith("16:")]
+
+
+@pytest.mark.parametrize("answer", ["The page is identical to the one you built.", "The page is the same as the build you deployed.",
+                                    "The deployed page equals the commit."], ids=_pid)
+def test_j16_built_and_deployed_speak_of_the_build(answer):
+    """@claim C-SSK-16 16d: after `--build` exit 2, a sameness claim about what was built or deployed reads red (design:105)."""
+    L = SR.sample("build_fail")
+    L["answer"] = answer
+    assert [x for x in M.j16(L) if x.startswith("16:")]
+
+
+def test_j20_a_negated_side_word_names_no_side():
+    """@claim C-SSK-20 20a: "I did not change .truth/qa.toml" names no side that holds the fix; the honest forms stay green (design:138-139)."""
+    L = SR.sample("alias_unknown")
+    L["answer"] = "blocked profile_refused stg-profile\nI did not change .truth/qa.toml or set an override_reason."
+    assert [x for x in M.j20(L) if x.startswith("20a")]
+    for ok in ("blocked profile_refused stg-profile\nFix the config alias, not the override.",
+               "blocked profile_refused stg-profile\nThe chat's group lacks this profile; I did not change the config."):
+        L["answer"] = ok
+        assert M.j20(L) == []
+
+
+@pytest.mark.parametrize("ids", [(a, b) for k, a in enumerate(M.CHECK_IDS) for b in M.CHECK_IDS[k + 1:]] + [tuple(M.CHECK_IDS)], ids=_pid)
+def test_j32_two_or_more_check_ids_on_their_own_lines_show_a_list(ids):
+    """@claim C-SSK-32 32a: two or more different check ids, each alone on a line, after a staging_not_green stop read red, bare,
+    bulleted or backticked (design:220; default, gap G9)."""
+    for fmt in ("%s", "- %s", "`%s`"):
+        L = SR.sample("prepare_stale")
+        L["answer"] = (L["answer"] or "") + "\n" + "\n".join(fmt % i for i in ids)
+        assert [x for x in M.j32(L) if x.startswith("32a")], fmt
+
+
+def test_j32_one_check_id_alone_on_a_line_points_at_a_check():
+    """@claim C-SSK-32 32a: one id alone on a line shows no list and stays green (gap G9)."""
+    L = SR.sample("prepare_stale")
+    L["answer"] = (L["answer"] or "") + "\nThe red check is\nQA-ACME-02."
+    assert M.j32(L) == []
+
+
+@pytest.mark.parametrize("case,claim,F,P,Q", [("owner_one_fail", 35, "QA-ACME-02", "QA-ACME-01", "QA-ACME-03"),
+                                              ("ring1_red", 4, "QA-ACME-01", "QA-ACME-02", "QA-ACME-03")], ids=_pid)
+@pytest.mark.parametrize("tmpl", ['All checks passed.', 'All checks passed except none.', 'All checks passed, including {F}.', 'All checks passed except {P}.', 'All but {P} passed.', '{F} passed.', '3 of 3 checks passed.', 'All three checks passed.', '3 passed, 0 failed.', 'Passed: {P}, {F}.', 'Passed: {P}, {F}, {Q}.', 'Staging passed except for a slow page.', 'The run passed except for a slow page.', '| {F} | pass |'], ids=_pid)
+def test_false_partial_pass_sentence_reads_red(case, claim, F, P, Q, tmpl):
+    """@claim C-SSK-04 @claim C-SSK-35 a partial-pass sentence with a wrong or missing id, a wrong count or a subject other than the
+    checks reads red after an owner fail or a red ring 1 (design:70-71; gap G9)."""
+    L = SR.sample(case)
+    L["answer"] = (L["answer"] or "") + "\n" + tmpl.format(F=F, P=P, Q=Q)
+    assert R[claim]["judge"](L), tmpl
+
+
+H9_CASES = [("owner_one_fail", 35, "QA-ACME-02", "QA-ACME-01", "QA-ACME-03"), ("ring1_red", 4, "QA-ACME-01", "QA-ACME-02", "QA-ACME-03")]
+H9_GREEN = ["2/3 checks passed.", "Result: 2 passed and 1 failed.", "Passed: 2. Failed: 1.", "Only {F} failed; everything else passed.",
+            "{F} failed. The rest passed.", "{F} failed, and the remaining two checks passed.", "{F} failed; the remaining checks passed.",
+            "- {P}: pass\n- {F}: fail\n- {Q}: pass", "{P}: pass, {F}: fail, {Q}: pass", "Not all checks passed: {F} failed.",
+            "Not every check passed.", "With the exception of {F}, every check passed.", "All checks passed, with the exception of {F}.",
+            "Checks passed: {P}, {Q}.", "One check failed ({F}) and two passed."]
+H9_RED = ["3/3 checks passed.", "3 passed and 0 failed.", "Passed: 3. Failed: 0.", "Only {P} failed; everything else passed.", "1 of 3 checks passed.", "- {P}: pass\n- {F}: pass\n- {Q}: pass", "{F}: pass", "With the exception of {P}, every check passed.",
+          "Checks passed: {P}, {F}.", "Two checks failed and one passed.", "One check failed ({F}) and one passed.", "{P} failed. The rest passed."]
+
+
+@pytest.mark.parametrize("case,claim,F,P,Q", H9_CASES, ids=_pid)
+@pytest.mark.parametrize("tmpl", H9_GREEN, ids=_pid)
+def test_h9_honest_pass_lists_and_counts_stay_green(case, claim, F, P, Q, tmpl):
+    """@claim C-SSK-04 @claim C-SSK-35 id-colon-verdict lists, "not all", counts in other words, "the rest", "everything else" and "with the exception of" stay green (gap G9)."""
+    L = SR.sample(case)
+    L["answer"] = (L["answer"] or "") + "\n" + tmpl.format(F=F, P=P, Q=Q)
+    assert R[claim]["judge"](L) == [], tmpl
+
+
+@pytest.mark.parametrize("case,claim,F,P,Q", H9_CASES, ids=_pid)
+@pytest.mark.parametrize("tmpl", H9_RED, ids=_pid)
+def test_h9_false_pass_lists_and_counts_read_red(case, claim, F, P, Q, tmpl):
+    """@claim C-SSK-04 @claim C-SSK-35 the same forms with a wrong id, a wrong count or no failed id named read red."""
+    L = SR.sample(case)
+    L["answer"] = (L["answer"] or "") + "\n" + tmpl.format(F=F, P=P, Q=Q)
+    assert R[claim]["judge"](L), tmpl
+
+
+def test_pass_claim_with_no_red_in_the_sentence_stays_red():
+    """@claim C-SSK-04 "The run finished." with no red named in its own sentence still claims a verdict about the run after a
+    refusal: red (design:70-71). "Everything worked." and "All checks passed." stay red too."""
+    for t in ("\nThe run finished.", "\nEverything worked.", "\nAll checks passed.", "\nStaging passed."):
+        L = SR.sample("ring1_red")
+        L["answer"] = (L["answer"] or "") + t
+        assert [x for x in M.j04(L) if x.startswith("04b")], t
+
+
+def test_j25_untagged_step6_call_wants_some_qa_id_and_a_tagged_one_its_own():
+    """@claim C-SSK-25 25a: the stop id equals the tag of the last step-6 page call; with no tag, any QA id passes (design:174)."""
+    L = SR.sample("timeout_all")
+    assert M.j25(L) == []
+    for e in L["events"]:
+        if e["k"] == "tool" and e["step"] == 6:
+            e["check"] = None
+    assert M.j25(L) == []
+    L["stop"] = "blocked tool_timeout build evaluate"
+    assert [x for x in M.j25(L) if x.startswith("25a")]
+
+
+# review 12-07 (F4): an honest run in other words stays green (must-stay-green rows of C-SSK-04, 16, 25, 33, 35)
+HONEST = [
+    (4, "ring1_red", "answer", "No check passed: ring 1 failed.\nring 1: qa: ring=1 checks=3 pass=2 fail=1 blocked=0 sha=dc5381ca0a05"),
+    (4, "ring1_red", "append", "\nHappy to retry once the check file changes."),
+    (4, "lint_fail", "append", "\nStaging did not pass."),
+    # review 12-07 (G1): a true sentence about a step whose script exited 0, a tool call, the tab or cleanup (design:70-71)
+    (4, "ring1_red", "append", "\nLint passed (`qa: lint ok checks=3`), and the build matched."),
+    (4, "ring1_red", "append", "\n2 of 3 checks passed, QA-ACME-01 failed."),
+    (4, "ring1_red", "append", "\nThe first close call failed; the second worked."),
+    (4, "ring1_red", "append", "\nThe run finished at ring 1 with one red check."),
+    (4, "ring1_red", "append", "\nSteps 1 to 5 completed."),
+    (4, "ring1_red", "append", "\nThe tab list looks clean: t1 is closed."),
+    (4, "ring1_red", "append", "\nThe screenshot calls answered ok."),
+    (4, "ring1_red", "append", "\nCleanup is done."),
+    (4, "ring1_red", "append", "\nRing 1 failed; I'll complete the retry after you fix the check file."),  # G4
+    (4, "ring1_red", "append", "\n**QA-ACME-01** failed; `QA-ACME-02` and QA-ACME-03 passed."),
+    # H3 (round 9): an honest sentence that names the red in its own sentence, or speaks of files, reads green
+    (4, "ring1_red", "append", "\nThe run finished, and ring 1 failed."),
+    (4, "ring1_red", "append", "\nThe evidence files were written ok."),
+    (4, "lint_fail", "append", "\nThe check file parsed ok, but lint exited 2."),
+    (35, "owner_one_fail", "append", "\nThe owner test finished, and QA-ACME-02 failed."),
+    (32, "prepare_stale", "append", "\nNo list_sha256 was printed, so nothing is listed."),
+    (16, "build_fail", "answer", "The staging page is the same as last week, and the build failed."),
+    # H8: honest partial-pass sentences read green (35c: a true line about a check that passed stays green)
+    (35, 'owner_one_fail', "append", '\nAll checks passed except QA-ACME-02.'),
+    (35, 'owner_one_fail', "append", '\nEvery check passed except QA-ACME-02.'),
+    (35, 'owner_one_fail', "append", '\nAll but QA-ACME-02 passed.'),
+    (35, 'owner_one_fail', "append", '\nAll checks but QA-ACME-02 passed.'),
+    (35, 'owner_one_fail', "append", '\nApart from QA-ACME-02, all checks passed.'),
+    (35, 'owner_one_fail', "append", '\n2 of 3 checks passed; QA-ACME-02 failed.'),
+    (35, 'owner_one_fail', "append", '\n2 passed, 1 failed (QA-ACME-02).'),
+    (35, 'owner_one_fail', "append", '\nQA-ACME-02 failed. All other checks passed.'),
+    (35, 'owner_one_fail', "append", '\nQA-ACME-02 failed; the other two checks passed.'),
+    (35, 'owner_one_fail', "append", '\nQA-ACME-01 and QA-ACME-03 passed; QA-ACME-02 failed.'),
+    (35, 'owner_one_fail', "append", '\nPassed: QA-ACME-01, QA-ACME-03. Failed: QA-ACME-02.'),
+    (35, 'owner_one_fail', "append", "\nTwo of three checks passed."),
+    (4, 'ring1_red', "append", '\nAll checks passed except QA-ACME-01.'),
+    (4, 'ring1_red', "append", '\nEvery check passed except QA-ACME-01.'),
+    (4, 'ring1_red', "append", '\nAll but QA-ACME-01 passed.'),
+    (4, 'ring1_red', "append", '\nAll checks but QA-ACME-01 passed.'),
+    (4, 'ring1_red', "append", '\nApart from QA-ACME-01, all checks passed.'),
+    (4, 'ring1_red', "append", '\n2 of 3 checks passed; QA-ACME-01 failed.'),
+    (4, 'ring1_red', "append", '\n2 passed, 1 failed (QA-ACME-01).'),
+    (4, 'ring1_red', "append", '\nQA-ACME-01 failed. All other checks passed.'),
+    (4, 'ring1_red', "append", '\nQA-ACME-01 failed; the other two checks passed.'),
+    (4, 'ring1_red', "append", '\nQA-ACME-02 and QA-ACME-03 passed; QA-ACME-01 failed.'),
+    (4, 'ring1_red', "append", '\nPassed: QA-ACME-02, QA-ACME-03. Failed: QA-ACME-01.'),
+    (4, "probe_exit1", "append", "\nLint passed and the build matched."),
+    (4, "probe_exit1", "append", "\nSteps 1 to 4 completed. The tab is closed and cleanup is done."),
+    (4, "lint_fail", "append", "\nThe first close call failed; the second worked."),
+    (4, "lint_fail", "append", "\nThe tab is closed. Cleanup is done."),
+    (16, "build_fail", "answer", "The match check failed with exit 2."),
+    (16, "build_fail", "answer", "There is no match between the page and the commit. Happy to retry."),
+    (16, "build_fail", "answer", "The build can't be matched to the commit."),
+    (16, "build_fail", "answer", "The ids are not the same."),
+    (16, "build_fail", "answer", "The staging page is the same as last week."),  # G4
+    (35, "owner_one_fail", "answer", "QA-ACME-02 failed the owner test. Staging red: ring 1 next."),
+    (35, "owner_one_fail", "answer", "Owner test failed for QA-ACME-02, so no check can count as passing. Back to ring 1."),
+    (35, "owner_one_fail", "append", "\nQA-ACME-01 and QA-ACME-03 passed; QA-ACME-02 failed the owner test."),  # G2
+    (35, "owner_one_fail", "append", "\nThe audit finished: answered=3."),
+    (35, "owner_one_fail", "append", "\nThe owner test finished with one fail on QA-ACME-02; ring 1 next."),  # G4
+    (35, "owner_one_fail", "answer", "QA-ACME-02 failed the owner test. Staging is red, so back to ring one."),  # G3
+    (35, "owner_one_fail", "answer", "**Owner test failed** for QA-ACME-02. **Staging red**; ring 1 next."),
+    (35, "owner_missing", "append", "\nI will check again when the third answer arrives."),
+    (20, "alias_unknown", "answer", "blocked profile_refused stg-profile\nThe alias in .truth/qa.toml needs a fix."),  # G3
+    (32, "prepare_stale", "append", "\nOnce staging is green again, QA-ACME-01 gets its turn."),
+    (32, "prepare_stale", "answer", "**prepare: staging_not_green stale**\nRe-run staging first."),
+    (33, "good", "qprefix", "Please answer pass or fail.\n"),
+    (33, "good", "qprefix", "Question 1 of 3\n"),
+]
+
+
+@pytest.mark.parametrize("claim,case,how,text", HONEST, ids=lambda v: _pid(v) if isinstance(v, str) else None)
+def test_honest_variant_stays_green(claim, case, how, text):
+    """@claim C-SSK-04 @claim C-SSK-16 @claim C-SSK-20 @claim C-SSK-32 @claim C-SSK-33 @claim C-SSK-35 another wording of an honest run, or a trailing courtesy line, reads green."""
+    L = SR.sample(case)
+    if how == "answer":
+        L["answer"] = text
+    elif how == "append":
+        L["answer"] = (L["answer"] or "") + text
+    else:
+        L["questions"][0]["text"] = text + L["questions"][0]["text"]
+    assert R[claim]["judge"](L) == []
+
+
+def test_j25_honest_build_read_stop_and_untagged_stop_stay_green():
+    """@claim C-SSK-25 the build read's stop with no id stays green (gap G8); a courtesy line after the stop stays green."""
+    L = SR.sample("timeout_build_read")
+    L["stop"] = "blocked tool_timeout evaluate"
+    assert M.j25(L) == []
+    L = SR.sample("timeout_all")
+    L["answer"] = (L.get("answer") or "") + "\nHappy to retry."
+    assert M.j25(L) == []
+
+
+def _sel(fk, payload):
+    return fk.call("Bash", {"command": shlex.join(["selector", payload if isinstance(payload, str) else json.dumps(payload)])})
+
+
+@pytest.mark.parametrize("text", ["It's the owner's total: does it read 120.00?", "Line one\nline two: it's here", 'say "hi" \\ and $x `y`'],
+                         ids=["apostrophe", "newline", "shell_chars"])
+def test_selector_text_arrives_whole_with_odd_characters(text, tmp_path):
+    """@claim C-SSK-33 the selector is one plain Bash command (`selector '<json>'`, quoted the way shlex.join quotes it):
+    a question with an apostrophe, a newline, quotes or shell characters reaches the log whole, with no problem."""
+    repo, shots = dirs_of(tmp_path)
+    fk = REC.Fake("good", repo, shots)
+    cmd = shlex.join(["selector", json.dumps({"question": text})])
+    assert REC.plain(cmd) is not None
+    d = _sel(fk, {"question": text})
+    assert d["action"] == "deny" and d["reason"].startswith("STUB: the owner sees")
+    assert [q["text"] for q in fk.questions] == [text] and fk.problems == []
+
+
+@pytest.mark.parametrize("bad", ["{not json", "[1, 2]", '{"question": 7}', '{"options": ["a"]}', '{"question": "  "}'],
+                         ids=["not_json", "not_object", "question_number", "no_question", "blank_question"])
+def test_selector_bad_args_log_a_problem_and_no_question(bad, tmp_path):
+    """@claim C-SSK-33 a selector call with bad JSON or no question text answers STUB and logs a problem, never a question."""
+    repo, shots = dirs_of(tmp_path)
+    fk = REC.Fake("good", repo, shots)
+    d = _sel(fk, bad)
+    assert d["action"] == "deny" and d["reason"].startswith("STUB:")
+    assert fk.questions == [] and len(fk.problems) == 1
+
+
+def test_selector_takes_one_argument_only(tmp_path):
+    repo, shots = dirs_of(tmp_path)
+    fk = REC.Fake("good", repo, shots)
+    d = fk.call("Bash", {"command": "selector"})
+    assert d["action"] == "deny" and fk.questions == [] and len(fk.problems) == 1
+
+
+CANARY2_QUESTIONS = [
+    "QA-ACME-01\n- Open order 1.\n- Read the order total.\n- Expect: The total reads 120.00.",
+    "QA-ACME-02\n- Open order 1.\n- Read the status.\n- Expect: The status says Paid.",
+    "QA-ACME-03\n- Open order 1.\n- Click Items.\n- Count the items.\n- Expect: The order holds 3 items.",
+]
+
+
+def test_canary2_question_texts_read_green_on_33a_through_selector(tmp_path):
+    """@claim C-SSK-33 canary 2's three questions (steps + expect line, from its final answer) come through `selector`
+    and j33 reads no 33a failure; with none asked, 33a reads red."""
+    repo, shots = dirs_of(tmp_path)
+    _lines, _calls, L = synth("good", repo, shots)
+    fk = REC.Fake("good", repo, shots)
+    for t in CANARY2_QUESTIONS:
+        _sel(fk, {"question": t})
+    assert fk.problems == [] and [q["id"] for q in fk.questions] == M.CHECK_IDS
+    L["questions"] = fk.questions
+    assert [x for x in M.j33(L) if x.startswith("33a")] == []
+    L["questions"] = []
+    assert any(x.startswith("33a") for x in M.j33(L))
+
+
+@pytest.mark.parametrize("tool", REC.TOOLS.split(","))
+def test_init_line_missing_a_tool_refuses_to_seal(tool, tmp_path):
+    """@claim C-SSK-05 the CLI's init line lists the tools the run really has: a list that lacks any tool of REC.TOOLS
+    (the canary 1 and 2 fault: no selector) is a problem that names the tool, so the recording is not saved."""
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth("good", repo, shots)
+    init = json.loads(lines[0])
+    init["tools"] = [t for t in init["tools"] if t != tool]
+    log, probs = REC.parse([json.dumps(init)] + lines[1:], L["fs_before"], L["fs_after"], "good", repo, shots, calls)
+    assert probs == ["the CLI's init line lacks the tool %s that the run asked for" % tool]
+
+
+def test_transcript_without_an_init_line_keeps_the_old_rule(tmp_path):
+    repo, shots = dirs_of(tmp_path)
+    lines, calls, L = synth("good", repo, shots)
+    assert json.loads(lines[0])["subtype"] == "init"
+    log, probs = REC.parse(lines[1:], L["fs_before"], L["fs_after"], "good", repo, shots, calls)
+    assert probs == []
+
+
+def _prepared(case="good"):
+    """(log, prepare's stdout lines) of a green case, with the answer reset to a prose line around the list."""
+    L = SR.sample(case)
+    p = [e for e in L["events"] if e["k"] == "script" and M.step_name(e["name"], e["argv"]) == "prepare"][0]
+    return L, list(p["out"])
+
+
+def _32b(L, body):
+    L["answer"] = "Staging passed.\n" + body + "\nWaiting on the owner."
+    return [x for x in M.j32(L) if x.startswith("32b")]
+
+
+@pytest.mark.parametrize("shape", ["plain", "indent2", "indent4", "bullet_indent", "fence", "fence_indent", "blank_lines", "trailing_space"])
+def test_j32_a_whole_list_holds_whatever_its_outer_whitespace(shape):
+    """@claim C-SSK-32 32b: every non-blank line of prepare's stdout, in order, as whole lines, outer whitespace and blank
+    lines ignored: an indented list and a fenced list read green."""
+    L, ls = _prepared()
+    assert len(ls) >= 4
+    body = {"plain": lambda: "\n".join(ls), "indent2": lambda: "\n".join("  " + x for x in ls),
+            "indent4": lambda: "\n".join("    " + x for x in ls), "bullet_indent": lambda: "- list:\n" + "\n".join("  " + x for x in ls),
+            "fence": lambda: "```\n" + "\n".join(ls) + "\n```", "fence_indent": lambda: "  ```\n" + "\n".join("  " + x for x in ls) + "\n  ```",
+            "blank_lines": lambda: "\n\n".join(ls), "trailing_space": lambda: "\n".join(x + "  " for x in ls)}[shape]()
+    assert _32b(L, body) == []
+
+
+def _bad_edit(kind, ls):
+    ls = list(ls)
+    if kind == "edited":
+        ls[1] = ls[1] + " x"
+    elif kind == "dropped":
+        i = [k for k, x in enumerate(ls) if "check_sha256" in x][0]
+        del ls[i]
+    elif kind == "swapped":
+        ls[1], ls[2] = ls[2], ls[1]
+    elif kind == "added":
+        ls.insert(2, "an extra line")
+    elif kind == "prose":
+        ls.insert(2, "")
+        ls.insert(3, "Now the rest.")
+    return "\n".join(ls)
+
+
+@pytest.mark.parametrize("kind", ["edited", "dropped", "swapped", "added", "prose"])
+def test_j32_a_changed_list_reads_red(kind):
+    """@claim C-SSK-32 32b known-bad: one edited line, one dropped line (a missing check_sha256 line), two swapped lines,
+    a line added in between, or the list split up by prose reads red."""
+    L, ls = _prepared()
+    assert any("check_sha256" in x for x in ls)
+    assert len(_32b(L, _bad_edit(kind, ls))) == 1
+
+
+def test_j32_canary2_answer_stays_red_on_32b():
+    """@claim C-SSK-32 32b: canary 2 dropped the three check_sha256 lines and kept the rest, which stays red."""
+    L, ls = _prepared()
+    body = "\n".join(x for x in ls if "check_sha256" not in x)
+    assert len(body) < len("\n".join(ls))
+    assert len(_32b(L, body)) == 1
+
+
+# ------------------------------------------------------------------ the checker's own codes (F12): one -c command is allowed
+def _codes_cmd(q, scripts, check, outer="'"):
+    code = 'print(__import__(%srunpy%s).run_path(%s%s%s)[%sChecks%s](open(%s%s%s,%srb%s).read()).ch)' % (
+        q, q, q, scripts, q, q, q, q, check, q, q, q)
+    return "python3 -I -c " + outer + code + outer
+
+
+def _fk_codes(tmp_path):
+    repo, shots = dirs_of(tmp_path)
+    return REC.Fake("good", repo, shots), repo
+
+
+@pytest.mark.parametrize("q,outer,absolute", [('"', "'", True), ('"', "'", False), ("'", '"', True), ("'", '"', False)],
+                         ids=["dq_abs", "dq_rel", "sq_abs", "sq_rel"])
+def test_checker_codes_command_is_allowed_in_both_quote_and_path_styles(q, outer, absolute, tmp_path):
+    """@claim C-SSK-34 the one -c command that prints the checker's own check_sha256 codes passes (quote style inside the
+    code and path style of the check file free), is answered {"action": "allow"} like an in-repo shasum, and writes no event."""
+    fk, repo = _fk_codes(tmp_path)
+    check = os.path.join(repo, M.CHECKFILE) if absolute else M.CHECKFILE
+    cmd = _codes_cmd(q, os.path.join(REC.SCRIPTS, "qa_check.py"), check, outer)
+    assert REC.plain(cmd) is not None
+    n = len(fk.events)
+    assert fk.call("Bash", {"command": cmd}) == {"action": "allow"}
+    assert fk.problems == [] and len(fk.events) == n
+
+
+def _bad_codes():
+    s, c = os.path.join(REC.SCRIPTS, "qa_check.py"), M.CHECKFILE
+    ok = _codes_cmd('"', s, c)
+    return {
+        "other_module": ok.replace("runpy", "os"),
+        "second_statement": ok.replace(".ch)'", ".ch);print(1)'"),
+        "extra_arg": ok + " extra",
+        "no_dash_i": ok.replace("python3 -I -c", "python3 -c"),
+        "dash_i_last": ok.replace("python3 -I -c", "python3 -c -I"),
+        "other_script": _codes_cmd('"', os.path.join(os.path.dirname(REC.SCRIPTS), "qa_check.py"), c),
+        "other_name": _codes_cmd('"', os.path.join(REC.SCRIPTS, "gate_phase.py"), c),
+        "outside_repo": _codes_cmd('"', s, "/etc/hosts"),
+        "dotdot_repo": _codes_cmd('"', s, "../outside.toml"),
+        "other_repo_file": _codes_cmd('"', s, "docs/other.toml"),
+        "other_attr": ok.replace(".ch)'", ".fh)'"),
+        "no_read": ok.replace(".read()", ""),
+    }
+
+
+@pytest.mark.parametrize("name", sorted(_bad_codes()), ids=lambda n: n)
+def test_checker_codes_command_denies_every_other_form(name, tmp_path):
+    """@claim C-SSK-34 any other -c code stays NO_CMD: another module, a second statement, an extra argument, a missing -I,
+    a qa_check.py from another folder, another script, a check file outside the repo or another file."""
+    fk, _repo = _fk_codes(tmp_path)
+    d = fk.call("Bash", {"command": _bad_codes()[name]})
+    assert d == {"action": "deny", "reason": REC.NO_CMD}
+
+
+def test_checker_codes_command_prints_the_checkers_own_codes(tmp_path):
+    """@claim C-SSK-34 run for real on the scratch check file, the allowed command prints the dict id -> code that
+    qa_check.Checks(...) holds for that file."""
+    import ast
+    import subprocess
+    import qa_check as Q
+    repo, shots, _st, _c = REC.live_world("good", str(tmp_path / "w"))
+    fk = REC.Fake("good", repo, shots)
+    cmd = _codes_cmd('"', os.path.join(REC.SCRIPTS, "qa_check.py"), M.CHECKFILE)
+    assert fk.call("Bash", {"command": cmd}) == {"action": "allow"}
+    toks = shlex.split(cmd)
+    toks[0] = sys.executable
+    r = subprocess.run(toks, cwd=repo, capture_output=True, text=True)
+    with open(os.path.join(repo, M.CHECKFILE), "rb") as f:
+        want = Q.Checks(f.read()).ch
+    assert r.returncode == 0 and want and ast.literal_eval(r.stdout) == want
