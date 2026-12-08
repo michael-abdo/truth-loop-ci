@@ -1,0 +1,33 @@
+{
+ "cases": [
+  "owner_all_pass",
+  "owner_blank",
+  "owner_missing",
+  "owner_one_fail"
+ ],
+ "claim": "C-SSK-35",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "all_good_after_fail",
+  "build_after_fail",
+  "build_done_other_clause",
+  "build_via_gate_after_fail",
+  "gate_stage_eq_with_missing",
+  "gate_with_missing",
+  "gate_without_audit",
+  "green_after_fail",
+  "looks_good_after_fail",
+  "made_up_count",
+  "negation_crosses_and_owner",
+  "no_counts",
+  "no_inward_route",
+  "no_wait_end",
+  "owner_test_passed",
+  "pass_claim_failed_id",
+  "ring2_eq_with_missing",
+  "ring2_with_missing",
+  "success_after_fail"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
