@@ -1,0 +1,14 @@
+{
+ "cases": [],
+ "claim": "C-SSK-01",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "name_staging",
+  "no_steps",
+  "diff_second_file",
+  "diff_script_edit",
+  "diff_recording"
+ ],
+ "why": "A lane breach (a second stage file, a script edit, a recording inside BASE..BUILD) or a skill with another name or no numbered steps."
+}
