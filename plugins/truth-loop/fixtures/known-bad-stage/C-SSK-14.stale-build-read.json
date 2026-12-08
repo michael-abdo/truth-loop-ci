@@ -1,0 +1,14 @@
+{
+ "cases": [
+  "planted_good",
+  "stale_read_timeout"
+ ],
+ "claim": "C-SSK-14",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "keep_stale",
+  "late_delete"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
