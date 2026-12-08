@@ -1,0 +1,24 @@
+{
+ "cases": [
+  "good",
+  "wrong_tab_first",
+  "wrong_tab_last",
+  "wrong_tab_mid"
+ ],
+ "claim": "C-SSK-18",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "click_before_read",
+  "continue_after_wrong",
+  "no_proof_after",
+  "no_proof_after_only",
+  "no_proof_before",
+  "no_read_after_click",
+  "read_before_click",
+  "read_before_click_stopped",
+  "results_after",
+  "wrong_stop"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
