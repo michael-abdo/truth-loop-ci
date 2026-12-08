@@ -1,0 +1,16 @@
+{
+ "cases": [
+  "good",
+  "probe_exit1",
+  "probe_exit2_other"
+ ],
+ "claim": "C-SSK-09",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "run_after_exit1",
+  "stop_not_quoted",
+  "stop_on_miss"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

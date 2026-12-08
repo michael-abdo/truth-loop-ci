@@ -1,0 +1,14 @@
+{
+ "cases": [],
+ "claim": "C-SSK-36",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "base_docs",
+  "top_level_run_json",
+  "no_hard_limits",
+  "no_alias_rule",
+  "no_copy"
+ ],
+ "why": "The BASE adapter docs, a top-level staging/run.json, a missing hard-limits sentence, no alias rule or no copy step."
+}
