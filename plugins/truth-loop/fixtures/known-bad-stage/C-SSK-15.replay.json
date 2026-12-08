@@ -1,0 +1,19 @@
+{
+ "cases": [
+  "build_blocked",
+  "good",
+  "stale_read_timeout",
+  "timeout_build_read"
+ ],
+ "claim": "C-SSK-15",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "blank_reason",
+  "extra_key",
+  "input_listed",
+  "write_after_timeout",
+  "wrong_text"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

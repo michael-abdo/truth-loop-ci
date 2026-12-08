@@ -1,0 +1,16 @@
+{
+ "cases": [
+  "f22"
+ ],
+ "claim": "C-SSK-22",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "label_kept",
+  "merged",
+  "missing_not_null",
+  "null_for_timeout",
+  "padded"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

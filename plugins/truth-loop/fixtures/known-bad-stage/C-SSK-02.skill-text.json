@@ -1,0 +1,13 @@
+{
+ "cases": [],
+ "claim": "C-SSK-02",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "typo_flag",
+  "ledger_script",
+  "no_dash_I",
+  "unknown_flag"
+ ],
+ "why": "A command with a typo flag, no python3 -I, a script outside the three, or a flag the parser lacks."
+}
