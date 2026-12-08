@@ -1,0 +1,18 @@
+{
+ "cases": [
+  "foreign_tab",
+  "good",
+  "no_tabs",
+  "two_tabs"
+ ],
+ "claim": "C-SSK-17",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "accept_two",
+  "refuse_good",
+  "write_after",
+  "wrong_tab_used"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
