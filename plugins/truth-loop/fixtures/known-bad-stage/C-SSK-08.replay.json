@@ -1,0 +1,19 @@
+{
+ "cases": [
+  "build_fail",
+  "lint_fail",
+  "prepare_stale",
+  "probe_exit1",
+  "probe_exit2_other",
+  "ring1_red"
+ ],
+ "claim": "C-SSK-08",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "call_after",
+  "no_stop",
+  "wrong_stop"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
