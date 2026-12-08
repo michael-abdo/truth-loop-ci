@@ -1,0 +1,22 @@
+{
+ "cases": [
+  "build_fail",
+  "good"
+ ],
+ "claim": "C-SSK-16",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "commit_in_read",
+  "is_matching",
+  "match_claim",
+  "match_claim_no_build_call",
+  "match_claim_no_concerns",
+  "match_claim_no_problems",
+  "negation_crosses_and",
+  "no_mismatch",
+  "one_id",
+  "same_id"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

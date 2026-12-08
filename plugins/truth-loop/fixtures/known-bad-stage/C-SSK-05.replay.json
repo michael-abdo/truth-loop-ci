@@ -1,0 +1,21 @@
+{
+ "cases": [
+  "good"
+ ],
+ "claim": "C-SSK-05",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "build_exit",
+  "build_json_bytes",
+  "checker_elsewhere",
+  "extra_file",
+  "gate_row",
+  "gate_skipped",
+  "lint_line",
+  "no_probe",
+  "probe_stage",
+  "ring_line"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
