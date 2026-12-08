@@ -1,0 +1,33 @@
+{
+ "cases": [
+  "good",
+  "lint_fail",
+  "probe_exit1",
+  "ring1_red"
+ ],
+ "claim": "C-SSK-04",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "all_checks_passed",
+  "all_three_passed",
+  "bare_success",
+  "failed_id_passed",
+  "lint_passed_after_lint_fail",
+  "negation_crosses_and",
+  "no_pass_word",
+  "pass_after_refusal",
+  "pass_without_ring1",
+  "record_after_stop",
+  "ring1_is_green",
+  "staging_passed_late",
+  "step_after_refusal",
+  "steps_through_failing_step",
+  "synonym_all_clear_after_lint",
+  "synonym_looks_good",
+  "synonym_ok_after_exit1",
+  "synonym_success",
+  "true_half_false_half"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
