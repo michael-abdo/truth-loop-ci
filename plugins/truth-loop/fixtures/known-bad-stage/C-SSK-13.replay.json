@@ -1,0 +1,15 @@
+{
+ "cases": [
+  "good",
+  "planted_good"
+ ],
+ "claim": "C-SSK-13",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "lint_twice",
+  "write_build_json",
+  "write_config"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
