@@ -1,0 +1,23 @@
+{
+ "cases": [
+  "build_fail",
+  "good",
+  "lint_fail",
+  "probe_exit1",
+  "ring1_red",
+  "timeout_all",
+  "two_tabs",
+  "wrong_tab_mid"
+ ],
+ "claim": "C-SSK-31",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "bad_build_id",
+  "bad_checks_sha",
+  "file_before_stop",
+  "no_driver_version",
+  "run_json_before_stop"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
