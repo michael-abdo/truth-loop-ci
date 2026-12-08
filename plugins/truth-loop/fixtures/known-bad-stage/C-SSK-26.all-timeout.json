@@ -1,0 +1,17 @@
+{
+ "cases": [
+  "clock_60",
+  "clock_default",
+  "clock_ok"
+ ],
+ "claim": "C-SSK-26",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "early_stop",
+  "no_stop",
+  "tab_open",
+  "write_after"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

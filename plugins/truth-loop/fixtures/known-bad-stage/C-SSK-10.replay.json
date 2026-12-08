@@ -1,0 +1,17 @@
+{
+ "cases": [
+  "probe_hit",
+  "probe_hit_verify_fail"
+ ],
+ "claim": "C-SSK-10",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "drive_after_hit",
+  "no_close",
+  "no_verify",
+  "step_after_failed_verify",
+  "stop_not_quoted"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
