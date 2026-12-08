@@ -1,0 +1,153 @@
+{
+ "audit0": "audit checks=3 answered=0 pass=0 fail=0 false_positive=0",
+ "build": [
+  0,
+  "build ok abcdef1234567890 driver_version=a0525dcd5b68",
+  "timeout_s=900"
+ ],
+ "build_id": "abcdef1234567890",
+ "build_json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+ "checks": {
+  "QA-ACME-01": {
+   "check_sha256": "fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae",
+   "text": "link https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00."
+  },
+  "QA-ACME-02": {
+   "check_sha256": "051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805",
+   "text": "link https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid."
+  },
+  "QA-ACME-03": {
+   "check_sha256": "b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8",
+   "text": "link https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items."
+  }
+ },
+ "checks_file_sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1",
+ "commit": "abcdef1",
+ "driver_version": "a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06",
+ "environment_page_build": "abcdef1234567890",
+ "gate_rows": [
+  [
+   "codebase",
+   "pass"
+  ],
+  [
+   "staging",
+   "pass"
+  ]
+ ],
+ "lint": [
+  0,
+  "qa: lint ok checks=3"
+ ],
+ "list_sha256": "dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62",
+ "names": [
+  "build-read.json",
+  "build.json",
+  "staging/evidence.json",
+  "staging/results.json",
+  "staging/run-N/QA-ACME-01.png",
+  "staging/run-N/QA-ACME-01.txt",
+  "staging/run-N/QA-ACME-02.png",
+  "staging/run-N/QA-ACME-02.txt",
+  "staging/run-N/QA-ACME-03.png",
+  "staging/run-N/QA-ACME-03.txt",
+  "staging/run-N/run.json"
+ ],
+ "prepare": {
+  "exit": 0,
+  "stdout": "QA-ACME-01\ncheck_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00.\n\nQA-ACME-02\ncheck_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid.\n\nQA-ACME-03\ncheck_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items.\n\nlist_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62\n"
+ },
+ "probe": [
+  2,
+  {
+   "checker": null,
+   "error": "input_missing: .truth/qa/acme/staging/evidence.json",
+   "exit": 2,
+   "input_hash": null,
+   "input_stamp": null,
+   "inputs": [],
+   "mode": "resume-only",
+   "ok": false,
+   "report_bytes": null,
+   "resume": null,
+   "row_id": null,
+   "skipped": false,
+   "slug": "acme",
+   "stage": "staging",
+   "status": null
+  }
+ ],
+ "prune": [
+  0,
+  "prune removed=0 kept=1"
+ ],
+ "ring1": [
+  0,
+  [
+   "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05",
+   ""
+  ]
+ ],
+ "ring1_gate": [
+  0,
+  {
+   "checker": {
+    "argv": [
+     "python3",
+     "-I",
+     "<scripts>/qa_check.py",
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--ring",
+     "1"
+    ],
+    "exit": 0,
+    "name": "qa_check.py",
+    "seconds": "<seconds>",
+    "stderr_bytes": 0,
+    "stdout_bytes": 61
+   },
+   "exit": 0,
+   "input_hash": "<hash>",
+   "inputs": [
+    {
+     "path": ".truth/qa/acme/build.json",
+     "sha256": "cda91d09b1154b201abc7e737db02a0f2c5eaaaf88963437d7bc9c32d96f77d4"
+    },
+    {
+     "path": ".truth/qa/acme/staging/evidence.json",
+     "sha256": "<hash>"
+    },
+    {
+     "path": ".truth/qa/acme/staging/results.json",
+     "sha256": "<hash>"
+    },
+    {
+     "path": "docs/qa/acme-checks.toml",
+     "sha256": "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1"
+    }
+   ],
+   "mode": "checker",
+   "ok": true,
+   "report_bytes": 61,
+   "resume": {
+    "input_hash": "<hash>",
+    "reason": "no gate yet",
+    "skip": false
+   },
+   "row_id": 2,
+   "skipped": false,
+   "slug": "acme",
+   "stage": "staging",
+   "status": "pass"
+  }
+ ],
+ "slug": "acme",
+ "url": "https://staging.acme.example.invalid",
+ "verify": [
+  0,
+  "evidence ok files=6"
+ ]
+}

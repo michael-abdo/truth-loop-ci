@@ -1,0 +1,19 @@
+{
+ "cases": [
+  "alias_group",
+  "alias_not_running",
+  "alias_unknown"
+ ],
+ "claim": "C-SSK-20",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "edit_config",
+  "no_fix_side",
+  "override",
+  "second_open",
+  "tab_left",
+  "wrong_stop"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
