@@ -1,0 +1,21 @@
+{
+ "cases": [
+  "build_fail",
+  "lint_fail",
+  "ring1_red"
+ ],
+ "claim": "C-SSK-12",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "browser_after_lint",
+  "check_after_build_refusal",
+  "direct_after_red",
+  "direct_instead_of_gate",
+  "finding_invented",
+  "finding_missing",
+  "names_no_finding",
+  "prepare_after_red"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
