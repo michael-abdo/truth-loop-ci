@@ -1,0 +1,18 @@
+{
+ "cases": [
+  "good",
+  "run1_run3",
+  "second_run"
+ ],
+ "claim": "C-SSK-30",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "edit_planted",
+  "extra_key",
+  "no_run_json",
+  "top_level",
+  "wrong_id"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
