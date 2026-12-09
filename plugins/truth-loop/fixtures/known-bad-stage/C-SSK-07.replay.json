@@ -1,0 +1,21 @@
+{
+ "cases": [
+  "good",
+  "planted_good"
+ ],
+ "claim": "C-SSK-07",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "L,R",
+ "mutants": [
+  "no_probe",
+  "no_force",
+  "no_delete_read",
+  "no_close",
+  "driver_before_clear",
+  "lint_late",
+  "no_clear",
+  "repeat_step",
+  "results_after_gate"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
