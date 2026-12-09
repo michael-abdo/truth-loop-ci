@@ -1,0 +1,4 @@
+skills/pipeline/scripts/test_stage_files.py
+skills/pipeline/scripts/test_stage_replay.py
+skills/pipeline/scripts/test_stage_skill_text.py
+skills/pipeline/scripts/test_stage_record_batching.py

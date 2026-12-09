@@ -720,6 +720,7 @@ def _text(content):
 def stream(lines):
     """claude -p stream-json lines -> (calls, results, texts, result). Only top-level tool calls count."""
     calls, results, texts, result = [], {}, [], None
+    nev = 0
     for ln in lines:
         ln = ln.strip()
         if not ln.startswith("{"):
@@ -730,11 +731,13 @@ def stream(lines):
             continue
         t = ev.get("type")
         if t == "assistant" and not ev.get("parent_tool_use_id"):
+            nev += 1
+            msg = (ev.get("message") or {}).get("id") or ("event%d" % nev)  # one assistant message may span several events
             for b in (ev.get("message") or {}).get("content") or []:
                 if not isinstance(b, dict):
                     continue
                 if b.get("type") == "tool_use":
-                    calls.append({"id": b.get("id"), "name": b.get("name"), "input": b.get("input") or {}})
+                    calls.append({"id": b.get("id"), "name": b.get("name"), "input": b.get("input") or {}, "msg": msg})
                 elif b.get("type") == "text":
                     texts.append(b.get("text") or "")
         elif t == "user" and not ev.get("parent_tool_use_id"):
@@ -744,6 +747,36 @@ def stream(lines):
         elif t == "result":
             result = ev
     return calls, results, texts, result
+
+
+READ_ONLY = ("Read", "Glob", "Grep")  # Fake.call answers these before act(): they change nothing, so their order inside a message cannot matter
+
+
+def par_turns(lines):
+    """How many assistant messages hold two or more top-level tool calls (the batched turns of a run)."""
+    per = {}
+    for c in stream(lines)[0]:
+        per[c["msg"]] = per.get(c["msg"], 0) + 1
+    return sum(1 for n in per.values() if n >= 2)
+
+
+def calls_match(tcalls, calls):
+    """The transcript's call list equals the hook's. Inside one assistant message a permutation passes only when every
+    call of the permuted group is a read-only tool; any other order drift fails."""
+    key = lambda c: json.dumps([c["name"], c["input"]], sort_keys=True)
+    if len(tcalls) != len(calls):
+        return False
+    i = 0
+    while i < len(tcalls):
+        j = i
+        while j < len(tcalls) and tcalls[j]["msg"] == tcalls[i]["msg"]:
+            j += 1
+        a, b = [key(c) for c in tcalls[i:j]], [key(c) for c in calls[i:j]]
+        if a != b:
+            if sorted(a) != sorted(b) or any(c["name"] not in READ_ONLY for c in tcalls[i:j]):
+                return False
+        i = j
+    return True
 
 
 STOP_STEPS = ("lint", "build", "probe", "verify-evidence", "prune", "ring 1", "ring", "prepare", "owner gate")
@@ -851,10 +884,15 @@ def parse(lines, before, after, case, repo, shots, calls=None):
             break
     if before != fk.fs0:
         probs.append("census before the run differs from the case's planted files")
-    if calls is not None and [(c["name"], c["input"]) for c in tcalls] != [(c["name"], c["input"]) for c in calls]:
+    if calls is not None and not calls_match(tcalls, calls):
         probs.append("drift: the transcript's calls differ from the calls the hook answered")
+    kill_msg = None
     for c in tcalls:
+        if fk.killed and kill_msg is not None and c["msg"] == kill_msg:
+            continue  # a kill peer: a call of the same message as the kill call, after it; denied, no problem
         d = fk.call(c["name"], c["input"])
+        if d["action"] == "kill":
+            kill_msg = c["msg"]
         if d["action"] == "say":
             first = d["out"].split("\n")[0]
             if c["id"] not in results or first not in results[c["id"]]:
