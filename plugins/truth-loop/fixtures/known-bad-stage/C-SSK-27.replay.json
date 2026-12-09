@@ -1,0 +1,17 @@
+{
+ "cases": [
+  "good",
+  "planted_good",
+  "run1_run3",
+  "second_run"
+ ],
+ "claim": "C-SSK-27",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "overwrite_old",
+  "reuse_run1",
+  "skip_number"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}
