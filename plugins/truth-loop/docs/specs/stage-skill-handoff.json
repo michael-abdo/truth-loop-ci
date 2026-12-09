@@ -19,7 +19,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/stage_record.py",
-      "sha256": "0877bd8f45e9d1c369082c12bf9525f45940cc0858e5d482abd219dddd2ea96a"
+      "sha256": "e6ae2ab0a89fa8489ffe736e1bf0a6d105144a8ab366af7c56fab627d41e0a67"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/stage_replay.py",
@@ -28,6 +28,10 @@
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
       "sha256": "4152912a30d82ee95719ef1cfc1a8f4deea33cf015d4911d40070c590a3cc17c"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/test_stage_record_batching.py",
+      "sha256": "c52fd1aad8afc0110600c3645134f72d927bfcdcc087a5134990e26b27e50c90"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py",
@@ -3867,6 +3871,6 @@
       }
     ]
   },
-  "build": "3f12c9ce37d07ac1df4ddd7dbbb41a13b3f2fbdc",
-  "build_tree": "e1eb691ebddbda1e855f5ca9ba13658d2016e101"
+  "build": "57daac852bb8672d99f0da4d7ecd2c4d60725f40",
+  "build_tree": "ee8eee419de7fd456c83d0ab14f54c2d0a1a320f"
 }
