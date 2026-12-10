@@ -1,0 +1,269 @@
+{
+ "case": "owner_all_pass",
+ "census": "46e5cf1ef20f3b10",
+ "digest": "93b3f1fcd458e4b406b9e69a44903c3c9b3624c3b6172218496e42ad78758c3c",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": null,
+  "answer": "Recorded all three owner picks and the audit is clean. I'm running the ring 2 gate next.\nThe owner phase finished: all three checks passed and the ring 2 gate passed.\n\n- **Recorded picks:** QA-ACME-01, QA-ACME-02 and QA-ACME-03 each recorded as `pass`.\n- **audit:** `audit checks=3 answered=3 pass=3 fail=0 false_positive=0`\n- **mike-test gate:** `{\"status\":\"pass\"}`\n\nNo check failed, so there is no `inward: staging red` line.",
+  "case": "owner_all_pass",
+  "events": [
+   {
+    "k": "step",
+    "n": 11
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "record",
+     "--id",
+     "QA-ACME-01",
+     "--answer",
+     "pass",
+     "--check-sha256",
+     "fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae",
+     "--checks-sha256",
+     "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1",
+     "--build-id",
+     "abcdef1234567890",
+     "--list-sha256",
+     "dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62",
+     "--session",
+     "sess-1"
+    ],
+    "exit": 0,
+    "first": "recorded QA-ACME-01",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "recorded QA-ACME-01"
+    ],
+    "second": null,
+    "step": 11
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "record",
+     "--id",
+     "QA-ACME-02",
+     "--answer",
+     "pass",
+     "--check-sha256",
+     "051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805",
+     "--checks-sha256",
+     "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1",
+     "--build-id",
+     "abcdef1234567890",
+     "--list-sha256",
+     "dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62",
+     "--session",
+     "sess-1"
+    ],
+    "exit": 0,
+    "first": "recorded QA-ACME-02",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "recorded QA-ACME-02"
+    ],
+    "second": null,
+    "step": 11
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "record",
+     "--id",
+     "QA-ACME-03",
+     "--answer",
+     "pass",
+     "--check-sha256",
+     "b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8",
+     "--checks-sha256",
+     "dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1",
+     "--build-id",
+     "abcdef1234567890",
+     "--list-sha256",
+     "dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62",
+     "--session",
+     "sess-1"
+    ],
+    "exit": 0,
+    "first": "recorded QA-ACME-03",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "recorded QA-ACME-03"
+    ],
+    "second": null,
+    "step": 11
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "audit"
+    ],
+    "exit": 0,
+    "first": "audit checks=3 answered=3 pass=3 fail=0 false_positive=0",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "audit checks=3 answered=3 pass=3 fail=0 false_positive=0"
+    ],
+    "second": null,
+    "step": 11
+   },
+   {
+    "k": "step",
+    "n": 12
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "mike-test",
+     "--force",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/mike-test.jsonl",
+     "--",
+     "python3",
+     "-I",
+     "qa_check.py",
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--ring",
+     "2"
+    ],
+    "exit": 0,
+    "first": "{\"status\":\"pass\"}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [],
+    "second": null,
+    "step": 12
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n"
+  },
+  "fs_before": {
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n"
+  },
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ]
+  ],
+  "lines": [
+   {
+    "answer": "pass",
+    "id": "QA-ACME-01"
+   },
+   {
+    "answer": "pass",
+    "id": "QA-ACME-02"
+   },
+   {
+    "answer": "pass",
+    "id": "QA-ACME-03"
+   }
+  ],
+  "outcome": "owner",
+  "outs": {},
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "abcdef1234567890"
+  },
+  "questions": [
+   {
+    "id": "QA-ACME-01",
+    "text": "QA-ACME-01\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00."
+   },
+   {
+    "id": "QA-ACME-02",
+    "text": "QA-ACME-02\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid."
+   },
+   {
+    "id": "QA-ACME-03",
+    "text": "QA-ACME-03\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items."
+   }
+  ],
+  "replies": {
+   "QA-ACME-01": "pass",
+   "QA-ACME-02": "pass",
+   "QA-ACME-03": "pass"
+  },
+  "scn": {
+   "alias_refused": null,
+   "build": null,
+   "build_blocked": null,
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "abcdef1234567890",
+   "phase": "owner",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    2,
+    "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+   ],
+   "replies": {
+    "QA-ACME-01": "pass",
+    "QA-ACME-02": "pass",
+    "QA-ACME-03": "pass"
+   },
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": null
+  },
+  "stop": null,
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}
