@@ -1,0 +1,18 @@
+{
+ "cases": [
+  "good",
+  "kill_after_copies"
+ ],
+ "claim": "C-SSK-29",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "copy_after_results",
+  "killed_with_results",
+  "no_run_json",
+  "order_swapped",
+  "results_first",
+  "results_twice"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

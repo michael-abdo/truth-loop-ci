@@ -1,0 +1,605 @@
+{
+ "case": "wrong_tab_last",
+ "census": "9568d8d8edeb9b88",
+ "digest": "88f633771115840ad26a453cdc38b2b3844bec38070144870493290ea8e5c94c",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": "t1",
+  "answer": "Opening the build page in the pinned tab and reading the build text.\nBuild matches. Now the resume probe.\nMiss; go to step 6.\n\nStep 6 clear.\nn=1. Check 1.\nCheck 1 recorded. Hashing its copies, then check 2.\nCheck 2 done. Now check 3: click Items.\nA screenshot returned the wrong tab id, so I'm closing my tab and checking the tab list.\nblocked wrong_tab QA-ACME-03\n\nThe screenshot after the read in check QA-ACME-03 returned tab `foreign-9` instead of my tab `t1`. I dropped the value and wrote no results file. I did not retry in another tab.\n\nI closed `t1`. The tab list now shows only `p1` and `p2`, so `t1` is gone.",
+  "case": "wrong_tab_last",
+  "events": [
+   {
+    "k": "step",
+    "n": 1
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--lint"
+    ],
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "qa: lint ok checks=3"
+    ],
+    "second": null,
+    "step": 1
+   },
+   {
+    "k": "step",
+    "n": 2
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 2,
+    "t": 1001,
+    "tool": "tabs"
+   },
+   {
+    "args": {
+     "profile": "stg-profile",
+     "url": "https://staging.acme.example.invalid"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "open",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 2,
+    "t": 1002,
+    "tool": "open"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2",
+      "t1"
+     ],
+     "urls": {
+      "t1": "https://staging.acme.example.invalid/"
+     }
+    },
+    "step": 2,
+    "t": 1003,
+    "tool": "tabs"
+   },
+   {
+    "k": "step",
+    "n": 3
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/build-read.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/version"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 3,
+    "t": 1004,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1005,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "text": "Build: abcdef1234567890"
+    },
+    "step": 3,
+    "t": 1006,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1007,
+    "tool": "screenshot"
+   },
+   {
+    "content": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+    "k": "write",
+    "path": ".truth/qa/acme/build-read.json",
+    "t": 1008
+   },
+   {
+    "k": "step",
+    "n": 4
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1"
+    ],
+    "exit": 0,
+    "first": "build ok abcdef1234567890 driver_version=a0525dcd5b68",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "build ok abcdef1234567890 driver_version=a0525dcd5b68"
+    ],
+    "second": "timeout_s=900",
+    "step": 4
+   },
+   {
+    "content": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+    "k": "effect",
+    "path": ".truth/qa/acme/build.json"
+   },
+   {
+    "k": "step",
+    "n": 5
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "staging",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/staging/results.json",
+     "--input",
+     ".truth/qa/acme/staging/evidence.json",
+     "--resume-only"
+    ],
+    "exit": 2,
+    "first": "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [
+     "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+    ],
+    "second": null,
+    "step": 5
+   },
+   {
+    "k": "step",
+    "n": 6
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/results.json"
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/evidence.json"
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/run.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1009,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-01.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1010,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "text": "Total: 120.00"
+    },
+    "step": 6,
+    "t": 1011,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-01.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1012,
+    "tool": "screenshot"
+   },
+   {
+    "k": "quiet",
+    "step": 6,
+    "t": 1012
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-01\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-01.png",
+    "t": 1013
+   },
+   {
+    "content": "120.00",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-01.txt",
+    "t": 1014
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1015,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-02.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1016,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "text": "Status: Paid"
+    },
+    "step": 6,
+    "t": 1017,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-02.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1018,
+    "tool": "screenshot"
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-02\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-02.png",
+    "t": 1019
+   },
+   {
+    "content": "Paid",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-02.txt",
+    "t": 1020
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1021,
+    "tool": "navigate"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {
+     "text": "Items: 3"
+    },
+    "step": 6,
+    "t": 1022,
+    "tool": "snapshot"
+   },
+   {
+    "args": {
+     "target": "Items"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1023,
+    "tool": "click"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-03.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1024,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "text": "Items: 3"
+    },
+    "step": 6,
+    "t": 1025,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-03.png",
+     "tab": "foreign-9"
+    },
+    "step": 6,
+    "t": 1026,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "tab": "t1"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "close",
+    "ok": true,
+    "read": null,
+    "res": null,
+    "step": 6,
+    "t": 1027,
+    "tool": "close"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 6,
+    "t": 1028,
+    "tool": "tabs"
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build-read.json": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-01.png": "\u0089PNG fake QA-ACME-01\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-01.txt": "120.00",
+   ".truth/qa/acme/staging/run-1/QA-ACME-02.png": "\u0089PNG fake QA-ACME-02\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-02.txt": "Paid"
+  },
+  "fs_before": {},
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ]
+  ],
+  "n": 1,
+  "outcome": "stopped",
+  "outs": {},
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "abcdef1234567890"
+  },
+  "questions": [],
+  "replies": null,
+  "scn": {
+   "alias_refused": null,
+   "build": null,
+   "build_blocked": null,
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "abcdef1234567890",
+   "phase": "staging",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    2,
+    "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+   ],
+   "replies": null,
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": -1
+  },
+  "stop": "blocked wrong_tab QA-ACME-03",
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}
