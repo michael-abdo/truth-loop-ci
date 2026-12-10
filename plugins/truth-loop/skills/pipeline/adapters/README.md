@@ -42,6 +42,7 @@ The driver returns no pass or fail field. It never adds a field that rates the p
 - A driver never clicks a `consent` screen (allow, authorize, install, continue).
 - A step that needs a human (a phone code, a CAPTCHA, a consent screen) returns `blocked` with a `reason`. It never guesses a value and never skips the step.
 - A driver reads real text from the page. It never invents, rounds or repairs a value.
+- The build text a page shows comes from the running deployment, never from a tracked file: a page that prints its own commit cannot match the commit that contains it.
 
 ## The results file
 
@@ -50,7 +51,7 @@ The agent step that runs the driver writes `.truth/qa/<slug>/staging/results.jso
 - `header`: `schema` (`truth-qa-results/1`), `ring` (1), `slug`, `build_id`, `driver_version`, `checks_file_sha256`;
 - `results`: the list of per-check objects above, plus `check_sha256` and `checks_file_sha256` on each.
 
-It writes `staging/evidence.json` beside it. Before it starts, it deletes any old `results.json`, `evidence.json` and `run.json`. A run that ends early leaves no file, so no header exists and the phase stops.
+The `build_id` in the header comes from `build.json`, which `qa_check.py --build` writes. The run folder holds its own `run-<n>/run.json` (`build_id` only). The write order is `run-<n>/run.json`, then `staging/evidence.json`, then `staging/results.json` last. Before it starts, it deletes any old top-level `results.json` and `evidence.json`, and never a `run-<n>/run.json`. A run that ends early leaves no results file, so no header exists and the phase stops.
 
 ## Adding a driver
 
