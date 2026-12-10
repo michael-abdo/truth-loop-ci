@@ -1,0 +1,12 @@
+{
+ "cases": [],
+ "claim": "C-PSK-01",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "no_name",
+  "phase_missing",
+  "phase_swapped"
+ ],
+ "why": "A wrong name, a missing phase section, or two sections swapped."
+}
