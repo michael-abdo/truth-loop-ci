@@ -9,7 +9,7 @@
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
 > source: ../../skills/pipeline/adapters/openclaw.md sha256:3aef6eaacf6aadb3e883b2a68c470c5d691977b00d6c2966edaaab6ecc747e55
 > source: ../../skills/pipeline/adapters/README.md sha256:10b42ae74f78d692d3416ececc358b577b17aa043ff51f00f6e1fb447400b302
-> source: staging-qa-spec.md sha256:e375c7c67e2f3199a76f792165839db9a6597728161d97551eaa41e897d69a62
+> cites: staging-qa-spec.md sha256:e375c7c67e2f3199a76f792165839db9a6597728161d97551eaa41e897d69a62
 
 **Written against.** Design `../design/stage-skill-design.md` (signed 2026-12-07 with all eight open-question defaults;
 git blob `9f21a53b594257af8f1f36119d9b9da21f6ecb66` at `238fb9b`), elements E-SSK-01 to E-SSK-10. The design wins over
