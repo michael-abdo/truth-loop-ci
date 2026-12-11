@@ -277,7 +277,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
      - *Gaps (open; for the next truth round):* every live fixture uses one project slug, so a hard-coded slug passes; the long `--timeout` fixes have no locked row; seven `*_fixture_and_bf_names_hold` ids and C-INFRA-15's table read the test file's own samples, not the build; the pipeline-config and gate-phase claims maps read drift from older `PIPELINE.md` and `ledger.py` edits (their handoffs still check ok); the loop-glue and loop-glue-b claims pin an older truth-phases hash; `claims_check --id-pattern` with a capturing group reads the group's text, not the whole id (fails closed: orphan claims or a traceback, never a false green; this slice used `(?:…)`), for the next claims_check round.
    - **Step 7 stays 🟡:** design-signoff, build, staging, mike-test, demo and trail have no phase yet (CONFORMANCE.md, step 7 list); claim, test, review and handoff got theirs in slice 2, infra-proof and codebase in the slice above.
 8. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
-9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = the first adopting project's hosted sharded CI; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
+9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = the first adopting project's hosted sharded CI; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0 (done 2026-12-10: display name and version only; the id `truth-loop`, the folder and the skill names stay)
 
 (Renumbered 2026-11-09: step 5 added; the first `CONFORMANCE.md` cites the old numbers.)
 
