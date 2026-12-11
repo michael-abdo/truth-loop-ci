@@ -1,0 +1,7 @@
+skills/pipeline/scripts/test_handoff_fixtures_roundtrip.py
+skills/pipeline/scripts/test_truth_gate_handoff.py
+skills/pipeline/scripts/test_truth_gate_gates.py
+skills/pipeline/scripts/test_stage_skill_text.py
+skills/truth-telling/scripts/test_claims_check_spec.py
+skills/truth-telling/scripts/test_claims_check_r2.py
+skills/truth-telling/scripts/test_claims_check.py
