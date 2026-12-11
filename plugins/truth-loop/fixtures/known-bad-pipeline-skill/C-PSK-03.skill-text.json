@@ -1,0 +1,12 @@
+{
+ "cases": [],
+ "claim": "C-PSK-03",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "no_sentence",
+  "hand_status",
+  "hand_ledger"
+ ],
+ "why": "The no-verdict sentence gone, or a step that sets a status or writes a ledger row from the agent's reading."
+}

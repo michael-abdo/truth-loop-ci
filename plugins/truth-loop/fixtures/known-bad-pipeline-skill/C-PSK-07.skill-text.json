@@ -1,0 +1,10 @@
+{
+ "cases": [],
+ "claim": "C-PSK-07",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "extra_file"
+ ],
+ "why": "A build commit with a third file, or an edited workflow."
+}

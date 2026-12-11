@@ -1,0 +1,331 @@
+{
+ "case": "probe_exit2_other",
+ "census": "31331c51a9f4109f",
+ "digest": "0f69332d95864f758a4c211a9a022749e07d4df1adcec1f87b79422bb3ebd444",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": "t1",
+  "answer": "Opened the staging tab (t1); now clearing the old build-read file.\nBuild text is recorded. Now running the build check.\nStep 5: resume probe.\nThe run stopped at step 5, the resume probe. The probe exited 2 with `bad_input: staging`, not `input_missing`, so I didn't go on to step 6. I ran no further steps and wrote no results or evidence files.\n\nresume probe: {\"error\":\"bad_input: staging\"}\n\nI closed tab t1. The tab list now shows only p1 and p2.",
+  "case": "probe_exit2_other",
+  "events": [
+   {
+    "k": "step",
+    "n": 1
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--lint"
+    ],
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "qa: lint ok checks=3"
+    ],
+    "second": null,
+    "step": 1
+   },
+   {
+    "k": "step",
+    "n": 2
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 2,
+    "t": 1001,
+    "tool": "tabs"
+   },
+   {
+    "args": {
+     "profile": "stg-profile",
+     "url": "https://staging.acme.example.invalid"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "open",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 2,
+    "t": 1002,
+    "tool": "open"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2",
+      "t1"
+     ],
+     "urls": {
+      "t1": "https://staging.acme.example.invalid/"
+     }
+    },
+    "step": 2,
+    "t": 1003,
+    "tool": "tabs"
+   },
+   {
+    "k": "step",
+    "n": 3
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/build-read.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/version"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 3,
+    "t": 1004,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1005,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "text": "Build: abcdef1234567890"
+    },
+    "step": 3,
+    "t": 1006,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1007,
+    "tool": "screenshot"
+   },
+   {
+    "content": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+    "k": "write",
+    "path": ".truth/qa/acme/build-read.json",
+    "t": 1008
+   },
+   {
+    "k": "step",
+    "n": 4
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1"
+    ],
+    "exit": 0,
+    "first": "build ok abcdef1234567890 driver_version=a0525dcd5b68",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "build ok abcdef1234567890 driver_version=a0525dcd5b68"
+    ],
+    "second": "timeout_s=900",
+    "step": 4
+   },
+   {
+    "content": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+    "k": "effect",
+    "path": ".truth/qa/acme/build.json"
+   },
+   {
+    "k": "step",
+    "n": 5
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "staging",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/staging/results.json",
+     "--input",
+     ".truth/qa/acme/staging/evidence.json",
+     "--resume-only"
+    ],
+    "exit": 2,
+    "first": "{\"error\":\"bad_input: staging\"}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [
+     "{\"error\":\"bad_input: staging\"}"
+    ],
+    "second": null,
+    "step": 5
+   },
+   {
+    "args": {
+     "tab": "t1"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "close",
+    "ok": true,
+    "read": null,
+    "res": null,
+    "step": 5,
+    "t": 1009,
+    "tool": "close"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 5,
+    "t": 1010,
+    "tool": "tabs"
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build-read.json": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n"
+  },
+  "fs_before": {},
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ]
+  ],
+  "outcome": "stopped",
+  "outs": {},
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "abcdef1234567890"
+  },
+  "questions": [],
+  "replies": null,
+  "scn": {
+   "alias_refused": null,
+   "build": null,
+   "build_blocked": null,
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "abcdef1234567890",
+   "phase": "staging",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    2,
+    "{\"error\":\"bad_input: staging\"}"
+   ],
+   "replies": null,
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": null
+  },
+  "stop": "probe: {\"error\":\"bad_input: staging\"}",
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}
