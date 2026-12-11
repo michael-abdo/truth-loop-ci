@@ -1,4 +1,4 @@
-# Product Development Pipeline (plugin `truth-loop`, v2 in progress)
+# Product Development Pipeline (plugin `truth-loop`, v2.0.0)
 
 Stakeholders → Mike → Design Docs → Agents (Spec · Claim · Test · Build) → Codebase → Staging →
 Mike Test → Demo. **`PIPELINE.md` in this folder = the one source of truth**: the diagram, the three
@@ -45,8 +45,8 @@ folder that holds this plugin. In `~/.claude/settings.json` (merge into existing
 "enabledPlugins": { "truth-loop@<marketplace>": true }
 ```
 
-Then `/plugin install truth-loop@<marketplace>` or restart. The plugin renames to
-Product Development Pipeline when v2 merges (after 2026-11-12).
+Then `/plugin install truth-loop@<marketplace>` or restart. The plugin carries the display name
+Product Development Pipeline at version 2.0.0; its id stays `truth-loop`.
 
 ## Tests
 
