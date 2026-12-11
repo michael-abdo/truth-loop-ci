@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-10", "gate_rows": 2000, "limit_ms": 50, "why": "a reader that rebuilds the db per call blows the limit"}

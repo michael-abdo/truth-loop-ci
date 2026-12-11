@@ -1,6 +1,7 @@
 {
   "name": "truth-loop",
-  "description": "Product Development Pipeline: stakeholders → design docs → agents (spec, claim, test, build) → codebase → staging → demo, with a resumable ledger. v1 skills: truth-telling (claims, tests that fail today, different-model review, handoff) and execute (build against the locked tests). Spine: PIPELINE.md.",
+  "version": "2.0.0",
+  "description": "Product Development Pipeline (v2.0.0; plugin id stays truth-loop): stakeholders → design docs → agents (spec, claim, test, build) → codebase → staging → demo, with a resumable ledger. skills include truth-telling (claims, tests that fail today, different-model review, handoff) and execute (build against the locked tests). Spine: PIPELINE.md.",
   "author": {
     "name": "Mike Abdo"
   }

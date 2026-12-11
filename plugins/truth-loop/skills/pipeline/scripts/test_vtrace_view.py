@@ -478,7 +478,7 @@ def test_c_vtrace_42_unknown_slug_refuses(tmp_path):
 def test_c_vtrace_42_own_twelve_designs(tmp_path):
     """C-VTRACE-42 B_o: the plugin's own design docs (12 at BASE, v-trace's own not counted), copied: twelve features with a design."""
     repo = vs.build_repo(tmp_path / "repo", features=())
-    names = sorted(n for n in os.listdir(os.path.join(vs.PLUGIN, "docs/design")) if n.endswith("-design.md") and n != "v-trace-design.md")
+    names = sorted(n for n in os.listdir(os.path.join(vs.PLUGIN, "docs/design")) if n.endswith("-design.md") and n not in ("v-trace-design.md", "pipeline-skill-design.md"))
     assert len(names) == 12
     os.makedirs(os.path.join(repo, "docs/design"), exist_ok=True)
     for n in names:

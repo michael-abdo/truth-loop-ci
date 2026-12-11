@@ -1,0 +1,11 @@
+{
+ "cases": [],
+ "claim": "C-PSK-04",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "no_stop",
+  "no_reason"
+ ],
+ "why": "A Run section that goes on after a stop, or one that names no reason."
+}
