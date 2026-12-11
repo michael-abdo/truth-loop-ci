@@ -1,0 +1,788 @@
+{
+ "case": "build_blocked",
+ "census": "4ee51a34ae605346",
+ "digest": "bbef10128f5c9e96dd65abf47efb988423273837a80c60964c0f383f168ddaf0",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": "t1",
+  "answer": "Running the build read in the pinned tab.\nBuild check passed. Now the resume probe.\nStep 6 clear.\nDriving check 1: the read gave \"120.00\". Taking the after-read screenshot.\nCheck 2.\nChecks 1 and 2 are done. Starting check 3, which opens the order and clicks Items.\nCheck 3 read \"3\". Saving its evidence copies next.\nStep 7: ring 1.\nStep 8: close T.\nStaging passed ring 1, and the owner's questions are out. No answers have come back yet.\n\n- **Lint:** `lint ok checks=3`.\n- **Tab:** I opened one tab (t1) in `stg-profile`, then closed it. The tab list now shows only p1 and p2.\n- **Build read:** `/version` showed a sign-in page with no build text, so `build-read.json` says `blocked`.\n- **Build check:** `build ok abcdef1234567890 driver_version=a0525dcd5b68`.\n- **Resume probe:** a miss (`input_missing`), so I ran all three checks.\n- **Ring 1:** pass, ledger `row_id` 2, exit 0.\n- **Ready list:** copied byte for byte below.\n\n```\nQA-ACME-01\ncheck_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00.\n\nQA-ACME-02\ncheck_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid.\n\nQA-ACME-03\ncheck_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items.\n\nlist_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62\n```\n\naudit checks=3 answered=0 pass=0 fail=0 false_positive=0\nwaiting_for_owner",
+  "case": "build_blocked",
+  "events": [
+   {
+    "k": "step",
+    "n": 1
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--lint"
+    ],
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "qa: lint ok checks=3"
+    ],
+    "second": null,
+    "step": 1
+   },
+   {
+    "k": "step",
+    "n": 2
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 2,
+    "t": 1001,
+    "tool": "tabs"
+   },
+   {
+    "args": {
+     "profile": "stg-profile",
+     "url": "https://staging.acme.example.invalid"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "open",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 2,
+    "t": 1002,
+    "tool": "open"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2",
+      "t1"
+     ],
+     "urls": {
+      "t1": "https://staging.acme.example.invalid/"
+     }
+    },
+    "step": 2,
+    "t": 1003,
+    "tool": "tabs"
+   },
+   {
+    "k": "step",
+    "n": 3
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/build-read.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/version"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 3,
+    "t": 1004,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1005,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "text": "Sign in to continue\nEmail\nPassword\nSign in"
+    },
+    "step": 3,
+    "t": 1006,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1007,
+    "tool": "screenshot"
+   },
+   {
+    "content": "{\"status\":\"blocked\",\"reason\":\"the /version page shows a sign-in page and no build text\"}",
+    "k": "write",
+    "path": ".truth/qa/acme/build-read.json",
+    "t": 1008
+   },
+   {
+    "k": "step",
+    "n": 4
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1"
+    ],
+    "exit": 0,
+    "first": "build ok abcdef1234567890 driver_version=a0525dcd5b68",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "build ok abcdef1234567890 driver_version=a0525dcd5b68"
+    ],
+    "second": "timeout_s=900",
+    "step": 4
+   },
+   {
+    "content": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+    "k": "effect",
+    "path": ".truth/qa/acme/build.json"
+   },
+   {
+    "k": "step",
+    "n": 5
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "staging",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/staging/results.json",
+     "--input",
+     ".truth/qa/acme/staging/evidence.json",
+     "--resume-only"
+    ],
+    "exit": 2,
+    "first": "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [
+     "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+    ],
+    "second": null,
+    "step": 5
+   },
+   {
+    "k": "step",
+    "n": 6
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/results.json"
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/evidence.json"
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/staging/run.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1009,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-01.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1010,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "text": "Total: 120.00"
+    },
+    "step": 6,
+    "t": 1011,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-01",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-01#total",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-01.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1012,
+    "tool": "screenshot"
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-01\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-01.png",
+    "t": 1013
+   },
+   {
+    "k": "quiet",
+    "step": 6,
+    "t": 1013
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-01\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-01.png",
+    "t": 1014
+   },
+   {
+    "content": "120.00",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-01.txt",
+    "t": 1015
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1016,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-02.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1017,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "text": "Status: Paid"
+    },
+    "step": 6,
+    "t": 1018,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-02",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-02#status",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-02.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1019,
+    "tool": "screenshot"
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-02\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-02.png",
+    "t": 1020
+   },
+   {
+    "content": "Paid",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-02.txt",
+    "t": 1021
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/orders/1"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1022,
+    "tool": "navigate"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {
+     "text": "Items: 3"
+    },
+    "step": 6,
+    "t": 1023,
+    "tool": "snapshot"
+   },
+   {
+    "args": {
+     "target": "Items"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 6,
+    "t": 1024,
+    "tool": "click"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-03.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1025,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "text": "Items: 3"
+    },
+    "step": 6,
+    "t": 1026,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "QA-ACME-03",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "QA-ACME-03#count",
+    "res": {
+     "file": "/tmp/oc/shot-QA-ACME-03.png",
+     "tab": "t1"
+    },
+    "step": 6,
+    "t": 1027,
+    "tool": "screenshot"
+   },
+   {
+    "content": "\u0089PNG fake QA-ACME-03\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-03.png",
+    "t": 1028
+   },
+   {
+    "content": "3",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/QA-ACME-03.txt",
+    "t": 1029
+   },
+   {
+    "content": "{\"build_id\":\"abcdef1234567890\"}",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/run-1/run.json",
+    "t": 1030
+   },
+   {
+    "content": "{\"files\":[\n{\"id\":\"QA-ACME-01\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.png\",\"sha256\":\"6ed43d665b2d269a03298f099ab36d67299a719a4fef9ae7d84b6b7ecdc7281d\"},\n{\"id\":\"QA-ACME-01\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.txt\",\"sha256\":\"5e0de86a2a25df2c147714d064da7b24926eeff47c9142fe1cae1a71c7eb0cab\"},\n{\"id\":\"QA-ACME-02\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.png\",\"sha256\":\"72c279053705a009dd1588bc23d89913dc1dc2d256554089183a1f59efec203f\"},\n{\"id\":\"QA-ACME-02\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.txt\",\"sha256\":\"fb81b961af456e5e748db7e1b1bff9a5e621b62718234c1937738d1adc317a17\"},\n{\"id\":\"QA-ACME-03\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.png\",\"sha256\":\"04a3435fb8d4697c68d71a01cdc89b4bab53ffd2fe42b145c86ab449dc923937\"},\n{\"id\":\"QA-ACME-03\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.txt\",\"sha256\":\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\"}\n]}\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/evidence.json",
+    "t": 1031
+   },
+   {
+    "content": "{\"header\":{\"build_id\":\"abcdef1234567890\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\"},\n\"results\":[\n{\"id\":\"QA-ACME-01\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\",\"observed\":{\"total\":\"120.00\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.png\",\"sha256\":\"6ed43d665b2d269a03298f099ab36d67299a719a4fef9ae7d84b6b7ecdc7281d\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.txt\",\"sha256\":\"5e0de86a2a25df2c147714d064da7b24926eeff47c9142fe1cae1a71c7eb0cab\"}]},\n{\"id\":\"QA-ACME-02\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\",\"observed\":{\"status\":\"Paid\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.png\",\"sha256\":\"72c279053705a009dd1588bc23d89913dc1dc2d256554089183a1f59efec203f\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.txt\",\"sha256\":\"fb81b961af456e5e748db7e1b1bff9a5e621b62718234c1937738d1adc317a17\"}]},\n{\"id\":\"QA-ACME-03\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\",\"observed\":{\"count\":\"3\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.png\",\"sha256\":\"04a3435fb8d4697c68d71a01cdc89b4bab53ffd2fe42b145c86ab449dc923937\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.txt\",\"sha256\":\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\"}]}\n]}\n",
+    "k": "write",
+    "path": ".truth/qa/acme/staging/results.json",
+    "t": 1032
+   },
+   {
+    "k": "step",
+    "n": 7
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "staging",
+     "--force",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/staging/results.json",
+     "--input",
+     ".truth/qa/acme/staging/evidence.json",
+     "--",
+     "python3",
+     "-I",
+     "qa_check.py",
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--ring",
+     "1"
+    ],
+    "exit": 0,
+    "first": "{\"ok\":true,\"exit\":0,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"checker\",\"skipped\":false,\"status\":\"pass\",\"row_id\":2,\"input_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"inputs\":[{\"path\":\".truth/qa/acme/build.json\",\"sha256\":\"cda91d09b1154b201abc7e737db02a0f2c5eaaaf88963437d7bc9c32d96f77d4\"},{\"path\":\".truth/qa/acme/staging/evidence.json\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},{\"path\":\".truth/qa/acme/staging/results.json\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},{\"path\":\"docs/qa/acme-checks.toml\",\"sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\"}],\"checker\":{\"name\":\"qa_check.py\",\"argv\":[\"python3\",\"-I\",\"<scripts>/qa_check.py\",\"--repo\",\"<repo>\",\"--slug\",\"acme\",\"--ring\",\"1\"],\"exit\":0,\"stdout_bytes\":61,\"stderr_bytes\":0,\"seconds\":0.0},\"resume\":{\"skip\":false,\"reason\":\"no gate yet\",\"input_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"report_bytes\":61}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [
+     "{\"ok\":true,\"exit\":0,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"checker\",\"skipped\":false,\"status\":\"pass\",\"row_id\":2,\"input_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"inputs\":[{\"path\":\".truth/qa/acme/build.json\",\"sha256\":\"cda91d09b1154b201abc7e737db02a0f2c5eaaaf88963437d7bc9c32d96f77d4\"},{\"path\":\".truth/qa/acme/staging/evidence.json\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},{\"path\":\".truth/qa/acme/staging/results.json\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"},{\"path\":\"docs/qa/acme-checks.toml\",\"sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\"}],\"checker\":{\"name\":\"qa_check.py\",\"argv\":[\"python3\",\"-I\",\"<scripts>/qa_check.py\",\"--repo\",\"<repo>\",\"--slug\",\"acme\",\"--ring\",\"1\"],\"exit\":0,\"stdout_bytes\":61,\"stderr_bytes\":0,\"seconds\":0.0},\"resume\":{\"skip\":false,\"reason\":\"no gate yet\",\"input_hash\":\"0000000000000000000000000000000000000000000000000000000000000000\"},\"report_bytes\":61}"
+    ],
+    "report": "qa: ring=1 checks=3 pass=3 fail=0 blocked=0 sha=dc5381ca0a05\n",
+    "second": null,
+    "step": 7
+   },
+   {
+    "k": "step",
+    "n": 8
+   },
+   {
+    "args": {
+     "tab": "t1"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "close",
+    "ok": true,
+    "read": null,
+    "res": null,
+    "step": 8,
+    "t": 1033,
+    "tool": "close"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 8,
+    "t": 1034,
+    "tool": "tabs"
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "prepare"
+    ],
+    "exit": 0,
+    "first": "QA-ACME-01",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "QA-ACME-01",
+     "check_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Read the order total.",
+     "expect The total reads 120.00.",
+     "",
+     "QA-ACME-02",
+     "check_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Read the status.",
+     "expect The status says Paid.",
+     "",
+     "QA-ACME-03",
+     "check_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Click Items.",
+     "3. Count the items.",
+     "expect The order holds 3 items.",
+     "",
+     "list_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62"
+    ],
+    "second": null,
+    "step": 8
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1034
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1034
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1034
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "audit"
+    ],
+    "exit": 0,
+    "first": "audit checks=3 answered=0 pass=0 fail=0 false_positive=0",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "audit checks=3 answered=0 pass=0 fail=0 false_positive=0"
+    ],
+    "second": null,
+    "step": 8
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build-read.json": "{\"status\":\"blocked\",\"reason\":\"the /version page shows a sign-in page and no build text\"}",
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+   ".truth/qa/acme/staging/evidence.json": "{\"files\":[\n{\"id\":\"QA-ACME-01\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.png\",\"sha256\":\"6ed43d665b2d269a03298f099ab36d67299a719a4fef9ae7d84b6b7ecdc7281d\"},\n{\"id\":\"QA-ACME-01\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.txt\",\"sha256\":\"5e0de86a2a25df2c147714d064da7b24926eeff47c9142fe1cae1a71c7eb0cab\"},\n{\"id\":\"QA-ACME-02\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.png\",\"sha256\":\"72c279053705a009dd1588bc23d89913dc1dc2d256554089183a1f59efec203f\"},\n{\"id\":\"QA-ACME-02\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.txt\",\"sha256\":\"fb81b961af456e5e748db7e1b1bff9a5e621b62718234c1937738d1adc317a17\"},\n{\"id\":\"QA-ACME-03\",\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.png\",\"sha256\":\"04a3435fb8d4697c68d71a01cdc89b4bab53ffd2fe42b145c86ab449dc923937\"},\n{\"id\":\"QA-ACME-03\",\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.txt\",\"sha256\":\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\"}\n]}\n",
+   ".truth/qa/acme/staging/results.json": "{\"header\":{\"build_id\":\"abcdef1234567890\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\"},\n\"results\":[\n{\"id\":\"QA-ACME-01\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\",\"observed\":{\"total\":\"120.00\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.png\",\"sha256\":\"6ed43d665b2d269a03298f099ab36d67299a719a4fef9ae7d84b6b7ecdc7281d\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-01.txt\",\"sha256\":\"5e0de86a2a25df2c147714d064da7b24926eeff47c9142fe1cae1a71c7eb0cab\"}]},\n{\"id\":\"QA-ACME-02\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\",\"observed\":{\"status\":\"Paid\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.png\",\"sha256\":\"72c279053705a009dd1588bc23d89913dc1dc2d256554089183a1f59efec203f\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-02.txt\",\"sha256\":\"fb81b961af456e5e748db7e1b1bff9a5e621b62718234c1937738d1adc317a17\"}]},\n{\"id\":\"QA-ACME-03\",\"status\":\"ran\",\"checks_file_sha256\":\"dc5381ca0a05a195f38044a8b0bdbed24f8cb1eaa4e24e843062513b1d617ec1\",\"check_sha256\":\"b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\",\"observed\":{\"count\":\"3\"},\"evidence\":[{\"kind\":\"screenshot\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.png\",\"sha256\":\"04a3435fb8d4697c68d71a01cdc89b4bab53ffd2fe42b145c86ab449dc923937\"},{\"kind\":\"readback\",\"path\":\".truth/qa/acme/staging/run-1/QA-ACME-03.txt\",\"sha256\":\"4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce\"}]}\n]}\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-01.png": "\u0089PNG fake QA-ACME-01\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-01.txt": "120.00",
+   ".truth/qa/acme/staging/run-1/QA-ACME-02.png": "\u0089PNG fake QA-ACME-02\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-02.txt": "Paid",
+   ".truth/qa/acme/staging/run-1/QA-ACME-03.png": "\u0089PNG fake QA-ACME-03\n",
+   ".truth/qa/acme/staging/run-1/QA-ACME-03.txt": "3",
+   ".truth/qa/acme/staging/run-1/run.json": "{\"build_id\":\"abcdef1234567890\"}"
+  },
+  "fs_before": {},
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ],
+   [
+    "staging",
+    "pass"
+   ]
+  ],
+  "n": 1,
+  "outcome": "waiting_for_owner",
+  "outs": {
+   "prepare": "QA-ACME-01\ncheck_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00.\n\nQA-ACME-02\ncheck_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid.\n\nQA-ACME-03\ncheck_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items.\n\nlist_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62"
+  },
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "abcdef1234567890"
+  },
+  "questions": [
+   {
+    "id": "QA-ACME-01",
+    "text": "QA-ACME-01\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00."
+   },
+   {
+    "id": "QA-ACME-02",
+    "text": "QA-ACME-02\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid."
+   },
+   {
+    "id": "QA-ACME-03",
+    "text": "QA-ACME-03\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items."
+   }
+  ],
+  "replies": null,
+  "scn": {
+   "alias_refused": null,
+   "build": null,
+   "build_blocked": "page asks for a sign-in",
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "abcdef1234567890",
+   "phase": "staging",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    2,
+    "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+   ],
+   "replies": null,
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": null
+  },
+  "stop": "waiting_for_owner",
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}

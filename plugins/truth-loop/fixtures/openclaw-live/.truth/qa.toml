@@ -1,0 +1,12 @@
+schema = "truth-qa-config/1"
+
+[environments.local]
+url = "http://127.0.0.1:8710"
+data = "synthetic"
+profile = "fixture-profile"
+build_read = [{do = "open", at = "/version.html"}, {do = "read", target = "Build", as = "build"}]
+
+[staging]
+environment = "local"
+driver = "openclaw"
+timeout_s = 900

@@ -1,0 +1,51 @@
+schema = "truth-qa-checks/1"
+slug = "fixture"
+spec = "docs/specs/fixture-spec.md"
+
+[[check]]
+id = "QA-FIX-01"
+element = "E-FIX-01"
+requirement = "R-FIX-01"
+spec_line_sha256 = "c327a5c7ce5f6ec91aae95c0c604f012ba0360786769dc52fa863931d95b693f"
+title = "Stock value"
+plain = ["Open the stock page.", "Read the widgets in stock."]
+expect_text = "The page says 42 widgets are in stock."
+human_only = ""
+steps = [{do = "open", at = "/stock.html"}, {do = "read", target = "Widgets in stock", as = "stock"}]
+expect = {kind = "equals", read = "stock", value = "42"}
+
+[[check]]
+id = "QA-FIX-02"
+element = "E-FIX-02"
+requirement = "R-FIX-02"
+spec_line_sha256 = "49c2c98d8f23646d041528a87358df8a9541b5b23114d9ef23cabe7d8f60f177"
+title = "Order total"
+plain = ["Open the order page.", "Press Show total.", "Read the order total."]
+expect_text = "The total reads 120.00."
+human_only = ""
+steps = [{do = "open", at = "/order.html"}, {do = "click", target = "Show total"}, {do = "wait_for", target = "Order total"}, {do = "read", target = "Order total", as = "total"}]
+expect = {kind = "equals", read = "total", value = "120.00"}
+
+[[check]]
+id = "QA-FIX-03"
+element = "E-FIX-03"
+requirement = "R-FIX-03"
+spec_line_sha256 = "1a8b879cf69122573cb1d1c104f881de8add4958b92ef481a9b83d29aa54eff2"
+title = "Echo"
+plain = ["Open the echo page.", "Type hello-1201 in Message.", "Press Echo.", "Read the echo result."]
+expect_text = "The echo result reads hello-1201."
+human_only = ""
+steps = [{do = "open", at = "/echo.html"}, {do = "type", target = "Message", text = "hello-1201"}, {do = "click", target = "Echo"}, {do = "read", target = "Echo result", as = "echo"}]
+expect = {kind = "equals", read = "echo", value = "hello-1201"}
+
+[[check]]
+id = "QA-FIX-04"
+element = "E-FIX-04"
+requirement = "R-FIX-04"
+spec_line_sha256 = "13ad20d8b589819b00def0786db6b021449220b703b37824ae55581ae567275d"
+title = "Backorder count"
+plain = ["Open the stock page.", "Read the backorder count."]
+expect_text = "The backorder count reads 7."
+human_only = ""
+steps = [{do = "open", at = "/stock.html"}, {do = "read", target = "Backorder count", as = "backorder"}]
+expect = {kind = "equals", read = "backorder", value = "7"}
