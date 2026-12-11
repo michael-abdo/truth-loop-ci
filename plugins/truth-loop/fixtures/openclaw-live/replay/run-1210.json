@@ -1,0 +1,41 @@
+{
+  "schema": "openclaw-live-replay/1",
+  "driver": "openclaw",
+  "kind": "reference",
+  "recorded": "2026-12-10",
+  "note": "Reference-reader answers, not a browser run. A live openclaw run writes a file of this shape with kind live and the real tab id.",
+  "checks": [
+    {
+      "id": "QA-FIX-01",
+      "status": "ran",
+      "observed": {
+        "stock": "42"
+      },
+      "tab_id": "reference-tab-1"
+    },
+    {
+      "id": "QA-FIX-02",
+      "status": "ran",
+      "observed": {
+        "total": "120.00"
+      },
+      "tab_id": "reference-tab-1"
+    },
+    {
+      "id": "QA-FIX-03",
+      "status": "ran",
+      "observed": {
+        "echo": "hello-1201"
+      },
+      "tab_id": "reference-tab-1"
+    },
+    {
+      "id": "QA-FIX-04",
+      "status": "ran",
+      "observed": {
+        "backorder": null
+      },
+      "tab_id": "reference-tab-1"
+    }
+  ]
+}

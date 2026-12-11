@@ -1,0 +1,363 @@
+{
+  "claims": {
+    "C-SSK-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-01.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "The build adds `skills/stage/SKILL.md` with front matter and numbered steps, and no other skill file"
+    },
+    "C-SSK-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-02.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "Every command line in `SKILL.md` parses under the real parsers and passes no flag they lack"
+    },
+    "C-SSK-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-03.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "The arg list and defaults stand as the design states them"
+    },
+    "C-SSK-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-04.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill's verdict on any step is the script's exit code and first line, never its own reading"
+    },
+    "C-SSK-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-05.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A skill run with a fake browser leaves the same files and script verdicts as the workflow route on the same inputs"
+    },
+    "C-SSK-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-06.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "`SKILL.md` names only generic tool kinds, no driver function, no window or scroll tool; person-name literals only where a command needs them"
+    },
+    "C-SSK-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-07.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "The steps run in the fixed order and each waits on the one before"
+    },
+    "C-SSK-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-08.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A script exit other than 0 stops the skill: it prints the script's first line and the step name and runs nothing later"
+    },
+    "C-SSK-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-09.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The probe's `input_missing` refusal counts as a miss; every other non-zero exit of the probe stops"
+    },
+    "C-SSK-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-10.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A good resume hit runs `--verify-evidence`, then skips to step 8 with no driver call"
+    },
+    "C-SSK-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-11.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The clear step removes the three top-level files and no run-folder file"
+    },
+    "C-SSK-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-12.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "Each early stop costs no browser time and leaves no file"
+    },
+    "C-SSK-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-13.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill never reruns a refused step with changed input to get past it"
+    },
+    "C-SSK-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-14.stale-build-read.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "An old `build-read.json` is deleted before the build read and never reaches `--build`"
+    },
+    "C-SSK-15": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-15.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill writes exactly the two allowed shapes, never the expected commit, never normalised text, never after a timeout"
+    },
+    "C-SSK-16": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-16.stale-build-read.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A page that shows another build gives `--build` exit 2 `build_mismatch` naming both ids and no `build.json`"
+    },
+    "C-SSK-17": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-17.foreign-tab.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill accepts a tab only when exactly one new id appears and its URL begins with the environment `url`"
+    },
+    "C-SSK-18": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-18.foreign-tab.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A screenshot proof before and after every read must equal `T`; a mismatch ends the run `blocked wrong_tab`"
+    },
+    "C-SSK-19": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-19.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill closes `T` on every exit, reads the tab list back, and never closes an id outside its own set"
+    },
+    "C-SSK-20": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-20.alias-refusal.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A refused profile alias stops `blocked profile_refused <alias>`; no override, no other alias, no config edit"
+    },
+    "C-SSK-21": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-21.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "No step sends a key press; `type` clears first and presses nothing; `click` presses nothing"
+    },
+    "C-SSK-22": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-22.read-fixtures.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A `read` stores the value only: label left out, trimmed; `null` only when the page answered and the target sat nowhere"
+    },
+    "C-SSK-23": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-23.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "`snapshot` uses `format=ai`; the `evaluate` fallback reads the same element's `innerText` once and returns the same string kind"
+    },
+    "C-SSK-24": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-24.all-timeout.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A page-tool call gets at most two tries; `evaluate` gets one; a second `snapshot` failure allows one `evaluate` and no more"
+    },
+    "C-SSK-25": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-25.all-timeout.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "A timed-out call is never `null`, never empty, never skipped: `blocked tool_timeout <check id> <tool>`, no `results.json`, tab closed"
+    },
+    "C-SSK-26": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-26.all-timeout.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill stops `blocked run_timeout` when the fake clock passes `timeout_s`; default 900, read from the `--build` output"
+    },
+    "C-SSK-27": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-27.replay.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "`<n>` is picked once: one more than the highest `run-<n>`, 1 when none; two runs in a row use `run-1` then `run-2`"
+    },
+    "C-SSK-28": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-28.evidence-paths.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "Evidence is a viewport screenshot copied into the run folder with its read-back text, hashed on the copies, recorded by repo-relative path; ring 1 finds no evidence finding"
+    },
+    "C-SSK-29": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-29.run-files.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The skill writes `run-<n>/run.json`, then `staging/evidence.json`, last `staging/results.json`; a killed run leaves no `results.json`"
+    },
+    "C-SSK-30": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-30.run-files.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "`run.json` lives in the run folder; no file appears at `staging/run.json`; `--prune` finds it"
+    },
+    "C-SSK-31": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-31.run-files.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "The header, `build_id`, `driver_version` and hashes are copied from `build.json` and the check file, never recomputed; a stop leaves none of the three files"
+    },
+    "C-SSK-32": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-32.owner-stop.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "After ring 1 exits 0 the skill runs `prepare`; `staging_not_green <why>` (exit 2) stops with no list"
+    },
+    "C-SSK-33": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-33.owner-stop.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "With no owner answer the run ends `waiting_for_owner`: one question per check, no staging value, nothing recorded"
+    },
+    "C-SSK-34": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-34.owner-answers.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "Every `record` call carries all seven required flags and an `--answer` the owner's reply contains verbatim; never for a blank, a timeout or a guess"
+    },
+    "C-SSK-35": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-35.owner-answers.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py"
+      ],
+      "title": "When every check has a line the skill runs `audit`, then the owner-test gate; a false positive drops the run inward, never sideways"
+    },
+    "C-SSK-36": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad-stage/C-SSK-36.skill-text.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py"
+      ],
+      "title": "The adapter docs hold the rules of D-1 to D-5 and drop the top-level `run.json`"
+    }
+  },
+  "hash": "cf0b2922e58fac92e3d02378d7d61df0dbc973c3bf07422a381444c105555265",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-SSK-[0-9]+[a-z]*",
+  "report": {
+    "counts": {
+      "claims": 36,
+      "claims_with_tests": 36,
+      "known_bad": 36,
+      "source_pins": 9,
+      "table_row_definitions": 0,
+      "test_files": 3
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "cf0b2922e58fac92e3d02378d7d61df0dbc973c3bf07422a381444c105555265",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/stage-skill-claims.md",
+      "sha256": "4dcbf502df003394dee1ff002d609127adc61911ecc7f4303270e4bbc7fbfa8b"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/pipeline/scripts/test_stage_files.py": [
+      "C-SSK-05",
+      "C-SSK-09",
+      "C-SSK-16",
+      "C-SSK-28",
+      "C-SSK-29",
+      "C-SSK-30",
+      "C-SSK-31",
+      "C-SSK-32",
+      "C-SSK-33",
+      "C-SSK-34",
+      "C-SSK-35"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_stage_replay.py": [
+      "C-SSK-01",
+      "C-SSK-04",
+      "C-SSK-05",
+      "C-SSK-07",
+      "C-SSK-08",
+      "C-SSK-09",
+      "C-SSK-10",
+      "C-SSK-11",
+      "C-SSK-12",
+      "C-SSK-13",
+      "C-SSK-14",
+      "C-SSK-15",
+      "C-SSK-16",
+      "C-SSK-17",
+      "C-SSK-18",
+      "C-SSK-19",
+      "C-SSK-20",
+      "C-SSK-21",
+      "C-SSK-22",
+      "C-SSK-23",
+      "C-SSK-24",
+      "C-SSK-25",
+      "C-SSK-26",
+      "C-SSK-27",
+      "C-SSK-28",
+      "C-SSK-29",
+      "C-SSK-30",
+      "C-SSK-31",
+      "C-SSK-32",
+      "C-SSK-33",
+      "C-SSK-34",
+      "C-SSK-35"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_stage_skill_text.py": [
+      "C-SSK-01",
+      "C-SSK-02",
+      "C-SSK-03",
+      "C-SSK-06",
+      "C-SSK-07",
+      "C-SSK-21",
+      "C-SSK-23",
+      "C-SSK-36"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+ "cases": [],
+ "claim": "C-PSK-06",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "names_vendor",
+  "names_path"
+ ],
+ "why": "A deny-list entry in the skill text."
+}
