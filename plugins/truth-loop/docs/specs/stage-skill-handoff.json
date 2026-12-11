@@ -3665,16 +3665,16 @@
     "tests": "sonnet",
     "review": "opus"
   },
-  "tests_worktree_head": "fa6cd0edd9ccf632d1eec09314c62f50a04c1a60",
+  "tests_worktree_head": "3d2b96af236d6352b5fa8fce43078850b53d1957",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/stage-skill-claims-map.json",
-    "sha256": "b1c95868cc6875311a2620012bf625c6202a94ca04ebcbdff9348dfaddbfc463",
-    "map_hash": "14eda37484b6a9ab64f49db7fec81af5e560e5773e90a788b1d9bcf3c689e61b",
+    "sha256": "437a01d4e1fa18ce4c31c26634fff62f694381c0fa52655973a1aebb66a17514",
+    "map_hash": "cf0b2922e58fac92e3d02378d7d61df0dbc973c3bf07422a381444c105555265",
     "counts": {
       "claims": 36,
       "claims_with_tests": 36,
       "known_bad": 36,
-      "source_pins": 10,
+      "source_pins": 9,
       "table_row_definitions": 0,
       "test_files": 3
     }

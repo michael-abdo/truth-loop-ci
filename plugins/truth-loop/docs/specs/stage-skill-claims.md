@@ -7,8 +7,8 @@
 > source: ../../skills/pipeline/scripts/gate_phase.py sha256:e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0
 > source: ../../skills/pipeline/scripts/pipeline.workflow.js sha256:bf1ec0f1cf8960fea893b2b444d44aa87b9957ae3962ad2d0a47fae6a0f8233f
 > source: ../../skills/truth-telling/scripts/claims_check.py sha256:e660de6d462a9e0909115b7cc8baa6c20485e51f54e6ed3714ed2aa73a29861b
-> source: ../../skills/pipeline/adapters/openclaw.md sha256:3aef6eaacf6aadb3e883b2a68c470c5d691977b00d6c2966edaaab6ecc747e55
-> source: ../../skills/pipeline/adapters/README.md sha256:10b42ae74f78d692d3416ececc358b577b17aa043ff51f00f6e1fb447400b302
+> source: ../../skills/pipeline/adapters/openclaw.md sha256:6f010b4d23b747defa109bd707e2fa77a494454f830185126d736a4040c4a4ef
+> source: ../../skills/pipeline/adapters/README.md sha256:cdb7b08424387a3fb285906ae2286a19e114d4085675671de0824af4216cf58a
 > cites: staging-qa-spec.md sha256:e375c7c67e2f3199a76f792165839db9a6597728161d97551eaa41e897d69a62
 
 **Written against.** Design `../design/stage-skill-design.md` (signed 2026-12-07 with all eight open-question defaults;
