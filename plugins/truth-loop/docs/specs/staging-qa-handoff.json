@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_staging_qa_workflow_owner.py",
-      "sha256": "7165b6deaa2c3503304f437baac36e89051f3cfdaba07b1f2280f1a24b5da04a"
+      "sha256": "9cb149a41834becf53ee711194ff45e92ef08052e6e74fe277db793b9c7fd572"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_qa_ledger_invariants_lane.py",
@@ -2884,11 +2884,11 @@
     "equivalents_judge": "opus",
     "kill_rows": "sonnet"
   },
-  "tests_worktree_head": "d3656e31a3592d72cec17b3b5eed5317830c3ff0",
+  "tests_worktree_head": "8fef31b98c7c4f4150a42a3a748d867f61b88233",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/staging-qa-claims-map.json",
-    "sha256": "39a49e0babc65f85853a57682ad4c1c34d121e232190fe9261d2491e08c6ba35",
-    "map_hash": "353ce8764c6e5c4cb9baab409f205532dbf64f5aaf2361a8a9cd3e8f39709c96",
+    "sha256": "b3fc42c90605fd8eb39fe24cfb29b11bb87b8eef12e57fea9f9bb67d350861df",
+    "map_hash": "9c4762952ab1a3a97db9a57b8c7fac73ab4af73851e0976ff19d3c6171185fa6",
     "counts": {
       "claims": 48,
       "claims_with_tests": 48,

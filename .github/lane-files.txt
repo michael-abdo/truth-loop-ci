@@ -1,0 +1,3 @@
+skills/pipeline/scripts/test_specify_skill_text.py
+skills/pipeline/scripts/test_specify_run_steps.py
+skills/truth-telling/scripts/test_claims_check.py

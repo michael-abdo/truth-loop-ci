@@ -613,8 +613,8 @@
   "tests_worktree_head": "3f43d16a47dcdfd563912d4ce87a5b642df12f8d",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/specify-claims-map.json",
-    "sha256": "b2dd197f8918bf301879ddbdd1363cacb5d5500508c86ba05865f8989bb7cfbc",
-    "map_hash": "41ad611091f7b7f1e295210e81d58b72139db2577124a3f242acb37d4c0b8b3d",
+    "sha256": "f0ef0729212112a125b4b8156e085d5a0fee2931045a4cca6527c6217a60f0f5",
+    "map_hash": "9e3c1e20cee94ac9cd751659380b87669b97a9c43d81ec558f288b86cf9a3cea",
     "counts": {
       "claims": 30,
       "claims_with_tests": 30,

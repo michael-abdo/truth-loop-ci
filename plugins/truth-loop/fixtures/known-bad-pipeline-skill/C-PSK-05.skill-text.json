@@ -1,0 +1,14 @@
+{
+ "cases": [],
+ "claim": "C-PSK-05",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "stage_unrouted",
+  "truth_unrouted",
+  "by_hand_row_gone",
+  "by_hand_claims_run",
+  "copied_run"
+ ],
+ "why": "A section with no sibling named, a By hand row missing or claiming a run, or an 8-word run lifted from a sibling."
+}

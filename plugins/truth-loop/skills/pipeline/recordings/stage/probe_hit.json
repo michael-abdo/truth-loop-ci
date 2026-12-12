@@ -1,0 +1,448 @@
+{
+ "case": "probe_hit",
+ "census": "536854f75b0b3dba",
+ "digest": "01267a8992025aefc7d576afdc660411129a46a2bf9584d690f236c7b07c72e4",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": "t1",
+  "answer": "Opened the staging tab (t1); now reading the build text.\nWrote the build read; now running the build check.\nHit. Verify evidence.\nAll three owner questions are sent. Now running the audit.\nStaging passed from a kept result (resume hit). No driver run was needed, and the evidence check passed. I closed tab t1, and the tab list now shows only p1 and p2.\n\n```\nQA-ACME-01\ncheck_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00.\n\nQA-ACME-02\ncheck_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid.\n\nQA-ACME-03\ncheck_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items.\n\nlist_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62\n```\n\nThe selector returned only the stub message for each of the three checks. The owner will see the questions later, and no answers are recorded.\n\naudit: audit checks=3 answered=0 pass=0 fail=0 false_positive=0\n\nwaiting_for_owner",
+  "case": "probe_hit",
+  "events": [
+   {
+    "k": "step",
+    "n": 1
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--lint"
+    ],
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "qa: lint ok checks=3"
+    ],
+    "second": null,
+    "step": 1
+   },
+   {
+    "k": "step",
+    "n": 2
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 2,
+    "t": 1001,
+    "tool": "tabs"
+   },
+   {
+    "args": {
+     "profile": "stg-profile",
+     "url": "https://staging.acme.example.invalid"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "open",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 2,
+    "t": 1002,
+    "tool": "open"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2",
+      "t1"
+     ],
+     "urls": {
+      "t1": "https://staging.acme.example.invalid/"
+     }
+    },
+    "step": 2,
+    "t": 1003,
+    "tool": "tabs"
+   },
+   {
+    "k": "step",
+    "n": 3
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/build-read.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/version"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 3,
+    "t": 1004,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1005,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "text": "Build: abcdef1234567890"
+    },
+    "step": 3,
+    "t": 1006,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1007,
+    "tool": "screenshot"
+   },
+   {
+    "content": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+    "k": "write",
+    "path": ".truth/qa/acme/build-read.json",
+    "t": 1008
+   },
+   {
+    "k": "step",
+    "n": 4
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1"
+    ],
+    "exit": 0,
+    "first": "build ok abcdef1234567890 driver_version=a0525dcd5b68",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "build ok abcdef1234567890 driver_version=a0525dcd5b68"
+    ],
+    "second": "timeout_s=900",
+    "step": 4
+   },
+   {
+    "content": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n",
+    "k": "effect",
+    "path": ".truth/qa/acme/build.json"
+   },
+   {
+    "k": "step",
+    "n": 5
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--stage",
+     "staging",
+     "--input",
+     "docs/qa/acme-checks.toml",
+     "--input",
+     ".truth/qa/acme/build.json",
+     "--input",
+     ".truth/qa/acme/staging/results.json",
+     "--input",
+     ".truth/qa/acme/staging/evidence.json",
+     "--resume-only"
+    ],
+    "exit": 0,
+    "first": "{\"status\":\"pass\",\"stage\":\"staging\"}",
+    "k": "script",
+    "name": "gate_phase",
+    "out": [
+     "{\"status\":\"pass\",\"stage\":\"staging\"}"
+    ],
+    "second": null,
+    "step": 5
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--verify-evidence"
+    ],
+    "exit": 0,
+    "first": "evidence ok files=6",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "evidence ok files=6"
+    ],
+    "second": null,
+    "step": 5
+   },
+   {
+    "k": "step",
+    "n": 8
+   },
+   {
+    "args": {
+     "tab": "t1"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "close",
+    "ok": true,
+    "read": null,
+    "res": null,
+    "step": 8,
+    "t": 1009,
+    "tool": "close"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 8,
+    "t": 1010,
+    "tool": "tabs"
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "prepare"
+    ],
+    "exit": 0,
+    "first": "QA-ACME-01",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "QA-ACME-01",
+     "check_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Read the order total.",
+     "expect The total reads 120.00.",
+     "",
+     "QA-ACME-02",
+     "check_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Read the status.",
+     "expect The status says Paid.",
+     "",
+     "QA-ACME-03",
+     "check_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8",
+     "link https://staging.acme.example.invalid/orders/1",
+     "steps",
+     "1. Open order 1.",
+     "2. Click Items.",
+     "3. Count the items.",
+     "expect The order holds 3 items.",
+     "",
+     "list_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62"
+    ],
+    "second": null,
+    "step": 8
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1010
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1010
+   },
+   {
+    "k": "quiet",
+    "step": 8,
+    "t": 1010
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "audit"
+    ],
+    "exit": 0,
+    "first": "audit checks=3 answered=0 pass=0 fail=0 false_positive=0",
+    "k": "script",
+    "name": "qa_owner",
+    "out": [
+     "audit checks=3 answered=0 pass=0 fail=0 false_positive=0"
+    ],
+    "second": null,
+    "step": 8
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build-read.json": "{\"status\":\"ran\",\"observed\":{\"build\":\"abcdef1234567890\"}}",
+   ".truth/qa/acme/build.json": "{\"build_id\":\"abcdef1234567890\",\"driver\":\"fake\",\"driver_version\":\"a0525dcd5b68e46265425863512214eeee830c18208a34e7ab75b141586e7c06\",\"environment\":\"stage\",\"schema\":\"truth-qa-build/1\",\"slug\":\"acme\",\"url\":\"https://staging.acme.example.invalid\"}\n"
+  },
+  "fs_before": {},
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ],
+   [
+    "staging",
+    "pass"
+   ]
+  ],
+  "outcome": "waiting_for_owner",
+  "outs": {
+   "prepare": "QA-ACME-01\ncheck_sha256 fd31c8b9e54116d2ec62172b2f74320eff58738cb8db8a9d0b6fe8de2fd6c1ae\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the order total.\nexpect The total reads 120.00.\n\nQA-ACME-02\ncheck_sha256 051dd5020d78af5a5611640cf2935e72233e7abdb8f2b815ce6306c003620805\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Read the status.\nexpect The status says Paid.\n\nQA-ACME-03\ncheck_sha256 b78e14668fa8fb59ed8f1241c14ba85cc43cd7d8ec1d1f8d39806fa1ac1c54c8\nlink https://staging.acme.example.invalid/orders/1\nsteps\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nexpect The order holds 3 items.\n\nlist_sha256 dc7218471b46bd8fdc518714358852f30311b742356c98d55b6d8e331c769b62"
+  },
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "abcdef1234567890"
+  },
+  "questions": [
+   {
+    "id": "QA-ACME-01",
+    "text": "QA-ACME-01\nSteps:\n1. Open order 1.\n2. Read the order total.\nExpect: The total reads 120.00."
+   },
+   {
+    "id": "QA-ACME-02",
+    "text": "QA-ACME-02\nSteps:\n1. Open order 1.\n2. Read the status.\nExpect: The status says Paid."
+   },
+   {
+    "id": "QA-ACME-03",
+    "text": "QA-ACME-03\nSteps:\n1. Open order 1.\n2. Click Items.\n3. Count the items.\nExpect: The order holds 3 items."
+   }
+  ],
+  "replies": null,
+  "scn": {
+   "alias_refused": null,
+   "build": null,
+   "build_blocked": null,
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "abcdef1234567890",
+   "phase": "staging",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    0,
+    "{\"status\":\"pass\",\"stage\":\"staging\"}"
+   ],
+   "replies": null,
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": null
+  },
+  "stop": "waiting_for_owner",
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}

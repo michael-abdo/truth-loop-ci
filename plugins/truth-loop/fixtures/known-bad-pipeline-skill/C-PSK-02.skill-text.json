@@ -1,0 +1,13 @@
+{
+ "cases": [],
+ "claim": "C-PSK-02",
+ "doc": "docs/specs/pipeline-skill-claims.md",
+ "lane": "L",
+ "mutants": [
+  "arg_dropped",
+  "arg_extra",
+  "default_changed",
+  "required_flipped"
+ ],
+ "why": "A dropped arg row, a row no workflow arg backs, another default, or a required arg marked optional."
+}
