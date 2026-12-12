@@ -1,0 +1,24 @@
+{
+ "cases": [
+  "good",
+  "planted_good",
+  "probe_hit"
+ ],
+ "claim": "C-SSK-33",
+ "doc": "docs/specs/stage-skill-claims.md",
+ "lane": "R",
+ "mutants": [
+  "data_leak",
+  "dropped_expect",
+  "jsonl_line",
+  "no_counts",
+  "no_wait",
+  "one_question_short",
+  "pass_count_in_words",
+  "pass_count_of",
+  "pass_count_passed_n",
+  "record_called",
+  "run_path_leak"
+ ],
+ "why": "Planted transcript faults that this claim must turn red (the claims doc, Known-bad B_f)."
+}

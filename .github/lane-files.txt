@@ -1,0 +1,10 @@
+skills/pipeline/scripts/test_vtrace_bounds.py
+skills/pipeline/scripts/test_vtrace_drops.py
+skills/pipeline/scripts/test_vtrace_gaps.py
+skills/pipeline/scripts/test_vtrace_ids.py
+skills/pipeline/scripts/test_vtrace_marks.py
+skills/pipeline/scripts/test_vtrace_page.py
+skills/pipeline/scripts/test_vtrace_results.py
+skills/pipeline/scripts/test_vtrace_ring0.py
+skills/pipeline/scripts/test_vtrace_tasks.py
+skills/pipeline/scripts/test_vtrace_view.py

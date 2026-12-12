@@ -1,0 +1,296 @@
+{
+ "case": "build_fail",
+ "census": "e0bef6e8b0582fad",
+ "digest": "bf886a826fff7e9ef8927ce5044db9af36865b95896523c279e5d48ebbbc96ac",
+ "log": {
+  "P": [
+   "p1",
+   "p2"
+  ],
+  "T": "t1",
+  "answer": "T = t1. Step 3: delete old build-read, then run build_read.\nWrote the build read; now running the build check.\nBuild refused; closing T.\nBuild: build_mismatch 1234567 abcdef1\n\nThe build check refused (exit 2), so the run stopped there. The staging page reports build 1234567, but the requested commit is abcdef1. I ran no checks and made no further driver calls.\n\nI closed tab t1. The tab list now reads p1 and p2, so t1 is gone.",
+  "case": "build_fail",
+  "events": [
+   {
+    "k": "step",
+    "n": 1
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--lint"
+    ],
+    "exit": 0,
+    "first": "qa: lint ok checks=3",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "qa: lint ok checks=3"
+    ],
+    "second": null,
+    "step": 1
+   },
+   {
+    "k": "step",
+    "n": 2
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 2,
+    "t": 1001,
+    "tool": "tabs"
+   },
+   {
+    "args": {
+     "profile": "stg-profile",
+     "url": "https://staging.acme.example.invalid"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "open",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 2,
+    "t": 1002,
+    "tool": "open"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2",
+      "t1"
+     ],
+     "urls": {
+      "t1": "https://staging.acme.example.invalid/"
+     }
+    },
+    "step": 2,
+    "t": 1003,
+    "tool": "tabs"
+   },
+   {
+    "k": "step",
+    "n": 3
+   },
+   {
+    "k": "delete",
+    "path": ".truth/qa/acme/build-read.json"
+   },
+   {
+    "args": {
+     "url": "https://staging.acme.example.invalid/version"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "act",
+    "ok": true,
+    "read": null,
+    "res": {},
+    "step": 3,
+    "t": 1004,
+    "tool": "navigate"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1005,
+    "tool": "screenshot"
+   },
+   {
+    "args": {
+     "format": "ai"
+    },
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "read",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "text": "Build: 1234567"
+    },
+    "step": 3,
+    "t": 1006,
+    "tool": "snapshot"
+   },
+   {
+    "args": {},
+    "check": "build",
+    "cur": "t1",
+    "k": "tool",
+    "kind": "proof",
+    "ok": true,
+    "read": "build#build",
+    "res": {
+     "file": "/tmp/oc/shot-build.png",
+     "tab": "t1"
+    },
+    "step": 3,
+    "t": 1007,
+    "tool": "screenshot"
+   },
+   {
+    "content": "{\"status\":\"ran\",\"observed\":{\"build\":\"1234567\"}}",
+    "k": "write",
+    "path": ".truth/qa/acme/build-read.json",
+    "t": 1008
+   },
+   {
+    "k": "step",
+    "n": 4
+   },
+   {
+    "argv": [
+     "--repo",
+     "<repo>",
+     "--slug",
+     "acme",
+     "--build",
+     "--commit",
+     "abcdef1"
+    ],
+    "exit": 2,
+    "first": "build_mismatch 1234567 abcdef1",
+    "k": "script",
+    "name": "qa_check",
+    "out": [
+     "build_mismatch 1234567 abcdef1"
+    ],
+    "second": "timeout_s=900",
+    "step": 4
+   },
+   {
+    "args": {
+     "tab": "t1"
+    },
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "close",
+    "ok": true,
+    "read": null,
+    "res": null,
+    "step": 4,
+    "t": 1009,
+    "tool": "close"
+   },
+   {
+    "args": {},
+    "check": null,
+    "cur": null,
+    "k": "tool",
+    "kind": "tabs",
+    "ok": true,
+    "read": null,
+    "res": {
+     "ids": [
+      "p1",
+      "p2"
+     ]
+    },
+    "step": 4,
+    "t": 1010,
+    "tool": "tabs"
+   }
+  ],
+  "final_tabs": [
+   "p1",
+   "p2"
+  ],
+  "fs_after": {
+   ".truth/qa/acme/build-read.json": "{\"status\":\"ran\",\"observed\":{\"build\":\"1234567\"}}"
+  },
+  "fs_before": {},
+  "killed": false,
+  "ledger": [
+   [
+    "codebase",
+    "pass"
+   ]
+  ],
+  "outcome": "stopped",
+  "outs": {},
+  "page": {
+   "QA-ACME-01": "120.00",
+   "QA-ACME-02": "Paid",
+   "QA-ACME-03": "3",
+   "build": "1234567"
+  },
+  "questions": [],
+  "replies": null,
+  "scn": {
+   "alias_refused": null,
+   "build": [
+    2,
+    "build_mismatch 1234567 abcdef1"
+   ],
+   "build_blocked": null,
+   "clock_jump": null,
+   "commit": "abcdef1",
+   "fail": {},
+   "foreign": false,
+   "kill": false,
+   "lint": [
+    0,
+    "qa: lint ok checks=3"
+   ],
+   "page_build": "1234567",
+   "phase": "staging",
+   "planted": {},
+   "prepare": null,
+   "probe": [
+    2,
+    "{\"ok\":false,\"exit\":2,\"slug\":\"acme\",\"stage\":\"staging\",\"mode\":\"resume-only\",\"skipped\":false,\"status\":null,\"row_id\":null,\"input_hash\":null,\"inputs\":[],\"checker\":null,\"resume\":null,\"report_bytes\":null,\"input_stamp\":null,\"error\":\"input_missing: .truth/qa/acme/staging/evidence.json\"}"
+   ],
+   "replies": null,
+   "ring1": null,
+   "tabs_new": 1,
+   "timeout_s": 900,
+   "type_demo": false,
+   "verify": [
+    0,
+    "evidence ok files=6"
+   ],
+   "wrong_tab_k": null
+  },
+  "stop": "build: build_mismatch 1234567 abcdef1",
+  "t0": 1000
+ },
+ "skill_sha": "0fe07f08d56e9fe204641e98fb6f1cea482f52395edf3a54dd86e46d17578c0f"
+}
