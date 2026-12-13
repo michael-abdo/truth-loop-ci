@@ -2102,6 +2102,25 @@ def test_row_13g_two_cites_give_two_notes(repo):
     verdict(faults, before, o, what="row 13g (two cites)")
 
 
+def test_row_13g_two_cites_on_one_line_give_two_notes(repo):
+    """@claim C-DDS-13 — row 13g (two cites of S-02 with different ranges, S-02#L1-2 and S-02#L3-4, on ONE line of
+    one element): after a second pin of S-02's locator the check gives exit 0, exactly two notes may_be_stale naming
+    S-02 (one per cite, R-DDS-08, whatever line the cites share) and no finding; the same repo before the second pin
+    gives no such note."""
+    repo.init()
+    repo.pins_g1()
+    repo.put(DESIGN_REL, f"#### E-X-01 · t\nDecision: {phrase()} (S-02#L1-2, S-02#L3-4)\n")
+    before = sources_run(repo)
+    repo.pin("transcript", "notes:ann.txt", "txt", nonce_file_text(), model="m1", expect_id="S-05")
+    o = sources_run(repo)
+    faults = tag("before the second pin", judge_sources(before, {"rc": 0, "no_note_codes": ["may_be_stale"],
+                                                                 "no_findings_at_all": True}))
+    faults += tag("after the second pin", judge_sources(o, {"rc": 0, "notes": [["may_be_stale", "S-02"]],
+                                                            "note_codes_exact": {"may_be_stale": 2},
+                                                            "no_findings_at_all": True}))
+    verdict(faults, before, o, what="row 13g (two cites on one line)")
+
+
 def test_row_13h_inverted_range(repo):
     """@claim C-DDS-13 — row 13h: S-02#L4-2 in the design doc gives exit 1 with a finding of any code; S-02#L2-4
     is the twin."""

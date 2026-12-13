@@ -31,7 +31,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py",
-      "sha256": "58fe94f0eac093b16b25722c1c675b5b904c5d7eed85015b5e39a49546bf575b"
+      "sha256": "63247cbebc76911096007a97bc49a6d43bda5cb6a3c2456a06d58b2b729eecd5"
     },
     {
       "path": "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py",
@@ -582,6 +582,7 @@
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13f_absent_file_reads_not_here",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_one_cite_gives_one_note",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_two_cites_give_two_notes",
+    "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_two_cites_on_one_line_give_two_notes",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13h_inverted_range",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_14a_owner_acts_refuse_an_absent_captured_file",
     "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_14b_record_and_agree_refuse_an_absent_captured_file",
@@ -1212,6 +1213,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13f_absent_file_reads_not_here",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_one_cite_gives_one_note",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_two_cites_give_two_notes",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13g_two_cites_on_one_line_give_two_notes",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_13h_inverted_range",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_14a_owner_acts_refuse_an_absent_captured_file",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_14b_record_and_agree_refuse_an_absent_captured_file",
@@ -1241,6 +1243,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_17g_a_session_pin_is_private_under_a_wildcard",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_17h_class_never_comes_from_a_flag_or_the_environment",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_sources.py::test_row_17i_a_session_add_needs_private_models",
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_10d_an_identical_no_repeated_after_the_switch_adds_no_second_row",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_52a_cite_past_the_end_is_refused",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_52b_session_cite_for_a_stakeholder_is_refused",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_52c_handles_that_cannot_sign_are_refused",
@@ -1336,8 +1339,7 @@
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60j_a_changed_source_index_is_field_differs_naming_the_index",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60k_a_changed_dimension_record_file_or_sha256_is_field_differs",
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60l_every_changed_manifest_leaf_except_version_is_a_finding",
-      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60m_every_changed_conflict_parked_and_dimension_leaf_is_a_finding",
-      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_10d_an_identical_no_repeated_after_the_switch_adds_no_second_row"
+      "plugins/truth-loop/skills/design-docs/scripts/test_dds_verdicts_handoff.py::test_c_dds_60m_every_changed_conflict_parked_and_dimension_leaf_is_a_finding"
     ],
     "passing": [
       "plugins/truth-loop/skills/design-docs/scripts/test_dds_cli.py::test_C_DDS_01_fixture_bf_planted_faults_read_red",
@@ -1401,8 +1403,8 @@
   "tests_worktree_head": "7801fc0f48ea5984e18c617fe4fe1a9ff09f2139",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/design-docs-skill-claims-map.json",
-    "sha256": "dc21dcf57031197e4941d282b7fe4df5fe56f79fcae95da5071358e530b223fb",
-    "map_hash": "2e10a94505c75636bcba94f7931395aca0a4b55c12fa924f843e3ee6ca0e642b",
+    "sha256": "5db5e665b7653d4a9224097c30bfb1145b7bdedfe4b0c63b13742dd6cbba3e14",
+    "map_hash": "4798f5f74e2b2997c2b13c6d535ddf6bf45f59fb987e1c7e4d2d7f6018de3c1c",
     "counts": {
       "claims": 61,
       "claims_with_tests": 61,
@@ -1529,7 +1531,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-DDS-13.sources.json",
-        "sha256": "8a4d947ebff8c7a1ca93183cfcdd26d7da028ede16cba86cc44d8bf8cbc08769"
+        "sha256": "52efa4c8a4c0353c7965e65f8b41df308e4af3a6655c9b5bff1ca52d272adcfa"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-DDS-14.sources.json",
