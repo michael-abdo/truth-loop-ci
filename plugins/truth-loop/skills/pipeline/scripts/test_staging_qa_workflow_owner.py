@@ -1857,7 +1857,7 @@ AGNOSTIC_PIN_SHA256 = "2ed5b030e8d1d4ac23c5e290e89afd4cfb30647a4ca3ff9e62626593b
 PIN_LINE_RE = re.compile(r'^(\s*)"agnostic_check\.py": "([^"]*)"(,?)\s*$')
 # trail-claims 2.1 rows 2 and 5: the trail build moves two more PINS entries in the same eight files, each to the digest of the
 # built script (sha256 of the bytes at build commit 829280a)
-TRAIL_PIN_SHA256 = {"ledger.py": "5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc",
+TRAIL_PIN_SHA256 = {"ledger.py": "6fc74e7843f699052872c9643fde41897d00b549c8a3265134ae9271e216b017",
                     "spec_check.py": "a090a9d871b6931b0507bc7a79f6237f38d851fdfcd093dd0e20efaa3f5dd827"}
 PIN2_LINE_RE = re.compile(r'^(\s*)"(ledger\.py|spec_check\.py)": "([^"]*)"(,?)\s*$')
 

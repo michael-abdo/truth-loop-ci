@@ -205,8 +205,14 @@ the db disposable. `resume --stage S --input …` skips a box only when its late
 exact bytes now on disk; any upstream change re-runs that box and every box below it, because each
 box's inputs include the artifacts above it. Open findings block resume. Pills and orphans derive;
 no command sets them; an empty trail reads `unknown`, never zero.
-Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipeline/scripts/test_ledger.py`
-· fixtures `fixtures/known-bad/`.
+Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…11) · tests `skills/pipeline/scripts/test_ledger.py`,
+`test_ledger_promote.py` · fixtures `fixtures/known-bad/`.
+
+`promote:prod`: the 🚀 Promote step runs `ledger.py --repo R promote --sha SHA --run-id ID` and appends one
+repo-level row (stage `promote:prod`, sha, run id, time) to `ledger.jsonl` and `ledger.db`. `ledger.py --repo R live`
+answers "is this repo live?" (db read-only, jsonl fallback, under 50 ms): `live` with the latest sha, or `unknown`
+(exit 0 / 1). It never says "not live": a missing, corrupt or promote-free ledger reads `unknown`. The row is
+evidence only; no pill, resume or orphan answer reads it.
 
 | Table | Row = | Serves |
 |---|---|---|
@@ -215,6 +221,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 | link | element→requirement→claim→test→commit edge, pinned | Trail |
 | item | one inspection finding, open/closed | Inspect |
 | signoff | stakeholder verdict on an element against its decision | Validate |
+| promote | the sha that went live in prod, by run id (stage `promote:prod`) | live word |
 
 ## Cut from the candidate list, and why
 

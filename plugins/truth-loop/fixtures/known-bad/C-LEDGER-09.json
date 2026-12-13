@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-09", "promote_line": {"op": "promote", "id": 1, "stage": "promote:prod", "sha": "abc1234", "run_id": "run-77", "at": "2026-12-11T10:00:00"}, "why": "a clone with only the jsonl answers live; the same clone minus the promote line answers unknown"}

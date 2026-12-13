@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-07", "bad_shas": ["zzz", "", "abc12", "ABCDEF1", "abc123g", "abc 1234", "a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"], "bad_run_ids": ["", " ", "run 1", "a\tb"], "good_sha": "a1b2c3d", "good_run": "run-4242", "why": "a malformed sha or run id must write nothing"}

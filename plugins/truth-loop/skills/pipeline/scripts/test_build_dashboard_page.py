@@ -46,7 +46,7 @@ FIXDIR = os.path.join(PLUGIN, "fixtures", "known-bad-build-dashboard")
 TIMEOUT = 60
 
 PINS = {
-    "ledger.py": "5bb638888434213731a6e7bfb685abe73b417d1863eca5a81d261fd230d66dcc",
+    "ledger.py": "6fc74e7843f699052872c9643fde41897d00b549c8a3265134ae9271e216b017",
     "gate_phase.py": "e086657ba8f0ec78153c706715bc7a3ab794de751f147f034a84113bb5e353d0",
     "truth_gate.py": "7e644d323346693bbe2cef88fa6a6f4edf72056f6d8bf3095da6a3ea9ec6578b",
     "pipeline_config.py": "e807eb6bf08389df997d54611c824ba8400bb6c6357da1b775533a8b3e7adc21",

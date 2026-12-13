@@ -14,6 +14,8 @@ One SQLite file per repo (`<repo>/.truth/ledger.db`, gitignored) plus an append-
   ledger.py --repo R --slug S signoff --element ID --owner O --decision D --verdict yes|no
   ledger.py --repo R [--slug S] pills [--element ID] [--with-trail]
   ledger.py --repo R [--slug S] orphans
+  ledger.py --repo R promote --sha SHA --run-id ID        (stage promote:prod; repo-level, no --slug)
+  ledger.py --repo R live                                 → {"live": "live"|"unknown"}; exit 0 live, 1 unknown; read-only
   ledger.py --repo R rebuild
   ledger.py --repo R log
 
@@ -30,6 +32,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -43,6 +46,7 @@ CREATE TABLE IF NOT EXISTS gate (id INTEGER PRIMARY KEY, slug TEXT, stage TEXT, 
 CREATE TABLE IF NOT EXISTS link (id INTEGER PRIMARY KEY, slug TEXT, from_kind TEXT, from_id TEXT, to_kind TEXT, to_id TEXT, pin TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS item (id INTEGER PRIMARY KEY, slug TEXT, gate_id INTEGER, text TEXT, status TEXT, closed_by TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS signoff (id INTEGER PRIMARY KEY, slug TEXT, element_id TEXT, owner TEXT, decision_id TEXT, verdict TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS promote (id INTEGER PRIMARY KEY, stage TEXT, sha TEXT, run_id TEXT, at TEXT);
 """
 
 
@@ -64,6 +68,60 @@ def input_hash(root: str, rels: list[str]) -> tuple[str, list[dict]]:
         rows.append({"path": rel, "sha256": sha256_file(full)})
     digest = hashlib.sha256("\n".join(f"{r['path']} {r['sha256']}" for r in rows).encode()).hexdigest()
     return digest, rows
+
+
+PROMOTE_STAGE = "promote:prod"
+_SHA_RE = re.compile(r"[0-9a-f]{7,64}")
+
+
+def _promote_ok(sha, run_id) -> bool:
+    return (isinstance(sha, str) and _SHA_RE.fullmatch(sha) is not None
+            and isinstance(run_id, str) and run_id != "" and not any(c.isspace() for c in run_id))
+
+
+def _live_from_db(db_path: str):
+    """Latest well-formed promote row from the db, opened read-only. Raises on any trouble."""
+    c = sqlite3.connect("file:" + db_path + "?mode=ro", uri=True)
+    try:
+        row = c.execute("SELECT stage, sha, run_id, at FROM promote ORDER BY id DESC LIMIT 1").fetchone()
+    finally:
+        c.close()
+    return row
+
+
+def _live_from_jsonl(path: str):
+    """Latest promote line of the jsonl. Raises on a line that does not parse."""
+    last = None
+    with open(path) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            if isinstance(rec, dict) and rec.get("op") == "promote":
+                last = rec
+    return None if last is None else (last.get("stage"), last.get("sha"), last.get("run_id"), last.get("at"))
+
+
+def live_word(repo: str) -> dict:
+    """Read-only, fail closed: {"live": "live"|"unknown", ...}. Never writes, never says "not live"."""
+    unknown = {"live": "unknown"}
+    d = os.path.join(os.path.abspath(repo), ".truth")
+    row = None
+    try:
+        row = _live_from_db(os.path.join(d, "ledger.db"))
+    except Exception:
+        pass
+    if row is None:  # db missing, stale or broken: the jsonl is the record
+        try:
+            row = _live_from_jsonl(os.path.join(d, "ledger.jsonl"))
+        except Exception:
+            return unknown
+    if row is None:
+        return unknown
+    stage, sha, run_id, at = row
+    if stage != PROMOTE_STAGE or not _promote_ok(sha, run_id):
+        return unknown
+    return {"live": "live", "stage": stage, "sha": sha, "run_id": run_id, "at": at}
 
 
 class Ledger:
@@ -129,6 +187,12 @@ class Ledger:
         if verdict not in ("yes", "no"):
             raise ValueError("verdict must be yes|no")
         return self._write("signoff", {"slug": slug, "element_id": element_id, "owner": owner, "decision_id": decision_id, "verdict": verdict})
+
+    def promote(self, sha, run_id):
+        """One repo-level row: this sha went live in prod. Evidence only; no pill or resume reads it."""
+        if not _promote_ok(sha, run_id):
+            raise ValueError("promote needs --sha 7-64 lowercase hex and a non-empty --run-id without whitespace")
+        return self._write("promote", {"stage": PROMOTE_STAGE, "sha": sha, "run_id": run_id})
 
     # ---- reads ---------------------------------------------------------------------------------
     def latest_gate(self, slug, stage):
@@ -241,10 +305,59 @@ class Ledger:
         out = {}
         for t in ("artifact", "gate", "link", "item", "signoff"):
             out[t] = [dict(r) for r in self.db.execute(f"SELECT * FROM {t} ORDER BY id").fetchall()]
+        rows = [dict(r) for r in self.db.execute("SELECT * FROM promote ORDER BY id").fetchall()]
+        if rows:  # a ledger with no promote row dumps byte-identical to the older text
+            out["promote"] = rows
         return out
 
 
+class _NoExit(Exception):
+    pass
+
+
+class _QuietParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise _NoExit(message)
+
+
+def _promote_live(argv):
+    """Handle `promote` and `live` ahead of the main parser, so the main parser's usage text and refused-call
+    stderr stay byte-identical to the older text. Returns an exit code, or None when argv holds neither verb."""
+    pre = _QuietParser(add_help=False)
+    pre.add_argument("--repo")
+    pre.add_argument("--slug")
+    try:
+        ns, rest = pre.parse_known_args(argv)
+    except _NoExit:
+        return None
+    if ns.repo is None or not rest or rest[0] not in ("promote", "live"):
+        return None
+    cmd, rest = rest[0], rest[1:]
+    sub = _QuietParser(add_help=False)
+    if cmd == "promote":
+        sub.add_argument("--sha", required=True)
+        sub.add_argument("--run-id", required=True, dest="run_id")
+    try:
+        sn = sub.parse_args(rest)
+    except _NoExit as e:
+        print(json.dumps({"error": f"{cmd}: {e}"}))
+        return 2
+    if cmd == "live":  # read-only: never builds a Ledger, so it creates nothing
+        out = live_word(ns.repo)
+        print(json.dumps(out))
+        return 0 if out["live"] == "live" else 1
+    try:
+        print(json.dumps(Ledger(ns.repo).promote(sn.sha, sn.run_id), default=str))
+    except ValueError as e:
+        print(json.dumps({"error": f"ValueError: {e}"}))
+        return 2
+    return 0
+
+
 def main(argv=None) -> int:
+    done = _promote_live(sys.argv[1:] if argv is None else argv)
+    if done is not None:
+        return done
     a = argparse.ArgumentParser()
     a.add_argument("--repo", required=True)
     a.add_argument("--slug")
