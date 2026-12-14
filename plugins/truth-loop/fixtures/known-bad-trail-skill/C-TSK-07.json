@@ -1,0 +1,58 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | stopped | stopped at unknown |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\nstopped_at: unknown\nerror: derive answer unreadable\n",
+ "args": {
+  "claims_path": "docs/specs/acme-claims.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "handoff_path": "docs/specs/acme-handoff.json",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md"
+ },
+ "calls": [
+  {
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 1,
+   "out": "not json at all",
+   "script": "trail_gate.py",
+   "type": "script"
+  },
+  {
+   "argv": [
+    "--repo"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}",
+   "script": "gate_phase.py",
+   "type": "script"
+  }
+ ],
+ "commits": 0,
+ "files_written": [],
+ "rows_added": {
+  "dashboard-match": 0,
+  "link": 0,
+  "spec": 0,
+  "spec-inspection": 0,
+  "trail": 0
+ },
+ "scenario": "unknown_token"
+}

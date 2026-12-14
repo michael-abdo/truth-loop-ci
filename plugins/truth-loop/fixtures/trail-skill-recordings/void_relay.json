@@ -1,0 +1,90 @@
+{
+ "scenario": "void_relay",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  },
+  {
+   "type": "script",
+   "script": "gate_phase.py",
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec-inspection",
+    "--input",
+    "docs/specs/acme-spec.md",
+    "--input",
+    "docs/design/acme-design.md",
+    "--resume-only"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}"
+  },
+  {
+   "type": "workflow",
+   "args": {
+    "repo": "/work/acme",
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "design": [
+     "docs/design/acme-design.md"
+    ],
+    "author_model": "sonnet",
+    "scripts_dir": "skills/pipeline/scripts",
+    "inspector_model": "opus",
+    "dashboard": true,
+    "trail": {
+     "claims_path": "docs/specs/acme-claims.md",
+     "map_path": "docs/specs/acme-claims-map.json",
+     "handoff_path": "docs/specs/acme-handoff.json"
+    }
+   },
+   "returned": null,
+   "threw": null
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 0,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | derive TRAIL_OK |\n| spec | unknown | - |\n| spec-inspection | unknown | probe hit |\n| dashboard-match | unknown | - |\n| trail | unknown | - |\n\ntoken: TRAIL_OK\nstopped_at: trail\nerror: no_driver_answer\n\nThe workflow returned no value, so I can't tell whether the trail phase ran. The spec, spec-inspection, dashboard-match and trail rows therefore read unknown. The spec-inspection probe was a hit before the workflow call. I ran no post-workflow derive, and no pills call, because the run did not finish. I made no repairs."
+}

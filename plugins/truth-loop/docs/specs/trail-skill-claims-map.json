@@ -1,0 +1,189 @@
+{
+  "claims": {
+    "C-TSK-01": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-01.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_text.py"
+      ],
+      "title": "SKILL.md is the only added file and the pinned scripts keep every byte"
+    },
+    "C-TSK-02": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-02.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_text.py"
+      ],
+      "title": "Only the named scripts, the probe only with --resume-only, no stage list restated"
+    },
+    "C-TSK-03": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-03.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_text.py"
+      ],
+      "title": "Args, defaults and placeholders named; the six withheld args never offered"
+    },
+    "C-TSK-04": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-04.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "A missing required arg stops at call before any script, row or file"
+    },
+    "C-TSK-05": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-05.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "derive runs first with the caller's paths; exit 2 stops at call"
+    },
+    "C-TSK-06": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-06.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "UPSTREAM_NOT_GREEN stops at upstream with each stage and reason"
+    },
+    "C-TSK-07": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-07.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "An unreadable answer or a word outside the nine stops at unknown; the other words go on"
+    },
+    "C-TSK-08": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-08.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "The probe has the exact form; a miss, nonzero exit or odd answer stops at inspection"
+    },
+    "C-TSK-09": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-09.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_early.py"
+      ],
+      "title": "A hit goes straight to one workflow call; only three scripts run"
+    },
+    "C-TSK-10": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-10.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "The workflow gets the exact args and none of the six withheld"
+    },
+    "C-TSK-11": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-11.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "The done rule; a void relay, a throw and a null stop with no trail entry each stop"
+    },
+    "C-TSK-12": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-12.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "The skill makes no file, commit or link row; same bytes add one trail row"
+    },
+    "C-TSK-13": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-13.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "The table: header, fixed order, fixed result words"
+    },
+    "C-TSK-14": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-14.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "trail reads pass only after a read-only derive reads TRAIL_OK with empty detail"
+    },
+    "C-TSK-15": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-15.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "Below the table: the word, each detail in words, pill counts on a pass"
+    },
+    "C-TSK-16": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-16.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "No agent, retry, edit, hand link or accept flag follows a red trail"
+    },
+    "C-TSK-17": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-17.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_text.py"
+      ],
+      "title": "Red-trail wording: pin words clear after a re-run; a hand link needs a new slug"
+    },
+    "C-TSK-18": {
+      "known_bad": "fixtures/known-bad-trail-skill/C-TSK-18.json",
+      "tests": [
+        "skills/pipeline/scripts/test_trail_skill_run.py"
+      ],
+      "title": "A hand-off line only on a done trail; nothing else starts"
+    }
+  },
+  "hash": "7cddfa8f6ffd7653d3a300068c2ffc43504a00a85b4d7bd57eec636d6db337b4",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-TSK-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 18,
+      "claims_with_tests": 18,
+      "known_bad": 18,
+      "source_pins": 6,
+      "table_row_definitions": 0,
+      "test_files": 3
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "7cddfa8f6ffd7653d3a300068c2ffc43504a00a85b4d7bd57eec636d6db337b4",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "docs/specs/trail-skill-claims.md",
+      "sha256": "6e397ca28310015c0938d2c230c7b730225e0dc3016239f05310c35b6c82c2d8"
+    }
+  ],
+  "tests": {
+    "skills/pipeline/scripts/test_trail_skill_early.py": [
+      "C-TSK-04",
+      "C-TSK-05",
+      "C-TSK-06",
+      "C-TSK-07",
+      "C-TSK-08",
+      "C-TSK-09"
+    ],
+    "skills/pipeline/scripts/test_trail_skill_run.py": [
+      "C-TSK-10",
+      "C-TSK-11",
+      "C-TSK-12",
+      "C-TSK-13",
+      "C-TSK-14",
+      "C-TSK-15",
+      "C-TSK-16",
+      "C-TSK-18"
+    ],
+    "skills/pipeline/scripts/test_trail_skill_text.py": [
+      "C-TSK-01",
+      "C-TSK-02",
+      "C-TSK-03",
+      "C-TSK-17"
+    ]
+  }
+}

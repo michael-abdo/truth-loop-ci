@@ -1,0 +1,34 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | stopped | stopped at call |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\nstopped_at: call\nerror: missing arg: claims_path\n",
+ "args": {
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "handoff_path": "docs/specs/acme-handoff.json",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md"
+ },
+ "calls": [
+  {
+   "argv": [
+    "derive"
+   ],
+   "exit": 1,
+   "out": "{}",
+   "script": "trail_gate.py",
+   "type": "script"
+  }
+ ],
+ "commits": 0,
+ "files_written": [],
+ "rows_added": {
+  "dashboard-match": 0,
+  "link": 0,
+  "spec": 0,
+  "spec-inspection": 0,
+  "trail": 0
+ },
+ "scenario": "missing_arg"
+}

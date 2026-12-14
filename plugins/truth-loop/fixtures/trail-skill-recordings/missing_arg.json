@@ -1,0 +1,24 @@
+{
+ "scenario": "missing_arg",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 0,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "The `claims_path` arg is missing, so the run stopped at `call`. I ran no script, wrote no row or file, and called no workflow.\n\n| step | result | where |\n|---|---|---|\n| step 0 | not run (stopped earlier) | - |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\nstopped_at: call\nerror: missing arg: claims_path"
+}

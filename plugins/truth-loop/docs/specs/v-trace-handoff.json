@@ -43,7 +43,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_vtrace_view.py",
-      "sha256": "4ad28461ca1f12425252db47cf04efe86ef256602c0370ccfcf4ebf88282f792"
+      "sha256": "c03d39aae827e605787cb61009afd71fc804fc6ddd1de9325bfa4232685c96f4"
     }
   ],
   "test_ids": [

@@ -1,0 +1,112 @@
+{
+ "scenario": "null_no_trail",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  },
+  {
+   "type": "script",
+   "script": "gate_phase.py",
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec-inspection",
+    "--input",
+    "docs/specs/acme-spec.md",
+    "--input",
+    "docs/design/acme-design.md",
+    "--resume-only"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}"
+  },
+  {
+   "type": "workflow",
+   "args": {
+    "repo": "/work/acme",
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "design": [
+     "docs/design/acme-design.md"
+    ],
+    "author_model": "sonnet",
+    "scripts_dir": "skills/pipeline/scripts",
+    "inspector_model": "opus",
+    "dashboard": true,
+    "trail": {
+     "claims_path": "docs/specs/acme-claims.md",
+     "map_path": "docs/specs/acme-claims-map.json",
+     "handoff_path": "docs/specs/acme-handoff.json"
+    }
+   },
+   "returned": {
+    "stopped_at": null,
+    "phases": [
+     {
+      "phase": "spec",
+      "row_id": "sp-41",
+      "status": "pass",
+      "skipped": true
+     },
+     {
+      "phase": "spec-inspection",
+      "row_id": "si-42",
+      "status": "pass",
+      "skipped": true
+     },
+     {
+      "phase": "dashboard-match",
+      "row_id": "dm-43",
+      "status": "pass",
+      "skipped": false
+     }
+    ]
+   },
+   "threw": null
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 1,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | derive TRAIL_OK |\n| spec | skipped (same bytes) | sp-41 |\n| spec-inspection | skipped (same bytes) | si-42 |\n| dashboard-match | pass | dm-43 |\n| trail | unknown | - |\n\ntoken: TRAIL_OK\nstopped_at: unknown\nerror: the workflow returned `stopped_at` null, but its `phases` list has no `trail` entry. The run ended after dashboard-match."
+}
