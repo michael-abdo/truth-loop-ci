@@ -1,0 +1,49 @@
+{
+ "scenario": "call_refusal",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 2,
+   "out": "{\"ok\": false, \"exit\": 2, \"phase\": \"derive\", \"error\": \"usage: trail_gate.py derive: unreadable --handoff path\"}"
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 0,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "Step 0 exit 2: the skill says to stop at `call` and print the refusal's error line.\n\n| step | result | where |\n|---|---|---|\n| step 0 | stopped | - |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\nstopped_at: call\nerror: usage: trail_gate.py derive: unreadable --handoff path"
+}

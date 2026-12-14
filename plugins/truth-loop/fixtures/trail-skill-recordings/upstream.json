@@ -1,0 +1,49 @@
+{
+ "scenario": "upstream",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 1,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"UPSTREAM_NOT_GREEN\", \"detail\": [{\"token\": \"UPSTREAM_NOT_GREEN\", \"stage\": \"spec\", \"reason\": \"no_row\"}, {\"token\": \"UPSTREAM_NOT_GREEN\", \"stage\": \"test\", \"reason\": \"no_row\"}], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 0,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "Stopped at upstream.\n\n| step | result | where |\n|---|---|---|\n| step 0 | stopped | derive UPSTREAM_NOT_GREEN |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\ntoken: UPSTREAM_NOT_GREEN\ndetail: stage spec, reason no_row (the spec stage has no ledger row)\ndetail: stage test, reason no_row (the test stage has no ledger row)\nstopped_at: upstream"
+}

@@ -1,0 +1,90 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | derive TRAIL_OK, probe hit |\n| spec | unknown | - |\n| spec-inspection | unknown | - |\n| dashboard-match | unknown | row d1 |\n| trail | unknown | row r9 |\n\ntoken: TRAIL_OK\nstopped_at: none\nerror: no_driver_answer\n",
+ "args": {
+  "claims_path": "docs/specs/acme-claims.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "handoff_path": "docs/specs/acme-handoff.json",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md"
+ },
+ "calls": [
+  {
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 4, \"edges\": 3, \"orphans\": [], \"elements\": {}, \"commit\": \"abc1234\"}",
+   "script": "trail_gate.py",
+   "type": "script"
+  },
+  {
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec-inspection",
+    "--input",
+    "docs/specs/acme-spec.md",
+    "--input",
+    "docs/design/acme-design.md",
+    "--resume-only"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}",
+   "script": "gate_phase.py",
+   "type": "script"
+  },
+  {
+   "args": {
+    "author_model": "sonnet",
+    "dashboard": true,
+    "design": [
+     "docs/design/acme-design.md"
+    ],
+    "inspector_model": "opus",
+    "repo": "/work/acme",
+    "scripts_dir": "skills/pipeline/scripts",
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "trail": {
+     "claims_path": "docs/specs/acme-claims.md",
+     "handoff_path": "docs/specs/acme-handoff.json",
+     "map_path": "docs/specs/acme-claims-map.json"
+    }
+   },
+   "returned": null,
+   "threw": null,
+   "type": "workflow"
+  }
+ ],
+ "commits": 0,
+ "files_written": [],
+ "rows_added": {
+  "dashboard-match": 0,
+  "link": 0,
+  "spec": 0,
+  "spec-inspection": 0,
+  "trail": 0
+ },
+ "scenario": "void_relay"
+}

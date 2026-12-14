@@ -1,0 +1,155 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | derive TRAIL_OK, probe hit |\n| XX | skipped (same bytes) | - |\n| spec | skipped (same bytes) | - |\n| dashboard-match | pass | row d1 |\n| trail | pass | row r9 |\n\ntoken: TRAIL_OK\npills: traced=2 broken=0 unknown=0\nnot traced: none\nstopped_at: none\nhand-off: trail row r9 \u00b7 python3 skills/pipeline/scripts/ledger.py --repo /work/acme --slug acme pills --with-trail \u00b7 no phase follows the trail\n",
+ "args": {
+  "claims_path": "docs/specs/acme-claims.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "handoff_path": "docs/specs/acme-handoff.json",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md"
+ },
+ "calls": [
+  {
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 4, \"edges\": 3, \"orphans\": [], \"elements\": {}, \"commit\": \"abc1234\"}",
+   "script": "trail_gate.py",
+   "type": "script"
+  },
+  {
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec-inspection",
+    "--input",
+    "docs/specs/acme-spec.md",
+    "--input",
+    "docs/design/acme-design.md",
+    "--resume-only"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}",
+   "script": "gate_phase.py",
+   "type": "script"
+  },
+  {
+   "args": {
+    "author_model": "sonnet",
+    "dashboard": true,
+    "design": [
+     "docs/design/acme-design.md"
+    ],
+    "inspector_model": "opus",
+    "repo": "/work/acme",
+    "scripts_dir": "skills/pipeline/scripts",
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "trail": {
+     "claims_path": "docs/specs/acme-claims.md",
+     "handoff_path": "docs/specs/acme-handoff.json",
+     "map_path": "docs/specs/acme-claims-map.json"
+    }
+   },
+   "returned": {
+    "phases": [
+     {
+      "phase": "spec",
+      "row_id": "s1",
+      "skipped": true,
+      "status": "pass"
+     },
+     {
+      "phase": "spec-inspection",
+      "row_id": "i1",
+      "skipped": true,
+      "status": "pass"
+     },
+     {
+      "phase": "dashboard-match",
+      "row_id": "d1",
+      "skipped": false,
+      "status": "pass"
+     },
+     {
+      "phase": "trail",
+      "row_id": "r9",
+      "skipped": false,
+      "status": "pass"
+     }
+    ],
+    "stopped_at": null
+   },
+   "threw": null,
+   "type": "workflow"
+  },
+  {
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 4, \"edges\": 3, \"orphans\": [], \"elements\": {}, \"commit\": \"abc1234\"}",
+   "script": "trail_gate.py",
+   "type": "script"
+  },
+  {
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "pills",
+    "--with-trail"
+   ],
+   "exit": 0,
+   "out": "{\"pills\": [{\"element\": \"E-ACME-01\", \"slug\": \"acme\", \"trail\": \"traced\"}, {\"element\": \"E-ACME-02\", \"slug\": \"acme\", \"trail\": \"traced\"}]}",
+   "script": "ledger.py",
+   "type": "script"
+  }
+ ],
+ "commits": 0,
+ "files_written": [],
+ "rows_added": {
+  "dashboard-match": 1,
+  "link": 0,
+  "spec": 0,
+  "spec-inspection": 0,
+  "trail": 1
+ },
+ "scenario": "pass"
+}

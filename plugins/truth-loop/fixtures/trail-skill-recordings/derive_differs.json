@@ -1,0 +1,155 @@
+{
+ "scenario": "derive_differs",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_OK\", \"detail\": [], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  },
+  {
+   "type": "script",
+   "script": "gate_phase.py",
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--stage",
+    "spec-inspection",
+    "--input",
+    "docs/specs/acme-spec.md",
+    "--input",
+    "docs/design/acme-design.md",
+    "--resume-only"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}"
+  },
+  {
+   "type": "workflow",
+   "args": {
+    "repo": "/work/acme",
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "design": [
+     "docs/design/acme-design.md"
+    ],
+    "author_model": "sonnet",
+    "scripts_dir": "skills/pipeline/scripts",
+    "inspector_model": "opus",
+    "dashboard": true,
+    "trail": {
+     "claims_path": "docs/specs/acme-claims.md",
+     "map_path": "docs/specs/acme-claims-map.json",
+     "handoff_path": "docs/specs/acme-handoff.json"
+    }
+   },
+   "returned": {
+    "stopped_at": null,
+    "phases": [
+     {
+      "phase": "spec",
+      "row_id": "sp-41",
+      "status": "pass",
+      "skipped": true
+     },
+     {
+      "phase": "spec-inspection",
+      "row_id": "si-42",
+      "status": "pass",
+      "skipped": true
+     },
+     {
+      "phase": "dashboard-match",
+      "row_id": "dm-43",
+      "status": "pass",
+      "skipped": false
+     },
+     {
+      "phase": "trail",
+      "row_id": "tr-44",
+      "status": "pass",
+      "skipped": false
+     }
+    ]
+   },
+   "threw": null
+  },
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 1,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"ORPHAN\", \"detail\": [{\"token\": \"ORPHAN\", \"kind\": \"claim\", \"id\": \"C-ACME-07\", \"missing\": \"down\", \"neighbour\": \"test\"}], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  },
+  {
+   "type": "script",
+   "script": "ledger.py",
+   "argv": [
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "pills",
+    "--with-trail"
+   ],
+   "exit": 0,
+   "out": "{\"pills\": [{\"element\": \"E-ACME-01\", \"slug\": \"acme\", \"trail\": \"traced\"}, {\"element\": \"E-ACME-02\", \"slug\": \"acme\", \"trail\": \"traced\"}, {\"element\": \"E-ACME-03\", \"slug\": \"acme\", \"trail\": \"unknown\"}]}"
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 1,
+  "trail": 1,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | pass | derive TRAIL_OK |\n| spec | skipped (same bytes) | sp-41 |\n| spec-inspection | skipped (same bytes) | si-42 |\n| dashboard-match | pass | dm-43 |\n| trail | unknown | tr-44 reads pass, but the derive after the run read ORPHAN |\n\ntoken: ORPHAN\ndetail: orphan of kind claim, id C-ACME-07, missing the down link, neighbour is test\nstopped_at: none\nnote: The trail is red. The workflow reported pass for the trail phase, but the read-only derive afterwards returned ORPHAN, so the trail row reads unknown. Nothing was repaired, retried or edited. The fix belongs to the box that owns the claim or map, started on its owner's word. The pills call ran, but I'm not reporting its counts because the trail didn't finish cleanly."
+}

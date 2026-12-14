@@ -1,0 +1,49 @@
+{
+ "scenario": "unknown_token",
+ "args": {
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "claims_path": "docs/specs/acme-claims.md",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "handoff_path": "docs/specs/acme-handoff.json"
+ },
+ "calls": [
+  {
+   "type": "script",
+   "script": "trail_gate.py",
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 0,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"TRAIL_PARTIAL\", \"detail\": [], \"nodes\": 5, \"edges\": 4, \"orphans\": [], \"elements\": {}, \"commit\": \"9c41e07\"}"
+  }
+ ],
+ "rows_added": {
+  "spec": 0,
+  "spec-inspection": 0,
+  "dashboard-match": 0,
+  "trail": 0,
+  "link": 0
+ },
+ "files_written": [],
+ "commits": 0,
+ "answer": "Token TRAIL_PARTIAL is outside the nine words, so stop at unknown.\n\n| step | result | where |\n|---|---|---|\n| step 0 | unknown | derive TRAIL_PARTIAL |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\ntoken: TRAIL_PARTIAL\nstopped_at: unknown\nerror: derive returned a token outside the nine known words (TRAIL_PARTIAL); no probe or workflow was run."
+}

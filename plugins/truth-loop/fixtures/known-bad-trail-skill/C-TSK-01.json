@@ -1,0 +1,18 @@
+{
+ "pinned": {
+  "gate_phase.py": "h_gate_phase.py",
+  "ledger.py": "h_ledger.py",
+  "pipeline.workflow.js": "h_pipeline.workflow.js",
+  "trail_gate.py": "h_trail_gate.py"
+ },
+ "script_hashes": {
+  "gate_phase.py": "h_gate_phase.py",
+  "ledger.py": "h_ledger.py",
+  "pipeline.workflow.js": "h_pipeline.workflow.js",
+  "trail_gate.py": "h_trail_gate.py"
+ },
+ "skill_text": "---\nname: other\ndescription: Run the trail phase for one slug through the pipeline workflow and report where it stopped.\n---\n\n# Trail\n\nArgs. Required: repo, slug, spec, design, claims_path, map_path, handoff_path. Optional pass-through: dashboard\n(default true), max_age_hours. Placeholders: author_model (default sonnet), inspector_model (default opus),\nscripts_dir (default skills/pipeline/scripts).\nWithheld, never pass: truth, infra, codebase, qa, build_page, force_inspection.\nA missing required arg stops before any script runs and names the arg.\n\n## Step 0\n\nRun `python3 skills/pipeline/scripts/trail_gate.py derive --repo R --slug S --spec P --design D --claims C --map M --handoff H`.\nProbe: `python3 skills/pipeline/scripts/gate_phase.py --repo R --slug S --stage spec-inspection --input P --input D --resume-only`.\n\n## Step 1\n\nCall the workflow `skills/pipeline/scripts/pipeline.workflow.js` once, then run derive again and\n`python3 skills/pipeline/scripts/ledger.py --repo R --slug S pills --with-trail`.\n\n## Red trails\n\nThe skill reports a red trail and repairs nothing. A pin word clears after the upstream box re-ran and the trail\nruns again (PIN_STALE and the others). LINK_HAND_WRITTEN stays red until explained in a new slug.\n",
+ "trail_dir": [
+  "SKILL.md"
+ ]
+}

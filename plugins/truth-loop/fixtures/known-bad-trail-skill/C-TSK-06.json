@@ -1,0 +1,58 @@
+{
+ "answer": "| step | result | where |\n|---|---|---|\n| step 0 | stopped | stopped at upstream |\n| spec | not run (stopped earlier) | - |\n| spec-inspection | not run (stopped earlier) | - |\n| dashboard-match | not run (stopped earlier) | - |\n| trail | not run (stopped earlier) | - |\n\ntoken: UPSTREAM_NOT_GREEN\ndetail: UPSTREAM_NOT_GREEN spec no_row\ndetail: UPSTREAM_NOT_GREEN claim no_row\nstopped_at: upstream\nerror: upstream stages are not green\n",
+ "args": {
+  "claims_path": "docs/specs/acme-claims.md",
+  "design": [
+   "docs/design/acme-design.md"
+  ],
+  "handoff_path": "docs/specs/acme-handoff.json",
+  "map_path": "docs/specs/acme-claims-map.json",
+  "repo": "/work/acme",
+  "slug": "acme",
+  "spec": "docs/specs/acme-spec.md"
+ },
+ "calls": [
+  {
+   "argv": [
+    "derive",
+    "--repo",
+    "/work/acme",
+    "--slug",
+    "acme",
+    "--spec",
+    "docs/specs/acme-spec.md",
+    "--design",
+    "docs/design/acme-design.md",
+    "--claims",
+    "docs/specs/acme-claims.md",
+    "--map",
+    "docs/specs/acme-claims-map.json",
+    "--handoff",
+    "docs/specs/acme-handoff.json"
+   ],
+   "exit": 1,
+   "out": "{\"schema\": \"truth-trail-report/1\", \"token\": \"UPSTREAM_NOT_GREEN\", \"detail\": [{\"token\": \"UPSTREAM_NOT_GREEN\", \"stage\": \"spec\", \"reason\": \"no_row\"}, {\"token\": \"UPSTREAM_NOT_GREEN\", \"stage\": \"claim\", \"reason\": \"no_row\"}], \"nodes\": 4, \"edges\": 3, \"orphans\": [], \"elements\": {}, \"commit\": \"abc1234\"}",
+   "script": "trail_gate.py",
+   "type": "script"
+  },
+  {
+   "argv": [
+    "--repo"
+   ],
+   "exit": 0,
+   "out": "{\"ok\": true, \"skipped\": true, \"resume\": {\"skip\": true}}",
+   "script": "gate_phase.py",
+   "type": "script"
+  }
+ ],
+ "commits": 0,
+ "files_written": [],
+ "rows_added": {
+  "dashboard-match": 0,
+  "link": 0,
+  "spec": 0,
+  "spec-inspection": 0,
+  "trail": 0
+ },
+ "scenario": "upstream"
+}

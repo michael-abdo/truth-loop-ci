@@ -1,0 +1,294 @@
+{
+  "version": 2,
+  "slug": "trail-skill",
+  "claims_path": "plugins/truth-loop/docs/specs/trail-skill-claims.md",
+  "claims_commit_sha": "bf1ae0babc1fb9b3649810595828035eb66c11e9",
+  "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py",
+  "test_files": [
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py",
+      "sha256": "ab9756b4a989450c5a132f1197607a61bc5c18290c93c46e1d4a4f992e31b30a"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py",
+      "sha256": "04342b83f063295b54ae3fc5d98cb629b5e6f9d8ab41065c551a034d534db049"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py",
+      "sha256": "ac2a32465c44936f161088e6fd4ecf93d98d73334d3827b5a16711d41b2e9b65"
+    },
+    {
+      "path": "plugins/truth-loop/skills/pipeline/scripts/trail_skill_kit.py",
+      "sha256": "fbf405b4159cbfdbc00e4c56fe29ecdc4fdc76a06801b50daaa9fc555c577383"
+    }
+  ],
+  "test_ids": [
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-01]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-03]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-17]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-01]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-03]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-17]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-01]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-03]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-17]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-01]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-02]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-03]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-17]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-04]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-05]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-06]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-07]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-08]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-09]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-04]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-05]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-06]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-07]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-08]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-09]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-04]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-05]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-06]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-07]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-08]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-09]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-04]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-05]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-06]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-07]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-08]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-09]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-10]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-11]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-12]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-13]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-14]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-15]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-16]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-18]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-10]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-11]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-12]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-13]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-14]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-15]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-16]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-18]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-10]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-11]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-12]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-13]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-14]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-15]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-16]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-18]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-10]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-11]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-12]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-13]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-14]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-15]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-16]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-18]"
+  ],
+  "baseline": {
+    "failing": [
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-04]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-05]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-06]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-07]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-08]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_real[C-TSK-09]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-10]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-11]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-12]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-13]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-14]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-15]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-16]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_real[C-TSK-18]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-01]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-02]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-03]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_real[C-TSK-17]"
+    ],
+    "passing": [
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-01]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-02]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-03]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_golden_ok[C-TSK-17]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-01]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-02]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-03]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_known_bad[C-TSK-17]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-01]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-02]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-03]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_text.py::test_mutants[C-TSK-17]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-04]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-05]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-06]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-07]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-08]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_golden_ok[C-TSK-09]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-04]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-05]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-06]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-07]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-08]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_known_bad[C-TSK-09]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-04]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-05]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-06]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-07]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-08]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_early.py::test_mutants[C-TSK-09]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-10]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-11]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-12]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-13]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-14]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-15]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-16]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_golden_ok[C-TSK-18]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-10]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-11]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-12]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-13]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-14]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-15]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-16]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_known_bad[C-TSK-18]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-10]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-11]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-12]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-13]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-14]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-15]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-16]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_trail_skill_run.py::test_mutants[C-TSK-18]"
+    ]
+  },
+  "authored_by": {
+    "claims": "sonnet",
+    "tests": "sonnet",
+    "review": "sonnet-fresh"
+  },
+  "tests_worktree_head": "bf1ae0babc1fb9b3649810595828035eb66c11e9",
+  "claims_map": {
+    "path": "plugins/truth-loop/docs/specs/trail-skill-claims-map.json",
+    "sha256": "17b33ce7b473e274254936fa56fb3d600dd07cd77c805cefe18446e1247698da",
+    "map_hash": "7cddfa8f6ffd7653d3a300068c2ffc43504a00a85b4d7bd57eec636d6db337b4",
+    "counts": {
+      "claims": 18,
+      "claims_with_tests": 18,
+      "known_bad": 18,
+      "source_pins": 6,
+      "table_row_definitions": 0,
+      "test_files": 3
+    }
+  },
+  "fixtures": {
+    "dir": "plugins/truth-loop/fixtures/known-bad-trail-skill",
+    "id_pattern": "C-TSK-[0-9]+",
+    "claim_ids": [
+      "C-TSK-01",
+      "C-TSK-02",
+      "C-TSK-03",
+      "C-TSK-04",
+      "C-TSK-05",
+      "C-TSK-06",
+      "C-TSK-07",
+      "C-TSK-08",
+      "C-TSK-09",
+      "C-TSK-10",
+      "C-TSK-11",
+      "C-TSK-12",
+      "C-TSK-13",
+      "C-TSK-14",
+      "C-TSK-15",
+      "C-TSK-16",
+      "C-TSK-17",
+      "C-TSK-18"
+    ],
+    "files": [
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-01.json",
+        "sha256": "18857474459887a770a4a1f5743e19401cc182f69308479399a1b21c04faec2c"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-02.json",
+        "sha256": "15d091a575c7d961761edb77a1dd8b64b56bddb88fe9103c4001e959755fb4f5"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-03.json",
+        "sha256": "ad34ee0d8da6f1c7d39d74fed0010f4218ba9d7523cc018affb48d3f8fbaddc2"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-04.json",
+        "sha256": "cb68f8d7268df48f75284f3a4708016f38f7d88945a3473fffdad89d7e3e19c7"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-05.json",
+        "sha256": "95a18e1d3884668bfd06f224a8b8859069bcc02f457200a7b0d93bde6b22596c"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-06.json",
+        "sha256": "a61d608bbc301296ec3a25fc07073ba0d86e4cc8894e67b19981d58445f0ac2a"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-07.json",
+        "sha256": "141e6e55e5c5f7a230fa1d0b68034e0671150a57de027bd9965fed647034725d"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-08.json",
+        "sha256": "8efc21c2af7f81a76090c86e2effafe673987c9f7825110a977971aaa0051544"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-09.json",
+        "sha256": "b91f1dda7ab65fbe8291ba0684de9727849c4bf6c099e850cb9d6996de443441"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-10.json",
+        "sha256": "c7664af7d82c73fcbe85176669359badef562707ea8d6de9d17da009433b19e2"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-11.json",
+        "sha256": "22f2f2804adf7f28a6e3ff9e6b7f8a503e606e6d534bc60841929c66534b192b"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-12.json",
+        "sha256": "e457e0597b4d600b2f4c3ed18b34858924bfa0c6e230241fdb5da6e2012117c6"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-13.json",
+        "sha256": "59c38870605c2a751cfc7d2fc45370e895f4b19f990959bdd3184ac86d5df42b"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-14.json",
+        "sha256": "5bfbdb8a7f1b197747dec81274527528916ef5bbe375cf52fffd25c1e8bc80f0"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-15.json",
+        "sha256": "a25c8bfe60599d6cb5e7efdc7d9aa6f146bb52c31a7a73952eda80950c001fd6"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-16.json",
+        "sha256": "5650c8814dd62e9a8bea7ccbbd7a8dfe0f7d63a281ec6fbac591300565b94a8a"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-17.json",
+        "sha256": "d81b50c10beb5224a900ea10f8d0b6d63b219ccc8fd1a62d740efc21646b552e"
+      },
+      {
+        "path": "plugins/truth-loop/fixtures/known-bad-trail-skill/C-TSK-18.json",
+        "sha256": "cb7a7885f8588115563a0509c4004b5f3d0d2c3c8597b4c0ad476eea6b32b9c1"
+      }
+    ]
+  }
+}
